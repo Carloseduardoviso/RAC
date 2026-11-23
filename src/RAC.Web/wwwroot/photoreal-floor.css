@@ -1,0 +1,93 @@
+/* Photorealistic pre-rendered 3D scene, with live accessible HTML overlays.
+   Styles are scoped to the visualization and use ordinary selector specificity. */
+.office-map[data-floor-mode]{
+  --floor-cyan:#16e7f5;--floor-violet:#b768ff;--floor-gold:#ffc77b;
+  padding:0;overflow:hidden;border-radius:12px;background:#0b0e19;
+  border:1px solid #303749;
+}
+.office-map[data-floor-mode] .office-hud{padding:12px 20px;margin:0;border-bottom:1px solid #323c4a;background:#10141d}
+.office-map[data-floor-mode] .office-activity-strip{margin:0;padding:14px 20px;border-bottom:1px solid #252f42;background:#0d1420}
+.office-map[data-floor-mode] .section-head{margin:0;padding:8px 20px;background:#0d1420}
+.office-map[data-floor-mode] .office-title-row h1{font-size:17px}
+.office-map[data-floor-mode] .office-title-row p{font-size:11px}
+.office-map[data-floor-mode] > .actions{padding:10px 20px;justify-content:center;background:#0f1420}
+.office-map .floor-view-switch{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 20px;background:#0a1020;border-top:1px solid #303a50}
+.office-map .floor-view-switch strong{margin-right:auto;font-size:11px;color:#b9c7d9;letter-spacing:.06em}
+.office-map .floor-view-switch button{border-radius:7px;padding:7px 12px;border:1px solid #39445d;background:#151c2d;font-size:11px;color:#e0eafa}
+.office-map .floor-view-switch button[aria-pressed="true"]{background:#28315b;border-color:#9b82ee;color:#fff}
+.office-map[data-floor-mode="photoreal"] .office-scene-shell{
+  padding:0;min-height:0;background:#090b15;overflow:hidden;border:0;
+}
+.office-map[data-floor-mode="photoreal"] .office-scene-shell::before,
+.office-map[data-floor-mode="photoreal"] .office-scene-shell::after{display:none}
+.office-map[data-floor-mode="photoreal"] .office-skyline,
+.office-map[data-floor-mode="photoreal"] .office-scene-label,
+.office-map[data-floor-mode="photoreal"] .office-rooms{display:none}
+.office-map[data-floor-mode="details"] .photo-floor-scroll{display:none}
+.office-map[data-floor-mode="photoreal"] .photo-floor-scroll{display:block;overflow-x:auto;scrollbar-color:#454967 #0e1527}
+.office-map .photo-floor-scene{
+ position:relative;width:100%;min-width:840px;aspect-ratio:1672/941;isolation:isolate;
+ background-color:#161326;
+ background-image:linear-gradient(180deg,#02081512 0%,transparent 40%,#03071138 82%,#080c18a6 100%),url("photoreal-floor.webp");
+ background-size:cover;background-position:center;box-shadow:inset 0 0 48px #0008;
+}
+.office-map .photo-floor-scene::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 65% 60%,transparent 35%,#07091633 95%);
+}
+.office-map .photo-floor-label{position:absolute;z-index:2;color:#fff;
+ border:1px solid #9686b5;background:#101222df;border-radius:5px;
+ padding:7px 11px;box-shadow:0 10px 18px #0009;text-shadow:0 1px 2px #000}
+.office-map .photo-floor-lab{top:22%;left:3%;font-weight:800;letter-spacing:.08em;
+ border-color:#e3ae67;box-shadow:0 0 24px #db9f5b4d}
+.office-map .photo-floor-lounge{top:60%;left:3%;font-size:11px}
+.office-map .photo-floor-result{
+ top:6%;left:49%;width:270px;max-width:35%;display:flex;flex-direction:column;gap:5px;
+ padding:12px;background:#10131ee8;border:1px solid #67618e;border-radius:5px;
+ box-shadow:0 12px 30px #000a;
+}
+.office-map .photo-floor-result small{font-size:9px;letter-spacing:.1em;color:#cbd5df}
+.office-map .photo-floor-result strong{font-size:clamp(16px,2.3vw,29px);font-variant-numeric:tabular-nums;color:#fff}
+.office-map .photo-floor-result span{font-size:10px;color:#a6b6c8}
+.office-map .photo-floor-tags{position:absolute;inset:0;z-index:3;pointer-events:none}
+.office-map .photoreal-tag{
+ position:absolute;transform:translate(-50%,-50%);width:clamp(94px,10%,150px);
+ border:1px solid #587089;border-radius:5px;padding:5px 7px;display:grid;gap:2px;
+ background:#080e1de8;color:#fff;text-align:left;
+ box-shadow:0 8px 14px #02050caa,0 0 10px #16e7f521;
+ pointer-events:auto;cursor:pointer;transition:border-color .18s,transform .18s;
+}
+.office-map .photoreal-tag:hover,.office-map .photoreal-tag:focus-visible{
+ z-index:6;transform:translate(-50%,-53%) scale(1.07);border-color:#56f4fe;outline:1px solid #b6f7fa;
+}
+.office-map .photoreal-tag strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.2}
+.office-map .photoreal-tag small{font-size:9px;color:#9eddeb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.office-map .photoreal-tag--running{border-color:#19c993;box-shadow:0 6px 15px #000a,0 0 12px #19c9935a}
+.office-map .photoreal-tag--blocked{border-color:#dc9e40}
+.office-map .photoreal-tag--leader{width:clamp(130px,15%,210px);text-align:center;
+ border-color:#c08ff3;background:#0e1324ed}
+.office-map .photoreal-tag--leader strong{font-size:13px}
+.office-map .photoreal-tag--leader small{font-size:10px}
+.office-map .photoreal-tag:disabled{opacity:.65;cursor:default}
+.office-map .photo-floor-info{position:absolute;right:10px;bottom:10px;z-index:3;
+ font-size:10px;color:#d7e4ed;padding:6px 10px;background:#080e1acd;border-radius:4px}
+.office-map[data-floor-mode="photoreal"] .office-day-result{display:none}
+.office-map[data-floor-mode="details"] .office-scene-shell{min-height:0;padding:125px 12px 12px}
+.office-map[data-floor-mode="details"] .office-day-result{display:flex}
+.office-map[data-floor-mode="details"] .office-rooms{display:grid}
+.office-map[data-floor-mode] .office-floor-legend{margin:0;padding:13px 16px;display:flex;flex-wrap:wrap;gap:13px;background:#080d18;border-top:1px solid #363a4f}
+.office-map[data-floor-mode] .office-floor-legend strong{color:#fff}
+@media(max-width:860px){
+  .office-map .photo-floor-scene{min-width:820px}
+  .office-map .photo-floor-result{left:45%;width:280px;max-width:40%}
+  .office-map[data-floor-mode="details"] .office-rooms{grid-template-columns:1fr}
+}
+@media(max-width:550px){
+  .office-map .floor-view-switch{gap:6px;flex-wrap:wrap;justify-content:start}
+  .office-map .floor-view-switch strong{width:100%}
+  .office-map .photoreal-tag strong{font-size:10px}
+  .office-map .photoreal-tag small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.office-map .photoreal-tag{transition:none}}
+
+.office-map[data-floor-mode="photoreal"] .office-visit-controls{display:none}

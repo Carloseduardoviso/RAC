@@ -37,4 +37,5 @@ window.updateTradingFloorHud = function updateTradingFloorHud(state) {
   byId('officeDayResult').classList.toggle('negative', Number.isFinite(day) && day < 0);
   byId('officeDayCaption').textContent = 'Resultado virtual do dia · não é saldo Binance';
   document.querySelector('.office-map')?.setAttribute('data-paper-running',String(active));
+  window.updatePhotoFloor?.(state);
 };
