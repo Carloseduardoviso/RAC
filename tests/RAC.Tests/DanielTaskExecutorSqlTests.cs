@@ -90,7 +90,7 @@ public sealed class DanielTaskExecutorSqlTests
                 Assert.Equal(1,await tasks.RecoverExpiredAsync(default));
                 var competing=new GabrielTaskExecutor(tasks,messages,new GabrielResearchReporter(messages),_=>Task.FromResult(matrix));
                 var outcomes=await Task.WhenAll(gabriel.ExecuteNextAsync(default),competing.ExecuteNextAsync(default));
-                Assert.Single(outcomes.Where(x=>x));
+                Assert.Single(outcomes,x=>x);
                 Assert.False(await gabriel.ExecuteNextAsync(default));
                 var quantitative=Assert.Single(await messages.ReadInboxAsync("rebeca",linked.Single().Id,10,default));
                 using var quantitativeJson=System.Text.Json.JsonDocument.Parse(quantitative.Content);

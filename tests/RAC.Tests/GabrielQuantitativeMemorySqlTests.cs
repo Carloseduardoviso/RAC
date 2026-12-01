@@ -55,7 +55,7 @@ public sealed class GabrielQuantitativeMemorySqlTests
             await using(var db=new RacDbContext(options))await db.Database.MigrateAsync();
             using var handler=new Handler{Interrupt=true};
             using var http=new HttpClient(handler);
-            var source=new GabrielDynamicHistoricalSource(new GabrielPublicArchiveClient(http),new ResearchQuantitativeExecutionStore(new Factory(options)),new ResearchExecutionManifestStore(new Factory(options)),new IndependentResearchFreezeStore(new Factory(options),new FreezeClock()));
+            var source=new GabrielDynamicHistoricalSource(new GabrielPublicArchiveClient(http),new ResearchQuantitativeExecutionStore(new Factory(options)),new ResearchExecutionManifestStore(new Factory(options)),new IndependentResearchFreezeStore(new Factory(options),new FreezeClock()),new FreezeClock());
             await Assert.ThrowsAsync<HttpRequestException>(()=>source.ReadAsync(["ABCUSDT"],default));
             await using(var db=new RacDbContext(options))Assert.Equal(24,await db.ResearchQuantitativeExecutions.CountAsync());
             await using(var db=new RacDbContext(options))Assert.False(await db.ResearchExecutionManifests.AnyAsync());

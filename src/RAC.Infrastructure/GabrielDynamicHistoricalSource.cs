@@ -1,7 +1,7 @@
 using RAC.Application;
 namespace RAC.Infrastructure;
 
-public sealed class GabrielDynamicHistoricalSource(GabrielPublicArchiveClient archives, ResearchQuantitativeExecutionStore? memory=null, ResearchExecutionManifestStore? manifests=null, IndependentResearchFreezeStore? freezes=null)
+public sealed class GabrielDynamicHistoricalSource(GabrielPublicArchiveClient archives, ResearchQuantitativeExecutionStore? memory=null, ResearchExecutionManifestStore? manifests=null, IndependentResearchFreezeStore? freezes=null, TimeProvider? clock=null)
 {
 
 
@@ -24,7 +24,7 @@ public sealed class GabrielDynamicHistoricalSource(GabrielPublicArchiveClient ar
             });
         if(manifests is not null && memory is null) throw new InvalidOperationException("Manifest persistence requires quantitative memory.");
         if(manifests is not null)
-            await manifests.SaveAsync(symbols,ResearchEngineCatalog.Current.Id,evidence,DateTimeOffset.UtcNow,deadline.Token);
+            await manifests.SaveAsync(symbols,ResearchEngineCatalog.Current.Id,evidence,(clock ?? TimeProvider.System).GetUtcNow(),deadline.Token);
         else if(memory is not null)
             ResearchExecutionManifest.Create(symbols,ResearchEngineCatalog.Current.Id,evidence);
         if(freezes is not null)
@@ -38,7 +38,7 @@ public sealed class GabrielDynamicHistoricalSource(GabrielPublicArchiveClient ar
     }
 
     private async Task RecordAsync(ResearchExperimentPlan.Row row,string hash,DateOnly month,ResearchExperimentReplay.Result result,CancellationToken ct)
-        => await memory!.SaveAsync(row,hash,month,ResearchEngineCatalog.Current.Id,result,DateTimeOffset.UtcNow,ct);
+        => await memory!.SaveAsync(row,hash,month,ResearchEngineCatalog.Current.Id,result,(clock ?? TimeProvider.System).GetUtcNow(),ct);
 
     private async Task<GabrielHistoricalMatrixBuilder.Archive> ReadArchiveAsync(string symbol,int year,int month,CancellationToken ct)
     {

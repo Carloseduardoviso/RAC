@@ -56,7 +56,7 @@ public sealed class GabrielEligibleFreezeSqlTests
             using var handler=new Handler();
             using var http=new HttpClient(handler);
             var factory=new Factory(options);
-            var source=new GabrielDynamicHistoricalSource(new GabrielPublicArchiveClient(http),new ResearchQuantitativeExecutionStore(factory),new ResearchExecutionManifestStore(factory),new IndependentResearchFreezeStore(factory,new FreezeClock()));
+            var source=new GabrielDynamicHistoricalSource(new GabrielPublicArchiveClient(http),new ResearchQuantitativeExecutionStore(factory),new ResearchExecutionManifestStore(factory),new IndependentResearchFreezeStore(factory,new FreezeClock()),new FreezeClock());
             var first=await source.ReadAsync(["ABCUSDT"],default);
             var candidates=RAC.Application.GabrielStrategyRanking.FreezePairs(RAC.Application.GabrielExperimentMatrix.Read(first,["ABCUSDT"]));
             Assert.NotEmpty(candidates);
