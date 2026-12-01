@@ -27,6 +27,62 @@ public sealed class IndependentResearchFreezeStoreSqlTests
         }
     }
     [Fact]
+    public async Task AuditedApprovalConsumesPersistedEvidenceOnly()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_RESEARCH_APPROVAL_TEST_"+Guid.NewGuid().ToString("N")+";Integrated Security=True;TrustServerCertificate=True").Options;
+        var factory=new Factory(options);
+        await using var db=factory.CreateDbContext();
+        try
+        {
+            await db.Database.MigrateAsync();
+            await db.Database.ExecuteSqlRawAsync("CREATE TABLE rac.ResearchApprovalUses (ApprovalId uniqueidentifier PRIMARY KEY, Reviewer nvarchar(100) NOT NULL, CohortDigest nvarchar(64) NOT NULL, ConsumedUtc datetimeoffset NOT NULL)");
+            var symbols=new[]{"ABCUSDT"};var plan=ResearchExperimentPlan.Build(symbols);
+            var engine=ResearchEngineCatalog.Current.Id;
+            var now=new DateTimeOffset(2026,11,25,0,0,0,TimeSpan.Zero);var clock=new Clock(now);
+            var historical=plan.SelectMany(row=>Enumerable.Range(5,6).Select(m=>new ResearchExecutionManifest.Evidence(row,new DateOnly(2026,m,1),new string('A',64)))).ToArray();
+            var manifest=ResearchExecutionManifest.Create(symbols,engine,historical);
+            var executions=new ResearchQuantitativeExecutionStore(factory);
+            foreach(var item in historical)await executions.SaveAsync(item.Row,item.SourceSha256,item.Month,engine,new ResearchExperimentReplay.Result(0,0,0,0,null,0,false),now,default);
+            await new ResearchExecutionManifestStore(factory).SaveAsync(symbols,engine,historical,now,default);
+            var stress=plan.First(x=>x.Parameters.SlippagePctPerSide==.20m);
+            var freezes=new IndependentResearchFreezeStore(factory,clock);
+            var ids=await freezes.SavePairAsync(stress,manifest.Id,default);
+            clock.Now=new DateTimeOffset(2027,6,1,0,0,0,TimeSpan.Zero);
+            foreach(var frozen in await db.IndependentResearchFreezes.ToListAsync())
+            {
+                var parameters=System.Text.Json.JsonSerializer.Deserialize<ResearchBacktestParameters.Experiment>(frozen.ParametersJson)!;
+                var row=new ResearchExperimentPlan.Row(frozen.Symbol,parameters);
+                foreach(var month in Enumerable.Range(0,6).Select(i=>new DateOnly(2026,12,1).AddMonths(i)))
+                {
+                    var evidence=new IndependentResearchGate.Evidence(month,(parameters.FeePctPerSide+parameters.SlippagePctPerSide)/100,6,30,10,1,false);
+                    var hash=new string('B',64);var id=ResearchExperimentExecutionIdentity.Create(row,hash,month,ResearchExperimentReplay.HistoricalEngineVersion);
+                    db.IndependentResearchEvidence.Add(new RAC.Domain.IndependentResearchEvidenceRecord{ExecutionId=id,FreezeId=frozen.FreezeId,SourceSha256=hash,Month=month,EvidenceJson=System.Text.Json.JsonSerializer.Serialize(evidence),Digest=IndependentResearchArchiveEvidence.Digest(id,frozen.FreezeId,evidence),RecordedUtc=clock.Now});
+                }
+            }
+            await db.SaveChangesAsync();
+            var review=await new IndependentResearchReviewReader(factory,freezes,clock).ReadAsync(stress,manifest.Id,default);
+            var approval=new IndependentResearchHumanApproval.Evidence(Guid.NewGuid(),"reviewer",review.ApprovalDigest,clock.Now);
+            await using(var tx=await db.Database.BeginTransactionAsync())
+            {
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval with {CohortDigest=new string('F',64)},"reviewer",true,stress,manifest.Id,clock));
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",false,stress,manifest.Id,clock));
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"other",true,stress,manifest.Id,clock));
+                Assert.False((await IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",true,stress,manifest.Id,clock)).TradingAuthorized);
+                await tx.CommitAsync();
+            }
+            await using(var tx=await db.Database.BeginTransactionAsync())
+            {
+                var duplicate=await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",true,stress,manifest.Id,clock));
+                Assert.Equal(2627,duplicate.Number);
+                await tx.RollbackAsync();
+            }
+            Assert.False(await db.TestnetOrders.AnyAsync());
+        }
+        finally{await db.Database.EnsureDeletedAsync();}
+    }
+
+    [Fact]
     public async Task FreezeRequiresVerifiedEvidenceAndRejectsLateRegistration()
     {
         if(!OperatingSystem.IsWindows())return;
