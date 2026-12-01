@@ -85,6 +85,30 @@ public sealed class RacAnaCapitalCycleSqlTests
                 Assert.Equal(2,await check.AnaAdvisories.CountAsync());
                 Assert.False(await check.TestnetOrders.AnyAsync());
             }
+            if(scenario=="matched")
+            {
+                var later=now.AddMinutes(6);
+                var expired=await cycle.RunAsync(later,age,default);
+                Assert.Equal("RISK_REVIEW_REQUIRED",expired.Status);
+                Assert.Contains("CAPITAL:NO_CARLOS_REPORT",expired.Reasons);
+                Assert.Contains("CAPITAL:CURRENT_HEALTH_REVIEW_REQUIRED",expired.Reasons);
+                await using(var update=new RacDbContext(options))
+                {
+                    var account=await update.PaperAccounts.SingleAsync();
+                    account.UpdatedUtc=later;
+                    account.LastCycleUtc=later;
+                    await update.SaveChangesAsync();
+                }
+                var fresh=RafaelFinancialReport.Create(Guid.NewGuid(),later,await reader.ReadAsync(default),new(30m,40m,15m),age,.01m);
+                await messages.SaveAsync(fresh,default);
+                await messages.SaveAsync(CarlosFinancialAdvisoryReport.Create(Guid.NewGuid(),new CarlosFinancialEvidenceResult("HUMAN_REVIEW_REQUIRED",[fresh.Id],["HUMAN_REVIEW_REQUIRED"]),later),default);
+                var recovered=await cycle.RunAsync(later,age,default);
+                Assert.Contains("CAPITAL:PERSISTED_EVIDENCE_MATCHED",recovered.Reasons);
+                Assert.DoesNotContain("CAPITAL:CURRENT_HEALTH_REVIEW_REQUIRED",recovered.Reasons);
+                Assert.False(recovered.TradingAuthorized);
+                Assert.Equal(3,await check.AnaAdvisories.CountAsync());
+                Assert.False(await check.TestnetOrders.AnyAsync());
+            }
             if(scenario=="missing")
             {
                 await messages.SaveAsync(report,default);
