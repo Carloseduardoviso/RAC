@@ -41,7 +41,12 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
             .Select(x => new { Side = x.Key, Count = x.Count() })
             .ToListAsync(ct);
         var alerts = await db.AuditEvents.AsNoTracking()
-            .Where(x => (x.EventType == "PAPER_RISK_LOCK" || x.EventType == "PAPER_RECOVERY_DECISION"))
+            .Where(x => x.EventType == "PAPER_RISK_LOCK")
+            .OrderByDescending(x => x.CreatedUtc).Take(5)
+            .Select(x => new IncidentEvidence(x.EventType, x.Description, x.CreatedUtc))
+            .ToArrayAsync(ct);
+        var decisions = await db.AuditEvents.AsNoTracking()
+            .Where(x => x.EventType == "PAPER_RECOVERY_DECISION")
             .OrderByDescending(x => x.CreatedUtc).Take(5)
             .Select(x => new IncidentEvidence(x.EventType, x.Description, x.CreatedUtc))
             .ToArrayAsync(ct);
@@ -100,7 +105,7 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
             Positions: positions.Select(x => new PositionEvidence(
                 x.Symbol, x.Quantity, x.EntryPriceBrl, x.LastPriceBrl,
                 x.StopPriceBrl, x.OpenedUtc, x.Quantity * x.LastPriceBrl)).ToArray(),
-            Incidents: alerts,
+            Incidents: alerts.Concat(decisions).OrderByDescending(x => x.CreatedUtc).ToArray(),
             RequiredNextStep: "Investigar incidente e posição; revisão humana com justificativa. Esta rota não desbloqueia PAPER.", RecoveryPreview: preview);
     }
 }

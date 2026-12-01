@@ -48,7 +48,19 @@ public sealed class PaperRecoveryDecisionServiceTests
             var audit = await verify.AuditEvents.SingleAsync();
             Assert.Equal("PAPER_RECOVERY_DECISION", audit.EventType);
             Assert.Contains("REQUEST_RECOVERY_REVIEW", audit.Description);
-            Assert.Contains("unlockPermitted", audit.Description);
+            using var payload = System.Text.Json.JsonDocument.Parse(audit.Description);
+            Assert.False(payload.RootElement.GetProperty("unlockPermitted").GetBoolean());
+            Assert.Equal(version, Convert.ToBase64String(account.RowVersion));
+            verify.AuditEvents.Add(new AuditEvent { EventType = "PAPER_RISK_LOCK", Description = "Original incident", CreatedUtc = DateTimeOffset.UtcNow.AddDays(-1) });
+            await verify.SaveChangesAsync();
+            for (var i = 0; i < 5; i++)
+                await service.RecordAsync(principal, new("KEEP_LOCKED", "Preserve lock pending independent review.", version), CancellationToken.None);
+            var dossier = await new PaperRiskReviewService(new Factory(options)).SnapshotAsync(CancellationToken.None);
+            Assert.Contains(dossier.Incidents, x => x.Type == "PAPER_RISK_LOCK" && x.Description == "Original incident");
+            Assert.Equal(5, dossier.Incidents.Count(x => x.Type == "PAPER_RECOVERY_DECISION"));
+            Assert.False(dossier.UnlockPermitted);
+            Assert.True(dossier.PaperRiskLocked);
+            Assert.False(dossier.PaperRunning);
             Assert.Empty(await verify.TestnetOrders.ToArrayAsync());
         }
         finally
