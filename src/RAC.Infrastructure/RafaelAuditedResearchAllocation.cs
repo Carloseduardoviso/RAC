@@ -44,7 +44,7 @@ public sealed class RafaelAuditedResearchAllocation(
         // IndependentValidation is an explicit, separately verified agent input.
         var guarded = agents.Select(a => a with
         {
-            IndependentValidation = eligible && a.IndependentValidation
+            IndependentValidation = eligible && a.IndependentValidation && RacOrganization.InitialTradingAgents.Any(agent => agent.Id == a.AgentId && agent.Name + "USDT" == stress.Symbol)
         }).ToArray();
         var allocations = RafaelCapitalDistribution.Evaluate(snapshot, limits, guarded);
         return new Result(review.Classification.Status, review.Deterioration.Status,

@@ -66,7 +66,7 @@ public sealed class RafaelAuditedResearchAllocationTests
         try
         {
             await db.Database.MigrateAsync();
-            var symbols = new[] { "ABCUSDT" };
+            var symbols = new[] { "BTCUSDT" };
             var plan = ResearchExperimentPlan.Build(symbols);
             var engine = ResearchEngineCatalog.Current.Id;
             var initial = new DateTimeOffset(2026, 11, 25, 0, 0, 0, TimeSpan.Zero);
@@ -89,12 +89,12 @@ public sealed class RafaelAuditedResearchAllocationTests
             var limits = new RafaelAllocationLimits(30m, 40m, 15m);
             RafaelAgentEvidence[] agents =
             [
-                new("alpha", 10m, 1m, true),
-                new("beta", 0m, .8m, true),
-                new("gamma", 0m, 1m, false)
+                new("market-btc", 10m, 1m, true),
+                new("market-eth", 0m, .8m, true),
+                new("market-sol", 0m, 1m, false)
             ];
 
-            // Even if all evidence exists prematurely, the six-month validation gate remains closed.
+            // Without complete evidence, the six-month validation gate remains closed.
             var pending = await bridge.EvaluateAsync(stress, manifest.Id, snapshot, limits, agents);
             Assert.Equal("VALIDATION_PENDING", pending.ResearchStatus);
             Assert.All(pending.Allocations, a => Assert.Equal(0m, a.ResearchAmount));
@@ -133,10 +133,10 @@ public sealed class RafaelAuditedResearchAllocationTests
             Assert.Equal("NO_ALERT", reviewed.DeteriorationStatus);
             Assert.Equal(64, reviewed.ApprovalDigest.Length);
             Assert.False(reviewed.TradingAuthorized);
-            Assert.Equal(20m, reviewed.Allocations.Sum(x => x.ResearchAmount));
-            Assert.Equal(5m, reviewed.Allocations.Single(x => x.AgentId == "alpha").ResearchAmount);
-            Assert.Equal(15m, reviewed.Allocations.Single(x => x.AgentId == "beta").ResearchAmount);
-            Assert.Equal(0m, reviewed.Allocations.Single(x => x.AgentId == "gamma").ResearchAmount);
+            Assert.Equal(5m, reviewed.Allocations.Sum(x => x.ResearchAmount));
+            Assert.Equal(5m, reviewed.Allocations.Single(x => x.AgentId == "market-btc").ResearchAmount);
+            Assert.Equal(0m, reviewed.Allocations.Single(x => x.AgentId == "market-eth").ResearchAmount);
+            Assert.Equal(0m, reviewed.Allocations.Single(x => x.AgentId == "market-sol").ResearchAmount);
             Assert.All(reviewed.Allocations, a => Assert.False(a.TradingAuthorized));
 
             var locked = await bridge.EvaluateAsync(stress, manifest.Id,
