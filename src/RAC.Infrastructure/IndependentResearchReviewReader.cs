@@ -11,6 +11,8 @@ public sealed class IndependentResearchReviewReader(IDbContextFactory<RacDbConte
         public bool TradingAuthorized=>false;
     }
     public async Task<Review> ReadAsync(ResearchExperimentPlan.Row stress,string manifestId,CancellationToken ct)
+        => (await ReadAuditedAsync(stress,manifestId,ct)).Review;
+    internal async Task<(Review Review,string Cohort,IReadOnlyList<IndependentResearchGate.Evidence> Evidence)> ReadAuditedAsync(ResearchExperimentPlan.Row stress,string manifestId,CancellationToken ct)
     {
         var ids=await freezes.AuditPairAsync(stress,manifestId,ct);
         var now=clock.GetUtcNow();
@@ -33,6 +35,6 @@ public sealed class IndependentResearchReviewReader(IDbContextFactory<RacDbConte
             evidence.Add(metrics);
         }
         var cohort=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {ManifestId=manifestId,FreezeIds=keys.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),EvidenceDigests=records.Select(x=>x.Digest).OrderBy(x=>x,StringComparer.Ordinal).ToArray()})));
-        return new(IndependentResearchClassification.Evaluate(evidence,now),IndependentResearchDeterioration.Evaluate(evidence),IndependentResearchRecommendations.Evaluate(evidence,now),IndependentResearchHumanApproval.Digest(cohort,evidence));
+        return (new Review(IndependentResearchClassification.Evaluate(evidence,now),IndependentResearchDeterioration.Evaluate(evidence),IndependentResearchRecommendations.Evaluate(evidence,now),IndependentResearchHumanApproval.Digest(cohort,evidence)),cohort,evidence.AsReadOnly());
     }
 }
