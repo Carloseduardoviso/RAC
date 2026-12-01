@@ -65,6 +65,19 @@ public sealed class RacAnaCapitalCycleSqlTests
             Assert.Single(await check.AnaAdvisories.ToListAsync());
             Assert.Equal(scenario=="changed"?90m:100m,(await check.PaperAccounts.SingleAsync()).CashBrl);
             Assert.False(await check.TestnetOrders.AnyAsync());
+            if(scenario=="missing")
+            {
+                await messages.SaveAsync(report,default);
+                var recovered=await cycle.RunAsync(now,age,default);
+                Assert.Contains("CAPITAL:PERSISTED_EVIDENCE_MATCHED",recovered.Reasons);
+                Assert.DoesNotContain("CAPITAL:RAFAEL_EVIDENCE_MISSING_OR_AMBIGUOUS",recovered.Reasons);
+                Assert.False(recovered.TradingAuthorized);
+                Assert.Equal(2,await check.AnaAdvisories.CountAsync());
+                var repeated=await cycle.RunAsync(now,age,default);
+                Assert.Equal(RacAnaAdvisoryFingerprint.Compute(recovered),RacAnaAdvisoryFingerprint.Compute(repeated));
+                Assert.Equal(2,await check.AnaAdvisories.CountAsync());
+                Assert.False(await check.TestnetOrders.AnyAsync());
+            }
         }
         finally { await using var db=new RacDbContext(options); await db.Database.EnsureDeletedAsync(); }
     }
