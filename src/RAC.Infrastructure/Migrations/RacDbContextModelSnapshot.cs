@@ -235,12 +235,19 @@ namespace RAC.Infrastructure.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<string>("WindowVersion")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)")
+                        .HasDefaultValue("V1");
+
                     b.HasKey("FreezeId");
 
-                    b.HasIndex("ConfigurationId")
-                        .IsUnique();
-
                     b.HasIndex("ManifestId");
+
+                    b.HasIndex("ConfigurationId", "WindowVersion")
+                        .IsUnique();
 
                     b.ToTable("IndependentResearchFreezes", "rac", t =>
                         {

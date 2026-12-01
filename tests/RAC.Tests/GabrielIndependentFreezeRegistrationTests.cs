@@ -31,4 +31,25 @@ public sealed class GabrielIndependentFreezeRegistrationTests
         }).Build();
         Assert.Throws<InvalidOperationException>(()=>new ServiceCollection().AddGabrielDynamicHistoricalSource(config));
     }
+    [Theory]
+    [InlineData(false,false)]
+    [InlineData(true,false)]
+    [InlineData(true,true)]
+    [InlineData(false,true)]
+    public void CollectionRequiresExplicitOptIn(bool freeze,bool collect)
+    {
+        var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>
+        {
+            ["Specialists:Gabriel:DynamicHistoricalEnabled"]="true",
+            ["Specialists:Gabriel:QuantitativeMemoryEnabled"]="true",
+            ["Specialists:Gabriel:IndependentFreezeEnabled"]=freeze.ToString(),
+            ["Specialists:Gabriel:IndependentCollectionEnabled"]=collect.ToString(),
+            ["Specialists:Gabriel:IndependentWindowVersion"]="V2"
+        }).Build();
+        var services=new ServiceCollection();
+        if(collect && !freeze){Assert.Throws<InvalidOperationException>(()=>services.AddGabrielDynamicHistoricalSource(config));return;}
+        services.AddGabrielDynamicHistoricalSource(config);
+        Assert.Equal(collect,services.Any(x=>x.ServiceType==typeof(IndependentResearchCollector)));
+        Assert.Equal(collect,services.Any(x=>x.ImplementationType==typeof(IndependentResearchCollectorWorker)));
+    }
 }

@@ -1,4 +1,4 @@
-﻿using RAC.Application;
+using RAC.Application;
 using System.Text;
 using System.Security.Cryptography;
 namespace RAC.Infrastructure;
@@ -9,6 +9,17 @@ public sealed class GabrielPublicArchiveClient(HttpClient http)
     {
         ResearchExperimentPlan.Build(new[]{symbol});
         if(year!=2026 || month is <5 or >10) throw new ArgumentOutOfRangeException(nameof(month));
+        return await DownloadMonthAsync(symbol,year,month,ct);
+    }
+    public Task<GabrielHistoricalMatrixBuilder.Archive> ReadIndependentAsync(string symbol,DateOnly month,IndependentResearchWindow window,DateTimeOffset now,CancellationToken ct)
+    {
+        ResearchExperimentPlan.Build(new[]{symbol});
+        if((window!=IndependentResearchWindow.V1 && window!=IndependentResearchWindow.V2) || !window.ContainsMonth(month) || month.AddMonths(1)>DateOnly.FromDateTime(now.UtcDateTime))
+            throw new ArgumentException("Independent month is not complete or outside the window.");
+        return DownloadMonthAsync(symbol,month.Year,month.Month,ct);
+    }
+    private async Task<GabrielHistoricalMatrixBuilder.Archive> DownloadMonthAsync(string symbol,int year,int month,CancellationToken ct)
+    {
         var name=$"{symbol}-1m-{year:D4}-{month:D2}.zip";
         var url=$"https://data.binance.vision/data/spot/monthly/klines/{symbol}/1m/{name}";
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(ct);

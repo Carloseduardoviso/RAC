@@ -91,6 +91,122 @@ public sealed class IndependentResearchFreezeStoreSqlTests
     }
 
     [Fact]
+    public async Task CollectorResumesAfterInterruptedArchiveDownload()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_RESEARCH_APPROVAL_TEST_"+Guid.NewGuid().ToString("N")+";Integrated Security=True;TrustServerCertificate=True").Options;
+        var factory=new Factory(options);
+        await using var db=factory.CreateDbContext();
+        try
+        {
+            await db.Database.MigrateAsync();
+            await db.Database.ExecuteSqlRawAsync("CREATE TABLE rac.ResearchApprovalUses (ApprovalId uniqueidentifier PRIMARY KEY, Reviewer nvarchar(100) NOT NULL, CohortDigest nvarchar(64) NOT NULL, ConsumedUtc datetimeoffset NOT NULL)");
+            var symbols=new[]{"ABCUSDT"};var plan=ResearchExperimentPlan.Build(symbols);
+            var engine=ResearchEngineCatalog.Current.Id;
+            var now=new DateTimeOffset(2026,12,25,0,0,0,TimeSpan.Zero);var clock=new Clock(now);
+            var historical=plan.SelectMany(row=>Enumerable.Range(5,6).Select(m=>new ResearchExecutionManifest.Evidence(row,new DateOnly(2026,m,1),new string('A',64)))).ToArray();
+            var manifest=ResearchExecutionManifest.Create(symbols,engine,historical);
+            var executions=new ResearchQuantitativeExecutionStore(factory);
+            foreach(var item in historical)await executions.SaveAsync(item.Row,item.SourceSha256,item.Month,engine,new ResearchExperimentReplay.Result(0,0,0,0,null,0,false),now,default);
+            await new ResearchExecutionManifestStore(factory).SaveAsync(symbols,engine,historical,now,default);
+            var stress=plan.First(x=>x.Parameters.SlippagePctPerSide==.20m);
+            var freezes=new IndependentResearchFreezeStore(factory,clock,IndependentResearchWindow.V2);
+            var ids=await freezes.SavePairAsync(stress,manifest.Id,default);
+            using var handler=new CollectionArchiveHandler();
+            using var http=new HttpClient(handler);
+            var collector=new IndependentResearchCollector(factory,freezes,new IndependentResearchEvidenceStore(factory,freezes,clock),new GabrielPublicArchiveClient(http),clock);
+            Assert.Equal(0,await collector.CollectAsync(default));
+            Assert.Equal(0,handler.Calls);
+            clock.Now=new DateTimeOffset(2027,2,1,0,0,0,TimeSpan.Zero);
+            await Assert.ThrowsAsync<HttpRequestException>(()=>collector.CollectAsync(default));
+            Assert.Equal(0,await db.IndependentResearchEvidence.CountAsync());
+            Assert.Equal(2,await collector.CollectAsync(default));
+            Assert.Equal(2,await db.IndependentResearchEvidence.CountAsync());
+            var calls=handler.Calls;
+            Assert.Equal(0,await collector.CollectAsync(default));
+            Assert.Equal(calls,handler.Calls);
+            Assert.False(await db.TestnetOrders.AnyAsync());
+        }
+        finally{await db.Database.EnsureDeletedAsync();}
+    }
+    private sealed class CollectionArchiveHandler:HttpMessageHandler
+    {
+        public int Calls;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
+        {
+            Calls++;
+            if(Calls==1)return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable));
+            using var stream=new MemoryStream();
+            using(var zip=new System.IO.Compression.ZipArchive(stream,System.IO.Compression.ZipArchiveMode.Create,true))
+            using(var writer=new StreamWriter(zip.CreateEntry("ABCUSDT-1m-2027-01.csv").Open()))
+            {
+                var start=new DateTimeOffset(2027,1,1,0,0,0,TimeSpan.Zero).ToUnixTimeMilliseconds()*1000;
+                for(var i=0;i<31*1440;i++){var t=start+i*60000000L;writer.WriteLine($"{t},1,1,1,1,100, {t+59999999},100,1,0,0,0".Replace(", ",","));}
+            }
+            var bytes=stream.ToArray();
+            var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+            HttpContent content=request.RequestUri!.AbsolutePath.EndsWith(".CHECKSUM")?new StringContent(hash+"  ABCUSDT-1m-2027-01.zip"):new ByteArrayContent(bytes);
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK){Content=content});
+        }
+    }
+
+    [Fact]
+    public async Task V2AuditedApprovalConsumesPersistedEvidenceOnly()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_RESEARCH_APPROVAL_TEST_"+Guid.NewGuid().ToString("N")+";Integrated Security=True;TrustServerCertificate=True").Options;
+        var factory=new Factory(options);
+        await using var db=factory.CreateDbContext();
+        try
+        {
+            await db.Database.MigrateAsync();
+            await db.Database.ExecuteSqlRawAsync("CREATE TABLE rac.ResearchApprovalUses (ApprovalId uniqueidentifier PRIMARY KEY, Reviewer nvarchar(100) NOT NULL, CohortDigest nvarchar(64) NOT NULL, ConsumedUtc datetimeoffset NOT NULL)");
+            var symbols=new[]{"ABCUSDT"};var plan=ResearchExperimentPlan.Build(symbols);
+            var engine=ResearchEngineCatalog.Current.Id;
+            var now=new DateTimeOffset(2026,12,25,0,0,0,TimeSpan.Zero);var clock=new Clock(now);
+            var historical=plan.SelectMany(row=>Enumerable.Range(5,6).Select(m=>new ResearchExecutionManifest.Evidence(row,new DateOnly(2026,m,1),new string('A',64)))).ToArray();
+            var manifest=ResearchExecutionManifest.Create(symbols,engine,historical);
+            var executions=new ResearchQuantitativeExecutionStore(factory);
+            foreach(var item in historical)await executions.SaveAsync(item.Row,item.SourceSha256,item.Month,engine,new ResearchExperimentReplay.Result(0,0,0,0,null,0,false),now,default);
+            await new ResearchExecutionManifestStore(factory).SaveAsync(symbols,engine,historical,now,default);
+            var stress=plan.First(x=>x.Parameters.SlippagePctPerSide==.20m);
+            var freezes=new IndependentResearchFreezeStore(factory,clock,IndependentResearchWindow.V2);
+            var ids=await freezes.SavePairAsync(stress,manifest.Id,default);
+            clock.Now=new DateTimeOffset(2027,7,1,0,0,0,TimeSpan.Zero);
+            foreach(var frozen in await db.IndependentResearchFreezes.ToListAsync())
+            {
+                var parameters=System.Text.Json.JsonSerializer.Deserialize<ResearchBacktestParameters.Experiment>(frozen.ParametersJson)!;
+                var row=new ResearchExperimentPlan.Row(frozen.Symbol,parameters);
+                foreach(var month in Enumerable.Range(0,6).Select(i=>new DateOnly(2027,1,1).AddMonths(i)))
+                {
+                    var evidence=new IndependentResearchGate.Evidence(month,(parameters.FeePctPerSide+parameters.SlippagePctPerSide)/100,6,30,10,1,false);
+                    var hash=new string('B',64);var id=IndependentResearchArchiveEvidence.ExecutionIdentity(row,hash,month,frozen.FreezeId,IndependentResearchWindow.V2);
+                    db.IndependentResearchEvidence.Add(new RAC.Domain.IndependentResearchEvidenceRecord{ExecutionId=id,FreezeId=frozen.FreezeId,SourceSha256=hash,Month=month,EvidenceJson=System.Text.Json.JsonSerializer.Serialize(evidence),Digest=IndependentResearchArchiveEvidence.Digest(id,frozen.FreezeId,evidence),RecordedUtc=clock.Now});
+                }
+            }
+            await db.SaveChangesAsync();
+            var review=await new IndependentResearchReviewReader(factory,freezes,clock).ReadAsync(stress,manifest.Id,default);
+            var approval=new IndependentResearchHumanApproval.Evidence(Guid.NewGuid(),"reviewer",review.ApprovalDigest,clock.Now);
+            await using(var tx=await db.Database.BeginTransactionAsync())
+            {
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval with {CohortDigest=new string('F',64)},"reviewer",true,stress,manifest.Id,clock,window:IndependentResearchWindow.V2));
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",false,stress,manifest.Id,clock,window:IndependentResearchWindow.V2));
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"other",true,stress,manifest.Id,clock,window:IndependentResearchWindow.V2));
+                Assert.False((await IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",true,stress,manifest.Id,clock,window:IndependentResearchWindow.V2)).TradingAuthorized);
+                await tx.CommitAsync();
+            }
+            await using(var tx=await db.Database.BeginTransactionAsync())
+            {
+                var duplicate=await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",true,stress,manifest.Id,clock,window:IndependentResearchWindow.V2));
+                Assert.Equal(2627,duplicate.Number);
+                await tx.RollbackAsync();
+            }
+            Assert.False(await db.TestnetOrders.AnyAsync());
+        }
+        finally{await db.Database.EnsureDeletedAsync();}
+    }
+
+    [Fact]
     public async Task FreezeRequiresVerifiedEvidenceAndRejectsLateRegistration()
     {
         if(!OperatingSystem.IsWindows())return;
@@ -282,6 +398,17 @@ public sealed class IndependentResearchFreezeStoreSqlTests
             Assert.Equal(id,frozen.FreezeId);
             Assert.Equal(now,frozen.FrozenUtc);
             Assert.Equal(10,await check.IndependentResearchFreezes.CountAsync());
+            var v2=new IndependentResearchFreezeStore(factory,clock,IndependentResearchWindow.V2);
+            var v2ids=await v2.SavePairAsync(stress,manifest.Id,default);
+            Assert.Empty(v2ids.Intersect(pairs[0]));
+            Assert.Equal(v2ids.ToArray(),(await v2.SavePairAsync(stress,manifest.Id,default)).ToArray());
+            Assert.Equal(pairs[0].ToArray(),(await store.AuditPairAsync(stress,manifest.Id,default)).ToArray());
+            Assert.Equal(v2ids.ToArray(),(await v2.AuditPairAsync(stress,manifest.Id,default)).ToArray());
+            Assert.Equal(10,await check.IndependentResearchFreezes.CountAsync(x=>x.WindowVersion=="V1"));
+            Assert.Equal(2,await check.IndependentResearchFreezes.CountAsync(x=>x.WindowVersion=="V2"));
+            clock.Now=new DateTimeOffset(2027,1,1,0,0,0,TimeSpan.Zero);
+            await Assert.ThrowsAsync<ArgumentException>(()=>v2.SavePairAsync(stress,manifest.Id,default));
+            Assert.Equal(v2ids.ToArray(),(await v2.AuditPairAsync(stress,manifest.Id,default)).ToArray());
             Assert.False(await check.TestnetOrders.AnyAsync());
         }
         finally

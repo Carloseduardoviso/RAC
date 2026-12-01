@@ -5,9 +5,10 @@ public static class IndependentResearchGate
 {
     public record Evidence(DateOnly Month, decimal Cost, int Trades, decimal Profit, decimal Loss, decimal DrawdownPct, bool Unresolved);
     // Converts a replay into gate evidence; provenance and freeze audit remain separate requirements.
-    public static Evidence ReplayMonth(DateOnly month,ResearchExperimentPlan.Row row,IReadOnlyList<ResearchExperimentReplay.Minute> data,CancellationToken ct=default)
+    public static Evidence ReplayMonth(DateOnly month,ResearchExperimentPlan.Row row,IReadOnlyList<ResearchExperimentReplay.Minute> data,CancellationToken ct=default,IndependentResearchWindow? window=null)
     {
-        if(month.Day!=1 || month<new DateOnly(2026,12,1) || month>=new DateOnly(2027,6,1))
+        window ??= IndependentResearchWindow.V1;
+        if(window != IndependentResearchWindow.V1 && window != IndependentResearchWindow.V2 || !window.ContainsMonth(month))
             throw new ArgumentException("Outside independent validation window.",nameof(month));
         _=ResearchExperimentIdentity.Create(row);
         if(data.Count!=DateTime.DaysInMonth(month.Year,month.Month)*1440)
@@ -16,10 +17,12 @@ public static class IndependentResearchGate
         return new Evidence(month,(row.Parameters.FeePctPerSide+row.Parameters.SlippagePctPerSide)/100,
             result.Summary.Trades,result.RealizedProfit,result.RealizedLoss,result.Summary.DrawdownPct,result.Summary.Unresolved);
     }
-    public static string[] Evaluate(IReadOnlyList<Evidence> rows, DateTimeOffset? asOf=null)
+    public static string[] Evaluate(IReadOnlyList<Evidence> rows, DateTimeOffset? asOf=null,IndependentResearchWindow? window=null)
     {
         var reasons=new List<string>();
-        var months=Enumerable.Range(0,6).Select(i=>new DateOnly(2026,12,1).AddMonths(i)).ToArray();
+        window ??= IndependentResearchWindow.V1;
+        if(window != IndependentResearchWindow.V1 && window != IndependentResearchWindow.V2) throw new ArgumentException("Unknown research window.",nameof(window));
+        var months=Enumerable.Range(0,6).Select(i=>window.Start.AddMonths(i)).ToArray();
         var costs=new[]{.0015m,.003m};
         if(rows.Count!=12 || months.Any(m=>costs.Any(c=>rows.Count(r=>r.Month==m && r.Cost==c)!=1)))
             return new[]{"INCOMPLETE_OR_DUPLICATE_EVIDENCE"};

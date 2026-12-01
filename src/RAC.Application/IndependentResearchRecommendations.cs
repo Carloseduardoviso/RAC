@@ -1,4 +1,4 @@
-﻿namespace RAC.Application;
+namespace RAC.Application;
 
 // Recommendations are read-only; no automatic parameter changes or execution.
 public static class IndependentResearchRecommendations
@@ -7,9 +7,9 @@ public static class IndependentResearchRecommendations
     {
         public bool TradingAuthorized=>false;
     }
-    public static Report Evaluate(IReadOnlyList<IndependentResearchGate.Evidence> evidence,DateTimeOffset asOf)
+    public static Report Evaluate(IReadOnlyList<IndependentResearchGate.Evidence> evidence,DateTimeOffset asOf,IndependentResearchWindow? window=null)
     {
-        var classification=IndependentResearchClassification.Evaluate(evidence,asOf);
+        var classification=IndependentResearchClassification.Evaluate(evidence,asOf,window);
         var deterioration=IndependentResearchDeterioration.Evaluate(evidence);
         var actions=new List<string>();
         if(classification.Status=="INVALID_EVIDENCE" || deterioration.Status=="INVALID_EVIDENCE")

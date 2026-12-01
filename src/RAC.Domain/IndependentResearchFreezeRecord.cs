@@ -1,7 +1,8 @@
-﻿namespace RAC.Domain;
+namespace RAC.Domain;
 public sealed class IndependentResearchFreezeRecord
 {
     public string FreezeId {get;set;}="";
+    public string WindowVersion {get;set;}="V1";
     public string ConfigurationId {get;set;}="";
     public string ManifestId {get;set;}="";
     public string EngineVersion {get;set;}="";

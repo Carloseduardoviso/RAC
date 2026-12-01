@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
 using System.Text.Json;
@@ -11,13 +11,13 @@ public sealed class IndependentResearchEvidenceStore(IDbContextFactory<RacDbCont
     {
         var configuration=ResearchExperimentIdentity.Create(row);
         await using var db=await factory.CreateDbContextAsync(ct);
-        var frozen=await db.IndependentResearchFreezes.AsNoTracking().SingleAsync(x=>x.ConfigurationId==configuration,ct);
+        var frozen=await db.IndependentResearchFreezes.AsNoTracking().SingleAsync(x=>x.ConfigurationId==configuration && x.WindowVersion==freezes.Window.Version,ct);
         var stress=row with {Parameters=row.Parameters with {SlippagePctPerSide=.20m}};
         var audited=await freezes.AuditPairAsync(stress,frozen.ManifestId,ct);
         if(!audited.Contains(frozen.FreezeId,StringComparer.Ordinal))throw new InvalidOperationException("Freeze audit mismatch.");
         var now=clock.GetUtcNow();
-        var record=IndependentResearchArchiveEvidence.Replay(row,month,archive,sha256,frozen.ManifestId,frozen.FrozenUtc,now,ct);
-        if(record.FreezeId!=frozen.FreezeId || !IndependentResearchArchiveEvidence.Verify(record,row,frozen.ManifestId,frozen.FrozenUtc))
+        var record=IndependentResearchArchiveEvidence.Replay(row,month,archive,sha256,frozen.ManifestId,frozen.FrozenUtc,now,ct,freezes.Window);
+        if(record.FreezeId!=frozen.FreezeId || !IndependentResearchArchiveEvidence.Verify(record,row,frozen.ManifestId,frozen.FrozenUtc,freezes.Window))
             throw new InvalidOperationException("Invalid independent evidence.");
         for(var attempt=0;;attempt++)
         {

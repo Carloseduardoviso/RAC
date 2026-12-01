@@ -73,7 +73,7 @@ public sealed class RacAnaRecentReview(IDbContextFactory<RacDbContext> factory, 
     {
         if(research is null)return result;
         await using var db=await factory.CreateDbContextAsync(ct);
-        var records=await db.IndependentResearchFreezes.AsNoTracking().OrderBy(x=>x.ConfigurationId).Take(481).ToListAsync(ct);
+        var records=await db.IndependentResearchFreezes.AsNoTracking().Where(x=>x.WindowVersion==research.Window.Version).OrderBy(x=>x.ConfigurationId).Take(481).ToListAsync(ct);
         var findings=new List<string>();
         var invalid=records.Count>480;
         if(invalid)findings.Add("RESEARCH:CAPACITY_EXCEEDED");

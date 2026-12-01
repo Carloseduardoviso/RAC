@@ -95,7 +95,8 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.Property(x=>x.EngineVersion).HasMaxLength(64).IsRequired();
             e.Property(x=>x.Symbol).HasMaxLength(40).IsRequired();
             e.Property(x=>x.ParametersJson).IsRequired();
-            e.HasIndex(x=>x.ConfigurationId).IsUnique();
+            e.Property(x=>x.WindowVersion).HasMaxLength(2).IsRequired().HasDefaultValue("V1");
+            e.HasIndex(x=>new {x.ConfigurationId,x.WindowVersion}).IsUnique();
             e.HasOne<ResearchExecutionManifestRecord>().WithMany().HasForeignKey(x=>x.ManifestId).OnDelete(DeleteBehavior.Restrict);
         });
         model.Entity<ResearchExecutionManifestRecord>(e=>{

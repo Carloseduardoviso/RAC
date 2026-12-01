@@ -33,7 +33,7 @@ public static class RacAnaAdvisoryEndpoints
             var store=context.RequestServices.GetService<IndependentResearchFreezeStore>();
             if(store is null)return Results.StatusCode(503);
             await using var db=await factory.CreateDbContextAsync(ct);
-            var frozen=await db.IndependentResearchFreezes.AsNoTracking().SingleOrDefaultAsync(x=>x.ConfigurationId==configurationId.ToUpperInvariant(),ct);
+            var frozen=await db.IndependentResearchFreezes.AsNoTracking().SingleOrDefaultAsync(x=>x.ConfigurationId==configurationId.ToUpperInvariant() && x.WindowVersion==store.Window.Version,ct);
             if(frozen is null)return Results.NotFound();
             try
             {
