@@ -28,6 +28,11 @@ public sealed class RacAnaPersistedCapitalReview(
         var health=CarlosFinancialConsolidation.Evaluate(stored,now,maxAge,.01m); if(health.Status!="HUMAN_REVIEW_REQUIRED") { invalid=true; reasons.Add("CAPITAL:CURRENT_HEALTH_REVIEW_REQUIRED"); } locked=stored?.Snapshot.RiskLocked==true;
         foreach(var row in rows)
         {
+            if(!input.EvidenceIds.Contains(row.Id))
+            {
+                reasons.Add("CAPITAL:CARLOS_EVIDENCE_NOT_IN_ADVISORY");
+                invalid=true;
+            }
             var message=new RacAgentMessage(row.Id,row.CorrelationId,row.Sender,row.Recipient,
                 row.Kind=="Report"?RacMessageKind.Report:RacMessageKind.RiskNotice,
                 row.Content,row.CreatedUtc);
@@ -62,6 +67,11 @@ public sealed class RacAnaPersistedCapitalReview(
                 reasons.Add("CAPITAL:PERSISTED_EVIDENCE_MISMATCH");
                 invalid=true;
             }
+        }
+        if(stored!=await capital.ReadAsync(ct))
+        {
+            reasons.Add("CAPITAL:SNAPSHOT_CHANGED_DURING_REVIEW");
+            invalid=true;
         }
         if(rows.Count==0) { reasons.Add("CAPITAL:NO_CARLOS_REPORT"); invalid=true; }
         else if(!invalid && !locked) reasons.Add("CAPITAL:PERSISTED_EVIDENCE_MATCHED");
