@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using System.Text.Json;
 namespace RAC.Infrastructure;
@@ -6,7 +6,7 @@ namespace RAC.Infrastructure;
 // Read-only review of a single audited pair. Never grants trading permission.
 public sealed class IndependentResearchReviewReader(IDbContextFactory<RacDbContext> factory,IndependentResearchFreezeStore freezes,TimeProvider clock)
 {
-    public sealed record Review(IndependentResearchClassification.Assessment Classification,IndependentResearchDeterioration.Assessment Deterioration,IndependentResearchRecommendations.Report Recommendations)
+    public sealed record Review(IndependentResearchClassification.Assessment Classification,IndependentResearchDeterioration.Assessment Deterioration,IndependentResearchRecommendations.Report Recommendations,string ApprovalDigest)
     {
         public bool TradingAuthorized=>false;
     }
@@ -32,6 +32,7 @@ public sealed class IndependentResearchReviewReader(IDbContextFactory<RacDbConte
                 throw new InvalidOperationException("Independent evidence audit failed.");
             evidence.Add(metrics);
         }
-        return new(IndependentResearchClassification.Evaluate(evidence,now),IndependentResearchDeterioration.Evaluate(evidence),IndependentResearchRecommendations.Evaluate(evidence,now));
+        var cohort=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {ManifestId=manifestId,FreezeIds=keys.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),EvidenceDigests=records.Select(x=>x.Digest).OrderBy(x=>x,StringComparer.Ordinal).ToArray()})));
+        return new(IndependentResearchClassification.Evaluate(evidence,now),IndependentResearchDeterioration.Evaluate(evidence),IndependentResearchRecommendations.Evaluate(evidence,now),IndependentResearchHumanApproval.Digest(cohort,evidence));
     }
 }

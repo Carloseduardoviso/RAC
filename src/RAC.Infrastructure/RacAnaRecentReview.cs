@@ -96,6 +96,7 @@ public sealed class RacAnaRecentReview(IDbContextFactory<RacDbContext> factory, 
                 findings.Add($"RESEARCH:CLASSIFICATION:{assessment.Classification.Status}");
                 findings.Add($"RESEARCH:DETERIORATION:{assessment.Deterioration.Status}");
                 findings.AddRange(assessment.Recommendations.Actions.Select(x=>$"RESEARCH:ACTION:{x}"));
+                if(assessment.Recommendations.Actions.Contains("REQUEST_ANA_HUMAN_REVIEW"))findings.Add($"RESEARCH:APPROVAL_DIGEST:{assessment.ApprovalDigest}");
                 invalid|=assessment.Classification.Status=="INVALID_EVIDENCE" || assessment.Deterioration.Status is "INVALID_EVIDENCE" or "DETERIORATION_REVIEW_REQUIRED";
                 }
                 catch(Exception ex) when(ex is ArgumentException or InvalidOperationException or System.Text.Json.JsonException)
