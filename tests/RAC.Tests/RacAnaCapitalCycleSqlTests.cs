@@ -10,6 +10,21 @@ public sealed class RacAnaCapitalCycleSqlTests
     private sealed class Factory(DbContextOptions<RacDbContext> options):IDbContextFactory<RacDbContext>
     { public RacDbContext CreateDbContext()=>new(options); }
 
+    private sealed class ChangingFactory(DbContextOptions<RacDbContext> options):IDbContextFactory<RacDbContext>
+    {
+        private int calls;
+        public RacDbContext CreateDbContext()
+        {
+            if(Interlocked.Increment(ref calls)==2)
+            {
+                using var update=new RacDbContext(options);
+                var account=update.PaperAccounts.Single();
+                account.CashBrl=90m; account.LastEquityBrl=90m;
+                update.SaveChanges();
+            }
+            return new RacDbContext(options);
+        }
+    }
     [Theory]
     [InlineData("matched")]
     [InlineData("changed")]
@@ -84,6 +99,18 @@ public sealed class RacAnaCapitalCycleSqlTests
                 Assert.False(recovered.TradingAuthorized);
                 Assert.Equal(2,await check.AnaAdvisories.CountAsync());
                 Assert.False(await check.TestnetOrders.AnyAsync());
+            }
+            if(scenario=="matched")
+            {
+                var input=await new RacAnaRecentReview(factory).ReviewAsync(now,age,default);
+                var drift=await new RacAnaPersistedCapitalReview(factory,new RafaelCapitalReader(new ChangingFactory(options))).ReviewAsync(input,now,age,default);
+                Assert.Equal("RISK_REVIEW_REQUIRED",drift.Status);
+                Assert.Contains("CAPITAL:SNAPSHOT_CHANGED_DURING_REVIEW",drift.Reasons);
+                Assert.False(drift.TradingAuthorized);
+                await using var restore=new RacDbContext(options);
+                var account=await restore.PaperAccounts.SingleAsync();
+                account.CashBrl=100m; account.LastEquityBrl=100m;
+                await restore.SaveChangesAsync();
             }
             if(scenario=="matched")
             {
