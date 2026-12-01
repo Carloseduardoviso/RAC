@@ -18,8 +18,10 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
 {
     private static readonly TimeSpan StartupLimit = TimeSpan.FromSeconds(35);
 
-    [Fact]
-    public async Task Users_roles_csrf_reviews_and_session_revocation_work_over_http()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Users_roles_csrf_reviews_and_session_revocation_work_over_http(bool throughWeb)
     {
         if (!OperatingSystem.IsWindows()) return;
         var dbName = "RAC_MVP1513_HTTP_" + Guid.NewGuid().ToString("N");
@@ -33,6 +35,7 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
             ("reviewer", RacRoles.RiskReviewer), ("viewer", RacRoles.Viewer) };
         var seedIds = new Dictionary<string, Guid>();
         Process? child = null;
+        Process? web = null;
         using var anonymous = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
         try
         {
@@ -86,6 +89,36 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
                 await Task.Delay(200);
             }
             Assert.True(ready, "Disposable API failed to become healthy.");
+            if (throughWeb)
+            {
+                var root = new DirectoryInfo(AppContext.BaseDirectory);
+                while (root != null && !Directory.Exists(Path.Combine(root.FullName, "src", "RAC.Web"))) root = root.Parent;
+                Assert.NotNull(root);
+                var webDll = Path.Combine(root.FullName, "src", "RAC.Web", "bin", "Debug", "net10.0", "RAC.Web.dll");
+                Assert.True(File.Exists(webDll), "Build RAC.Web before HTTP homologation.");
+                using var webListener = new TcpListener(IPAddress.Loopback, 0);
+                webListener.Start();
+                var webPort = ((IPEndPoint)webListener.LocalEndpoint).Port;
+                webListener.Stop();
+                var webStart = new ProcessStartInfo("dotnet") { WorkingDirectory = Path.GetDirectoryName(webDll)!, UseShellExecute = false };
+                webStart.ArgumentList.Add(webDll);
+                webStart.ArgumentList.Add("--urls");
+                webStart.ArgumentList.Add("http://127.0.0.1:" + webPort);
+                webStart.Environment["RacApi__BaseUrl"] = baseUrl;
+                web = Process.Start(webStart);
+                Assert.NotNull(web);
+                baseUrl = "http://127.0.0.1:" + webPort;
+                ready = false;
+                startAt.Restart();
+                while (startAt.Elapsed < StartupLimit && !web.HasExited)
+                {
+                    try { if ((await anonymous.GetAsync(baseUrl + "/api/health")).IsSuccessStatusCode) { ready = true; break; } }
+                    catch (HttpRequestException) { }
+                    catch (TaskCanceledException) { }
+                    await Task.Delay(200);
+                }
+                Assert.True(ready, "Disposable Web proxy failed to become healthy.");
+            }
 
             Assert.Equal(HttpStatusCode.Unauthorized,
                 (await anonymous.GetAsync(baseUrl + "/api/risk/policies")).StatusCode);
@@ -132,7 +165,7 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
             Assert.False(dossier.GetProperty("testnetOrdersEnabled").GetBoolean());
             Assert.Equal(HttpStatusCode.OK,
                 (await admin.Client.GetAsync(baseUrl + "/api/paper/risk-review")).StatusCode);
-            Assert.Equal(HttpStatusCode.MethodNotAllowed,
+            Assert.Equal(throughWeb ? HttpStatusCode.NotFound : HttpStatusCode.MethodNotAllowed,
                 (await admin.Post("/api/paper/risk-review",
                     new { approve = true, justification = "Should not exist" })).StatusCode);
 
@@ -233,6 +266,8 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
         }
         finally
         {
+            if (web is { HasExited: false }) { web.Kill(entireProcessTree: true); await web.WaitForExitAsync(); }
+            web?.Dispose();
             if (child is { HasExited: false })
             {
                 child.Kill(entireProcessTree: true);

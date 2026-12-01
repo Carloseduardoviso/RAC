@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\RAC.Domain\RAC.Domain.csproj" />
     <ProjectReference Include="..\..\src\RAC.Infrastructure\RAC.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\RAC.Api\RAC.Api.csproj" />
+    <ProjectReference Include="..\..\src\RAC.Web\RAC.Web.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>
