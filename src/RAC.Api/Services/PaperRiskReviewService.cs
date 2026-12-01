@@ -16,7 +16,7 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
         DateTimeOffset OpenedUtc, decimal LastRecordedValueBrl);
     public sealed record IncidentEvidence(string Type, string Description, DateTimeOffset CreatedUtc);
     public sealed record ReviewDossier(
-        string Mode, string Status, bool PaperRunning, bool PaperRiskLocked,
+        string Mode, string Status, bool PaperRunning, bool PaperRiskLocked, string AccountVersion,
         bool ReviewApproved, bool UnlockPermitted, bool RealOrdersEnabled,
         bool TestnetOrdersEnabled, string RiskReason, DateTimeOffset ObservedUtc,
         DateTimeOffset? LastPaperCycleUtc, bool ValuationStale,
@@ -80,6 +80,7 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
                 "NO_ACTIVE_PAPER_LOCK",
             PaperRunning: account?.Running ?? false,
             PaperRiskLocked: account?.RiskLocked ?? false,
+            AccountVersion: account is null ? string.Empty : Convert.ToBase64String(account.RowVersion),
             ReviewApproved: false, UnlockPermitted: false,
             RealOrdersEnabled: false, TestnetOrdersEnabled: false,
             RiskReason: account?.RiskReason ?? "Conta PAPER indisponível.",

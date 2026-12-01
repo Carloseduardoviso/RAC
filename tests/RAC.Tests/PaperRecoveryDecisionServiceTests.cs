@@ -1,0 +1,129 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RAC.Api.Security;
+using RAC.Api.Services;
+using RAC.Domain;
+using RAC.Infrastructure;
+
+namespace RAC.Tests;
+
+public sealed class PaperRecoveryDecisionServiceTests
+{
+    private sealed class Factory(DbContextOptions<RacDbContext> options) : IDbContextFactory<RacDbContext>
+    {
+        public RacDbContext CreateDbContext() => new(options);
+    }
+
+    [Fact]
+    public async Task Reviewer_can_record_recommendation_without_changing_locked_account()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var options = Options();
+        try
+        {
+            await using (var db = new RacDbContext(options))
+            {
+                await db.Database.EnsureCreatedAsync();
+                db.PaperAccounts.Add(new PaperAccount { Id = 1, Running = false,
+                    RiskLocked = true, RiskReason = "Falha de rede; revisão obrigatória.", CashBrl = 79m });
+                await db.SaveChangesAsync();
+            }
+            var principal = Principal(RacRoles.RiskReviewer);
+            var service = new PaperRecoveryDecisionService(new Factory(options), Authorization());
+            string version;
+            await using (var db = new RacDbContext(options))
+                version = Convert.ToBase64String((await db.PaperAccounts.AsNoTracking().SingleAsync()).RowVersion);
+
+            await service.RecordAsync(principal,
+                new("REQUEST_RECOVERY_REVIEW", "Evidências revisadas; solicito avaliação independente.", version),
+                CancellationToken.None);
+
+            await using var verify = new RacDbContext(options);
+            var account = await verify.PaperAccounts.AsNoTracking().SingleAsync();
+            Assert.True(account.RiskLocked);
+            Assert.False(account.Running);
+            Assert.Equal(79m, account.CashBrl);
+            var audit = await verify.AuditEvents.SingleAsync();
+            Assert.Equal("PAPER_RECOVERY_DECISION", audit.EventType);
+            Assert.Contains("REQUEST_RECOVERY_REVIEW", audit.Description);
+            Assert.Contains("unlockPermitted", audit.Description);
+            Assert.Empty(await verify.TestnetOrders.ToArrayAsync());
+        }
+        finally
+        {
+            await using var cleanup = new RacDbContext(options);
+            await cleanup.Database.EnsureDeletedAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Unauthorized_invalid_justification_and_stale_snapshot_are_rejected()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var options = Options();
+        try
+        {
+            await using (var db = new RacDbContext(options))
+            {
+                await db.Database.EnsureCreatedAsync();
+                db.PaperAccounts.Add(new PaperAccount { Id = 1, Running = false, RiskLocked = true });
+                await db.SaveChangesAsync();
+            }
+            var service = new PaperRecoveryDecisionService(new Factory(options), Authorization());
+            string version;
+            await using (var db = new RacDbContext(options))
+                version = Convert.ToBase64String((await db.PaperAccounts.AsNoTracking().SingleAsync()).RowVersion);
+            var decision = new PaperRecoveryDecisionService.Decision("KEEP_LOCKED",
+                "Manter bloqueio até concluir investigação independente.", version);
+
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.RecordAsync(
+                Principal(RacRoles.Operator), decision, CancellationToken.None));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.RecordAsync(
+                new ClaimsPrincipal(new ClaimsIdentity()), decision, CancellationToken.None));
+            await Assert.ThrowsAsync<ArgumentException>(() => service.RecordAsync(
+                Principal(RacRoles.RiskReviewer), decision with { Justification = "curta" }, CancellationToken.None));
+            await Assert.ThrowsAsync<ArgumentException>(() => service.RecordAsync(
+                Principal(RacRoles.RiskReviewer), decision with { Recommendation = "UNLOCK" }, CancellationToken.None));
+
+            await using (var db = new RacDbContext(options))
+            {
+                var account = await db.PaperAccounts.SingleAsync();
+                account.CashBrl = 78m;
+                await db.SaveChangesAsync();
+            }
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.RecordAsync(
+                Principal(RacRoles.RiskReviewer), decision, CancellationToken.None));
+
+            await using var verify = new RacDbContext(options);
+            Assert.Empty(await verify.AuditEvents.ToArrayAsync());
+            Assert.True((await verify.PaperAccounts.AsNoTracking().SingleAsync()).RiskLocked);
+        }
+        finally
+        {
+            await using var cleanup = new RacDbContext(options);
+            await cleanup.Database.EnsureDeletedAsync();
+        }
+    }
+
+    private static DbContextOptions<RacDbContext> Options() => new DbContextOptionsBuilder<RacDbContext>()
+        .UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_RECOVERY_DECISION_" +
+            Guid.NewGuid().ToString("N") + ";Integrated Security=True;Encrypt=True;TrustServerCertificate=True")
+        .Options;
+
+    private static IAuthorizationService Authorization()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddRacAuthentication(development: true);
+        return services.BuildServiceProvider().GetRequiredService<IAuthorizationService>();
+    }
+
+    private static ClaimsPrincipal Principal(string role) => new(new ClaimsIdentity(new[]
+    {
+        new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString("D")),
+        new Claim(ClaimTypes.Name, "reviewer-test"),
+        new Claim(ClaimTypes.Role, role)
+    }, "test"));
+}

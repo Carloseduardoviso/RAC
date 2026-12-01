@@ -54,6 +54,7 @@ builder.Services.AddHostedService<RacPaperTradingWorker>();
 builder.Services.AddSingleton<RacPaperMonitoringService>();
 builder.Services.AddSingleton<RacSafetyMonitoringService>();
 builder.Services.AddScoped<PaperRiskReviewService>();
+builder.Services.AddScoped<PaperRecoveryDecisionService>();
 builder.Services.AddHostedService<RacPaperMonitoringWorker>();
 // No mainnet order endpoint can be injected into this hard-pinned Testnet client.
 builder.Services.AddSingleton<BinanceTestnetCredentialStore>();
@@ -559,6 +560,23 @@ app.MapGet("/api/paper/risk-review", async (
     }
 }).RequireAuthorization("RacRiskReviewer");
 
+// Records an authenticated human recommendation only; it cannot unlock PAPER or execute orders.
+app.MapPost("/api/paper/recovery-decision", async (
+    PaperRecoveryDecisionService.Decision decision, ClaimsPrincipal user,
+    PaperRecoveryDecisionService service, HttpContext http, CancellationToken ct) =>
+{
+    http.Response.Headers.CacheControl = "no-store";
+    try
+    {
+        await service.RecordAsync(user, decision, ct);
+        return Results.Ok(new { recorded = true, recommendation = decision.Recommendation,
+            unlockPermitted = false, paperRunning = false, realOrdersEnabled = false,
+            message = "Recomendacao registrada para auditoria. Nenhuma alteracao operacional foi executada." });
+    }
+    catch (UnauthorizedAccessException) { return Results.Forbid(); }
+    catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+    catch (InvalidOperationException ex) { return Results.Conflict(new { error = ex.Message }); }
+}).RequireAuthorization("RacRiskReviewer");
 app.MapGet("/api/paper/monitoring", async (
     RacPaperMonitoringService monitor, CancellationToken ct) =>
     Results.Ok(await monitor.ReportAsync(ct)))
