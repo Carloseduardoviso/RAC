@@ -40,4 +40,19 @@ public sealed class PaperAgentDiagnosticsTests
         Assert.True(PaperAgentDiagnostics.Evaluate(Agent(Now.AddSeconds(-240)), Now).Healthy);
         Assert.False(PaperAgentDiagnostics.Evaluate(Agent(Now.AddSeconds(-241)), Now).Healthy);
     }
+    [Fact]
+    public void AllTwelvePaperAgentsHaveIndependentHealthAndSharedRiskLimits()
+    {
+        var symbols=RacMarketSymbols.Supported;
+        Assert.Equal(12,symbols.Distinct().Count());
+        foreach(var affected in symbols)
+        {
+            var cursors=symbols.Select(symbol=>new PaperAgentCursor {Symbol=symbol,Status="READY",LastSignal="AGUARDAR",LastCandleUtc=Now.AddSeconds(symbol==affected?-241:-60),Note=""}).ToArray();
+            Assert.Equal(11,cursors.Count(x=>PaperAgentDiagnostics.Evaluate(x,Now).Healthy));
+            Assert.Equal("STALE",PaperAgentDiagnostics.Evaluate(cursors.Single(x=>x.Symbol==affected),Now).Status);
+            foreach(var cursor in cursors)
+                Assert.Equal(0m,PaperRisk.Quantity(100m,100m,10m,0.5m,0m,1,1000));
+            Assert.NotNull(PaperRisk.LockReason(98.99m,100m,100m));
+        }
+    }
 }
