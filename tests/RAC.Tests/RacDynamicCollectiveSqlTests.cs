@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
@@ -14,6 +15,20 @@ public sealed class RacDynamicCollectiveSqlTests
         public RacDbContext CreateDbContext()=>new(options);
     }
 
+    private sealed class Handler(bool empty=false,bool complete=false):HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
+        {
+            Assert.Equal(HttpMethod.Get,request.Method);
+            var body=request.RequestUri!.AbsolutePath.EndsWith("exchangeInfo")
+                ? """{"symbols":[{"symbol":"ABCUSDT","status":"TRADING","quoteAsset":"USDT","isSpotTradingAllowed":true},{"symbol":"MISSINGUSDT","status":"TRADING","quoteAsset":"USDT","isSpotTradingAllowed":true}]}"""
+                : """[{"symbol":"ABCUSDT","lowPrice":"100","highPrice":"103","quoteVolume":"2000000","bidPrice":"101","askPrice":"101.1","closeTime":TIME}]"""
+                    .Replace("TIME",DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if(complete && request.RequestUri!.AbsolutePath.EndsWith("exchangeInfo")) body="""{"symbols":[{"symbol":"ABCUSDT","status":"TRADING","quoteAsset":"USDT","isSpotTradingAllowed":true}]}""";
+            if(empty && !request.RequestUri!.AbsolutePath.EndsWith("exchangeInfo")) body="[]";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(body)});
+        }
+    }
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -29,7 +44,26 @@ public sealed class RacDynamicCollectiveSqlTests
             var factory=new Factory(options);
             var store=new RacAgentMessageStore(factory);
             var now=DateTimeOffset.UtcNow;
-            var d=Guid.NewGuid(); var g=Guid.NewGuid();
+            Guid d,g;
+            if(!incompatible)
+            {
+                var researchTasks=new RacAgentTaskStore(factory);
+                var discovery=await researchTasks.EnqueueAsync("rebeca","daniel","MARKET_DISCOVERY",default);
+                d=discovery.Id;
+                using var http=new HttpClient(new Handler(false,true));
+                var danielExecutor=new DanielTaskExecutor(factory,new DanielBinancePublicClient(http),researchTasks,new DanielDiscoveryStore(factory),new DanielDiscoveryReporter(factory));
+                Assert.True(await danielExecutor.ExecuteNextAsync(default));
+                await using(var lookup=new RacDbContext(options)) g=(await lookup.AgentTasks.SingleAsync(x=>x.Specialist=="gabriel")).Id;
+                var months=new[]{"2026-05","2026-06","2026-07","2026-08","2026-09","2026-10"};
+                var rows=ResearchExperimentPlan.Build().SelectMany(p=>months.Select(m=>new GabrielExperimentMatrix.Row(m,"EXPLORATORY",p.Symbol,p.Parameters,new(-1m,2m,5,2,0.5m,1m,false)))).ToArray();
+                var matrix=JsonSerializer.Serialize(new {Mode="RESEARCH_ONLY",TradingAuthorized=false,IndependentValidation=false,Rows=rows});
+                var gabrielExecutor=new GabrielTaskExecutor(researchTasks,store,new GabrielResearchReporter(store),_=>Task.FromResult(matrix));
+                Assert.True(await gabrielExecutor.ExecuteNextAsync(default));
+                now=DateTimeOffset.UtcNow;
+            }
+            else
+            {
+            d=Guid.NewGuid(); g=Guid.NewGuid();
             var daniel=RacAgentCommunication.Create("daniel","rebeca",RacMessageKind.Report,JsonSerializer.Serialize(new {
                 Mode="RESEARCH_ONLY",TradingAuthorized=false,TaskId=d,ObservedUtc=now,
                 CoverageStatus="RESEARCH_CANDIDATES_AVAILABLE",
@@ -44,6 +78,7 @@ public sealed class RacDynamicCollectiveSqlTests
             }),g,now) with {Id=new Guid(SHA256.HashData(Encoding.UTF8.GetBytes("GABRIEL:REPORT:V2:"+g.ToString("N"))).AsSpan(0,16))};
             await store.SaveAsync(daniel,default);
             await store.SaveAsync(gabriel,default);
+            }
             var calendar=new RebecaNewsCalendar();
             calendar.Publish(now,[]);
             var publisher=new RebecaMarketAdvisoryPublisher(new RebecaMarketAdvisory(new RebecaMarketEvidenceReader(store),calendar),store);
@@ -78,8 +113,8 @@ public sealed class RacDynamicCollectiveSqlTests
             await cycle.RunAsync(DateTimeOffset.UtcNow,TimeSpan.FromMinutes(5),default);
             await using var check=new RacDbContext(options);
             Assert.Equal(2,await check.AgentMessages.CountAsync(x=>x.Kind=="TaskRequest"));
-            Assert.Equal(4,await check.AgentTasks.CountAsync());
-            Assert.Equal(4,await check.AgentTasks.CountAsync(x=>x.Status=="Completed"));
+            Assert.Equal(incompatible?4:6,await check.AgentTasks.CountAsync());
+            Assert.Equal(incompatible?4:6,await check.AgentTasks.CountAsync(x=>x.Status=="Completed"));
             Assert.Contains((await check.AgentMessages.SingleAsync(x=>x.Sender=="carlos" && x.Recipient=="ana")).Id,final.EvidenceIds);
             Assert.Contains((await check.AgentMessages.SingleAsync(x=>x.Sender=="lucas" && x.Recipient=="ana")).Id,final.EvidenceIds);
             Assert.True((await check.PaperAccounts.SingleAsync()).RiskLocked);
