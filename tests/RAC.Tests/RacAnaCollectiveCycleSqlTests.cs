@@ -38,10 +38,8 @@ public sealed class RacAnaCollectiveCycleSqlTests
             var samuel=new SamuelTaskExecutor(tasks,messages,new SamuelLiquidityReporter(messages),(symbol,ct)=>Task.FromResult(new SamuelDepthSnapshot(1,DateTimeOffset.UtcNow,[new(99,1)],[new(100,1)])),"BTCUSDT",[1,2],1,2,2);
             var miguel=new MiguelTaskExecutor(tasks,messages,new MiguelAuditReporter(messages),new MiguelAuditReader(factory),0.01m,0.000001m,TimeSpan.FromMinutes(2));
             var lucas=new LucasTaskExecutor(tasks,messages,new LucasConnectivityReporter(messages),ct=>Task.FromResult(LucasConnectivityAnalysis.Evaluate(new[]{("BINANCE","PUBLIC"),("BINANCE","TESTNET")},[],DateTimeOffset.UtcNow,TimeSpan.FromSeconds(30),TimeSpan.FromSeconds(1),TimeSpan.FromMilliseconds(500))));
-            Assert.True(await rafael.ExecuteNextAsync(default));
-            Assert.True(await samuel.ExecuteNextAsync(default));
-            Assert.True(await miguel.ExecuteNextAsync(default));
-            Assert.True(await lucas.ExecuteNextAsync(default));
+            var executions=await Task.WhenAll(rafael.ExecuteNextAsync(default),samuel.ExecuteNextAsync(default),miguel.ExecuteNextAsync(default),lucas.ExecuteNextAsync(default));
+            Assert.All(executions,x=>Assert.True(x));
             var observed=DateTimeOffset.UtcNow;
             var finals=await Task.WhenAll(Enumerable.Range(0,4).Select(_=>cycle.RunAsync(observed,TimeSpan.FromMinutes(5),default)));
             var final=finals[0];

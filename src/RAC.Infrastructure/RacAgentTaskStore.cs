@@ -65,6 +65,26 @@ public sealed class RacAgentTaskStore(IDbContextFactory<RacDbContext> factory)
 
     public async Task CompleteWithReportAsync(Guid id,string specialist,Guid lease,RacAgentMessage? message,CancellationToken ct)
     {
+        for(int attempt=0;;attempt++)
+        {
+            ct.ThrowIfCancellationRequested();
+            try { await CompleteWithReportOnceAsync(id,specialist,lease,message,ct); return; }
+            catch(Exception ex) when(attempt<4 && IsDeadlock(ex))
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(50*(1<<attempt)+Random.Shared.Next(50)),ct);
+            }
+        }
+    }
+
+    private static bool IsDeadlock(Exception ex)
+    {
+        for(Exception? current=ex;current is not null;current=current.InnerException)
+            if(current is Microsoft.Data.SqlClient.SqlException sql && sql.Number==1205) return true;
+        return false;
+    }
+
+    private async Task CompleteWithReportOnceAsync(Guid id,string specialist,Guid lease,RacAgentMessage? message,CancellationToken ct)
+    {
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
         var task=await db.AgentTasks.SingleAsync(x=>x.Id==id,ct);
