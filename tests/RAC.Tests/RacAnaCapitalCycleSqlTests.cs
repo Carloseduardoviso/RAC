@@ -1,0 +1,71 @@
+using Microsoft.EntityFrameworkCore;
+using RAC.Application;
+using RAC.Domain;
+using RAC.Infrastructure;
+
+namespace RAC.Tests;
+
+public sealed class RacAnaCapitalCycleSqlTests
+{
+    private sealed class Factory(DbContextOptions<RacDbContext> options):IDbContextFactory<RacDbContext>
+    { public RacDbContext CreateDbContext()=>new(options); }
+
+    [Theory]
+    [InlineData("matched")]
+    [InlineData("changed")]
+    [InlineData("missing")]
+    public async Task CyclePersistsCapitalFindingsIdempotently(string scenario)
+    {
+        if(!OperatingSystem.IsWindows()) return;
+        var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(
+            @"Server=(localdb)\MSSQLLocalDB;Database=RAC_CAPITAL_CYCLE_"+Guid.NewGuid().ToString("N")+
+            ";Integrated Security=True;TrustServerCertificate=True").Options;
+        var factory=new Factory(options);
+        var now=DateTimeOffset.UtcNow;
+        var age=TimeSpan.FromMinutes(5);
+        try
+        {
+            await using(var db=new RacDbContext(options))
+            {
+                await db.Database.MigrateAsync();
+                db.PaperAccounts.Add(new PaperAccount{CashBrl=100m,TotalContributionsBrl=100m,
+                    LastEquityBrl=100m,Running=true,RiskLocked=false,
+                    UpdatedUtc=now,LastCycleUtc=now});
+                await db.SaveChangesAsync();
+            }
+            var reader=new RafaelCapitalReader(factory);
+            var messages=new RacAgentMessageStore(factory);
+            var report=RafaelFinancialReport.Create(Guid.NewGuid(),now,await reader.ReadAsync(default),
+                new(30m,40m,15m),age,.01m);
+            if(scenario!="missing") await messages.SaveAsync(report,default);
+            var financial=CarlosFinancialAdvisoryReport.Create(Guid.NewGuid(),
+                new CarlosFinancialEvidenceResult("HUMAN_REVIEW_REQUIRED",[report.Id],["HUMAN_REVIEW_REQUIRED"]),now);
+            await messages.SaveAsync(financial,default);
+            if(scenario=="changed")
+            {
+                await using var db=new RacDbContext(options);
+                var account=await db.PaperAccounts.SingleAsync();
+                account.CashBrl=90m;
+                account.LastEquityBrl=90m;
+                await db.SaveChangesAsync();
+            }
+            var cycle=new RacAnaAdvisoryCycle(new RacAnaRecentReview(factory),new RacAnaAdvisoryStore(factory),
+                capital:new RacAnaPersistedCapitalReview(factory,reader));
+            var first=await cycle.RunAsync(now,age,default);
+            var second=await cycle.RunAsync(now,age,default);
+            var expected=scenario switch {
+                "matched"=>"CAPITAL:PERSISTED_EVIDENCE_MATCHED",
+                "changed"=>"CAPITAL:PERSISTED_EVIDENCE_MISMATCH",
+                _=>"CAPITAL:RAFAEL_EVIDENCE_MISSING_OR_AMBIGUOUS"};
+            Assert.Contains(expected,first.Reasons);
+            if(scenario!="matched") Assert.Equal("RISK_REVIEW_REQUIRED",first.Status);
+            Assert.False(first.TradingAuthorized);
+            Assert.Equal(RacAnaAdvisoryFingerprint.Compute(first),RacAnaAdvisoryFingerprint.Compute(second));
+            await using var check=new RacDbContext(options);
+            Assert.Single(await check.AnaAdvisories.ToListAsync());
+            Assert.Equal(scenario=="changed"?90m:100m,(await check.PaperAccounts.SingleAsync()).CashBrl);
+            Assert.False(await check.TestnetOrders.AnyAsync());
+        }
+        finally { await using var db=new RacDbContext(options); await db.Database.EnsureDeletedAsync(); }
+    }
+}
