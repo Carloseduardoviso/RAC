@@ -36,7 +36,7 @@ public sealed class RacAnaCapitalActivationTests
             Assert.Null(provider.GetService<RacAnaReviewRequestStore>());
             var cycle=provider.GetRequiredService<RacAnaAdvisoryCycle>(); var now=DateTimeOffset.UtcNow; var result=await cycle.RunAsync(now,TimeSpan.FromMinutes(15),default); for(var i=1;i<3;i++) { var next=await cycle.RunAsync(now.AddMinutes(i),TimeSpan.FromMinutes(15),default); Assert.Equal(RacAnaAdvisoryFingerprint.Compute(result),RacAnaAdvisoryFingerprint.Compute(next)); Assert.False(next.TradingAuthorized); }
             Assert.Equal(enabled,result.Reasons.Contains("CAPITAL:NO_CARLOS_REPORT"));
-            Assert.False(result.TradingAuthorized);
+            Assert.False(result.TradingAuthorized); if(enabled) { Assert.Equal("RISK_REVIEW_REQUIRED",result.Status); Assert.Contains("CAPITAL:CURRENT_HEALTH_REVIEW_REQUIRED",result.Reasons); }
             Assert.Single(await db.AnaAdvisories.ToListAsync());
             Assert.False(await db.AgentTasks.AnyAsync());
             Assert.False(await db.TestnetOrders.AnyAsync());

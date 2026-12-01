@@ -24,8 +24,8 @@ public sealed class RacAnaPersistedCapitalReview(
         var reasons=new List<string>();
         var invalid=false;
         var locked=false;
-        RafaelStoredCapital? stored=null;
-        if(rows.Count>0) stored=await capital.ReadAsync(ct);
+        var stored=await capital.ReadAsync(ct);
+        var health=CarlosFinancialConsolidation.Evaluate(stored,now,maxAge,.01m); if(health.Status!="HUMAN_REVIEW_REQUIRED") { invalid=true; reasons.Add("CAPITAL:CURRENT_HEALTH_REVIEW_REQUIRED"); } locked=stored?.Snapshot.RiskLocked==true;
         foreach(var row in rows)
         {
             var message=new RacAgentMessage(row.Id,row.CorrelationId,row.Sender,row.Recipient,
@@ -63,7 +63,7 @@ public sealed class RacAnaPersistedCapitalReview(
                 invalid=true;
             }
         }
-        if(rows.Count==0) reasons.Add("CAPITAL:NO_CARLOS_REPORT");
+        if(rows.Count==0) { reasons.Add("CAPITAL:NO_CARLOS_REPORT"); invalid=true; }
         else if(!invalid && !locked) reasons.Add("CAPITAL:PERSISTED_EVIDENCE_MATCHED");
         var status=locked?"RISK_REVIEW_REQUIRED":
             invalid?"RISK_REVIEW_REQUIRED":input.Status;
