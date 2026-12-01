@@ -5,7 +5,7 @@
 param(
     [ValidateRange(1,65535)][int]$ApiPort = 5080,
     [ValidateRange(1,65535)][int]$WebPort = 5081,
-    [string]$Release = 'mvp-1.6.3.14.2.35-57e9d89',
+    [string]$Release = 'mvp-1.6.3.14.2.36-e75beb9',
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
