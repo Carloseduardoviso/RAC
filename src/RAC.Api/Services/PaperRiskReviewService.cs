@@ -41,7 +41,7 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
             .Select(x => new { Side = x.Key, Count = x.Count() })
             .ToListAsync(ct);
         var alerts = await db.AuditEvents.AsNoTracking()
-            .Where(x => x.EventType == "PAPER_RISK_LOCK")
+            .Where(x => (x.EventType == "PAPER_RISK_LOCK" || x.EventType == "PAPER_RECOVERY_DECISION"))
             .OrderByDescending(x => x.CreatedUtc).Take(5)
             .Select(x => new IncidentEvidence(x.EventType, x.Description, x.CreatedUtc))
             .ToArrayAsync(ct);

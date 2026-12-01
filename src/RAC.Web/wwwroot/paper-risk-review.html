@@ -17,11 +17,11 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 button{background:#2a73b5;color:white;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
 small,.muted{color:#abbccc}.danger{color:#ffb4b4}.warning{color:#ffd794}
 </style>
-<script src="/paper-risk-review.js?v=16392" defer></script>
+<script src="/paper-risk-review.js?v=16396" defer></script>
 </head>
 <body>
 <header>
-<div><h1>Dossiê de risco PAPER</h1><p class="muted">MVP 1.5.17 · Consulta autenticada · Somente leitura</p></div>
+<div><h1>Dossiê de risco PAPER</h1><p class="muted">MVP 1.5.17 · Consulta autenticada · Evidencias e recomendacoes auditadas</p></div>
 <nav><a href="/risk-security.html">Monitoramento</a> · <a href="/">Voltar ao RAC</a></nav>
 </header>
 <section>
@@ -52,7 +52,7 @@ small,.muted{color:#abbccc}.danger{color:#ffb4b4}.warning{color:#ffd794}
 <p class="muted">Último preço gravado, não cotação atual nem confirmação de saldo Binance.</p>
 <div class="scroll"><table><thead><tr><th>Par</th><th>Quantidade</th><th>Entrada (BRL)</th><th>Último preço (BRL)</th><th>Stop (BRL)</th><th>Valor registrado (BRL)</th></tr></thead><tbody id="positions"></tbody></table></div>
 </section>
-<section><h2>Incidentes de bloqueio registrados</h2>
+<section><h2>Incidentes e recomendacoes registradas</h2>
 <div class="scroll"><table><thead><tr><th>Data UTC</th><th>Evento</th><th>Descrição</th></tr></thead><tbody id="events"></tbody></table></div>
 </section>
 <section><h2>Previa financeira de encerramento PAPER</h2>
@@ -67,5 +67,14 @@ small,.muted{color:#abbccc}.danger{color:#ffb4b4}.warning{color:#ffd794}
 <div class="metric">Patrimonio estimado (BRL)<strong id="previewEquity"></strong></div>
 <div class="metric">Cotacao recebida em<strong id="previewTime"></strong></div>
 </div></section>
+<section><h2>Recomendacao humana</h2>
+<p>Responsavel: <strong id="reviewer">-</strong></p>
+<p>Somente auditoria. Nenhuma recomendacao libera a trava.</p>
+<label for="justification">Justificativa (20 a 500 caracteres)</label>
+<textarea id="justification" rows="4" minlength="20" maxlength="500" style="display:block;width:95%;margin:12px 0" disabled></textarea>
+<button id="keepLocked" type="button" disabled>Manter bloqueio</button>
+<button id="requestReview" type="button" disabled>Solicitar nova avaliacao</button>
+<p id="decisionNotice" role="status"></p>
+</section>
 <small>Diagnóstico sob demanda. Dados históricos podem estar obsoletos. A ausência de alerta não libera o PAPER.</small>
 </body></html>

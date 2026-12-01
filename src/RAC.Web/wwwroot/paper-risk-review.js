@@ -1,5 +1,31 @@
 'use strict';
 const field=id=>document.getElementById(id);
+let accountVersion=null;
+function decisionEnabled(enabled){
+ for(const id of ['justification','keepLocked','requestReview']) field(id).disabled=!enabled;
+}
+async function recordDecision(recommendation){
+ const justification=field('justification').value.trim();
+ if(!accountVersion || justification.length<20 || justification.length>500){
+  text('decisionNotice','Atualize as evidencias e informe uma justificativa de 20 a 500 caracteres.');return;
+ }
+ const version=accountVersion;accountVersion=null;decisionEnabled(false);field('refresh').disabled=true;
+ try{
+  const response=await fetch('/api/paper/recovery-decision',{method:'POST',credentials:'same-origin',
+   headers:{'Content-Type':'application/json','X-RAC-CSRF':'1'},
+   body:JSON.stringify({recommendation,justification,accountVersion:version})});
+  if(!response.ok) throw new Error('Registro nao confirmado. Atualize as evidencias antes de tentar novamente.');
+  const data=await response.json();
+  if(data.recorded!==true || data.unlockPermitted!==false || data.paperRunning!==false || data.realOrdersEnabled!==false)
+   throw new Error('Resposta inesperada. Consulte o historico antes de repetir.');
+  field('justification').value='';
+  text('decisionNotice','Recomendacao registrada. Trava preservada.');
+  await refresh();
+ }catch(error){text('decisionNotice',error.message);}
+ finally{field('refresh').disabled=false;}
+}
+field('keepLocked').addEventListener('click',()=>recordDecision('KEEP_LOCKED'));
+field('requestReview').addEventListener('click',()=>recordDecision('REQUEST_RECOVERY_REVIEW'));
 const formatNumber=value=>typeof value==='number' && Number.isFinite(value)
   ? value.toLocaleString('pt-BR',{maximumFractionDigits:8}) : 'Não disponível';
 const dateValue=value=>value?new Date(value).toLocaleString('pt-BR'):'Não disponível';
@@ -35,6 +61,7 @@ function renderPreview(p){
  field('previewMetrics').hidden=false;
 }
 function clear(){
+ accountVersion=null;decisionEnabled(false);text('reviewer','-');
  renderPreview(null);
  for(const id of ['reviewState','paperState','lockState','approval','cycle',
  'valuation','cash','equity','daily','drawdown','fills','testnet','reason'])
@@ -56,6 +83,13 @@ async function refresh(){
     data.realOrdersEnabled!==false || data.testnetOrdersEnabled!==false ||
     !Array.isArray(data.positions) || !Array.isArray(data.incidents))
     throw new Error('Resposta de risco inválida; liberação proibida.');
+  const identity=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
+  if(!identity.ok) throw new Error('Sessao indisponivel.');
+  const user=await identity.json();
+  text('reviewer',user.userName??user.username??user.name??'Usuario autenticado (identidade registrada pelo servidor)');
+  if(user.canReview===true && data.paperRunning===false && data.paperRiskLocked===true && typeof data.accountVersion==='string' && data.accountVersion.length>0){
+   accountVersion=data.accountVersion;decisionEnabled(true);
+  }
   text('reviewState',data.status);
   text('paperState',data.paperRunning?'Em execução':'Pausado');
   text('lockState',data.paperRiskLocked?'ATIVA':'Inativa');
