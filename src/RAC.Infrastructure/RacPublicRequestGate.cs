@@ -1,18 +1,20 @@
-﻿namespace RAC.Infrastructure;
+namespace RAC.Infrastructure;
 
 // Process-local coordination of anonymous market-data requests only.
 public sealed class RacPublicRequestGate(TimeProvider clock)
 {
     private readonly object sync=new();
     private readonly Dictionary<string,(long Started,TimeSpan Delay)> windows=new(StringComparer.OrdinalIgnoreCase);
-    private static void Validate(string host)
+    internal static string Normalize(string host)
     {
+        if(host == "data-api.binance.vision") return "api.binance.com";
         if(host is not ("api.binance.com" or "testnet.binance.vision"))
             throw new ArgumentException("Unsupported public endpoint.");
+        return host;
     }
     public bool TryAcquire(string host,TimeSpan interval,out TimeSpan remaining)
     {
-        Validate(host);
+        host = Normalize(host);
         if(interval<=TimeSpan.Zero || interval>TimeSpan.FromMinutes(1)) throw new ArgumentOutOfRangeException(nameof(interval));
         lock(sync)
         {
@@ -29,7 +31,7 @@ public sealed class RacPublicRequestGate(TimeProvider clock)
     }
     public void Defer(string host,TimeSpan delay)
     {
-        Validate(host);
+        host = Normalize(host);
         if(delay<=TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(delay));
         lock(sync)
         {

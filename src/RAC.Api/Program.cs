@@ -26,7 +26,7 @@ builder.Services.AddHttpClient<BinancePublicMarketClient>(client =>
     client.BaseAddress = new Uri("https://data-api.binance.vision/");
     client.Timeout = TimeSpan.FromSeconds(12);
     client.DefaultRequestHeaders.UserAgent.ParseAdd("RAC-MarketObserver/0.7");
-});
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }).AddHttpMessageHandler(sp => new RacPublicRequestHandler(sp.GetRequiredService<RacPublicRequestGate>(), TimeProvider.System, sp.GetRequiredService<RacPublicWeightBudget>()));
 builder.Services.AddSingleton<RacMarketDataService>();
 builder.Services.AddSingleton<RacStrategyService>();
 builder.Services.AddSingleton<RacWalkForwardService>();
@@ -75,7 +75,7 @@ builder.Services.AddHttpClient<BinancePortfolioPricesClient>(client =>
     client.BaseAddress = new Uri("https://data-api.binance.vision/");
     client.Timeout = TimeSpan.FromSeconds(12);
     client.DefaultRequestHeaders.UserAgent.ParseAdd("RAC-Spot-Portfolio-0.8");
-});
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }).AddHttpMessageHandler(sp => new RacPublicRequestHandler(sp.GetRequiredService<RacPublicRequestGate>(), TimeProvider.System, sp.GetRequiredService<RacPublicWeightBudget>()));
 builder.Services.AddSingleton<RacSpotPortfolioService>();
 
 // Real account inspection is read-only, explicitly requested and never scheduled.
@@ -108,7 +108,7 @@ builder.Services.AddHttpClient("binance", client =>
 {
     client.BaseAddress = new Uri("https://testnet.binance.vision/");
     client.Timeout = TimeSpan.FromSeconds(8);
-});
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }).AddHttpMessageHandler(sp => new RacPublicRequestHandler(sp.GetRequiredService<RacPublicRequestGate>(), TimeProvider.System, sp.GetRequiredService<RacPublicWeightBudget>()));
 var danielEnabled = builder.Configuration.GetValue<bool>("Specialists:Daniel:Enabled");
 var gabrielEnabled = builder.Configuration.GetValue<bool>("Specialists:Gabriel:Enabled");
 var rafaelEnabled = builder.Configuration.GetValue<bool>("Specialists:Rafael:Enabled");

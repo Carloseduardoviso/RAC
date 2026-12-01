@@ -9,7 +9,8 @@ public sealed class RacPublicRequestHandler(RacPublicRequestGate gate,TimeProvid
             request.Method!=HttpMethod.Get || request.Headers.Authorization is not null ||
             request.Headers.Contains("X-MBX-APIKEY") || request.Content is not null ||
             !(uri.Host=="api.binance.com" && uri.AbsolutePath is ("/api/v3/time" or "/api/v3/exchangeInfo" or "/api/v3/ticker/24hr" or "/api/v3/depth")
-            || uri.Host=="testnet.binance.vision" && uri.AbsolutePath=="/api/v3/time"))
+            || uri.Host=="data-api.binance.vision" && uri.AbsolutePath is ("/api/v3/ticker/price" or "/api/v3/klines")
+            || uri.Host=="testnet.binance.vision" && uri.AbsolutePath is ("/api/v3/time" or "/api/v3/ping" or "/api/v3/exchangeInfo")))
             throw new InvalidOperationException("Only anonymous public market requests allowed.");
         if(!gate.TryAcquire(uri.Host,TimeSpan.FromSeconds(2),out var remaining))
         {
