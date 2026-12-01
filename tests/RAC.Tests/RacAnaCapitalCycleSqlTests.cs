@@ -65,6 +65,26 @@ public sealed class RacAnaCapitalCycleSqlTests
             Assert.Single(await check.AnaAdvisories.ToListAsync());
             Assert.Equal(scenario=="changed"?90m:100m,(await check.PaperAccounts.SingleAsync()).CashBrl);
             Assert.False(await check.TestnetOrders.AnyAsync());
+            if(scenario=="changed")
+            {
+                var later=now.AddMinutes(6);
+                await using(var update=new RacDbContext(options))
+                {
+                    var account=await update.PaperAccounts.SingleAsync();
+                    account.UpdatedUtc=later;
+                    account.LastCycleUtc=later;
+                    await update.SaveChangesAsync();
+                }
+                var fresh=RafaelFinancialReport.Create(Guid.NewGuid(),later,await reader.ReadAsync(default),new(30m,40m,15m),age,.01m);
+                await messages.SaveAsync(fresh,default);
+                await messages.SaveAsync(CarlosFinancialAdvisoryReport.Create(Guid.NewGuid(),new CarlosFinancialEvidenceResult("HUMAN_REVIEW_REQUIRED",[fresh.Id],["HUMAN_REVIEW_REQUIRED"]),later),default);
+                var recovered=await cycle.RunAsync(later,age,default);
+                Assert.Contains("CAPITAL:PERSISTED_EVIDENCE_MATCHED",recovered.Reasons);
+                Assert.DoesNotContain("CAPITAL:PERSISTED_EVIDENCE_MISMATCH",recovered.Reasons);
+                Assert.False(recovered.TradingAuthorized);
+                Assert.Equal(2,await check.AnaAdvisories.CountAsync());
+                Assert.False(await check.TestnetOrders.AnyAsync());
+            }
             if(scenario=="missing")
             {
                 await messages.SaveAsync(report,default);
