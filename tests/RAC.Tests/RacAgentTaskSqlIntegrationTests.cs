@@ -103,4 +103,46 @@ public sealed class RacAgentTaskSqlIntegrationTests
             await db.Database.EnsureDeletedAsync();
         }
     }
+    [Fact]
+    public async Task ExpiredBacklogRecoversAcrossBoundedBatches()
+    {
+        if(!OperatingSystem.IsWindows()) return;
+        var options=new DbContextOptionsBuilder<RacDbContext>()
+            .UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_BACKLOG_TEST_"+Guid.NewGuid().ToString("N")+
+                ";Integrated Security=True;Encrypt=True;TrustServerCertificate=True").Options;
+        try
+        {
+            await using(var db=new RacDbContext(options)) await db.Database.MigrateAsync();
+            var store=new RacAgentTaskStore(new Factory(options));
+            var ids=new HashSet<Guid>();
+            for(int i=0;i<205;i++)
+            {
+                var task=await store.EnqueueAsync("rebeca","daniel","Synthetic backlog "+i,default);
+                ids.Add(task.Id);
+                Assert.NotNull(await store.ClaimAsync("daniel",default));
+            }
+            await using(var db=new RacDbContext(options))
+            {
+                var rows=await db.AgentTasks.ToListAsync();
+                foreach(var row in rows) row.LeaseUntilUtc=DateTimeOffset.UtcNow.AddMinutes(-1);
+                await db.SaveChangesAsync();
+            }
+            Assert.Equal(100,await store.RecoverExpiredAsync(default));
+            Assert.Equal(100,await store.RecoverExpiredAsync(default));
+            Assert.Equal(5,await store.RecoverExpiredAsync(default));
+            Assert.Equal(0,await store.RecoverExpiredAsync(default));
+            await using var check=new RacDbContext(options);
+            var recovered=await check.AgentTasks.ToListAsync();
+            Assert.Equal(205,recovered.Count);
+            Assert.True(ids.SetEquals(recovered.Select(x=>x.Id)));
+            Assert.All(recovered,x=> { Assert.Equal("Pending",x.Status); Assert.Equal(1,x.Attempts); Assert.Null(x.LeaseId); });
+            Assert.False(await check.AgentMessages.AnyAsync());
+            Assert.False(await check.TestnetOrders.AnyAsync());
+        }
+        finally
+        {
+            await using var db=new RacDbContext(options);
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
 }
