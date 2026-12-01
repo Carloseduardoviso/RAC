@@ -103,6 +103,16 @@ public sealed class RacAnaCapitalCycleSqlTests
             if(scenario=="matched")
             {
                 var input=await new RacAnaRecentReview(factory).ReviewAsync(now,age,default);
+                var lateReport=CarlosFinancialAdvisoryReport.Create(Guid.NewGuid(),new CarlosFinancialEvidenceResult("HUMAN_REVIEW_REQUIRED",[report.Id],["HUMAN_REVIEW_REQUIRED"]),now);
+                await messages.SaveAsync(lateReport,default);
+                var late=await new RacAnaPersistedCapitalReview(factory,reader).ReviewAsync(input,now,age,default);
+                Assert.Equal("RISK_REVIEW_REQUIRED",late.Status);
+                Assert.Contains("CAPITAL:CARLOS_EVIDENCE_NOT_IN_ADVISORY",late.Reasons);
+                Assert.False(late.TradingAuthorized);
+                var refreshed=await new RacAnaRecentReview(factory).ReviewAsync(now,age,default);
+                var consistent=await new RacAnaPersistedCapitalReview(factory,reader).ReviewAsync(refreshed,now,age,default);
+                Assert.DoesNotContain("CAPITAL:CARLOS_EVIDENCE_NOT_IN_ADVISORY",consistent.Reasons);
+                Assert.False(consistent.TradingAuthorized);
                 var drift=await new RacAnaPersistedCapitalReview(factory,new RafaelCapitalReader(new ChangingFactory(options))).ReviewAsync(input,now,age,default);
                 Assert.Equal("RISK_REVIEW_REQUIRED",drift.Status);
                 Assert.Contains("CAPITAL:SNAPSHOT_CHANGED_DURING_REVIEW",drift.Reasons);
