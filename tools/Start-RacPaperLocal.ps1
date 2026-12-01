@@ -1,7 +1,7 @@
 # Recuperacao local do RAC em modo PAPER, sem autorizar negociacao.
 # Execucao: powershell -ExecutionPolicy Bypass -File .\tools\Start-RacPaperLocal.ps1
 [CmdletBinding()]
-param([string]$Release = 'mvp-1.6.3.14.2.36-e75beb9')
+param([string]$Release = 'mvp-1.6.3.14.2.37-247e7c3')
 $ErrorActionPreference = 'Stop'
 $stage = Join-Path $env:LOCALAPPDATA ('RAC\staging\' + $Release)
 $api = Join-Path $stage 'api'
