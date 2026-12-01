@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Infrastructure;
@@ -68,7 +69,14 @@ public sealed class IndependentResearchFreezeStoreSqlTests
                 await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval with {CohortDigest=new string('F',64)},"reviewer",true,stress,manifest.Id,clock));
                 await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",false,stress,manifest.Id,clock));
                 await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"other",true,stress,manifest.Id,clock));
-                Assert.False((await IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",true,stress,manifest.Id,clock)).TradingAuthorized);
+                var services=new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+                services.AddLogging();
+                RAC.Api.Security.RacAuthentication.AddRacAuthentication(services,true);
+                using var provider=services.BuildServiceProvider();
+                var adapter=new RAC.Api.Security.IndependentResearchReviewer(provider.GetRequiredService<Microsoft.AspNetCore.Authorization.IAuthorizationService>());
+                System.Security.Claims.ClaimsPrincipal Principal(string role)=>new(new System.Security.Claims.ClaimsIdentity(new[]{new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name,"reviewer"),new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role,role)},RAC.Api.Security.RacAuthentication.Scheme));
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>adapter.ConsumeAsync(db,Principal(RAC.Domain.RacRoles.Operator),approval,stress,manifest.Id,clock));
+                Assert.False((await adapter.ConsumeAsync(db,Principal(RAC.Domain.RacRoles.RiskReviewer),approval,stress,manifest.Id,clock)).TradingAuthorized);
                 await tx.CommitAsync();
             }
             await using(var tx=await db.Database.BeginTransactionAsync())
