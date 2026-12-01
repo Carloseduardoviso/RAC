@@ -182,6 +182,39 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
                 .GetProperty("pendingReview").GetInt32());
             Assert.False(report.GetProperty("tradingEnabled").GetBoolean());
 
+            // Authenticated PAPER recommendations in the disposable database only.
+            string accountVersion;
+            await using (var db = new RacDbContext(options))
+            {
+                var account = await db.PaperAccounts.SingleOrDefaultAsync(x => x.Id == 1);
+                if (account == null) { account = new PaperAccount { Id = 1 }; db.PaperAccounts.Add(account); }
+                account.Running = false;
+                account.RiskLocked = true;
+                account.CashBrl = 79m;
+                await db.SaveChangesAsync();
+                accountVersion = Convert.ToBase64String(account.RowVersion);
+            }
+            var decision = new { recommendation = "KEEP_LOCKED", justification = "Isolated authenticated risk review evidence.", accountVersion };
+            Assert.Equal(HttpStatusCode.Forbidden, (await viewer.Post("/api/paper/recovery-decision", decision)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await reviewer.Client.PostAsJsonAsync(baseUrl + "/api/paper/recovery-decision", decision)).StatusCode);
+            var recorded = await reviewer.Post("/api/paper/recovery-decision", decision);
+            Assert.Equal(HttpStatusCode.OK, recorded.StatusCode);
+            var receipt = await recorded.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.True(receipt.GetProperty("recorded").GetBoolean());
+            Assert.False(receipt.GetProperty("unlockPermitted").GetBoolean());
+            Assert.False(receipt.GetProperty("realOrdersEnabled").GetBoolean());
+            Assert.Equal(HttpStatusCode.OK, (await admin.Post("/api/paper/recovery-decision", decision)).StatusCode);
+            await using (var db = new RacDbContext(options))
+            {
+                var account = await db.PaperAccounts.AsNoTracking().SingleAsync(x => x.Id == 1);
+                Assert.True(account.RiskLocked);
+                Assert.False(account.Running);
+                Assert.Equal(79m, account.CashBrl);
+                Assert.Equal(accountVersion, Convert.ToBase64String(account.RowVersion));
+                Assert.Equal(2, await db.AuditEvents.CountAsync(x => x.EventType == "PAPER_RECOVERY_DECISION"));
+                Assert.Empty(await db.TestnetOrders.ToArrayAsync());
+            }
+
             // Role/session is revalidated from SQL on each request.
             await using (var db = new RacDbContext(options))
             {
