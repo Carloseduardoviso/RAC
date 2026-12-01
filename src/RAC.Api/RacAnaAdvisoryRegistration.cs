@@ -28,7 +28,18 @@ public static class RacAnaAdvisoryRegistration
             services.AddSingleton<CarlosReviewRequestPublisher>();
             services.AddSingleton<CarlosReviewRequestBatch>();
         }
-        services.AddSingleton<RacAnaAdvisoryCycle>();
+        // Separate opt-in: add read-only SQL capital provenance to Ana's automatic advisory.
+        if(configuration.GetValue<bool>("Specialists:AnaAdvisory:PersistedCapitalReviewEnabled",false))
+        {
+            services.AddSingleton<RafaelCapitalReader>();
+            services.AddSingleton<RacAnaPersistedCapitalReview>();
+        }
+        services.AddSingleton<RacAnaAdvisoryCycle>(sp=>new RacAnaAdvisoryCycle(
+            sp.GetRequiredService<RacAnaRecentReview>(),
+            sp.GetRequiredService<RacAnaAdvisoryStore>(),
+            sp.GetService<RacAnaReviewRequestStore>(),
+            sp.GetService<CarlosReviewRequestBatch>(),
+            sp.GetService<RacAnaPersistedCapitalReview>()));
         services.AddHostedService<RacAnaAdvisoryWorker>(sp=>new RacAnaAdvisoryWorker(
             sp.GetRequiredService<RacAnaAdvisoryCycle>().RunAsync,
             sp.GetRequiredService<ILogger<RacAnaAdvisoryWorker>>()));
