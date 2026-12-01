@@ -70,10 +70,8 @@ public sealed class RacDynamicCollectiveSqlTests
             var samuel=new SamuelTaskExecutor(tasks,store,new SamuelLiquidityReporter(store),(symbol,ct)=>Task.FromResult(new SamuelDepthSnapshot(1,DateTimeOffset.UtcNow,[new(99,1)],[new(100,1)])),"BTCUSDT",[1,2],1,2,2);
             var miguel=new MiguelTaskExecutor(tasks,store,new MiguelAuditReporter(store),new MiguelAuditReader(factory),0.01m,0.000001m,TimeSpan.FromMinutes(2));
             var lucas=new LucasTaskExecutor(tasks,store,new LucasConnectivityReporter(store),ct=>Task.FromResult(LucasConnectivityAnalysis.Evaluate(new[]{("BINANCE","PUBLIC"),("BINANCE","TESTNET")},[],DateTimeOffset.UtcNow,TimeSpan.FromSeconds(30),TimeSpan.FromSeconds(1),TimeSpan.FromMilliseconds(500))));
-            Assert.True(await rafael.ExecuteNextAsync(default));
-            Assert.True(await samuel.ExecuteNextAsync(default));
-            Assert.True(await miguel.ExecuteNextAsync(default));
-            Assert.True(await lucas.ExecuteNextAsync(default));
+            var executions=await Task.WhenAll(rafael.ExecuteNextAsync(default),samuel.ExecuteNextAsync(default),miguel.ExecuteNextAsync(default),lucas.ExecuteNextAsync(default));
+            Assert.All(executions,x=>Assert.True(x));
             var final=await cycle.RunAsync(DateTimeOffset.UtcNow,TimeSpan.FromMinutes(5),default);
             Assert.Equal("RISK_REVIEW_REQUIRED",final.Status);
             Assert.False(final.TradingAuthorized);
