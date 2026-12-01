@@ -158,6 +158,43 @@ public sealed class PaperSqlRecoveryIntegrationTests
         }
     }
 
+    [Fact]
+    public async Task TwelveConcurrentAccountWritersCannotCommitStaleCapitalAndPositions()
+    {
+        if(!OperatingSystem.IsWindows()) return;
+        var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_PAPER_CONCURRENCY_TEST_"+Guid.NewGuid().ToString("N")+";Integrated Security=True;TrustServerCertificate=True;Encrypt=True").Options;
+        var now=DateTimeOffset.UtcNow;
+        try
+        {
+            await using(var seed=new RacDbContext(options))
+            {
+                await seed.Database.EnsureCreatedAsync();
+                seed.PaperAccounts.Add(new PaperAccount {Id=1,CashBrl=100m,Running=true});
+                await seed.SaveChangesAsync();
+            }
+            var writers=RacMarketSymbols.Supported.Select(_=>new RacDbContext(options)).ToArray();
+            try
+            {
+                var accounts=await Task.WhenAll(writers.Select(db=>db.PaperAccounts.SingleAsync()));
+                var results=await Task.WhenAll(writers.Select(async (db,i)=>
+                {
+                    var symbol=RacMarketSymbols.Supported[i];
+                    accounts[i].CashBrl-=10m;
+                    db.PaperPositions.Add(new PaperPosition {Symbol=symbol,Quantity=1m,EntryPriceBrl=10m,LastPriceBrl=10m,StopPriceBrl=9m,SignalClosedUtc=now,OpenedUtc=now});
+                    try {await db.SaveChangesAsync();return true;}
+                    catch(DbUpdateConcurrencyException){return false;}
+                }));
+                Assert.Single(results,x=>x);
+                await using var check=new RacDbContext(options);
+                Assert.Equal(90m,(await check.PaperAccounts.SingleAsync()).CashBrl);
+                Assert.Equal(1,await check.PaperPositions.CountAsync());
+                Assert.False(await check.TestnetOrders.AnyAsync());
+            }
+            finally {foreach(var db in writers) await db.DisposeAsync();}
+        }
+        finally {await using var cleanup=new RacDbContext(options);await cleanup.Database.EnsureDeletedAsync();}
+    }
+
     private sealed class DisposableFactory(DbContextOptions<RacDbContext> options)
         : IDbContextFactory<RacDbContext>
     {
