@@ -123,3 +123,11 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Transporte dedicado de pesquisa sem cookies, redirecionamentos ou credenciais automaticas; timeout de 20 segundos.
 - Recuperacao entre processos exige relatorio TRX com um resultado aprovado do teste esperado.
 - Testes coletivos executados antes da regressao. Transporte ainda nao integrado aos consumidores; fontes reais e autenticacao pendentes.
+
+## Bloco 1 - Consulta bibliografica externa
+- Regressao anterior: 798 aprovados, zero falhas e ignorados; commit 7950bd6 publicado.
+- Consulta publica Crossref via PowerShell confirmou DOI 10.1038/nature14539, titulo Deep learning.
+- Teste C# ExplicitPublicMetadataSmokeCheck executado com RAC_CROSSREF_LIVE_CHECK=1: 1 aprovado, compilacao sem avisos ou erros.
+- Sem a variavel, o teste externo retorna sem consultar a rede; nao contabilizar esse retorno como nova verificacao externa.
+- InspectPublicAsync oferece diagnostico interno explicito com transporte dedicado e descarte do cliente. Nao registrado em worker nem endpoint.
+- Validade cientifica, autenticacao, compartilhamento e reinicio integral continuam pendentes.

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
 
@@ -8,6 +8,16 @@ namespace RAC.Infrastructure;
 internal sealed class RacCollectiveScientificInspection(
     IDbContextFactory<RacDbContext> factory,RacCrossrefDoiReader reader)
 {
+    // Explicit diagnostic entry point; owns the anonymous HTTP client.
+    internal static async Task<Inspection> InspectPublicAsync(
+        IDbContextFactory<RacDbContext> factory,Guid memoryId,CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        using var http=RacResearchHttpTransport.CreateClient();
+        return await new RacCollectiveScientificInspection(factory,new RacCrossrefDoiReader(http))
+            .InspectAsync(memoryId,ct);
+    }
+
     internal sealed record Inspection(Guid MemoryId,long? KnowledgeId,string? Doi,
         string BibliographicStatus,RacCollectiveEvidenceClassification.Classification Classification);
 
