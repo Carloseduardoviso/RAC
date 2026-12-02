@@ -137,3 +137,11 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Integracao real SQL LocalDB isolado e Crossref: dois testes aprovados com opt-in explicito; evidencia de titulo reproduzida sem autorizacao cientifica, compartilhamento ou trading.
 - Testes externos agora usam RacCrossrefLiveFact: sem opt-in sao explicitamente ignorados, em vez de retornar como aprovados.
 - Autenticacao dos executores e integracao operacional continuam pendentes.
+
+## Bloco 1 - Inspecao de autorizacao registrada
+- Desktop Commander reconectado; nenhum bloqueio de cliente ou chamada aguardando aprovacao identificado no estado atual.
+- RacCollectiveMemoryAuthorizationInspection separa estado de revisao historica de autorizacao efetiva.
+- Historico REVIEW_COMPLETE com tres avaliacoes registradas nunca vira compartilhamento autorizado sem autenticacao e vinculo verificavel da evidencia.
+- Consulta interna e somente leitura, sem integracao com workers, rotas, ordens ou mercado.
+- Seis testes unitarios e integracao SQL isolada cobrem estados, cancelamento, ausencia, imutabilidade e ausencia de ordens.
+- Nao resolve autenticacao dos agentes; o requisito segue bloqueado e nao houve habilitacao de trading.
