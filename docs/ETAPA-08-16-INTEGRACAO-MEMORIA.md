@@ -95,3 +95,11 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Oito cenarios aprovados: correspondencia, divergencia de DOI, titulo, evidencia, categoria, nivel, versao e ausencia de metadados.
 - Testes coletivos: 63 aprovados, zero falhas, zero ignorados (15s).
 - Correspondencia bibliografica nao demonstra validade cientifica, origem independente dos metadados ou autenticacao dos revisores. Nenhuma permissao concedida.
+
+## Registro parcial - 08.16.05.04.50
+- Regressao anterior: 786 aprovados, zero falhas, zero ignorados; commit 097dc03 publicado.
+- RacCrossrefDoiReader consulta metadados por DOI em endpoint HTTPS fixo, com limites de tamanho e tempo.
+- Seis cenarios HTTP simulados: resposta valida, DOI divergente, JSON invalido, resposta excessiva, indisponibilidade e DOI invalido. Cancelamento verificado.
+- Testes coletivos: 69 aprovados, zero falhas, zero ignorados (15s).
+- Cliente operacional exige transporte sem redirecionamentos ou cookies. Consulta real e integracao com memoria ainda pendentes.
+- Metadados bibliograficos nao comprovam validade cientifica, autenticacao ou autorizacao financeira.
