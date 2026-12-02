@@ -1,4 +1,4 @@
-﻿using RAC.Application;
+using RAC.Application;
 using RAC.Domain;
 using RAC.Infrastructure;
 using System.IO.Compression;
@@ -19,6 +19,7 @@ public sealed class RacCollectivePublicReplayTests
             Assert.Equal(HttpMethod.Get,request.Method);
             Assert.Equal("data.binance.vision",request.RequestUri!.Host);
             Assert.Null(request.Headers.Authorization);
+            if(scenario=="timeout") throw new TaskCanceledException("Synthetic transport timeout");
             if(scenario=="http") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
             var name="ABCUSDT-1m-2026-05.zip";
             var checksum=request.RequestUri.AbsolutePath.EndsWith(".CHECKSUM");
@@ -36,6 +37,7 @@ public sealed class RacCollectivePublicReplayTests
     [InlineData("corrupt",false,2)]
     [InlineData("result",false,2)]
     [InlineData("http",false,1)]
+    [InlineData("timeout",false,1)]
     [InlineData("period",false,0)]
     [InlineData("engine",false,0)]
     public async Task VerifiesPublicReplayWithoutTradingAccess(string scenario,bool expected,int calls)

@@ -1,4 +1,4 @@
-﻿using RAC.Application;
+using RAC.Application;
 using RAC.Domain;
 
 namespace RAC.Infrastructure;
@@ -19,6 +19,7 @@ internal sealed class RacCollectivePublicReplay(GabrielPublicArchiveClient clien
                 && RacCollectiveQuantitativeReplay.Verify(record,archive.Bytes,ct);
         }
         catch(InvalidDataException) { return false; }
-        catch(HttpRequestException) { return false; }
+        catch(HttpRequestException) { ct.ThrowIfCancellationRequested(); return false; }
+        catch(OperationCanceledException) when(!ct.IsCancellationRequested) { return false; }
     }
 }

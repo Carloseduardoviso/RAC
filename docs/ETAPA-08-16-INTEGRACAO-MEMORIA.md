@@ -172,3 +172,4 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Confere identificadores, correlacao, horarios, tarefas, isolamento e ausencia de ordens.
 - Valida persistencia entre processos de teste, nao reinicio operacional da API.
 O teste auxiliar de recuperacao coletiva e explicitamente ignorado fora dos processos filhos; o teste pai exige comprovacao TRX de sucesso em ambos.
+Timeout de transporte na reproducao publica retorna evidencia nao verificada; cancelamento do solicitante continua propagado. Teste sintetico, sem ordens.
