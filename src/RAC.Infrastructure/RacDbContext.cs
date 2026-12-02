@@ -83,6 +83,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.Property(x=>x.Id).HasMaxLength(80);
             e.Property(x=>x.Name).HasMaxLength(100).IsRequired();
             e.Property(x=>x.Role).HasMaxLength(80).IsRequired();
+            e.Property(x=>x.Asset).HasMaxLength(20);
             e.Property(x=>x.ReportsTo).HasMaxLength(80);
             e.Property(x=>x.State).HasMaxLength(32).IsRequired();
             e.Property(x=>x.Version).IsRowVersion();

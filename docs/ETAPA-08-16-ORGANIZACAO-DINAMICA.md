@@ -32,3 +32,13 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Sete testes especificos aprovados em Debug; regressao completa atualizada em Debug: 706 aprovados, zero falhas, zero ignorados.
 - Integracao com fontes de demanda, oportunidades e fluxo automatico de Ana ainda pendente. Nao marcar 08.16.03 como concluida integralmente.
 - Nenhuma alteracao operacional, ordem ou autorizacao financeira faz parte desta entrega.
+
+## Registro de implementacao parcial - 08.16.04 - Identificacao de ativos (2026-12-01)
+
+- Campo Asset opcional com limite de 20 caracteres e migracao incremental OrganizationMemberAsset.
+- Preenchimento restrito aos 12 agentes PAPER iniciais; especialistas permanecem sem ativo.
+- Novas propostas PAPER exigem ativo valido e normalizado; especialistas rejeitam ativo.
+- Persistencia transacional verifica conflitos de identidade incluindo Asset.
+- 27 testes especificos aprovados em Debug, incluindo SQL isolado; regressao completa Debug: 711 aprovados, zero falhas, zero ignorados.
+- Fluxo automatico da Ana, fontes de demanda e avaliacoes de Rebeca e Carlos ainda pendentes.
+- Migracao operacional nao aplicada; nenhuma autorizacao financeira ou ordem enviada.

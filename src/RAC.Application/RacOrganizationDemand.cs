@@ -49,7 +49,7 @@ public static class RacOrganizationDemand
         "MARKET_DISCOVERY" or "QUANTITATIVE_RESEARCH" or "CAPITAL_ANALYSIS" or
         "LIQUIDITY_COST_ANALYSIS" or "AUDIT" or "EXCHANGE_HEALTH" or "PAPER_TRADING";
 
-    private static string? NormalizeAsset(string role, string? asset)
+    internal static string? NormalizeAsset(string role, string? asset)
     {
         if (role != "PAPER_TRADING") return null;
         if (string.IsNullOrWhiteSpace(asset))

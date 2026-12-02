@@ -29,6 +29,14 @@ public sealed class RacOrganizationProvisioningSqlTests
             Assert.Equal("PENDING_HOMOLOGATION",member.State);
             Assert.Equal("carlos",member.ReportsTo);
             Assert.False(member.Essential);
+            Assert.True(await store.RegisterAsync("virtual-paper-1","Paper 1","PAPER_TRADING",default," btc "));
+            Assert.False(await store.RegisterAsync("virtual-paper-1","Paper 1","PAPER_TRADING",default,"BTC"));
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>store.RegisterAsync("virtual-paper-1","Paper 1","PAPER_TRADING",default,"ETH"));
+            var initial=await read.OrganizationMembers.Where(x=>x.Id.StartsWith("market-")).ToListAsync();
+            Assert.Equal(12,initial.Count);
+            Assert.All(initial,x=>Assert.Equal(x.Id.Substring(7).ToUpperInvariant(),x.Asset));
+            Assert.Equal("BTC",(await read.OrganizationMembers.SingleAsync(x=>x.Id=="virtual-paper-1")).Asset);
+            Assert.Null(member.Asset);
             Assert.Empty(await read.TestnetOrders.ToListAsync());
         }
         finally

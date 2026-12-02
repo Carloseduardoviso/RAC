@@ -1,8 +1,20 @@
-﻿using RAC.Application;
+using RAC.Application;
 namespace RAC.Tests;
 
 public sealed class RacOrganizationFactoryTests
 {
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("BTC/USDT")]
+    [InlineData("ABCDEFGHIJKLMNOPQRSTU")]
+    public void TradingRequiresValidAsset(string? asset)
+        => Assert.Throws<ArgumentException>(()=>RacOrganizationFactory.Create("virtual-test","Test","PAPER_TRADING",asset));
+
+    [Fact]
+    public void SpecialistRejectsAsset()
+        => Assert.Throws<ArgumentException>(()=>RacOrganizationFactory.Create("virtual-test","Test","AUDIT","BTC"));
+
     [Theory]
     [InlineData("MARKET_DISCOVERY","rebeca")]
     [InlineData("QUANTITATIVE_RESEARCH","rebeca")]
@@ -13,7 +25,8 @@ public sealed class RacOrganizationFactoryTests
     [InlineData("PAPER_TRADING","ana")]
     public void ProposalNeverAuthorizesExecution(string role,string leader)
     {
-        var p=RacOrganizationFactory.Create("virtual-test","Test",role);
+        var p=RacOrganizationFactory.Create("virtual-test","Test",role,role=="PAPER_TRADING"?" btc ":null);
+        Assert.Equal(role=="PAPER_TRADING"?"BTC":null,p.Asset);
         Assert.Equal(leader,p.ReportsTo);
         Assert.Equal("PENDING_HOMOLOGATION",p.State);
         Assert.False(p.TradingAuthorized);

@@ -1,10 +1,11 @@
-﻿namespace RAC.Domain;
+namespace RAC.Domain;
 
 public sealed class RacOrganizationMember
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public string Role { get; set; } = "";
+    public string? Asset { get; set; }
     public string? ReportsTo { get; set; }
     public string State { get; set; } = "REGISTERED";
     public bool Essential { get; set; }
