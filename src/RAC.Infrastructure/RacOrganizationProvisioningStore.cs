@@ -1,0 +1,31 @@
+﻿using Microsoft.EntityFrameworkCore;
+using RAC.Application;
+using RAC.Domain;
+namespace RAC.Infrastructure;
+
+public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbContext> factory)
+{
+    public async Task<bool> RegisterAsync(string id,string name,string role,CancellationToken ct)
+    {
+        var p=RacOrganizationFactory.Create(id,name,role);
+        await using var db=await factory.CreateDbContextAsync(ct);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var existing=await db.OrganizationMembers.SingleOrDefaultAsync(x=>x.Id==p.Id,ct);
+        if(existing!=null)
+        {
+            if(existing.Name!=p.Name||existing.Role!=p.Role||existing.ReportsTo!=p.ReportsTo)
+                throw new InvalidOperationException("Conflicting organization identity.");
+            return false;
+        }
+        if(!await db.OrganizationMembers.AnyAsync(x=>x.Id==p.ReportsTo&&x.State=="REGISTERED",ct))
+            throw new InvalidOperationException("Supervisor unavailable.");
+        var now=DateTimeOffset.UtcNow;
+        db.OrganizationMembers.Add(new RacOrganizationMember{Id=p.Id,Name=p.Name,Role=p.Role,
+            ReportsTo=p.ReportsTo,State=p.State,Essential=false,CreatedUtc=now});
+        db.OrganizationLifecycle.Add(new RacOrganizationLifecycle{MemberId=p.Id,State=p.State,
+            Reason="VIRTUAL_PROVISIONING_PROPOSAL",RecordedUtc=now});
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return true;
+    }
+}
