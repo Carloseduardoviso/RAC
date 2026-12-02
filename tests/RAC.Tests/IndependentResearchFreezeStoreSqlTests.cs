@@ -129,6 +129,14 @@ public sealed class IndependentResearchFreezeStoreSqlTests
         }
         finally{await db.Database.EnsureDeletedAsync();}
     }
+    // ZIP metadata must be deterministic across checksum and archive requests.
+    private static System.IO.Compression.ZipArchiveEntry CreateFixedEntry(System.IO.Compression.ZipArchive zip)
+    {
+        var entry=zip.CreateEntry("ABCUSDT-1m-2027-01.csv");
+        entry.LastWriteTime=new DateTimeOffset(2027,1,1,0,0,0,TimeSpan.Zero);
+        return entry;
+    }
+
     private sealed class CollectionArchiveHandler:HttpMessageHandler
     {
         public int Calls;
@@ -138,7 +146,7 @@ public sealed class IndependentResearchFreezeStoreSqlTests
             if(Calls==1)return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable));
             using var stream=new MemoryStream();
             using(var zip=new System.IO.Compression.ZipArchive(stream,System.IO.Compression.ZipArchiveMode.Create,true))
-            using(var writer=new StreamWriter(zip.CreateEntry("ABCUSDT-1m-2027-01.csv").Open()))
+            using(var writer=new StreamWriter(CreateFixedEntry(zip).Open()))
             {
                 var start=new DateTimeOffset(2027,1,1,0,0,0,TimeSpan.Zero).ToUnixTimeMilliseconds()*1000;
                 for(var i=0;i<31*1440;i++){var t=start+i*60000000L;writer.WriteLine($"{t},1,1,1,1,100, {t+59999999},100,1,0,0,0".Replace(", ",","));}

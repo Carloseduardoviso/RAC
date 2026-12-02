@@ -103,3 +103,17 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Testes coletivos: 69 aprovados, zero falhas, zero ignorados (15s).
 - Cliente operacional exige transporte sem redirecionamentos ou cookies. Consulta real e integracao com memoria ainda pendentes.
 - Metadados bibliograficos nao comprovam validade cientifica, autenticacao ou autorizacao financeira.
+
+## Registro parcial - 08.16.05.04.52
+- Regressao anterior: 792 aprovados, zero falhas, zero ignorados; commit 960bd64 publicado.
+- RacCollectiveScientificInspection recupera conhecimento em transacao serializavel e consulta metadados Crossref fora da transacao.
+- Cinco casos SQL isolados com HTTP simulado: correspondencia, titulo divergente, DOI divergente, indisponibilidade e versao incompativel.
+- Testes coletivos: 74 aprovados, zero falhas, zero ignorados (17s).
+- Resultado bibliografico nao valida conclusoes cientificas nem autentica revisores. Nenhuma permissao concedida.
+- Transporte operacional seguro, consulta externa real, autenticacao e integracao dos consumidores permanecem pendentes.
+
+## Bloco 1 - Consolidacao da memoria (08.16.05.04.55)
+- Regressao de 797 casos: 796 aprovados e uma falha de checksum no teste CollectorResumesAfterInterruptedArchiveDownload.
+- Fixture ZIP recriada por requisicao utilizava timestamp variavel. Fixado timestamp da entrada; verificacao SHA256 operacional inalterada.
+- Reexecucao dirigida: 75 aprovados, zero falhas e zero ignorados (18s), incluindo o teste que falhou e os 74 testes coletivos.
+- Regressao completa obrigatoria antes de publicar. Integracao cientifica ainda nao operacional.
