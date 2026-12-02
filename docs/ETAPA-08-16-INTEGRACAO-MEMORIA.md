@@ -173,3 +173,4 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Valida persistencia entre processos de teste, nao reinicio operacional da API.
 O teste auxiliar de recuperacao coletiva e explicitamente ignorado fora dos processos filhos; o teste pai exige comprovacao TRX de sucesso em ambos.
 Timeout de transporte na reproducao publica retorna evidencia nao verificada; cancelamento do solicitante continua propagado. Teste sintetico, sem ordens.
+Teste adicional cancela o token do solicitante durante a requisicao HTTP, distinguindo cancelamento em andamento de timeout externo. Autenticacao e integracao operacional continuam pendentes.

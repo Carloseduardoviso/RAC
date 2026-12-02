@@ -13,12 +13,14 @@ public sealed class RacCollectivePublicReplayTests
     private sealed class Handler(byte[] archive,string scenario):HttpMessageHandler
     {
         public int Calls;
+        public CancellationTokenSource? CallerCancellation;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
         {
             Calls++;
             Assert.Equal(HttpMethod.Get,request.Method);
             Assert.Equal("data.binance.vision",request.RequestUri!.Host);
             Assert.Null(request.Headers.Authorization);
+            if(scenario=="caller-cancel") { CallerCancellation!.Cancel(); throw new OperationCanceledException(ct); }
             if(scenario=="timeout") throw new TaskCanceledException("Synthetic transport timeout");
             if(scenario=="http") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
             var name="ABCUSDT-1m-2026-05.zip";
@@ -38,6 +40,7 @@ public sealed class RacCollectivePublicReplayTests
     [InlineData("result",false,2)]
     [InlineData("http",false,1)]
     [InlineData("timeout",false,1)]
+    [InlineData("caller-cancel",false,1)]
     [InlineData("period",false,0)]
     [InlineData("engine",false,0)]
     public async Task VerifiesPublicReplayWithoutTradingAccess(string scenario,bool expected,int calls)
@@ -69,7 +72,11 @@ public sealed class RacCollectivePublicReplayTests
         using var handler=new Handler(archive,scenario);
         using var http=new HttpClient(handler);
         var verifier=new RacCollectivePublicReplay(new GabrielPublicArchiveClient(http));
-        Assert.Equal(expected,await verifier.VerifyAsync(record,default));
+        using var caller=new CancellationTokenSource();
+        handler.CallerCancellation=caller;
+        if(scenario=="caller-cancel")
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>verifier.VerifyAsync(record,caller.Token));
+        else Assert.Equal(expected,await verifier.VerifyAsync(record,default));
         Assert.Equal(calls,handler.Calls);
         await Assert.ThrowsAsync<OperationCanceledException>(()=>verifier.VerifyAsync(record,new CancellationToken(true)));
         Assert.Equal(calls,handler.Calls);
