@@ -1,6 +1,6 @@
-param([switch]$Once)
+param([switch]$Once, [string]$MetricsDirectory = (Join-Path $env:LOCALAPPDATA 'RAC\monitoring'))
 $ErrorActionPreference = 'Stop'
-$dir = Join-Path $env:LOCALAPPDATA 'RAC\monitoring'
+$dir = $MetricsDirectory
 New-Item -ItemType Directory -Force $dir | Out-Null
 do {
     $lines = @(& (Join-Path $PSScriptRoot 'Get-RacContainerMetrics.ps1') -Once)

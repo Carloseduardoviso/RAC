@@ -36,3 +36,12 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - [ ] Confirmar ausência de ordens financeiras e de ativação não autorizada ao final; revisar documentação e aprovar fechamento humano.
 
 **Conclusão:** este laboratório confirma inicialização, esquema, isolamento e verificações iniciais; não representa homologação completa de produção nem autorização para operar em Testnet ou com dinheiro real.
+
+## Evidencias adicionais — 2026-12-02
+
+- TLS local: curl com CA exportada do Caddy, sem -k, validou cadeia e hostname; --ssl-no-revoke necessario no Windows. Revogacao e TLS de producao pendentes. Health 200 e state anonimo 401.
+- Backup RAC_Isolated_20261202163531.bak: COPY_ONLY, CHECKSUM, COMPRESSION e VERIFYONLY aprovados. Restore RAC_RestoreDrill_20261202163531, CHECKDB sem erros, 34 migrations, 21 membros, 49 tabelas rac, zero ordens. Ensaio de restore e verificacao: 1,70 s. Dez tabelas com contagens iguais; checkpoint e historico organizacional sem divergencias na comparacao realizada.
+- Ensaio sintetico somente na copia: mensagem individual, memoria coletiva vinculada a publicacao ficticia, auditoria e bloqueio ativo. Backup RAC_SyntheticDrill_20261202.bak restaurado em RAC_SyntheticRecovery_20261202, CHECKDB sem erros; um registro de cada tipo recuperado, zero ordens e TestnetOrders, zero bloqueios sinteticos no original. Nao comprova comportamento do motor sob bloqueio. Backups ainda na mesma instancia; copia externa protegida pendente.
+- Restart controlado API/Web/Caddy: health HTTPS 200, SQL saudavel, API/Web posteriormente healthy, state anonimo 401, flags financeiras false. Comando completo 4,87 s.
+- Prometheus: cinco alvos UP. Alerta RacContainerMetricsStale disparado por falta de publicacao no diretorio montado. Publisher recebeu parametro MetricsDirectory preservando default anterior. Tarefa Windows RAC-Isolated-ContainerMetrics a cada minuto, usuario interativo, privilegio limitado, IgnoreNew; execucoes confirmadas com retorno 0. Nove containers reportaram running=1. Sete regras inactive/health ok apos recuperacao. Coleta depende de sessao Windows conectada; teste de indisponibilidade controlada e entrega externa de notificacoes pendentes. Alertmanager tem receptor local sem destino externo.
+- Etapa continua aberta: administrador RAC, Grafana, comportamento do bloqueio no motor, parada de emergencia, copia externa, TLS/SQL de producao e demais controles operacionais.
