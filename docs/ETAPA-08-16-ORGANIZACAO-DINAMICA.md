@@ -71,3 +71,19 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Autenticacao e integridade das evidencias pendentes; nenhuma contratacao automatica autorizada.
 - Persistencia futura exige revalidacao de demanda sob bloqueio transacional, deduplicacao, historico e estado PENDING_HOMOLOGATION.
 - Regressao completa Debug: 724 aprovados, zero falhas, zero ignorados (3m34s).
+
+## Registro parcial - 08.16.05.01 - Auditoria de memoria
+- Reutilizar AgentMessages, AgentTasks, AnaAdvisories, ResearchKnowledge, ResearchSources, ResearchSourceReviews, ResearchExecutionHistory, ResearchQuantitativeExecutions, IndependentResearchEvidence e DanielDiscoveries.
+- OrganizationMembers e OrganizationLifecycle preservam identidade e historico organizacional.
+- CompleteWithReportAsync vincula tarefa, especialista, lider e relatorio em transacao serializavel.
+- Memoria individual deve consultar fontes por identidade e preservar referencias originais.
+- Memoria coletiva deve distinguir evidencia, hipotese, resultado negativo e recomendacao; nao autoriza negociacao.
+- Acesso por identidade autenticada, escopo de leitura, deduplicacao, recuperacao e testes SQL ainda pendentes.
+- Auditoria de codigo somente; nenhuma migracao operacional aplicada.
+
+## Registro parcial - 08.16.05.02 - Memoria individual
+- Leitor interno de metadados de mensagens e tarefas por identidade persistente, sem duplicar dados.
+- Consultas limitadas de 1 a 500 registros, ordenadas por data e identidade.
+- Teste SQL isolado aprovado: 1 de 1. Regressao Debug: 725 aprovados, zero falhas, zero ignorados (3m35s).
+- Recuperacao em nova instancia do leitor validada; reinicio integral e autorizacao do solicitante ainda pendentes.
+- ResearchQuantitativeExecutions e ResearchKnowledge nao possuem identidade individual; nao atribuir registros sem evidencia de origem.
