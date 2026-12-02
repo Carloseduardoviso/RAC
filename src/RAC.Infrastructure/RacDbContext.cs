@@ -55,6 +55,8 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<ResearchExecutionManifestRecord> ResearchExecutionManifests => Set<ResearchExecutionManifestRecord>();
     public DbSet<IndependentResearchFreezeRecord> IndependentResearchFreezes => Set<IndependentResearchFreezeRecord>();
     public DbSet<IndependentResearchEvidenceRecord> IndependentResearchEvidence => Set<IndependentResearchEvidenceRecord>();
+    public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
+    public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
     private void GuardResearchFreezes()
     {
         if(ChangeTracker.Entries<IndependentResearchFreezeRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted))
@@ -75,6 +77,25 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("rac");
+        model.Entity<RacOrganizationMember>(e=>{
+            e.ToTable("OrganizationMembers");
+            e.HasKey(x=>x.Id);
+            e.Property(x=>x.Id).HasMaxLength(80);
+            e.Property(x=>x.Name).HasMaxLength(100).IsRequired();
+            e.Property(x=>x.Role).HasMaxLength(80).IsRequired();
+            e.Property(x=>x.ReportsTo).HasMaxLength(80);
+            e.Property(x=>x.State).HasMaxLength(32).IsRequired();
+            e.Property(x=>x.Version).IsRowVersion();
+            e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.ReportsTo).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<RacOrganizationLifecycle>(e=>{
+            e.ToTable("OrganizationLifecycle",t=>t.HasTrigger("TR_OrganizationLifecycle_AppendOnly"));
+            e.HasKey(x=>x.Id);
+            e.Property(x=>x.MemberId).HasMaxLength(80).IsRequired();
+            e.Property(x=>x.State).HasMaxLength(32).IsRequired();
+            e.Property(x=>x.Reason).HasMaxLength(200).IsRequired();
+            e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.MemberId).OnDelete(DeleteBehavior.Restrict);
+        });
         model.Entity<IndependentResearchEvidenceRecord>(e=>{
             e.ToTable("IndependentResearchEvidence",t=>t.HasTrigger("TR_IndependentResearchEvidence_AppendOnly"));
             e.HasKey(x=>x.ExecutionId);
