@@ -156,3 +156,8 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Teste opt-in com BTCUSDT real, SQL LocalDB isolado e nova consulta publica a partir da memoria registrada.
 - Verifica resultado persistido, integridade, ausencia de revisoes e ordens, sem conceder autorizacao.
 - Nao certifica registros do banco operacional nem resolve autenticacao.
+
+## Memoria individual transacional
+- Consulta conjunta de mensagens e tarefas em transacao serializavel, limitada por categoria, sem escrita.
+- Teste LocalDB verifica isolamento, recuperacao em nova instancia, limites e cancelamento.
+- Nao autentica o solicitante nem prova recuperacao apos reinicio da aplicacao.

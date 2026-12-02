@@ -51,6 +51,17 @@ public sealed class RacIndividualMemoryReaderSqlTests
             await Assert.ThrowsAsync<ArgumentException>(()=>reader.ReadAsync("unknown",10,default));
             await Assert.ThrowsAsync<ArgumentException>(()=>reader.ReadAsync("daniel",0,default));
             await Assert.ThrowsAsync<ArgumentException>(()=>reader.ReadAsync("daniel",501,default));
+            var snapshot=await reader.ReadSnapshotAsync("daniel",10,default);
+            Assert.Equal("daniel",snapshot.MemberId);
+            Assert.Equal(entries.ToArray(),snapshot.Messages.ToArray());
+            Assert.Equal(task,Assert.Single(snapshot.Tasks));
+            var recovered=await new RacIndividualMemoryReader(new Factory(options)).ReadSnapshotAsync("daniel",10,default);
+            Assert.Equal(snapshot.Messages.ToArray(),recovered.Messages.ToArray());
+            Assert.Equal(snapshot.Tasks.ToArray(),recovered.Tasks.ToArray());
+            Assert.Single((await reader.ReadSnapshotAsync("daniel",1,default)).Messages);
+            await Assert.ThrowsAsync<ArgumentException>(()=>reader.ReadSnapshotAsync("unknown",10,default));
+            await Assert.ThrowsAsync<ArgumentException>(()=>reader.ReadSnapshotAsync("daniel",501,default));
+            await Assert.ThrowsAsync<OperationCanceledException>(()=>reader.ReadSnapshotAsync("daniel",10,new CancellationToken(true)));
             await using var check=new RacDbContext(options);
             Assert.Equal(3,await check.AgentMessages.CountAsync());
             Assert.Empty(await check.TestnetOrders.ToListAsync());
