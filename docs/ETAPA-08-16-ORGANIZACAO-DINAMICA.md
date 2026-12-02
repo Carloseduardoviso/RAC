@@ -142,3 +142,6 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Recuperacao com novos contextos, fabrica e leitores: 40 testes coletivos aprovados, zero falhas, zero ignorados (9s).
 - Reabertura de conexoes SQL apos limpeza dos pools adicionada ao teste isolado; nao representa reinicio de servidor ou processo. Homologacao pendente.
 - Reconexao SQL apos limpeza dos pools: 40 testes coletivos aprovados, zero falhas (7s). Teste entre processos independentes e autenticacao permanecem pendentes.
+- Recuperacao entre dois processos de teste independentes: 3/3 testes aprovados (13s), incluindo metodo auxiliar. Banco LocalDB descartavel; nao representa reinicio da API operacional.
+- Auditoria integrada: verificacoes cruzadas de identidade, origem, data, historico e decisao de risco adicionadas ao teste de recuperacao; homologacao pendente. Nao autentica revisores nem autoriza compartilhamento ou negociacao.
+- Auditoria integrada e recuperacao entre processos de teste: 42/42 testes coletivos aprovados, zero falhas (10s). Autenticacao dos executores e reinicio integral da aplicacao permanecem pendentes.
