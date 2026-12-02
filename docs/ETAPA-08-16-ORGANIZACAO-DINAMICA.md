@@ -1,4 +1,4 @@
-﻿# Etapa 08.16 — Organização dinâmica de agentes e especialistas
+# Etapa 08.16 — Organização dinâmica de agentes e especialistas
 
 Escopo autorizado: criação, contratação virtual, dimensionamento, desativação, reativação e substituição automáticos de agentes de negociação e especialistas. Preservar as etapas 01–07 e concluir as pendências anteriores da etapa 08. Os 21 agentes atuais são a equipe inicial, não um limite fixo.
 
@@ -20,3 +20,15 @@ Escopo autorizado: criação, contratação virtual, dimensionamento, desativaç
 ## Restrições
 
 Contratação significa provisionamento de agentes virtuais, não contratação de pessoas ou serviços pagos. Nenhum agente pode elevar privilégios, remover travas de risco, habilitar operações reais ou enviar ordens Testnet sem autorização separada. Ana e Carlos mantêm funções essenciais protegidas; a equipe inicial não será removida automaticamente sem sucessão segura. Dimensionamento não aumenta exposição financeira. Preservar PAPER, posições, saldo, histórico e evidências. A aprovação automática de pessoal não equivale à aprovação financeira ou de estratégias. Limites operacionais devem ser configuráveis e homologados antes da ativação. Todas as entregas acima permanecem pendentes; este documento não representa implementação.
+
+
+## Registro de implementacao parcial - 08.16.03 (2026-12-01)
+
+- Planejamento puro de capacidade por competencia e ativo, sem provisionamento ou negociacao.
+- Identidades de membros repetidas sao deduplicadas; conflitos sao rejeitados.
+- Relatorios com ReportId identico e conteudo identico sao contabilizados uma vez; conflitos sao rejeitados. Relatorios sem ID continuam aditivos.
+- Propostas PENDING_HOMOLOGATION reduzem novas solicitacoes, mas nao contam como capacidade registrada.
+- REGISTERED representa capacidade planejada, nao disponibilidade operacional confirmada.
+- Sete testes especificos aprovados em Debug; regressao completa atualizada em Debug: 706 aprovados, zero falhas, zero ignorados.
+- Integracao com fontes de demanda, oportunidades e fluxo automatico de Ana ainda pendente. Nao marcar 08.16.03 como concluida integralmente.
+- Nenhuma alteracao operacional, ordem ou autorizacao financeira faz parte desta entrega.

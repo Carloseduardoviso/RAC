@@ -18,7 +18,7 @@ public sealed class RacOrganizationProvisioningSqlTests
             await using(var db=new RacDbContext(options)) await db.Database.MigrateAsync();
             var store=new RacOrganizationProvisioningStore(new Factory(options));
             var attempts=await Task.WhenAll(Enumerable.Range(0,8).Select(_=>store.RegisterAsync("virtual-audit-1","Audit 1","AUDIT",default)));
-            Assert.Single(attempts.Where(x=>x));
+            Assert.Single(attempts,x=>x);
             Assert.False(await store.RegisterAsync("virtual-audit-1","Audit 1","AUDIT",default));
             await Assert.ThrowsAsync<InvalidOperationException>(()=>store.RegisterAsync("virtual-audit-1","Other","AUDIT",default));
             await Assert.ThrowsAsync<ArgumentException>(()=>store.RegisterAsync("ana","Other","AUDIT",default));
