@@ -88,3 +88,10 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Testes coletivos: 55 aprovados, zero falhas, zero ignorados (14s).
 - Resultado se refere ao registro capturado, nao a uma autorizacao atual. Integridade e reproducao sao informadas conjuntamente apenas quando a verificacao completa passa.
 - Sem validacao com dados reais da corretora, sem autenticacao dos revisores, sem autorizacao de compartilhamento ou negociacao.
+
+## Registro parcial - 08.16.05.04.48
+- Regressao anterior: 778 aprovados, zero falhas, zero ignorados; commit 460ff20 publicado.
+- RacCollectiveScientificEvidence reproduz extracao TITLE_MENTION versao 1 a partir de metadados fornecidos separadamente.
+- Oito cenarios aprovados: correspondencia, divergencia de DOI, titulo, evidencia, categoria, nivel, versao e ausencia de metadados.
+- Testes coletivos: 63 aprovados, zero falhas, zero ignorados (15s).
+- Correspondencia bibliografica nao demonstra validade cientifica, origem independente dos metadados ou autenticacao dos revisores. Nenhuma permissao concedida.
