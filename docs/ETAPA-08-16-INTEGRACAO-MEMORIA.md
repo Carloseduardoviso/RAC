@@ -61,3 +61,9 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Teste SQL existente adaptado para consumir a interface; 44 testes coletivos aprovados, zero falhas, zero ignorados (10s).
 - Contrato nao autentica, nao autoriza compartilhamento, nao concede privilegios financeiros e nao esta conectado aos executores operacionais.
 - Integracao dos consumidores, autenticacao e verificacao de evidencias continuam pendentes.
+
+## Registro parcial - 08.16.05.04.33
+- Regressao anterior: 767 aprovados, zero falhas, zero ignorados; commit 76d8a92 publicado.
+- RacCollectiveMemoryLeadershipIsolationSqlTests verifica tres avaliacoes favoraveis sinteticas persistidas, mantendo EVIDENCE_NOT_VERIFIED no servico de lideranca.
+- Testes coletivos: 45 aprovados, zero falhas, zero ignorados (10s).
+- O teste confirma isolamento do servico bloqueado, nao autenticacao de executores nem integracao de compartilhamento. Nenhuma ordem ou autorizacao financeira.
