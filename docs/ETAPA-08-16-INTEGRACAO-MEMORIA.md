@@ -67,3 +67,9 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - RacCollectiveMemoryLeadershipIsolationSqlTests verifica tres avaliacoes favoraveis sinteticas persistidas, mantendo EVIDENCE_NOT_VERIFIED no servico de lideranca.
 - Testes coletivos: 45 aprovados, zero falhas, zero ignorados (10s).
 - O teste confirma isolamento do servico bloqueado, nao autenticacao de executores nem integracao de compartilhamento. Nenhuma ordem ou autorizacao financeira.
+
+## Registro parcial - 08.16.05.04.38
+- Regressao anterior: 768 aprovados, zero falhas, zero ignorados; commit 2693778 publicado.
+- Classificacao descritiva de existencia, integridade, reproducao, validacao cientifica e autenticacao informadas.
+- Dois testes cobrem 32 combinacoes booleanas e entrada nula; 47 testes coletivos aprovados.
+- Nenhuma classificacao autoriza compartilhamento ou negociacao. Verificadores confiaveis e autenticacao real permanecem pendentes.
