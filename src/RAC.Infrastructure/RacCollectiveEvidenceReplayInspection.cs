@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
 
@@ -8,6 +8,15 @@ namespace RAC.Infrastructure;
 internal sealed class RacCollectiveEvidenceReplayInspection(
     IDbContextFactory<RacDbContext> factory,RacCollectivePublicReplay replay)
 {
+    internal static async Task<RacCollectiveEvidenceClassification.Classification> InspectPublicAsync(
+        IDbContextFactory<RacDbContext> factory,Guid memoryId,CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        using var http=RacResearchHttpTransport.CreateClient();
+        return await new RacCollectiveEvidenceReplayInspection(factory,
+            new RacCollectivePublicReplay(new GabrielPublicArchiveClient(http))).InspectAsync(memoryId,ct);
+    }
+
     internal async Task<RacCollectiveEvidenceClassification.Classification> InspectAsync(
         Guid memoryId,CancellationToken ct)
     {

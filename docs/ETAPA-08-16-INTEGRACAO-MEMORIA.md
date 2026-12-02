@@ -145,3 +145,9 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Consulta interna e somente leitura, sem integracao com workers, rotas, ordens ou mercado.
 - Seis testes unitarios e integracao SQL isolada cobrem estados, cancelamento, ausencia, imutabilidade e ausencia de ordens.
 - Nao resolve autenticacao dos agentes; o requisito segue bloqueado e nao houve habilitacao de trading.
+
+## Bloco 1 - Replay publico quantitativo
+- Entrada explicita de diagnostico usa transporte anonimo dedicado, sem cookies ou redirecionamento.
+- Teste externo opt-in reproduz resultado calculado de arquivo publico BTCUSDT de maio de 2026, com nova consulta e verificacao de integridade.
+- Nao comprova reproducao de todos os registros existentes nem autenticacao de revisores.
+- Nenhuma integracao operacional ou autorizacao financeira.
