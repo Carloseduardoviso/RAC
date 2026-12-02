@@ -56,3 +56,9 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Resultado: 21 aprovados, 0 falhas, 0 ignorados, 21 total, 20 s de testes, processo 36,88 s, exit code 0.
 - A homologacao HTTP usa subprocessos em loopback e bancos SQL descartaveis com nomes aleatorios; nao muda nem comprova as credenciais ou autenticacao operacional do RAC implantado.
 - Permanecem pendentes: administrador interativo RAC em ambiente implantado, Grafana, notificacoes externas, TLS/SQL adequados a producao, verificacao do comportamento operacional do bloqueio persistente e aprovacao humana de fechamento.
+## Administrador implantado e persistencia - 2026-12-02
+
+- Operador executou RAC.AdminSetup interativamente no container isolado e confirmou criacao do administrador e login no painel. Senha nao compartilhada.
+- Consulta SQL antes e depois de restart da API: um administrador ADMIN ativo, AUTH_BOOTSTRAP=1, SIM_CLOSE=2, SIM_CONTROL_START=1, SIM_OPEN=2, SIM_RISK_LOCK=1, contagens preservadas.
+- Health HTTPS apos restart: status ok, SIMULACAO_LOCAL, realOrdersEnabled=false, testnetOrderEnabled=false. GET /api/auth/me anonimo retornou 401. Processo 3,75 s, exit 0.
+- Nao comprova sessao autenticada apos restart, logout operacional ou auditoria especifica de login. Bloqueio do motor ainda requer verificacao de estado e comportamento.
