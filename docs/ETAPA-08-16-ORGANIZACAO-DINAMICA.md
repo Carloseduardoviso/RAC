@@ -52,3 +52,13 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Testes especificos Debug: 28 aprovados, zero falhas, zero ignorados.
 - Integracao de oportunidades adicionais, motor Ana e avaliacao de lideres pendentes. Nenhuma ativacao operacional.
 - Regressao completa Debug: 712 aprovados, zero falhas, zero ignorados.
+
+## Registro parcial - 08.16.04.12 - Politica de contratacao Ana
+- RacOrganizationHiringPolicy gera recomendacoes deterministicas por avaliacao e ordena por deficit de agentes, com desempate ordinal por competencia e ativo.
+- Orcamento de propostas configuravel entre 0 e 1000 por avaliacao; nao e limite financeiro.
+- Recomendacoes exigem revisao tecnica e de risco; nenhuma autorizacao de negociacao.
+- RacOrganizationHiringReader reavalia a fila e o cadastro sob transacao serializavel e bloqueio exclusivo RAC_ORGANIZATION_PROVISIONING.
+- Avaliacao somente leitura: nao reserva capacidade, nao persiste propostas e nao garante deduplicacao entre avaliacoes distintas.
+- Persistencia aprovada, identidade de avaliacao vinculada a evidencia e revisao dos lideres ainda pendentes.
+- Teste SQL isolado cobre quatro avaliacoes concorrentes, identidade consistente, ausencia de mutacoes durante leitura e reavaliacao apos registro de proposta.
+- Testes especificos Debug: 34 aprovados, zero falhas, zero ignorados.- Regressao completa Debug: 718 aprovados, zero falhas, zero ignorados (3m22s).
