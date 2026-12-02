@@ -36,3 +36,16 @@ A Binance permanece primeira integracao Spot; outras corretoras dependem de adap
 
 Concluir e registrar pendencias das etapas 08.16 (organizacao dinamica, memoria, autenticacao e homologacao) e 09 (ativacao controlada). A arquitetura pode ser desenvolvida em paralelo apenas em componentes isolados, sem pular criterios de aceitacao.
 Nenhuma ordem real ou Testnet, alteracao financeira, migracao operacional ou remocao de trava foi autorizada por este documento.
+
+## Comparacao inteligente entre corretoras e arbitragem Spot
+
+Requisito complementar: identificar a melhor compra e a melhor venda entre contas e corretoras homologadas, buscando resultado liquido positivo, sem presumir lucro garantido.
+
+- [ ] 10.15 Arbitragem: cotacoes simultaneas bid/ask, livro de ofertas, profundidade por quantidade, normalizacao de moeda e ativo, carimbo temporal, deteccao de cotacao atrasada e divergencias de identidade do ativo.
+- [ ] 10.16 Motor de oportunidades: comparar melhor compra e venda executaveis, calcular resultado liquido apos taxas de negociacao, spread, slippage, conversao cambial, rebalanceamento e custos aplicaveis; excluir mercados sem liquidez ou dados confiaveis.
+- [ ] 10.17 Coordenacao: Daniel monitora oportunidades, Samuel valida liquidez e custos, Gabriel pesquisa e homologa estrategias, Rafael verifica capital, Lucas verifica disponibilidade das corretoras, Rebeca analisa evidencias, Carlos avalia risco, Ana coordena agentes dinamicos por conta, ativo e estrategia.
+- [ ] 10.18 Execucao simulada de arbitragem: validar saldos independentes, inventario previamente alocado, risco de preenchimento parcial e divergencia entre pernas, concorrencia, idempotencia, reconciliacao, plano de contingencia, limites por conta e parada global; nao pressupor transferencia instantanea ou execucao atomica entre corretoras.
+- [ ] 10.19 Painel de oportunidades: melhor compra/venda, quantidade executavel, taxas, lucro liquido estimado, idade das cotacoes, capital, estado e motivo de aprovacao/rejeicao. Configurar habilitacao por corretora, ativo, estrategia e limites de risco.
+- [ ] 10.20 Homologar estrategias com dados historicos e prospectivos, PAPER e ambiente de testes quando disponivel, falhas simuladas, resultados negativos, reconciliacao e revisao humana antes de ativacao real. A ativacao 10.14 deve aguardar estas entregas quando arbitragem fizer parte do escopo autorizado.
+
+Regras: exemplo DOGE a R$2 em uma corretora e R$4 em outra e hipotetico; comparar ask executavel de compra com bid executavel de venda, nao dois precos de compra. Diferenca de preco nao comprova oportunidade. Nao habilitar saques, transferencias automaticas, margem ou alavancagem nesta entrega. Nao autorizar ordens reais por este registro. Risco residual e perdas permanecem possiveis, inclusive apos homologacao.
