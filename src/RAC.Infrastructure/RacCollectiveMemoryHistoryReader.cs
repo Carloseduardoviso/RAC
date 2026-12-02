@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 
 namespace RAC.Infrastructure;
@@ -18,6 +18,18 @@ internal sealed class RacCollectiveMemoryHistoryReader(IDbContextFactory<RacDbCo
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
         var memory=await db.CollectiveMemory.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==memoryId,ct);
         if(memory is null) return null;
+        var result=await ReadWithinTransactionAsync(db,memory,ct);
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
+    internal static async Task<History> ReadWithinTransactionAsync(RacDbContext db,
+        RAC.Domain.RacCollectiveMemoryRecord memory,CancellationToken ct)
+    {
+        if(db.Database.CurrentTransaction is null)
+            throw new InvalidOperationException("Active transaction required.");
+        ct.ThrowIfCancellationRequested();
+        var memoryId=memory.Id;
         var entries=await db.CollectiveMemoryReviews.AsNoTracking()
             .Where(x=>x.MemoryId==memoryId)
             .OrderBy(x=>x.RecordedUtc).ThenBy(x=>x.ReviewerId)
@@ -25,7 +37,6 @@ internal sealed class RacCollectiveMemoryHistoryReader(IDbContextFactory<RacDbCo
             .ToListAsync(ct);
         var state=RacCollectiveMemoryReview.Evaluate(memoryId,entries.Select(x=>
             new RacCollectiveMemoryReview.Review(memoryId,x.ReviewerId,x.EvidenceId,x.Approved))).State;
-        await tx.CommitAsync(ct);
         return new History(memory.Id,memory.RegisteredBy,memory.CreatedUtc,entries.AsReadOnly(),state);
     }
 }

@@ -150,3 +150,8 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Teste SQL isolado cobre ambas as fontes, estado pendente, rejeicao, nova instancia, cancelamento e ausencia de ordens.
 - Testes coletivos Debug: 43 aprovados, zero falhas, zero ignorados (10s).
 - Leitor interno, sem integracao operacional ou autenticacao de revisores. Hash registrado nao comprova autenticidade da fonte. Teste nao comprova reinicio integral da API nem concorrencia sob carga.
+## Registro parcial - 08.16.05.04.20 - Reutilizacao de consultas
+- Regressao anterior: 766 aprovados, zero falhas, zero ignorados, commit 5510c65 publicado.
+- ProvenanceReader e HistoryReader reutilizam consultas internas em transacao existente; AuditReader usa ambas na mesma transacao serializavel.
+- Testes coletivos apos refatoracao: 43 aprovados, zero falhas, zero ignorados (10s).
+- Autenticacao de executores, integracao operacional, concorrencia sob carga e reinicio integral da API permanecem pendentes. Nenhuma permissao financeira concedida.

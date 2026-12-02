@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace RAC.Infrastructure;
 
@@ -16,6 +16,17 @@ internal sealed class RacCollectiveMemoryProvenanceReader(IDbContextFactory<RacD
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
         var memory=await db.CollectiveMemory.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==memoryId,ct);
+        var result=await ReadWithinTransactionAsync(db,memory,ct);
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
+    internal static async Task<Origin?> ReadWithinTransactionAsync(RacDbContext db,
+        RAC.Domain.RacCollectiveMemoryRecord? memory,CancellationToken ct)
+    {
+        if(db.Database.CurrentTransaction is null)
+            throw new InvalidOperationException("Active transaction required.");
+        ct.ThrowIfCancellationRequested();
         Origin? result=null;
         if(memory is not null && memory.KnowledgeId is long knowledgeId && memory.ExecutionId is null)
         {
@@ -31,7 +42,6 @@ internal sealed class RacCollectiveMemoryProvenanceReader(IDbContextFactory<RacD
                 result=new(memory.Id,memory.RegisteredBy,memory.CreatedUtc,"QUANTITATIVE_EXECUTION",
                     source.ExecutionId,source.RecordedUtc,null,source.SourceSha256,source.EngineVersion);
         }
-        await tx.CommitAsync(ct);
         return result;
     }
 }
