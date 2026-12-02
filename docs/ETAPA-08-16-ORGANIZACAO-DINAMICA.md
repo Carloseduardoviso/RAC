@@ -136,3 +136,9 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Fronteira interna de identificacao por referencia de instancias compilada, ainda sem integracao aos executores operacionais.
 - Regressao Debug: 762 aprovados, zero falhas, zero ignorados (3m29s). Testes coletivos: 39 aprovados.
 - Identidade efetiva, testes especificos da fronteira, vinculacao das evidencias e compartilhamento autorizado permanecem pendentes. A tentativa de integracao foi bloqueada pela ferramenta remota; nenhuma liberacao de revisoes foi efetuada.
+- Rastreabilidade de origem: 39 testes coletivos aprovados; leitor interno somente consulta, com DOI, hash, versao e datas. Autenticacao efetiva ainda pendente.
+- Historico consolidado das avaliacoes: 39 testes coletivos aprovados, zero falhas, incluindo estados registrados, ordenacao e recuperacao em nova instancia.
+- Novo teste dedicado de recuperacao com opcoes, contextos, fabrica e servicos novos em SQL isolado; homologacao pendente. Nao equivale a reinicio completo do processo ou servidor.
+- Recuperacao com novos contextos, fabrica e leitores: 40 testes coletivos aprovados, zero falhas, zero ignorados (9s).
+- Reabertura de conexoes SQL apos limpeza dos pools adicionada ao teste isolado; nao representa reinicio de servidor ou processo. Homologacao pendente.
+- Reconexao SQL apos limpeza dos pools: 40 testes coletivos aprovados, zero falhas (7s). Teste entre processos independentes e autenticacao permanecem pendentes.
