@@ -42,3 +42,13 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - 27 testes especificos aprovados em Debug, incluindo SQL isolado; regressao completa Debug: 711 aprovados, zero falhas, zero ignorados.
 - Fluxo automatico da Ana, fontes de demanda e avaliacoes de Rebeca e Carlos ainda pendentes.
 - Migracao operacional nao aplicada; nenhuma autorizacao financeira ou ordem enviada.
+## Registro parcial - 08.16.04.11 - Coletor de demanda
+
+- RacOrganizationDemandReader consulta AgentTasks Pending e Running e cadastro de membros em transacao serializavel, sem alterar registros.
+- Competencias e lideres derivados do cadastro existente de especialistas; roteamento desconhecido rejeitado.
+- Capacidade por especialista informada pelo chamador; REGISTERED nao comprova disponibilidade operacional.
+- Tarefas Running expiradas continuam contabilizadas ate recuperacao pela rotina existente.
+- Teste SQL isolado cobre sobrecarga, capacidade, proposta pendente, tarefas concluidas, roteamento invalido e ausencia de ordens Testnet.
+- Testes especificos Debug: 28 aprovados, zero falhas, zero ignorados.
+- Integracao de oportunidades adicionais, motor Ana e avaliacao de lideres pendentes. Nenhuma ativacao operacional.
+- Regressao completa Debug: 712 aprovados, zero falhas, zero ignorados.
