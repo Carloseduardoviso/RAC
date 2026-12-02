@@ -80,3 +80,11 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Teste SQL isolado cobre fonte cientifica, execucoes validas e invalidas, ausencia de fonte, cancelamento e preservacao de bloqueios.
 - Testes coletivos: 48 aprovados, zero falhas, zero ignorados (10s).
 - Estrutura valida nao comprova integridade do arquivo historico, reproducao, validade cientifica ou autenticacao. Nenhuma permissao concedida.
+
+## Registro parcial - 08.16.05.04.46
+- Regressao anterior: 771 aprovados, zero falhas, zero ignorados; commit 7de8afa publicado.
+- RacCollectiveEvidenceReplayInspection recupera o registro quantitativo em transacao serializavel e executa a reproducao fora da transacao SQL.
+- Sete cenarios SQL com arquivos sinteticos e HTTP simulado: valido, hash divergente, arquivo corrompido, resultado divergente, indisponibilidade HTTP, periodo e motor incompativeis.
+- Testes coletivos: 55 aprovados, zero falhas, zero ignorados (14s).
+- Resultado se refere ao registro capturado, nao a uma autorizacao atual. Integridade e reproducao sao informadas conjuntamente apenas quando a verificacao completa passa.
+- Sem validacao com dados reais da corretora, sem autenticacao dos revisores, sem autorizacao de compartilhamento ou negociacao.
