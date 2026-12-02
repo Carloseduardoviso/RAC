@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
 using RAC.Infrastructure;
 
@@ -59,6 +59,16 @@ public sealed class RacCollectiveMemoryAuditSqlTests
             Assert.Null(await reader.ReadAsync(Guid.Empty,default));
             Assert.Null(await reader.ReadAsync(Guid.NewGuid(),default));
             await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>reader.ReadAsync(knowledgeMemory,new CancellationToken(true)));
+            var concurrent=await Task.WhenAll(Enumerable.Range(0,8)
+                .Select(_=>new RacCollectiveMemoryAuditReader(new Factory(options))
+                    .ReadAsync(knowledgeMemory,default)));
+            Assert.All(concurrent,snapshot=>
+            {
+                Assert.NotNull(snapshot);
+                Assert.Equal(recovered.Origin,snapshot.Origin);
+                Assert.Equal("REJECTED",snapshot.History.RecordedState);
+                Assert.Equal(recovered.History.Reviews.ToArray(),snapshot.History.Reviews.ToArray());
+            });
             await using var check=new RacDbContext(options);
             Assert.Equal(2,await check.CollectiveMemory.CountAsync());
             Assert.Equal(1,await check.CollectiveMemoryReviews.CountAsync());

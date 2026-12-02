@@ -155,3 +155,9 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - ProvenanceReader e HistoryReader reutilizam consultas internas em transacao existente; AuditReader usa ambas na mesma transacao serializavel.
 - Testes coletivos apos refatoracao: 43 aprovados, zero falhas, zero ignorados (10s).
 - Autenticacao de executores, integracao operacional, concorrencia sob carga e reinicio integral da API permanecem pendentes. Nenhuma permissao financeira concedida.
+## Registro parcial - 08.16.05.04.24 - Concorrencia da auditoria
+- Regressao da refatoracao: 766 aprovados, zero falhas, zero ignorados; commit cd3be39 publicado.
+- Testes coletivos com concorrencia SQL isolada: 44 aprovados, zero falhas, zero ignorados (10s).
+- Oito leitores, 24 consultas e uma gravacao de rejeicao concorrente; consistencia de origem, historico e estado, sem duplicidade ou ordens Testnet.
+- O teste verifica estados observados, nao garante sobreposicao de todas as operacoes nem desempenho em producao.
+- Integracao operacional, autenticacao de executores e recuperacao integral da API permanecem pendentes. Nenhuma migracao operacional aplicada.
