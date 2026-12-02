@@ -42,7 +42,7 @@ namespace RAC.Infrastructure.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            migrationBuilder.Sql("CREATE TRIGGER rac.TR_CollectiveMemoryReviews_AppendOnly ON rac.CollectiveMemoryReviews AFTER UPDATE, DELETE AS BEGIN SET NOCOUNT ON; IF EXISTS (SELECT 1 FROM deleted) THROW 51002, 'Collective memory reviews are append-only.', 1; END");
+            migrationBuilder.Sql("EXEC(N'CREATE TRIGGER rac.TR_CollectiveMemoryReviews_AppendOnly ON rac.CollectiveMemoryReviews AFTER UPDATE, DELETE AS BEGIN SET NOCOUNT ON; IF EXISTS (SELECT 1 FROM deleted) THROW 51002, ''Collective memory reviews are append-only.'', 1; END')");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CollectiveMemoryReviews_ReviewerId",

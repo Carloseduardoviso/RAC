@@ -113,3 +113,22 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Proxima integracao deve vincular cada avaliacao a executor confiavel e evidencia persistida verificavel, sem aceitar identidade arbitraria do solicitante.
 - Nenhuma migration operacional aplicada.
 - Regressao completa Debug: 731 aprovados, zero falhas, zero ignorados (3m21s).
+- Servico de revisao restrito ao assembly Infrastructure, com acesso especifico para RAC.Tests.
+- Trigger criado via EXEC para compatibilidade com geracao de script idempotente.
+- Seis testes especificos aprovados apos as duas alteracoes; script idempotente gerado e inspecionado, ainda nao executado integralmente.
+- Restricao de visibilidade nao autentica agentes. Compartilhamento permanece desabilitado.
+- Regressao intermediaria Debug: 731 aprovados, zero falhas, zero ignorados (3m19s), anterior a restricao do leitor e ao bloqueio preventivo.
+- Leitor restrito ao assembly Infrastructure.
+- Entradas internas de lideranca retornam EVIDENCE_NOT_VERIFIED ate a integracao de um verificador confiavel. Nao persistem avaliacoes nem autorizam compartilhamento.
+- Identidades fixas por metodo nao constituem autenticacao de executores.
+- Regressao dos controles preventivos: 733 aprovados, zero falhas, zero ignorados (3m42s); anterior aos verificadores de fonte e identidade quantitativa.
+- Verificador de existencia de fontes coletivas e identidade de configuracao/execucao quantitativa implementados.
+- Filtro RacCollective: 17 testes aprovados, zero falhas, incluindo sete casos de identidade quantitativa.
+- Identidade recalculada nao autentica o resultado da pesquisa nem o avaliador.
+- Compartilhamento permanece bloqueado.
+- Regressao dos verificadores de fonte e identidade: 740 aprovados, zero falhas, zero ignorados (3m16s), anterior aos verificadores de resultado e replay.
+- Validacao estrutural e replay historico: 31 testes especificos aprovados, zero falhas; arquivos sinteticos. Origem independente e identidade dos avaliadores ainda pendentes.
+- Integracao de replay com cliente de arquivos publicos Spot: 38 testes especificos aprovados, zero falhas, incluindo HTTP simulado, checksum, divergencia de resultado e cancelamento.
+- Periodo suportado pelo cliente historico: maio a outubro de 2026.
+- Sem download real nesta homologacao. Origem externa real, autenticacao dos executores e compartilhamento autorizado continuam pendentes.
+- Regressao completa Debug: 761 aprovados, zero falhas, zero ignorados (3m24s). Compartilhamento e autenticacao de executores ainda pendentes.

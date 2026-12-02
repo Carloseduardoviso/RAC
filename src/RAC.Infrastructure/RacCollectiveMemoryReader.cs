@@ -1,9 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace RAC.Infrastructure;
 
 // Internal leadership review queue, not an authenticated external endpoint.
-public sealed class RacCollectiveMemoryReader(IDbContextFactory<RacDbContext> factory)
+internal sealed class RacCollectiveMemoryReader(IDbContextFactory<RacDbContext> factory)
 {
     public sealed record Entry(Guid Id,string RegisteredBy,long? KnowledgeId,string? ExecutionId,DateTimeOffset CreatedUtc);
     public async Task<IReadOnlyList<Entry>> ReadForReviewAsync(string memberId,int limit,CancellationToken ct)

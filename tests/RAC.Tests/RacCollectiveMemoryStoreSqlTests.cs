@@ -38,6 +38,11 @@ public sealed class RacCollectiveMemoryStoreSqlTests
             Assert.Equal(ids[0],await new RacCollectiveMemoryStore(factory).RegisterAsync("ana",knowledgeId,null,default));
             var execution=await store.RegisterAsync("gabriel",null,executionId,default);
             Assert.NotEqual(ids[0],execution);
+            var verifier=new RacCollectiveMemorySourceVerifier(factory);
+            Assert.True(await verifier.ExistsAsync(ids[0],default));
+            Assert.True(await verifier.ExistsAsync(execution,default));
+            Assert.False(await verifier.ExistsAsync(Guid.NewGuid(),default));
+            Assert.False(await verifier.ExistsAsync(Guid.Empty,default));
             await Assert.ThrowsAsync<ArgumentException>(()=>store.RegisterAsync("unknown",knowledgeId,null,default));
             await Assert.ThrowsAsync<ArgumentException>(()=>store.RegisterAsync("ana",long.MaxValue,null,default));
             await Assert.ThrowsAsync<ArgumentException>(()=>store.RegisterAsync("ana",null,"missing",default));

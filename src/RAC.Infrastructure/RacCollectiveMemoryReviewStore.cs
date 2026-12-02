@@ -1,11 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
 
 namespace RAC.Infrastructure;
 
 // Internal evidence recording; caller authentication and evidence verification remain required.
-public sealed class RacCollectiveMemoryReviewStore(IDbContextFactory<RacDbContext> factory)
+internal sealed class RacCollectiveMemoryReviewStore(IDbContextFactory<RacDbContext> factory)
 {
     public async Task<RacCollectiveMemoryReview.Decision> RecordAsync(RacCollectiveMemoryReview.Review review,CancellationToken ct)
     {
