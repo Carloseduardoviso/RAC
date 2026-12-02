@@ -1,0 +1,22 @@
+﻿# Etapa 08.16 — Organização dinâmica de agentes e especialistas
+
+Escopo autorizado: criação, contratação virtual, dimensionamento, desativação, reativação e substituição automáticos de agentes de negociação e especialistas. Preservar as etapas 01–07 e concluir as pendências anteriores da etapa 08. Os 21 agentes atuais são a equipe inicial, não um limite fixo.
+
+## Entregas obrigatórias (pendentes)
+
+- [ ] 08.16.01 Cadastro persistente SQL, identidade estável, migração idempotente dos 21 agentes e histórico de estados.
+- [ ] 08.16.02 Fábrica de agentes baseada em competências e executores homologados, sem execução arbitrária de código.
+- [ ] 08.16.03 Detecção de lacunas, demanda, oportunidades e sobrecarga; deduplicação de funções e ativos.
+- [ ] 08.16.04 Fluxo automático de contratação virtual pela Ana, com avaliação de Rebeca e Carlos conforme a função.
+- [ ] 08.16.05 Memória individual e coletiva, proveniência e continuidade após reinício.
+- [ ] 08.16.06 Treinamento e homologação em pesquisa/PAPER antes da ativação; competências novas sem executor homologado ficam pendentes.
+- [ ] 08.16.07 Métricas de desempenho, qualidade, demanda, custos e critérios auditáveis de promoção/substituição.
+- [ ] 08.16.08 Agentes temporários, escalonamento automático de equipe, orçamento computacional, limites configuráveis e proteção contra oscilações.
+- [ ] 08.16.09 Desativação, drenagem de tarefas, reativação e substituição; nunca abandonar posição aberta ou apagar histórico.
+- [ ] 08.16.10 Escritório virtual sincronizado com cadastro, hierarquia e estado real dos agentes.
+- [ ] 08.16.11 Permissões mínimas, trilha de auditoria, controle de concorrência, idempotência e recuperação após falhas.
+- [ ] 08.16.12 Testes isolados SQL, concorrência, reinício, integração coletiva, regressão, backup/restauração e ativação controlada.
+
+## Restrições
+
+Contratação significa provisionamento de agentes virtuais, não contratação de pessoas ou serviços pagos. Nenhum agente pode elevar privilégios, remover travas de risco, habilitar operações reais ou enviar ordens Testnet sem autorização separada. Ana e Carlos mantêm funções essenciais protegidas; a equipe inicial não será removida automaticamente sem sucessão segura. Dimensionamento não aumenta exposição financeira. Preservar PAPER, posições, saldo, histórico e evidências. A aprovação automática de pessoal não equivale à aprovação financeira ou de estratégias. Limites operacionais devem ser configuráveis e homologados antes da ativação. Todas as entregas acima permanecem pendentes; este documento não representa implementação.
