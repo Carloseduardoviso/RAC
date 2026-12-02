@@ -12,7 +12,7 @@ public static class ResearchExperimentReplay
     public static DetailedResult RunDetailed(IReadOnlyList<Minute> data,ResearchBacktestParameters.Experiment p,bool qualityFilters=false,ResearchEntryFilter filters=ResearchEntryFilter.All,CancellationToken ct=default)
     {
         ct.ThrowIfCancellationRequested();
-        if(p.TradingAuthorized||p.Status!="RESEARCH_ONLY"||p.CandleMinutes is not (60 or 120)||p.SlowPeriod<2||p.FastPeriod<0||p.FastPeriod>=p.SlowPeriod||p.ExposurePct<=0||p.ExposurePct>100||p.StopPct<=0||p.TargetPct<=0||p.FeePctPerSide<0||p.SlippagePctPerSide<0||p.FeePctPerSide+p.SlippagePctPerSide>=100||data.Any(x=>x.Open<=0||x.Close<=0||x.QuoteVolume<0))throw new ArgumentException("Invalid experiment");
+        if(p.TradingAuthorized||p.Status!="RESEARCH_ONLY"||p.CandleMinutes is not (15 or 30 or 60 or 120)||p.SlowPeriod<2||p.FastPeriod<0||p.FastPeriod>=p.SlowPeriod||p.ExposurePct<=0||p.ExposurePct>100||p.StopPct<=0||p.TargetPct<=0||p.FeePctPerSide<0||p.SlippagePctPerSide<0||p.FeePctPerSide+p.SlippagePctPerSide>=100||data.Any(x=>x.Open<=0||x.Close<=0||x.QuoteVolume<0))throw new ArgumentException("Invalid experiment");
         var bars=new List<decimal>();
         decimal cash=1000,qty=0,entry=0,budget=0,peak=1000,dd=0,profit=0,loss=0,costs=0;
         decimal cost=(p.FeePctPerSide+p.SlippagePctPerSide)/100;
