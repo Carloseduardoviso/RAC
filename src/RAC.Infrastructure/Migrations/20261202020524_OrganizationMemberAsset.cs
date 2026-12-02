@@ -18,8 +18,8 @@ namespace RAC.Infrastructure.Migrations
                 maxLength: 20,
                 nullable: true);
             migrationBuilder.Sql("""
-UPDATE rac.OrganizationMembers SET Asset = UPPER(SUBSTRING(Id,8,20))
-WHERE Role = 'PAPER_TRADING' AND Id IN ('market-btc','market-eth','market-sol','market-bnb','market-xrp','market-ada','market-doge','market-avax','market-link','market-dot','market-trx','market-ltc');
+EXEC(N'UPDATE rac.OrganizationMembers SET Asset = UPPER(SUBSTRING(Id,8,20))
+WHERE Role = ''PAPER_TRADING'' AND Id IN (''market-btc'',''market-eth'',''market-sol'',''market-bnb'',''market-xrp'',''market-ada'',''market-doge'',''market-avax'',''market-link'',''market-dot'',''market-trx'',''market-ltc'');');
 """);
         }
 

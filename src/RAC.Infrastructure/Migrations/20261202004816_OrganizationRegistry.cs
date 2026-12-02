@@ -86,7 +86,7 @@ INSERT INTO rac.OrganizationMembers (Id,Name,Role,ReportsTo,State,Essential,Crea
 INSERT INTO rac.OrganizationLifecycle (MemberId,State,Reason,RecordedUtc)
 SELECT Id,State,'INITIAL_REGISTRY',SYSUTCDATETIME() FROM rac.OrganizationMembers;
 """);
-            migrationBuilder.Sql("CREATE TRIGGER rac.TR_OrganizationLifecycle_AppendOnly ON rac.OrganizationLifecycle AFTER UPDATE, DELETE AS THROW 51000, 'Organization history is append-only.', 1;");
+            migrationBuilder.Sql("EXEC(N'CREATE TRIGGER rac.TR_OrganizationLifecycle_AppendOnly ON rac.OrganizationLifecycle AFTER UPDATE, DELETE AS BEGIN SET NOCOUNT ON; IF EXISTS (SELECT 1 FROM deleted) THROW 51000, ''Organization history is append-only.'', 1; END');");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OrganizationLifecycle_MemberId",
