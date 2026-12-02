@@ -1,0 +1,38 @@
+﻿# Etapa 10 - Plataforma multicorretoras e operacao automatica
+
+Requisito registrado em 2026-12-02. Planejamento, nao implementacao.
+Preservar integralmente etapas 01-09, pendencias da etapa 08.16 e protecoes atuais.
+A Binance permanece primeira integracao Spot; outras corretoras dependem de adaptadores e homologacao individual.
+
+## Entregas obrigatorias (pendentes)
+
+- [ ] 10.01 Inventario das integracoes existentes, contratos de adaptadores, capacidades, ambientes e compatibilidade de cada corretora.
+- [ ] 10.02 Cadastro persistente de corretoras e contas independentes, identificadores estaveis, habilitacao e estado; migracao incremental sem perder dados Binance.
+- [ ] 10.03 Tela administrativa Corretoras: listar, adicionar, selecionar provedor homologado, editar nome e ambiente, cadastrar/substituir credenciais e testar conexao; campos especificos do provedor, sem exigir alteracao manual de codigo/configuracao para contas suportadas.
+- [ ] 10.04 Cofre de credenciais cifradas no servidor, segregacao por conta e ambiente, acesso minimo, redacao de logs, rotacao, revogacao, auditoria e recuperacao segura; nunca devolver segredo ao navegador apos cadastro.
+- [ ] 10.05 Adaptadores independentes de dados publicos, saldo, filtros, ordens, cancelamento, reconciliacao e saude; normalizar ativos, quantidade, preco, precisao, taxas e erros; registrar capacidades reais de cada provedor.
+- [ ] 10.06 Adaptar Binance Spot existente; testes de regressao e migracao de configuracao sem ativar negociacao. Integrar outros provedores candidatos (Bybit, OKX, Kraken, Coinbase ou outros selecionados pelo proprietario), conforme disponibilidade regional, termos, API e homologacao. Nao prometer suporte sem adaptador.
+- [ ] 10.07 Streaming de mercado por corretora, reconexao, sincronizacao, deteccao de dados atrasados, limites de requisicoes, fallback seguro e monitoramento 24/7.
+- [ ] 10.08 Integrar etapa 08.16: demanda por competencia, corretora, conta, ambiente, ativo e estrategia; criar especialistas e agentes dinamicamente com deduplicacao, treinamento PAPER e executores homologados; proteger posicoes e historico na desativacao.
+- [ ] 10.09 Carteira individual e consolidada: saldo, posicoes, ordens, historico, taxas, lucro/prejuizo liquido realizado e nao realizado, moeda de referencia, exposicao e capital alocado; evitar dupla contagem e reconciliar com a corretora.
+- [ ] 10.10 Motor automatico de negociacao Spot por conta/corretora, orquestracao concorrente, idempotencia e reconciliacao; nenhum reenvio ambiguo; nenhum uso de margem ou alavancagem nesta entrega.
+- [ ] 10.11 Risco global e por conta: capital e exposicao configuraveis, perdas, drawdown, liquidez, custos, parada de emergencia, falhas de conexao; preservar trava atual, nenhuma ampliacao automatica de capital ou privilegios.
+- [ ] 10.12 Interface: configuracao por corretora, selecao de ativos e estrategias homologadas, estado PAPER/TESTNET/REAL, controle individual e global, paineis de agentes, desempenho e alertas; distinguir leitura de autorizacao de ordens.
+- [ ] 10.13 Pesquisa de rentabilidade liquida apos custos, validacao fora da amostra, testes PAPER e sandbox/testnet quando suportada, falhas simuladas, integridade de dados, concorrencia, recuperacao, backup e regressao.
+- [ ] 10.14 Homologacao individual por corretora e conta; revisao humana e autorizacao operacional separada antes de habilitar ordens reais. Ativacao gradual, reconciliacao, monitoramento continuo e plano de reversao.
+
+## Regras de interface e seguranca
+
+- Uma conta possui provedor, apelido, ambiente, moeda de referencia, campos de credenciais exigidos pelo provedor e estado. Campos variam conforme o adaptador (API Key, Secret e passphrase quando exigida).
+- Testar conexao nao equivale a autorizar operacoes. Credenciais de leitura e negociacao seguem privilegio minimo; nao solicitar permissao de saque ou transferencia.
+- PAPER deve funcionar sem credenciais privadas quando dados publicos forem suficientes. TESTNET/SANDBOX apenas quando suportado pelo provedor. REAL desabilitado por padrao.
+- Cada conta possui credenciais e configuracao independentes. Suporte simultaneo depende de isolamento de saldos, posicoes, ordens, estrategia, limites e circuit breakers.
+- URLs, endpoints e capacidades sao definidos por adaptadores homologados, nao por enderecos arbitrarios digitados na interface.
+- Nenhuma chave, segredo ou passphrase em logs, Git, historico de chat ou armazenamento do navegador. Interface mascara valores e permite substituicao sem revelar segredo anterior.
+- Especialistas podem identificar oportunidades e propor agentes; aprovacao organizacional nao concede permissao financeira.
+- Objetivo: buscar rentabilidade liquida sustentavel; lucro nao garantido. Nao operar automaticamente quando evidencia, dados ou reconciliacao forem insuficientes.
+
+## Dependencias
+
+Concluir e registrar pendencias das etapas 08.16 (organizacao dinamica, memoria, autenticacao e homologacao) e 09 (ativacao controlada). A arquitetura pode ser desenvolvida em paralelo apenas em componentes isolados, sem pular criterios de aceitacao.
+Nenhuma ordem real ou Testnet, alteracao financeira, migracao operacional ou remocao de trava foi autorizada por este documento.
