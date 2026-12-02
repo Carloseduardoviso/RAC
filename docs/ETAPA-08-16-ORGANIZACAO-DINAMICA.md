@@ -132,3 +132,7 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Periodo suportado pelo cliente historico: maio a outubro de 2026.
 - Sem download real nesta homologacao. Origem externa real, autenticacao dos executores e compartilhamento autorizado continuam pendentes.
 - Regressao completa Debug: 761 aprovados, zero falhas, zero ignorados (3m24s). Compartilhamento e autenticacao de executores ainda pendentes.
+- Controle de cancelamento das revisoes dos tres lideres homologado.
+- Fronteira interna de identificacao por referencia de instancias compilada, ainda sem integracao aos executores operacionais.
+- Regressao Debug: 762 aprovados, zero falhas, zero ignorados (3m29s). Testes coletivos: 39 aprovados.
+- Identidade efetiva, testes especificos da fronteira, vinculacao das evidencias e compartilhamento autorizado permanecem pendentes. A tentativa de integracao foi bloqueada pela ferramenta remota; nenhuma liberacao de revisoes foi efetuada.

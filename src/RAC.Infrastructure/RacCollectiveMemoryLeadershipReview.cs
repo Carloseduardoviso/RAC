@@ -1,4 +1,4 @@
-﻿using RAC.Application;
+using RAC.Application;
 
 namespace RAC.Infrastructure;
 
@@ -6,14 +6,17 @@ namespace RAC.Infrastructure;
 internal sealed class RacCollectiveMemoryLeadershipReview
 {
     internal Task<RacCollectiveMemoryReview.Decision> RecordAnaAsync(Guid memoryId,string evidenceId,bool approved,CancellationToken ct)
-        => PendingVerification();
+        => PendingVerification(ct);
 
     internal Task<RacCollectiveMemoryReview.Decision> RecordRebecaAsync(Guid memoryId,string evidenceId,bool approved,CancellationToken ct)
-        => PendingVerification();
+        => PendingVerification(ct);
 
     internal Task<RacCollectiveMemoryReview.Decision> RecordCarlosAsync(Guid memoryId,string evidenceId,bool approved,CancellationToken ct)
-        => PendingVerification();
+        => PendingVerification(ct);
 
-    private static Task<RacCollectiveMemoryReview.Decision> PendingVerification()
-        => Task.FromResult(new RacCollectiveMemoryReview.Decision("EVIDENCE_NOT_VERIFIED",false,false));
+    private static Task<RacCollectiveMemoryReview.Decision> PendingVerification(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        return Task.FromResult(new RacCollectiveMemoryReview.Decision("EVIDENCE_NOT_VERIFIED",false,false));
+    }
 }

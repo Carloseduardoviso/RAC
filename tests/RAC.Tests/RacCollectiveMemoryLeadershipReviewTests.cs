@@ -1,4 +1,4 @@
-﻿using RAC.Infrastructure;
+using RAC.Infrastructure;
 
 namespace RAC.Tests;
 
@@ -20,5 +20,15 @@ public sealed class RacCollectiveMemoryLeadershipReviewTests
             Assert.False(d.EligibleForResearchSharing);
             Assert.False(d.TradingAuthorized);
         });
+    }
+    [Fact]
+    public async Task CancelledReviewsNeverProceed()
+    {
+        var service=new RacCollectiveMemoryLeadershipReview();
+        var id=Guid.NewGuid();
+        var ct=new CancellationToken(true);
+        await Assert.ThrowsAsync<OperationCanceledException>(()=>service.RecordAnaAsync(id,"unverified",true,ct));
+        await Assert.ThrowsAsync<OperationCanceledException>(()=>service.RecordRebecaAsync(id,"unverified",true,ct));
+        await Assert.ThrowsAsync<OperationCanceledException>(()=>service.RecordCarlosAsync(id,"unverified",true,ct));
     }
 }
