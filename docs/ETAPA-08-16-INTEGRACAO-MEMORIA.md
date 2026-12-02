@@ -151,3 +151,8 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Teste externo opt-in reproduz resultado calculado de arquivo publico BTCUSDT de maio de 2026, com nova consulta e verificacao de integridade.
 - Nao comprova reproducao de todos os registros existentes nem autenticacao de revisores.
 - Nenhuma integracao operacional ou autorizacao financeira.
+
+## Replay publico de evidencia persistida
+- Teste opt-in com BTCUSDT real, SQL LocalDB isolado e nova consulta publica a partir da memoria registrada.
+- Verifica resultado persistido, integridade, ausencia de revisoes e ordens, sem conceder autorizacao.
+- Nao certifica registros do banco operacional nem resolve autenticacao.
