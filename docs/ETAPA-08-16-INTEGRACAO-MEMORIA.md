@@ -131,3 +131,9 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Sem a variavel, o teste externo retorna sem consultar a rede; nao contabilizar esse retorno como nova verificacao externa.
 - InspectPublicAsync oferece diagnostico interno explicito com transporte dedicado e descarte do cliente. Nao registrado em worker nem endpoint.
 - Validade cientifica, autenticacao, compartilhamento e reinicio integral continuam pendentes.
+
+## Bloco 1 - Homologacao SQL e Crossref
+- Commit e895234 publicado apos regressao de 799 testes.
+- Integracao real SQL LocalDB isolado e Crossref: dois testes aprovados com opt-in explicito; evidencia de titulo reproduzida sem autorizacao cientifica, compartilhamento ou trading.
+- Testes externos agora usam RacCrossrefLiveFact: sem opt-in sao explicitamente ignorados, em vez de retornar como aprovados.
+- Autenticacao dos executores e integracao operacional continuam pendentes.

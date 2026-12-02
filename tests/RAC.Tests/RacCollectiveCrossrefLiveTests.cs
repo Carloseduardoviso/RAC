@@ -1,13 +1,13 @@
-﻿using RAC.Infrastructure;
+using RAC.Infrastructure;
 
 namespace RAC.Tests;
 
 public sealed class RacCollectiveCrossrefLiveTests
 {
-    [Fact]
+    [RacCrossrefLiveFact]
     public async Task ExplicitPublicMetadataSmokeCheck()
     {
-        if(Environment.GetEnvironmentVariable("RAC_CROSSREF_LIVE_CHECK")!="1") return;
+        Assert.Equal("1",Environment.GetEnvironmentVariable("RAC_CROSSREF_LIVE_CHECK"));
         using var http=RacResearchHttpTransport.CreateClient();
         var result=await new RacCrossrefDoiReader(http).ReadAsync("10.1038/nature14539",default);
         Assert.NotNull(result);
