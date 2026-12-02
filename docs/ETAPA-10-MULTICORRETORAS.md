@@ -49,3 +49,15 @@ Requisito complementar: identificar a melhor compra e a melhor venda entre conta
 - [ ] 10.20 Homologar estrategias com dados historicos e prospectivos, PAPER e ambiente de testes quando disponivel, falhas simuladas, resultados negativos, reconciliacao e revisao humana antes de ativacao real. A ativacao 10.14 deve aguardar estas entregas quando arbitragem fizer parte do escopo autorizado.
 
 Regras: exemplo DOGE a R$2 em uma corretora e R$4 em outra e hipotetico; comparar ask executavel de compra com bid executavel de venda, nao dois precos de compra. Diferenca de preco nao comprova oportunidade. Nao habilitar saques, transferencias automaticas, margem ou alavancagem nesta entrega. Nao autorizar ordens reais por este registro. Risco residual e perdas permanecem possiveis, inclusive apos homologacao.
+
+## Criterios obrigatorios de aceite multicorretoras
+
+Os cinco requisitos abaixo sao obrigatorios e detalham as entregas existentes, sem substituir ou duplicar suas etapas.
+
+- [ ] AC01 (10.03): escolher uma corretora homologada diretamente na tela, adicionar varias contas e editar o cadastro sem alterar codigo ou arquivos de configuracao.
+- [ ] AC02 (10.03/10.04): cadastrar, substituir e revogar API Key, API Secret e campos adicionais exigidos pelo provedor na interface protegida; testar conexao, mascarar segredos e nunca solicitar permissao de saque.
+- [ ] AC03 (10.07/10.10/10.11): monitorar e operar simultaneamente em varias contas homologadas, com isolamento por conta e ambiente, reconciliacao, controles de risco globais e individuais e autorizacao real separada.
+- [ ] AC04 (10.02/10.12): configurar individualmente ambiente, ativos, estrategias, capital, limites, habilitacao e parada de cada conta; preservar configuracoes e historico das demais contas.
+- [ ] AC05 (08.16/10.08/10.17): criar dinamicamente agentes e especialistas por demanda, competencia, corretora, conta, ambiente, ativo e estrategia; deduplicar, treinar e homologar antes da ativacao. Nenhum provisionamento concede autorizacao financeira.
+
+Demonstrar todos os criterios com testes de interface, integracao SQL, simulacao multicorretoras, isolamento de contas e regressao antes da ativacao operacional. Preservar protecoes existentes e todas as pendencias anteriores. Cadastro e teste de conexao nao autorizam ordens reais.
