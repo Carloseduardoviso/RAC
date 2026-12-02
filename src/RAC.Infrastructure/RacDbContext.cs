@@ -55,6 +55,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<ResearchExecutionManifestRecord> ResearchExecutionManifests => Set<ResearchExecutionManifestRecord>();
     public DbSet<IndependentResearchFreezeRecord> IndependentResearchFreezes => Set<IndependentResearchFreezeRecord>();
     public DbSet<IndependentResearchEvidenceRecord> IndependentResearchEvidence => Set<IndependentResearchEvidenceRecord>();
+    public DbSet<RacCollectiveMemoryRecord> CollectiveMemory => Set<RacCollectiveMemoryRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
     private void GuardResearchFreezes()
@@ -77,6 +78,17 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("rac");
+        model.Entity<RacCollectiveMemoryRecord>(e=>{
+            e.ToTable("CollectiveMemory",t=>t.HasCheckConstraint("CK_CollectiveMemory_Source","([KnowledgeId] IS NOT NULL AND [ExecutionId] IS NULL) OR ([KnowledgeId] IS NULL AND [ExecutionId] IS NOT NULL)"));
+            e.HasKey(x=>x.Id);
+            e.Property(x=>x.RegisteredBy).HasMaxLength(80).IsRequired();
+            e.Property(x=>x.ExecutionId).HasMaxLength(64);
+            e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.RegisteredBy).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ResearchKnowledgeRecord>().WithMany().HasForeignKey(x=>x.KnowledgeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ResearchQuantitativeExecutionRecord>().WithMany().HasForeignKey(x=>x.ExecutionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x=>x.KnowledgeId).IsUnique().HasFilter("[KnowledgeId] IS NOT NULL");
+            e.HasIndex(x=>x.ExecutionId).IsUnique().HasFilter("[ExecutionId] IS NOT NULL");
+        });
         model.Entity<RacOrganizationMember>(e=>{
             e.ToTable("OrganizationMembers");
             e.HasKey(x=>x.Id);

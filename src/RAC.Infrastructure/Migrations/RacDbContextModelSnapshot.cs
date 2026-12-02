@@ -978,6 +978,45 @@ namespace RAC.Infrastructure.Migrations
                     b.ToTable("AgentTasks", "rac");
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacCollectiveMemoryRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ExecutionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long?>("KnowledgeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RegisteredBy")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExecutionId")
+                        .IsUnique()
+                        .HasFilter("[ExecutionId] IS NOT NULL");
+
+                    b.HasIndex("KnowledgeId")
+                        .IsUnique()
+                        .HasFilter("[KnowledgeId] IS NOT NULL");
+
+                    b.HasIndex("RegisteredBy");
+
+                    b.ToTable("CollectiveMemory", "rac", t =>
+                        {
+                            t.HasCheckConstraint("CK_CollectiveMemory_Source", "([KnowledgeId] IS NOT NULL AND [ExecutionId] IS NULL) OR ([KnowledgeId] IS NULL AND [ExecutionId] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationLifecycle", b =>
                 {
                     b.Property<long>("Id")
@@ -1988,6 +2027,25 @@ namespace RAC.Infrastructure.Migrations
                     b.HasOne("RAC.Domain.ResearchExecutionManifestRecord", null)
                         .WithMany()
                         .HasForeignKey("ManifestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacCollectiveMemoryRecord", b =>
+                {
+                    b.HasOne("RAC.Domain.ResearchQuantitativeExecutionRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ExecutionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RAC.Domain.ResearchKnowledgeRecord", null)
+                        .WithMany()
+                        .HasForeignKey("KnowledgeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RAC.Domain.RacOrganizationMember", null)
+                        .WithMany()
+                        .HasForeignKey("RegisteredBy")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

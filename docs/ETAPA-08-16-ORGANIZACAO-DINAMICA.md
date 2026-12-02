@@ -87,3 +87,14 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Teste SQL isolado aprovado: 1 de 1. Regressao Debug: 725 aprovados, zero falhas, zero ignorados (3m35s).
 - Recuperacao em nova instancia do leitor validada; reinicio integral e autorizacao do solicitante ainda pendentes.
 - ResearchQuantitativeExecutions e ResearchKnowledge nao possuem identidade individual; nao atribuir registros sem evidencia de origem.
+
+## Registro parcial - 08.16.05.03.03 - Persistencia coletiva
+- CollectiveMemory referencia exatamente uma fonte existente: ResearchKnowledge ou ResearchQuantitativeExecutions.
+- Chaves estrangeiras restritivas e indices unicos filtrados preservam referencias e impedem duplicidade.
+- RegisteredBy identifica quem registrou a referencia, nao o autor original da pesquisa.
+- RacCollectiveMemoryStore usa transacao serializavel e bloqueio exclusivo RAC_COLLECTIVE_MEMORY.
+- Registro repetido retorna o identificador existente sem alterar o responsavel original.
+- Migration 20261202030606_OrganizationCollectiveMemory gerada; nenhuma aplicacao operacional realizada.
+- Teste SQL isolado: 1 aprovado, zero falhas, zero ignorados; quatro solicitacoes concorrentes e recuperacao em nova instancia verificadas.
+- Autenticacao do solicitante, revisao coletiva, historico de validacao e compartilhamento autorizado ainda pendentes.
+- Regressao completa Debug: 726 aprovados, zero falhas, zero ignorados (3m17s).
