@@ -35,7 +35,7 @@ public sealed class RacCollectiveMemoryAuditSqlTests
             var store=new RacCollectiveMemoryStore(factory);
             var knowledgeMemory=await store.RegisterAsync("rebeca",knowledgeId,null,default);
             var executionMemory=await store.RegisterAsync("gabriel",null,executionId,default);
-            var reader=new RacCollectiveMemoryAuditReader(factory);
+            IRacCollectiveMemoryAuditQuery reader=new RacCollectiveMemoryAuditQuery(new RacCollectiveMemoryAuditReader(factory));
             var pending=await reader.ReadAsync(knowledgeMemory,default);
             Assert.NotNull(pending);
             Assert.Equal("PENDING_REVIEW",pending.History.RecordedState);

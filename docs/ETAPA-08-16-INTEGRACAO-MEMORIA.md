@@ -1,0 +1,63 @@
+﻿# Integracao operacional da memoria coletiva - 08.16.05.04.25
+
+Estado: planejamento de integracao; nao habilitado.
+
+## Contratos e dependencias
+
+- O leitor integrado fornece origem e historico em uma transacao serializavel.
+- O estado registrado de revisao nao comprova identidade, autenticidade ou validade cientifica.
+- A fronteira de executores existente identifica referencias locais, nao credenciais externas.
+- O fluxo de lideranca permanece EVIDENCE_NOT_VERIFIED ate existir verificacao confiavel.
+- Nao expor leitores internos diretamente por endpoints publicos.
+- Separar consulta de auditoria, avaliacao de evidencias e autorizacao de compartilhamento.
+- Nenhuma avaliacao da memoria concede autorizacao de negociacao.
+
+## Criterios de aceite
+
+- AC01: consulta de auditoria interna consistente e limitada ao escopo autorizado.
+- AC02: identidade do executor comprovada pelo fluxo confiavel; identificadores fornecidos pelo chamador nao bastam.
+- AC03: evidencias vinculadas a memoria, fonte, revisor e decisao, com verificacao independente.
+- AC04: evidencias ausentes, divergentes ou nao verificadas nao permitem compartilhamento.
+- AC05: revisoes persistidas de forma idempotente, auditavel e recuperavel.
+- AC06: teste isolado de integracao, concorrencia, cancelamento e falhas.
+- AC07: reinicio integral da aplicacao em ambiente de homologacao, sem tocar banco operacional.
+- AC08: regressao completa e revisao humana antes de habilitar qualquer fluxo operacional.
+
+## Sequencia
+
+1. Inventariar consumidores e contratos existentes.
+2. Definir fluxo interno de consulta, sem novos privilegios.
+3. Resolver autenticacao e verificacao de evidencias antes da integracao de revisoes.
+4. Homologar compartilhamento restrito a pesquisa.
+5. Homologar recuperacao integral, carga e auditoria.
+6. Registrar resultados e pendencias no cronograma principal.
+
+A etapa 08.16.05 permanece aberta. Preservar pendencias de contratacao virtual, treinamento, dimensionamento e multicorretoras. Nao enviar ordens reais ou Testnet, remover trava de risco ou aplicar migracao operacional.
+
+## Inventario verificado - 08.16.05.04.26
+
+- RacAnaAdvisoryCycle: candidato a consumidor de resumo consultivo, nao conectado a memoria coletiva.
+- RebecaMarketAdvisoryPublisher: candidato a produtor de referencias de pesquisa, nao conectado ao armazenamento coletivo.
+- CarlosFinancialAdvisoryPublisher: candidato a consumidor consultivo de evidencias, nao conectado a memoria coletiva.
+- RacAgentTaskStore e RacIndividualMemoryReader: tarefas e historico individual; nao inferir autoria cientifica a partir de tarefas.
+- RacCollectiveMemoryAuditReader: consulta interna de origem e historico; nao e um contrato de autorizacao.
+- RacCollectiveMemoryLeadershipReview: mantem bloqueio EVIDENCE_NOT_VERIFIED.
+- A busca de referencias em src nao identificou consumo operacional dos leitores coletivos pela API ou pelos tres publicadores/ciclos de lideranca.
+
+## Contratos propostos de consulta
+
+| Consumidor | Dados necessarios | Restricao |
+|---|---|---|
+| Ana | Identidade da memoria, origem, estado registrado, data | Somente coordenacao consultiva |
+| Rebeca | DOI ou identificador da execucao, origem e evidencias | Nao inferir validade cientifica |
+| Carlos | Origem, historico e rejeicoes | Nao substituir controles de risco |
+| Especialistas | Conhecimentos verificados para pesquisa | Bloqueado ate autenticacao e verificacao |
+
+Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega deve definir uma projecao interna somente leitura, sem acesso publico, sem exposicao de credenciais e sem aprovacoes operacionais.
+
+## Registro parcial - 08.16.05.04.28
+- Regressao anterior: 767 aprovados, zero falhas, zero ignorados; commit d8bd7c1 publicado.
+- IRacCollectiveMemoryAuditQuery e RacCollectiveMemoryAuditQuery implementam contrato interno de leitura, delegando ao AuditReader.
+- Teste SQL existente adaptado para consumir a interface; 44 testes coletivos aprovados, zero falhas, zero ignorados (10s).
+- Contrato nao autentica, nao autoriza compartilhamento, nao concede privilegios financeiros e nao esta conectado aos executores operacionais.
+- Integracao dos consumidores, autenticacao e verificacao de evidencias continuam pendentes.
