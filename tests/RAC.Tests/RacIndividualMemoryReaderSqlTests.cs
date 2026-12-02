@@ -62,8 +62,40 @@ public sealed class RacIndividualMemoryReaderSqlTests
             await Assert.ThrowsAsync<ArgumentException>(()=>reader.ReadSnapshotAsync("unknown",10,default));
             await Assert.ThrowsAsync<ArgumentException>(()=>reader.ReadSnapshotAsync("daniel",501,default));
             await Assert.ThrowsAsync<OperationCanceledException>(()=>reader.ReadSnapshotAsync("daniel",10,new CancellationToken(true)));
+            using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            var ct=timeout.Token;
+            var start=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var writer=Task.Run(async ()=>
+            {
+                await start.Task.WaitAsync(ct);
+                await using var db=new RacDbContext(options);
+                await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+                db.AgentMessages.Add(new RacAgentMessageRecord{
+                    Id=Guid.NewGuid(),CorrelationId=correlation,Sender="daniel",Recipient="rebeca",
+                    Kind="Report",Content="Concurrent synthetic report",CreatedUtc=now.AddMinutes(2)});
+                var updated=await db.AgentTasks.SingleAsync(x=>x.Id==correlation,ct);
+                updated.Attempts=2;
+                await db.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
+            },ct);
+            var readers=Enumerable.Range(0,4).Select(async _=>
+            {
+                await start.Task.WaitAsync(ct);
+                for(var i=0;i<3;i++)
+                {
+                    var observed=await reader.ReadSnapshotAsync("daniel",10,ct);
+                    var attempts=Assert.Single(observed.Tasks).Attempts;
+                    Assert.True(attempts==1 || attempts==2);
+                    Assert.Equal(attempts==1?2:3,observed.Messages.Count);
+                }
+            }).ToArray();
+            start.SetResult();
+            await Task.WhenAll(readers.Append(writer));
+            var final=await reader.ReadSnapshotAsync("daniel",10,ct);
+            Assert.Equal(3,final.Messages.Count);
+            Assert.Equal(2,Assert.Single(final.Tasks).Attempts);
             await using var check=new RacDbContext(options);
-            Assert.Equal(3,await check.AgentMessages.CountAsync());
+            Assert.Equal(4,await check.AgentMessages.CountAsync());
             Assert.Empty(await check.TestnetOrders.ToListAsync());
         }
         finally

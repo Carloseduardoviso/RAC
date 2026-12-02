@@ -161,3 +161,8 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Consulta conjunta de mensagens e tarefas em transacao serializavel, limitada por categoria, sem escrita.
 - Teste LocalDB verifica isolamento, recuperacao em nova instancia, limites e cancelamento.
 - Nao autentica o solicitante nem prova recuperacao apos reinicio da aplicacao.
+
+## Concorrencia da memoria individual
+- Quatro leitores com tres consultas cada e um escritor transacional em LocalDB isolado.
+- Cada leitura deve observar o par mensagem/tarefa anterior ou posterior, nunca estado parcial.
+- Nao garante sobreposicao de todas as consultas nem desempenho operacional.
