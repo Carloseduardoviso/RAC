@@ -71,12 +71,12 @@ public sealed class RacCollectiveMemoryRecoverySqlTests
         }
     }
 
-    [Fact]
+    [CollectiveRecoveryProbeFact]
     public async Task ProcessRecoveryProbe()
     {
         var database=Environment.GetEnvironmentVariable("RAC_RECOVERY_PROBE_DB");
         var phase=Environment.GetEnvironmentVariable("RAC_RECOVERY_PROBE_PHASE");
-        if(database is null && phase is null) return;
+
         Assert.NotNull(database);
         Assert.StartsWith("RAC_COLLECTIVE_PROCESS_TEST_",database);
         Assert.True(Guid.TryParseExact(database["RAC_COLLECTIVE_PROCESS_TEST_".Length..],"N",out _));
@@ -193,5 +193,15 @@ public sealed class RacCollectiveMemoryRecoverySqlTests
             await using var db=new RacDbContext(Options());
             await db.Database.EnsureDeletedAsync();
         }
+    }
+}
+
+public sealed class CollectiveRecoveryProbeFactAttribute:FactAttribute
+{
+    public CollectiveRecoveryProbeFactAttribute()
+    {
+        if(Environment.GetEnvironmentVariable("RAC_RECOVERY_PROBE_DB") is null &&
+           Environment.GetEnvironmentVariable("RAC_RECOVERY_PROBE_PHASE") is null)
+            Skip="Invoked only by the independent collective recovery test.";
     }
 }
