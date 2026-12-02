@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
 namespace RAC.Infrastructure;
@@ -10,6 +10,7 @@ public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbCont
         var p=RacOrganizationFactory.Create(id,name,role);
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        await db.Database.ExecuteSqlRawAsync("DECLARE @r int; EXEC @r = sp_getapplock @Resource = 'RAC_ORGANIZATION_PROVISIONING', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000; IF @r < 0 THROW 51001, 'Provisioning lock unavailable', 1;",ct);
         var existing=await db.OrganizationMembers.SingleOrDefaultAsync(x=>x.Id==p.Id,ct);
         if(existing!=null)
         {
