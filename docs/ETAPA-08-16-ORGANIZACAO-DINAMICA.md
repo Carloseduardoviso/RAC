@@ -61,4 +61,13 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Avaliacao somente leitura: nao reserva capacidade, nao persiste propostas e nao garante deduplicacao entre avaliacoes distintas.
 - Persistencia aprovada, identidade de avaliacao vinculada a evidencia e revisao dos lideres ainda pendentes.
 - Teste SQL isolado cobre quatro avaliacoes concorrentes, identidade consistente, ausencia de mutacoes durante leitura e reavaliacao apos registro de proposta.
-- Testes especificos Debug: 34 aprovados, zero falhas, zero ignorados.- Regressao completa Debug: 718 aprovados, zero falhas, zero ignorados (3m22s).
+- Testes especificos Debug: 34 aprovados, zero falhas, zero ignorados.
+- Regressao completa Debug: 718 aprovados, zero falhas, zero ignorados (3m22s).
+
+## Registro parcial - 08.16.04.13 - Avaliacao dos lideres
+- Politica pura exige aprovacao de Rebeca e Carlos e evidencia vinculada ao identificador da proposta.
+- Seis testes especificos Debug aprovados, zero falhas, zero ignorados.
+- Identificadores declarados nao autenticam origem nem vinculam todo o conteudo da proposta.
+- Autenticacao e integridade das evidencias pendentes; nenhuma contratacao automatica autorizada.
+- Persistencia futura exige revalidacao de demanda sob bloqueio transacional, deduplicacao, historico e estado PENDING_HOMOLOGATION.
+- Regressao completa Debug: 724 aprovados, zero falhas, zero ignorados (3m34s).
