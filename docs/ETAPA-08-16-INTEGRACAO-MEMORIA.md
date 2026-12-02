@@ -166,3 +166,8 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Quatro leitores com tres consultas cada e um escritor transacional em LocalDB isolado.
 - Cada leitura deve observar o par mensagem/tarefa anterior ou posterior, nunca estado parcial.
 - Nao garante sobreposicao de todas as consultas nem desempenho operacional.
+
+## Recuperacao individual entre processos
+- Dois hosts de teste independentes usam LocalDB descartavel: persistencia e recuperacao.
+- Confere identificadores, correlacao, horarios, tarefas, isolamento e ausencia de ordens.
+- Valida persistencia entre processos de teste, nao reinicio operacional da API.
