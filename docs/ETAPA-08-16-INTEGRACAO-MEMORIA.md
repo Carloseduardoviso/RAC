@@ -73,3 +73,10 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Classificacao descritiva de existencia, integridade, reproducao, validacao cientifica e autenticacao informadas.
 - Dois testes cobrem 32 combinacoes booleanas e entrada nula; 47 testes coletivos aprovados.
 - Nenhuma classificacao autoriza compartilhamento ou negociacao. Verificadores confiaveis e autenticacao real permanecem pendentes.
+
+## Registro parcial - 08.16.05.04.42
+- Regressao anterior: 770 aprovados, zero falhas, zero ignorados; commit e53008e publicado.
+- RacCollectiveEvidenceInspection integra consulta transacional de origem e verificacao estrutural quantitativa.
+- Teste SQL isolado cobre fonte cientifica, execucoes validas e invalidas, ausencia de fonte, cancelamento e preservacao de bloqueios.
+- Testes coletivos: 48 aprovados, zero falhas, zero ignorados (10s).
+- Estrutura valida nao comprova integridade do arquivo historico, reproducao, validade cientifica ou autenticacao. Nenhuma permissao concedida.
