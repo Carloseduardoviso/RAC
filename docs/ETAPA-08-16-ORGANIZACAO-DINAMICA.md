@@ -145,3 +145,8 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Recuperacao entre dois processos de teste independentes: 3/3 testes aprovados (13s), incluindo metodo auxiliar. Banco LocalDB descartavel; nao representa reinicio da API operacional.
 - Auditoria integrada: verificacoes cruzadas de identidade, origem, data, historico e decisao de risco adicionadas ao teste de recuperacao; homologacao pendente. Nao autentica revisores nem autoriza compartilhamento ou negociacao.
 - Auditoria integrada e recuperacao entre processos de teste: 42/42 testes coletivos aprovados, zero falhas (10s). Autenticacao dos executores e reinicio integral da aplicacao permanecem pendentes.
+## Registro parcial - 08.16.05.04.16 - Auditoria integrada
+- RacCollectiveMemoryAuditReader consulta origem e historico em uma unica transacao serializavel, sem mutacao.
+- Teste SQL isolado cobre ambas as fontes, estado pendente, rejeicao, nova instancia, cancelamento e ausencia de ordens.
+- Testes coletivos Debug: 43 aprovados, zero falhas, zero ignorados (10s).
+- Leitor interno, sem integracao operacional ou autenticacao de revisores. Hash registrado nao comprova autenticidade da fonte. Teste nao comprova reinicio integral da API nem concorrencia sob carga.
