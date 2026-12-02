@@ -98,3 +98,18 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Teste SQL isolado: 1 aprovado, zero falhas, zero ignorados; quatro solicitacoes concorrentes e recuperacao em nova instancia verificadas.
 - Autenticacao do solicitante, revisao coletiva, historico de validacao e compartilhamento autorizado ainda pendentes.
 - Regressao completa Debug: 726 aprovados, zero falhas, zero ignorados (3m17s).
+
+## Registro parcial - 08.16.05.03.04 - Revisao coletiva
+- Leitura interna restrita aos tres lideres cadastrados, com identificador e competencia exatos.
+- Politica exige tres aprovacoes distintas; nenhuma decisao autoriza negociacao.
+- Avaliacoes persistidas com chave composta, referencias restritivas e transacao serializavel.
+- Repeticao identica e idempotente; conflito rejeitado.
+- Trigger SQL impede UPDATE e DELETE de avaliacoes existentes; nao substitui privilegios administrativos.
+- Testes especificos: 6 aprovados, zero falhas, incluindo concorrencia e trigger em LocalDB isolado.
+- Identidades declaradas e EvidenceId ainda nao constituem autenticacao ou verificacao de evidencia.
+- Nenhum endpoint ou executor de compartilhamento foi habilitado.
+- RacSession autentica operadores humanos, nao agentes virtuais.
+- Carlos possui servicos consultivos existentes, integrados ao ciclo de Ana por configuracao opt-in.
+- Proxima integracao deve vincular cada avaliacao a executor confiavel e evidencia persistida verificavel, sem aceitar identidade arbitraria do solicitante.
+- Nenhuma migration operacional aplicada.
+- Regressao completa Debug: 731 aprovados, zero falhas, zero ignorados (3m21s).

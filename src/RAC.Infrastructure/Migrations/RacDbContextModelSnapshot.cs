@@ -1017,6 +1017,40 @@ namespace RAC.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacCollectiveMemoryReviewRecord", b =>
+                {
+                    b.Property<Guid>("MemoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ReviewerId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<bool>("Approved")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("EvidenceId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("MemoryId", "ReviewerId");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.ToTable("CollectiveMemoryReviews", "rac", t =>
+                        {
+                            t.HasTrigger("TR_CollectiveMemoryReviews_AppendOnly");
+
+                            t.HasCheckConstraint("CK_CollectiveMemoryReviews_Reviewer", "[ReviewerId] IN ('ana','rebeca','carlos')");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationLifecycle", b =>
                 {
                     b.Property<long>("Id")
@@ -2046,6 +2080,21 @@ namespace RAC.Infrastructure.Migrations
                     b.HasOne("RAC.Domain.RacOrganizationMember", null)
                         .WithMany()
                         .HasForeignKey("RegisteredBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacCollectiveMemoryReviewRecord", b =>
+                {
+                    b.HasOne("RAC.Domain.RacCollectiveMemoryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("MemoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RAC.Domain.RacOrganizationMember", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

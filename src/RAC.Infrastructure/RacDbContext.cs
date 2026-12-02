@@ -55,6 +55,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<ResearchExecutionManifestRecord> ResearchExecutionManifests => Set<ResearchExecutionManifestRecord>();
     public DbSet<IndependentResearchFreezeRecord> IndependentResearchFreezes => Set<IndependentResearchFreezeRecord>();
     public DbSet<IndependentResearchEvidenceRecord> IndependentResearchEvidence => Set<IndependentResearchEvidenceRecord>();
+    public DbSet<RacCollectiveMemoryReviewRecord> CollectiveMemoryReviews => Set<RacCollectiveMemoryReviewRecord>();
     public DbSet<RacCollectiveMemoryRecord> CollectiveMemory => Set<RacCollectiveMemoryRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
@@ -78,6 +79,14 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("rac");
+        model.Entity<RacCollectiveMemoryReviewRecord>(e=>{
+            e.ToTable("CollectiveMemoryReviews",t=>{t.HasTrigger("TR_CollectiveMemoryReviews_AppendOnly"); t.HasCheckConstraint("CK_CollectiveMemoryReviews_Reviewer","[ReviewerId] IN ('ana','rebeca','carlos')");});
+            e.HasKey(x=>new {x.MemoryId,x.ReviewerId});
+            e.Property(x=>x.ReviewerId).HasMaxLength(80);
+            e.Property(x=>x.EvidenceId).HasMaxLength(128).IsRequired();
+            e.HasOne<RacCollectiveMemoryRecord>().WithMany().HasForeignKey(x=>x.MemoryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.ReviewerId).OnDelete(DeleteBehavior.Restrict);
+        });
         model.Entity<RacCollectiveMemoryRecord>(e=>{
             e.ToTable("CollectiveMemory",t=>t.HasCheckConstraint("CK_CollectiveMemory_Source","([KnowledgeId] IS NOT NULL AND [ExecutionId] IS NULL) OR ([KnowledgeId] IS NULL AND [ExecutionId] IS NOT NULL)"));
             e.HasKey(x=>x.Id);
