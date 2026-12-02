@@ -117,3 +117,9 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 - Fixture ZIP recriada por requisicao utilizava timestamp variavel. Fixado timestamp da entrada; verificacao SHA256 operacional inalterada.
 - Reexecucao dirigida: 75 aprovados, zero falhas e zero ignorados (18s), incluindo o teste que falhou e os 74 testes coletivos.
 - Regressao completa obrigatoria antes de publicar. Integracao cientifica ainda nao operacional.
+
+## Bloco 1 - Transporte e recuperacao
+- Regressao anterior: 797 aprovados, zero falhas e ignorados; commit 7a4c96f publicado.
+- Transporte dedicado de pesquisa sem cookies, redirecionamentos ou credenciais automaticas; timeout de 20 segundos.
+- Recuperacao entre processos exige relatorio TRX com um resultado aprovado do teste esperado.
+- Testes coletivos executados antes da regressao. Transporte ainda nao integrado aos consumidores; fontes reais e autenticacao pendentes.

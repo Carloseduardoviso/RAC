@@ -31,15 +31,26 @@ public sealed class RacCollectiveMemoryRecoverySqlTests
                 start.ArgumentList.Add("/TestCaseFilter:FullyQualifiedName=RAC.Tests.RacCollectiveMemoryRecoverySqlTests.ProcessRecoveryProbe");
                 start.Environment["RAC_RECOVERY_PROBE_DB"]=database;
                 start.Environment["RAC_RECOVERY_PROBE_PHASE"]=phase;
-                using var child=System.Diagnostics.Process.Start(start)!;
-                var stdout=child.StandardOutput.ReadToEndAsync();
-                var stderr=child.StandardError.ReadToEndAsync();
-                using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(2));
-                try { await child.WaitForExitAsync(timeout.Token); }
-                finally { if(!child.HasExited){child.Kill(true);await child.WaitForExitAsync();} }
-                var output=await stdout+await stderr;
-                Assert.True(child.ExitCode==0,output);
-                Assert.Contains("1",output);
+                var results=Path.Combine(Path.GetTempPath(),"RAC_RECOVERY_TRX_"+Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(results);
+                try
+                {
+                    start.ArgumentList.Add("/ResultsDirectory:"+results);
+                    start.ArgumentList.Add("/Logger:trx;LogFileName=probe.trx");
+                    using var child=System.Diagnostics.Process.Start(start)!;
+                    var stdout=child.StandardOutput.ReadToEndAsync();
+                    var stderr=child.StandardError.ReadToEndAsync();
+                    using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(2));
+                    try { await child.WaitForExitAsync(timeout.Token); }
+                    finally { if(!child.HasExited){child.Kill(true);await child.WaitForExitAsync();} }
+                    var output=await stdout+await stderr;
+                    Assert.True(child.ExitCode==0,output);
+                    var report=System.Xml.Linq.XDocument.Load(Path.Combine(results,"probe.trx"));
+                    var result=Assert.Single(report.Descendants(),x=>x.Name.LocalName=="UnitTestResult");
+                    Assert.Equal("Passed",(string?)result.Attribute("outcome"));
+                    Assert.EndsWith(".ProcessRecoveryProbe",(string?)result.Attribute("testName"));
+                }
+                finally { Directory.Delete(results,true); }
             }
             await RunChild("seed");
             await using(var db=new RacDbContext(options))
