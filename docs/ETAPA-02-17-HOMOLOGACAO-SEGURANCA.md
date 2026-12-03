@@ -104,3 +104,11 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Nao repetir regressao sem mudanca executavel. Desenvolvimento independente pode prosseguir mantendo este gate aberto, mediante decisao do responsavel. Nao marcar 02.17 como integralmente concluida.
 
 - Diretorio DataProtection operacional restringido de 755 para 700, arquivo 600 preservado, health HTTPS ok e flags financeiras false. Dockerfile atualizado para criar diretorio 700 como usuario app; imagem de validacao construida e inspecionada sem rede. Imagem operacional nao recriada. Persistencia e criptografia em repouso continuam pendentes.
+
+## Migracao operacional das chaves de sessao - 2026-12-02
+
+- Chave de DataProtection existente copiada para o volume Docker externo `rac-isolated_api-dpkeys` e conferida por SHA-256, sem divulgar seu conteudo. O volume eh exclusivo do RAC.
+- `compose.api.keys.yaml` atualizado para montar o volume em `/home/app/.aspnet/DataProtection-Keys`, preservando o material ao recriar a API. A API foi recriada com `--no-deps --no-build` e o overlay, sem recriar SQL ou Web. Resultado: API healthy, HTTPS disponivel, flags financeiras false; auth/me anonimo retorna 401.
+- Diretorio no container recriado: modo 700, chave modo 600, proprietario `app`. A validacao de sessao autenticada apos esta recriacao e a criptografia em repouso NAO estao comprovadas.
+- Todo comando futuro de recriacao da API deve incluir `-f compose.api.keys.yaml`, ou o novo container nao tera o volume montado. Guardar backup seguro e procedimento de recuperacao das chaves; nao remover o volume.
+- Nenhum bloqueio financeiro foi alterado, nem qualquer servico do PVHSAUDE acessado.

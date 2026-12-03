@@ -3,4 +3,8 @@
 services:
   api:
     volumes:
-      - "${RAC_API_KEY_DIRECTORY:?Set protected API key directory}:/home/app/.aspnet/DataProtection-Keys"
+      - rac-api-dpkeys:/home/app/.aspnet/DataProtection-Keys
+volumes:
+  rac-api-dpkeys:
+    name: rac-isolated_api-dpkeys
+    external: true
