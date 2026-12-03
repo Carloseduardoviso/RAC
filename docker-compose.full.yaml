@@ -106,6 +106,12 @@ services:
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_LOGIN_MAXIMUM_INACTIVE_LIFETIME_DURATION: "30m"
+      GF_AUTH_LOGIN_MAXIMUM_LIFETIME_DURATION: "8h"
+      GF_AUTH_TOKEN_ROTATION_INTERVAL_MINUTES: "10"
+      GF_SECURITY_DISABLE_BRUTE_FORCE_LOGIN_PROTECTION: "false"
+      GF_SECURITY_BRUTE_FORCE_LOGIN_PROTECTION_MAX_ATTEMPTS: "5"
+      GF_SECURITY_COOKIE_SAMESITE: "lax"
     volumes:
       - grafana-data:/var/lib/grafana
       - ./deploy/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
