@@ -33,6 +33,13 @@ internal sealed class RacCollectiveExecutorBoundary
         carlos=new object();
     }
 
+    internal RacCollectiveExecutorBoundary(CarlosFinancialAdvisoryPublisher carlos)
+    {
+        this.carlos=carlos ?? throw new ArgumentNullException(nameof(carlos));
+        ana=new object();
+        rebeca=new object();
+    }
+
     internal string? Identify(object? executor)
         => ReferenceEquals(executor,ana)?"ana":
            ReferenceEquals(executor,rebeca)?"rebeca":

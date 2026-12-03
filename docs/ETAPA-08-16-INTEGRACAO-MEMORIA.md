@@ -294,3 +294,11 @@ Build da solucao aprovado: 0 erros e 0 avisos. Teste HTTP Kestrel aprovado (1 te
 ### 08.16.05.02.11 - Rebeca: memoria individual no publicador consultivo
 - Opt-in Specialists:Rebeca:IndividualMemoryEnabled, desligado por omissao. Leitura de ate 100 entradas antes da revisao; exige ACTIVE/RESEARCH. Rota de revisao retorna 403 se acesso negado. Nao altera a logica de decisao nem ativa worker.
 - Teste LocalDB descartavel: bloqueios, publicacao, recriacao, idempotencia e zero ordens. 15 testes dirigidos aprovados; Release sem erros ou avisos. Regressao global desta alteracao ainda pendente.
+
+### 08.16.05.02.11 - Carlos: memoria individual antes da publicacao financeira (03/12/2026)
+
+- Configuracao independente Specialists:Carlos:IndividualMemoryEnabled, desligada por omissao e disponivel somente quando Specialists:AnaAdvisory:Enabled e CarlosBatchEnabled forem explicitamente habilitados. Nenhuma alteracao de flags no ambiente principal ou secundario.
+- CarlosFinancialAdvisoryPublisher consulta ate 100 entradas da propria memoria usando a instancia exata do publicador, RacCollectiveExecutorBoundary e RacIndividualExecutorMemoryAccess. O banco precisa confirmar agente ACTIVE com funcao RISK antes de consultar evidencias e publicar relatorio. Falha de acesso ou SQL impede a publicacao; nao muda parecer de risco nem autoriza ordens.
+- Teste em LocalDB descartavel cobre REGISTERED, role RESEARCH incorreta, ACTIVE/RISK, publicacao idempotente apos recriacao do publicador, PAUSED, e zero ordens reais/Testnet. Os testes dirigidos passaram 13/13, Release build 0 erros, 0 avisos. Regressao completa permanece a confirmar.
+- Integracoes Ana, Rebeca e Carlos possuem preflight de memoria individual opt-in e sao consultivas. Pendente homologacao no computador principal, ativacao supervisionada e verificacao operacional do reinicio/autenticacao; nao realizar trading real.
+- Regressao completa confirmada: 860 testes aprovados, 6 ignorados, 0 falhas, total 866; execucao exit 0. Release sem erros/avisos.

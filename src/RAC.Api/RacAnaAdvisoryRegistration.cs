@@ -29,7 +29,12 @@ public static class RacAnaAdvisoryRegistration
             services.AddSingleton<CarlosSamuelEvidenceReader>();
             services.AddSingleton<CarlosMiguelEvidenceReader>();
             services.AddSingleton<CarlosFinancialEvidenceService>();
-            services.AddSingleton<CarlosFinancialAdvisoryPublisher>();
+            services.AddSingleton<CarlosFinancialAdvisoryPublisher>(sp=>new(
+                sp.GetRequiredService<CarlosFinancialEvidenceService>(),
+                sp.GetRequiredService<RacAgentMessageStore>(),
+                configuration.GetValue<bool>("Specialists:Carlos:IndividualMemoryEnabled",false)
+                    ?new RacIndividualMemoryReader(sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<RacDbContext>>())
+                    :null));
             services.AddSingleton<CarlosReviewRequestPublisher>();
             services.AddSingleton<CarlosReviewRequestBatch>();
         }
