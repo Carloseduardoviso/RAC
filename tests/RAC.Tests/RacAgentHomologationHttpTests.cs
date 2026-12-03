@@ -100,6 +100,19 @@ public sealed class RacAgentHomologationHttpTests
                     Assert.Equal("ana", payload.GetProperty("agentId").GetString());
                     Assert.False(payload.GetProperty("tradingAuthorized").GetBoolean());
                 }
+                using (var permissions = await agent.GetAsync("/api/agents/me/permissions"))
+                {
+                    Assert.Equal(HttpStatusCode.OK, permissions.StatusCode);
+                    var access = await permissions.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                    var capabilities = access.GetProperty("capabilities").EnumerateArray()
+                        .Select(x => x.GetString()).ToArray();
+                    Assert.Contains("coordination", capabilities);
+                    Assert.Contains("collective.review", capabilities);
+                    Assert.DoesNotContain("research", capabilities);
+                    Assert.DoesNotContain("risk", capabilities);
+                    Assert.False(access.GetProperty("financialTrading").GetBoolean());
+                    Assert.False(access.GetProperty("testnetOrders").GetBoolean());
+                }
                 using (var memory = await agent.GetAsync("/api/agents/me/memory"))
                     Assert.Equal(HttpStatusCode.OK, memory.StatusCode);
                 using (var diagnostic = await human.PostAsJsonAsync(

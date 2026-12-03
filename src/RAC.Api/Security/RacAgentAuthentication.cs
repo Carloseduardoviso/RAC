@@ -32,7 +32,8 @@ public sealed class RacAgentAuthenticationHandler(
             new Claim(ClaimTypes.Role, agent.Role),
             new Claim("rac_agent_id", agent.Id),
             new Claim("rac_agent_authenticated", "true")
-        };
+        }.Concat(RacAgentCompetencies.For(agent.Id, agent.Role)
+            .Select(capability => new Claim("rac_agent_capability", capability))).ToArray();
         var identity = new ClaimsIdentity(claims, Scheme.Name);
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name));
     }
@@ -64,7 +65,18 @@ public static class RacAgentAuthentication
             policy.AddAuthenticationSchemes(Scheme);
             policy.RequireAuthenticatedUser();
             policy.RequireClaim("rac_agent_authenticated", "true");
-        });
+        }).AddPolicy("RacAgentCoordination", policy => policy.AddAuthenticationSchemes(Scheme)
+            .RequireAuthenticatedUser().RequireClaim("rac_agent_authenticated", "true")
+            .RequireClaim("rac_agent_capability", RacAgentCompetencies.Coordination))
+          .AddPolicy("RacAgentResearch", policy => policy.AddAuthenticationSchemes(Scheme)
+            .RequireAuthenticatedUser().RequireClaim("rac_agent_authenticated", "true")
+            .RequireClaim("rac_agent_capability", RacAgentCompetencies.Research))
+          .AddPolicy("RacAgentRisk", policy => policy.AddAuthenticationSchemes(Scheme)
+            .RequireAuthenticatedUser().RequireClaim("rac_agent_authenticated", "true")
+            .RequireClaim("rac_agent_capability", RacAgentCompetencies.Risk))
+          .AddPolicy("RacAgentEvidenceInspection", policy => policy.AddAuthenticationSchemes(Scheme)
+            .RequireAuthenticatedUser().RequireClaim("rac_agent_authenticated", "true")
+            .RequireClaim("rac_agent_capability", RacAgentCompetencies.EvidenceInspect));
         return services;
     }
 
@@ -182,6 +194,24 @@ public static class RacAgentAuthentication
             authenticated = true,
             tradingAuthorized = false
         })).RequireAuthorization("RacAgent");
+
+        endpoints.MapGet("/api/agents/me/permissions", (ClaimsPrincipal agent) =>
+        {
+            var id = agent.FindFirstValue("rac_agent_id");
+            var role = agent.FindFirstValue(ClaimTypes.Role);
+            var capabilities = RacAgentCompetencies.For(id, role);
+            return Results.Ok(new
+            {
+                agentId = id,
+                role,
+                capabilities,
+                financialTrading = false,
+                realOrders = false,
+                testnetOrders = false,
+                walletAdministration = false,
+                credentialAdministration = false
+            });
+        }).RequireAuthorization("RacAgent");
 
         endpoints.MapGet("/api/agents/me/memory", ReadOwnMemoryAsync)
             .RequireAuthorization("RacAgent");
