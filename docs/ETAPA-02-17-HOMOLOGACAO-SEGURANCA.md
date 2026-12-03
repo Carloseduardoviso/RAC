@@ -87,3 +87,5 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Processo 26708: rollback Web e retorno a imagem atual aprovados, HTTPS e auth/me 401 em ambas as versoes, API e SQL com IDs e StartedAt inalterados, flags financeiras false. Regressao ainda em andamento na coleta desta evidencia.
 - Modelo SMTP com TLS obrigatorio, senha em arquivo externo e envio de resolucao preparado e validado com amtool. Nao ativado; servidor, remetente, destinatario e segredo local ainda precisam ser definidos. Backup externo sem destino definido.
 - Inspecao: volume Grafana presente; API sem volume dedicado para chaves; compose.env possui leitura adicional por CodexSandboxUsers. Nao foram alteradas ACLs nem credenciais.
+
+- Regressao apos rollback Web: processo 26708 concluido exit 0, 808 aprovados, 0 falhas, 6 ignorados, 814 total, 3m26s de testes. API e SQL preservados. Chaves DataProtection atualmente no filesystem do container, sem volume dedicado; persistencia apos recriacao e criptografia em repouso nao homologadas.
