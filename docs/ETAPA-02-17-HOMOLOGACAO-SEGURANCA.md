@@ -112,3 +112,11 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Diretorio no container recriado: modo 700, chave modo 600, proprietario `app`. A validacao de sessao autenticada apos esta recriacao e a criptografia em repouso NAO estao comprovadas.
 - Todo comando futuro de recriacao da API deve incluir `-f compose.api.keys.yaml`, ou o novo container nao tera o volume montado. Guardar backup seguro e procedimento de recuperacao das chaves; nao remover o volume.
 - Nenhum bloqueio financeiro foi alterado, nem qualquer servico do PVHSAUDE acessado.
+## Revisao de credenciais locais e gates remanescentes
+
+- Volume de chaves `rac-isolated_api-dpkeys` ativo na API apos recriacao, permissoes 700/600, chave original conferida por hash. Nenhuma senha ou chave foi divulgada.
+- API e SQL healthy; HTTPS local respondeu em SIMULACAO_LOCAL, com realOrdersEnabled=false/testnetOrderEnabled=false.
+- Grafana: Basic admin:admin em /api/user retorna 401; apenas prova rejeicao dessa credencial, sem demonstrar rotacao, politica de senha ou controle administrativo completo.
+- `compose.env` local: ACL ainda inclui `CodexSandboxUsers` com ReadAndExecute. Tentativas de retirar essa permissao por PowerShell nao foram confirmadas; a segunda encontrou falta de privilegio SeSecurityPrivilege. A ACL foi reinspecionada e continua contendo o grupo. Nenhum segredo foi exibido.
+- SQL: conexao operacional ainda utiliza `sa` e `TrustServerCertificate=True`; sobreposicao de segredo SQL pronta, mas identidade de menor privilegio, cadeia TLS confiavel e rotacao permanecem abertas.
+- Alertmanager SMTP continua somente preparado, sem entrega real; destino externo para backup ainda indefinido. Nao aprovar producao antes de resolver os gates.
