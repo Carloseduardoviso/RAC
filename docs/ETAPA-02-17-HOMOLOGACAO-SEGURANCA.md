@@ -94,3 +94,5 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 
 - Processo 31144: 20 testes focados PAPER/Testnet/HTTP aprovados, zero falhas ou skips, exit 0. Consulta operacional somente leitura: TestnetOrders=0, RiskLocks ativos=1, PaperAccounts=1. Nao comprova retomada autorizada nem libera bloqueio.
 - Overlay opcional compose.api.keys.yaml validado estruturalmente com compose config --quiet. Nao ativado: requer diretorio protegido, migracao segura das chaves existentes, permissoes UID 1654 e criptografia em repouso. Nao representa homologacao de persistencia.
+
+- Overlay compose.api.sql-secret.yaml preparado para o mecanismo RAC_SQLSERVER_CONNECTION_FILE existente, com montagem somente leitura e remocao da conexao direta do ambiente (validacao estrutural Compose). Nao ativado: identidade SQL restrita, ACL, certificado confiavel e teste de conexao ainda necessarios.
