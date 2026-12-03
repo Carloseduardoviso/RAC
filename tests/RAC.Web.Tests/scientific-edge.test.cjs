@@ -48,6 +48,8 @@ test('Edge renders scientific review with synthetic evidence',async()=>{
       filled=r.result.value;if(filled?.visible)break;await delay(100);
      }
      assert.equal(filled.visible,true);assert.equal(filled.assessments,3);assert.equal(filled.declarations,1);assert.equal(filled.history,1);assert.equal(filled.enabled,true);assert.ok(filled.scroll<=width);
+     const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+     fs.writeFileSync(path.join(os.tmpdir(),'rac-scientific-review-'+width+'.png'),Buffer.from(shot.data,'base64'));
      console.log('Edge populated review validated: '+width+'x'+height);
     }
    }finally{ws.close()}

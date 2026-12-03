@@ -260,3 +260,12 @@ Build da solucao aprovado: 0 erros e 0 avisos. Teste HTTP Kestrel aprovado (1 te
 - Teste HTTP com RAC.Web real e backend sintetico local: allowlist, cookie, query, CSRF, no-store e rejeicao de rotas indevidas.
 - Justificativa anterior descartada ao trocar a evidencia.
 - Homologacao visual em navegador real e integracao operacional permanecem pendentes; nenhuma ordem ou configuracao operacional alterada.
+
+### Homologacao automatizada do painel com dados sinteticos (03/12/2026)
+
+- Microsoft Edge real via DevTools, perfil temporario e backend HTTP local sintetico: validado em 1366x768 e 390x844.
+- Ao selecionar pesquisa da fila, a pagina exibiu pacote, fonte, tres avaliacoes documentais de ana/rebeca/carlos, uma declaracao independente e um registro de decisao humana.
+- Foram verificados DOM carregado, formulario somente com estado HUMAN_INSPECTION_REQUIRED, ausencia de rolagem horizontal e captura de imagens de verificacao fora do repositorio.
+- Inspecao visual das capturas mostrou textos e controles legiveis nas duas larguras; conteudo longo permanece em rolagem vertical normal. Dados de teste, nao evidencias cientificas reais.
+- Suite Node.js: 5 testes aprovados, 0 falhas. Regressao RAC.Tests: 853 aprovados, 6 ignorados, 0 falhas, 859 total; exit code 0.
+- Permanecem pendentes a integracao com executores reais, a validacao cientifica independente e a homologacao operacional no DESKTOP-MI73RHO. Nenhuma migration operacional, negociacao ou autorizacao financeira executada.
