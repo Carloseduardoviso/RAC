@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RAC.Application;
+using RAC.Domain;
 using RAC.Infrastructure;
 namespace RAC.Tests;
 public sealed class RebecaMemoryPublisherSqlTests
@@ -29,6 +30,25 @@ public sealed class RebecaMemoryPublisherSqlTests
             await Assert.ThrowsAsync<UnauthorizedAccessException>(Run);
             Assert.False(await db.AgentMessages.AnyAsync());
             member.Role="RESEARCH";await db.SaveChangesAsync();
+            // Only Rebeca's own messages and tasks belong in this preflight.
+            var ownMessage=Guid.NewGuid();
+            db.AgentMessages.AddRange(
+                new RacAgentMessageRecord { Id=ownMessage, CorrelationId=Guid.NewGuid(),
+                    Sender="daniel", Recipient="rebeca", Kind="Report", Content="Private Rebeca evidence",
+                    CreatedUtc=now },
+                new RacAgentMessageRecord { Id=Guid.NewGuid(), CorrelationId=Guid.NewGuid(),
+                    Sender="miguel", Recipient="carlos", Kind="Report", Content="Other agent private evidence",
+                    CreatedUtc=now });
+            db.AgentTasks.Add(new RacAgentTaskRecord {Id=Guid.NewGuid(),Leader="rebeca",
+                Specialist="daniel",Description="Rebeca private task",Status="Pending",UpdatedUtc=now});
+            await db.SaveChangesAsync();
+            var ownSnapshot=await new RacIndividualExecutorMemoryAccess(
+                new RacCollectiveExecutorBoundary(publisher),new RacIndividualMemoryReader(factory))
+                .ReadAsync(publisher,100,default);
+            Assert.Equal("rebeca",ownSnapshot.MemberId);
+            Assert.Contains(ownSnapshot.Messages,x=>x.Id==ownMessage);
+            Assert.DoesNotContain(ownSnapshot.Messages,x=>x.Sender=="miguel");
+            Assert.Single(ownSnapshot.Tasks);
             var first=await Run();
             Assert.False(first.TradingAuthorized);
             Assert.True(first.Published);
@@ -37,7 +57,7 @@ public sealed class RebecaMemoryPublisherSqlTests
             Assert.False(repeated.Published);
             member.State="PAUSED";await db.SaveChangesAsync();
             await Assert.ThrowsAsync<UnauthorizedAccessException>(Run);
-            Assert.Single(await db.AgentMessages.ToListAsync());
+            Assert.Equal(3,await db.AgentMessages.CountAsync());
             Assert.False(await db.Orders.AnyAsync());
             Assert.False(await db.TestnetOrders.AnyAsync());
         }
