@@ -194,3 +194,8 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 - Modulo aceita destino de restauracao opcional sem sobrescrita. Rotina de ensaio ainda nao empacotada em script dedicado. Offsite deferido; producao nao homologada.
 
 - Script reutilizavel tools/Test-RacSqlBackupRestore.ps1 criado e executado (processo 26224, exit 0): SHA256, HMAC/AES, VERIFYONLY, RESTORE com MOVE exclusivo, CHECKDB, 38 tabelas, zero Orders/TestnetOrders e limpeza do banco temporario confirmada. Escopo exclusivo de ensaio local.
+
+## Persistencia de chaves no host 080001325ADPLAN - 2026-12-03
+- Chave original migrada para volume externo rac-isolated_api-dpkeys; UID/GID 1654, diretorio 700, arquivo 600. SHA256 identico antes/depois.
+- API recriada isoladamente com overlays de chaves e rede egress existente; nove containers online, API HTTP 200, simulacao local, ordens reais e Testnet desabilitadas.
+- Sessao autenticada apos recriacao e criptografia em repouso ainda pendentes. Nenhuma senha registrada no repositorio.

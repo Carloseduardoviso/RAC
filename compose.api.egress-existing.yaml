@@ -1,0 +1,4 @@
+networks:
+  egress:
+    external: true
+    name: rac-isolated_egress
