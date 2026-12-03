@@ -1,0 +1,53 @@
+﻿[CmdletBinding()]
+param(
+    [string]$Container = 'rac-isolated-sql-1',
+    [string]$Database = 'RAC_Isolated',
+    [string]$BackupDirectory = (Join-Path (Split-Path -Parent $PSScriptRoot) 'backups'),
+    [ValidateRange(1,3650)][int]$RetentionDays = 14
+)
+$ErrorActionPreference = 'Stop'
+$timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$fileName = "RAC-$Database-$timestamp.bak"
+$containerPath = "/var/opt/mssql/data/$fileName"
+$destination = Join-Path $BackupDirectory $fileName
+$logPath = Join-Path $BackupDirectory 'backup.log'
+New-Item -ItemType Directory -Path $BackupDirectory -Force | Out-Null
+function Write-Log([string]$Message) {
+    Add-Content -LiteralPath $logPath -Value "$(Get-Date -Format o) $Message" -Encoding UTF8
+}
+try {
+    $sql = "BACKUP DATABASE [$Database] TO DISK=N'$containerPath' WITH COPY_ONLY, CHECKSUM, COMPRESSION, INIT; RESTORE VERIFYONLY FROM DISK=N'$containerPath' WITH CHECKSUM;"
+    $script = "set -eu`nexport SQLCMDPASSWORD=`$MSSQL_SA_PASSWORD`n/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -d master -b -Q `"$sql`""
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($script))
+    docker exec $Container sh -c "echo $encoded | base64 -d | sh"
+    if ($LASTEXITCODE -ne 0) { throw 'SQL BACKUP or RESTORE VERIFYONLY failed' }
+    docker cp "${Container}:$containerPath" $destination
+    if ($LASTEXITCODE -ne 0) { throw 'Could not copy backup from SQL container' }
+    $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
+    Set-Content -LiteralPath "$destination.sha256" -Value $hash -Encoding ASCII
+    $check = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
+    if ($check -ne $hash) { throw 'SHA-256 verification failed' }
+    $size = (Get-Item -LiteralPath $destination).Length
+    if ($size -le 0) { throw 'Backup file is empty' }
+    docker exec $Container rm -f $containerPath
+    if ($LASTEXITCODE -ne 0) { Write-Log 'WARNING: temporary container backup could not be removed' }
+    $cutoff = (Get-Date).AddDays(-$RetentionDays)
+    Get-ChildItem -LiteralPath $BackupDirectory -Filter "RAC-$Database-*.bak" -File |
+        Where-Object { $_.LastWriteTime -lt $cutoff } |
+        ForEach-Object {
+            Remove-Item -LiteralPath $_.FullName -Force
+            if (Test-Path "$($_.FullName).sha256") { Remove-Item -LiteralPath "$($_.FullName).sha256" -Force }
+        }
+    Write-Log "SUCCESS database=$Database file=$fileName bytes=$size sha256=$hash retention_days=$RetentionDays"
+    Write-Output "Backup: $destination"
+    Write-Output "Bytes: $size"
+    Write-Output "SHA256: $hash"
+    Write-Output "Retention: $RetentionDays days"
+}
+catch {
+    Write-Log "ERROR database=$Database message=$($_.Exception.Message)"
+    if (Test-Path $destination) { Remove-Item -LiteralPath $destination -Force }
+    if (Test-Path "$destination.sha256") { Remove-Item -LiteralPath "$destination.sha256" -Force }
+    throw
+}
+
