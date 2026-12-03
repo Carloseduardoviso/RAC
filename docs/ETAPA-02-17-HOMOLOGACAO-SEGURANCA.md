@@ -96,3 +96,9 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Overlay opcional compose.api.keys.yaml validado estruturalmente com compose config --quiet. Nao ativado: requer diretorio protegido, migracao segura das chaves existentes, permissoes UID 1654 e criptografia em repouso. Nao representa homologacao de persistencia.
 
 - Overlay compose.api.sql-secret.yaml preparado para o mecanismo RAC_SQLSERVER_CONNECTION_FILE existente, com montagem somente leitura e remocao da conexao direta do ambiente (validacao estrutural Compose). Nao ativado: identidade SQL restrita, ACL, certificado confiavel e teste de conexao ainda necessarios.
+
+## Consolidacao da homologacao local e gates de producao
+- Regressao 808/0/6 e testes focados PAPER/Testnet 20/0/0 aprovados. Rollback Web, backup/restore local, monitoramento interno, login/logout e restart autenticado comprovados. TestnetOrders=0 e RiskLocks ativos=1 na ultima consulta.
+- Inspecao adicional: arquivo DataProtection com modo 600 e proprietario app; diretorio 755, sem volume persistente. Nove containers ativos, API/Web/SQL healthy. Overlays SMTP, SQL secret e chaves preparados, nao ativados.
+- Gate de producao permanece ABERTO: persistencia e criptografia de chaves, identidade SQL restrita e TLS confiavel, protecao de segredos, Grafana, entrega SMTP real, backup externo protegido, homologacao operacional e aprovacao humana. Nao autoriza ativacao financeira. SMTP escolhido: email; destino externo de backup indefinido.
+- Nao repetir regressao sem mudanca executavel. Desenvolvimento independente pode prosseguir mantendo este gate aberto, mediante decisao do responsavel. Nao marcar 02.17 como integralmente concluida.
