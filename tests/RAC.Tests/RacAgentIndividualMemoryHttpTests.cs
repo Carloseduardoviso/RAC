@@ -75,6 +75,15 @@ public sealed class RacAgentIndividualMemoryHttpTests
                 foreach (var id in new[] { "ana", "rebeca", "carlos" })
                     issued[id] = await credentials.IssueAsync(id, 1, default);
 
+                foreach (var id in new[] { "ana", "rebeca", "carlos" })
+                {
+                    http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", issued[id].Token);
+                    using var coordination = await http.GetAsync("/api/agents/me/coordination/review");
+                    Assert.Equal(id == "ana" ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.Forbidden, coordination.StatusCode);
+                    using var risk = await http.GetAsync($"/api/agents/me/risk/review?rafaelTask={Guid.NewGuid()}&samuelTask={Guid.NewGuid()}&miguelTask={Guid.NewGuid()}");
+                    Assert.Equal(id == "carlos" ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.Forbidden, risk.StatusCode);
+                }
+
                 // Authorization is enforced by endpoint policies, not only handler checks.
                 http.DefaultRequestHeaders.Add("X-RAC-CSRF", "1");
                 http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", issued["ana"].Token);

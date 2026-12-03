@@ -38,6 +38,8 @@ public sealed class RacAgentMemoryEndpointTests
             Assert.Contains(policy.Requirements, requirement => requirement is ClaimsAuthorizationRequirement claim && claim.ClaimType=="rac_agent_capability");
         }
         var routes=((IEndpointRouteBuilder)app).DataSources.SelectMany(x=>x.Endpoints).OfType<RouteEndpoint>().ToArray();
+        Assert.Equal("RacAgentCoordination",Assert.Single(routes,x=>x.RoutePattern.RawText=="/api/agents/me/coordination/review").Metadata.GetMetadata<IAuthorizeData>()?.Policy);
+        Assert.Equal("RacAgentRisk",Assert.Single(routes,x=>x.RoutePattern.RawText=="/api/agents/me/risk/review").Metadata.GetMetadata<IAuthorizeData>()?.Policy);
         Assert.Equal("RacAgentResearch",Assert.Single(routes,x=>x.RoutePattern.RawText=="/api/agents/me/collective-bibliography/{memoryId:guid}").Metadata.GetMetadata<IAuthorizeData>()?.Policy);
         Assert.Equal("RacAgentCollectiveReview",Assert.Single(routes,x=>x.RoutePattern.RawText=="/api/agents/me/collective-review-queue").Metadata.GetMetadata<IAuthorizeData>()?.Policy);
         Assert.Equal("RacAgentScientificAssessment",Assert.Single(routes,x=>x.RoutePattern.RawText=="/api/agents/me/scientific-assessments/{memoryId:guid}" && x.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Contains("POST")).Metadata.GetMetadata<IAuthorizeData>()?.Policy);

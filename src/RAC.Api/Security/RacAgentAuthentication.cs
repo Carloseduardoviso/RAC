@@ -15,6 +15,15 @@ public sealed class RacAgentAuthenticationHandler(
     RacAgentCredentialStore credentials)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
+    protected override Task HandleForbiddenAsync(AuthenticationProperties properties)
+    {
+        var identity = Context.User.Identities.FirstOrDefault(i => i.IsAuthenticated && i.AuthenticationType == Scheme.Name);
+        var agentId = identity?.FindFirst("rac_agent_id")?.Value;
+        var route = (Context.GetEndpoint() as Microsoft.AspNetCore.Routing.RouteEndpoint)?.RoutePattern.RawText;
+        Logger.LogWarning("Agent authorization denied: AgentId={AgentId} Route={Route} Method={Method}", agentId ?? "unknown", route ?? "unknown", Request.Method);
+        return base.HandleForbiddenAsync(properties);
+    }
+
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var header = Request.Headers.Authorization.ToString();
@@ -92,6 +101,28 @@ public static class RacAgentAuthentication
 
     public static IEndpointRouteBuilder MapRacAgentAuthentication(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet("/api/agents/me/coordination/review", async (HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            var review = context.RequestServices.GetService<RacAnaRecentReview>();
+            if (review is null) return Results.StatusCode(503);
+            var result = await review.ReviewAsync(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(15), ct);
+            return Results.Ok(new { result.Status, result.Reasons, result.EvidenceIds, TradingAuthorized = false });
+        }).RequireAuthorization("RacAgentCoordination");
+
+        endpoints.MapGet("/api/agents/me/risk/review", async (Guid rafaelTask, Guid samuelTask, Guid miguelTask, HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            var review = context.RequestServices.GetService<CarlosFinancialEvidenceService>();
+            if (review is null) return Results.StatusCode(503);
+            try
+            {
+                var result = await review.ReviewAsync(rafaelTask, samuelTask, miguelTask, DateTimeOffset.UtcNow, TimeSpan.FromMinutes(15), ct);
+                return Results.Ok(result);
+            }
+            catch (ArgumentException) { return Results.BadRequest(); }
+        }).RequireAuthorization("RacAgentRisk");
+
         endpoints.MapGet("/api/admin/agents", async (
             IDbContextFactory<RacDbContext> factory, HttpContext context, CancellationToken ct) =>
         {
