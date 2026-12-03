@@ -21,3 +21,23 @@ $destino = 'X:\RAC-Recovery\RAC-Backup-Recovery.rackey'
 Export-RacBackupRecoveryPackage -Path $destino
 
 A exportacao de producao ainda nao foi executada; o teste realizado usou senha temporaria e arquivo descartavel, removido ao final. A restauracao da chave em outro perfil/computador e o teste de desastre permanecem pendentes.
+
+## Exportacao e restauracao independente da chave
+
+Os scripts `tools/Export-RacBackupRecovery.ps1` e `tools/Restore-RacBackupRecovery.ps1` automatizam, respectivamente, a exportacao do pacote `.rackey` e sua restauracao para um arquivo DPAPI protegido no perfil Windows de destino. A exportacao gera tambem um sidecar `.sha256`; a restauracao exige e confere esse hash antes de solicitar a senha. A restauracao recusa sobrescrever um arquivo de chave existente.
+
+Exportar (somente depois de conectar e confirmar um destino independente):
+
+```powershell
+.\tools\Export-RacBackupRecovery.ps1 -Destination 'X:\RAC-Recovery\RAC-Backup-Recovery.rackey'
+```
+
+Restaurar em outro perfil/Windows, para um caminho de chave novo:
+
+```powershell
+.\tools\Restore-RacBackupRecovery.ps1 -Package 'X:\RAC-Recovery\RAC-Backup-Recovery.rackey' -DestinationKeyPath "$env:LOCALAPPDATA\RAC-Isolated\backup-crypto\aes-hmac-key.dpapi"
+```
+
+A senha deve ser guardada separadamente do pacote. Nao armazene pacote e senha juntos. Nao use o mesmo disco/host RAC como copia externa. O destino externo ainda nao foi identificado; nenhum pacote operacional foi exportado.
+
+Teste tecnico em 2026-12-02: sintaxe PowerShell aprovada; pacote temporario gerado e validado; restauracao para DPAPI temporario aprovada; bytes da chave restaurada comparados com a chave operacional e iguais. Todos os artefatos temporarios removidos. Este teste valida o escrow/recuperacao da chave no mesmo perfil Windows; nao substitui o teste de recuperacao em outro computador/perfil nem o RESTORE do banco a partir de backup externo.

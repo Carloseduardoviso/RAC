@@ -80,3 +80,39 @@ function Export-RacBackupRecoveryPackage([string]$Path) {
     finally {[Array]::Clear($b1,0,$b1.Length);[Array]::Clear($b2,0,$b2.Length);$p1.Dispose();$p2.Dispose()}
 }
 Export-ModuleMember -Function Protect-RacBackupFile,Test-RacBackupEncryptedFile,Export-RacBackupRecoveryPackage,Test-RacRecoveryPackage,New-RacRecoveryPackage
+
+function Restore-RacBackupRecoveryPackage([string]$Path,[Security.SecureString]$Password,[string]$DestinationKeyPath) {
+    if (Test-Path -LiteralPath $DestinationKeyPath) { throw "Refusing to overwrite existing key: $DestinationKeyPath" }
+    $bytes = [IO.File]::ReadAllBytes($Path)
+    if ($bytes.Length -lt 156) { throw 'Recovery package truncated' }
+    if ([Text.Encoding]::ASCII.GetString($bytes,0,8) -ne 'RACKEY01') { throw 'Invalid recovery package format' }
+    $iterations = [BitConverter]::ToInt32($bytes,8)
+    if ($iterations -lt 300000 -or $iterations -gt 2000000) { throw 'Invalid KDF work factor' }
+    $salt = New-Object byte[] 16; [Array]::Copy($bytes,12,$salt,0,16)
+    $iv = New-Object byte[] 16; [Array]::Copy($bytes,28,$iv,0,16)
+    $cipherLength = $bytes.Length - 8 - 4 - 16 - 16 - 32
+    if ($cipherLength -ne 80) { throw 'Invalid wrapped key payload length' }
+    $pass = Convert-RacSecureStringToBytes $Password
+    $kdf = New-Object Security.Cryptography.Rfc2898DeriveBytes($pass,$salt,$iterations)
+    $derived = $kdf.GetBytes(64); $kdf.Dispose()
+    $aesKey = $derived[0..31]; $macKey = $derived[32..63]
+    $payloadLength = $bytes.Length - 32
+    $payload = New-Object byte[] $payloadLength; [Array]::Copy($bytes,0,$payload,0,$payloadLength)
+    $tag = New-Object byte[] 32; [Array]::Copy($bytes,$payloadLength,$tag,0,32)
+    $hmac = New-Object Security.Cryptography.HMACSHA256(,$macKey)
+    $expected = $hmac.ComputeHash($payload); $hmac.Dispose()
+    if ([Convert]::ToBase64String($tag) -ne [Convert]::ToBase64String($expected)) { throw 'Recovery package password invalid or file tampered' }
+    $cipher = New-Object byte[] $cipherLength; [Array]::Copy($bytes,44,$cipher,0,$cipherLength)
+    $aes = [Security.Cryptography.Aes]::Create(); $aes.Key = $aesKey; $aes.IV = $iv; $aes.Mode = 'CBC'; $aes.Padding = 'PKCS7'
+    $decryptor = $aes.CreateDecryptor(); $raw = $decryptor.TransformFinalBlock($cipher,0,$cipher.Length); $decryptor.Dispose(); $aes.Dispose()
+    if ($raw.Length -ne 64) { throw 'Recovered key material has invalid length' }
+    $protected = [Security.Cryptography.ProtectedData]::Protect($raw,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser)
+    $parent = Split-Path -Parent $DestinationKeyPath
+    if (!(Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+    [IO.File]::WriteAllBytes($DestinationKeyPath,$protected)
+    [Array]::Clear($raw,0,$raw.Length); [Array]::Clear($pass,0,$pass.Length)
+    [Array]::Clear($derived,0,$derived.Length); [Array]::Clear($aesKey,0,$aesKey.Length); [Array]::Clear($macKey,0,$macKey.Length)
+    return $DestinationKeyPath
+}
+
+Export-ModuleMember -Function Protect-RacBackupFile,Test-RacBackupEncryptedFile,Export-RacBackupRecoveryPackage,Test-RacRecoveryPackage,New-RacRecoveryPackage,Restore-RacBackupRecoveryPackage
