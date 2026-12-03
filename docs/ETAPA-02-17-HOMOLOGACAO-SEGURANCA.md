@@ -187,3 +187,8 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 - Grafana direto em loopback e via host HTTPS: health HTTP 200; `/api/user` e `/api/search` anonimos HTTP 401 (acesso privado esperado).
 - Testes somente leitura; nenhum container reiniciado, nenhuma credencial alterada, nenhuma ordem criada e nenhum bloqueio de risco removido.
 - Limites: este smoke test comprova disponibilidade e isolamento basico no momento da consulta, nao autentica login administrativo Grafana, nao comprova sessao autenticada RAC, alertas externos, SQL runtime least-privilege/TLS de producao, parada/retomada completa ou aprovacao de producao.
+
+## Recuperacao local criptografada - 2026-12-03
+- Host 080001325ADPLAN: tarefas RAC-SQL-Backup-Daily e RAC-SQL-Backup-Monitor registradas e executadas com resultado 0. Backup cifrado de 872512 bytes; SHA256, HMAC e AES verificados.
+- Ensaio processo 31236: RESTORE DATABASE com CHECKSUM e MOVE exclusivos, 962 paginas, DBCC CHECKDB sem erros, 38 tabelas restauradas, zero Orders e TestnetOrders na copia, zero Orders no original. Banco temporario removido, DB_ID NULL. Sem substituicao do original.
+- Modulo aceita destino de restauracao opcional sem sobrescrita. Rotina de ensaio ainda nao empacotada em script dedicado. Offsite deferido; producao nao homologada.

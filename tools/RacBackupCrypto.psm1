@@ -27,7 +27,7 @@ function Protect-RacBackupFile([string]$Source,[string]$Destination) {
         $out=[IO.File]::Open($tmp,[IO.FileMode]::Append); $out.Write($tag,0,$tag.Length); $out.Dispose(); Move-Item -LiteralPath $tmp -Destination $Destination -Force
     } finally { if(!$input.SafeFileHandle.IsClosed){$input.Dispose()}; if(!$output.SafeFileHandle.IsClosed){$output.Dispose()}; if(Test-Path $tmp){Remove-Item $tmp -Force}; $aes.Dispose(); [Array]::Clear($aesKey,0,$aesKey.Length); [Array]::Clear($macKey,0,$macKey.Length) }
 }
-function Test-RacBackupEncryptedFile([string]$Path,[string]$OriginalSha256) {
+function Test-RacBackupEncryptedFile([string]$Path,[string]$OriginalSha256,[string]$RestoreDestination = "") {
     $keys=Get-RacBackupKeys; $aesKey=$keys[0]; $macKey=$keys[1]; $length=(Get-Item -LiteralPath $Path).Length
     if($length -lt 64){throw 'Encrypted backup file too short'}
     $stream=[IO.File]::OpenRead($Path); $iv=New-Object byte[] 16; [void]$stream.Read($iv,0,16); $cipherLength=$length-48; $cipherHashStream=$stream
@@ -36,7 +36,7 @@ function Test-RacBackupEncryptedFile([string]$Path,[string]$OriginalSha256) {
     $stream.Position=$length-32; $tag=New-Object byte[] 32; [void]$stream.Read($tag,0,32); if([Convert]::ToBase64String($tag) -ne [Convert]::ToBase64String($expected)){throw 'Encrypted backup HMAC mismatch'}
     $stream.Dispose(); $hmac.Dispose()
     $tmp="$Path.verify.tmp"; $input=[IO.File]::OpenRead($Path);$input.Position=16;$remaining=$cipherLength;$aes=[Security.Cryptography.Aes]::Create();$aes.Key=$aesKey;$aes.IV=$iv;$aes.Mode='CBC';$aes.Padding='PKCS7';$out=[IO.File]::Create($tmp);$crypto=New-Object Security.Cryptography.CryptoStream($out,$aes.CreateDecryptor(),[Security.Cryptography.CryptoStreamMode]::Write)
-    try{$buffer=New-Object byte[] 65536;while($remaining -gt 0){$n=$input.Read($buffer,0,[Math]::Min($buffer.Length,$remaining));if($n -le 0){throw 'Ciphertext truncated'};$crypto.Write($buffer,0,$n);$remaining-=$n};$crypto.FlushFinalBlock();$crypto.Dispose();$out.Dispose();$input.Dispose();$actual=(Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash;if(-not [string]::IsNullOrWhiteSpace($OriginalSha256) -and $actual -ne $OriginalSha256){throw 'Decrypted backup SHA256 mismatch'};return $actual} finally {if(!$input.SafeFileHandle.IsClosed){$input.Dispose()};if(!$out.SafeFileHandle.IsClosed){$out.Dispose()};if(Test-Path $tmp){Remove-Item $tmp -Force};$aes.Dispose();[Array]::Clear($aesKey,0,$aesKey.Length);[Array]::Clear($macKey,0,$macKey.Length)}
+    try{$buffer=New-Object byte[] 65536;while($remaining -gt 0){$n=$input.Read($buffer,0,[Math]::Min($buffer.Length,$remaining));if($n -le 0){throw 'Ciphertext truncated'};$crypto.Write($buffer,0,$n);$remaining-=$n};$crypto.FlushFinalBlock();$crypto.Dispose();$out.Dispose();$input.Dispose();$actual=(Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash;if(-not [string]::IsNullOrWhiteSpace($OriginalSha256) -and $actual -ne $OriginalSha256){throw 'Decrypted backup SHA256 mismatch'};if($RestoreDestination){[IO.File]::Copy($tmp,$RestoreDestination,$false)};return $actual} finally {if(!$input.SafeFileHandle.IsClosed){$input.Dispose()};if(!$out.SafeFileHandle.IsClosed){$out.Dispose()};if(Test-Path $tmp){Remove-Item $tmp -Force};$aes.Dispose();[Array]::Clear($aesKey,0,$aesKey.Length);[Array]::Clear($macKey,0,$macKey.Length)}
 }
 Export-ModuleMember -Function Protect-RacBackupFile,Test-RacBackupEncryptedFile
 
