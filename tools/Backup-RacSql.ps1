@@ -1,11 +1,12 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [string]$Container = 'rac-isolated-sql-1',
     [string]$Database = 'RAC_Isolated',
-    [string]$BackupDirectory = (Join-Path (Split-Path -Parent $PSScriptRoot) 'backups'),
+    [string]$BackupDirectory = '',
     [ValidateRange(1,3650)][int]$RetentionDays = 14
 )
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($BackupDirectory)) { $BackupDirectory = Join-Path (Split-Path -Parent $PSScriptRoot) 'backups' }
 $timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $fileName = "RAC-$Database-$timestamp.bak"
 $containerPath = "/var/opt/mssql/data/$fileName"
@@ -50,4 +51,3 @@ catch {
     if (Test-Path "$destination.sha256") { Remove-Item -LiteralPath "$destination.sha256" -Force }
     throw
 }
-
