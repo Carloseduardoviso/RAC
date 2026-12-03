@@ -52,6 +52,12 @@ public sealed class RacAgentIndividualMemoryHttpTests
             builder.Services.AddDbContextFactory<RacDbContext>(o => o.UseSqlServer(cs));
             builder.Services.AddRacAuthentication(true);
             builder.Services.AddRacAgentAuthentication();
+            builder.Services.AddSingleton<RacAnaRecentReview>();
+            builder.Services.AddSingleton<RacAgentMessageStore>();
+            builder.Services.AddSingleton<CarlosRafaelEvidenceReader>();
+            builder.Services.AddSingleton<CarlosSamuelEvidenceReader>();
+            builder.Services.AddSingleton<CarlosMiguelEvidenceReader>();
+            builder.Services.AddSingleton<CarlosFinancialEvidenceService>();
             await using var app = builder.Build();
             app.UseRacSecurity();
             app.MapRacAgentAuthentication();
@@ -79,9 +85,19 @@ public sealed class RacAgentIndividualMemoryHttpTests
                 {
                     http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", issued[id].Token);
                     using var coordination = await http.GetAsync("/api/agents/me/coordination/review");
-                    Assert.Equal(id == "ana" ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.Forbidden, coordination.StatusCode);
+                    Assert.Equal(id == "ana" ? HttpStatusCode.OK : HttpStatusCode.Forbidden, coordination.StatusCode);
+                    if (id == "ana")
+                    {
+                        using var result = System.Text.Json.JsonDocument.Parse(await coordination.Content.ReadAsStringAsync());
+                        Assert.False(result.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+                    }
                     using var risk = await http.GetAsync($"/api/agents/me/risk/review?rafaelTask={Guid.NewGuid()}&samuelTask={Guid.NewGuid()}&miguelTask={Guid.NewGuid()}");
-                    Assert.Equal(id == "carlos" ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.Forbidden, risk.StatusCode);
+                    Assert.Equal(id == "carlos" ? HttpStatusCode.OK : HttpStatusCode.Forbidden, risk.StatusCode);
+                    if (id == "carlos")
+                    {
+                        using var result = System.Text.Json.JsonDocument.Parse(await risk.Content.ReadAsStringAsync());
+                        Assert.False(result.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+                    }
                 }
 
                 // Authorization is enforced by endpoint policies, not only handler checks.
