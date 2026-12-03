@@ -10,6 +10,47 @@ namespace RAC.Tests;
 public sealed class RacDataProtectionTests
 {
     [Fact]
+    public void Wrong_certificate_cannot_recover_existing_key_ring()
+    {
+        var dir = Directory.CreateTempSubdirectory("rac-dp-isolation-");
+        try
+        {
+            var keys = dir.CreateSubdirectory("keys");
+            string MakeCertificate(string name)
+            {
+                using var rsa = RSA.Create(2048);
+                var request = new CertificateRequest("CN=RAC synthetic " + name, rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+                using var cert = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddDays(1));
+                var path = Path.Combine(dir.FullName, name + ".pfx");
+                File.WriteAllBytes(path, cert.Export(X509ContentType.Pfx));
+                return path;
+            }
+            ServiceProvider Build(string certificatePath)
+            {
+                var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>
+                {
+                    ["Rac:DataProtection:RequireEncryption"] = "true",
+                    ["Rac:DataProtection:CertificatePath"] = certificatePath
+                }).Build();
+                var services = new ServiceCollection();
+                services.AddLogging();
+                services.AddDataProtection().PersistKeysToFileSystem(keys).SetApplicationName("RAC wrong certificate test");
+                RacDataProtection.Configure(services, config);
+                return services.BuildServiceProvider();
+            }
+            var firstCertificate = MakeCertificate("first");
+            var secondCertificate = MakeCertificate("second");
+            string ciphertext;
+            using (var first = Build(firstCertificate))
+                ciphertext = first.GetRequiredService<IDataProtectionProvider>().CreateProtector("session").Protect("synthetic payload");
+            using (var second = Build(secondCertificate))
+                Assert.ThrowsAny<CryptographicException>(() => second.GetRequiredService<IDataProtectionProvider>().CreateProtector("session").Unprotect(ciphertext));
+            using (var restored = Build(firstCertificate))
+                Assert.Equal("synthetic payload", restored.GetRequiredService<IDataProtectionProvider>().CreateProtector("session").Unprotect(ciphertext));
+        }
+        finally { dir.Delete(true); }
+    }
+    [Fact]
     public void Required_encryption_rejects_missing_certificate()
     {
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?> { ["Rac:DataProtection:RequireEncryption"] = "true" }).Build();
