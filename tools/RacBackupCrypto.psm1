@@ -67,9 +67,8 @@ function Test-RacRecoveryPackage([string]$Path,[Security.SecureString]$Password)
     $hmac=New-Object Security.Cryptography.HMACSHA256(,$macKey);$expected=$hmac.ComputeHash($payload);$hmac.Dispose();if([Convert]::ToBase64String($tag) -ne [Convert]::ToBase64String($expected)){throw 'Recovery package password invalid or file tampered'}
     $cipher=New-Object byte[] $cipherLength;[Array]::Copy($bytes,44,$cipher,0,$cipherLength);$aes=[Security.Cryptography.Aes]::Create();$aes.Key=$aesKey;$aes.IV=$iv;$aes.Mode='CBC';$aes.Padding='PKCS7';$decryptor=$aes.CreateDecryptor();$raw=$decryptor.TransformFinalBlock($cipher,0,$cipher.Length);$decryptor.Dispose();$aes.Dispose()
     if($raw.Length -ne 64){throw 'Recovered key material has invalid length'}
-    $protected=[Security.Cryptography.ProtectedData]::Protect($raw,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser);$keyPath=Join-Path (Join-Path $env:LOCALAPPDATA 'RAC-Isolated\backup-crypto') 'recovery-test.dpapi';[IO.File]::WriteAllBytes($keyPath,$protected)
-    $check=[Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($keyPath),$null,[Security.Cryptography.DataProtectionScope]::CurrentUser);$ok=([Convert]::ToBase64String($check) -eq [Convert]::ToBase64String((Get-RacBackupKeys)[0]+(Get-RacBackupKeys)[1]));Remove-Item $keyPath -Force
-    [Array]::Clear($raw,0,$raw.Length);[Array]::Clear($check,0,$check.Length);[Array]::Clear($pass,0,$pass.Length);[Array]::Clear($derived,0,$derived.Length);[Array]::Clear($aesKey,0,$aesKey.Length);[Array]::Clear($macKey,0,$macKey.Length)
+    $current=Get-RacBackupKeys; $currentRaw=[byte[]]($current[0]+$current[1]); $ok=([Convert]::ToBase64String($raw) -eq [Convert]::ToBase64String($currentRaw)); [Array]::Clear($currentRaw,0,$currentRaw.Length)
+    [Array]::Clear($raw,0,$raw.Length);[Array]::Clear($pass,0,$pass.Length);[Array]::Clear($derived,0,$derived.Length);[Array]::Clear($aesKey,0,$aesKey.Length);[Array]::Clear($macKey,0,$macKey.Length)
     if(!$ok){throw 'Recovery package key does not match current backup key'};return $true
 }
 function Export-RacBackupRecoveryPackage([string]$Path) {

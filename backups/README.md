@@ -59,3 +59,8 @@ Copiar todos os backups retidos:
 ```
 
 O script recusa discos locais fixos, inclusive F:, para evitar tratar outra particao do mesmo computador como offsite. Destinos precisam estar conectados e acessiveis. Nenhuma copia externa foi realizada porque o operador ainda nao identificou ou conectou o destino escolhido como `other`. Mantenha o pacote de recuperacao e a senha em locais seguros separados dos backups.
+
+
+### Verificacao de pacote sem arquivo temporario
+
+`Test-RacRecoveryPackage` valida HMAC, descriptografa em memoria e compara o material diretamente com a chave DPAPI operacional atual. Nao cria arquivo DPAPI temporario no perfil. Senha incorreta ou pacote adulterado devem ser rejeitados.
