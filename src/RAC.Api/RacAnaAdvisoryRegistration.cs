@@ -40,9 +40,21 @@ public static class RacAnaAdvisoryRegistration
             sp.GetService<RacAnaReviewRequestStore>(),
             sp.GetService<CarlosReviewRequestBatch>(),
             sp.GetService<RacAnaPersistedCapitalReview>()));
-        services.AddHostedService<RacAnaAdvisoryWorker>(sp=>new RacAnaAdvisoryWorker(
-            sp.GetRequiredService<RacAnaAdvisoryCycle>().RunAsync,
-            sp.GetRequiredService<ILogger<RacAnaAdvisoryWorker>>()));
+        if(configuration.GetValue<bool>("Specialists:AnaAdvisory:IndividualMemoryEnabled",false))
+            services.AddSingleton<RacAnaMemoryAwareAdvisoryCycle>(sp=>new(
+                sp.GetRequiredService<RacAnaAdvisoryCycle>(),
+                sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<RacDbContext>>(),
+                (messages,tasks)=>sp.GetRequiredService<ILogger<RacAnaAdvisoryWorker>>()
+                    .LogInformation("Ana individual memory read: {Messages} messages; {Tasks} tasks.",messages,tasks)));
+        services.AddHostedService<RacAnaAdvisoryWorker>(sp=>
+        {
+            var original=sp.GetRequiredService<RacAnaAdvisoryCycle>();
+            var memory=sp.GetService<RacAnaMemoryAwareAdvisoryCycle>();
+            Func<DateTimeOffset,TimeSpan,CancellationToken,Task<RacAnaAdvisoryResult>> run=
+                memory is null?original.RunAsync:memory.RunAsync;
+            return new RacAnaAdvisoryWorker(run,
+                sp.GetRequiredService<ILogger<RacAnaAdvisoryWorker>>());
+        });
         return services;
     }
 }

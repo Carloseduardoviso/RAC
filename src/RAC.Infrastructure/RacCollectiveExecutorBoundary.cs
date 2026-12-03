@@ -18,6 +18,14 @@ internal sealed class RacCollectiveExecutorBoundary
         this.carlos=carlos ?? throw new ArgumentNullException(nameof(carlos));
     }
 
+    // Ana-only composition: no Rebeca/Carlos instance is trusted unless provided explicitly.
+    internal RacCollectiveExecutorBoundary(RacAnaAdvisoryCycle ana)
+    {
+        this.ana=ana ?? throw new ArgumentNullException(nameof(ana));
+        rebeca=new object();
+        carlos=new object();
+    }
+
     internal string? Identify(object? executor)
         => ReferenceEquals(executor,ana)?"ana":
            ReferenceEquals(executor,rebeca)?"rebeca":

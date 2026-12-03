@@ -37,6 +37,27 @@ public sealed class RacAnaAdvisoryRegistrationTests
         Assert.Equal(expected,services.Any(x=>x.ServiceType==typeof(CarlosReviewRequestBatch)));
         Assert.DoesNotContain(services,x=>x.ServiceType==typeof(RacAnaReviewRequestStore));
     }
+    [Theory]
+    [InlineData(null,false)]
+    [InlineData("false",false)]
+    [InlineData("true",true)]
+    public void IndividualMemoryRequiresIndependentOptIn(string? value,bool expected)
+    {
+        var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?> {
+            ["Specialists:AnaAdvisory:Enabled"]="true",
+            ["Specialists:AnaAdvisory:IndividualMemoryEnabled"]=value }).Build();
+        var services=new ServiceCollection();
+        services.AddLogging();
+        services.AddDbContextFactory<RacDbContext>(o=>o.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_DI_ONLY;Integrated Security=True"));
+        services.AddSingleton<RAC.Application.RebecaNewsCalendar>();
+        services.AddRacAnaAdvisory(config);
+        Assert.Equal(expected,services.Any(x=>x.ServiceType==typeof(RacAnaMemoryAwareAdvisoryCycle)));
+        using var provider=services.BuildServiceProvider(new ServiceProviderOptions {ValidateOnBuild=true,ValidateScopes=true});
+        Assert.Single(provider.GetServices<IHostedService>());
+        Assert.NotNull(provider.GetRequiredService<RacAnaAdvisoryCycle>());
+        Assert.Equal(expected,provider.GetService<RacAnaMemoryAwareAdvisoryCycle>() is not null);
+    }
+
     [Fact]
     public void EnabledGraphResolvesWithSharedCalendarAndWithoutStartingWorkers()
     {

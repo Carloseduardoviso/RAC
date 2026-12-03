@@ -280,3 +280,13 @@ Build da solucao aprovado: 0 erros e 0 avisos. Teste HTTP Kestrel aprovado (1 te
 - ESTE E UM ADAPTADOR PREPARATORIO: composicao dos executores de producao, memoria carregada nos ciclos automaticos e recuperacao operacional apos reinicio ainda pendentes. Nao registrar agentes como ACTIVE em ambiente operacional sem homologacao.
 - Sem mudancas no DESKTOP-MI73RHO, sem migrations operacionais e sem operacoes Binance, Testnet ou reais.
 - Regressao integral apos essa implementacao: 854 aprovados, 6 ignorados, 0 falhas, total 860, exit code 0. Build Release RAC.slnx: 0 erros, 0 avisos.
+
+### 08.16.05.02.11 - Opt-in no ciclo consultivo da Ana (03/12/2026)
+
+- RacAnaMemoryAwareAdvisoryCycle consulta ate 100 entradas de memoria individual, via RacIndividualExecutorMemoryAccess vinculado a instancia exata de RacAnaAdvisoryCycle. Nao expoe texto de mensagens/tarefas, somente contagens no log. A consulta nao altera a decisao consultiva e nao concede autorizacao de trading.
+- Configuracao Specialists:AnaAdvisory:IndividualMemoryEnabled=false por omissao. A nova opcao so e considerada se Specialists:AnaAdvisory:Enabled=true; o comportamento sem a opcao permanece igual. Nenhum worker e ativado por esta mudanca de codigo.
+- Identidade ana ACTIVE e funcao COORDINATION sao obrigatorias dentro da transacao SQL da leitura. PAUSED/REGISTERED ou funcao alterada bloqueiam o ciclo antes de gravar analise; falhas SQL tambem interrompem o ciclo. Nenhum estado foi modificado fora das bases descartaveis de testes.
+- Teste LocalDB descartavel cobre estado REGISTERED, ativacao somente no teste, leitura isolada, tarefa e mensagem, bloqueios PAUSED/funcao incorreta, reinicio simulado por recriacao de leitores e ciclo e persistencia idempotente. O teste confirma zero ordens reais ou Testnet.
+- Testes especificos 13/13 e build Release sem erros/avisos. Regressao global a confirmar separadamente.
+- Pendente: homologacao do reinicio real em DESKTOP-MI73RHO; uso efetivo da memoria na logica da Ana somente com revisao humana e politica explicita; integracao dos ciclos de Rebeca e Carlos. Nao ativar agente nem trading real.
+- Regressao completa: 858 aprovados, 6 ignorados, 0 falhas; total 864, exit code 0. Release build 0 avisos, 0 erros.
