@@ -59,6 +59,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacCollectiveMemoryRecord> CollectiveMemory => Set<RacCollectiveMemoryRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
+    public DbSet<RacAgentCredential> AgentCredentials => Set<RacAgentCredential>();
     private void GuardResearchFreezes()
     {
         if(ChangeTracker.Entries<IndependentResearchFreezeRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted))
@@ -109,6 +110,15 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.Property(x=>x.State).HasMaxLength(32).IsRequired();
             e.Property(x=>x.Version).IsRowVersion();
             e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.ReportsTo).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<RacAgentCredential>(e=>{
+            e.ToTable("AgentCredentials");
+            e.HasKey(x=>x.Id);
+            e.Property(x=>x.AgentId).HasMaxLength(80).IsRequired();
+            e.Property(x=>x.SecretHash).HasColumnType("binary(32)").IsRequired();
+            e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.AgentId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x=>x.AgentId).IsUnique().HasFilter("[RevokedUtc] IS NULL");
+            e.HasIndex(x=>x.ExpiresUtc);
         });
         model.Entity<RacOrganizationLifecycle>(e=>{
             e.ToTable("OrganizationLifecycle",t=>t.HasTrigger("TR_OrganizationLifecycle_AppendOnly"));

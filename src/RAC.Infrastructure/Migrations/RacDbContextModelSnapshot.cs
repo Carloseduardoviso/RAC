@@ -884,6 +884,41 @@ namespace RAC.Infrastructure.Migrations
                     b.ToTable("ProductionRiskPolicies", "rac");
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacAgentCredential", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AgentId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("ExpiresUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("RevokedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("SecretHash")
+                        .IsRequired()
+                        .HasColumnType("binary(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgentId")
+                        .IsUnique()
+                        .HasFilter("[RevokedUtc] IS NULL");
+
+                    b.HasIndex("ExpiresUtc");
+
+                    b.ToTable("AgentCredentials", "rac");
+                });
+
             modelBuilder.Entity("RAC.Domain.RacAgentMessageRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2061,6 +2096,15 @@ namespace RAC.Infrastructure.Migrations
                     b.HasOne("RAC.Domain.ResearchExecutionManifestRecord", null)
                         .WithMany()
                         .HasForeignKey("ManifestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacAgentCredential", b =>
+                {
+                    b.HasOne("RAC.Domain.RacOrganizationMember", null)
+                        .WithMany()
+                        .HasForeignKey("AgentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -16,6 +16,7 @@ if (string.IsNullOrWhiteSpace(racConnection))
 
 builder.Services.AddDbContextFactory<RacDbContext>(options => options.UseSqlServer(racConnection));
 builder.Services.AddRacAuthentication(builder.Environment.IsDevelopment());
+builder.Services.AddRacAgentAuthentication();
 RacDataProtection.Configure(builder.Services, builder.Configuration);
 builder.Services.AddSingleton(builder.Configuration.GetSection("Rac:Risk").Get<RiskPolicy>() ?? new RiskPolicy());
 builder.Services.AddSingleton<ProductionRiskPolicyStore>();
@@ -248,6 +249,7 @@ RAC.Api.RacAnaAdvisoryRegistration.AddRacAnaAdvisory(builder.Services,builder.Co
 var app = builder.Build();
 app.UseRacSecurity();
 app.MapRacAuthentication();
+app.MapRacAgentAuthentication();
 app.MapProductionRiskPolicyEndpoints();
 RAC.Api.RacAnaAdvisoryEndpoints.MapRacAnaAdvisories(app);
 

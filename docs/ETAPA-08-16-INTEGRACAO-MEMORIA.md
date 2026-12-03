@@ -174,3 +174,16 @@ Esses contratos sao propostas, nao interfaces implementadas. A proxima entrega d
 O teste auxiliar de recuperacao coletiva e explicitamente ignorado fora dos processos filhos; o teste pai exige comprovacao TRX de sucesso em ambos.
 Timeout de transporte na reproducao publica retorna evidencia nao verificada; cancelamento do solicitante continua propagado. Teste sintetico, sem ordens.
 Teste adicional cancela o token do solicitante durante a requisicao HTTP, distinguindo cancelamento em andamento de timeout externo. Autenticacao e integracao operacional continuam pendentes.
+
+
+## 08.16.05.06 - Autenticacao dos agentes (implementacao inicial)
+- Entidade persistente rac.AgentCredentials, vinculada por FK ao cadastro OrganizationMembers.
+- Segredo de 256 bits gerado com RNG criptografico; somente SHA-256 binario de 32 bytes e persistido. O token bruto e retornado uma unica vez na emissao.
+- Token Bearer versionado com identificador de credencial; comparacao do hash em tempo constante.
+- Validade de 1 a 90 dias (padrao de API: 30 dias), revogacao e rotacao; a rotacao invalida credenciais anteriores.
+- Autenticacao recusada para agente que nao esteja em estado ACTIVE, credencial vencida/revogada, token malformado ou segredo incorreto.
+- Endpoints administrativos de emissao e revogacao exigem a politica humana RacWalletOwner (administrador). Endpoint /api/agents/me exige esquema separado RacAgent.
+- Identidade autenticada contem somente identificador, nome e funcao do agente; nao concede permissao de operador humano, carteira, Testnet ou trading. Resposta explicita tradingAuthorized=false.
+- Migracao 20261203023251_AgentCredentials gerada. Testes SQL aplicaram todas as migrations em LocalDB descartavel e validaram hash, token incorreto, rotacao, estado pausado, expiracao e revogacao.
+- Testes dirigidos: 2 aprovados, zero falhas. Regressao integral: 813 aprovados, 6 ignorados, zero falhas.
+- Limites ainda pendentes: nenhum worker/consumidor foi integrado para apresentar credenciais; nenhum agente foi ativado ou recebeu segredo; nao foi feita migracao no banco operacional. A integracao das identidades com memoria individual/coletiva permanece para os blocos seguintes. Nenhuma ordem foi enviada.
