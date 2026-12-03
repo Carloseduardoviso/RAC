@@ -41,3 +41,21 @@ Restaurar em outro perfil/Windows, para um caminho de chave novo:
 A senha deve ser guardada separadamente do pacote. Nao armazene pacote e senha juntos. Nao use o mesmo disco/host RAC como copia externa. O destino externo ainda nao foi identificado; nenhum pacote operacional foi exportado.
 
 Teste tecnico em 2026-12-02: sintaxe PowerShell aprovada; pacote temporario gerado e validado; restauracao para DPAPI temporario aprovada; bytes da chave restaurada comparados com a chave operacional e iguais. Todos os artefatos temporarios removidos. Este teste valida o escrow/recuperacao da chave no mesmo perfil Windows; nao substitui o teste de recuperacao em outro computador/perfil nem o RESTORE do banco a partir de backup externo.
+
+## Copia externa verificada
+
+O script `tools/Copy-RacBackupOffsite.ps1` copia backups `.bak.enc` e seus sidecars SHA-256 para um destino UNC (NAS/servidor) ou para uma unidade USB identificada pelo Windows como barramento USB. Ele confere o hash de origem antes da cópia e compara novamente o hash do arquivo copiado com o sidecar. Gera `RAC-Backups\transfer-manifest.json`.
+
+Copiar somente o backup mais recente:
+
+```powershell
+.\tools\Copy-RacBackupOffsite.ps1 -Destination '\\SERVIDOR\COMPARTILHAMENTO\RAC'
+```
+
+Copiar todos os backups retidos:
+
+```powershell
+.\tools\Copy-RacBackupOffsite.ps1 -Destination 'X:\RAC' -All
+```
+
+O script recusa discos locais fixos, inclusive F:, para evitar tratar outra particao do mesmo computador como offsite. Destinos precisam estar conectados e acessiveis. Nenhuma copia externa foi realizada porque o operador ainda nao identificou ou conectou o destino escolhido como `other`. Mantenha o pacote de recuperacao e a senha em locais seguros separados dos backups.
