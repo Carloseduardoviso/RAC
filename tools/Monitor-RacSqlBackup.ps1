@@ -25,6 +25,9 @@ try {
     $expected = (Get-Content -LiteralPath $hashFile -Raw).Trim()
     $actual = (Get-FileHash -LiteralPath $latest.FullName -Algorithm SHA256).Hash
     if ($actual -ne $expected) { throw "SHA-256 mismatch: $($latest.Name)" }
+    Import-Module (Join-Path $PSScriptRoot 'RacBackupCrypto.psm1') -Force
+    $null = Test-RacBackupEncryptedFile -Path $latest.FullName -OriginalSha256 ''
+    Write-MonitorLog 'SUCCESS' "cryptographic_validation=HMAC_AND_AES_DECRYPTION"
     Write-MonitorLog 'SUCCESS' "task=$BackupTaskName result=$($info.LastTaskResult) file=$($latest.Name) bytes=$($latest.Length) sha256=$actual"
     Write-Output "MONITOR=SUCCESS FILE=$($latest.Name) BYTES=$($latest.Length) SHA256=$actual"
 }

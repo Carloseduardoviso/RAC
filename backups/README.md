@@ -64,3 +64,7 @@ O script recusa discos locais fixos, inclusive F:, para evitar tratar outra part
 ### Verificacao de pacote sem arquivo temporario
 
 `Test-RacRecoveryPackage` valida HMAC, descriptografa em memoria e compara o material diretamente com a chave DPAPI operacional atual. Nao cria arquivo DPAPI temporario no perfil. Senha incorreta ou pacote adulterado devem ser rejeitados.
+
+### Monitoramento criptografico
+
+O monitor executa SHA-256 do arquivo cifrado, HMAC-SHA256 e descriptografia AES-256 do backup mais recente, descartando o arquivo plaintext temporario ao terminar. Um backup adulterado deve falhar na verificacao HMAC. Esta validacao nao equivale a restaurar o banco SQL.
