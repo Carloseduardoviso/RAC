@@ -123,3 +123,12 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Perfil SQL rac_runtime preparado em deploy/sql/runtime-role.sql. Ensaio transacional no banco restaurado RAC_RestoreDrill_20261202163531, processo 27176: SELECT/INSERT/UPDATE/DELETE permitidos no esquema rac, ALTER e CREATE TABLE negados; leitura TestnetOrders=0; ROLE_PROBE_OK e rollback. Teste de permissoes, nao de escrita efetiva nem de conexao operacional. Identidade de login, restricoes por tabela, TLS e substituicao de sa pendentes.
 
 - Perfil rac_runtime implantado transacionalmente em RAC_Isolated (processo 23844), com protecao adicional dos quatro historicos append-only. AssignedMembers=0; API healthy. Commit f3bcf55 sincronizado. Identidade de login e troca da conexao sa ainda pendentes.
+
+## Verificacao de continuidade da etapa 02.17 - 2026-12-02 21h (local)
+
+- Confirmado commit `ee353dd` na branch `main` sincronizada com `origin/main`; teste sintetico de protecao de dados comprova rejeicao de certificado incorreto e recuperacao com certificado original. Tres testes focados passaram, zero falhas; suite completa anteriormente: 810 aprovados e 6 ignorados, zero falhas (816 total). Nao equivale a migracao das chaves em uso.
+- Imagem `rac-api:dp-validation` compilada, executada offline com usuario nao privilegiado UID 1654 e pasta com permissao 700; inicializacao com criptografia obrigatoria sem certificado foi corretamente rejeitada. A imagem nao foi promovida ao ambiente operacional.
+- Nove containers seguem Up; API, Web e SQL healthy. Volume `rac-isolated_api-dpkeys` montado na API; endpoint HTTP loopback `/api/health` indicou `SIMULACAO_LOCAL`, `realOrdersEnabled=false`, `testnetOrderEnabled=false`; arvore Git limpa.
+- Migracao das chaves operacionais para ring criptografado exige certificado e armazenamento protegidos, copia de recuperacao, planejamento de invalidacao de sessao e aprovacao do operador; nao foi ativada. `docs/DATA-PROTECTION-MIGRATION.md` registra o procedimento de cutover e rollback.
+- GATES AINDA ABERTOS: validacao de credenciais e politicas do Grafana, ACL de `compose.env`, autenticacao administrativa e evidencia completa de sessao, TLS SQL confiavel e login dedicado de menor privilegio (sem `sa`), SMTP externo testado, backup externo protegido, teste de recuperacao operacional/continuidade, RPO/RTO e aprovacao humana formal.
+- Decisao: **etapa 02.17 NAO encerrada**. Nao habilitar ordens Testnet ou reais, nao remover bloqueios de risco e nao migrar chaves sem autorizacao operacional.
