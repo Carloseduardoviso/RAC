@@ -52,6 +52,9 @@ public sealed class RacAgentHomologationHttpTests
                 var start = "/api/admin/agents/ana/homologation/start";
                 using (var denied = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
                     Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode); // Anonymous request fails closed.
+                using (var diagnosticDenied = await human.PostAsJsonAsync(
+                    "/api/admin/agents/ana/diagnostics", new { Token = "invalid" }))
+                    Assert.Equal(HttpStatusCode.Unauthorized, diagnosticDenied.StatusCode);
                 human.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
                 using (var denied = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
                     Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
@@ -99,6 +102,21 @@ public sealed class RacAgentHomologationHttpTests
                 }
                 using (var memory = await agent.GetAsync("/api/agents/me/memory"))
                     Assert.Equal(HttpStatusCode.OK, memory.StatusCode);
+                using (var diagnostic = await human.PostAsJsonAsync(
+                    "/api/admin/agents/ana/diagnostics", new { Token = token }))
+                {
+                    Assert.Equal(HttpStatusCode.OK, diagnostic.StatusCode);
+                    var result = await diagnostic.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                    Assert.Equal("ana", result.GetProperty("agentId").GetString());
+                    Assert.Equal("COORDINATION", result.GetProperty("role").GetString());
+                    Assert.True(result.GetProperty("authenticated").GetBoolean());
+                    Assert.True(result.GetProperty("memoryAccessible").GetBoolean());
+                    Assert.False(result.GetProperty("tradingAuthorized").GetBoolean());
+                    Assert.True(result.GetProperty("messageCount").GetInt32() >= 0);
+                }
+                using (var wrongIdentity = await human.PostAsJsonAsync(
+                    "/api/admin/agents/rebeca/diagnostics", new { Token = token }))
+                    Assert.Equal(HttpStatusCode.Unauthorized, wrongIdentity.StatusCode);
                 using (var stopped = await human.PostAsJsonAsync("/api/admin/agents/ana/homologation/stop", new { }))
                     Assert.Equal(HttpStatusCode.OK, stopped.StatusCode);
                 using (var revoked = await agent.GetAsync("/api/agents/me"))

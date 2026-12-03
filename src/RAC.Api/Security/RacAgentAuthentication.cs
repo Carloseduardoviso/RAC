@@ -44,6 +44,7 @@ public static class RacAgentAuthentication
 
     public sealed record IssueRequest(int LifetimeDays = 30);
     public sealed record HomologationRequest(int Minutes = 5);
+    public sealed record AgentDiagnosticRequest(string Token);
 
     public static IServiceCollection AddRacAgentAuthentication(this IServiceCollection services)
     {
@@ -92,6 +93,39 @@ public static class RacAgentAuthentication
                     expiresUtc = credentials.FirstOrDefault(c => c.AgentId == x.Id)?.ExpiresUtc,
                     tradingAuthorized = false
                 }),
+                tradingAuthorized = false
+            });
+        }).RequireAuthorization("RacWalletOwner");
+
+        endpoints.MapPost("/api/admin/agents/{agentId}/diagnostics", async (
+            string agentId, AgentDiagnosticRequest request, RacAgentCredentialStore credentials,
+            RacIndividualMemoryReader memory, HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            if (agentId is not ("ana" or "rebeca" or "carlos") ||
+                string.IsNullOrWhiteSpace(request.Token) || request.Token.Length > 160)
+                return Results.BadRequest(new { error = "Invalid diagnostic request." });
+            var authenticated = await credentials.AuthenticateAsync(request.Token, ct);
+            if (authenticated is null || authenticated.Id != agentId)
+                return Results.Unauthorized();
+            var expectedRole = agentId switch
+            {
+                "ana" => "COORDINATION",
+                "rebeca" => "RESEARCH",
+                "carlos" => "RISK",
+                _ => ""
+            };
+            if (authenticated.Role != expectedRole)
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
+            var snapshot = await memory.ReadSnapshotAsync(agentId, 100, ct);
+            return Results.Ok(new
+            {
+                agentId = authenticated.Id,
+                role = authenticated.Role,
+                authenticated = true,
+                memoryAccessible = true,
+                messageCount = snapshot.Messages.Count,
+                taskCount = snapshot.Tasks.Count,
                 tradingAuthorized = false
             });
         }).RequireAuthorization("RacWalletOwner");

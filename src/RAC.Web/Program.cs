@@ -80,6 +80,12 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
         path.Split('/')[5].Equals("homologation", StringComparison.OrdinalIgnoreCase) &&
         (path.Split('/')[6].Equals("start", StringComparison.OrdinalIgnoreCase) ||
          path.Split('/')[6].Equals("stop", StringComparison.OrdinalIgnoreCase));
+    var agentDiagnostic = path.StartsWith("/api/admin/agents/", StringComparison.OrdinalIgnoreCase) &&
+        path.Split('/').Length == 6 &&
+        (path.Split('/')[4].Equals("ana", StringComparison.OrdinalIgnoreCase) ||
+         path.Split('/')[4].Equals("rebeca", StringComparison.OrdinalIgnoreCase) ||
+         path.Split('/')[4].Equals("carlos", StringComparison.OrdinalIgnoreCase)) &&
+        path.Split('/')[5].Equals("diagnostics", StringComparison.OrdinalIgnoreCase);
     var agentCredentialIssue = path.StartsWith("/api/agents/", StringComparison.OrdinalIgnoreCase) &&
         path.EndsWith("/credentials", StringComparison.OrdinalIgnoreCase) &&
         path["/api/agents/".Length..^"/credentials".Length] is var issuingAgent &&
@@ -96,7 +102,7 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
     var permitted = HttpMethods.IsGet(context.Request.Method)
         ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead
         : HttpMethods.IsPost(context.Request.Method)
-            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentCredentialIssue
+            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue
             : HttpMethods.IsDelete(context.Request.Method) && agentCredentialRevoke;
     if (!permitted) return Results.NotFound();
 

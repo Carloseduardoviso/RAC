@@ -85,8 +85,31 @@ async function refresh() {
           await refresh(); status('Credencial revogada.');
         } catch(e) {status('Falha ao revogar: '+e.message); revoke.disabled=false;}
       };
+      const diagnosticToken = document.createElement('input');
+      diagnosticToken.type = 'password';
+      diagnosticToken.autocomplete = 'off';
+      diagnosticToken.maxLength = 160;
+      diagnosticToken.placeholder = 'Cole a credencial temporaria para diagnostico';
+      diagnosticToken.setAttribute('aria-label', 'Credencial temporaria para diagnostico de ' + agent.name);
+      const diagnose = document.createElement('button'); diagnose.type = 'button';
+      diagnose.textContent = 'Testar autenticacao e memoria';
+      diagnose.disabled = agent.state !== 'ACTIVE';
+      diagnose.onclick = async () => {
+        const token = diagnosticToken.value;
+        if (!token) { status('Informe a credencial temporaria no campo protegido.'); return; }
+        diagnose.disabled = true;
+        try {
+          const result = await request('/api/admin/agents/' + agent.id + '/diagnostics',
+            { method:'POST', body:JSON.stringify({ token }) });
+          status('Diagnostico aprovado: ' + result.agentId + ' | funcao ' + result.role +
+            ' | memoria acessivel | ' + result.messageCount + ' mensagens | ' +
+            result.taskCount + ' tarefas | operacoes financeiras bloqueadas.');
+        } catch(e) { status('Diagnostico nao aprovado: ' + e.message); }
+        finally { diagnosticToken.value = ''; diagnose.disabled = false; }
+      };
       section.append(heading, detail, credential, start, document.createTextNode(' '), stop,
-        document.createElement('hr'), issue, document.createTextNode(' '), revoke);
+        document.createElement('hr'), issue, document.createTextNode(' '), revoke,
+        document.createElement('hr'), diagnosticToken, document.createTextNode(' '), diagnose);
       $('agents').append(section);
     }
     status('Consulta concluida. Os agentes permanecem sob os controles de risco do RAC.');
