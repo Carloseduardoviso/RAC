@@ -169,3 +169,21 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Fortalecimento do monitor: `Monitor-RacSqlBackup.ps1` agora valida nao apenas tamanho/idade/SHA-256 do arquivo cifrado, mas tambem executa verificacao HMAC-SHA256 e descriptografia AES-256 do backup mais recente, removendo o plaintext temporario ao final. `Test-RacBackupEncryptedFile` passou a aceitar `OriginalSha256` vazio para verificacao criptografica/autenticidade sem hash de origem previamente armazenado; quando informado, continua comparando o hash original como antes.
 - Testes em 2026-12-02: sintaxe dos scripts aprovada; monitor executado e registrou `cryptographic_validation=HMAC_AND_AES_DECRYPTION`; arquivo temporario de plaintext removido; copia descartavel de backup adulterada em byte foi rejeitada por HMAC; arquivo de teste removido. Agendamentos diarios continuam habilitados e ultima execucao do backup reportou LastTaskResult=0.
 - Limites: isso comprova autenticidade e descriptografia local, mas nao substitui restore do banco SQL nem copia externa. Destino offsite ainda nao foi definido/conectado.
+
+
+## Decisao de escopo do operador — 2026-12-02
+
+O operador definiu que, neste momento, a prioridade e concluir as etapas necessarias para deixar o RAC funcionando em simulacao local. HD externo, NAS, nuvem e copia offsite ficam explicitamente DEFERIDOS para uma melhoria futura e nao devem consumir o ciclo atual de implementacao. Nao criar destino presumido nem transferir dados para outra particao local.
+
+A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulacao local, desde que o risco residual seja documentado e o backup/restauracao local permaneça validado. Esta decisao nao representa homologacao de producao, nao autoriza Testnet nem ordens reais e nao dispensa os controles locais de seguranca, persistencia, autenticacao, risco e recuperacao.
+
+## Smoke test operacional apos decisao de escopo — 2026-12-02
+
+- Nove containers do projeto `rac-isolated` em execucao: proxy, Grafana, API, Web, SQL, Prometheus, Blackbox, container-metrics e Alertmanager. API, Web e SQL com healthcheck healthy; demais containers em estado Up.
+- `GET https://localhost:15443/api/health`: HTTP 200, `environment=SIMULACAO_LOCAL`, `realOrdersEnabled=false`, `testnetOrderEnabled=false`.
+- Web `http://localhost:15081/`: HTTP 200.
+- Rotas privadas `/api/state` e `/api/auth/me` sem sessao: HTTP 401 (bloqueio esperado).
+- Prometheus: cinco alvos ativos reportaram `up` (rac-container-metrics, rac-http x2, rac-prometheus, rac-sql-tcp).
+- Grafana direto em loopback e via host HTTPS: health HTTP 200; `/api/user` e `/api/search` anonimos HTTP 401 (acesso privado esperado).
+- Testes somente leitura; nenhum container reiniciado, nenhuma credencial alterada, nenhuma ordem criada e nenhum bloqueio de risco removido.
+- Limites: este smoke test comprova disponibilidade e isolamento basico no momento da consulta, nao autentica login administrativo Grafana, nao comprova sessao autenticada RAC, alertas externos, SQL runtime least-privilege/TLS de producao, parada/retomada completa ou aprovacao de producao.
