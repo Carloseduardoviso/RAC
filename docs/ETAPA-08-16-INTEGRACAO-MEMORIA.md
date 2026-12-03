@@ -269,3 +269,14 @@ Build da solucao aprovado: 0 erros e 0 avisos. Teste HTTP Kestrel aprovado (1 te
 - Inspecao visual das capturas mostrou textos e controles legiveis nas duas larguras; conteudo longo permanece em rolagem vertical normal. Dados de teste, nao evidencias cientificas reais.
 - Suite Node.js: 5 testes aprovados, 0 falhas. Regressao RAC.Tests: 853 aprovados, 6 ignorados, 0 falhas, 859 total; exit code 0.
 - Permanecem pendentes a integracao com executores reais, a validacao cientifica independente e a homologacao operacional no DESKTOP-MI73RHO. Nenhuma migration operacional, negociacao ou autorizacao financeira executada.
+
+### 08.16.05.02.11 - Primeiro vinculo de leitura individual aos executores (03/12/2026)
+
+- Criado RacIndividualExecutorMemoryAccess, adaptador interno somente leitura, baseado em instancia exata de RacAnaAdvisoryCycle, RebecaMarketAdvisoryPublisher e CarlosFinancialAdvisoryPublisher identificada por RacCollectiveExecutorBoundary.
+- Nenhum identificador de agente controlado pelo executor e aceito no adaptador. Objetos nao reconhecidos, strings e instancias substitutas falham fechados.
+- RacIndividualMemoryReader valida ACTIVE e a funcao COORDINATION/RESEARCH/RISK dentro da mesma transacao serializavel da consulta. A consulta de memoria existente permanece compativel.
+- Teste HTTP real com credenciais Bearer distintas, banco LocalDB descartavel e isolamentos de mensagens/tarefas de ana, rebeca e carlos; bloqueios para anonimato, token invalido, token revogado e agente PAUSED; regressao dirigida com 4 testes aprovados, 0 falhas.
+- Teste process-local cobre as tres instancias, rejeita objetos falsificados e bloqueia membro PAUSED e mudanca de funcao. Nao exibe o conteudo bruto das mensagens nem emite ordens.
+- ESTE E UM ADAPTADOR PREPARATORIO: composicao dos executores de producao, memoria carregada nos ciclos automaticos e recuperacao operacional apos reinicio ainda pendentes. Nao registrar agentes como ACTIVE em ambiente operacional sem homologacao.
+- Sem mudancas no DESKTOP-MI73RHO, sem migrations operacionais e sem operacoes Binance, Testnet ou reais.
+- Regressao integral apos essa implementacao: 854 aprovados, 6 ignorados, 0 falhas, total 860, exit code 0. Build Release RAC.slnx: 0 erros, 0 avisos.

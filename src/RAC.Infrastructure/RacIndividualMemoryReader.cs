@@ -7,7 +7,14 @@ public sealed class RacIndividualMemoryReader(IDbContextFactory<RacDbContext> fa
 {
     public sealed record Snapshot(string MemberId,IReadOnlyList<Entry> Messages,IReadOnlyList<TaskEntry> Tasks);
 
-    public async Task<Snapshot> ReadSnapshotAsync(string memberId,int limit,CancellationToken ct)
+    public Task<Snapshot> ReadSnapshotAsync(string memberId,int limit,CancellationToken ct)
+        => ReadSnapshotCoreAsync(memberId,limit,null,ct);
+
+    // Internal only: executor access requires an ACTIVE member with its expected leadership role.
+    internal Task<Snapshot> ReadActiveExecutorSnapshotAsync(string memberId,string expectedRole,int limit,CancellationToken ct)
+        => ReadSnapshotCoreAsync(memberId,limit,expectedRole,ct);
+
+    private async Task<Snapshot> ReadSnapshotCoreAsync(string memberId,int limit,string? expectedRole,CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         if(string.IsNullOrWhiteSpace(memberId)||memberId.Length>80||limit is <1 or >500)
@@ -16,6 +23,8 @@ public sealed class RacIndividualMemoryReader(IDbContextFactory<RacDbContext> fa
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
         var member=await db.OrganizationMembers.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==memberId,ct);
         if(member is null || member.Id!=memberId) throw new ArgumentException("Unknown member.");
+        if(expectedRole is not null && (member.State!="ACTIVE" || member.Role!=expectedRole))
+            throw new UnauthorizedAccessException("Executor member is not active with its expected role.");
         var messages=await db.AgentMessages.AsNoTracking()
             .Where(x=>x.Sender==memberId||x.Recipient==memberId)
             .OrderByDescending(x=>x.CreatedUtc).ThenBy(x=>x.Id).Take(limit)
