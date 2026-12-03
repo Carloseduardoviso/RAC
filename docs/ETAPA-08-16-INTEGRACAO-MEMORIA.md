@@ -252,3 +252,11 @@ Build da solucao aprovado: 0 erros e 0 avisos. Teste HTTP Kestrel aprovado (1 te
 - Validacoes: build RAC.slnx 0 erros e 0 avisos; node --check aprovado; teste Kestrel HTTP de fila, acesso anonimo/agente/operador, revisor autorizado, usuario desativado, revisao, decisao e historico aprovado. Suite dirigida adicional: 5 aprovados, 0 falhas, 0 ignorados.
 - Pendente: homologacao visual em navegador e proxy realmente iniciado contra a API no ambiente principal, testes de interface automatizados, paginacao e validacao cientifica independente real. O aceite humano significa apenas revisao posterior; nunca habilita negociacao ou compartilhamento.
 - Nenhuma configuracao operacional do computador principal foi alterada. Nenhuma ordem Binance ou Testnet enviada.
+
+### Validacao automatizada do frontend e proxy
+
+- Node.js: 4 testes aprovados, 0 falhas, 0 ignorados.
+- Testes de interface com DOM simulado: selecao, pacote incompleto, sessao expirada, digest, CSRF e bloqueio de reenvio.
+- Teste HTTP com RAC.Web real e backend sintetico local: allowlist, cookie, query, CSRF, no-store e rejeicao de rotas indevidas.
+- Justificativa anterior descartada ao trocar a evidencia.
+- Homologacao visual em navegador real e integracao operacional permanecem pendentes; nenhuma ordem ou configuracao operacional alterada.

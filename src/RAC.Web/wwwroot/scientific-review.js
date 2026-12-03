@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id);
 let current=null,busy=false;
 const text=(id,value)=>el(id).textContent=value;
 function enable(value){for(const id of ['decision','reason','submitDecision'])el(id).disabled=!value;}
-function clear(){current=null;enable(false);el('details').hidden=true;for(const id of ['packet','source','assessments','declarations','history'])el(id).replaceChildren();}
+function clear(){current=null;enable(false);el('reason').value='';el('details').hidden=true;for(const id of ['packet','source','assessments','declarations','history'])el(id).replaceChildren();}
 function renderRows(id,rows){for(const row of rows){const pre=document.createElement('pre');pre.textContent=JSON.stringify(row,null,2);el(id).append(pre);}}
 function safe(packet){return packet && packet.scientificValidated===false && packet.sharingAuthorized===false && packet.tradingAuthorized===false;}
 for(const id of ['memory','evidence'])el(id).addEventListener('input',clear);
