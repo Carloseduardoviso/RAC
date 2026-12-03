@@ -411,6 +411,7 @@ function showSession(session) {
     $('walletInfo').textContent = 'Configure uma chave exclusivamente de leitura no Windows.';
   }
   document.body.classList.toggle('authenticated', authenticated);
+  $('authLoading').hidden = true;
   $('authPanel').hidden = authenticated;
   $('sessionPanel').hidden = !authenticated;
   $('sessionUser').textContent = authenticated ? session.userName + ' · ' + session.role : '';

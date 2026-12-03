@@ -76,3 +76,8 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Codigo da API confirma POST /api/auth/logout com autorizacao, SignOutAsync, e login com bloqueio de cinco tentativas por 15 minutos, cookie de oito horas; nao houve teste de logout com cookie operacional apos restart. A autenticacao e a sessao operacional ainda necessitam evidencia independente.
 - Nenhum container ou processo encerrado, nenhuma credencial exibida ou alterada, nenhum risco financeiro liberado. PVHSAUDE nao acessado.
 - Ainda pendentes: teste operacional logout/sessao, auditoria da senha Grafana e segredo persistente, alerta externo, backup externo protegido, rollback controlado, identidade SQL/TLS de producao e homologacao humana. Etapa 02.17 continua aberta.
+## Sessao operacional e carregamento inicial
+
+- Usuario confirmou logout e novo login, seguidos de restart exclusivo da API rac-isolated-api-1. Docker apresentou healthy apos 36 segundos; usuario confirmou sessao preservada ao atualizar a pagina. Evidencia manual, sem teste de recriacao do container.
+- Corrigido carregamento inicial em index.html/app.js: formulario oculto ate resolucao da sessao, indicador de verificacao e cache bust v35. Sem alteracao de autorizacao no servidor.
+- Testes focados de autenticacao e homologacao HTTP: quatro aprovados, zero falhas, zero ignorados. Sintaxe JS e diff verificados apos ajuste do seletor. Validacao visual e implantacao ainda pendentes.
