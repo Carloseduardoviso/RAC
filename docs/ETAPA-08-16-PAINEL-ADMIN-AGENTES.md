@@ -19,3 +19,11 @@ Host oficial: DESKTOP-MI73RHO. Escopo: gerenciamento administrativo de credencia
 - Homologacao efetiva no banco principal: Ana/Rebeca/Carlos ainda REGISTERED, credenciais nao emitidas e Testnet desligada antes da publicacao.
 - Nao interpretar a pagina como autorizacao para ativar agentes ou enviar ordens. Ativacao operacional temporaria e retorno seguro exigem fluxo humano autorizado, preflight e plano de recuperacao.
 - Validar no navegador que a pagina abre com a sessao de administrador ja autenticada.
+
+## Publicacao e verificacao no host principal
+- A configuracao dos containers API e Web foi comparada com os hashes Docker Compose registrados. Nenhuma alteracao de Compose era necessaria.
+- Imagens anteriores preservadas: `rac-isolated-api:pre-agent-admin-20261203` e `rac-isolated-web:pre-agent-admin-20261203`.
+- API e Web reconstruidos, container API reconectado a rede existente `rac-isolated_egress`; proxy, SQL e demais containers preservados.
+- HTTP HTTPS localhost:15443: nova pagina `/agent-admin.html` 200, `/agent-admin.js` 200, raiz 200, `/api/health` 200, `/api/admin/agents` anonimo 401. `/api/agents/me` via proxy nao exposto (404), como definido pela allowlist.
+- API, Web e SQL saudaveis; estados de ana/rebeca/carlos REGISTERED; zero credenciais nao revogadas; Testnet Enabled=0; quatro Orders anteriores preservadas, zero TestnetOrders.
+- Validacao via sessao administrativa real no navegador e homologacao operacional de ativacao temporaria continuam pendentes.
