@@ -6,4 +6,4 @@ O handler Bearer registra recusas de autorização com identidade, padrão de ro
 
 Testes direcionados RacAgent: 29 aprovados, zero falhas. Testes HTTP com credenciais reais em banco descartável verificam a matriz de acesso; serviços consultivos ausentes na fixture retornam 503 para o agente autorizado. A execução consultiva com serviços ativos e a persistência operacional dos logs ainda não foram homologadas.
 
-Regressão completa iniciada; implantação pendente.
+Regressão completa: 871 aprovados, zero falhas, 6 ignorados (877 total). Build Release Docker aprovado. Somente API recriada; nove containers em execução, API/Web/SQL saudáveis, HTTPS health 200. SQL operacional consultado sem escrita: três agentes REGISTERED, zero credenciais não revogadas, 4 ordens preexistentes, zero TestnetOrders e Enabled=0. Homologação consultiva autenticada e verificação operacional dos logs permanecem pendentes.
