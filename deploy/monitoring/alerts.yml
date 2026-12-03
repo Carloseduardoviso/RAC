@@ -1,4 +1,4 @@
-groups:
+﻿groups:
   - name: rac-availability
     rules:
       - alert: RacServiceUnavailable
@@ -52,3 +52,24 @@ groups:
           severity: warning
         annotations:
           summary: "RAC container memory above 80 percent: {{ $labels.container }}"
+      - alert: BinancePublicEndpointUnavailable
+        expr: probe_success{job="binance-public-market"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Binance public endpoint unavailable: {{ $labels.instance }}"
+      - alert: BinanceProbeCollectionFailed
+        expr: up{job="binance-public-market"} == 0 or absent(up{job="binance-public-market"})
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Binance public endpoint probe collection failed"
+      - alert: BinancePublicEndpointSlow
+        expr: probe_duration_seconds{job="binance-public-market"} > 2
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Binance public endpoint response exceeds 2 seconds: {{ $labels.instance }}"

@@ -1,4 +1,4 @@
-services:
+﻿services:
   prometheus:
     image: prom/prometheus:v3.5.0
     profiles: ["monitoring"]
@@ -20,5 +20,6 @@ services:
       - ./deploy/monitoring/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
     networks:
       - isolated
+      - egress
 volumes:
   prometheus-data:

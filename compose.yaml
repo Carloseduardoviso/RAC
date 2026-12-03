@@ -1,4 +1,4 @@
-name: rac-isolated
+﻿name: rac-isolated
 services:
   sql:
     restart: unless-stopped
@@ -34,6 +34,7 @@ services:
       RAC_SQLSERVER_CONNECTION: "Server=sql;Database=RAC_Isolated;User Id=sa;Password=${RAC_ISOLATED_SQL_PASSWORD:?Set an isolated SQL password};Encrypt=True;TrustServerCertificate=True"
     networks:
       - isolated
+      - egress
     depends_on:
       sql:
         condition: service_healthy
@@ -64,6 +65,8 @@ networks:
   isolated:
     internal: true
   frontend:
+    driver: bridge
+  egress:
     driver: bridge
 volumes:
   isolated-sql:
