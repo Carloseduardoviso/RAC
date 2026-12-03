@@ -15,20 +15,27 @@ public sealed class RacCollectiveEvidenceReplayInspectionSqlTests
     private sealed class Handler(byte[] archive,string scenario):HttpMessageHandler
     {
         public int Calls;
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
+        public TaskCompletionSource Started {get;}=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Release {get;}=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
         {
             Calls++;
+            if(scenario=="concurrent" && Calls==1)
+            {
+                Started.TrySetResult();
+                await Release.Task.WaitAsync(ct);
+            }
             Assert.Equal(HttpMethod.Get,request.Method);
             Assert.Equal("data.binance.vision",request.RequestUri!.Host);
             Assert.Null(request.Headers.Authorization);
-            if(scenario=="http") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            if(scenario=="http") return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
             var name="ABCUSDT-1m-2026-05.zip";
             var checksum=request.RequestUri.AbsolutePath.EndsWith(".CHECKSUM");
             var hash=Convert.ToHexString(SHA256.HashData(archive));
             HttpContent content=checksum
                 ? new StringContent(hash+"  "+name)
                 : new ByteArrayContent(scenario=="corrupt"?new byte[]{1,2,3}:archive);
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=content});
+            return new HttpResponseMessage(HttpStatusCode.OK){Content=content};
         }
     }
 
@@ -40,6 +47,7 @@ public sealed class RacCollectiveEvidenceReplayInspectionSqlTests
     [InlineData("http",false,1)]
     [InlineData("period",false,0)]
     [InlineData("engine",false,0)]
+    [InlineData("concurrent",true,2)]
     public async Task VerifiesPublicReplayWithoutTradingAccess(string scenario,bool expected,int calls)
     {
         if(!OperatingSystem.IsWindows()) return;
@@ -98,6 +106,27 @@ public sealed class RacCollectiveEvidenceReplayInspectionSqlTests
             var publicMissing=await binding.InspectBoundPublicReplayAsync(id,"ana","execution:wrong",default);
             Assert.Equal("SOURCE_MISSING",publicMissing.SourceStatus);
             Assert.False(publicMissing.SharingAuthorized);
+            var wrongSnapshot=await service.InspectAsync(id,default,new string('0',64));
+            Assert.Equal("SOURCE_MISSING",wrongSnapshot.SourceStatus);
+            Assert.Equal(0,handler.Calls);
+            if(scenario=="concurrent")
+            {
+                var replayTask=binding.InspectBoundReplayAsync(id,"ana","execution:"+record.ExecutionId,verifier,default);
+                await handler.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                await using(var mutate=new RacDbContext(options))
+                {
+                    var source=await mutate.ResearchQuantitativeExecutions.SingleAsync(x=>x.ExecutionId==record.ExecutionId);
+                    source.ResultJson=source.ResultJson+" ";
+                    await mutate.SaveChangesAsync();
+                }
+                handler.Release.TrySetResult();
+                var concurrentResult=await replayTask;
+                Assert.Equal("SOURCE_MISSING",concurrentResult.SourceStatus);
+                Assert.False(concurrentResult.TradingAuthorized);
+                Assert.False(concurrentResult.SharingAuthorized);
+                Assert.Equal(2,handler.Calls);
+                return;
+            }
             var resultClassification=await binding.InspectBoundReplayAsync(id,"ana","execution:"+record.ExecutionId,verifier,default);
             Assert.Equal("SOURCE_EXISTS",resultClassification.SourceStatus);
             Assert.Equal(expected?"REPORTED_VERIFIED":"NOT_ESTABLISHED",resultClassification.IntegrityStatus);
@@ -110,6 +139,18 @@ public sealed class RacCollectiveEvidenceReplayInspectionSqlTests
             Assert.Equal("SOURCE_MISSING",(await service.InspectAsync(Guid.NewGuid(),default)).SourceStatus);
             await Assert.ThrowsAsync<OperationCanceledException>(()=>service.InspectAsync(id,new CancellationToken(true)));
             Assert.Equal(calls,handler.Calls);
+            var scientific=new RacScientificEvidenceVerifier(binding);
+            var assessment=new RacScientificReviewChecklist.Assessment("h","m","d","r","l","i","a");
+            var integrated=await scientific.InspectReplayCoreAsync(id,"ana","execution:"+record.ExecutionId,assessment,verifier,default);
+            Assert.Equal("DOCUMENTED_UNVERIFIED",integrated.Assessment.State);
+            Assert.Equal(expected?"REPORTED_REPRODUCED":"NOT_ESTABLISHED",integrated.Replay.ReplayStatus);
+            Assert.False(integrated.Assessment.ScientificValidated);
+            Assert.False(integrated.Assessment.SharingAuthorized);
+            Assert.False(integrated.Replay.TradingAuthorized);
+            Assert.Equal(calls*2,handler.Calls);
+            var incomplete=await scientific.InspectReplayCoreAsync(id,"ana","execution:"+record.ExecutionId,assessment with {Hypothesis=null},verifier,default);
+            Assert.Equal("INCOMPLETE",incomplete.Assessment.State);
+            Assert.Equal(calls*2,handler.Calls);
             await using var check=new RacDbContext(options);
             Assert.Equal(1,await check.CollectiveMemory.CountAsync());
             Assert.False(await check.CollectiveMemoryReviews.AnyAsync());

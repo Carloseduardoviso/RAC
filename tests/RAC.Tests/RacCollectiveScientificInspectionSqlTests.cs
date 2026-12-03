@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
 using RAC.Infrastructure;
 using System.Net;
@@ -14,19 +14,22 @@ public sealed class RacCollectiveScientificInspectionSqlTests
     private sealed class Handler(string scenario):HttpMessageHandler
     {
         public int Calls;
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
+        public TaskCompletionSource Started {get;}=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Release {get;}=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
         {
             Calls++;
+            if(scenario=="concurrent") { Started.TrySetResult(); await Release.Task.WaitAsync(ct); }
             Assert.Equal(HttpMethod.Get,request.Method);
             Assert.Equal("api.crossref.org",request.RequestUri!.Host);
             Assert.Null(request.Headers.Authorization);
             var doi=scenario=="doi"?"10.1234/other":"10.1234/inspection";
             var title=scenario=="title"?"Study of markets":"Study of drawdown";
-            return Task.FromResult(new HttpResponseMessage(scenario=="http"?HttpStatusCode.ServiceUnavailable:HttpStatusCode.OK)
+            return new HttpResponseMessage(scenario=="http"?HttpStatusCode.ServiceUnavailable:HttpStatusCode.OK)
             {
                 RequestMessage=request,
                 Content=new StringContent(JsonSerializer.Serialize(new{message=new{DOI=doi,title=new[]{title}}}))
-            });
+            };
         }
     }
 
@@ -36,6 +39,7 @@ public sealed class RacCollectiveScientificInspectionSqlTests
     [InlineData("doi","METADATA_UNAVAILABLE",1)]
     [InlineData("http","METADATA_UNAVAILABLE",1)]
     [InlineData("version","UNSUPPORTED_EVIDENCE",0)]
+    [InlineData("concurrent","SOURCE_NOT_BOUND",1)]
     public async Task InspectsBibliographicEvidenceWithoutScientificApproval(string scenario,string expected,int calls)
     {
         if(!OperatingSystem.IsWindows()) return;
@@ -61,7 +65,64 @@ public sealed class RacCollectiveScientificInspectionSqlTests
             using var handler=new Handler(scenario);
             using var http=new HttpClient(handler);
             var service=new RacCollectiveScientificInspection(factory,new RacCrossrefDoiReader(http));
-            var result=await service.InspectAsync(memoryId,default);
+            var binding=new RacCollectiveReviewBinding(factory);            if(scenario=="concurrent")
+            {
+                await using(var activateDb=new RacDbContext(options))
+                {
+                    var ana=await activateDb.OrganizationMembers.SingleAsync(x=>x.Id=="ana");
+                    ana.State="ACTIVE";
+                    await activateDb.SaveChangesAsync();
+                }
+                var inspectionTask=binding.InspectBoundBibliographyAsync(memoryId,"ana","knowledge:"+knowledgeId,service,default);
+                await handler.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                await using(var concurrentDb=new RacDbContext(options))
+                {
+                    var concurrentSource=await concurrentDb.ResearchKnowledge.SingleAsync(x=>x.Id==knowledgeId);
+                    concurrentSource.Evidence+=" changed while Crossref request was pending";
+                    await concurrentDb.SaveChangesAsync();
+                }
+                handler.Release.TrySetResult();
+                Assert.Null(await inspectionTask);
+                Assert.Equal(1,handler.Calls);
+                return;
+            }
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>binding.InspectBoundBibliographyAsync(memoryId,"ana","knowledge:"+knowledgeId,service,default));
+            await using(var db=new RacDbContext(options))
+            {
+                var ana=await db.OrganizationMembers.SingleAsync(x=>x.Id=="ana");
+                ana.State="ACTIVE";
+                await db.SaveChangesAsync();
+            }
+            Assert.Null(await binding.InspectBoundBibliographyAsync(memoryId,"ana","knowledge:0",service,default));
+            Assert.Equal(0,handler.Calls);
+            var verifier=new RacScientificEvidenceVerifier(binding);
+            var assessment=new RAC.Application.RacScientificReviewChecklist.Assessment("h","m","d","r","l","i","a");
+            var missingReplay=await verifier.InspectPublicReplayAsync(memoryId,"ana","knowledge:0",assessment,default);
+            Assert.Equal("SOURCE_NOT_BOUND",missingReplay.Assessment.State);
+            Assert.Equal("SOURCE_MISSING",missingReplay.Replay.SourceStatus);
+            var bibliographyReplay=await verifier.InspectPublicReplayAsync(memoryId,"ana","knowledge:"+knowledgeId,assessment,default);
+            Assert.Equal("DOCUMENTED_UNVERIFIED",bibliographyReplay.Assessment.State);
+            Assert.Equal("NOT_ESTABLISHED",bibliographyReplay.Replay.ReplayStatus);
+            Assert.False(bibliographyReplay.Assessment.ScientificValidated);
+            Assert.False(bibliographyReplay.Replay.TradingAuthorized);
+            var wrongSnapshot=await service.InspectAsync(memoryId,default,new string('0',64));
+            Assert.Equal("SOURCE_MISSING",wrongSnapshot.BibliographicStatus);
+            Assert.Equal(0,handler.Calls);
+            var initialBinding=await binding.ResolveAsync(memoryId,"ana","knowledge:"+knowledgeId,default);
+            Assert.NotNull(initialBinding);
+            await using(var mutate=new RacDbContext(options))
+            {
+                var source=await mutate.ResearchKnowledge.SingleAsync(x=>x.Id==knowledgeId);
+                var originalEvidence=source.Evidence;
+                source.Evidence=originalEvidence+" concurrent mutation";
+                await mutate.SaveChangesAsync();
+                var changedBinding=await binding.ResolveAsync(memoryId,"ana","knowledge:"+knowledgeId,default);
+                Assert.NotEqual(initialBinding,changedBinding);
+                source.Evidence=originalEvidence;
+                await mutate.SaveChangesAsync();
+            }
+            var result=await binding.InspectBoundBibliographyAsync(memoryId,"ana","knowledge:"+knowledgeId,service,default);
+            Assert.NotNull(result);
             Assert.Equal(memoryId,result.MemoryId);
             Assert.Equal(knowledgeId,result.KnowledgeId);
             Assert.Equal("10.1234/inspection",result.Doi);

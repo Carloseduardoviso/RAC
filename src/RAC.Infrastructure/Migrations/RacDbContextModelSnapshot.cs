@@ -1172,6 +1172,57 @@ namespace RAC.Infrastructure.Migrations
                     b.ToTable("OrganizationMembers", "rac");
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacScientificAssessmentRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AssessmentJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AssessmentStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("EvidenceId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid>("MemoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ReviewerId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("SourceSha256")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemoryId", "RecordedUtc");
+
+                    b.HasIndex("ReviewerId", "RecordedUtc");
+
+                    b.ToTable("ScientificAssessments", "rac", t =>
+                        {
+                            t.HasTrigger("TR_ScientificAssessments_AppendOnly");
+
+                            t.HasCheckConstraint("CK_ScientificAssessments_Status", "[AssessmentStatus] IN ('INCOMPLETE','DOCUMENTED_UNVERIFIED')");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2158,6 +2209,21 @@ namespace RAC.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ReportsTo")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacScientificAssessmentRecord", b =>
+                {
+                    b.HasOne("RAC.Domain.RacCollectiveMemoryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("MemoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RAC.Domain.RacOrganizationMember", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RAC.Domain.ResearchKnowledgeRecord", b =>

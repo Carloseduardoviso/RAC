@@ -21,7 +21,7 @@ internal sealed class RacCollectiveScientificInspection(
     internal sealed record Inspection(Guid MemoryId,long? KnowledgeId,string? Doi,
         string BibliographicStatus,RacCollectiveEvidenceClassification.Classification Classification);
 
-    internal async Task<Inspection> InspectAsync(Guid memoryId,CancellationToken ct)
+    internal async Task<Inspection> InspectAsync(Guid memoryId,CancellationToken ct,string? expectedFingerprint=null)
     {
         ct.ThrowIfCancellationRequested();
         ResearchKnowledgeRecord? knowledge=null;
@@ -35,6 +35,8 @@ internal sealed class RacCollectiveScientificInspection(
             {
                 knowledge=await db.ResearchKnowledge.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct);
                 exists=knowledge is not null;
+                if(expectedFingerprint is not null && (knowledge is null || RacCollectiveReviewBinding.Fingerprint(memory,knowledge)!=expectedFingerprint))
+                    return new(memoryId,null,null,"SOURCE_MISSING",RacCollectiveEvidenceClassification.Describe(new(false,false,false,false,false)));
             }
             else
                 exists=await RacCollectiveMemoryProvenanceReader.ReadWithinTransactionAsync(db,memory,ct) is not null;

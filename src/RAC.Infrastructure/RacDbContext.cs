@@ -56,6 +56,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<IndependentResearchFreezeRecord> IndependentResearchFreezes => Set<IndependentResearchFreezeRecord>();
     public DbSet<IndependentResearchEvidenceRecord> IndependentResearchEvidence => Set<IndependentResearchEvidenceRecord>();
     public DbSet<RacCollectiveMemoryReviewRecord> CollectiveMemoryReviews => Set<RacCollectiveMemoryReviewRecord>();
+    public DbSet<RacScientificAssessmentRecord> ScientificAssessments => Set<RacScientificAssessmentRecord>();
     public DbSet<RacCollectiveMemoryRecord> CollectiveMemory => Set<RacCollectiveMemoryRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
@@ -69,12 +70,14 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     {
         GuardResearchFreezes();
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
+        if(ChangeTracker.Entries<RacScientificAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Scientific assessment audit is append-only.");
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,CancellationToken cancellationToken=default)
     {
         GuardResearchFreezes();
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
+        if(ChangeTracker.Entries<RacScientificAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Scientific assessment audit is append-only.");
         return base.SaveChangesAsync(acceptAllChangesOnSuccess,cancellationToken);
     }
     protected override void OnModelCreating(ModelBuilder model)
@@ -88,7 +91,19 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.HasOne<RacCollectiveMemoryRecord>().WithMany().HasForeignKey(x=>x.MemoryId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.ReviewerId).OnDelete(DeleteBehavior.Restrict);
         });
-        model.Entity<RacCollectiveMemoryRecord>(e=>{
+        model.Entity<RacScientificAssessmentRecord>(e=>{
+            e.ToTable("ScientificAssessments",t=>{t.HasTrigger("TR_ScientificAssessments_AppendOnly"); t.HasCheckConstraint("CK_ScientificAssessments_Status","[AssessmentStatus] IN ('INCOMPLETE','DOCUMENTED_UNVERIFIED')");});
+            e.HasKey(x=>x.Id);
+            e.Property(x=>x.ReviewerId).HasMaxLength(80).IsRequired();
+            e.Property(x=>x.EvidenceId).HasMaxLength(128).IsRequired();
+            e.Property(x=>x.SourceSha256).HasColumnType("char(64)").IsRequired();
+            e.Property(x=>x.AssessmentStatus).HasMaxLength(32).IsRequired();
+            e.Property(x=>x.AssessmentJson).IsRequired();
+            e.HasIndex(x=>new {x.MemoryId,x.RecordedUtc});
+            e.HasIndex(x=>new {x.ReviewerId,x.RecordedUtc});
+            e.HasOne<RacCollectiveMemoryRecord>().WithMany().HasForeignKey(x=>x.MemoryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.ReviewerId).OnDelete(DeleteBehavior.Restrict);
+        });        model.Entity<RacCollectiveMemoryRecord>(e=>{
             e.ToTable("CollectiveMemory",t=>t.HasCheckConstraint("CK_CollectiveMemory_Source","([KnowledgeId] IS NOT NULL AND [ExecutionId] IS NULL) OR ([KnowledgeId] IS NULL AND [ExecutionId] IS NOT NULL)"));
             e.HasKey(x=>x.Id);
             e.Property(x=>x.RegisteredBy).HasMaxLength(80).IsRequired();

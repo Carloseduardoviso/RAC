@@ -1,4 +1,4 @@
-﻿# Integracao operacional da memoria coletiva - 08.16.05.04.25
+# Integracao operacional da memoria coletiva - 08.16.05.04.25
 
 Estado: planejamento de integracao; nao habilitado.
 
@@ -205,3 +205,25 @@ Teste adicional cancela o token do solicitante durante a requisicao HTTP, distin
 - Teste HTTP integral `RacCollectiveHttpIntegrationTests`: Kestrel real em loopback, Bearer real emitido/revogado, fila autorizada, avaliacao 409, replay sem fonte, credencial revogada 401, zero revisoes e ordens; 1/1 aprovado. Banco LocalDB descartavel, sem alteracao no ambiente operacional principal.
 - PENDENTE: validacao cientifica independente e autenticacao de evidencias de revisores com persistencia autorizada; compartilhamento segue negado. Nao foram testados dados publicos reais nesta rodada. Nao ativar ordens/testnet.
 - Configuracoes operacionais definitivas somente em DESKTOP-MI73RHO; computador secundario usado para codigo e testes.
+
+## 08.16.05.07 - Auditoria persistente de avaliacoes cientificas (2026-12-03)
+
+- Criada a entidade rac.ScientificAssessments, separada das revisoes de aprovacao coletiva. Cada registro guarda memoria, revisor autenticado, EvidenceId canonico, SHA-256 do vinculo memoria/fonte, avaliacao JSON, estado documental e horario UTC.
+- Estados persistidos limitados por constraint SQL a INCOMPLETE e DOCUMENTED_UNVERIFIED; nao existe estado de aprovacao cientifica neste contrato.
+- POST /api/agents/me/scientific-assessments/{memoryId} grava avaliacao somente para agente RacAgent autenticado, membro ACTIVE e funcao de lideranca correspondente. A origem e vinculada antes e depois do diagnostico e o hash e conferido novamente dentro de transacao SQL serializavel antes da gravacao.
+- GET /api/agents/me/scientific-assessments/{memoryId} disponibiliza historico somente a lideranca autenticada, com limite de 1 a 500 registros.
+- Auditoria append-only protegida no EF Core e por trigger SQL Server TR_ScientificAssessments_AppendOnly; FK impede apagar memoria ou membro referenciado.
+- Migration 20261203145405_ScientificAssessmentAudit criada. Aplicacao testada apenas em bancos LocalDB descartaveis; nenhuma migration foi aplicada ao banco operacional.
+- Testes SQL verificam persistencia dos tres revisores, hash de 64 caracteres, bloqueio de UPDATE/DELETE, rejeicao de fonte alterada, consulta do historico e ausencia de linhas em CollectiveMemoryReviews e TestnetOrders.
+- Testes dirigidos: 5 aprovados, zero falhas (rotas, autorizacao, gravacao e leitura). Regressao integral: 841 aprovados, 6 ignorados, zero falhas (3m25s). Build Release: zero avisos e zero erros; git diff --check aprovado.
+- O endpoint de avaliacao de aprovacao coletiva permanece fail-closed em EVIDENCE_NOT_VERIFIED; registros documentais nao validam cientificamente uma hipotese, nao autorizam compartilhamento e nao habilitam trading.
+- PENDENTE: validacao cientifica independente, integracao de evidencias de revisores independentes, fluxo humano de aprovacao e homologacao apos reinicio integral da API. Nao ativar Testnet ou ordens reais. Nenhuma credencial nova foi emitida e nenhum segredo foi apresentado.
+- Estado Git: alteracoes locais ainda nao commitadas nem enviadas ao GitHub.
+
+## 08.16.05.08 - Consenso documental autenticado
+
+- Consenso por versao SHA-256 da fonte, considerando a avaliacao mais recente de cada revisor.
+- GET /api/agents/me/scientific-consensus/{memoryId}?evidenceId=... protegido pela politica RacAgent.
+- Testes dirigidos: 4 aprovados; teste HTTP Kestrel com token emitido e revogado: 1 aprovado.
+- Consenso documental nao constitui validacao cientifica independente. Compartilhamento e trading permanecem bloqueados.
+- Banco descartavel utilizado nos testes; nenhuma migration operacional aplicada.

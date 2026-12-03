@@ -50,6 +50,8 @@ public static class RacAgentAuthentication
         services.AddScoped<RacIndividualMemoryReader>();
         services.AddScoped<RacCollectiveMemoryReader>();
         services.AddScoped<RacCollectiveReviewBinding>();
+        services.AddScoped<RacScientificEvidenceVerifier>();
+        services.AddScoped<RacScientificAssessmentStore>();
         services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RacAgentAuthenticationHandler>(
             Scheme, _ => { });
         services.AddAuthorizationBuilder().AddPolicy("RacAgent", policy =>
@@ -101,7 +103,16 @@ public static class RacAgentAuthentication
 
         endpoints.MapGet("/api/agents/me/collective-review-queue", ReadCollectiveQueueAsync)
             .RequireAuthorization("RacAgent");
+        endpoints.MapPost("/api/agents/me/collective-bibliography/{memoryId:guid}", InspectCollectiveBibliographyAsync)
+            .RequireAuthorization("RacAgent");
         endpoints.MapPost("/api/agents/me/collective-replay/{memoryId:guid}", InspectCollectiveReplayAsync)
+            .RequireAuthorization("RacAgent");
+        endpoints.MapPost("/api/agents/me/scientific-replay/{memoryId:guid}", InspectScientificReplayAsync).RequireAuthorization("RacAgent");
+        endpoints.MapPost("/api/agents/me/scientific-assessment/{memoryId:guid}", InspectScientificAssessmentAsync)
+            .RequireAuthorization("RacAgent");        endpoints.MapPost("/api/agents/me/scientific-assessments/{memoryId:guid}",RecordScientificAssessmentAsync)
+            .RequireAuthorization("RacAgent");
+        endpoints.MapGet("/api/agents/me/scientific-consensus/{memoryId:guid}",ReadScientificConsensusAsync).RequireAuthorization("RacAgent");
+        endpoints.MapGet("/api/agents/me/scientific-assessments/{memoryId:guid}",ReadScientificAssessmentsAsync)
             .RequireAuthorization("RacAgent");
         endpoints.MapPost("/api/agents/me/collective-reviews/{memoryId:guid}", RequestCollectiveReviewAsync)
             .RequireAuthorization("RacAgent");
@@ -174,6 +185,146 @@ public static class RacAgentAuthentication
         {
             var classification=await binding.InspectBoundPublicReplayAsync(memoryId,id,request.EvidenceId,ct);
             return Results.Ok(new {memoryId,reviewerId=id,classification,eligibleForResearchSharing=false,tradingAuthorized=false});
+        }
+        catch(UnauthorizedAccessException) { return Results.StatusCode(403); }
+        finally { ReplayGate.Release(); }
+    }
+    public static async Task<IResult> InspectCollectiveBibliographyAsync(Guid memoryId, CollectiveReplayRequest request,
+        ClaimsPrincipal agent, RacCollectiveReviewBinding binding, CancellationToken ct)
+    {
+        var identities=agent.Identities.Where(i=>i.IsAuthenticated && i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1) return Results.Unauthorized();
+        var identity=identities[0];
+        var id=identity.FindFirst("rac_agent_id")?.Value;
+        if(string.IsNullOrWhiteSpace(id) || identity.FindFirst("rac_agent_authenticated")?.Value!="true" || identity.FindFirst(ClaimTypes.NameIdentifier)?.Value!=id)
+            return Results.Unauthorized();
+        if((id,identity.FindFirst(ClaimTypes.Role)?.Value) is not (("ana","COORDINATION") or ("rebeca","RESEARCH") or ("carlos","RISK")))
+            return Results.StatusCode(403);
+        if(memoryId==Guid.Empty || string.IsNullOrWhiteSpace(request.EvidenceId) || request.EvidenceId.Length>128 || request.EvidenceId.Any(char.IsControl))
+            return Results.BadRequest();
+        if(!await ReplayGate.WaitAsync(0,ct)) return Results.StatusCode(429);
+        try
+        {
+            var diagnostic=await binding.InspectBoundPublicBibliographyAsync(memoryId,id,request.EvidenceId,ct);
+            return Results.Ok(new {memoryId,reviewerId=id,diagnostic,eligibleForResearchSharing=false,tradingAuthorized=false});
+        }
+        catch(UnauthorizedAccessException) { return Results.StatusCode(403); }
+        finally { ReplayGate.Release(); }
+    }
+    public sealed record ScientificAssessmentRequest(string EvidenceId,RAC.Application.RacScientificReviewChecklist.Assessment? Assessment);
+    public static async Task<IResult> InspectScientificAssessmentAsync(Guid memoryId,ScientificAssessmentRequest request,
+        ClaimsPrincipal agent,RacScientificEvidenceVerifier verifier,CancellationToken ct)
+    {
+        var identities=agent.Identities.Where(i=>i.IsAuthenticated && i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1) return Results.Unauthorized();
+        var identity=identities[0];
+        var id=identity.FindFirst("rac_agent_id")?.Value;
+        if(string.IsNullOrWhiteSpace(id) || identity.FindFirst("rac_agent_authenticated")?.Value!="true" || identity.FindFirst(ClaimTypes.NameIdentifier)?.Value!=id)
+            return Results.Unauthorized();
+        if((id,identity.FindFirst(ClaimTypes.Role)?.Value) is not (("ana","COORDINATION") or ("rebeca","RESEARCH") or ("carlos","RISK")))
+            return Results.StatusCode(403);
+        if(memoryId==Guid.Empty || request.Assessment is null || string.IsNullOrWhiteSpace(request.EvidenceId) || request.EvidenceId.Length>128 || request.EvidenceId.Any(char.IsControl))
+            return Results.BadRequest();
+        try
+        {
+            var diagnostic=await verifier.InspectAsync(memoryId,id,request.EvidenceId,request.Assessment,ct);
+            if(diagnostic.State=="SOURCE_NOT_BOUND") return Results.Conflict(new {state=diagnostic.State,diagnostic,eligibleForResearchSharing=false,tradingAuthorized=false});
+
+            return Results.Ok(new {memoryId,reviewerId=id,diagnostic,eligibleForResearchSharing=false,tradingAuthorized=false});
+        }
+        catch(UnauthorizedAccessException) { return Results.StatusCode(403); }
+    }
+    public static async Task<IResult> ReadScientificConsensusAsync(Guid memoryId,string evidenceId,ClaimsPrincipal agent,
+        RacScientificAssessmentStore store,CancellationToken ct)
+    {
+        var identities=agent.Identities.Where(i=>i.IsAuthenticated && i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1) return Results.Unauthorized();
+        var identity=identities[0];
+        var id=identity.FindFirst("rac_agent_id")?.Value;
+        if(string.IsNullOrWhiteSpace(id) || identity.FindFirst("rac_agent_authenticated")?.Value!="true" || identity.FindFirst(ClaimTypes.NameIdentifier)?.Value!=id)
+            return Results.Unauthorized();
+        if((id,identity.FindFirst(ClaimTypes.Role)?.Value) is not (("ana","COORDINATION") or ("rebeca","RESEARCH") or ("carlos","RISK")))
+            return Results.StatusCode(403);
+        if(memoryId==Guid.Empty || string.IsNullOrWhiteSpace(evidenceId) || evidenceId.Length>128 || evidenceId.Any(char.IsControl)) return Results.BadRequest();
+        try
+        {
+            var consensus=await store.InspectConsensusAsync(memoryId,id,evidenceId,ct);
+            return consensus is null ? Results.Conflict(new {state="SOURCE_NOT_BOUND",scientificValidated=false,sharingAuthorized=false,tradingAuthorized=false}) : Results.Ok(consensus);
+        }
+        catch(UnauthorizedAccessException) { return Results.StatusCode(403); }
+    }
+    public static async Task<IResult> ReadScientificAssessmentsAsync(Guid memoryId,ClaimsPrincipal agent,
+        RacScientificAssessmentStore store,CancellationToken ct,int limit=100)
+    {
+        var identities=agent.Identities.Where(i=>i.IsAuthenticated && i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1) return Results.Unauthorized();
+        var identity=identities[0];
+        var id=identity.FindFirst("rac_agent_id")?.Value;
+        if(string.IsNullOrWhiteSpace(id) || identity.FindFirst("rac_agent_authenticated")?.Value!="true" || identity.FindFirst(ClaimTypes.NameIdentifier)?.Value!=id)
+            return Results.Unauthorized();
+        if((id,identity.FindFirst(ClaimTypes.Role)?.Value) is not (("ana","COORDINATION") or ("rebeca","RESEARCH") or ("carlos","RISK")))
+            return Results.StatusCode(403);
+        if(memoryId==Guid.Empty || limit is < 1 or > 500) return Results.BadRequest();
+        try
+        {
+            var records=await store.ReadAsync(memoryId,id,limit,ct);
+            return Results.Ok(new {memoryId,reviewerId=id,records,scientificValidated=false,eligibleForResearchSharing=false,tradingAuthorized=false});
+        }
+        catch(UnauthorizedAccessException) { return Results.StatusCode(403); }
+    }
+    public static async Task<IResult> RecordScientificAssessmentAsync(Guid memoryId,ScientificAssessmentRequest request,
+        ClaimsPrincipal agent,RacCollectiveReviewBinding binding,RacScientificEvidenceVerifier verifier,
+        RacScientificAssessmentStore store,CancellationToken ct)
+    {
+        var identities=agent.Identities.Where(i=>i.IsAuthenticated && i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1) return Results.Unauthorized();
+        var identity=identities[0];
+        var id=identity.FindFirst("rac_agent_id")?.Value;
+        if(string.IsNullOrWhiteSpace(id) || identity.FindFirst("rac_agent_authenticated")?.Value!="true" || identity.FindFirst(ClaimTypes.NameIdentifier)?.Value!=id)
+            return Results.Unauthorized();
+        if((id,identity.FindFirst(ClaimTypes.Role)?.Value) is not (("ana","COORDINATION") or ("rebeca","RESEARCH") or ("carlos","RISK")))
+            return Results.StatusCode(403);
+        if(memoryId==Guid.Empty || request.Assessment is null || string.IsNullOrWhiteSpace(request.EvidenceId) ||
+            request.EvidenceId.Length>128 || request.EvidenceId.Any(char.IsControl))
+            return Results.BadRequest();
+
+        try
+        {
+            var before=await binding.ResolveAsync(memoryId,id,request.EvidenceId,ct);
+            if(before is null) return Results.Conflict(new {state="SOURCE_NOT_BOUND",scientificValidated=false,eligibleForResearchSharing=false,tradingAuthorized=false});
+            var diagnostic=await verifier.InspectAsync(memoryId,id,request.EvidenceId,request.Assessment,ct);
+            var after=await binding.ResolveAsync(memoryId,id,request.EvidenceId,ct);
+            if(before!=after || diagnostic.Criteria.SingleOrDefault(x=>x.Name=="SOURCE_BINDING")?.Status!="BOUND")
+                return Results.Conflict(new {state="SOURCE_CHANGED_OR_NOT_BOUND",diagnostic,scientificValidated=false,eligibleForResearchSharing=false,tradingAuthorized=false});
+            var recorded=await store.RecordAsync(before,request.Assessment,diagnostic.State,ct);
+            return Results.Created($"/api/agents/me/scientific-assessments/{memoryId}/{recorded.Id}",
+                new {recorded.Id,recorded.MemoryId,recorded.ReviewerId,recorded.EvidenceId,recorded.SourceSha256,
+                    recorded.AssessmentStatus,recorded.RecordedUtc,recorded.ScientificValidated,
+                    eligibleForResearchSharing=recorded.SharingAuthorized,tradingAuthorized=recorded.TradingAuthorized});
+        }
+        catch(UnauthorizedAccessException) { return Results.StatusCode(403); }
+        catch(InvalidOperationException) { return Results.Conflict(new {state="SOURCE_CHANGED_OR_NOT_BOUND",scientificValidated=false,eligibleForResearchSharing=false,tradingAuthorized=false}); }
+    }
+    public static async Task<IResult> InspectScientificReplayAsync(Guid memoryId,ScientificAssessmentRequest request,
+        ClaimsPrincipal agent,RacScientificEvidenceVerifier verifier,CancellationToken ct)
+    {
+        var identities=agent.Identities.Where(i=>i.IsAuthenticated && i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1) return Results.Unauthorized();
+        var identity=identities[0];
+        var id=identity.FindFirst("rac_agent_id")?.Value;
+        if(string.IsNullOrWhiteSpace(id) || identity.FindFirst("rac_agent_authenticated")?.Value!="true" || identity.FindFirst(ClaimTypes.NameIdentifier)?.Value!=id)
+            return Results.Unauthorized();
+        if((id,identity.FindFirst(ClaimTypes.Role)?.Value) is not (("ana","COORDINATION") or ("rebeca","RESEARCH") or ("carlos","RISK")))
+            return Results.StatusCode(403);
+        if(memoryId==Guid.Empty || request.Assessment is null || string.IsNullOrWhiteSpace(request.EvidenceId) || request.EvidenceId.Length>128 || request.EvidenceId.Any(char.IsControl))
+            return Results.BadRequest();
+        if(!await ReplayGate.WaitAsync(0,ct)) return Results.StatusCode(429);
+        try
+        {
+            var diagnostic=await verifier.InspectPublicReplayAsync(memoryId,id,request.EvidenceId,request.Assessment,ct);
+            if(diagnostic.Assessment.State=="SOURCE_NOT_BOUND") return Results.Conflict(new {state=diagnostic.Assessment.State,diagnostic,eligibleForResearchSharing=false,tradingAuthorized=false});
+
+            return Results.Ok(new {memoryId,reviewerId=id,diagnostic,eligibleForResearchSharing=false,tradingAuthorized=false});
         }
         catch(UnauthorizedAccessException) { return Results.StatusCode(403); }
         finally { ReplayGate.Release(); }

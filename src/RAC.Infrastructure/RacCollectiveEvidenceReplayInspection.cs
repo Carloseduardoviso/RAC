@@ -18,7 +18,7 @@ internal sealed class RacCollectiveEvidenceReplayInspection(
     }
 
     internal async Task<RacCollectiveEvidenceClassification.Classification> InspectAsync(
-        Guid memoryId,CancellationToken ct)
+        Guid memoryId,CancellationToken ct,string? expectedFingerprint=null)
     {
         ct.ThrowIfCancellationRequested();
         if(memoryId==Guid.Empty)
@@ -36,6 +36,8 @@ internal sealed class RacCollectiveEvidenceReplayInspection(
                 execution=await db.ResearchQuantitativeExecutions.AsNoTracking()
                     .SingleOrDefaultAsync(x=>x.ExecutionId==executionId,ct);
                 if(execution?.ExecutionId!=executionId) execution=null;
+                if(expectedFingerprint is not null && (execution is null || RacCollectiveReviewBinding.Fingerprint(memory,execution)!=expectedFingerprint))
+                    return RacCollectiveEvidenceClassification.Describe(new(false,false,false,false,false));
             }
             await tx.CommitAsync(ct);
         }
