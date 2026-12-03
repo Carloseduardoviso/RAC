@@ -62,3 +62,9 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Consulta SQL antes e depois de restart da API: um administrador ADMIN ativo, AUTH_BOOTSTRAP=1, SIM_CLOSE=2, SIM_CONTROL_START=1, SIM_OPEN=2, SIM_RISK_LOCK=1, contagens preservadas.
 - Health HTTPS apos restart: status ok, SIMULACAO_LOCAL, realOrdersEnabled=false, testnetOrderEnabled=false. GET /api/auth/me anonimo retornou 401. Processo 3,75 s, exit 0.
 - Nao comprova sessao autenticada apos restart, logout operacional ou auditoria especifica de login. Bloqueio do motor ainda requer verificacao de estado e comportamento.
+## Ensaio direto do motor persistente - 2026-12-02
+
+- No DESKTOP-MI73RHO, caminho `C:\Users\Carlos Eduardo\source\repos\RAC`, foi executado `dotnet test RAC.slnx --no-restore --filter FullyQualifiedName~PersistentEngineRiskRecoveryTests --verbosity minimal`: 1 aprovado, 0 falhas, 0 ignorados, exit 0.
+- `PersistentEngineRiskRecoveryTests` usa banco LocalDB descartavel com nome GUID, migra esquema, grava checkpoint sintetico Running=true/RiskLocked=true e um RiskLock ativo; instancia o RacPersistentEngine duas vezes, valida que ambas iniciam pausadas/bloqueadas e que START e RESET falham sem alterar o checkpoint. Confere persistencia do RiskLock e ausencia de Orders e TestnetOrders; remove o banco ao final.
+- Regressao completa `dotnet test RAC.slnx --no-restore --verbosity minimal`: 808 aprovados, 0 falhas, 6 ignorados, 814 total, 4m04s de testes, processo 269,96s, exit 0. Os seis skips previstos nao representam ensaios operacionais realizados.
+- Este teste nao altera o RAC_Isolated nem comprova autenticacao operacional, restart de containers com sessao ativa, logoff, seguranca do Grafana, notificacoes externas, backup externo protegido, TLS/SQL de producao ou rollback. A etapa 02.17 permanece ABERTA e nao autoriza ordens reais ou Testnet.
