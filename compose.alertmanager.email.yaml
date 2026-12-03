@@ -1,0 +1,6 @@
+# Optional overlay. Supply locally configured files outside the repository.
+services:
+  alertmanager:
+    volumes:
+      - "${RAC_ALERT_EMAIL_CONFIG:?Set local SMTP configuration}:/etc/alertmanager/alertmanager.yml:ro"
+      - "${RAC_ALERT_SMTP_PASSWORD_FILE:?Set local SMTP password file}:/run/secrets/rac_smtp_password:ro"

@@ -89,3 +89,5 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Inspecao: volume Grafana presente; API sem volume dedicado para chaves; compose.env possui leitura adicional por CodexSandboxUsers. Nao foram alteradas ACLs nem credenciais.
 
 - Regressao apos rollback Web: processo 26708 concluido exit 0, 808 aprovados, 0 falhas, 6 ignorados, 814 total, 3m26s de testes. API e SQL preservados. Chaves DataProtection atualmente no filesystem do container, sem volume dedicado; persistencia apos recriacao e criptografia em repouso nao homologadas.
+
+- Overlay opcional compose.alertmanager.email.yaml preparado e validado com compose config --quiet, sem ativacao. Configuracao e senha SMTP devem ser arquivos locais externos ao Git, montados somente leitura. Caminhos ficticios usados apenas na validacao estrutural; entrega real pendente.
