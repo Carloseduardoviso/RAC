@@ -25,11 +25,6 @@ public sealed class RacAgentIndividualMemoryHttpTests
         {
             await db.Database.MigrateAsync();
             var now = DateTimeOffset.UtcNow;
-            foreach (var name in new[] { "ana", "rebeca", "carlos" })
-            {
-                var member = await db.OrganizationMembers.SingleAsync(x => x.Id == name);
-                member.State = "ACTIVE"; // Disposable test database only.
-            }
             var anaMessage = Guid.NewGuid();
             var rebecaMessage = Guid.NewGuid();
             var carlosMessage = Guid.NewGuid();
@@ -52,7 +47,6 @@ public sealed class RacAgentIndividualMemoryHttpTests
                 });
             }
             await db.SaveChangesAsync();
-
             var builder = WebApplication.CreateBuilder();
             builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Services.AddDbContextFactory<RacDbContext>(o => o.UseSqlServer(cs));
@@ -64,6 +58,9 @@ public sealed class RacAgentIndividualMemoryHttpTests
             await app.StartAsync();
             try
             {
+                var activation = new RacAgentHomologationStore(app.Services.GetRequiredService<IDbContextFactory<RacDbContext>>());
+                foreach (var id in new[] { "ana", "rebeca", "carlos" })
+                    await activation.StartAsync(id, 15, default); // Disposable test DB only.
                 using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
                 const string route = "/api/agents/me/memory";
                 using (var anonymous = await http.GetAsync(route))

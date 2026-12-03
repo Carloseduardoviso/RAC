@@ -33,6 +33,17 @@ public sealed class RacAgentCredentialStore(IDbContextFactory<RacDbContext> fact
         var member = await db.OrganizationMembers.SingleOrDefaultAsync(x => x.Id == agentId, ct);
         if (member is null || member.State is not ("REGISTERED" or "ACTIVE"))
             throw new InvalidOperationException("Agent is not registered or active.");
+        if (agentId is "ana" or "rebeca" or "carlos" && member.State != "ACTIVE")
+            throw new InvalidOperationException("Leadership credentials require active temporary homologation.");
+        if (member.State == "ACTIVE" && agentId is ("ana" or "rebeca" or "carlos"))
+        {
+            var last = await db.OrganizationLifecycle.AsNoTracking().Where(x => x.MemberId == agentId)
+                .OrderByDescending(x => x.Id).FirstOrDefaultAsync(ct);
+            var lease = RacAgentHomologationStore.ParseExpiry(last);
+            if (lease is null || lease <= now)
+                throw new InvalidOperationException("Temporary homologation authorization has expired.");
+            expires = expires < lease.Value ? expires : lease.Value;
+        }
 
         var previous = await db.AgentCredentials
             .Where(x => x.AgentId == agentId && x.RevokedUtc == null)
@@ -75,6 +86,14 @@ public sealed class RacAgentCredentialStore(IDbContextFactory<RacDbContext> fact
                     (c, m) => new { Credential = c, Member = m })
                 .SingleOrDefaultAsync(x => x.Member.State == "ACTIVE", ct);
             if (credential is null) return null;
+            if (credential.Member.Id is "ana" or "rebeca" or "carlos")
+            {
+                var latest = await db.OrganizationLifecycle.AsNoTracking()
+                    .Where(x => x.MemberId == credential.Member.Id)
+                    .OrderByDescending(x => x.Id).FirstOrDefaultAsync(ct);
+                var expiry = RacAgentHomologationStore.ParseExpiry(latest);
+                if (expiry is null || expiry <= DateTimeOffset.UtcNow) return null;
+            }
             var actual = SHA256.HashData(secret);
             try
             {

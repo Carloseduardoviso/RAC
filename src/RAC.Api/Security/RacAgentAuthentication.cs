@@ -43,10 +43,12 @@ public static class RacAgentAuthentication
     public const string Scheme = "RacAgent";
 
     public sealed record IssueRequest(int LifetimeDays = 30);
+    public sealed record HomologationRequest(int Minutes = 5);
 
     public static IServiceCollection AddRacAgentAuthentication(this IServiceCollection services)
     {
         services.AddScoped<RacAgentCredentialStore>();
+        services.AddScoped<RacAgentHomologationStore>();
         services.AddScoped<RacIndividualMemoryReader>();
         services.AddScoped<RacCollectiveMemoryReader>();
         services.AddScoped<RacCollectiveReviewBinding>();
@@ -78,7 +80,7 @@ public static class RacAgentAuthentication
                 .Select(x => new { x.Id, x.Name, x.Role, x.State })
                 .ToListAsync(ct);
             var credentials = await db.AgentCredentials.AsNoTracking()
-                .Where(x => x.RevokedUtc == null)
+                .Where(x => x.RevokedUtc == null && x.ExpiresUtc > DateTimeOffset.UtcNow)
                 .Select(x => new { x.AgentId, x.Id, x.ExpiresUtc })
                 .ToListAsync(ct);
             return Results.Ok(new
@@ -92,6 +94,26 @@ public static class RacAgentAuthentication
                 }),
                 tradingAuthorized = false
             });
+        }).RequireAuthorization("RacWalletOwner");
+
+        endpoints.MapPost("/api/admin/agents/{agentId}/homologation/start", async (
+            string agentId, HomologationRequest request, RacAgentHomologationStore store, CancellationToken ct) =>
+        {
+            try
+            {
+                var until = await store.StartAsync(agentId, request.Minutes, ct);
+                return Results.Ok(new { agentId, state = "ACTIVE", expiresUtc = until, tradingAuthorized = false });
+            }
+            catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+            catch (InvalidOperationException ex) { return Results.Conflict(new { error = ex.Message }); }
+        }).RequireAuthorization("RacWalletOwner");
+
+        endpoints.MapPost("/api/admin/agents/{agentId}/homologation/stop", async (
+            string agentId, RacAgentHomologationStore store, CancellationToken ct) =>
+        {
+            var stopped = await store.StopAsync(agentId, ct);
+            return stopped ? Results.Ok(new { agentId, state = "REGISTERED", tradingAuthorized = false })
+                : Results.Conflict(new { error = "No active homologation lease for agent." });
         }).RequireAuthorization("RacWalletOwner");
 
         endpoints.MapPost("/api/agents/{agentId}/credentials", async (

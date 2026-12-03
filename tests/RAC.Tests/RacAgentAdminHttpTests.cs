@@ -77,9 +77,9 @@ public sealed class RacAgentAdminHttpTests
                     Assert.DoesNotContain("secretHash", await status.Content.ReadAsStringAsync(),
                         StringComparison.OrdinalIgnoreCase);
                 }
+                var activation = new RacAgentHomologationStore(app.Services.GetRequiredService<IDbContextFactory<RacDbContext>>());
                 foreach (var id in new[] { "ana", "rebeca", "carlos" })
-                    (await db.OrganizationMembers.SingleAsync(m => m.Id == id)).State = "ACTIVE";
-                await db.SaveChangesAsync(); // Disposable test DB only.
+                    await activation.StartAsync(id, 15, default); // Disposable test DB only.
                 var issued = new Dictionary<string, (Guid Id, string Token)>();
                 foreach (var id in new[] { "ana", "rebeca", "carlos" })
                 {

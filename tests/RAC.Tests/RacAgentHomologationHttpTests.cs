@@ -1,0 +1,150 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RAC.Api.Security;
+using RAC.Domain;
+using RAC.Infrastructure;
+
+namespace RAC.Tests;
+
+public sealed class RacAgentHomologationHttpTests
+{
+    [Fact]
+    public async Task TemporaryActivationIsAdminOnlyAuditedAndRevokesTokensOnStop()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var cs = @"Server=(localdb)\MSSQLLocalDB;Database=RAC_AGENT_HOMOLOGATION_"
+            + Guid.NewGuid().ToString("N") + ";Integrated Security=True;TrustServerCertificate=True";
+        var options = new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(cs).Options;
+        await using var db = new RacDbContext(options);
+        try
+        {
+            await db.Database.MigrateAsync();
+            var password = Guid.NewGuid().ToString("N");
+            var hasher = new PasswordHasher<RacUser>();
+            foreach (var role in new[] { RacRoles.Administrator, RacRoles.Operator })
+            {
+                var user = new RacUser { UserName = role, NormalizedUserName = role.ToUpperInvariant(),
+                    Role = role, PasswordHash = "" };
+                user.PasswordHash = hasher.HashPassword(user, password);
+                db.Users.Add(user);
+            }
+            await db.SaveChangesAsync();
+            var builder = WebApplication.CreateBuilder();
+            builder.WebHost.UseUrls("http://127.0.0.1:0");
+            builder.Services.AddDbContextFactory<RacDbContext>(o => o.UseSqlServer(cs));
+            builder.Services.AddRacAuthentication(true);
+            builder.Services.AddRacAgentAuthentication();
+            await using var app = builder.Build();
+            app.UseRacSecurity();
+            app.MapRacAuthentication();
+            app.MapRacAgentAuthentication();
+            await app.StartAsync();
+            try
+            {
+                using var human = new HttpClient(new HttpClientHandler { UseCookies = true })
+                    { BaseAddress = new Uri(app.Urls.Single()) };
+                var start = "/api/admin/agents/ana/homologation/start";
+                using (var denied = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
+                    Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode); // Anonymous request fails closed.
+                human.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
+                using (var denied = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
+                    Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+                using (var login = await human.PostAsJsonAsync("/api/auth/login",
+                    new { UserName = RacRoles.Operator, Password = password }))
+                    Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+                using (var denied = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
+                    Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+                using (var login = await human.PostAsJsonAsync("/api/auth/login",
+                    new { UserName = RacRoles.Administrator, Password = password }))
+                    Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+                using (var preissued = await human.PostAsJsonAsync("/api/agents/ana/credentials", new { LifetimeDays = 1 }))
+                    Assert.Equal(HttpStatusCode.Conflict, preissued.StatusCode);
+                using (var invalid = await human.PostAsJsonAsync(start, new { Minutes = 16 }))
+                    Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+                using (var invalid = await human.PostAsJsonAsync("/api/admin/agents/market-btc/homologation/start", new { Minutes = 5 }))
+                    Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+                using (var started = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
+                {
+                    Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+                    var payload = await started.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                    Assert.Equal("ACTIVE", payload.GetProperty("state").GetString());
+                    Assert.False(payload.GetProperty("tradingAuthorized").GetBoolean());
+                }
+                using (var denied = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
+                    Assert.Equal(HttpStatusCode.Conflict, denied.StatusCode);
+                string token;
+                Guid credentialId;
+                using (var issued = await human.PostAsJsonAsync("/api/agents/ana/credentials", new { LifetimeDays = 30 }))
+                {
+                    Assert.Equal(HttpStatusCode.OK, issued.StatusCode);
+                    var payload = await issued.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                    token = payload.GetProperty("token").GetString()!;
+                    credentialId = payload.GetProperty("id").GetGuid();
+                    Assert.True(payload.GetProperty("expiresUtc").GetDateTimeOffset() < DateTimeOffset.UtcNow.AddMinutes(6));
+                }
+                using var agent = new HttpClient { BaseAddress = human.BaseAddress };
+                agent.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                using (var me = await agent.GetAsync("/api/agents/me"))
+                {
+                    Assert.Equal(HttpStatusCode.OK, me.StatusCode);
+                    var payload = await me.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                    Assert.Equal("ana", payload.GetProperty("agentId").GetString());
+                    Assert.False(payload.GetProperty("tradingAuthorized").GetBoolean());
+                }
+                using (var memory = await agent.GetAsync("/api/agents/me/memory"))
+                    Assert.Equal(HttpStatusCode.OK, memory.StatusCode);
+                using (var stopped = await human.PostAsJsonAsync("/api/admin/agents/ana/homologation/stop", new { }))
+                    Assert.Equal(HttpStatusCode.OK, stopped.StatusCode);
+                using (var revoked = await agent.GetAsync("/api/agents/me"))
+                    Assert.Equal(HttpStatusCode.Unauthorized, revoked.StatusCode);
+                await using var verify = new RacDbContext(options);
+                Assert.Equal("REGISTERED", (await verify.OrganizationMembers.SingleAsync(x => x.Id == "ana")).State);
+                Assert.NotNull((await verify.AgentCredentials.SingleAsync(x => x.Id == credentialId)).RevokedUtc);
+                var history = await verify.OrganizationLifecycle.Where(x => x.MemberId == "ana")
+                    .OrderByDescending(x => x.Id).Take(2).ToListAsync();
+                Assert.Equal("HOMOLOGATION_STOP", history[0].Reason);
+                Assert.StartsWith("HOMOLOGATION_START:", history[1].Reason);
+                Assert.Equal(0, await verify.TestnetOrders.CountAsync());
+
+                // Simulate a previously issued lease expiring while the API was offline.
+                using (var restarted = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
+                    Assert.Equal(HttpStatusCode.OK, restarted.StatusCode);
+                string secondToken;
+                using (var secondIssue = await human.PostAsJsonAsync("/api/agents/ana/credentials", new { LifetimeDays = 1 }))
+                {
+                    Assert.Equal(HttpStatusCode.OK, secondIssue.StatusCode);
+                    secondToken = (await secondIssue.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>())
+                        .GetProperty("token").GetString()!;
+                }
+                verify.OrganizationLifecycle.Add(new RacOrganizationLifecycle {
+                    MemberId = "ana", State = "ACTIVE",
+                    Reason = "HOMOLOGATION_START:" + DateTimeOffset.UtcNow.AddMinutes(-1).UtcDateTime.ToString("O"),
+                    RecordedUtc = DateTimeOffset.UtcNow
+                });
+                await verify.SaveChangesAsync();
+                agent.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", secondToken);
+                using (var expired = await agent.GetAsync("/api/agents/me"))
+                    Assert.Equal(HttpStatusCode.Unauthorized, expired.StatusCode);
+                var worker = new RacAgentHomologationExpiryWorker(
+                    app.Services.GetRequiredService<IServiceScopeFactory>(),
+                    Microsoft.Extensions.Logging.Abstractions.NullLogger<RacAgentHomologationExpiryWorker>.Instance);
+                await worker.SweepAsync(default);
+                await using var afterExpiry = new RacDbContext(options);
+                Assert.Equal("REGISTERED",
+                    (await afterExpiry.OrganizationMembers.SingleAsync(x => x.Id == "ana")).State);
+                Assert.All(await afterExpiry.AgentCredentials.Where(x => x.AgentId == "ana").ToListAsync(),
+                    x => Assert.NotNull(x.RevokedUtc));
+                Assert.Equal(0, await afterExpiry.TestnetOrders.CountAsync());
+                Assert.Equal(0, await afterExpiry.Orders.CountAsync());
+            }
+            finally { await app.StopAsync(); }
+        }
+        finally { await db.Database.EnsureDeletedAsync(); }
+    }
+}

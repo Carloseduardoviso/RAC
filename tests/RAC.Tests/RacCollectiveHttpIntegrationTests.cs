@@ -30,9 +30,7 @@ public sealed class RacCollectiveHttpIntegrationTests
             await db.SaveChangesAsync();
             var fixtureFactory=new FixtureFactory(options);
             var fixtureMemory=await new RacCollectiveMemoryStore(fixtureFactory).RegisterAsync("rebeca",knowledge.Id,null,default);
-            var ana=await db.OrganizationMembers.SingleAsync(x=>x.Id=="ana");
-            ana.State="ACTIVE";
-            await db.SaveChangesAsync();
+            await new RacAgentHomologationStore(fixtureFactory).StartAsync("ana",15,default); // Disposable test DB only.
             var builder=WebApplication.CreateBuilder();
             builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Services.AddDbContextFactory<RacDbContext>(o=>o.UseSqlServer(cs));

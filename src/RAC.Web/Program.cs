@@ -72,6 +72,14 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
         Guid.TryParseExact(path["/api/research/human-scientific-review/".Length..], "D", out var reviewId) && reviewId != Guid.Empty;
     var scientificDecision = path.StartsWith("/api/research/human-scientific-decisions/", StringComparison.OrdinalIgnoreCase) &&
         Guid.TryParseExact(path["/api/research/human-scientific-decisions/".Length..], "D", out var decisionId) && decisionId != Guid.Empty;
+    var homologationPath = path.StartsWith("/api/admin/agents/", StringComparison.OrdinalIgnoreCase) &&
+        path.Split('/').Length == 7 &&
+        (path.Split('/')[4].Equals("ana", StringComparison.OrdinalIgnoreCase) ||
+         path.Split('/')[4].Equals("rebeca", StringComparison.OrdinalIgnoreCase) ||
+         path.Split('/')[4].Equals("carlos", StringComparison.OrdinalIgnoreCase)) &&
+        path.Split('/')[5].Equals("homologation", StringComparison.OrdinalIgnoreCase) &&
+        (path.Split('/')[6].Equals("start", StringComparison.OrdinalIgnoreCase) ||
+         path.Split('/')[6].Equals("stop", StringComparison.OrdinalIgnoreCase));
     var agentCredentialIssue = path.StartsWith("/api/agents/", StringComparison.OrdinalIgnoreCase) &&
         path.EndsWith("/credentials", StringComparison.OrdinalIgnoreCase) &&
         path["/api/agents/".Length..^"/credentials".Length] is var issuingAgent &&
@@ -88,7 +96,7 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
     var permitted = HttpMethods.IsGet(context.Request.Method)
         ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead
         : HttpMethods.IsPost(context.Request.Method)
-            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || agentCredentialIssue
+            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentCredentialIssue
             : HttpMethods.IsDelete(context.Request.Method) && agentCredentialRevoke;
     if (!permitted) return Results.NotFound();
 

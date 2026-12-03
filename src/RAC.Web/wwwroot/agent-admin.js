@@ -35,8 +35,31 @@ async function refresh() {
       credential.textContent = agent.credentialId
         ? 'Credencial: ' + agent.credentialId + ' | Expira: ' + agent.expiresUtc
         : 'Nenhuma credencial vigente.';
+      const start = document.createElement('button'); start.type='button';
+      start.textContent='Ativar homologacao por 5 minutos'; start.disabled = agent.state !== 'REGISTERED';
+      start.onclick = async () => {
+        if (!confirm('Ativar temporariamente '+agent.name+' por 5 minutos, sem operacoes financeiras?')) return;
+        start.disabled = true; clearToken();
+        try {
+          await request('/api/admin/agents/'+agent.id+'/homologation/start',
+            { method:'POST', body:JSON.stringify({ minutes:5 }) });
+          await refresh(); status('Homologacao temporaria ativada. Encerrar apos validar.');
+        } catch(e) { status('Falha ao ativar: '+e.message); start.disabled=false; }
+      };
+      const stop = document.createElement('button'); stop.type='button';
+      stop.textContent='Encerrar homologacao e revogar credenciais';
+      stop.disabled = agent.state !== 'ACTIVE';
+      stop.onclick = async () => {
+        if (!confirm('Encerrar homologacao de '+agent.name+' e revogar suas credenciais?')) return;
+        stop.disabled = true; clearToken();
+        try {
+          await request('/api/admin/agents/'+agent.id+'/homologation/stop',
+            { method:'POST', body:'{}' });
+          await refresh(); status('Homologacao encerrada e credenciais revogadas.');
+        } catch(e) { status('Falha ao encerrar: '+e.message); stop.disabled=false; }
+      };
       const issue = document.createElement('button'); issue.type = 'button';
-      issue.textContent = 'Emitir credencial de 1 dia';
+      issue.textContent = 'Emitir credencial temporaria (limitada ao prazo de homologacao)';
       issue.disabled = agent.state !== 'ACTIVE';
       issue.onclick = async () => {
         if (!confirm('Emitir credencial para ' + agent.name + '? A anterior sera revogada.')) return;
@@ -62,7 +85,8 @@ async function refresh() {
           await refresh(); status('Credencial revogada.');
         } catch(e) {status('Falha ao revogar: '+e.message); revoke.disabled=false;}
       };
-      section.append(heading, detail, credential, issue, document.createTextNode(' '), revoke);
+      section.append(heading, detail, credential, start, document.createTextNode(' '), stop,
+        document.createElement('hr'), issue, document.createTextNode(' '), revoke);
       $('agents').append(section);
     }
     status('Consulta concluida. Os agentes permanecem sob os controles de risco do RAC.');
