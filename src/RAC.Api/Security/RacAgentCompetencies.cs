@@ -40,7 +40,7 @@ public static class RacAgentCompetencies
     public static IReadOnlyList<string> For(string? agentId, string? role)
         => agentId is not null && role is not null &&
            Matrix.TryGetValue((agentId, role), out var capabilities)
-            ? capabilities
+            ? Array.AsReadOnly(capabilities)
             : Array.Empty<string>();
 
     public static bool Has(string? agentId, string? role, string capability)

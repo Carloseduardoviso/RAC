@@ -5,6 +5,15 @@ namespace RAC.Tests;
 public sealed class RacAgentCompetenciesTests
 {
     [Fact]
+    public void CapabilityMatrixCannotBeMutatedByConsumers()
+    {
+        var permissions = RacAgentCompetencies.For("ana", "COORDINATION");
+        var list = Assert.IsAssignableFrom<IList<string>>(permissions);
+        Assert.Throws<NotSupportedException>(() => list[0] = RacAgentCompetencies.Risk);
+        Assert.False(RacAgentCompetencies.Has("ana", "COORDINATION", RacAgentCompetencies.Risk));
+    }
+
+    [Fact]
     public void AnaReceivesOnlyCoordinationCapabilities()
     {
         var permissions = RacAgentCompetencies.For("ana", "COORDINATION");
