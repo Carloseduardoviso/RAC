@@ -93,7 +93,7 @@ public static class RacAuthentication
 
         app.Use(async (context, next) =>
         {
-            if (HttpMethods.IsPost(context.Request.Method) &&
+            if ((HttpMethods.IsPost(context.Request.Method) || HttpMethods.IsDelete(context.Request.Method)) &&
                 !string.Equals(context.Request.Headers[CsrfHeader], "1", StringComparison.Ordinal))
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;

@@ -33,7 +33,7 @@ app.UseStaticFiles();
 
 var getRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
-    "/api/research/human-scientific-queue", "/api/ana/advisories", "/api/health", "/api/state", "/api/history", "/api/auth/me",
+    "/api/admin/agents", "/api/research/human-scientific-queue", "/api/ana/advisories", "/api/health", "/api/state", "/api/history", "/api/auth/me",
     "/api/research/shadow-dashboard", "/api/research/three-month-dashboard",
     "/api/research/overfit-screen", "/api/research/six-month-validation",
     "/api/research/frozen-decisions", "/api/research/robustness",
@@ -51,7 +51,7 @@ var postRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     "/api/testnet/execution/start", "/api/testnet/execution/pause", "/api/testnet/execution/emergency"
 };
 
-app.MapMethods("/api/{**path}", ["GET", "POST"], async (HttpContext context, IHttpClientFactory factory) =>
+app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext context, IHttpClientFactory factory) =>
 {
     var path = context.Request.Path.Value ?? "";
     var validSymbolPath = path.StartsWith("/api/binance/testnet/symbol/", StringComparison.OrdinalIgnoreCase) &&
@@ -72,9 +72,24 @@ app.MapMethods("/api/{**path}", ["GET", "POST"], async (HttpContext context, IHt
         Guid.TryParseExact(path["/api/research/human-scientific-review/".Length..], "D", out var reviewId) && reviewId != Guid.Empty;
     var scientificDecision = path.StartsWith("/api/research/human-scientific-decisions/", StringComparison.OrdinalIgnoreCase) &&
         Guid.TryParseExact(path["/api/research/human-scientific-decisions/".Length..], "D", out var decisionId) && decisionId != Guid.Empty;
+    var agentCredentialIssue = path.StartsWith("/api/agents/", StringComparison.OrdinalIgnoreCase) &&
+        path.EndsWith("/credentials", StringComparison.OrdinalIgnoreCase) &&
+        path["/api/agents/".Length..^"/credentials".Length] is var issuingAgent &&
+        (issuingAgent.Equals("ana", StringComparison.OrdinalIgnoreCase) ||
+         issuingAgent.Equals("rebeca", StringComparison.OrdinalIgnoreCase) ||
+         issuingAgent.Equals("carlos", StringComparison.OrdinalIgnoreCase));
+    var agentCredentialRevoke = path.StartsWith("/api/agents/", StringComparison.OrdinalIgnoreCase) &&
+        path.Split('/').Length == 6 &&
+        (path.Split('/')[3].Equals("ana", StringComparison.OrdinalIgnoreCase) ||
+         path.Split('/')[3].Equals("rebeca", StringComparison.OrdinalIgnoreCase) ||
+         path.Split('/')[3].Equals("carlos", StringComparison.OrdinalIgnoreCase)) &&
+        path.Split('/')[4].Equals("credentials", StringComparison.OrdinalIgnoreCase) &&
+        Guid.TryParseExact(path.Split('/')[5], "D", out var credentialId) && credentialId != Guid.Empty;
     var permitted = HttpMethods.IsGet(context.Request.Method)
         ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead
-        : HttpMethods.IsPost(context.Request.Method) && (postRoutes.Contains(path) || policyReviewPath || scientificDecision);
+        : HttpMethods.IsPost(context.Request.Method)
+            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || agentCredentialIssue
+            : HttpMethods.IsDelete(context.Request.Method) && agentCredentialRevoke;
     if (!permitted) return Results.NotFound();
 
     // These routes are a fixed allowlist, not an unrestricted reverse proxy.
@@ -90,6 +105,12 @@ app.MapMethods("/api/{**path}", ["GET", "POST"], async (HttpContext context, IHt
     using var request = new HttpRequestMessage(new HttpMethod(context.Request.Method), path + forwardQuery);
     if (context.Request.Cookies.TryGetValue("RAC.Session", out var session))
         request.Headers.TryAddWithoutValidation("Cookie", "RAC.Session=" + session);
+
+    if (HttpMethods.IsDelete(context.Request.Method) &&
+        context.Request.Headers["X-RAC-CSRF"] != "1")
+        return Results.StatusCode(StatusCodes.Status403Forbidden);
+    if (HttpMethods.IsDelete(context.Request.Method))
+        request.Headers.TryAddWithoutValidation("X-RAC-CSRF", "1");
 
     if (HttpMethods.IsPost(context.Request.Method))
     {

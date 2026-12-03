@@ -379,6 +379,7 @@ function showSession(session) {
   canControl = !!session?.canControl;
   canReview = !!session?.canReview;
   canViewWallet = !!session?.canViewWallet;
+  $('agentAdminLink').hidden = !authenticated || !canViewWallet;
   $('walletPanel').hidden = !authenticated || !canViewWallet;
   $('portfolioPanel').hidden = !authenticated || !canViewWallet;
   $('activityPanel').hidden = !authenticated || !canViewWallet;

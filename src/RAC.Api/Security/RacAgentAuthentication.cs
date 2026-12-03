@@ -67,6 +67,33 @@ public static class RacAgentAuthentication
 
     public static IEndpointRouteBuilder MapRacAgentAuthentication(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet("/api/admin/agents", async (
+            IDbContextFactory<RacDbContext> factory, HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            await using var db = await factory.CreateDbContextAsync(ct);
+            var agents = await db.OrganizationMembers.AsNoTracking()
+                .Where(x => x.Id == "ana" || x.Id == "rebeca" || x.Id == "carlos")
+                .OrderBy(x => x.Id)
+                .Select(x => new { x.Id, x.Name, x.Role, x.State })
+                .ToListAsync(ct);
+            var credentials = await db.AgentCredentials.AsNoTracking()
+                .Where(x => x.RevokedUtc == null)
+                .Select(x => new { x.AgentId, x.Id, x.ExpiresUtc })
+                .ToListAsync(ct);
+            return Results.Ok(new
+            {
+                agents = agents.Select(x => new
+                {
+                    x.Id, x.Name, x.Role, x.State,
+                    credentialId = credentials.FirstOrDefault(c => c.AgentId == x.Id)?.Id,
+                    expiresUtc = credentials.FirstOrDefault(c => c.AgentId == x.Id)?.ExpiresUtc,
+                    tradingAuthorized = false
+                }),
+                tradingAuthorized = false
+            });
+        }).RequireAuthorization("RacWalletOwner");
+
         endpoints.MapPost("/api/agents/{agentId}/credentials", async (
             string agentId, IssueRequest request, RacAgentCredentialStore store, CancellationToken ct) =>
         {

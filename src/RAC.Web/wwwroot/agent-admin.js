@@ -1,0 +1,74 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const members = ['ana', 'rebeca', 'carlos'];
+let current = [];
+function status(message) { $('status').textContent = message; }
+function clearToken() {
+  $('token').textContent = '';
+  $('issuedAgent').textContent = '';
+  $('expires').textContent = '';
+  $('issued').hidden = true;
+}
+async function request(path, init = {}) {
+  const headers = { ...init.headers };
+  if (init.method === 'POST' || init.method === 'DELETE') headers['X-RAC-CSRF'] = '1';
+  if (init.method === 'POST') headers['Content-Type'] = 'application/json';
+  const response = await fetch(path, { ...init, headers, cache:'no-store', credentials:'same-origin' });
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.status === 204 ? null : response.json();
+}
+async function refresh() {
+  clearToken();
+  $('agents').replaceChildren();
+  try {
+    const identity = await request('/api/auth/me');
+    if (identity.role !== 'Administrator') throw new Error('Acesso exclusivo de administrador.');
+    const data = await request('/api/admin/agents');
+    current = data.agents || [];
+    for (const agent of current) {
+      if (!members.includes(agent.id)) continue;
+      const section = document.createElement('section'); section.className = 'card';
+      const heading = document.createElement('h2'); heading.textContent = agent.name;
+      const detail = document.createElement('p');
+      detail.textContent = agent.role + ' | ' + agent.state;
+      const credential = document.createElement('p');
+      credential.textContent = agent.credentialId
+        ? 'Credencial: ' + agent.credentialId + ' | Expira: ' + agent.expiresUtc
+        : 'Nenhuma credencial vigente.';
+      const issue = document.createElement('button'); issue.type = 'button';
+      issue.textContent = 'Emitir credencial de 1 dia';
+      issue.disabled = agent.state !== 'ACTIVE';
+      issue.onclick = async () => {
+        if (!confirm('Emitir credencial para ' + agent.name + '? A anterior sera revogada.')) return;
+        issue.disabled = true; clearToken();
+        try {
+          const result = await request('/api/agents/' + agent.id + '/credentials',
+            { method:'POST',body:JSON.stringify({lifetimeDays:1}) });
+          $('issuedAgent').textContent = 'Agente: ' + agent.name;
+          $('token').textContent = result.token;
+          $('expires').textContent = 'Expira: ' + result.expiresUtc;
+          $('issued').hidden = false;
+          status('Credencial emitida. Copie-a apenas para um destino protegido e depois oculte.');
+        } catch (e) { status('Falha na emissao: ' + e.message); }
+        finally { issue.disabled = false; }
+      };
+      const revoke = document.createElement('button'); revoke.type='button';
+      revoke.textContent='Revogar credencial'; revoke.disabled = !agent.credentialId;
+      revoke.onclick = async () => {
+        if (!confirm('Revogar a credencial atual de ' + agent.name + '?')) return;
+        revoke.disabled = true; clearToken();
+        try {
+          await request('/api/agents/'+agent.id+'/credentials/'+agent.credentialId,{method:'DELETE'});
+          await refresh(); status('Credencial revogada.');
+        } catch(e) {status('Falha ao revogar: '+e.message); revoke.disabled=false;}
+      };
+      section.append(heading, detail, credential, issue, document.createTextNode(' '), revoke);
+      $('agents').append(section);
+    }
+    status('Consulta concluida. Os agentes permanecem sob os controles de risco do RAC.');
+  } catch (e) { status('Nao foi possivel consultar: ' + e.message); }
+}
+$('refresh').onclick = refresh;
+$('hideToken').onclick = clearToken;
+addEventListener('pagehide', clearToken);
+refresh();

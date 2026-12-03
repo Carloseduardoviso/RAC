@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC - Credenciais dos agentes</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+body{max-width:900px;margin:auto;padding:20px;line-height:1.5}
+a{color:#9ccfff}section{background:#1c293a;border:1px solid #3b5069;border-radius:12px;padding:18px;margin:14px 0}
+button{border:1px solid #587395;border-radius:8px;padding:9px 12px;background:#2a517c;color:white;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{margin:0} .token{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;padding:10px}
+</style><script src="/agent-admin.js" defer></script>
+</head>
+<body>
+<header><h1>RAC | Autenticacao de agentes</h1><a href="/">Voltar ao RAC</a></header>
+<section><p class="warning">Somente administrador. Esta tela nao ativa agentes e nao autoriza operacoes reais ou Testnet.</p>
+<p>Credenciais sao exibidas somente uma vez. Nao as compartilhe por chat ou capturas de tela. A emissao revoga credenciais anteriores do mesmo agente.</p>
+<button id="refresh" type="button">Atualizar situacao</button><p id="status" role="status" aria-live="polite">Verificando sessao...</p></section>
+<div id="agents" class="cards" aria-live="polite"></div>
+<section id="issued" hidden><h2>Credencial temporaria emitida</h2><p id="issuedAgent"></p><code id="token" class="token"></code><p id="expires"></p><button id="hideToken" type="button">Ocultar token</button></section>
+</body></html>
