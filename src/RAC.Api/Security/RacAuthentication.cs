@@ -106,6 +106,7 @@ public static class RacAuthentication
 
     public static IEndpointRouteBuilder MapRacAuthentication(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet("/api/research/human-scientific-review/{memoryId:guid}",ReadHumanScientificReviewAsync).RequireAuthorization("RacHumanScientificReviewer");
         endpoints.MapPost("/api/research/human-scientific-decisions/{memoryId:guid}",RecordHumanScientificDecisionAsync).RequireAuthorization("RacHumanScientificReviewer");
         endpoints.MapGet("/api/auth/me", (ClaimsPrincipal user) => Results.Ok(new
         {
@@ -123,6 +124,23 @@ public static class RacAuthentication
             return Results.Ok(new { authenticated = false });
         }).RequireAuthorization();
         return endpoints;
+    }
+
+    public static async Task<IResult> ReadHumanScientificReviewAsync(Guid memoryId,string evidenceId,HttpContext context,RacHumanScientificDecisionStore store,CancellationToken ct)
+    {
+        var identities=context.User.Identities.Where(i=>i.IsAuthenticated && i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1 || context.User.Identities.Count(i=>i.IsAuthenticated)!=1) return Results.Unauthorized();
+        var identity=identities[0];
+        if(!Guid.TryParse(identity.FindFirst(ClaimTypes.NameIdentifier)?.Value,out var userId)) return Results.Unauthorized();
+        if(identity.FindFirst(ClaimTypes.Role)?.Value is not (RacRoles.Administrator or RacRoles.RiskReviewer)) return Results.StatusCode(403);
+        if(memoryId==Guid.Empty || string.IsNullOrWhiteSpace(evidenceId) || evidenceId.Length>128 || evidenceId.Any(char.IsControl)) return Results.BadRequest();
+        context.Response.Headers.CacheControl="no-store";
+        try
+        {
+            var details=await store.ReadAsync(memoryId,evidenceId,userId,ct);
+            return details is null ? Results.NotFound() : Results.Ok(details);
+        }
+        catch(UnauthorizedAccessException) { return Results.StatusCode(403); }
     }
 
     public sealed record HumanScientificDecisionRequest(string EvidenceId,RAC.Application.RacHumanScientificDecision.Request? Decision);

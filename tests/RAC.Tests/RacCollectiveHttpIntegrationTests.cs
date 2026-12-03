@@ -151,6 +151,8 @@ public sealed class RacCollectiveHttpIntegrationTests
                 }
                 using(var wrongPacket=await http.GetAsync($"/api/agents/me/human-scientific-review-packet/{fixtureMemory}?evidenceId=knowledge:0")) Assert.Equal(HttpStatusCode.Conflict,wrongPacket.StatusCode);
                 var humanPath=$"/api/research/human-scientific-decisions/{fixtureMemory}";
+                var reviewPath=$"/api/research/human-scientific-review/{fixtureMemory}?evidenceId=knowledge:{knowledge.Id}";
+                using(var agentRead=await http.GetAsync(reviewPath)) Assert.Equal(HttpStatusCode.Unauthorized,agentRead.StatusCode);
                 var humanRequest=new {EvidenceId="knowledge:"+knowledge.Id,Decision=new {PacketDigest=new string('A',64),Decision="REJECT",Justification="HTTP fixture"}};
                 using(var agentDenied=await http.PostAsJsonAsync(humanPath,humanRequest)) Assert.Equal(HttpStatusCode.Unauthorized,agentDenied.StatusCode);
                 var password=Guid.NewGuid().ToString("N");
@@ -164,8 +166,10 @@ public sealed class RacCollectiveHttpIntegrationTests
                 await db.SaveChangesAsync();
                 using var human=new HttpClient(new HttpClientHandler {UseCookies=true}) {BaseAddress=http.BaseAddress};
                 human.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader,"1");
+                using(var anonymousRead=await human.GetAsync(reviewPath)) Assert.Equal(HttpStatusCode.Unauthorized,anonymousRead.StatusCode);
                 using(var anonymousHuman=await human.PostAsJsonAsync(humanPath,humanRequest)) Assert.Equal(HttpStatusCode.Unauthorized,anonymousHuman.StatusCode);
                 using(var login=await human.PostAsJsonAsync("/api/auth/login",new {UserName="fixture-Operator",Password=password})) Assert.Equal(HttpStatusCode.OK,login.StatusCode);
+                using(var operatorRead=await human.GetAsync(reviewPath)) Assert.Equal(HttpStatusCode.Forbidden,operatorRead.StatusCode);
                 using(var denied=await human.PostAsJsonAsync(humanPath,humanRequest)) Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
                 using(var login=await human.PostAsJsonAsync("/api/auth/login",new {UserName="fixture-RiskReviewer",Password=password})) Assert.Equal(HttpStatusCode.OK,login.StatusCode);
                 human.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
@@ -189,7 +193,25 @@ public sealed class RacCollectiveHttpIntegrationTests
                 }
                 var ready=await new RacHumanScientificReviewInspection(fixtureFactory).PrepareAsync(fixtureMemory,"ana","knowledge:"+knowledge.Id,default);
                 Assert.Equal("HUMAN_INSPECTION_REQUIRED",ready!.State);
-                var authorizedRequest=new {EvidenceId="knowledge:"+knowledge.Id,Decision=new {PacketDigest=ready.Digest,Decision="ACCEPT_FOR_FURTHER_REVIEW",Justification="Synthetic HTTP review"}};
+                string? reviewedDigest;
+                using(var review=await human.GetAsync(reviewPath))
+                {
+                    Assert.Equal(HttpStatusCode.OK,review.StatusCode);
+                    Assert.True(review.Headers.CacheControl!.NoStore);
+                    using var body=System.Text.Json.JsonDocument.Parse(await review.Content.ReadAsStringAsync());
+                    var root=body.RootElement;
+                    reviewedDigest=root.GetProperty("packet").GetProperty("digest").GetString();
+                    Assert.Equal(ready.Digest,reviewedDigest);
+                    Assert.Equal(3,root.GetProperty("assessments").GetArrayLength());
+                    Assert.Single(root.GetProperty("declarations").EnumerateArray());
+                    Assert.Equal(64,root.GetProperty("sourceSha256").GetString()!.Length);
+                    Assert.False(root.GetProperty("packet").GetProperty("tradingAuthorized").GetBoolean());
+                    Assert.False(root.GetProperty("packet").GetProperty("sharingAuthorized").GetBoolean());
+                    Assert.False(root.GetProperty("packet").GetProperty("scientificValidated").GetBoolean());
+                }
+                using(var missing=await human.GetAsync($"/api/research/human-scientific-review/{fixtureMemory}?evidenceId=knowledge:0")) Assert.Equal(HttpStatusCode.NotFound,missing.StatusCode);
+                Assert.False(await db.HumanScientificDecisions.AnyAsync());
+                var authorizedRequest=new {EvidenceId="knowledge:"+knowledge.Id,Decision=new {PacketDigest=reviewedDigest,Decision="ACCEPT_FOR_FURTHER_REVIEW",Justification="Synthetic HTTP review"}};
                 using(var recorded=await human.PostAsJsonAsync(humanPath,authorizedRequest))
                 {
                     Assert.Equal(HttpStatusCode.Created,recorded.StatusCode);
@@ -204,6 +226,7 @@ public sealed class RacCollectiveHttpIntegrationTests
                 var humanUser=await db.Users.SingleAsync(x=>x.UserName=="fixture-RiskReviewer");
                 humanUser.Enabled=false;
                 await db.SaveChangesAsync();
+                using(var disabledRead=await human.GetAsync(reviewPath)) Assert.Equal(HttpStatusCode.Unauthorized,disabledRead.StatusCode);
                 using(var disabled=await human.PostAsJsonAsync(humanPath,authorizedRequest)) Assert.Equal(HttpStatusCode.Unauthorized,disabled.StatusCode);
                 Assert.True(await store.RevokeAsync("ana",issued.Id,default));
                 using(var revokedPacket=await http.GetAsync(packetPath)) Assert.Equal(HttpStatusCode.Unauthorized,revokedPacket.StatusCode);
