@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [string]$BackupDirectory = '',
     [string]$BackupTaskName = 'RAC-SQL-Backup-Daily',
@@ -15,7 +15,7 @@ try {
     $task = Get-ScheduledTask -TaskName $BackupTaskName -ErrorAction Stop
     $info = Get-ScheduledTaskInfo -TaskName $BackupTaskName -ErrorAction Stop
     if ($info.LastTaskResult -ne 0) { throw "Backup task result is $($info.LastTaskResult)" }
-    $latest = Get-ChildItem -LiteralPath $BackupDirectory -Filter 'RAC-RAC_Isolated-*.bak' -File |
+    $latest = Get-ChildItem -LiteralPath $BackupDirectory -Filter 'RAC-RAC_Isolated-*.bak.enc' -File |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $latest) { throw 'No RAC SQL backup file found' }
     if ($latest.LastWriteTime -lt (Get-Date).AddHours(-$MaxBackupAgeHours)) { throw "Latest backup is older than $MaxBackupAgeHours hours: $($latest.Name)" }
