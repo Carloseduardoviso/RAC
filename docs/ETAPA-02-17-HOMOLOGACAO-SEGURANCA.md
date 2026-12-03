@@ -121,3 +121,5 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - SQL: conexao operacional ainda utiliza `sa` e `TrustServerCertificate=True`; sobreposicao de segredo SQL pronta, mas identidade de menor privilegio, cadeia TLS confiavel e rotacao permanecem abertas.
 - Alertmanager SMTP continua somente preparado, sem entrega real; destino externo para backup ainda indefinido. Nao aprovar producao antes de resolver os gates.
 - Perfil SQL rac_runtime preparado em deploy/sql/runtime-role.sql. Ensaio transacional no banco restaurado RAC_RestoreDrill_20261202163531, processo 27176: SELECT/INSERT/UPDATE/DELETE permitidos no esquema rac, ALTER e CREATE TABLE negados; leitura TestnetOrders=0; ROLE_PROBE_OK e rollback. Teste de permissoes, nao de escrita efetiva nem de conexao operacional. Identidade de login, restricoes por tabela, TLS e substituicao de sa pendentes.
+
+- Perfil rac_runtime implantado transacionalmente em RAC_Isolated (processo 23844), com protecao adicional dos quatro historicos append-only. AssignedMembers=0; API healthy. Commit f3bcf55 sincronizado. Identidade de login e troca da conexao sa ainda pendentes.
