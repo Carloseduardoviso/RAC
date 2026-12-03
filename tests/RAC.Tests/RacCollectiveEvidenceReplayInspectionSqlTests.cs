@@ -85,7 +85,20 @@ public sealed class RacCollectiveEvidenceReplayInspectionSqlTests
             }
             var id=await new RacCollectiveMemoryStore(factory).RegisterAsync("gabriel",null,record.ExecutionId,default);
             var service=new RacCollectiveEvidenceReplayInspection(factory,verifier);
-            var resultClassification=await service.InspectAsync(id,default);
+            await using(var db=new RacDbContext(options))
+            {
+                var ana=await db.OrganizationMembers.SingleAsync(x=>x.Id=="ana");
+                ana.State="ACTIVE";
+                await db.SaveChangesAsync();
+            }
+            var binding=new RacCollectiveReviewBinding(factory);
+            var missing=await binding.InspectBoundReplayAsync(id,"ana","execution:wrong",verifier,default);
+            Assert.Equal("SOURCE_MISSING",missing.SourceStatus);
+            Assert.Equal(0,handler.Calls);
+            var publicMissing=await binding.InspectBoundPublicReplayAsync(id,"ana","execution:wrong",default);
+            Assert.Equal("SOURCE_MISSING",publicMissing.SourceStatus);
+            Assert.False(publicMissing.SharingAuthorized);
+            var resultClassification=await binding.InspectBoundReplayAsync(id,"ana","execution:"+record.ExecutionId,verifier,default);
             Assert.Equal("SOURCE_EXISTS",resultClassification.SourceStatus);
             Assert.Equal(expected?"REPORTED_VERIFIED":"NOT_ESTABLISHED",resultClassification.IntegrityStatus);
             Assert.Equal(expected?"REPORTED_REPRODUCED":"NOT_ESTABLISHED",resultClassification.ReplayStatus);

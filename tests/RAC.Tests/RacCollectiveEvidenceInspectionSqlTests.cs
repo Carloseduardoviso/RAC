@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
 using RAC.Infrastructure;
@@ -74,6 +74,34 @@ public sealed class RacCollectiveEvidenceInspectionSqlTests
                 Assert.False(missing.Classification.SharingAuthorized);
             }
             await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>service.InspectAsync(validMemory,new CancellationToken(true)));
+            var binding=new RacCollectiveReviewBinding(factory);
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>binding.ResolveAsync(validMemory,"ana","execution:"+executionId,default));
+            await using(var db=new RacDbContext(options))
+            {
+                var ana=await db.OrganizationMembers.SingleAsync(x=>x.Id=="ana");
+                ana.State="ACTIVE";
+                await db.SaveChangesAsync();
+            }
+            var linked=await binding.ResolveAsync(validMemory,"ana","execution:"+executionId,default);
+            Assert.NotNull(linked);
+            Assert.Equal(validMemory,linked.MemoryId);
+            Assert.Equal("ana",linked.ReviewerId);
+            Assert.Equal("QUANTITATIVE_EXECUTION",linked.SourceType);
+            var boundInspection=await binding.InspectBoundSourceAsync(validMemory,"ana","execution:"+executionId,default);
+            Assert.Equal("SOURCE_EXISTS",boundInspection.SourceStatus);
+            Assert.Equal("NOT_ESTABLISHED",boundInspection.ScientificStatus);
+            Assert.False(boundInspection.SharingAuthorized);
+            Assert.False(boundInspection.TradingAuthorized);
+            var mismatched=await binding.InspectBoundSourceAsync(invalidMemory,"ana","execution:"+executionId,default);
+            Assert.Equal("SOURCE_MISSING",mismatched.SourceStatus);
+            Assert.False(mismatched.SharingAuthorized);
+            var knowledgeRef="knowledge:"+knowledgeId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Assert.NotNull(await binding.ResolveAsync(knowledgeMemory,"ana",knowledgeRef,default));
+            Assert.Null(await binding.ResolveAsync(validMemory,"ana",knowledgeRef,default));
+            Assert.Null(await binding.ResolveAsync(invalidMemory,"ana","execution:"+executionId,default));
+            Assert.Null(await binding.ResolveAsync(Guid.NewGuid(),"ana","execution:"+executionId,default));
+            Assert.Null(await binding.ResolveAsync(validMemory,"ana","EXECUTION:"+executionId,default));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>binding.ResolveAsync(validMemory,"ana","execution:"+executionId,new CancellationToken(true)));
             await using var check=new RacDbContext(options);
             Assert.Equal(3,await check.CollectiveMemory.CountAsync());
             Assert.False(await check.CollectiveMemoryReviews.AnyAsync());

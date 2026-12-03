@@ -195,3 +195,13 @@ Teste adicional cancela o token do solicitante durante a requisicao HTTP, distin
 - Regressao integral no computador secundario 080001325ADPLAN: 816 aprovados, 6 ignorados, zero falhas, 4m22s. Os seis ignorados sao testes externos opt-in e auxiliares de recuperacao.
 - Fluxo HTTP integral e homologacao operacional ainda pendentes. Nenhuma migracao operacional, credencial real ou ordem financeira.
 - Por decisao do usuario, configuracoes operacionais definitivas ficam exclusivamente no DESKTOP-MI73RHO.
+
+### 08.16.05.03.14 / .18 — Vinculacao de evidencia e diagnostico autenticado (2026-12-03)
+- Implementado RacCollectiveReviewBinding: confere membro ACTIVE, papel especifico da lideranca, memoria existente, origem persistida e EvidenceId canonico (`execution:<id>` ou `knowledge:<id>`). Vinculo nao e aprovacao cientifica.
+- Avaliacao autenticada de memoria coletiva continua fail-closed: resposta 409 EVIDENCE_NOT_VERIFIED, sem gravar CollectiveMemoryReviews e sem conceder compartilhamento/negociacao.
+- Endpoint POST `/api/agents/me/collective-replay/{memoryId}` disponivel somente ao esquema RacAgent para solicitacao explicita de reproducao publica quantitativa, com uma operacao simultanea por processo. Diagnostico de resultados nao autoriza gravacao, compartilhamento ou ordens. Transporte publico sem credenciais, sem redirecionamento automatico; verificacao SHA-256 e replay existentes.
+- Endpoint GET `/api/agents/me/collective-review-queue` consulta fila apenas para lideranca autenticada ACTIVE, sem alterar o fluxo historico de revisoes de membros REGISTERED.
+- Novos testes locais de ligacao a origem, referencia divergente, membro inativo e integridade/reproducao simulada aprovados (filtros direcionados: 10/10 e 3/3).
+- Teste HTTP integral `RacCollectiveHttpIntegrationTests`: Kestrel real em loopback, Bearer real emitido/revogado, fila autorizada, avaliacao 409, replay sem fonte, credencial revogada 401, zero revisoes e ordens; 1/1 aprovado. Banco LocalDB descartavel, sem alteracao no ambiente operacional principal.
+- PENDENTE: validacao cientifica independente e autenticacao de evidencias de revisores com persistencia autorizada; compartilhamento segue negado. Nao foram testados dados publicos reais nesta rodada. Nao ativar ordens/testnet.
+- Configuracoes operacionais definitivas somente em DESKTOP-MI73RHO; computador secundario usado para codigo e testes.
