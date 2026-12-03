@@ -2,3 +2,7 @@ localhost {
     tls internal
     reverse_proxy web:8080
 }
+grafana.localhost {
+    tls internal
+    reverse_proxy grafana:3000
+}
