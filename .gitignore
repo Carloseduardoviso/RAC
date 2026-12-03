@@ -5,3 +5,7 @@
 *.suo
 rac-transfer.b64
 rac-mvp-0.3-transfer.zip
+
+# RAC database backups: keep backup artifacts out of Git
+backups/*
+!backups/README.md
