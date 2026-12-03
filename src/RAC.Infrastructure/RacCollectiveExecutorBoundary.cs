@@ -1,4 +1,4 @@
-﻿using RAC.Application;
+using RAC.Application;
 
 namespace RAC.Infrastructure;
 
@@ -23,6 +23,13 @@ internal sealed class RacCollectiveExecutorBoundary
     {
         this.ana=ana ?? throw new ArgumentNullException(nameof(ana));
         rebeca=new object();
+        carlos=new object();
+    }
+
+    internal RacCollectiveExecutorBoundary(RebecaMarketAdvisoryPublisher rebeca)
+    {
+        this.rebeca=rebeca ?? throw new ArgumentNullException(nameof(rebeca));
+        ana=new object();
         carlos=new object();
     }
 

@@ -23,6 +23,7 @@ public static class RacAnaAdvisoryEndpoints
                 return Results.Ok(new {result.Review.Status,result.Review.Reasons,result.Review.EvidenceIds,
                     result.CorrelationId,result.MessageId,result.Published,result.TradingAuthorized});
             }
+            catch(UnauthorizedAccessException){return Results.StatusCode(403);}
             catch(ArgumentException ex){return Results.BadRequest(new {error=ex.Message});}
             catch(InvalidOperationException ex){return Results.Conflict(new {error=ex.Message});}
         }).RequireAuthorization("RacRiskReviewer");

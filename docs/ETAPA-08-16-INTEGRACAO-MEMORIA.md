@@ -290,3 +290,7 @@ Build da solucao aprovado: 0 erros e 0 avisos. Teste HTTP Kestrel aprovado (1 te
 - Testes especificos 13/13 e build Release sem erros/avisos. Regressao global a confirmar separadamente.
 - Pendente: homologacao do reinicio real em DESKTOP-MI73RHO; uso efetivo da memoria na logica da Ana somente com revisao humana e politica explicita; integracao dos ciclos de Rebeca e Carlos. Nao ativar agente nem trading real.
 - Regressao completa: 858 aprovados, 6 ignorados, 0 falhas; total 864, exit code 0. Release build 0 avisos, 0 erros.
+
+### 08.16.05.02.11 - Rebeca: memoria individual no publicador consultivo
+- Opt-in Specialists:Rebeca:IndividualMemoryEnabled, desligado por omissao. Leitura de ate 100 entradas antes da revisao; exige ACTIVE/RESEARCH. Rota de revisao retorna 403 se acesso negado. Nao altera a logica de decisao nem ativa worker.
+- Teste LocalDB descartavel: bloqueios, publicacao, recriacao, idempotencia e zero ordens. 15 testes dirigidos aprovados; Release sem erros ou avisos. Regressao global desta alteracao ainda pendente.

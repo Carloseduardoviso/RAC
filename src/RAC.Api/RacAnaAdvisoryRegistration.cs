@@ -12,7 +12,12 @@ public static class RacAnaAdvisoryRegistration
         services.AddSingleton<IRacNewsCalendar>(sp=>sp.GetRequiredService<RebecaNewsCalendar>());
         services.AddSingleton<RebecaMarketEvidenceReader>();
         services.AddSingleton<RebecaMarketAdvisory>();
-        services.AddSingleton<RebecaMarketAdvisoryPublisher>();
+        services.AddSingleton<RebecaMarketAdvisoryPublisher>(sp=>new(
+            sp.GetRequiredService<RebecaMarketAdvisory>(),
+            sp.GetRequiredService<RacAgentMessageStore>(),
+            configuration.GetValue<bool>("Specialists:Rebeca:IndividualMemoryEnabled",false)
+                ?new RacIndividualMemoryReader(sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<RacDbContext>>())
+                :null));
         services.AddSingleton<RacAnaRecentReview>();
         services.AddSingleton<RacAnaAdvisoryStore>();
         if(configuration.GetValue<bool>("Specialists:AnaAdvisory:ReviewRequestsEnabled",false))
