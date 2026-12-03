@@ -31,6 +31,7 @@ public sealed class RacCollectiveHttpIntegrationTests
             var fixtureFactory=new FixtureFactory(options);
             var fixtureMemory=await new RacCollectiveMemoryStore(fixtureFactory).RegisterAsync("rebeca",knowledge.Id,null,default);
             await new RacAgentHomologationStore(fixtureFactory).StartAsync("ana",15,default); // Disposable test DB only.
+            await new RacAgentHomologationStore(fixtureFactory).StartAsync("rebeca",15,default); // Research-only endpoint fixture.
             var builder=WebApplication.CreateBuilder();
             builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Services.AddDbContextFactory<RacDbContext>(o=>o.UseSqlServer(cs));
@@ -56,6 +57,7 @@ public sealed class RacCollectiveHttpIntegrationTests
                 using var scope=app.Services.CreateScope();
                 var store=scope.ServiceProvider.GetRequiredService<RacAgentCredentialStore>();
                 var issued=await store.IssueAsync("ana",30,default);
+                var rebecaIssued=await store.IssueAsync("rebeca",30,default);
                 http.DefaultRequestHeaders.Authorization=new AuthenticationHeaderValue("Bearer",issued.Token);
                 using(var queue=await http.GetAsync("/api/agents/me/collective-review-queue"))
                     Assert.Equal(HttpStatusCode.OK,queue.StatusCode);
@@ -75,6 +77,7 @@ public sealed class RacCollectiveHttpIntegrationTests
                     Assert.False(body.RootElement.GetProperty("eligibleForResearchSharing").GetBoolean());
                     Assert.False(body.RootElement.GetProperty("tradingAuthorized").GetBoolean());
                 }
+                http.DefaultRequestHeaders.Authorization=new AuthenticationHeaderValue("Bearer",rebecaIssued.Token);
                 using(var bibliography=await http.PostAsJsonAsync($"/api/agents/me/collective-bibliography/{memoryId}",new {EvidenceId="knowledge:0"}))
                 {
                     Assert.Equal(HttpStatusCode.OK,bibliography.StatusCode);
@@ -102,6 +105,7 @@ public sealed class RacCollectiveHttpIntegrationTests
                     Assert.Equal("NOT_ESTABLISHED",body.RootElement.GetProperty("diagnostic").GetProperty("replay").GetProperty("replayStatus").GetString());
                     Assert.False(body.RootElement.GetProperty("tradingAuthorized").GetBoolean());
                 }
+                http.DefaultRequestHeaders.Authorization=new AuthenticationHeaderValue("Bearer",issued.Token);
                 var consensusPath=$"/api/agents/me/scientific-consensus/{fixtureMemory}?evidenceId=knowledge:{knowledge.Id}";
                 using(var audit=await http.PostAsJsonAsync($"/api/agents/me/scientific-assessments/{fixtureMemory}",new {EvidenceId="knowledge:"+knowledge.Id,Assessment=new {Hypothesis="h",Methodology="m",DatasetReference="d",Results="r",Limitations="l",IndependentReplicationReference="i",RacApplicability="a"}}))
                     Assert.Equal(HttpStatusCode.Created,audit.StatusCode);
@@ -114,6 +118,7 @@ public sealed class RacCollectiveHttpIntegrationTests
                     Assert.False(body.RootElement.GetProperty("sharingAuthorized").GetBoolean());
                     Assert.False(body.RootElement.GetProperty("tradingAuthorized").GetBoolean());
                 }
+                http.DefaultRequestHeaders.Authorization=new AuthenticationHeaderValue("Bearer",issued.Token);
                 var declarationPath=$"/api/agents/me/independent-reviewer-declarations/{fixtureMemory}";
                 var source=await scope.ServiceProvider.GetRequiredService<RacCollectiveReviewBinding>().ResolveAsync(fixtureMemory,"ana","knowledge:"+knowledge.Id,default);
                 Assert.NotNull(source);

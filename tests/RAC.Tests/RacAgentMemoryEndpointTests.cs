@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,10 +28,19 @@ public sealed class RacAgentMemoryEndpointTests
         await using var app=builder.Build();
         app.MapRacAgentAuthentication();
         var endpoint=Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(x=>x.Endpoints).OfType<RouteEndpoint>(),x=>x.RoutePattern.RawText=="/api/agents/me/memory");
-        Assert.Equal("RacAgent",endpoint.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
+        Assert.Equal("RacAgentIndividualMemory",endpoint.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
         Assert.Equal(new[]{"GET"},endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods);
-        var policy=await app.Services.GetRequiredService<IAuthorizationPolicyProvider>().GetPolicyAsync("RacAgent");
-        Assert.Equal(new[]{RacAgentAuthentication.Scheme},policy!.AuthenticationSchemes);
+        var provider=app.Services.GetRequiredService<IAuthorizationPolicyProvider>();
+        foreach(var policyName in new[]{"RacAgentIndividualMemory","RacAgentCollectiveReview","RacAgentResearch","RacAgentScientificAssessment"})
+        {
+            var policy=await provider.GetPolicyAsync(policyName);
+            Assert.Equal(new[]{RacAgentAuthentication.Scheme},policy!.AuthenticationSchemes);
+            Assert.Contains(policy.Requirements, requirement => requirement is ClaimsAuthorizationRequirement claim && claim.ClaimType=="rac_agent_capability");
+        }
+        var routes=((IEndpointRouteBuilder)app).DataSources.SelectMany(x=>x.Endpoints).OfType<RouteEndpoint>().ToArray();
+        Assert.Equal("RacAgentResearch",Assert.Single(routes,x=>x.RoutePattern.RawText=="/api/agents/me/collective-bibliography/{memoryId:guid}").Metadata.GetMetadata<IAuthorizeData>()?.Policy);
+        Assert.Equal("RacAgentCollectiveReview",Assert.Single(routes,x=>x.RoutePattern.RawText=="/api/agents/me/collective-review-queue").Metadata.GetMetadata<IAuthorizeData>()?.Policy);
+        Assert.Equal("RacAgentScientificAssessment",Assert.Single(routes,x=>x.RoutePattern.RawText=="/api/agents/me/scientific-assessments/{memoryId:guid}" && x.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Contains("POST")).Metadata.GetMetadata<IAuthorizeData>()?.Policy);
         foreach(var principal in new[]{new ClaimsPrincipal(new ClaimsIdentity()),Agent("daniel","Cookies"),Agent("daniel",subject:"carlos")})
             Assert.Equal(401,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadOwnMemoryAsync(principal,null!,default)).StatusCode);
         foreach(var limit in new[]{0,501})

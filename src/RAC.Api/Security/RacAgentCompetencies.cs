@@ -23,7 +23,7 @@ public static class RacAgentCompetencies
             [("ana", "COORDINATION")] =
             [
                 Coordination, CollectiveReview, IndividualMemoryRead,
-                OrganizationLifecycleReview
+                ScientificAssessment, OrganizationLifecycleReview
             ],
             [("rebeca", "RESEARCH")] =
             [

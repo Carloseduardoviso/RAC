@@ -23,12 +23,12 @@ public sealed class RacCollectiveQueueEndpointTests
         await using var app=builder.Build();
         app.MapRacAgentAuthentication();
         var route=Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(x=>x.Endpoints).OfType<RouteEndpoint>(),x=>x.RoutePattern.RawText=="/api/agents/me/collective-review-queue");
-        Assert.Equal("RacAgent",route.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
+        Assert.Equal("RacAgentCollectiveReview",route.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
         Assert.Equal(new[]{"GET"},route.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods);
         var scientificPost=Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(x=>x.Endpoints).OfType<RouteEndpoint>(),x=>x.RoutePattern.RawText=="/api/agents/me/scientific-assessments/{memoryId:guid}" && x.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Contains("POST"));
-        Assert.Equal("RacAgent",scientificPost.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
+        Assert.Equal("RacAgentScientificAssessment",scientificPost.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
         var scientificGet=Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(x=>x.Endpoints).OfType<RouteEndpoint>(),x=>x.RoutePattern.RawText=="/api/agents/me/scientific-assessments/{memoryId:guid}" && x.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Contains("GET"));
-        Assert.Equal("RacAgent",scientificGet.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
+        Assert.Equal("RacAgentCollectiveReview",scientificGet.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
         foreach(var p in new[]{new ClaimsPrincipal(),Agent("ana","COORDINATION","Cookies")})
             Assert.Equal(401,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadCollectiveQueueAsync(p,null!,default)).StatusCode);
         foreach(var p in new[]{Agent("daniel","COORDINATION"),Agent("ana","RISK"),Agent("carlos","RESEARCH")})

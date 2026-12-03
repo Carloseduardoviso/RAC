@@ -11,9 +11,11 @@ public sealed class RacAgentCompetenciesTests
         Assert.Contains(RacAgentCompetencies.Coordination, permissions);
         Assert.Contains(RacAgentCompetencies.CollectiveReview, permissions);
         Assert.Contains(RacAgentCompetencies.OrganizationLifecycleReview, permissions);
+        Assert.Contains(RacAgentCompetencies.ScientificAssessment, permissions);
         Assert.DoesNotContain(RacAgentCompetencies.Research, permissions);
         Assert.DoesNotContain(RacAgentCompetencies.Risk, permissions);
         Assert.DoesNotContain(RacAgentCompetencies.EvidenceInspect, permissions);
+        Assert.DoesNotContain(RacAgentCompetencies.BibliographyInspect, permissions);
     }
 
     [Fact]

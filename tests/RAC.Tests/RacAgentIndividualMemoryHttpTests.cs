@@ -75,6 +75,23 @@ public sealed class RacAgentIndividualMemoryHttpTests
                 foreach (var id in new[] { "ana", "rebeca", "carlos" })
                     issued[id] = await credentials.IssueAsync(id, 1, default);
 
+                // Authorization is enforced by endpoint policies, not only handler checks.
+                http.DefaultRequestHeaders.Add("X-RAC-CSRF", "1");
+                http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", issued["ana"].Token);
+                using (var deniedBibliography = await http.PostAsJsonAsync(
+                    $"/api/agents/me/collective-bibliography/{Guid.NewGuid()}", new { EvidenceId = "knowledge:1" }))
+                    Assert.Equal(HttpStatusCode.Forbidden, deniedBibliography.StatusCode);
+                http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", issued["rebeca"].Token);
+                using (var permissionCheck = await http.GetAsync("/api/agents/me/permissions"))
+                {
+                    Assert.Equal(HttpStatusCode.OK, permissionCheck.StatusCode);
+                    using var permissionJson = System.Text.Json.JsonDocument.Parse(await permissionCheck.Content.ReadAsStringAsync());
+                    Assert.Contains("research", permissionJson.RootElement.GetProperty("capabilities").EnumerateArray().Select(x => x.GetString()));
+                }
+                using (var allowedBibliography = await http.PostAsJsonAsync(
+                    $"/api/agents/me/collective-bibliography/{Guid.NewGuid()}", new { EvidenceId = "knowledge:1" }))
+                    Assert.NotEqual(HttpStatusCode.Forbidden, allowedBibliography.StatusCode);
+
                 var anaExecutor = new RacAnaAdvisoryCycle(null!, null!);
                 var rebecaExecutor = new RebecaMarketAdvisoryPublisher(null!, null!);
                 var carlosExecutor = new CarlosFinancialAdvisoryPublisher(null!, null!);

@@ -2,7 +2,7 @@
 
 ## Matriz implementada
 
-- Ana (`ana` / `COORDINATION`): `coordination`, `collective.review`, `memory.individual.read`, `organization.lifecycle.review`.
+- Ana (`ana` / `COORDINATION`): `coordination`, `collective.review`, `memory.individual.read`, `scientific.assessment.record`, `organization.lifecycle.review`.
 - Rebeca (`rebeca` / `RESEARCH`): `research`, `collective.review`, `memory.individual.read`, `evidence.inspect`, `bibliography.inspect`, `scientific.assessment.record`.
 - Carlos (`carlos` / `RISK`): `risk`, `collective.review`, `memory.individual.read`, `evidence.inspect`, `scientific.assessment.record`, `risk.assessment`.
 

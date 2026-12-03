@@ -77,6 +77,16 @@ public static class RacAgentAuthentication
           .AddPolicy("RacAgentEvidenceInspection", policy => policy.AddAuthenticationSchemes(Scheme)
             .RequireAuthenticatedUser().RequireClaim("rac_agent_authenticated", "true")
             .RequireClaim("rac_agent_capability", RacAgentCompetencies.EvidenceInspect));
+        services.AddAuthorizationBuilder()
+            .AddPolicy("RacAgentIndividualMemory", policy => policy.AddAuthenticationSchemes(Scheme)
+                .RequireAuthenticatedUser().RequireClaim("rac_agent_authenticated", "true")
+                .RequireClaim("rac_agent_capability", RacAgentCompetencies.IndividualMemoryRead))
+            .AddPolicy("RacAgentCollectiveReview", policy => policy.AddAuthenticationSchemes(Scheme)
+                .RequireAuthenticatedUser().RequireClaim("rac_agent_authenticated", "true")
+                .RequireClaim("rac_agent_capability", RacAgentCompetencies.CollectiveReview))
+            .AddPolicy("RacAgentScientificAssessment", policy => policy.AddAuthenticationSchemes(Scheme)
+                .RequireAuthenticatedUser().RequireClaim("rac_agent_authenticated", "true")
+                .RequireClaim("rac_agent_capability", RacAgentCompetencies.ScientificAssessment));
         return services;
     }
 
@@ -214,26 +224,26 @@ public static class RacAgentAuthentication
         }).RequireAuthorization("RacAgent");
 
         endpoints.MapGet("/api/agents/me/memory", ReadOwnMemoryAsync)
-            .RequireAuthorization("RacAgent");
+            .RequireAuthorization("RacAgentIndividualMemory");
 
         endpoints.MapGet("/api/agents/me/collective-review-queue", ReadCollectiveQueueAsync)
-            .RequireAuthorization("RacAgent");
+            .RequireAuthorization("RacAgentCollectiveReview");
         endpoints.MapPost("/api/agents/me/collective-bibliography/{memoryId:guid}", InspectCollectiveBibliographyAsync)
-            .RequireAuthorization("RacAgent");
+            .RequireAuthorization("RacAgentResearch");
         endpoints.MapPost("/api/agents/me/collective-replay/{memoryId:guid}", InspectCollectiveReplayAsync)
-            .RequireAuthorization("RacAgent");
-        endpoints.MapPost("/api/agents/me/scientific-replay/{memoryId:guid}", InspectScientificReplayAsync).RequireAuthorization("RacAgent");
+            .RequireAuthorization("RacAgentCollectiveReview");
+        endpoints.MapPost("/api/agents/me/scientific-replay/{memoryId:guid}", InspectScientificReplayAsync).RequireAuthorization("RacAgentCollectiveReview");
         endpoints.MapPost("/api/agents/me/scientific-assessment/{memoryId:guid}", InspectScientificAssessmentAsync)
-            .RequireAuthorization("RacAgent");        endpoints.MapPost("/api/agents/me/scientific-assessments/{memoryId:guid}",RecordScientificAssessmentAsync)
-            .RequireAuthorization("RacAgent");
-        endpoints.MapGet("/api/agents/me/human-scientific-review-packet/{memoryId:guid}",ReadHumanScientificReviewPacketAsync).RequireAuthorization("RacAgent");
-        endpoints.MapGet("/api/agents/me/independent-reviewer-declarations/{memoryId:guid}",ReadIndependentReviewerDeclarationsAsync).RequireAuthorization("RacAgent");
-        endpoints.MapPost("/api/agents/me/independent-reviewer-declarations/{memoryId:guid}",RecordIndependentReviewerDeclarationAsync).RequireAuthorization("RacAgent");
-        endpoints.MapGet("/api/agents/me/scientific-consensus/{memoryId:guid}",ReadScientificConsensusAsync).RequireAuthorization("RacAgent");
+            .RequireAuthorization("RacAgentCollectiveReview");        endpoints.MapPost("/api/agents/me/scientific-assessments/{memoryId:guid}",RecordScientificAssessmentAsync)
+            .RequireAuthorization("RacAgentScientificAssessment");
+        endpoints.MapGet("/api/agents/me/human-scientific-review-packet/{memoryId:guid}",ReadHumanScientificReviewPacketAsync).RequireAuthorization("RacAgentCollectiveReview");
+        endpoints.MapGet("/api/agents/me/independent-reviewer-declarations/{memoryId:guid}",ReadIndependentReviewerDeclarationsAsync).RequireAuthorization("RacAgentCollectiveReview");
+        endpoints.MapPost("/api/agents/me/independent-reviewer-declarations/{memoryId:guid}",RecordIndependentReviewerDeclarationAsync).RequireAuthorization("RacAgentCollectiveReview");
+        endpoints.MapGet("/api/agents/me/scientific-consensus/{memoryId:guid}",ReadScientificConsensusAsync).RequireAuthorization("RacAgentCollectiveReview");
         endpoints.MapGet("/api/agents/me/scientific-assessments/{memoryId:guid}",ReadScientificAssessmentsAsync)
-            .RequireAuthorization("RacAgent");
+            .RequireAuthorization("RacAgentCollectiveReview");
         endpoints.MapPost("/api/agents/me/collective-reviews/{memoryId:guid}", RequestCollectiveReviewAsync)
-            .RequireAuthorization("RacAgent");
+            .RequireAuthorization("RacAgentCollectiveReview");
         return endpoints;
     }
     public static async Task<IResult> ReadOwnMemoryAsync(
