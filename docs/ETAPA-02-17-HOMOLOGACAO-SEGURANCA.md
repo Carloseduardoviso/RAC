@@ -91,3 +91,6 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Regressao apos rollback Web: processo 26708 concluido exit 0, 808 aprovados, 0 falhas, 6 ignorados, 814 total, 3m26s de testes. API e SQL preservados. Chaves DataProtection atualmente no filesystem do container, sem volume dedicado; persistencia apos recriacao e criptografia em repouso nao homologadas.
 
 - Overlay opcional compose.alertmanager.email.yaml preparado e validado com compose config --quiet, sem ativacao. Configuracao e senha SMTP devem ser arquivos locais externos ao Git, montados somente leitura. Caminhos ficticios usados apenas na validacao estrutural; entrega real pendente.
+
+- Processo 31144: 20 testes focados PAPER/Testnet/HTTP aprovados, zero falhas ou skips, exit 0. Consulta operacional somente leitura: TestnetOrders=0, RiskLocks ativos=1, PaperAccounts=1. Nao comprova retomada autorizada nem libera bloqueio.
+- Overlay opcional compose.api.keys.yaml validado estruturalmente com compose config --quiet. Nao ativado: requer diretorio protegido, migracao segura das chaves existentes, permissoes UID 1654 e criptografia em repouso. Nao representa homologacao de persistencia.

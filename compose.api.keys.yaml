@@ -1,0 +1,6 @@
+# Optional local persistence; requires a protected, pre-provisioned key directory.
+# Do not enable before reviewing key migration and encryption at rest.
+services:
+  api:
+    volumes:
+      - "${RAC_API_KEY_DIRECTORY:?Set protected API key directory}:/home/app/.aspnet/DataProtection-Keys"
