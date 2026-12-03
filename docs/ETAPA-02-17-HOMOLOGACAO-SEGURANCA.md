@@ -192,3 +192,5 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 - Host 080001325ADPLAN: tarefas RAC-SQL-Backup-Daily e RAC-SQL-Backup-Monitor registradas e executadas com resultado 0. Backup cifrado de 872512 bytes; SHA256, HMAC e AES verificados.
 - Ensaio processo 31236: RESTORE DATABASE com CHECKSUM e MOVE exclusivos, 962 paginas, DBCC CHECKDB sem erros, 38 tabelas restauradas, zero Orders e TestnetOrders na copia, zero Orders no original. Banco temporario removido, DB_ID NULL. Sem substituicao do original.
 - Modulo aceita destino de restauracao opcional sem sobrescrita. Rotina de ensaio ainda nao empacotada em script dedicado. Offsite deferido; producao nao homologada.
+
+- Script reutilizavel tools/Test-RacSqlBackupRestore.ps1 criado e executado (processo 26224, exit 0): SHA256, HMAC/AES, VERIFYONLY, RESTORE com MOVE exclusivo, CHECKDB, 38 tabelas, zero Orders/TestnetOrders e limpeza do banco temporario confirmada. Escopo exclusivo de ensaio local.
