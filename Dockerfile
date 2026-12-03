@@ -19,4 +19,5 @@ COPY --from=build /app/adminsetup /app/adminsetup
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 USER $APP_UID
+RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chmod 700 /home/app/.aspnet/DataProtection-Keys
 ENTRYPOINT ["dotnet", "RAC.Api.dll"]
