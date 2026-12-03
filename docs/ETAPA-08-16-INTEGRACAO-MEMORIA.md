@@ -227,3 +227,13 @@ Teste adicional cancela o token do solicitante durante a requisicao HTTP, distin
 - Testes dirigidos: 4 aprovados; teste HTTP Kestrel com token emitido e revogado: 1 aprovado.
 - Consenso documental nao constitui validacao cientifica independente. Compartilhamento e trading permanecem bloqueados.
 - Banco descartavel utilizado nos testes; nenhuma migration operacional aplicada.
+
+## 08.16.05.09 - Triagem independente e decisao humana auditavel
+
+Implementados triagem declaratoria de independencia, auditoria append-only de declaracoes, historico autenticado, pacote de revisao vinculado ao SHA-256 da fonte e dos registros de avaliacao, e registro de decisao humana em transacao serializavel.
+
+A API POST /api/research/human-scientific-decisions/{memoryId} exige RacSession, perfil Administrator ou RiskReviewer, usuario ativo no SQL e X-RAC-CSRF. A decisao aceita apenas ACCEPT_FOR_FURTHER_REVIEW ou REJECT, com justificativa e digest atual. O indice unico impede duplicidade por memoria, pacote e usuario. Os triggers SQL impedem UPDATE e DELETE.
+
+Testes direcionados e HTTP de ponta a ponta aprovados em LocalDB descartavel, incluindo login, agente bloqueado, operador bloqueado, CSRF ausente, pacote desatualizado, registro autorizado, duplicidade e usuario desativado. Regressao integral aprovada: 853 aprovados, 6 ignorados, 0 falhas, 859 total, 4m20s, exit code 0. Os seis testes especiais exigem execucao especifica.
+
+Limites: declaracao externa nao comprova identidade ou independencia; consenso documental e aceite humano para revisao posterior nao constituem validacao cientifica. Compartilhamento e negociacao permanecem bloqueados. O pacote ainda depende de verificacao independente efetiva. Nenhuma migration operacional, ativacao de agentes reais ou ordem financeira realizada. Desenvolvimento no computador secundario.

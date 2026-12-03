@@ -56,6 +56,8 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<IndependentResearchFreezeRecord> IndependentResearchFreezes => Set<IndependentResearchFreezeRecord>();
     public DbSet<IndependentResearchEvidenceRecord> IndependentResearchEvidence => Set<IndependentResearchEvidenceRecord>();
     public DbSet<RacCollectiveMemoryReviewRecord> CollectiveMemoryReviews => Set<RacCollectiveMemoryReviewRecord>();
+    public DbSet<RacHumanScientificDecisionRecord> HumanScientificDecisions => Set<RacHumanScientificDecisionRecord>();
+    public DbSet<RacIndependentReviewerDeclarationRecord> IndependentReviewerDeclarations => Set<RacIndependentReviewerDeclarationRecord>();
     public DbSet<RacScientificAssessmentRecord> ScientificAssessments => Set<RacScientificAssessmentRecord>();
     public DbSet<RacCollectiveMemoryRecord> CollectiveMemory => Set<RacCollectiveMemoryRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
@@ -70,6 +72,8 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     {
         GuardResearchFreezes();
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
+        if(ChangeTracker.Entries<RacHumanScientificDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Human scientific decisions are append-only.");
+        if(ChangeTracker.Entries<RacIndependentReviewerDeclarationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent reviewer declarations are append-only.");
         if(ChangeTracker.Entries<RacScientificAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Scientific assessment audit is append-only.");
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
@@ -77,6 +81,8 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     {
         GuardResearchFreezes();
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
+        if(ChangeTracker.Entries<RacHumanScientificDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Human scientific decisions are append-only.");
+        if(ChangeTracker.Entries<RacIndependentReviewerDeclarationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent reviewer declarations are append-only.");
         if(ChangeTracker.Entries<RacScientificAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Scientific assessment audit is append-only.");
         return base.SaveChangesAsync(acceptAllChangesOnSuccess,cancellationToken);
     }
@@ -90,6 +96,31 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.Property(x=>x.EvidenceId).HasMaxLength(128).IsRequired();
             e.HasOne<RacCollectiveMemoryRecord>().WithMany().HasForeignKey(x=>x.MemoryId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.ReviewerId).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<RacHumanScientificDecisionRecord>(e=>{
+            e.ToTable("HumanScientificDecisions",t=>{t.HasTrigger("TR_HumanScientificDecisions_AppendOnly");t.HasCheckConstraint("CK_HumanScientificDecisions_Decision","[Decision] IN ('ACCEPT_FOR_FURTHER_REVIEW','REJECT')");});
+            e.HasKey(x=>x.Id);
+            e.Property(x=>x.EvidenceId).HasMaxLength(128).IsRequired();
+            e.Property(x=>x.PacketDigest).HasColumnType("char(64)").IsRequired();
+            e.Property(x=>x.HumanReviewerId).HasMaxLength(128).IsRequired();
+            e.Property(x=>x.Decision).HasMaxLength(32).IsRequired();
+            e.Property(x=>x.Justification).HasMaxLength(4000).IsRequired();
+            e.HasIndex(x=>new {x.MemoryId,x.RecordedUtc});
+            e.HasIndex(x=>new {x.MemoryId,x.PacketDigest,x.HumanReviewerId}).IsUnique();
+            e.HasOne<RacCollectiveMemoryRecord>().WithMany().HasForeignKey(x=>x.MemoryId).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<RacIndependentReviewerDeclarationRecord>(e=>{
+            e.ToTable("IndependentReviewerDeclarations",t=>{t.HasTrigger("TR_IndependentReviewerDeclarations_AppendOnly");t.HasCheckConstraint("CK_IndependentReviewerDeclarations_Status","[ScreeningStatus] IN ('DECLARED_UNVERIFIED','SCREENING_BLOCKED')");});
+            e.HasKey(x=>x.Id);
+            e.Property(x=>x.SubmittedBy).HasMaxLength(80).IsRequired();
+            e.Property(x=>x.EvidenceId).HasMaxLength(128).IsRequired();
+            e.Property(x=>x.SourceSha256).HasColumnType("char(64)").IsRequired();
+            e.Property(x=>x.ScreeningStatus).HasMaxLength(32).IsRequired();
+            e.Property(x=>x.DeclarationJson).HasMaxLength(8000).IsRequired();
+            e.Property(x=>x.ReasonsJson).HasMaxLength(1000).IsRequired();
+            e.HasIndex(x=>new {x.MemoryId,x.RecordedUtc});
+            e.HasOne<RacCollectiveMemoryRecord>().WithMany().HasForeignKey(x=>x.MemoryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.SubmittedBy).OnDelete(DeleteBehavior.Restrict);
         });
         model.Entity<RacScientificAssessmentRecord>(e=>{
             e.ToTable("ScientificAssessments",t=>{t.HasTrigger("TR_ScientificAssessments_AppendOnly"); t.HasCheckConstraint("CK_ScientificAssessments_Status","[AssessmentStatus] IN ('INCOMPLETE','DOCUMENTED_UNVERIFIED')");});

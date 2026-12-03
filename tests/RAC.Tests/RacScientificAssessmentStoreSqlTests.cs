@@ -95,6 +95,67 @@ public sealed class RacScientificAssessmentStoreSqlTests
             Assert.Equal("DOCUMENTED_CONSENSUS_UNVERIFIED",consensus.State);
             Assert.False(consensus.SharingAuthorized);
             Assert.False(consensus.TradingAuthorized);
+            var packetInspection=new RacHumanScientificReviewInspection(factory);
+            var initialBinding=await binding.ResolveAsync(memoryId,"ana","knowledge:"+knowledgeId,default);
+            Assert.NotNull(initialBinding);
+            var initialDeclaration=new RAC.Application.RacIndependentReviewerScreening.Declaration("external",initialBinding.ContentSha256,"University","reference",false,false,false);
+            var emptyPacket=await packetInspection.PrepareAsync(memoryId,"ana","knowledge:"+knowledgeId,default);
+            Assert.Equal("BLOCKED",emptyPacket!.State);
+            var packetStore=new RacIndependentReviewerDeclarationStore(factory);
+            await packetStore.RecordAsync(initialBinding,initialDeclaration,default);
+            var packet=await packetInspection.PrepareAsync(memoryId,"ana","knowledge:"+knowledgeId,default);
+            Assert.Equal("HUMAN_INSPECTION_REQUIRED",packet!.State);
+            Assert.False(packet.TradingAuthorized);
+            await store.RecordAsync(initialBinding,assessment with {Results="updated"}, "DOCUMENTED_UNVERIFIED",default);
+            var updatedPacket=await packetInspection.PrepareAsync(memoryId,"ana","knowledge:"+knowledgeId,default);
+            Assert.NotEqual(packet.Digest,updatedPacket!.Digest);
+            var humanId=Guid.NewGuid();
+            var operatorId=Guid.NewGuid();
+            var disabledId=Guid.NewGuid();
+            await using(var usersDb=new RacDbContext(options))
+            {
+                usersDb.Users.AddRange(
+                    new RAC.Domain.RacUser {Id=humanId,UserName="review-fixture",NormalizedUserName="REVIEW-FIXTURE",PasswordHash="test-only",Role=RAC.Domain.RacRoles.RiskReviewer},
+                    new RAC.Domain.RacUser {Id=operatorId,UserName="operator-fixture",NormalizedUserName="OPERATOR-FIXTURE",PasswordHash="test-only",Role=RAC.Domain.RacRoles.Operator},
+                    new RAC.Domain.RacUser {Id=disabledId,UserName="disabled-fixture",NormalizedUserName="DISABLED-FIXTURE",PasswordHash="test-only",Role=RAC.Domain.RacRoles.Administrator,Enabled=false});
+                await usersDb.SaveChangesAsync();
+            }
+            var decisionStore=new RacHumanScientificDecisionStore(factory);
+            var decisionRequest=new RAC.Application.RacHumanScientificDecision.Request(updatedPacket.Digest!,"REJECT","Synthetic human review");
+            Assert.Equal("HUMAN_AUTHORIZATION_REQUIRED",(await decisionStore.RecordAsync(memoryId,"knowledge:"+knowledgeId,decisionRequest,humanId.ToString("D"),false,default)).State);
+            Assert.Equal("HUMAN_AUTHORIZATION_REQUIRED",(await decisionStore.RecordAsync(memoryId,"knowledge:"+knowledgeId,decisionRequest,"ana",true,default)).State);
+            Assert.Equal("PACKET_NOT_CURRENT",(await decisionStore.RecordAsync(memoryId,"knowledge:"+knowledgeId,decisionRequest with {PacketDigest=packet.Digest!},humanId.ToString("D"),true,default)).State);
+            Assert.Equal("HUMAN_AUTHORIZATION_REQUIRED",(await decisionStore.RecordAsync(memoryId,"knowledge:"+knowledgeId,decisionRequest,operatorId.ToString("D"),true,default)).State);
+            Assert.Equal("HUMAN_AUTHORIZATION_REQUIRED",(await decisionStore.RecordAsync(memoryId,"knowledge:"+knowledgeId,decisionRequest,disabledId.ToString("D"),true,default)).State);
+            Assert.Equal("HUMAN_AUTHORIZATION_REQUIRED",(await decisionStore.RecordAsync(memoryId,"knowledge:"+knowledgeId,decisionRequest,Guid.NewGuid().ToString("D"),true,default)).State);
+            var recordedDecision=await decisionStore.RecordAsync(memoryId,"knowledge:"+knowledgeId,decisionRequest,humanId.ToString("D"),true,default);
+            Assert.Equal("HUMAN_REJECTION_RECORDED",recordedDecision.State);
+            Assert.False(recordedDecision.ScientificValidated);
+            Assert.False(recordedDecision.SharingAuthorized);
+            Assert.False(recordedDecision.TradingAuthorized);
+            Assert.Equal("DECISION_ALREADY_RECORDED",(await decisionStore.RecordAsync(memoryId,"knowledge:"+knowledgeId,decisionRequest,humanId.ToString("D"),true,default)).State);
+            await using(var decisionDb=new RacDbContext(options))
+            {
+                var decisionRow=new RAC.Domain.RacHumanScientificDecisionRecord {
+                    Id=Guid.NewGuid(),MemoryId=memoryId,EvidenceId="knowledge:"+knowledgeId,
+                    PacketDigest=updatedPacket.Digest!,HumanReviewerId="test-human",
+                    Decision="ACCEPT_FOR_FURTHER_REVIEW",Justification="Synthetic audit fixture",RecordedUtc=DateTimeOffset.UtcNow};
+                decisionDb.HumanScientificDecisions.Add(decisionRow);
+                await decisionDb.SaveChangesAsync();
+                decisionRow.Justification="changed";
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>decisionDb.SaveChangesAsync());
+            }
+            await using(var decisionDb=new RacDbContext(options))
+            {
+                Assert.Equal(2,await decisionDb.HumanScientificDecisions.CountAsync());
+                await Assert.ThrowsAsync<SqlException>(()=>decisionDb.Database.ExecuteSqlRawAsync("UPDATE rac.HumanScientificDecisions SET Justification='changed'"));
+                await Assert.ThrowsAsync<SqlException>(()=>decisionDb.Database.ExecuteSqlRawAsync("DELETE FROM rac.HumanScientificDecisions"));
+                var original=await decisionDb.HumanScientificDecisions.AsNoTracking().SingleAsync(x=>x.HumanReviewerId=="test-human");
+                Assert.Equal("Synthetic audit fixture",original.Justification);
+                original.Id=Guid.NewGuid();
+                decisionDb.HumanScientificDecisions.Add(original);
+                await Assert.ThrowsAsync<DbUpdateException>(()=>decisionDb.SaveChangesAsync());
+            }
             var stale = await binding.ResolveAsync(memoryId, "ana", "knowledge:" + knowledgeId, default);
             Assert.NotNull(stale);
             await using (var db = new RacDbContext(options))
@@ -103,6 +164,48 @@ public sealed class RacScientificAssessmentStoreSqlTests
                 source.Evidence += " changed";
                 await db.SaveChangesAsync();
             }
+            var inspection=new RacIndependentReviewerInspection(factory);
+            var current=await binding.ResolveAsync(memoryId,"ana","knowledge:"+knowledgeId,default);
+            Assert.NotNull(current);
+            var declaration=new RAC.Application.RacIndependentReviewerScreening.Declaration("external",current.ContentSha256,"University","reference",false,false,false);
+            var screened=await inspection.InspectAsync(memoryId,"ana","knowledge:"+knowledgeId,declaration,default);
+            Assert.NotNull(screened);
+            Assert.Equal("DECLARED_UNVERIFIED",screened.State);
+            Assert.False(screened.IndependenceVerified);
+            var internalReviewer=await inspection.InspectAsync(memoryId,"ana","knowledge:"+knowledgeId,declaration with {ReviewerId="gabriel"},default);
+            Assert.Contains("REVIEWER_NOT_INDEPENDENT",internalReviewer!.Reasons);
+            var outdated=await inspection.InspectAsync(memoryId,"ana","knowledge:"+knowledgeId,declaration with {SourceSha256=stale!.ContentSha256},default);
+            Assert.Contains("SOURCE_NOT_BOUND",outdated!.Reasons);
+            var declarationStore=new RacIndependentReviewerDeclarationStore(factory);
+            var receipt=await declarationStore.RecordAsync(current!,declaration,default);
+            Assert.Equal("DECLARED_UNVERIFIED",receipt.State);
+            Assert.False(receipt.IndependenceVerified);
+            Assert.False(receipt.ScientificValidated);
+            Assert.False(receipt.SharingAuthorized);
+            Assert.False(receipt.TradingAuthorized);
+            var blocked=await declarationStore.RecordAsync(current!,declaration with {ReviewerId="gabriel"},default);
+            Assert.Equal("SCREENING_BLOCKED",blocked.State);
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>declarationStore.RecordAsync(stale!,declaration,default));
+            await using(var auditDb=new RacDbContext(options))
+            {
+                var row=await auditDb.IndependentReviewerDeclarations.SingleAsync(x=>x.Id==receipt.Id);
+                Assert.Equal("ana",row.SubmittedBy);
+                Assert.Equal(current!.ContentSha256,row.SourceSha256);
+                Assert.Equal(3,await auditDb.IndependentReviewerDeclarations.CountAsync());
+                row.ScreeningStatus="SCREENING_BLOCKED";
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>auditDb.SaveChangesAsync());
+            }
+            await using(var auditDb=new RacDbContext(options))
+            {
+                await Assert.ThrowsAsync<SqlException>(()=>auditDb.Database.ExecuteSqlRawAsync("UPDATE rac.IndependentReviewerDeclarations SET ScreeningStatus='SCREENING_BLOCKED'"));
+                await Assert.ThrowsAsync<SqlException>(()=>auditDb.Database.ExecuteSqlRawAsync("DELETE FROM rac.IndependentReviewerDeclarations"));
+                Assert.Equal(3,await auditDb.IndependentReviewerDeclarations.CountAsync());
+                Assert.False(await auditDb.CollectiveMemoryReviews.AnyAsync());
+                Assert.False(await auditDb.TestnetOrders.AnyAsync());
+            }
+            Assert.Null(await inspection.InspectAsync(memoryId,"ana","knowledge:0",declaration,default));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>inspection.InspectAsync(memoryId,"gabriel","knowledge:"+knowledgeId,declaration,default));
+
             await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 store.RecordAsync(stale!, assessment, "DOCUMENTED_UNVERIFIED", default));
         }

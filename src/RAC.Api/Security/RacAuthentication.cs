@@ -20,6 +20,7 @@ public static class RacAuthentication
     public static IServiceCollection AddRacAuthentication(this IServiceCollection services, bool development)
     {
         services.AddSingleton<IPasswordHasher<RacUser>, PasswordHasher<RacUser>>();
+        services.AddScoped<RacHumanScientificDecisionStore>();
         services.AddAuthentication(Scheme).AddCookie(Scheme, options =>
         {
             options.Cookie.Name = "RAC.Session";
@@ -58,6 +59,7 @@ public static class RacAuthentication
         });
 
         services.AddAuthorizationBuilder()
+            .AddPolicy("RacHumanScientificReviewer", p => p.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser().RequireRole(RacRoles.Administrator,RacRoles.RiskReviewer))
             .AddPolicy("RacOperator", p => p.RequireAuthenticatedUser()
                 .RequireRole(RacRoles.Administrator, RacRoles.Operator))
             .AddPolicy("RacRiskReviewer", p => p.RequireAuthenticatedUser()
@@ -104,6 +106,7 @@ public static class RacAuthentication
 
     public static IEndpointRouteBuilder MapRacAuthentication(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapPost("/api/research/human-scientific-decisions/{memoryId:guid}",RecordHumanScientificDecisionAsync).RequireAuthorization("RacHumanScientificReviewer");
         endpoints.MapGet("/api/auth/me", (ClaimsPrincipal user) => Results.Ok(new
         {
             userName = user.Identity?.Name,
@@ -122,6 +125,24 @@ public static class RacAuthentication
         return endpoints;
     }
 
+    public sealed record HumanScientificDecisionRequest(string EvidenceId,RAC.Application.RacHumanScientificDecision.Request? Decision);
+    public static async Task<IResult> RecordHumanScientificDecisionAsync(Guid memoryId,HumanScientificDecisionRequest request,HttpContext context,RacHumanScientificDecisionStore store,CancellationToken ct)
+    {
+        var identities=context.User.Identities.Where(i=>i.IsAuthenticated && i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1 || context.User.Identities.Count(i=>i.IsAuthenticated)!=1) return Results.Unauthorized();
+        var identity=identities[0];
+        if(!Guid.TryParse(identity.FindFirst(ClaimTypes.NameIdentifier)?.Value,out var userId)) return Results.Unauthorized();
+        if(identity.FindFirst(ClaimTypes.Role)?.Value is not (RacRoles.Administrator or RacRoles.RiskReviewer)) return Results.StatusCode(403);
+        if(!string.Equals(context.Request.Headers[CsrfHeader],"1",StringComparison.Ordinal)) return Results.StatusCode(403);
+        if(memoryId==Guid.Empty || request.Decision is null || string.IsNullOrWhiteSpace(request.EvidenceId) || request.EvidenceId.Length>128 || request.EvidenceId.Any(char.IsControl)) return Results.BadRequest();
+        var result=await store.RecordAsync(memoryId,request.EvidenceId,request.Decision,userId.ToString("D"),true,ct);
+        return result.State switch {
+            "HUMAN_AUTHORIZATION_REQUIRED"=>Results.StatusCode(403),
+            "INVALID_DECISION"=>Results.BadRequest(result),
+            "HUMAN_REJECTION_RECORDED" or "HUMAN_REVIEW_ACCEPTANCE_RECORDED"=>Results.Json(result,statusCode:201),
+            _=>Results.Conflict(result)
+        };
+    }
     private static async Task<IResult> LoginAsync(
         RacLoginRequest request,
         HttpContext context,
