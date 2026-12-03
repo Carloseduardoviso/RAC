@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -47,6 +47,7 @@ public static class RacAgentAuthentication
     public static IServiceCollection AddRacAgentAuthentication(this IServiceCollection services)
     {
         services.AddScoped<RacAgentCredentialStore>();
+        services.AddScoped<RacIndividualMemoryReader>();
         services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RacAgentAuthenticationHandler>(
             Scheme, _ => { });
         services.AddAuthorizationBuilder().AddPolicy("RacAgent", policy =>
@@ -93,6 +94,20 @@ public static class RacAgentAuthentication
             tradingAuthorized = false
         })).RequireAuthorization("RacAgent");
 
+        endpoints.MapGet("/api/agents/me/memory", ReadOwnMemoryAsync)
+            .RequireAuthorization("RacAgent");
+
         return endpoints;
+    }
+    public static async Task<IResult> ReadOwnMemoryAsync(
+        ClaimsPrincipal agent, RacIndividualMemoryReader reader, CancellationToken ct, int limit = 100)
+    {
+        var identity = agent.Identities.SingleOrDefault(i => i.IsAuthenticated && i.AuthenticationType == Scheme);
+        var id = identity?.FindFirst("rac_agent_id")?.Value;
+        if (string.IsNullOrWhiteSpace(id) || identity?.FindFirst("rac_agent_authenticated")?.Value != "true"
+            || identity.FindFirst(ClaimTypes.NameIdentifier)?.Value != id)
+            return Results.Unauthorized();
+        if (limit is < 1 or > 500) return Results.BadRequest(new { error = "Limit must be between 1 and 500." });
+        return Results.Ok(await reader.ReadSnapshotAsync(id, limit, ct));
     }
 }

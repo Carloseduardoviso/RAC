@@ -1,0 +1,66 @@
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using RAC.Api.Security;
+using RAC.Infrastructure;
+using RAC.Domain;
+
+namespace RAC.Tests;
+
+public sealed class RacAgentMemoryEndpointTests
+{
+    private sealed class Factory(DbContextOptions<RacDbContext> options):IDbContextFactory<RacDbContext>
+    { public RacDbContext CreateDbContext()=>new(options); }
+    private static ClaimsPrincipal Agent(string id, string scheme = RacAgentAuthentication.Scheme, string? subject = null) =>
+        new(new ClaimsIdentity(new[] { new Claim("rac_agent_id",id), new Claim("rac_agent_authenticated","true"), new Claim(ClaimTypes.NameIdentifier,subject ?? id) },scheme));
+
+    [Fact]
+    public async Task RouteRequiresAgentPolicyAndRejectsInvalidIdentities()
+    {
+        var builder=WebApplication.CreateBuilder();
+        builder.Services.AddDbContextFactory<RacDbContext>(o=>o.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=Unused;Integrated Security=True"));
+        builder.Services.AddRacAgentAuthentication();
+        await using var app=builder.Build();
+        app.MapRacAgentAuthentication();
+        var endpoint=Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(x=>x.Endpoints).OfType<RouteEndpoint>(),x=>x.RoutePattern.RawText=="/api/agents/me/memory");
+        Assert.Equal("RacAgent",endpoint.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
+        Assert.Equal(new[]{"GET"},endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods);
+        var policy=await app.Services.GetRequiredService<IAuthorizationPolicyProvider>().GetPolicyAsync("RacAgent");
+        Assert.Equal(new[]{RacAgentAuthentication.Scheme},policy!.AuthenticationSchemes);
+        foreach(var principal in new[]{new ClaimsPrincipal(new ClaimsIdentity()),Agent("daniel","Cookies"),Agent("daniel",subject:"carlos")})
+            Assert.Equal(401,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadOwnMemoryAsync(principal,null!,default)).StatusCode);
+        foreach(var limit in new[]{0,501})
+            Assert.Equal(400,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadOwnMemoryAsync(Agent("daniel"),null!,default,limit)).StatusCode);
+    }
+
+    [Fact]
+    public async Task AuthenticatedIdentityReadsOnlyItsOwnHistory()
+    {
+        if(!OperatingSystem.IsWindows()) return;
+        var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_AGENT_MEMORY_TEST_"+Guid.NewGuid().ToString("N")+";Integrated Security=True;TrustServerCertificate=True").Options;
+        try
+        {
+            var a=Guid.NewGuid(); var b=Guid.NewGuid();
+            await using(var db=new RacDbContext(options))
+            {
+                await db.Database.MigrateAsync();
+                db.AgentMessages.AddRange(new RacAgentMessageRecord{Id=a,CorrelationId=Guid.NewGuid(),Sender="daniel",Recipient="rebeca",Kind="Report",Content="A",CreatedUtc=DateTimeOffset.UtcNow},new RacAgentMessageRecord{Id=b,CorrelationId=Guid.NewGuid(),Sender="carlos",Recipient="ana",Kind="Report",Content="B",CreatedUtc=DateTimeOffset.UtcNow});
+                await db.SaveChangesAsync();
+            }
+            var reader=new RacIndividualMemoryReader(new Factory(options));
+            foreach(var pair in new[]{("daniel",a),("carlos",b)})
+            {
+                var result=await RacAgentAuthentication.ReadOwnMemoryAsync(Agent(pair.Item1),reader,default);
+                Assert.Equal(200,((IStatusCodeHttpResult)result).StatusCode);
+                var snapshot=Assert.IsType<RacIndividualMemoryReader.Snapshot>(((IValueHttpResult)result).Value);
+                Assert.Equal(pair.Item1,snapshot.MemberId);
+                Assert.Equal(pair.Item2,Assert.Single(snapshot.Messages).Id);
+            }
+        }
+        finally { await using var db=new RacDbContext(options); await db.Database.EnsureDeletedAsync(); }
+    }
+}

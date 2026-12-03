@@ -187,3 +187,11 @@ Teste adicional cancela o token do solicitante durante a requisicao HTTP, distin
 - Migracao 20261203023251_AgentCredentials gerada. Testes SQL aplicaram todas as migrations em LocalDB descartavel e validaram hash, token incorreto, rotacao, estado pausado, expiracao e revogacao.
 - Testes dirigidos: 2 aprovados, zero falhas. Regressao integral: 813 aprovados, 6 ignorados, zero falhas.
 - Limites ainda pendentes: nenhum worker/consumidor foi integrado para apresentar credenciais; nenhum agente foi ativado ou recebeu segredo; nao foi feita migracao no banco operacional. A integracao das identidades com memoria individual/coletiva permanece para os blocos seguintes. Nenhuma ordem foi enviada.
+
+## 08.16.05.06 - Memoria individual autenticada
+- GET /api/agents/me/memory exige politica RacAgent e deriva o membro exclusivamente da identidade autenticada, sem parametro de membro.
+- Consulta transacional somente leitura de mensagens e tarefas; limite padrao 100 por categoria, intervalo 1 a 500.
+- Testes de metadados da rota e invocacao direta verificam identidades anonima, humana e divergente, limites e isolamento em LocalDB descartavel.
+- Regressao integral no computador secundario 080001325ADPLAN: 816 aprovados, 6 ignorados, zero falhas, 4m22s. Os seis ignorados sao testes externos opt-in e auxiliares de recuperacao.
+- Fluxo HTTP integral e homologacao operacional ainda pendentes. Nenhuma migracao operacional, credencial real ou ordem financeira.
+- Por decisao do usuario, configuracoes operacionais definitivas ficam exclusivamente no DESKTOP-MI73RHO.
