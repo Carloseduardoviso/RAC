@@ -82,3 +82,8 @@ Data da execução: 2026-12-02. Máquina: DESKTOP-MI73RHO. Estado: **parcial —
 - Corrigido carregamento inicial em index.html/app.js: formulario oculto ate resolucao da sessao, indicador de verificacao e cache bust v35. Sem alteracao de autorizacao no servidor.
 - Testes focados de autenticacao e homologacao HTTP: quatro aprovados, zero falhas, zero ignorados. Sintaxe JS e diff verificados apos ajuste do seletor. Validacao visual e implantacao ainda pendentes.
 - Implantacao Web bf6ce40 concluida em 10,65 s, exit 0. Imagem anterior preservada com tag rac-isolated-web:rollback-bf6ce40. HTML e JS atualizados confirmados via HTTPS local, auth/me anonimo 401. API e SQL nao recriados, health realOrdersEnabled=false e testnetOrderEnabled=false. Validacao visual pelo usuario e ensaio de rollback ainda pendentes.
+
+## Rollback Web e preparacao SMTP
+- Processo 26708: rollback Web e retorno a imagem atual aprovados, HTTPS e auth/me 401 em ambas as versoes, API e SQL com IDs e StartedAt inalterados, flags financeiras false. Regressao ainda em andamento na coleta desta evidencia.
+- Modelo SMTP com TLS obrigatorio, senha em arquivo externo e envio de resolucao preparado e validado com amtool. Nao ativado; servidor, remetente, destinatario e segredo local ainda precisam ser definidos. Backup externo sem destino definido.
+- Inspecao: volume Grafana presente; API sem volume dedicado para chaves; compose.env possui leitura adicional por CodexSandboxUsers. Nao foram alteradas ACLs nem credenciais.
