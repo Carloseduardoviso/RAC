@@ -1,0 +1,10 @@
+# Opt-in only after protected certificate provisioning and key-ring migration review.
+services:
+  api:
+    environment:
+      Rac__DataProtection__RequireEncryption: 'true'
+      Rac__DataProtection__CertificatePath: /run/secrets/rac_dp_certificate.pfx
+      Rac__DataProtection__PasswordFile: /run/secrets/rac_dp_password
+    volumes:
+      - "${RAC_DP_CERTIFICATE_FILE:?Set protected certificate file}:/run/secrets/rac_dp_certificate.pfx:ro"
+      - "${RAC_DP_PASSWORD_FILE:?Set protected password file}:/run/secrets/rac_dp_password:ro"
