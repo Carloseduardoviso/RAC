@@ -243,3 +243,12 @@ Limites: declaracao externa nao comprova identidade ou independencia; consenso d
 GET /api/research/human-scientific-review/{memoryId}?evidenceId=... disponibiliza fonte, hash, pacote, ultimas avaliacoes por revisor e declaracoes vinculadas, em transacao serializavel. Exige sessao humana Administrator ou RiskReviewer, usuario ativo e nao integrante da organizacao de agentes. Resposta no-store. Consulta somente leitura.
 
 Build da solucao aprovado: 0 erros e 0 avisos. Teste HTTP Kestrel aprovado (1 teste, 0 falhas, 0 ignorados), incluindo acesso anonimo, agente, operador, revisor autorizado, digest identico ao pacote, tres avaliacoes, declaracao, fonte inexistente, decisao posterior e usuario desativado. Sem autorizacao cientifica, compartilhamento ou negociacao. Interface grafica e homologacao operacional ainda pendentes.
+
+### Interface de revisao cientifica - consulta, fila e historico (03/12/2026)
+
+- Pagina /scientific-review.html e JavaScript /scientific-review.js: selecao de ate 100 memorias recentes, consulta da fonte e do SHA-256, pacote, avaliacoes documentais, declaracoes, historico das 100 decisoes recentes e decisao humana com justificativa. Pacote incompleto nao habilita registro de decisao.
+- API: GET /api/research/human-scientific-queue autenticado para Administrator ou RiskReviewer, limite 100; GET /api/research/human-scientific-review/{memoryId}?evidenceId=... agrega historico em consulta serializavel. Historico nao altera tabelas append-only.
+- Proxy RAC.Web: somente rotas cientificas nominalmente autorizadas (GET fila, GET memoria UUID com um evidenceId, POST decisao UUID); encaminhamento explicito de cookie RacSession e X-RAC-CSRF, resposta no-store; demais rotas continuam bloqueadas.
+- Validacoes: build RAC.slnx 0 erros e 0 avisos; node --check aprovado; teste Kestrel HTTP de fila, acesso anonimo/agente/operador, revisor autorizado, usuario desativado, revisao, decisao e historico aprovado. Suite dirigida adicional: 5 aprovados, 0 falhas, 0 ignorados.
+- Pendente: homologacao visual em navegador e proxy realmente iniciado contra a API no ambiente principal, testes de interface automatizados, paginacao e validacao cientifica independente real. O aceite humano significa apenas revisao posterior; nunca habilita negociacao ou compartilhamento.
+- Nenhuma configuracao operacional do computador principal foi alterada. Nenhuma ordem Binance ou Testnet enviada.

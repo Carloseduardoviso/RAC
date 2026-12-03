@@ -6,7 +6,22 @@ namespace RAC.Infrastructure;
 // Server-side caller must establish human authorization; no agent endpoint may invoke this.
 public sealed class RacHumanScientificDecisionStore(IDbContextFactory<RacDbContext> factory)
 {
-    public sealed record ReviewDetails(Guid MemoryId,string EvidenceId,string SourceSha256,RacHumanScientificReviewPacket.Packet Packet,System.Text.Json.JsonElement Source,IReadOnlyList<RacScientificAssessmentRecord> Assessments,IReadOnlyList<RacIndependentReviewerDeclarationRecord> Declarations);
+    public sealed record ReviewQueueItem(Guid MemoryId,string EvidenceId,string RegisteredBy,DateTimeOffset CreatedUtc);
+    public async Task<IReadOnlyList<ReviewQueueItem>> ListAsync(Guid userId,int limit,CancellationToken ct)
+    {
+        if(limit is <1 or >100) throw new ArgumentOutOfRangeException(nameof(limit));
+        await using var db=await factory.CreateDbContextAsync(ct);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var user=await db.Users.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==userId,ct);
+        var humanId=userId.ToString("D");
+        if(user is null || !user.Enabled || user.Role is not (RacRoles.Administrator or RacRoles.RiskReviewer) || await db.OrganizationMembers.AnyAsync(x=>x.Id==humanId,ct)) throw new UnauthorizedAccessException();
+        var rows=await db.CollectiveMemory.AsNoTracking().Where(x=>(x.KnowledgeId!=null && x.ExecutionId==null)||(x.KnowledgeId==null && x.ExecutionId!=null)).OrderByDescending(x=>x.CreatedUtc).ThenByDescending(x=>x.Id).Take(limit).ToListAsync(ct);
+        var result=rows.Select(x=>new ReviewQueueItem(x.Id,x.KnowledgeId is long id?"knowledge:"+id.ToString(System.Globalization.CultureInfo.InvariantCulture):"execution:"+x.ExecutionId,x.RegisteredBy,x.CreatedUtc)).ToArray();
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
+    public sealed record ReviewDetails(Guid MemoryId,string EvidenceId,string SourceSha256,RacHumanScientificReviewPacket.Packet Packet,System.Text.Json.JsonElement Source,IReadOnlyList<RacScientificAssessmentRecord> Assessments,IReadOnlyList<RacIndependentReviewerDeclarationRecord> Declarations,IReadOnlyList<RacHumanScientificDecisionRecord> Decisions);
     public async Task<ReviewDetails?> ReadAsync(Guid memoryId,string evidenceId,Guid userId,CancellationToken ct)
     {
         await using var db=await factory.CreateDbContextAsync(ct);
@@ -25,7 +40,8 @@ public sealed class RacHumanScientificDecisionStore(IDbContextFactory<RacDbConte
         var packet=await RacHumanScientificReviewInspection.PrepareWithinTransactionAsync(db,memoryId,canonical,hash,ct);
         var assessments=await db.ScientificAssessments.AsNoTracking().Where(x=>x.MemoryId==memoryId && x.EvidenceId==canonical && x.SourceSha256==hash).GroupBy(x=>x.ReviewerId).Select(g=>g.OrderByDescending(x=>x.RecordedUtc).ThenByDescending(x=>x.Id).First()).ToListAsync(ct);
         var declarations=await db.IndependentReviewerDeclarations.AsNoTracking().Where(x=>x.MemoryId==memoryId && x.EvidenceId==canonical && x.SourceSha256==hash).OrderBy(x=>x.Id).ToListAsync(ct);
-        var details=new ReviewDetails(memoryId,canonical,hash,packet,System.Text.Json.JsonSerializer.SerializeToElement(source),assessments.OrderBy(x=>x.Id).ToArray(),declarations);
+        var decisions=await db.HumanScientificDecisions.AsNoTracking().Where(x=>x.MemoryId==memoryId && x.EvidenceId==canonical).OrderByDescending(x=>x.RecordedUtc).ThenByDescending(x=>x.Id).Take(100).ToListAsync(ct);
+        var details=new ReviewDetails(memoryId,canonical,hash,packet,System.Text.Json.JsonSerializer.SerializeToElement(source),assessments.OrderBy(x=>x.Id).ToArray(),declarations,decisions);
         await tx.CommitAsync(ct);
         return details;
     }

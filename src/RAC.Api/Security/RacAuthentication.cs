@@ -106,6 +106,7 @@ public static class RacAuthentication
 
     public static IEndpointRouteBuilder MapRacAuthentication(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet("/api/research/human-scientific-queue",ListHumanScientificReviewsAsync).RequireAuthorization("RacHumanScientificReviewer");
         endpoints.MapGet("/api/research/human-scientific-review/{memoryId:guid}",ReadHumanScientificReviewAsync).RequireAuthorization("RacHumanScientificReviewer");
         endpoints.MapPost("/api/research/human-scientific-decisions/{memoryId:guid}",RecordHumanScientificDecisionAsync).RequireAuthorization("RacHumanScientificReviewer");
         endpoints.MapGet("/api/auth/me", (ClaimsPrincipal user) => Results.Ok(new
@@ -124,6 +125,18 @@ public static class RacAuthentication
             return Results.Ok(new { authenticated = false });
         }).RequireAuthorization();
         return endpoints;
+    }
+
+    public static async Task<IResult> ListHumanScientificReviewsAsync(HttpContext context,RacHumanScientificDecisionStore store,CancellationToken ct)
+    {
+        var identities=context.User.Identities.Where(i=>i.IsAuthenticated && i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1 || context.User.Identities.Count(i=>i.IsAuthenticated)!=1) return Results.Unauthorized();
+        var identity=identities[0];
+        if(!Guid.TryParse(identity.FindFirst(ClaimTypes.NameIdentifier)?.Value,out var userId)) return Results.Unauthorized();
+        if(identity.FindFirst(ClaimTypes.Role)?.Value is not (RacRoles.Administrator or RacRoles.RiskReviewer)) return Results.StatusCode(403);
+        context.Response.Headers.CacheControl="no-store";
+        try { return Results.Ok(await store.ListAsync(userId,100,ct)); }
+        catch(UnauthorizedAccessException) { return Results.StatusCode(403); }
     }
 
     public static async Task<IResult> ReadHumanScientificReviewAsync(Guid memoryId,string evidenceId,HttpContext context,RacHumanScientificDecisionStore store,CancellationToken ct)

@@ -33,7 +33,7 @@ app.UseStaticFiles();
 
 var getRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
-    "/api/ana/advisories", "/api/health", "/api/state", "/api/history", "/api/auth/me",
+    "/api/research/human-scientific-queue", "/api/ana/advisories", "/api/health", "/api/state", "/api/history", "/api/auth/me",
     "/api/research/shadow-dashboard", "/api/research/three-month-dashboard",
     "/api/research/overfit-screen", "/api/research/six-month-validation",
     "/api/research/frozen-decisions", "/api/research/robustness",
@@ -68,13 +68,26 @@ app.MapMethods("/api/{**path}", ["GET", "POST"], async (HttpContext context, IHt
         path["/api/risk/policies/".Length..^"/review".Length] is var policyId &&
         long.TryParse(policyId, out var parsedId) && parsedId > 0 &&
         policyId.Length <= 18 && policyId.All(char.IsAsciiDigit);
+    var scientificRead = path.StartsWith("/api/research/human-scientific-review/", StringComparison.OrdinalIgnoreCase) &&
+        Guid.TryParseExact(path["/api/research/human-scientific-review/".Length..], "D", out var reviewId) && reviewId != Guid.Empty;
+    var scientificDecision = path.StartsWith("/api/research/human-scientific-decisions/", StringComparison.OrdinalIgnoreCase) &&
+        Guid.TryParseExact(path["/api/research/human-scientific-decisions/".Length..], "D", out var decisionId) && decisionId != Guid.Empty;
     var permitted = HttpMethods.IsGet(context.Request.Method)
-        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath
-        : HttpMethods.IsPost(context.Request.Method) && (postRoutes.Contains(path) || policyReviewPath);
+        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead
+        : HttpMethods.IsPost(context.Request.Method) && (postRoutes.Contains(path) || policyReviewPath || scientificDecision);
     if (!permitted) return Results.NotFound();
 
     // These routes are a fixed allowlist, not an unrestricted reverse proxy.
-    using var request = new HttpRequestMessage(new HttpMethod(context.Request.Method), path);
+    var forwardQuery = scientificRead ? context.Request.QueryString.Value : "";
+    if(scientificRead)
+    {
+        var evidenceValues=context.Request.Query["evidenceId"];
+        if(evidenceValues.Count!=1 || string.IsNullOrWhiteSpace(evidenceValues[0]) ||
+           evidenceValues[0]!.Length>128 || evidenceValues[0]!.Any(char.IsControl))
+            return Results.BadRequest();
+        if(context.Request.Query.Count!=1) return Results.BadRequest();
+    }
+    using var request = new HttpRequestMessage(new HttpMethod(context.Request.Method), path + forwardQuery);
     if (context.Request.Cookies.TryGetValue("RAC.Session", out var session))
         request.Headers.TryAddWithoutValidation("Cookie", "RAC.Session=" + session);
 
