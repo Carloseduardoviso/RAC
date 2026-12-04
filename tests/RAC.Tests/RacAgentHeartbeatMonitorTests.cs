@@ -94,4 +94,33 @@ public sealed class RacAgentHeartbeatMonitorTests
         Assert.Equal("NOT_OBSERVED", monitor.Read("carlos").Status);
         Assert.Throws<ArgumentException>(() => monitor.ReportStarted("Ana Invalid"));
     }
+    [Fact]
+    public void All_21_agents_preserve_independent_activity_and_recover()
+    {
+        var clock = new Clock();
+        var monitor = new RacAgentHeartbeatMonitor(clock);
+        var ids = RAC.Application.RacOrganization.All.Select(a => a.Id).ToArray();
+        Assert.Equal(21, ids.Distinct().Count());
+        Assert.All(ids, id => Assert.Equal("NOT_OBSERVED", monitor.Read(id).Status));
+        Parallel.ForEach(ids, id => monitor.ReportStarted(id));
+        Assert.All(ids, id => Assert.Equal("RUNNING", monitor.Read(id).Status));
+        Parallel.ForEach(ids.Where(id => id != "carlos"), id => monitor.ReportSucceeded(id));
+        monitor.ReportFailed("carlos", new InvalidOperationException("private"));
+        Assert.All(ids.Where(id => id != "carlos"), id => Assert.Equal("IDLE", monitor.Read(id).Status));
+        Assert.Equal("FAILED", monitor.Read("carlos").Status);
+        clock.Advance(TimeSpan.FromMinutes(4));
+        Assert.All(ids.Where(id => id != "carlos"), id => Assert.Equal("STALE", monitor.Read(id).Status));
+        Parallel.ForEach(ids, id => { monitor.ReportStarted(id); monitor.ReportSucceeded(id); });
+        Assert.All(ids, id =>
+        {
+            var view = monitor.Read(id);
+            Assert.Equal("IDLE", view.Status);
+            Assert.False(view.TradingAuthorized);
+            Assert.Equal(id == "carlos" ? 1L : 2L, view.Successes);
+            Assert.Equal(id == "carlos" ? 1L : 0L, view.Failures);
+        });
+        var restarted = new RacAgentHeartbeatMonitor(clock);
+        Assert.All(ids, id => Assert.Equal("NOT_OBSERVED", restarted.Read(id).Status));
+    }
+
 }
