@@ -120,4 +120,62 @@ public sealed class RacSpecialistDispatcherSqlTests
         }
     }
 
+    [Fact]
+    public async Task RecoveryIsolatesExpiredTasksFromActiveSpecialists()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var options = new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(
+            @"Server=(localdb)\MSSQLLocalDB;Database=RAC_LEASE_ISOLATION_TEST_" + Guid.NewGuid().ToString("N") +
+            ";Integrated Security=True;Encrypt=True;TrustServerCertificate=True").Options;
+        try
+        {
+            await using (var db = new RacDbContext(options)) await db.Database.MigrateAsync();
+            var store = new RacAgentTaskStore(new Factory(options));
+            var members = RAC.Application.RacOrganization.Specialists.ToArray();
+            Assert.Equal(6, members.Length);
+            var dispatcher = new RacSpecialistDispatcher(new Factory(options));
+            Assert.Equal(6, await dispatcher.DispatchAsync(DateTimeOffset.UtcNow, default));
+            var claims = new List<RAC.Application.RacAgentTask>();
+            foreach (var member in members)
+                claims.Add(Assert.IsType<RAC.Application.RacAgentTask>(await store.ClaimAsync(member.Id, default)));
+            var expired = claims.Take(3).ToArray();
+            var active = claims.Skip(3).ToArray();
+            await using (var db = new RacDbContext(options))
+            {
+                foreach (var claim in expired)
+                {
+                    var row = await db.AgentTasks.SingleAsync(x => x.Id == claim.Id);
+                    row.LeaseUntilUtc = DateTimeOffset.UtcNow.AddSeconds(-1);
+                }
+                await db.SaveChangesAsync();
+            }
+            Assert.Equal(3, await store.RecoverExpiredAsync(default));
+            Assert.Equal(0, await store.RecoverExpiredAsync(default));
+            foreach (var claim in active)
+            {
+                Assert.Null(await store.ClaimAsync(claim.Specialist, default));
+                Assert.True(await store.RenewAsync(claim.Id, claim.Specialist, claim.LeaseId!.Value, default));
+                await store.FinishAsync(claim.Id, claim.Specialist, claim.LeaseId.Value, true, default);
+            }
+            foreach (var claim in expired)
+            {
+                var next = Assert.IsType<RAC.Application.RacAgentTask>(await store.ClaimAsync(claim.Specialist, default));
+                Assert.Equal(claim.Id, next.Id);
+                Assert.Equal(2, next.Attempts);
+                Assert.NotEqual(claim.LeaseId, next.LeaseId);
+                Assert.False(await store.RenewAsync(claim.Id, claim.Specialist, claim.LeaseId!.Value, default));
+                await store.FinishAsync(next.Id, next.Specialist, next.LeaseId!.Value, true, default);
+            }
+            await using var check = new RacDbContext(options);
+            Assert.Equal(6, await check.AgentTasks.CountAsync());
+            Assert.Equal(6, await check.AgentTasks.CountAsync(x => x.Status == "Completed"));
+            Assert.False(await check.TestnetOrders.AnyAsync());
+        }
+        finally
+        {
+            await using var db = new RacDbContext(options);
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
+
 }
