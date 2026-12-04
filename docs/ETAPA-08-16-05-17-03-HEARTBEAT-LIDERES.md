@@ -41,3 +41,16 @@ pelos novos métodos de instrumentação.
 Validação em 04/12/2026 no computador 080001325ADPLAN:
 - Testes direcionados: 25 aprovados, 0 falhas.
 - Regressão geral: 893 aprovados, 0 falhas, 6 ignorados (899 no total).
+
+## Implantação na máquina de homologação
+API Release recompilada e implantada isoladamente via Docker Compose, sem
+modificar os outros contêineres, perfis ou flags de negociação. A imagem anterior
+foi preservada localmente como `rac-isolated-api:pre-heartbeat-20261204`.
+Após a implantação: 9 contêineres ativos, API e SQL saudáveis, HTTPS `/api/health`
+HTTP 200, chamada anônima a `/api/admin/agents/activity` HTTP 401.
+Banco somente-leitura: 21 membros, 38 migrações aplicadas, 0 Orders,
+0 TestnetOrders, estado Testnet `Enabled=0`. API retorna
+`realOrdersEnabled=false`, `testnetOrderEnabled=false`.
+Nenhuma ativação de executores nem teste de heartbeat autônomo em produção foi
+realizado; os sinais aparecem somente quando os respectivos caminhos opt-in são
+realmente executados. Sem endpoint de consulta em tempo real nesta etapa.
