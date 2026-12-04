@@ -54,6 +54,37 @@ public sealed class RacAgentHeartbeatMonitorTests
     }
 
     [Fact]
+    public void Concurrent_cycles_remain_running_until_last_completion()
+    {
+        var monitor = new RacAgentHeartbeatMonitor(new Clock());
+        monitor.ReportStarted("rebeca");
+        monitor.ReportStarted("rebeca");
+        monitor.ReportSucceeded("rebeca");
+        Assert.Equal("RUNNING", monitor.Read("rebeca").Status);
+        Assert.Equal(1, monitor.Read("rebeca").Successes);
+        monitor.ReportSucceeded("rebeca");
+        Assert.Equal("IDLE", monitor.Read("rebeca").Status);
+        Assert.Equal(2, monitor.Read("rebeca").Successes);
+    }
+
+    [Fact]
+    public void Concurrent_failure_preserves_remaining_running_cycle()
+    {
+        var monitor = new RacAgentHeartbeatMonitor(new Clock());
+        monitor.ReportStarted("carlos");
+        monitor.ReportStarted("carlos");
+        monitor.ReportFailed("carlos", new InvalidOperationException("do not expose"));
+        Assert.Equal("RUNNING", monitor.Read("carlos").Status);
+        Assert.Equal(1, monitor.Read("carlos").Failures);
+        monitor.ReportSucceeded("carlos");
+        var snapshot = monitor.Read("carlos");
+        Assert.Equal("IDLE", snapshot.Status);
+        Assert.Equal(1, snapshot.Failures);
+        Assert.Equal(1, snapshot.Successes);
+        Assert.False(snapshot.TradingAuthorized);
+    }
+
+    [Fact]
     public void Agent_state_is_isolated_and_stop_is_not_online()
     {
         var monitor = new RacAgentHeartbeatMonitor(new Clock());

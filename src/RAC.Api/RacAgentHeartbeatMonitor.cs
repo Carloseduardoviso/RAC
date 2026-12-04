@@ -10,7 +10,7 @@ public sealed class RacAgentHeartbeatMonitor(TimeProvider? timeProvider = null)
     private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     private readonly ConcurrentDictionary<string, Entry> entries = new(StringComparer.Ordinal);
     private sealed record Entry(DateTimeOffset LastSeenUtc, DateTimeOffset LastStartedUtc,
-        string State, long Successes, long Failures, string? LastFailureType);
+        string State, long Successes, long Failures, string? LastFailureType, int ActiveExecutions);
 
     public sealed record Snapshot(string AgentId, string Status, DateTimeOffset? LastSeenUtc,
         DateTimeOffset? LastStartedUtc, long Successes, long Failures,
@@ -21,8 +21,9 @@ public sealed class RacAgentHeartbeatMonitor(TimeProvider? timeProvider = null)
         ValidateAgentId(agentId);
         var now = clock.GetUtcNow();
         entries.AddOrUpdate(agentId,
-            _ => new Entry(now, now, "RUNNING", 0, 0, null),
-            (_, old) => old with { LastSeenUtc = now, LastStartedUtc = now, State = "RUNNING" });
+            _ => new Entry(now, now, "RUNNING", 0, 0, null, 1),
+            (_, old) => old with { LastSeenUtc = now, LastStartedUtc = now, State = "RUNNING",
+                ActiveExecutions = checked(old.ActiveExecutions + 1) });
     }
 
     public void ReportSucceeded(string agentId)
@@ -30,8 +31,11 @@ public sealed class RacAgentHeartbeatMonitor(TimeProvider? timeProvider = null)
         ValidateAgentId(agentId);
         var now = clock.GetUtcNow();
         entries.AddOrUpdate(agentId,
-            _ => new Entry(now, now, "IDLE", 1, 0, null),
-            (_, old) => old with { LastSeenUtc = now, State = "IDLE", Successes = old.Successes + 1 });
+            _ => new Entry(now, now, "IDLE", 1, 0, null, 0),
+            (_, old) => old with { LastSeenUtc = now,
+                ActiveExecutions = Math.Max(0, old.ActiveExecutions - 1),
+                State = old.ActiveExecutions > 1 ? "RUNNING" : "IDLE",
+                Successes = old.Successes + 1 });
     }
 
     public void ReportFailed(string agentId, Exception exception)
@@ -41,8 +45,10 @@ public sealed class RacAgentHeartbeatMonitor(TimeProvider? timeProvider = null)
         var now = clock.GetUtcNow();
         var kind = exception.GetType().Name;
         entries.AddOrUpdate(agentId,
-            _ => new Entry(now, now, "FAILED", 0, 1, kind),
-            (_, old) => old with { LastSeenUtc = now, State = "FAILED",
+            _ => new Entry(now, now, "FAILED", 0, 1, kind, 0),
+            (_, old) => old with { LastSeenUtc = now,
+                ActiveExecutions = Math.Max(0, old.ActiveExecutions - 1),
+                State = old.ActiveExecutions > 1 ? "RUNNING" : "FAILED",
                 Failures = old.Failures + 1, LastFailureType = kind });
     }
 
@@ -51,8 +57,9 @@ public sealed class RacAgentHeartbeatMonitor(TimeProvider? timeProvider = null)
         ValidateAgentId(agentId);
         var now = clock.GetUtcNow();
         entries.AddOrUpdate(agentId,
-            _ => new Entry(now, now, "STOPPED", 0, 0, null),
-            (_, old) => old with { LastSeenUtc = now, State = "STOPPED" });
+            _ => new Entry(now, now, "STOPPED", 0, 0, null, 0),
+            (_, old) => old with { LastSeenUtc = now, State = "STOPPED",
+                ActiveExecutions = 0 });
     }
 
     public Snapshot Read(string agentId, TimeSpan? staleAfter = null)
