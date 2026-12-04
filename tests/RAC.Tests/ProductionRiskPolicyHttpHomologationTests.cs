@@ -91,10 +91,18 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
             Assert.True(ready, "Disposable API failed to become healthy.");
             if (throughWeb)
             {
-                var root = new DirectoryInfo(AppContext.BaseDirectory);
-                while (root != null && !Directory.Exists(Path.Combine(root.FullName, "src", "RAC.Web"))) root = root.Parent;
-                Assert.NotNull(root);
-                var webDll = Path.Combine(root.FullName, "src", "RAC.Web", "bin", "Debug", "net10.0", "RAC.Web.dll");
+                var output = new DirectoryInfo(AppContext.BaseDirectory);
+                var webDll = Path.Combine(output.Parent!.Parent!.FullName,
+                    "RAC.Web", output.Name, "RAC.Web.dll");
+                if (!File.Exists(webDll))
+                {
+                    var root = output;
+                    while (root != null && !Directory.Exists(Path.Combine(root.FullName, "src", "RAC.Web")))
+                        root = root.Parent;
+                    Assert.NotNull(root);
+                    webDll = Path.Combine(root.FullName, "src", "RAC.Web", "bin",
+                        output.Parent!.Name, output.Name, "RAC.Web.dll");
+                }
                 Assert.True(File.Exists(webDll), "Build RAC.Web before HTTP homologation.");
                 using var webListener = new TcpListener(IPAddress.Loopback, 0);
                 webListener.Start();
