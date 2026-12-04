@@ -14,7 +14,8 @@ public sealed class RacPaperTradingService(
     IDbContextFactory<RacDbContext> factory,
     BinancePortfolioPricesClient prices,
     ILogger<RacPaperTradingService> logger,
-    RacValidationChain? chain = null)
+    RacValidationChain? chain = null,
+    RacIndividualMemoryReader? individualMemory = null)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly RacValidationChain _chain = chain ?? RacValidationChain.CreateDefault();
@@ -117,6 +118,14 @@ public sealed class RacPaperTradingService(
             await using var db = await factory.CreateDbContextAsync(ct);
             var account = await db.PaperAccounts.SingleAsync(x => x.Id == 1, ct);
             if (!account.Running || account.RiskLocked) return;
+            // Optional read-only per-symbol memory gate, before any public request or PAPER write.
+            // An inactive trader or incorrect competency aborts the entire cycle.
+            if (individualMemory is not null)
+            {
+                var memory=new RacPaperTraderMemoryAccess(this,individualMemory);
+                foreach (var symbol in RacMarketSymbols.Supported)
+                    await memory.ReadAsync(this,symbol,100,ct);
+            }
             // Public data call only; never invoke BinanceSpotCredentialStore.
             var batch = await PublicMarketReadRetry.RunAsync(prices.GetPricesAsync, ct);
             if (!batch.Prices.TryGetValue("USDTBRL", out var rate) ||

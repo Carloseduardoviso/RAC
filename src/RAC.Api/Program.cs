@@ -52,7 +52,14 @@ builder.Services.AddHttpClient<CrossrefResearchClient>(c => c.Timeout = TimeSpan
 builder.Services.AddHostedService<RebecaResearchWorker>();
 builder.Services.AddSingleton(sp => RacValidationChain.CreateDefault(sp.GetRequiredService<RebecaNewsCalendar>(),
     builder.Configuration.GetSection("Rac:ValidationChain").Get<RacValidationOptions>()));
-builder.Services.AddSingleton<RacPaperTradingService>();
+builder.Services.AddSingleton<RacPaperTradingService>(sp=>new RacPaperTradingService(
+    sp.GetRequiredService<IDbContextFactory<RacDbContext>>(),
+    sp.GetRequiredService<BinancePortfolioPricesClient>(),
+    sp.GetRequiredService<ILogger<RacPaperTradingService>>(),
+    sp.GetRequiredService<RacValidationChain>(),
+    builder.Configuration.GetValue<bool>("Paper:IndividualMemoryEnabled",false)
+        ?new RacIndividualMemoryReader(sp.GetRequiredService<IDbContextFactory<RacDbContext>>())
+        :null));
 builder.Services.AddHostedService<RacPaperTradingWorker>();
 builder.Services.AddSingleton<RacPaperMonitoringService>();
 builder.Services.AddSingleton<RacSafetyMonitoringService>();
