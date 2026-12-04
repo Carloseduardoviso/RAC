@@ -16,4 +16,7 @@
 ## Validação e entrega
 - Testes direcionados: 6 aprovados, nenhuma falha.
 - Regressão completa: **878 aprovados, 0 falhas, 6 ignorados; 884 testes**, execução bem-sucedida.
-- Publicação operacional: nenhum especialista foi ativado e nenhuma chave `IndividualMemoryEnabled` foi alterada.
+- Deploy da API Release no Docker `rac-isolated` concluído; somente o contêiner `rac-isolated-api-1` foi recriado, após criar a imagem de retorno `rac-isolated-api:pre-specialist-memory-20261203`.
+- Os nove contêineres estão em execução, API/Web/SQL saudáveis; `/api/health` retornou HTTP 200 pelo proxy HTTPS.
+- SQL operacional consultado apenas para leitura: Ana, Rebeca, Carlos e os seis especialistas em `REGISTERED`, 0 credenciais não revogadas, 4 ordens preexistentes, 0 ordens Testnet, execução Testnet desativada.
+- Publicação operacional: nenhum especialista foi ativado e nenhuma chave `IndividualMemoryEnabled` foi alterada. Não houve migração ou alteração direta de dados.
