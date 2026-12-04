@@ -1,0 +1,3 @@
+# Heartbeat dos seis especialistas
+
+Daniel, Gabriel, Rafael, Samuel, Miguel e Lucas usam o loop compartilhado RacSpecialistHeartbeatLoop, com identificadores fixos e intervalo original de 30 segundos. O monitor singleton observa início, retorno normal (inclusive fila vazia), exceção e encerramento. Sucesso significa ciclo concluído, não tarefa aprovada. A memória individual, leases e flags existentes permanecem inalterados. Nenhum executor foi habilitado nesta etapa. Sinais são locais ao processo e não indicam autorização financeira. Testes direcionados: 32 aprovados, zero falhas, incluindo seis casos de fila vazia e encerramento. Regressão completa e implantação ficam pendentes de validação.
