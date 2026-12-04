@@ -19,4 +19,9 @@
 ## Publicação
 - Testes direcionados: 4 aprovados no grupo PAPER existente e 2 aprovados na integração específica, sem falhas.
 - Regressão completa: **880 aprovados, 0 falhas, 6 ignorados; total 886**, execução bem-sucedida.
-- Docker e Git: implantação e verificação operacional documentadas após a publicação.
+- Git de implementação: commit `29e4b9d`, push para `main` confirmado.
+- Release Docker da API compilado com sucesso; imagem anterior preservada em `rac-isolated-api:pre-paper-memory-20261203`. Somente `rac-isolated-api-1` recriado, sem reiniciar o SQL ou os demais contêineres.
+- Nove contêineres em execução; API/Web/SQL saudáveis; `https://localhost:15443/api/health` respondeu HTTP 200.
+- Ambiente: `Paper__IndividualMemoryEnabled` não definido no contêiner, portanto padrão `false`; não foram alteradas configurações de habilitação ou funções.
+- SQL operacional consultado somente para leitura: 12 traders `REGISTERED`, zero credenciais não revogadas, 4 ordens históricas, zero TestnetOrders, Testnet desativada, carteira PAPER `Running=0`, `RiskLocked=0`.
+- A operação real com memória ativada permanece pendente de homologação controlada; os testes em banco descartável não são equivalentes a uma execução operacional autenticada.
