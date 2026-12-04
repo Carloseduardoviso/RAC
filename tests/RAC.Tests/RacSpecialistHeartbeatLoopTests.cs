@@ -6,6 +6,35 @@ namespace RAC.Tests;
 
 public sealed class RacSpecialistHeartbeatLoopTests
 {
+    [Fact]
+    public async Task Failed_cycle_isolated_then_stops_on_cancellation()
+    {
+        var monitor = new RacAgentHeartbeatMonitor();
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var loop = typeof(DanielDiscoveryWorker).Assembly.GetType("RAC.Api.RacSpecialistHeartbeatLoop")!
+            .GetMethod("RunAsync", BindingFlags.Static | BindingFlags.NonPublic)!;
+        Func<CancellationToken, Task<bool>> execute = _ =>
+        {
+            entered.SetResult();
+            throw new InvalidOperationException("secret-internal-message");
+        };
+        var run = (Task)loop.Invoke(null, ["daniel", execute, NullLogger.Instance, monitor, stop.Token, null])!;
+        await entered.Task.WaitAsync(stop.Token);
+        while (monitor.Read("daniel").Failures == 0) await Task.Delay(10, stop.Token);
+        var failed = monitor.Read("daniel");
+        Assert.Equal("FAILED", failed.Status);
+        Assert.Equal("InvalidOperationException", failed.LastFailureType);
+        Assert.Equal(1, failed.Failures);
+        Assert.DoesNotContain("secret-internal-message", System.Text.Json.JsonSerializer.Serialize(failed));
+        Assert.Equal("NOT_OBSERVED", monitor.Read("gabriel").Status);
+        stop.Cancel();
+        await run;
+        var stopped = monitor.Read("daniel");
+        Assert.Equal("STOPPED", stopped.Status);
+        Assert.Equal(1, stopped.Failures);
+        Assert.False(stopped.TradingAuthorized);
+    }
     [Theory]
     [InlineData("daniel")]
     [InlineData("gabriel")]
