@@ -1,0 +1,1 @@
+﻿Compose principal, keys, egress e agents paper: config --quiet aprovado com senha ficticia de validacao. Matriz bind somente leitura validada em container descartavel sem rede, SHA256 identico ao host. Nove containers existentes preservados. Implantacao pendente por espaco critico e credencial SQL original indisponivel na sessao.
