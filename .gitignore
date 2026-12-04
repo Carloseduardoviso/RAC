@@ -3,6 +3,9 @@
 **/obj/
 *.user
 *.suo
+
+# Test runner reports remain local and are not source code
+**/TestResults/
 rac-transfer.b64
 rac-mvp-0.3-transfer.zip
 
