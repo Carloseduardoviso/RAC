@@ -52,6 +52,17 @@ public sealed class RacAgentHeartbeatMonitor(TimeProvider? timeProvider = null)
                 Failures = old.Failures + 1, LastFailureType = kind });
     }
 
+    public void ReportCancelled(string agentId)
+    {
+        ValidateAgentId(agentId);
+        var now = clock.GetUtcNow();
+        entries.AddOrUpdate(agentId,
+            _ => new Entry(now, now, "STOPPED", 0, 0, null, 0),
+            (_, old) => old with { LastSeenUtc = now,
+                ActiveExecutions = Math.Max(0, old.ActiveExecutions - 1),
+                State = old.ActiveExecutions > 1 ? "RUNNING" : "STOPPED" });
+    }
+
     public void ReportStopped(string agentId)
     {
         ValidateAgentId(agentId);

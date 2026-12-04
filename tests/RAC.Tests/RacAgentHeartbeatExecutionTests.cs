@@ -65,4 +65,27 @@ public sealed class RacAgentHeartbeatExecutionTests
         Assert.Equal("STOPPED", monitor.Read("carlos").Status);
         Assert.Equal(0, monitor.Read("carlos").Failures);
     }
+
+    [Fact]
+    public async Task Cancelling_one_execution_preserves_other_running_execution()
+    {
+        var monitor = new RacAgentHeartbeatMonitor();
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var run = RacAgentHeartbeatExecution.RunAsync(monitor, "rebeca", async () =>
+        {
+            await gate.Task;
+            return 42;
+        }, CancellationToken.None);
+        using var cancellation = new CancellationTokenSource();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            RacAgentHeartbeatExecution.RunAsync<int>(monitor, "rebeca",
+                () => { cancellation.Cancel(); throw new OperationCanceledException(cancellation.Token); },
+                cancellation.Token));
+        Assert.Equal("RUNNING", monitor.Read("rebeca").Status);
+        Assert.Equal(0, monitor.Read("rebeca").Failures);
+        gate.SetResult();
+        Assert.Equal(42, await run);
+        Assert.Equal("IDLE", monitor.Read("rebeca").Status);
+        Assert.Equal(1, monitor.Read("rebeca").Successes);
+    }
 }

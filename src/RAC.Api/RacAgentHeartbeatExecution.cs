@@ -19,7 +19,7 @@ public static class RacAgentHeartbeatExecution
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            monitor.ReportStopped(agentId);
+            monitor.ReportCancelled(agentId);
             throw;
         }
         catch (Exception error)
