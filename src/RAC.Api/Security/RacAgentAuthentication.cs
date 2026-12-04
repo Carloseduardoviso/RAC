@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using RAC.Infrastructure;
+using RAC.Api;
 
 namespace RAC.Api.Security;
 
@@ -124,10 +125,12 @@ public static class RacAgentAuthentication
         }).RequireAuthorization("RacAgentRisk");
 
         endpoints.MapGet("/api/admin/agents/activity", async (
-            IDbContextFactory<RacDbContext> factory, HttpContext context, CancellationToken ct) =>
+            IDbContextFactory<RacDbContext> factory,
+            HttpContext context, CancellationToken ct) =>
         {
             context.Response.Headers.CacheControl = "no-store";
             await using var db = await factory.CreateDbContextAsync(ct);
+            var heartbeat = context.RequestServices.GetService<RacAgentHeartbeatMonitor>();
             var members = await db.OrganizationMembers.AsNoTracking().OrderBy(x => x.Id)
                 .Select(x => new { x.Id, x.Name, x.Role, x.State }).ToListAsync(ct);
             var agents = new List<object>();
@@ -140,6 +143,8 @@ public static class RacAgentAuthentication
                 var sent = db.AgentMessages.AsNoTracking().Where(x => x.Sender == member.Id);
                 var lastMessageUtc = await sent.MaxAsync(x => (DateTimeOffset?)x.CreatedUtc, ct);
                 agents.Add(new { member.Id, member.Name, member.Role, member.State,
+                    heartbeat = heartbeat?.Read(member.Id) ?? new RacAgentHeartbeatMonitor.Snapshot(
+                        member.Id, "NOT_OBSERVED", null, null, 0, 0, null, false),
                     taskCounts = counts, lastTaskUtc, lastMessageUtc,
                     messagesSent = await sent.CountAsync(ct) });
             }

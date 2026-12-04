@@ -2,33 +2,89 @@
 const $ = id => document.getElementById(id);
 const members = ['ana', 'rebeca', 'carlos'];
 let current = [];
+let activityInFlight = false;
+let activityPermissionDenied = false;
+let activityTimer = null;
+const heartbeatNames = { RUNNING:'Executando', IDLE:'Ocioso', STALE:'Atrasado',
+  FAILED:'Falha', STOPPED:'Parado', NOT_OBSERVED:'Sem observacao' };
+const formatDate = value => value ? new Date(value).toLocaleString('pt-BR') : 'Sem registro';
+function addSummary(label, value) {
+  const box = document.createElement('div');
+  const number = document.createElement('strong'); number.textContent = String(value);
+  const description = document.createElement('span'); description.textContent = label;
+  box.append(number, description); $('activitySummary').append(box);
+}
 async function refreshActivity() {
+  if (activityInFlight || activityPermissionDenied || document.hidden) return;
+  activityInFlight = true;
   const button = $('refreshActivity');
   button.disabled = true;
-  $('activity').replaceChildren();
-  $('activityStatus').textContent = 'Consultando...';
+  $('activityStatus').textContent = 'Consultando atividade...';
   try {
     const data = await request('/api/admin/agents/activity');
+    if (!Array.isArray(data.agents)) throw new Error('Resposta inesperada');
+    const summary = { RUNNING:0, IDLE:0, STALE:0, FAILED:0, STOPPED:0, NOT_OBSERVED:0 };
+    const fragment = document.createDocumentFragment();
     for (const agent of data.agents) {
+      const state = agent.heartbeat || {};
+      const stateName = Object.hasOwn(summary, state.status) ? state.status : 'NOT_OBSERVED';
+      summary[stateName]++;
       const card = document.createElement('section'); card.className = 'card';
       const heading = document.createElement('h3'); heading.textContent = agent.name;
-      card.append(heading);
+      const heartbeat = document.createElement('p'); heartbeat.className = 'heartbeat';
+      heartbeat.dataset.state = stateName;
+      heartbeat.textContent = 'Heartbeat: ' + heartbeatNames[stateName];
+      card.append(heading, heartbeat);
       for (const line of [
-        agent.role + ' | ' + agent.state,
+        agent.role + ' | Cadastro: ' + agent.state,
+        'Ultimo heartbeat: ' + formatDate(state.lastSeenUtc),
+        'Ultimo inicio: ' + formatDate(state.lastStartedUtc),
+        'Ciclos concluidos: ' + (state.successes ?? 0) + ' | Falhas: ' + (state.failures ?? 0),
+        'Tipo da ultima falha: ' + (state.lastFailureType || 'Nao registrado'),
         'Tarefas atribuidas: ' + (agent.taskCounts.map(t => t.status + ': ' + t.count).join(', ') || 'Nenhuma'),
-        'Ultima tarefa: ' + (agent.lastTaskUtc ? new Date(agent.lastTaskUtc).toLocaleString('pt-BR') : 'Sem registro'),
-        'Ultima mensagem: ' + (agent.lastMessageUtc ? new Date(agent.lastMessageUtc).toLocaleString('pt-BR') : 'Sem registro'),
+        'Ultima tarefa: ' + formatDate(agent.lastTaskUtc),
+        'Ultima mensagem: ' + formatDate(agent.lastMessageUtc),
         'Mensagens enviadas: ' + agent.messagesSent
       ]) {
         const p = document.createElement('p'); p.textContent = line; card.append(p);
       }
-      $('activity').append(card);
+      fragment.append(card);
     }
-    $('activityStatus').textContent = data.agents.length + ' agentes | Consulta: ' + new Date(data.observedUtc).toLocaleString('pt-BR');
-  } catch(e) { $('activityStatus').textContent = 'Consulta indisponivel: ' + e.message; }
-  finally { button.disabled = false; }
+    $('activity').replaceChildren(fragment);
+    $('activitySummary').replaceChildren();
+    addSummary('Total cadastrado', data.agents.length);
+    addSummary('Executando', summary.RUNNING);
+    addSummary('Ocioso / observado', summary.IDLE);
+    addSummary('Atrasado', summary.STALE);
+    addSummary('Falha', summary.FAILED);
+    addSummary('Parado', summary.STOPPED);
+    addSummary('Sem observacao', summary.NOT_OBSERVED);
+    $('activityStatus').textContent = 'Consulta: ' + formatDate(data.observedUtc) +
+      ' | Dados em memoria da API (nao sao 21 processos independentes).';
+  } catch(e) {
+    $('activityStatus').textContent = 'Consulta indisponivel: ' + e.message;
+    $('activity').replaceChildren();
+    $('activitySummary').replaceChildren();
+    if (e.message === 'HTTP 401' || e.message === 'HTTP 403') {
+      activityPermissionDenied = true;
+      $('autoRefreshActivity').checked = false;
+      if (activityTimer !== null) clearInterval(activityTimer);
+      activityTimer = null;
+    }
+  } finally { button.disabled = false; activityInFlight = false; }
 }
-$('refreshActivity').addEventListener('click', refreshActivity);
+function setAutoRefreshActivity() {
+  if (activityTimer !== null) clearInterval(activityTimer);
+  activityTimer = null;
+  if ($('autoRefreshActivity').checked && !activityPermissionDenied) {
+    activityTimer = setInterval(() => { void refreshActivity(); }, 10000);
+  }
+}
+$('refreshActivity').addEventListener('click', () => { void refreshActivity(); });
+$('autoRefreshActivity').addEventListener('change', setAutoRefreshActivity);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshActivity(); });
+setAutoRefreshActivity();
+void refreshActivity();
 function status(message) { $('status').textContent = message; }
 function clearToken() {
   $('token').textContent = '';

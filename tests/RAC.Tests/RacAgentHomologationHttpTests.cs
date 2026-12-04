@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using RAC.Api;
 using RAC.Api.Security;
 using RAC.Domain;
 using RAC.Infrastructure;
@@ -38,6 +39,7 @@ public sealed class RacAgentHomologationHttpTests
             var builder = WebApplication.CreateBuilder();
             builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Services.AddDbContextFactory<RacDbContext>(o => o.UseSqlServer(cs));
+            builder.Services.AddSingleton<RacAgentHeartbeatMonitor>();
             builder.Services.AddRacAuthentication(true);
             builder.Services.AddRacAgentAuthentication();
             await using var app = builder.Build();
@@ -83,7 +85,27 @@ public sealed class RacAgentHomologationHttpTests
                         Assert.Equal(0, member.GetProperty("messagesSent").GetInt32());
                         Assert.Equal(0, member.GetProperty("taskCounts").GetArrayLength());
                         Assert.False(member.TryGetProperty("credentialId", out _));
+                        var state = member.GetProperty("heartbeat");
+                        Assert.Equal(member.GetProperty("id").GetString(), state.GetProperty("agentId").GetString());
+                        Assert.Equal("NOT_OBSERVED", state.GetProperty("status").GetString());
+                        Assert.Equal(System.Text.Json.JsonValueKind.Null, state.GetProperty("lastSeenUtc").ValueKind);
+                        Assert.Equal(0, state.GetProperty("successes").GetInt64());
+                        Assert.Equal(0, state.GetProperty("failures").GetInt64());
+                        Assert.False(state.GetProperty("tradingAuthorized").GetBoolean());
                     }
+                }
+                app.Services.GetRequiredService<RacAgentHeartbeatMonitor>().ReportSucceeded("ana");
+                using (var observed = await human.GetAsync(activity))
+                {
+                    Assert.Equal(HttpStatusCode.OK, observed.StatusCode);
+                    var payload = await observed.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                    var agents = payload.GetProperty("agents").EnumerateArray().ToArray();
+                    Assert.Equal("IDLE", agents.Single(x => x.GetProperty("id").GetString() == "ana")
+                        .GetProperty("heartbeat").GetProperty("status").GetString());
+                    Assert.Equal(1, agents.Single(x => x.GetProperty("id").GetString() == "ana")
+                        .GetProperty("heartbeat").GetProperty("successes").GetInt64());
+                    Assert.All(agents.Where(x => x.GetProperty("id").GetString() != "ana"), x =>
+                        Assert.Equal("NOT_OBSERVED", x.GetProperty("heartbeat").GetProperty("status").GetString()));
                 }
                 using (var preissued = await human.PostAsJsonAsync("/api/agents/ana/credentials", new { LifetimeDays = 1 }))
                     Assert.Equal(HttpStatusCode.Conflict, preissued.StatusCode);

@@ -5,13 +5,22 @@
 <title>RAC - Credenciais dos agentes</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
-body{max-width:900px;margin:auto;padding:20px;line-height:1.5}
+body{max-width:1180px;margin:auto;padding:20px;line-height:1.5}
 a{color:#9ccfff}section{background:#1c293a;border:1px solid #3b5069;border-radius:12px;padding:18px;margin:14px 0}
 button{border:1px solid #587395;border-radius:8px;padding:9px 12px;background:#2a517c;color:white;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .card{margin:0} .token{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;padding:10px}
+.pulse{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}
+.pulse>div{background:#101827;border:1px solid #45617f;border-radius:9px;padding:11px}
+.pulse strong{font-size:1.7rem;display:block;font-variant-numeric:tabular-nums}
+.heartbeat{font-weight:700} .heartbeat[data-state="RUNNING"]{color:#7be7ba}
+.heartbeat[data-state="IDLE"]{color:#b0d8ff} .heartbeat[data-state="STALE"]{color:#ffd18b}
+.heartbeat[data-state="FAILED"]{color:#ff919c} .heartbeat[data-state="STOPPED"]{color:#d2b8fa}
+.heartbeat[data-state="NOT_OBSERVED"]{color:#c5d2e4}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media (max-width:600px){body{padding:10px}.cards{grid-template-columns:1fr}}
 </style><script src="/agent-admin.js" defer></script>
 </head>
 <body>
@@ -20,9 +29,11 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 <p>Credenciais sao exibidas somente uma vez. Nao as compartilhe por chat ou capturas de tela. A emissao revoga credenciais anteriores do mesmo agente.</p>
 <button id="refresh" type="button">Atualizar situacao</button><p id="status" role="status" aria-live="polite">Verificando sessao...</p></section>
 <div id="agents" class="cards" aria-live="polite"></div>
-<section><h2>Atividade registrada dos agentes</h2>
-<p>Estado cadastral e historico de tarefas e mensagens; nao representa disponibilidade em tempo real.</p>
-<button id="refreshActivity" type="button">Consultar atividade</button>
-<p id="activityStatus" role="status"></p><div id="activity" class="cards"></div></section>
+<section><h2>Monitoramento dos 21 agentes</h2>
+<p>Heartbeats observados na API atual, sem simular presenca online. O estado cadastral e independente. Os 12 traders PAPER compartilham um motor e so registram atividade apos o ciclo persistido. Reiniciar a API apaga os heartbeats em memoria.</p>
+<div id="activitySummary" class="pulse" aria-label="Resumo da atividade" aria-live="polite"></div>
+<div class="toolbar"><button id="refreshActivity" type="button">Atualizar agora</button>
+<label><input id="autoRefreshActivity" type="checkbox" checked> Atualizar automaticamente a cada 10 segundos</label></div>
+<p id="activityStatus" role="status" aria-live="polite"></p><div id="activity" class="cards"></div></section>
 <section id="issued" hidden><h2>Credencial temporaria emitida</h2><p id="issuedAgent"></p><code id="token" class="token"></code><p id="expires"></p><button id="hideToken" type="button">Ocultar token</button></section>
 </body></html>
