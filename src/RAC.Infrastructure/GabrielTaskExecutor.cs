@@ -4,10 +4,12 @@ using System.Text;
 namespace RAC.Infrastructure;
 
 public sealed class GabrielTaskExecutor(RacAgentTaskStore tasks,RacAgentMessageStore messages,
-    GabrielResearchReporter reporter,Func<CancellationToken,Task<string>> readMatrix,Func<IReadOnlyList<string>,CancellationToken,Task<string>>? readDynamicMatrix=null)
+    GabrielResearchReporter reporter,Func<CancellationToken,Task<string>> readMatrix,Func<IReadOnlyList<string>,CancellationToken,Task<string>>? readDynamicMatrix=null,RacIndividualMemoryReader? individualMemory=null)
 {
     public async Task<bool> ExecuteNextAsync(CancellationToken ct)
     {
+        if(individualMemory is not null)
+            await new RacSpecialistExecutorMemoryAccess(this,individualMemory).ReadAsync(this,100,ct);
         var task=await tasks.ClaimAsync("gabriel",ct);
         if(task is null) return false;
         var lease=task.LeaseId!.Value;

@@ -8,10 +8,12 @@ public sealed class DanielTaskExecutor(
     DanielBinancePublicClient market,
     RacAgentTaskStore tasks,
     DanielDiscoveryStore discoveries,
-    DanielDiscoveryReporter reporter)
+    DanielDiscoveryReporter reporter, RacIndividualMemoryReader? individualMemory=null)
 {
     public async Task<bool> ExecuteNextAsync(CancellationToken ct)
     {
+        if(individualMemory is not null)
+            await new RacSpecialistExecutorMemoryAccess(this,individualMemory).ReadAsync(this,100,ct);
         var task=await tasks.ClaimAsync("daniel",ct);
         if(task is null) return false;
         var lease=task.LeaseId!.Value;

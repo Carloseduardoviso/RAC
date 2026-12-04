@@ -113,6 +113,11 @@ builder.Services.AddHttpClient("binance", client =>
     client.BaseAddress = new Uri("https://testnet.binance.vision/");
     client.Timeout = TimeSpan.FromSeconds(8);
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }).AddHttpMessageHandler(sp => new RacPublicRequestHandler(sp.GetRequiredService<RacPublicRequestGate>(), TimeProvider.System, sp.GetRequiredService<RacPublicWeightBudget>()));
+RacIndividualMemoryReader? SpecialistMemory(IServiceProvider services,string specialist) =>
+    builder.Configuration.GetValue<bool>($"Specialists:{specialist}:IndividualMemoryEnabled",false)
+        ?new RacIndividualMemoryReader(services.GetRequiredService<IDbContextFactory<RacDbContext>>())
+        :null;
+
 var danielEnabled = builder.Configuration.GetValue<bool>("Specialists:Daniel:Enabled");
 var gabrielEnabled = builder.Configuration.GetValue<bool>("Specialists:Gabriel:Enabled");
 var rafaelEnabled = builder.Configuration.GetValue<bool>("Specialists:Rafael:Enabled");
@@ -137,7 +142,11 @@ if (danielEnabled)
     builder.Services.AddSingleton<DanielDiscoveryStore>();
     builder.Services.AddSingleton<DanielDiscoveryReporter>();
     builder.Services.AddSingleton<DanielBinancePublicClient>(sp => new DanielBinancePublicClient(RacPublicRequestHandler.CreateClient(sp.GetRequiredService<RacPublicRequestGate>(),32*1024*1024,sp.GetRequiredService<RacPublicWeightBudget>())));
-    builder.Services.AddSingleton<DanielTaskExecutor>();
+    builder.Services.AddSingleton<DanielTaskExecutor>(sp=>new DanielTaskExecutor(
+        sp.GetRequiredService<IDbContextFactory<RacDbContext>>(),
+        sp.GetRequiredService<DanielBinancePublicClient>(),sp.GetRequiredService<RacAgentTaskStore>(),
+        sp.GetRequiredService<DanielDiscoveryStore>(),sp.GetRequiredService<DanielDiscoveryReporter>(),
+        SpecialistMemory(sp,"Daniel")));
     builder.Services.AddHostedService<RAC.Api.DanielDiscoveryWorker>();
 }
 if (gabrielEnabled)
@@ -155,7 +164,12 @@ if (gabrielEnabled)
         return await reader.ReadToEndAsync(ct);
     });
     RAC.Api.GabrielDynamicHistoricalRegistration.AddGabrielDynamicHistoricalSource(builder.Services,builder.Configuration);
-    builder.Services.AddSingleton<GabrielTaskExecutor>();
+    builder.Services.AddSingleton<GabrielTaskExecutor>(sp=>new GabrielTaskExecutor(
+        sp.GetRequiredService<RacAgentTaskStore>(),sp.GetRequiredService<RacAgentMessageStore>(),
+        sp.GetRequiredService<GabrielResearchReporter>(),
+        sp.GetRequiredService<Func<CancellationToken,Task<string>>>(),
+        sp.GetService<Func<IReadOnlyList<string>,CancellationToken,Task<string>>>(),
+        SpecialistMemory(sp,"Gabriel")));
     builder.Services.AddHostedService<RAC.Api.GabrielResearchWorker>();
 }
 
@@ -176,7 +190,7 @@ if (rafaelEnabled)
     builder.Services.AddSingleton<RafaelTaskExecutor>(sp => new RafaelTaskExecutor(
         sp.GetRequiredService<RacAgentTaskStore>(),sp.GetRequiredService<RacAgentMessageStore>(),
         sp.GetRequiredService<RafaelFinancialReporter>(),sp.GetRequiredService<RafaelCapitalReader>(),
-        limits,age,tolerance));
+        limits,age,tolerance,SpecialistMemory(sp,"Rafael")));
     builder.Services.AddHostedService<RAC.Api.RafaelCapitalWorker>();
 }
 
@@ -198,7 +212,7 @@ if (samuelEnabled)
     builder.Services.AddSingleton<SamuelTaskExecutor>(sp => new SamuelTaskExecutor(
         sp.GetRequiredService<RacAgentTaskStore>(),sp.GetRequiredService<RacAgentMessageStore>(),
         sp.GetRequiredService<SamuelLiquidityReporter>(),sp.GetRequiredService<SamuelBinanceDepthClient>().ReadAsync,
-        symbol,quantities,fee,impact,cost));
+        symbol,quantities,fee,impact,cost,SpecialistMemory(sp,"Samuel")));
     builder.Services.AddHostedService<RAC.Api.SamuelLiquidityWorker>();
 }
 
@@ -216,7 +230,7 @@ if (miguelEnabled)
     builder.Services.AddSingleton<MiguelTaskExecutor>(sp => new MiguelTaskExecutor(
         sp.GetRequiredService<RacAgentTaskStore>(),sp.GetRequiredService<RacAgentMessageStore>(),
         sp.GetRequiredService<MiguelAuditReporter>(),sp.GetRequiredService<MiguelAuditReader>(),
-        moneyTolerance,quantityTolerance,TimeSpan.FromSeconds(maximumAgeSeconds)));
+        moneyTolerance,quantityTolerance,TimeSpan.FromSeconds(maximumAgeSeconds),SpecialistMemory(sp,"Miguel")));
     builder.Services.AddHostedService<RAC.Api.MiguelAuditWorker>();
 }
 
@@ -241,7 +255,8 @@ if (lucasEnabled)
     builder.Services.AddSingleton<LucasConnectivityReporter>();
     builder.Services.AddSingleton<LucasTaskExecutor>(sp=>new LucasTaskExecutor(
         sp.GetRequiredService<RacAgentTaskStore>(),sp.GetRequiredService<RacAgentMessageStore>(),
-        sp.GetRequiredService<LucasConnectivityReporter>(),sp.GetRequiredService<LucasConnectivityService>().AssessAsync));
+        sp.GetRequiredService<LucasConnectivityReporter>(),sp.GetRequiredService<LucasConnectivityService>().AssessAsync,
+        SpecialistMemory(sp,"Lucas")));
     builder.Services.AddHostedService<RAC.Api.LucasConnectivityWorker>();
 }
 

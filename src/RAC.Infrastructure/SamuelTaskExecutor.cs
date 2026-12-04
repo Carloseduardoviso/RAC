@@ -2,10 +2,12 @@ using RAC.Application;
 namespace RAC.Infrastructure;
 public sealed class SamuelTaskExecutor(RacAgentTaskStore tasks,RacAgentMessageStore messages,
     SamuelLiquidityReporter reporter,Func<string,CancellationToken,Task<SamuelDepthSnapshot>> read,
-    string symbol,IReadOnlyList<decimal> quantities,decimal feePercent,decimal maxImpactPercent,decimal maxCostPercent)
+    string symbol,IReadOnlyList<decimal> quantities,decimal feePercent,decimal maxImpactPercent,decimal maxCostPercent,RacIndividualMemoryReader? individualMemory=null)
 {
     public async Task<bool> ExecuteNextAsync(CancellationToken ct)
     {
+        if(individualMemory is not null)
+            await new RacSpecialistExecutorMemoryAccess(this,individualMemory).ReadAsync(this,100,ct);
         var task=await tasks.ClaimAsync("samuel",ct);
         if(task is null) return false;
         var lease=task.LeaseId!.Value;
