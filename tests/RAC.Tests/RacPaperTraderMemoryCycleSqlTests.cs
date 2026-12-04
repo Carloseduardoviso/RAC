@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using RAC.Api;
 using RAC.Api.Services;
 using RAC.Domain;
 using RAC.Infrastructure;
@@ -36,11 +37,14 @@ public sealed class RacPaperTraderMemoryCycleSqlTests
             await using(var db=new RacDbContext(options)) await db.Database.MigrateAsync();
             using var network=new ForbiddenNetwork();
             using var http=new HttpClient(network);
+            var observer=new RacPaperTraderHeartbeat(new RacAgentHeartbeatMonitor());
             var paper=new RacPaperTradingService(factory,new BinancePortfolioPricesClient(http),
-                NullLogger<RacPaperTradingService>.Instance,null,new RacIndividualMemoryReader(factory));
+                NullLogger<RacPaperTradingService>.Instance,null,new RacIndividualMemoryReader(factory),observer);
             await paper.SetRunningAsync(true,"disposable test",default);
             await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>paper.RunCycleAsync(default));
             Assert.Equal(0,network.Attempts);
+            Assert.All(RacMarketSymbols.Supported,symbol=>
+                Assert.Equal("NOT_OBSERVED",observer.Read(symbol).Status));
             await using(var db=new RacDbContext(options))
             {
                 Assert.True((await db.PaperAccounts.SingleAsync()).Running);
@@ -54,6 +58,8 @@ public sealed class RacPaperTraderMemoryCycleSqlTests
             var restarted=new RacPaperTradingService(factory,new BinancePortfolioPricesClient(http),
                 NullLogger<RacPaperTradingService>.Instance,null,new RacIndividualMemoryReader(factory));
             await restarted.RunCycleAsync(default);
+            Assert.All(RacMarketSymbols.Supported,symbol=>
+                Assert.Equal("NOT_OBSERVED",observer.Read(symbol).Status));
             await using var verify=new RacDbContext(options);
             Assert.False((await verify.PaperAccounts.SingleAsync()).Running);
             Assert.Equal(0,network.Attempts);

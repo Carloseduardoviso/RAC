@@ -15,7 +15,8 @@ public sealed class RacPaperTradingService(
     BinancePortfolioPricesClient prices,
     ILogger<RacPaperTradingService> logger,
     RacValidationChain? chain = null,
-    RacIndividualMemoryReader? individualMemory = null)
+    RacIndividualMemoryReader? individualMemory = null,
+    RacPaperTraderHeartbeat? heartbeat = null)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly RacValidationChain _chain = chain ?? RacValidationChain.CreateDefault();
@@ -143,6 +144,7 @@ public sealed class RacPaperTradingService(
                     .TakeLast(120).ToArray(), StringComparer.Ordinal);
             var cursors = await db.PaperAgentCursors.ToDictionaryAsync(x => x.Symbol, ct);
             var positions = await db.PaperPositions.ToListAsync(ct);
+            var evaluatedSymbols = new List<string>(RacMarketSymbols.Supported.Length);
 
             // Fail closed: cannot value every open position, so cannot make safe decisions.
             decimal equity = account.CashBrl, exposure = 0m;
@@ -240,6 +242,7 @@ public sealed class RacPaperTradingService(
                 var candles = groups.GetValueOrDefault(symbol) ?? [];
                 var signal = RacStrategyEvaluator.Evaluate(symbol,
                     RacStrategyEvaluator.LatestContiguous(candles), now);
+                evaluatedSymbols.Add(symbol);
                 if (!cursors.TryGetValue(symbol, out var cursor))
                 {
                     cursor = new PaperAgentCursor
@@ -365,6 +368,7 @@ public sealed class RacPaperTradingService(
             account.LastCycleUtc = now;
             account.UpdatedUtc = now;
             await db.SaveChangesAsync(ct); // One atomic checkpoint with fills and cursors.
+            if (!account.RiskLocked) heartbeat?.CommitSucceeded(evaluatedSymbols);
         }
         finally { _gate.Release(); }
     }
