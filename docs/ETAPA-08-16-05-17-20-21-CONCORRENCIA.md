@@ -1,0 +1,1 @@
+﻿Validacao SQL: oito concorrentes, uma unica claim; renovacao de lease valida concorrente com recuperacao de lease expirada, sem duplicacao ou ordens testnet. Seis testes aprovados. Aviso xUnit2031 corrigido.
