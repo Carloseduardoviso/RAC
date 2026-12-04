@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using RAC.Infrastructure;
 using RAC.Application;
 
@@ -8,6 +9,7 @@ public static class RacAnaAdvisoryRegistration
     public static IServiceCollection AddRacAnaAdvisory(this IServiceCollection services,IConfiguration configuration)
     {
         if(!configuration.GetValue<bool>("Specialists:AnaAdvisory:Enabled",false)) return services;
+        services.TryAddSingleton<RacAgentHeartbeatMonitor>();
         services.AddSingleton<RacAgentMessageStore>();
         services.AddSingleton<IRacNewsCalendar>(sp=>sp.GetRequiredService<RebecaNewsCalendar>());
         services.AddSingleton<RebecaMarketEvidenceReader>();
@@ -36,7 +38,11 @@ public static class RacAnaAdvisoryRegistration
                     ?new RacIndividualMemoryReader(sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<RacDbContext>>())
                     :null));
             services.AddSingleton<CarlosReviewRequestPublisher>();
-            services.AddSingleton<CarlosReviewRequestBatch>();
+            services.AddSingleton<CarlosReviewRequestBatch>(sp=>new(
+                sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<RacDbContext>>(),
+                sp.GetRequiredService<CarlosReviewRequestPublisher>(),
+                (run,ct)=>RacAgentHeartbeatExecution.RunAsync(
+                    sp.GetRequiredService<RacAgentHeartbeatMonitor>(),"carlos",run,ct)));
         }
         // Separate opt-in: add read-only SQL capital provenance to Ana's automatic advisory.
         if(configuration.GetValue<bool>("Specialists:AnaAdvisory:PersistedCapitalReviewEnabled",false))
@@ -63,7 +69,8 @@ public static class RacAnaAdvisoryRegistration
             Func<DateTimeOffset,TimeSpan,CancellationToken,Task<RacAnaAdvisoryResult>> run=
                 memory is null?original.RunAsync:memory.RunAsync;
             return new RacAnaAdvisoryWorker(run,
-                sp.GetRequiredService<ILogger<RacAnaAdvisoryWorker>>());
+                sp.GetRequiredService<ILogger<RacAnaAdvisoryWorker>>(),
+                heartbeat: sp.GetRequiredService<RacAgentHeartbeatMonitor>());
         });
         return services;
     }

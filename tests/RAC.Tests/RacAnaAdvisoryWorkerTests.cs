@@ -35,6 +35,33 @@ public sealed class RacAnaAdvisoryWorkerTests
     }
 
     [Fact]
+    public async Task HeartbeatTracksRealAnaCycleAndReportsStop()
+    {
+        var monitor = new RacAgentHeartbeatMonitor();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var worker = new RacAnaAdvisoryWorker(async (now, age, ct) =>
+        {
+            entered.TrySetResult();
+            await release.Task.WaitAsync(ct);
+            return RacAnaAdvisory.Summarize([]);
+        }, NullLogger<RacAnaAdvisoryWorker>.Instance, heartbeat: monitor);
+        Assert.Equal("NOT_OBSERVED", monitor.Read("ana").Status);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await worker.StartAsync(timeout.Token);
+        await entered.Task.WaitAsync(timeout.Token);
+        Assert.Equal("RUNNING", monitor.Read("ana").Status);
+        release.SetResult();
+        Assert.True(SpinWait.SpinUntil(() => monitor.Read("ana").Successes == 1,
+            TimeSpan.FromSeconds(5)));
+        Assert.Equal("IDLE", monitor.Read("ana").Status);
+        Assert.Equal(1, monitor.Read("ana").Successes);
+        await worker.StopAsync(timeout.Token);
+        Assert.Equal("STOPPED", monitor.Read("ana").Status);
+        Assert.False(monitor.Read("ana").TradingAuthorized);
+    }
+
+    [Fact]
     public async Task RunsReadOnlyCycleAndStops()
     {
         var observed = new TaskCompletionSource<TimeSpan>(TaskCreationOptions.RunContinuationsAsynchronously);

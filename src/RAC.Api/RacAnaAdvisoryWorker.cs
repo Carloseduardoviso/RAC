@@ -6,7 +6,8 @@ namespace RAC.Api;
 public sealed class RacAnaAdvisoryWorker(
     Func<DateTimeOffset,TimeSpan,CancellationToken,Task<RacAnaAdvisoryResult>> review,
     ILogger<RacAnaAdvisoryWorker> logger,
-    TimeProvider? timeProvider = null) : BackgroundService
+    TimeProvider? timeProvider = null,
+    RacAgentHeartbeatMonitor? heartbeat = null) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -18,17 +19,21 @@ public sealed class RacAnaAdvisoryWorker(
             {
                 try
                 {
+                    heartbeat?.ReportStarted("ana");
                     var result = await review(clock.GetUtcNow(),TimeSpan.FromMinutes(15),stoppingToken);
+                    heartbeat?.ReportSucceeded("ana");
                     logger.LogInformation("Ana advisory: {Status}; evidence count {Count}.",
                         result.Status,result.EvidenceIds.Count);
                 }
                 catch(OperationCanceledException) when(stoppingToken.IsCancellationRequested) { return; }
                 catch(Exception ex)
                 {
+                    heartbeat?.ReportFailed("ana",ex);
                     logger.LogWarning("Ana advisory unavailable: {FailureType}.",ex.GetType().Name);
                 }
             } while(await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch(OperationCanceledException) when(stoppingToken.IsCancellationRequested) { }
+        finally { heartbeat?.ReportStopped("ana"); }
     }
 }

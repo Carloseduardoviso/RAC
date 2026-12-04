@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using RAC.Api;
 using RAC.Api.Models;
 using RAC.Api.Security;
 using RAC.Api.Services;
@@ -17,6 +18,7 @@ if (string.IsNullOrWhiteSpace(racConnection))
 builder.Services.AddDbContextFactory<RacDbContext>(options => options.UseSqlServer(racConnection));
 builder.Services.AddRacAuthentication(builder.Environment.IsDevelopment());
 builder.Services.AddRacAgentAuthentication();
+builder.Services.AddSingleton<RacAgentHeartbeatMonitor>();
 builder.Services.AddHostedService<RacAgentHomologationExpiryWorker>();
 RacDataProtection.Configure(builder.Services, builder.Configuration);
 builder.Services.AddSingleton(builder.Configuration.GetSection("Rac:Risk").Get<RiskPolicy>() ?? new RiskPolicy());

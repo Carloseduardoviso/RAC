@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using RAC.Application;
 namespace RAC.Infrastructure;
 
 // Bounded explicit cycle. Not registered as a hosted worker.
-public sealed class CarlosReviewRequestBatch(IDbContextFactory<RacDbContext> factory,CarlosReviewRequestPublisher publisher)
+public sealed class CarlosReviewRequestBatch(IDbContextFactory<RacDbContext> factory,CarlosReviewRequestPublisher publisher,
+    Func<Func<Task<RacAgentMessage?>>, CancellationToken, Task<RacAgentMessage?>>? observePublication = null)
 {
     public async Task<int> RunAsync(DateTimeOffset now,TimeSpan maximumAge,CancellationToken ct)
     {
@@ -17,7 +19,8 @@ public sealed class CarlosReviewRequestBatch(IDbContextFactory<RacDbContext> fac
         foreach(var id in ids)
         {
             ct.ThrowIfCancellationRequested();
-            if(await publisher.PublishAsync(id,now,maximumAge,ct) is not null) count++;
+            Func<Task<RacAgentMessage?>> publish = () => publisher.PublishAsync(id,now,maximumAge,ct);
+            if(await (observePublication is null ? publish() : observePublication(publish,ct)) is not null) count++;
         }
         return count;
     }
