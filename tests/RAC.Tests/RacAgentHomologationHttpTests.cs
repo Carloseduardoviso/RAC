@@ -107,6 +107,39 @@ public sealed class RacAgentHomologationHttpTests
                     Assert.All(agents.Where(x => x.GetProperty("id").GetString() != "ana"), x =>
                         Assert.Equal("NOT_OBSERVED", x.GetProperty("heartbeat").GetProperty("status").GetString()));
                 }
+                var monitor = app.Services.GetRequiredService<RacAgentHeartbeatMonitor>();
+                var ids = RAC.Application.RacOrganization.All.Select(a => a.Id).ToArray();
+                foreach (var id in ids)
+                {
+                    monitor.ReportStarted(id);
+                    if (id == "carlos") monitor.ReportFailed(id, new InvalidOperationException("private-test-marker"));
+                    else if (id == "rebeca") monitor.ReportCancelled(id);
+                    else monitor.ReportSucceeded(id);
+                }
+                using (var observed = await human.GetAsync(activity))
+                {
+                    Assert.Equal(HttpStatusCode.OK, observed.StatusCode);
+                    Assert.True(observed.Headers.CacheControl?.NoStore);
+                    var raw = await observed.Content.ReadAsStringAsync();
+                    Assert.DoesNotContain("private-test-marker", raw);
+                    var payload = System.Text.Json.JsonDocument.Parse(raw);
+                    using (payload)
+                    {
+                        Assert.False(payload.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+                        var agents = payload.RootElement.GetProperty("agents").EnumerateArray().ToArray();
+                        Assert.Equal(21, agents.Length);
+                        Assert.Equal(ids.OrderBy(x => x), agents.Select(x => x.GetProperty("id").GetString()!).OrderBy(x => x));
+                        foreach (var member in agents)
+                        {
+                            var id = member.GetProperty("id").GetString();
+                            var state = member.GetProperty("heartbeat");
+                            Assert.Equal(id == "carlos" ? "FAILED" : id == "rebeca" ? "STOPPED" : "IDLE", state.GetProperty("status").GetString());
+                            Assert.False(state.GetProperty("tradingAuthorized").GetBoolean());
+                            Assert.Equal(id == "carlos" ? 1L : 0L, state.GetProperty("failures").GetInt64());
+                            Assert.Equal(id == "ana" ? 2L : id is "carlos" or "rebeca" ? 0L : 1L, state.GetProperty("successes").GetInt64());
+                        }
+                    }
+                }
                 using (var preissued = await human.PostAsJsonAsync("/api/agents/ana/credentials", new { LifetimeDays = 1 }))
                     Assert.Equal(HttpStatusCode.Conflict, preissued.StatusCode);
                 using (var invalid = await human.PostAsJsonAsync(start, new { Minutes = 16 }))
