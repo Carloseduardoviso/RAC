@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Infrastructure;
 namespace RAC.Tests;
 
@@ -33,4 +33,49 @@ public sealed class RacSpecialistDispatcherSqlTests
             await db.Database.EnsureDeletedAsync();
         }
     }
+    [Fact]
+    public async Task InterruptedTaskCanBeReclaimedAndOldLeaseCannotFinish()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var options = new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(
+            @"Server=(localdb)\MSSQLLocalDB;Database=RAC_LEASE_RECOVERY_TEST_" + Guid.NewGuid().ToString("N") +
+            ";Integrated Security=True;Encrypt=True;TrustServerCertificate=True").Options;
+        try
+        {
+            await using (var db = new RacDbContext(options)) await db.Database.MigrateAsync();
+            var store = new RacAgentTaskStore(new Factory(options));
+            var task = await store.EnqueueAsync("rebeca", "daniel", "MARKET_DISCOVERY", default);
+            var first = Assert.IsType<RAC.Application.RacAgentTask>(await store.ClaimAsync("daniel", default));
+            Assert.Equal(task.Id, first.Id);
+            Assert.Null(await store.ClaimAsync("daniel", default));
+            Assert.Equal(0, await store.RecoverExpiredAsync(default));
+            await using (var db = new RacDbContext(options))
+            {
+                var row = await db.AgentTasks.SingleAsync(x => x.Id == task.Id);
+                row.LeaseUntilUtc = DateTimeOffset.UtcNow.AddSeconds(-1);
+                await db.SaveChangesAsync();
+            }
+            Assert.Equal(1, await store.RecoverExpiredAsync(default));
+            Assert.Equal(0, await store.RecoverExpiredAsync(default));
+            var second = Assert.IsType<RAC.Application.RacAgentTask>(await store.ClaimAsync("daniel", default));
+            Assert.Equal(first.Id, second.Id);
+            Assert.Equal(2, second.Attempts);
+            Assert.NotEqual(first.LeaseId, second.LeaseId);
+            Assert.False(await store.RenewAsync(task.Id, "daniel", first.LeaseId!.Value, default));
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                store.FinishAsync(task.Id, "daniel", first.LeaseId.Value, true, default));
+            var completed = await store.FinishAsync(task.Id, "daniel", second.LeaseId!.Value, true, default);
+            Assert.Equal(RAC.Application.RacTaskStatus.Completed, completed.Status);
+            Assert.Null(await store.ClaimAsync("daniel", default));
+            await using var check = new RacDbContext(options);
+            Assert.Equal(1, await check.AgentTasks.CountAsync());
+            Assert.False(await check.TestnetOrders.AnyAsync());
+        }
+        finally
+        {
+            await using var db = new RacDbContext(options);
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
+
 }
