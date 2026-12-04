@@ -49,6 +49,9 @@ public sealed class RacAgentHomologationHttpTests
             {
                 using var human = new HttpClient(new HttpClientHandler { UseCookies = true })
                     { BaseAddress = new Uri(app.Urls.Single()) };
+                var activity = "/api/admin/agents/activity";
+                using (var deniedActivity = await human.GetAsync(activity))
+                    Assert.Equal(HttpStatusCode.Unauthorized, deniedActivity.StatusCode);
                 var start = "/api/admin/agents/ana/homologation/start";
                 using (var denied = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
                     Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode); // Anonymous request fails closed.
@@ -63,9 +66,25 @@ public sealed class RacAgentHomologationHttpTests
                     Assert.Equal(HttpStatusCode.OK, login.StatusCode);
                 using (var denied = await human.PostAsJsonAsync(start, new { Minutes = 5 }))
                     Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+                using (var deniedActivity = await human.GetAsync(activity))
+                    Assert.Equal(HttpStatusCode.Forbidden, deniedActivity.StatusCode);
                 using (var login = await human.PostAsJsonAsync("/api/auth/login",
                     new { UserName = RacRoles.Administrator, Password = password }))
                     Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+                using (var observed = await human.GetAsync(activity))
+                {
+                    Assert.Equal(HttpStatusCode.OK, observed.StatusCode);
+                    Assert.True(observed.Headers.CacheControl?.NoStore);
+                    var payload = await observed.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                    Assert.Equal(21, payload.GetProperty("agents").GetArrayLength());
+                    Assert.False(payload.GetProperty("tradingAuthorized").GetBoolean());
+                    foreach (var member in payload.GetProperty("agents").EnumerateArray())
+                    {
+                        Assert.Equal(0, member.GetProperty("messagesSent").GetInt32());
+                        Assert.Equal(0, member.GetProperty("taskCounts").GetArrayLength());
+                        Assert.False(member.TryGetProperty("credentialId", out _));
+                    }
+                }
                 using (var preissued = await human.PostAsJsonAsync("/api/agents/ana/credentials", new { LifetimeDays = 1 }))
                     Assert.Equal(HttpStatusCode.Conflict, preissued.StatusCode);
                 using (var invalid = await human.PostAsJsonAsync(start, new { Minutes = 16 }))

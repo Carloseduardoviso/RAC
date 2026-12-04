@@ -20,5 +20,9 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 <p>Credenciais sao exibidas somente uma vez. Nao as compartilhe por chat ou capturas de tela. A emissao revoga credenciais anteriores do mesmo agente.</p>
 <button id="refresh" type="button">Atualizar situacao</button><p id="status" role="status" aria-live="polite">Verificando sessao...</p></section>
 <div id="agents" class="cards" aria-live="polite"></div>
+<section><h2>Atividade registrada dos agentes</h2>
+<p>Estado cadastral e historico de tarefas e mensagens; nao representa disponibilidade em tempo real.</p>
+<button id="refreshActivity" type="button">Consultar atividade</button>
+<p id="activityStatus" role="status"></p><div id="activity" class="cards"></div></section>
 <section id="issued" hidden><h2>Credencial temporaria emitida</h2><p id="issuedAgent"></p><code id="token" class="token"></code><p id="expires"></p><button id="hideToken" type="button">Ocultar token</button></section>
 </body></html>

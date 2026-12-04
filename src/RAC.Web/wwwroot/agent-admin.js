@@ -2,6 +2,33 @@
 const $ = id => document.getElementById(id);
 const members = ['ana', 'rebeca', 'carlos'];
 let current = [];
+async function refreshActivity() {
+  const button = $('refreshActivity');
+  button.disabled = true;
+  $('activity').replaceChildren();
+  $('activityStatus').textContent = 'Consultando...';
+  try {
+    const data = await request('/api/admin/agents/activity');
+    for (const agent of data.agents) {
+      const card = document.createElement('section'); card.className = 'card';
+      const heading = document.createElement('h3'); heading.textContent = agent.name;
+      card.append(heading);
+      for (const line of [
+        agent.role + ' | ' + agent.state,
+        'Tarefas atribuidas: ' + (agent.taskCounts.map(t => t.status + ': ' + t.count).join(', ') || 'Nenhuma'),
+        'Ultima tarefa: ' + (agent.lastTaskUtc ? new Date(agent.lastTaskUtc).toLocaleString('pt-BR') : 'Sem registro'),
+        'Ultima mensagem: ' + (agent.lastMessageUtc ? new Date(agent.lastMessageUtc).toLocaleString('pt-BR') : 'Sem registro'),
+        'Mensagens enviadas: ' + agent.messagesSent
+      ]) {
+        const p = document.createElement('p'); p.textContent = line; card.append(p);
+      }
+      $('activity').append(card);
+    }
+    $('activityStatus').textContent = data.agents.length + ' agentes | Consulta: ' + new Date(data.observedUtc).toLocaleString('pt-BR');
+  } catch(e) { $('activityStatus').textContent = 'Consulta indisponivel: ' + e.message; }
+  finally { button.disabled = false; }
+}
+$('refreshActivity').addEventListener('click', refreshActivity);
 function status(message) { $('status').textContent = message; }
 function clearToken() {
   $('token').textContent = '';

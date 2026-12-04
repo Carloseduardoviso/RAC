@@ -123,6 +123,29 @@ public static class RacAgentAuthentication
             catch (ArgumentException) { return Results.BadRequest(); }
         }).RequireAuthorization("RacAgentRisk");
 
+        endpoints.MapGet("/api/admin/agents/activity", async (
+            IDbContextFactory<RacDbContext> factory, HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            await using var db = await factory.CreateDbContextAsync(ct);
+            var members = await db.OrganizationMembers.AsNoTracking().OrderBy(x => x.Id)
+                .Select(x => new { x.Id, x.Name, x.Role, x.State }).ToListAsync(ct);
+            var agents = new List<object>();
+            foreach (var member in members)
+            {
+                var tasks = db.AgentTasks.AsNoTracking().Where(x => x.Specialist == member.Id);
+                var counts = await tasks.GroupBy(x => x.Status)
+                    .Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync(ct);
+                var lastTaskUtc = await tasks.MaxAsync(x => (DateTimeOffset?)x.UpdatedUtc, ct);
+                var sent = db.AgentMessages.AsNoTracking().Where(x => x.Sender == member.Id);
+                var lastMessageUtc = await sent.MaxAsync(x => (DateTimeOffset?)x.CreatedUtc, ct);
+                agents.Add(new { member.Id, member.Name, member.Role, member.State,
+                    taskCounts = counts, lastTaskUtc, lastMessageUtc,
+                    messagesSent = await sent.CountAsync(ct) });
+            }
+            return Results.Ok(new { agents, observedUtc = DateTimeOffset.UtcNow, tradingAuthorized = false });
+        }).RequireAuthorization("RacWalletOwner");
+
         endpoints.MapGet("/api/admin/agents", async (
             IDbContextFactory<RacDbContext> factory, HttpContext context, CancellationToken ct) =>
         {
