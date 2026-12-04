@@ -1,0 +1,1 @@
+﻿Perfil complementar: seis especialistas e Ana advisory; matriz somente leitura; ordens reais e testnet desabilitadas. Carlos batch e solicitacoes de revisao permanecem desabilitados. Compose combinado validado com senha ficticia exclusivamente para verificacao de configuracao, sem implantacao. Matriz 1728 linhas, sem validacao independente.

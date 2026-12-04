@@ -1,0 +1,22 @@
+﻿services:
+  api:
+    environment:
+      RealOrdersEnabled: "false"
+      TestnetOrdersEnabled: "false"
+      Specialists__Daniel__Enabled: "true"
+      Specialists__Gabriel__Enabled: "true"
+      Specialists__Gabriel__MatrixPath: /research/gabriel-matrix.json
+      Specialists__Rafael__Enabled: "true"
+      Specialists__Samuel__Enabled: "true"
+      Specialists__Miguel__Enabled: "true"
+      Specialists__Lucas__Enabled: "true"
+      Specialists__AnaAdvisory__Enabled: "true"
+      Specialists__AnaAdvisory__ReviewRequestsEnabled: "false"
+      Specialists__AnaAdvisory__CarlosBatchEnabled: "false"
+    volumes:
+      - type: bind
+        source: ${RAC_GABRIEL_MATRIX_PATH:?Set the existing Gabriel research matrix path}
+        target: /research/gabriel-matrix.json
+        read_only: true
+        bind:
+          create_host_path: false
