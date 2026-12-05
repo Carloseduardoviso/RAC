@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
@@ -25,9 +25,22 @@ public sealed class PaperRecoveryDecisionService(IDbContextFactory<RacDbContext>
         var account=await db.PaperAccounts.AsNoTracking().SingleAsync(x=>x.Id==1,ct);
         if(account.Running || !account.RiskLocked || Convert.ToBase64String(account.RowVersion)!=decision.AccountVersion)
             throw new InvalidOperationException("Review snapshot changed.");
+        var positions=await db.PaperPositions.AsNoTracking()
+            .OrderBy(x=>x.Id)
+            .Select(x=>new { x.Id, x.Symbol, x.Quantity, x.StopPriceBrl })
+            .ToArrayAsync(ct);
+        var testnet=await db.TestnetExecutionStates.AsNoTracking()
+            .SingleOrDefaultAsync(x=>x.Id==1,ct);
+        var testnetOrders=await db.TestnetOrders.CountAsync(ct);
         db.AuditEvents.Add(new AuditEvent { EventType="PAPER_RECOVERY_DECISION",
-            Description=JsonSerializer.Serialize(new { reviewer, decision.Recommendation,
-                justification=decision.Justification.Trim(), decision.AccountVersion, unlockPermitted=false }) });
+            Description=JsonSerializer.Serialize(new {
+                reviewer, reviewerId=principal.FindFirst(ClaimTypes.NameIdentifier)?.Value,
+                decision.Recommendation, justification=decision.Justification.Trim(),
+                decision.AccountVersion, accountId=account.Id,
+                paperRunning=account.Running, paperRiskLocked=account.RiskLocked,
+                riskReason=account.RiskReason, positions,
+                testnetEnabled=testnet?.Enabled??false, testnetOrders,
+                unlockPermitted=false, executionAuthorized=false }) });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
     }

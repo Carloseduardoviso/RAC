@@ -50,6 +50,15 @@ public sealed class PaperRecoveryDecisionServiceTests
             Assert.Contains("REQUEST_RECOVERY_REVIEW", audit.Description);
             using var payload = System.Text.Json.JsonDocument.Parse(audit.Description);
             Assert.False(payload.RootElement.GetProperty("unlockPermitted").GetBoolean());
+            Assert.False(payload.RootElement.GetProperty("executionAuthorized").GetBoolean());
+            Assert.Equal("reviewer-test",payload.RootElement.GetProperty("reviewer").GetString());
+            Assert.False(string.IsNullOrWhiteSpace(payload.RootElement.GetProperty("reviewerId").GetString()));
+            Assert.Equal(1,payload.RootElement.GetProperty("accountId").GetInt32());
+            Assert.False(payload.RootElement.GetProperty("paperRunning").GetBoolean());
+            Assert.True(payload.RootElement.GetProperty("paperRiskLocked").GetBoolean());
+            Assert.False(payload.RootElement.GetProperty("testnetEnabled").GetBoolean());
+            Assert.Equal(0,payload.RootElement.GetProperty("testnetOrders").GetInt32());
+            Assert.Equal(0,payload.RootElement.GetProperty("positions").GetArrayLength());
             Assert.Equal(version, Convert.ToBase64String(account.RowVersion));
             verify.AuditEvents.Add(new AuditEvent { EventType = "PAPER_RISK_LOCK", Description = "Original incident", CreatedUtc = DateTimeOffset.UtcNow.AddDays(-1) });
             await verify.SaveChangesAsync();
