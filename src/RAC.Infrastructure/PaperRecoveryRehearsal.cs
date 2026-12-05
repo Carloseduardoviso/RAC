@@ -19,7 +19,9 @@ public static class PaperRecoveryRehearsal
         await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
         var account=await db.PaperAccounts.SingleAsync(x=>x.Id==1,ct);
         var pos=await db.PaperPositions.SingleAsync(ct);
-        if(pos.Id!=positionId || await db.TestnetOrders.AnyAsync(ct))
+        if(pos.Id!=positionId || account.Running || !account.RiskLocked ||
+           await db.TestnetOrders.AnyAsync(ct) ||
+           await db.TestnetExecutionStates.AnyAsync(x=>x.Enabled,ct))
             throw new InvalidOperationException("Unexpected recovery state.");
         var now=DateTimeOffset.UtcNow;
         var p=PaperStopRecovery.Calculate(account.Running,account.RiskLocked,

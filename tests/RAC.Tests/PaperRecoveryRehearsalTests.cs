@@ -11,6 +11,61 @@ namespace RAC.Tests;
 public class PaperRecoveryRehearsalTests
 {
     [Theory]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, true)]
+    public async Task RehearsalRejectsRunningUnlockedOrEnabledTestnetWithoutMutation(
+        bool running,bool locked,bool testnetEnabled)
+    {
+        if(!OperatingSystem.IsWindows()) return;
+        var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(
+            @"Server=(localdb)\MSSQLLocalDB;Database=RAC_RECOVERY_TEST_"+Guid.NewGuid().ToString("N")+
+            ";Integrated Security=True;TrustServerCertificate=True").Options;
+        try
+        {
+            long positionId;
+            PaperRecoveryApproval.Evidence approval;
+            await using(var db=new RacDbContext(options))
+            {
+                await db.Database.EnsureCreatedAsync();
+                await db.Database.ExecuteSqlRawAsync(
+                    "CREATE TABLE rac.RecoveryApprovalUses (ApprovalId uniqueidentifier PRIMARY KEY, Reviewer nvarchar(100) NOT NULL, PositionId bigint NOT NULL, ConsumedUtc datetimeoffset NOT NULL)");
+                db.PaperAccounts.Add(new PaperAccount{
+                    Id=1,CashBrl=80m,Running=running,RiskLocked=locked,RiskReason="test"});
+                var position=new PaperPosition{
+                    Symbol="DOTUSDT",Quantity=5m,EntryPriceBrl=4m,EntryFeeBrl=.02m,
+                    StopPriceBrl=3.9m,LastPriceBrl=4m};
+                db.PaperPositions.Add(position);
+                db.TestnetExecutionStates.Add(new TestnetExecutionState{Id=1,Enabled=testnetEnabled});
+                await db.SaveChangesAsync();
+                positionId=position.Id;
+                var version=Convert.ToBase64String((await db.PaperAccounts.SingleAsync()).RowVersion);
+                approval=new("isolated-test",positionId,"DOTUSDT",version,DateTimeOffset.UtcNow,Guid.NewGuid());
+            }
+            await using(var db=new RacDbContext(options))
+                await Assert.ThrowsAsync<InvalidOperationException>(()=>
+                    PaperRecoveryRehearsal.ApplyAsync(db,positionId,.6m,6m,
+                        DateTimeOffset.UtcNow,"isolated-test",approval:approval,authorized:true));
+            await using(var verify=new RacDbContext(options))
+            {
+                var account=await verify.PaperAccounts.AsNoTracking().SingleAsync();
+                Assert.Equal(80m,account.CashBrl);
+                Assert.Equal(running,account.Running);
+                Assert.Equal(locked,account.RiskLocked);
+                Assert.Single(await verify.PaperPositions.ToArrayAsync());
+                Assert.Empty(await verify.PaperFills.ToArrayAsync());
+                Assert.Empty(await verify.AuditEvents.ToArrayAsync());
+                Assert.Equal(0,await verify.Database.SqlQueryRaw<int>(
+                    "SELECT COUNT(*) AS Value FROM rac.RecoveryApprovalUses").SingleAsync());
+            }
+        }
+        finally
+        {
+            await using var cleanup=new RacDbContext(options);
+            await cleanup.Database.EnsureDeletedAsync();
+        }
+    }
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task AtomicCloseAndDuplicateRejected(bool concurrent)
