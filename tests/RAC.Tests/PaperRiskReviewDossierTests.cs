@@ -13,6 +13,16 @@ public sealed class PaperRiskReviewDossierTests
         public RacDbContext CreateDbContext() => new(options);
     }
 
+    private sealed class PriceStub(string json) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Assert.Equal(HttpMethod.Get, request.Method);
+            Assert.Equal("/api/v3/ticker/price", request.RequestUri!.AbsolutePath);
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(json) });
+        }
+    }
+
     [Fact]
     public async Task Locked_paper_review_is_read_only_and_never_authorizes_unlock()
     {
@@ -83,6 +93,27 @@ public sealed class PaperRiskReviewDossierTests
             Assert.Equal(1m, first.DailyLossPercent);
             Assert.Single(first.Incidents);
             Assert.Equal(first.RiskReason, second.RiskReason);
+
+            Assert.Equal("REFRESH_EVIDENCE", first.RecoveryRecommendation);
+            Assert.Null(first.CurrentRisk);
+            using var http = new HttpClient(new PriceStub("""[{"symbol":"DOTUSDT","price":"1.5"},{"symbol":"USDTBRL","price":"5"}]"""))
+                { BaseAddress = new Uri("https://example.invalid/") };
+            var priced = await new PaperRiskReviewService(new Factory(options), new BinancePortfolioPricesClient(http))
+                .SnapshotAsync(CancellationToken.None);
+            Assert.NotNull(priced.CurrentRisk);
+            Assert.True(priced.CurrentRisk!.StopBreached);
+            Assert.Equal(7.5m, priced.CurrentRisk.MarkBrl);
+            Assert.Equal("REVIEW_SIMULATED_EXIT", priced.RecoveryRecommendation);
+            Assert.NotNull(priced.RecoveryPreview);
+            Assert.False(priced.UnlockPermitted);
+            Assert.False(priced.ReviewApproved);
+            using var missing = new HttpClient(new PriceStub("""[{"symbol":"DOTUSDT","price":"1.5"}]"""))
+                { BaseAddress = new Uri("https://example.invalid/") };
+            var unavailable = await new PaperRiskReviewService(new Factory(options), new BinancePortfolioPricesClient(missing))
+                .SnapshotAsync(CancellationToken.None);
+            Assert.Null(unavailable.CurrentRisk);
+            Assert.Null(unavailable.RecoveryPreview);
+            Assert.Equal("REFRESH_EVIDENCE", unavailable.RecoveryRecommendation);
 
             await using var verify = new RacDbContext(options);
             var account = await verify.PaperAccounts.AsNoTracking().SingleAsync();
