@@ -12,13 +12,14 @@ public sealed class RacPublicRequestHandler(RacPublicRequestGate gate,TimeProvid
             || uri.Host=="data-api.binance.vision" && uri.AbsolutePath is ("/api/v3/ticker/price" or "/api/v3/klines")
             || uri.Host=="testnet.binance.vision" && uri.AbsolutePath is ("/api/v3/time" or "/api/v3/ping" or "/api/v3/exchangeInfo")))
             throw new InvalidOperationException("Only anonymous public market requests allowed.");
-        if(!gate.TryAcquire(uri.Host,TimeSpan.FromSeconds(2),out var remaining))
+        using var lease=await gate.EnterAsync(uri.Host,ct);
+        // Serialize all anonymous public clients sharing the same exchange host.
+        // Long cooldowns (including HTTP 418/429) still fail closed immediately.
+        while(!gate.TryAcquire(uri.Host,TimeSpan.FromSeconds(2),out var remaining))
         {
-            // Brief spacing is allowed; longer cooldowns fail closed without contacting the exchange.
-            if(remaining>TimeSpan.FromSeconds(2)) throw new HttpRequestException("Shared exchange cooldown active.");
-            await Task.Delay(remaining,clock,ct);
-            if(!gate.TryAcquire(uri.Host,TimeSpan.FromSeconds(2),out _))
+            if(remaining>TimeSpan.FromSeconds(2))
                 throw new HttpRequestException("Shared exchange cooldown active.");
+            await Task.Delay(remaining,clock,ct);
         }
         if(budget is not null && !budget.TryReserve(uri.Host,RacPublicWeightBudget.Estimate(uri)))
             throw new HttpRequestException("Internal public request weight budget exhausted.");

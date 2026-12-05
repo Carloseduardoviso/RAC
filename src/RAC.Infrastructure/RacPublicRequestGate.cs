@@ -5,6 +5,27 @@ public sealed class RacPublicRequestGate(TimeProvider clock)
 {
     private readonly object sync=new();
     private readonly Dictionary<string,(long Started,TimeSpan Delay)> windows=new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string,SemaphoreSlim> queues=new(StringComparer.OrdinalIgnoreCase);
+    // Serialize ordinary public requests per shared host, without weakening ban windows.
+    public async Task<IDisposable> EnterAsync(string host,CancellationToken ct)
+    {
+        host=Normalize(host);
+        SemaphoreSlim queue;
+        lock(sync)
+        {
+            if(!queues.TryGetValue(host,out queue!)) queues[host]=queue=new SemaphoreSlim(1,1);
+        }
+        await queue.WaitAsync(ct);
+        return new QueueLease(queue);
+    }
+    private sealed class QueueLease(SemaphoreSlim queue):IDisposable
+    {
+        private int released;
+        public void Dispose()
+        {
+            if(Interlocked.Exchange(ref released,1)==0) queue.Release();
+        }
+    }
     internal static string Normalize(string host)
     {
         if(host == "data-api.binance.vision") return "api.binance.com";
