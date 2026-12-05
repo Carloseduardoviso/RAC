@@ -78,7 +78,7 @@ function renderPreview(p){
 }
 function clear(){
  accountVersion=null;decisionEnabled(false);text('reviewer','-');
- renderPreview(null);renderCurrentRisk(null);
+ renderPreview(null);renderCurrentRisk(null);text('recoveryRecommendation','-');
  for(const id of ['reviewState','paperState','lockState','approval','cycle',
  'valuation','cash','equity','daily','drawdown','fills','testnet','reason'])
    text(id,'—');
@@ -121,6 +121,8 @@ async function refresh(){
   text('reason',data.riskReason||'Não registrado');
   text('required',data.requiredNextStep);
   renderCurrentRisk(data.currentRisk);
+  const recommendations={REFRESH_EVIDENCE:'Atualizar evidencias',REVIEW_SIMULATED_EXIT:'Revisar encerramento simulado',KEEP_LOCKED_RISK_LIMIT:'Manter bloqueio por limite financeiro',REVIEW_POSITION_WITHOUT_EXIT:'Revisar posicao sem encerramento',NO_ACTIVE_RECOVERY:'Sem recuperacao ativa'};
+  text('recoveryRecommendation',Object.hasOwn(recommendations,data.recoveryRecommendation)?recommendations[data.recoveryRecommendation]:'Indisponivel');
   renderPreview(data.recoveryPreview);
   fillRows('positions',data.positions,p=>[p.symbol,formatNumber(p.quantity),
     formatNumber(p.entryPriceBrl),formatNumber(p.lastPriceBrl),

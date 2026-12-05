@@ -27,7 +27,7 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
         int TestnetOrders, bool TestnetEnabled,
         IReadOnlyList<PositionEvidence> Positions,
         IReadOnlyList<IncidentEvidence> Incidents,
-        string RequiredNextStep, PaperStopRecovery.Preview? RecoveryPreview = null, CurrentRiskEvidence? CurrentRisk = null);
+        string RequiredNextStep, PaperStopRecovery.Preview? RecoveryPreview = null, CurrentRiskEvidence? CurrentRisk = null, string RecoveryRecommendation = "REFRESH_EVIDENCE");
 
     public async Task<ReviewDossier> SnapshotAsync(CancellationToken ct)
     {
@@ -117,6 +117,7 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
                 x.Symbol, x.Quantity, x.EntryPriceBrl, x.LastPriceBrl,
                 x.StopPriceBrl, x.OpenedUtc, x.Quantity * x.LastPriceBrl)).ToArray(),
             Incidents: alerts.Concat(decisions).OrderByDescending(x => x.CreatedUtc).ToArray(),
-            RequiredNextStep: "Investigar incidente e posição; revisão humana com justificativa. Esta rota não desbloqueia PAPER.", RecoveryPreview: preview, CurrentRisk: currentRisk);
+            RequiredNextStep: "Investigar incidente e posição; revisão humana com justificativa. Esta rota não desbloqueia PAPER.", RecoveryPreview: preview, CurrentRisk: currentRisk,
+            RecoveryRecommendation: account is { Running: false, RiskLocked: true } ? PaperRecoveryPlan.Recommend(currentRisk is null ? null : new(currentRisk.MarkBrl,currentRisk.EquityBrl,currentRisk.StopBreached,currentRisk.RiskReason)) : "NO_ACTIVE_RECOVERY");
     }
 }
