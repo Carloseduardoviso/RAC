@@ -1,0 +1,27 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+const path=require('node:path');
+const script=fs.readFileSync(path.resolve(__dirname,'../../src/RAC.Web/wwwroot/paper-risk-review.js'),'utf8');
+test('fresh advisory expires and stale advisory is rejected',async()=>{
+ const fields=new Map();
+ const element=()=>({hidden:false,value:'',textContent:'',addEventListener(){},replaceChildren(){},appendChild(){}});
+ const field=id=>{if(!fields.has(id))fields.set(id,element());return fields.get(id);};
+ let now=Date.now(), timer, delay;
+ const data={mode:'READ_ONLY_PAPER_RISK_REVIEW',reviewApproved:false,unlockPermitted:false,realOrdersEnabled:false,testnetOrdersEnabled:false,positions:[],incidents:[],paperRunning:false,paperRiskLocked:true,accountVersion:'v1',recoveryRecommendation:'REVIEW_SIMULATED_EXIT',currentRisk:{markBrl:7.5,equityBrl:94,stopBreached:true,quoteUtc:new Date(now-1000).toISOString()},recoveryPreview:{symbol:'DOTUSDT',sellPrice:7.5,fee:0.01,received:15,realized:-5,equityAfter:94,quoteUtc:new Date(now-1000).toISOString()}};
+ const context=vm.createContext({document:{getElementById:field,createElement:element},fetch:async url=>({ok:true,json:async()=>url.includes('/auth/')?{canReview:true}:data}),Date:class extends Date{static now(){return now;}},setTimeout:(fn,ms)=>{timer=fn;delay=ms;return 1;},clearTimeout:()=>{timer=null;}});
+ await vm.runInContext(script,context);
+ assert.equal(field('recoveryRecommendation').textContent,'Revisar encerramento simulado');
+ assert.equal(field('previewMetrics').hidden,false);
+ assert.equal(delay,29000);
+ now+=29000;timer();
+ assert.equal(field('recoveryRecommendation').textContent,'Atualizar evidencias');
+ assert.equal(field('previewMetrics').hidden,true);
+ assert.equal(field('currentRiskMetrics').hidden,true);
+ now+=1;
+ await vm.runInContext('refresh()',context);
+ assert.equal(field('recoveryRecommendation').textContent,'Atualizar evidencias');
+ assert.equal(field('currentRiskMetrics').hidden,true);
+});

@@ -1,6 +1,7 @@
 'use strict';
 const field=id=>document.getElementById(id);
 let accountVersion=null;
+let evidenceTimer=null;
 function decisionEnabled(enabled){
  for(const id of ['justification','keepLocked','requestReview']) field(id).disabled=!enabled;
 }
@@ -77,6 +78,7 @@ function renderPreview(p){
  field('previewMetrics').hidden=false;
 }
 function clear(){
+ if(evidenceTimer!==null){clearTimeout(evidenceTimer);evidenceTimer=null;}
  accountVersion=null;decisionEnabled(false);text('reviewer','-');
  renderPreview(null);renderCurrentRisk(null);text('recoveryRecommendation','-');
  for(const id of ['reviewState','paperState','lockState','approval','cycle',
@@ -124,6 +126,20 @@ async function refresh(){
   const recommendations={REFRESH_EVIDENCE:'Atualizar evidencias',REVIEW_SIMULATED_EXIT:'Revisar encerramento simulado',KEEP_LOCKED_RISK_LIMIT:'Manter bloqueio por limite financeiro',REVIEW_POSITION_WITHOUT_EXIT:'Revisar posicao sem encerramento',NO_ACTIVE_RECOVERY:'Sem recuperacao ativa'};
   text('recoveryRecommendation',Object.hasOwn(recommendations,data.recoveryRecommendation)?recommendations[data.recoveryRecommendation]:'Indisponivel');
   renderPreview(data.recoveryPreview);
+  if(data.recoveryRecommendation!=='NO_ACTIVE_RECOVERY'){
+   const age=Date.now()-Date.parse(data.currentRisk?.quoteUtc);
+   const expire=()=>{
+    renderCurrentRisk(null);renderPreview(null);
+    text('recoveryRecommendation','Atualizar evidencias');
+    evidenceTimer=null;
+   };
+   if(field('currentRiskMetrics').hidden || !Number.isFinite(age) || age<0 || age>=30000 ||
+      (data.recoveryRecommendation==='REVIEW_SIMULATED_EXIT' && field('previewMetrics').hidden)) expire();
+   else {
+    const previewAge=data.recoveryRecommendation==='REVIEW_SIMULATED_EXIT'?Date.now()-Date.parse(data.recoveryPreview.quoteUtc):0;
+    evidenceTimer=setTimeout(expire,Math.max(0,30000-Math.max(age,previewAge)));
+   }
+  }
   fillRows('positions',data.positions,p=>[p.symbol,formatNumber(p.quantity),
     formatNumber(p.entryPriceBrl),formatNumber(p.lastPriceBrl),
     formatNumber(p.stopPriceBrl),formatNumber(p.lastRecordedValueBrl)]);
