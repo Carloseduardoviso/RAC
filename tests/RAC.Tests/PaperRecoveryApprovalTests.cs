@@ -1,7 +1,20 @@
-﻿using RAC.Application;
+using RAC.Application;
 namespace RAC.Tests;
 public class PaperRecoveryApprovalTests
 {
+    [Fact]
+    public void MissingApprovalIsRejectedAndTwoMinuteBoundaryIsExplicit()
+    {
+        var now=DateTimeOffset.UtcNow;
+        Assert.Throws<InvalidOperationException>(()=>
+            PaperRecoveryApproval.Validate(null,"reviewer",true,1,"DOTUSDT","v",now));
+        var exact=new PaperRecoveryApproval.Evidence("reviewer",1,"DOTUSDT","v",
+            now.AddMinutes(-2),Guid.NewGuid());
+        PaperRecoveryApproval.Validate(exact,"reviewer",true,1,"DOTUSDT","v",now);
+        Assert.Throws<InvalidOperationException>(()=>
+            PaperRecoveryApproval.Validate(exact,"reviewer",true,1,"DOTUSDT","v",
+                now.AddMinutes(2).AddTicks(1)));
+    }
     [Theory]
     [InlineData("valid")]
     [InlineData("unauthorized")]
