@@ -15,6 +15,7 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
         decimal EntryPriceBrl, decimal LastPriceBrl, decimal StopPriceBrl,
         DateTimeOffset OpenedUtc, decimal LastRecordedValueBrl);
     public sealed record IncidentEvidence(string Type, string Description, DateTimeOffset CreatedUtc);
+    public sealed record CurrentRiskEvidence(decimal MarkBrl, decimal EquityBrl, bool StopBreached, string? RiskReason, DateTimeOffset QuoteUtc);
     public sealed record ReviewDossier(
         string Mode, string Status, bool PaperRunning, bool PaperRiskLocked, string AccountVersion,
         bool ReviewApproved, bool UnlockPermitted, bool RealOrdersEnabled,
@@ -26,7 +27,7 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
         int TestnetOrders, bool TestnetEnabled,
         IReadOnlyList<PositionEvidence> Positions,
         IReadOnlyList<IncidentEvidence> Incidents,
-        string RequiredNextStep, PaperStopRecovery.Preview? RecoveryPreview = null);
+        string RequiredNextStep, PaperStopRecovery.Preview? RecoveryPreview = null, CurrentRiskEvidence? CurrentRisk = null);
 
     public async Task<ReviewDossier> SnapshotAsync(CancellationToken ct)
     {
@@ -58,6 +59,7 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
         var stale = account?.LastCycleUtc is not { } last ||
             last > now || now - last > TimeSpan.FromMinutes(5);
         PaperStopRecovery.Preview? preview = null;
+        CurrentRiskEvidence? currentRisk = null;
         if (prices is not null && account is { Running: false, RiskLocked: true } &&
             positions.Length == 1 && testnetOrders == 0 && testnet?.Enabled != true)
         {
@@ -67,9 +69,18 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
                 var p = positions[0];
                 if (batch.Prices.TryGetValue(p.Symbol, out var quote) &&
                     batch.Prices.TryGetValue("USDTBRL", out var rate))
-                    preview = PaperStopRecovery.Calculate(false, true,
-                        new(p.Id,p.Symbol,p.Quantity,p.EntryPriceBrl,p.EntryFeeBrl,p.StopPriceBrl),
-                        account.CashBrl,quote,rate,batch.ObservedUtc,DateTimeOffset.UtcNow);
+                {
+                    var risk = PaperRecoveryRiskAssessment.Assess(
+                        account.CashBrl,p.Quantity,p.StopPriceBrl,quote,rate,
+                        account.DailyStartEquityBrl,account.PeakEquityBrl,
+                        batch.ObservedUtc,DateTimeOffset.UtcNow);
+                    currentRisk = new(risk.MarkBrl,risk.EquityBrl,risk.StopBreached,
+                        risk.RiskReason,batch.ObservedUtc);
+                    if (risk.StopBreached)
+                        preview = PaperStopRecovery.Calculate(false, true,
+                            new(p.Id,p.Symbol,p.Quantity,p.EntryPriceBrl,p.EntryFeeBrl,p.StopPriceBrl),
+                            account.CashBrl,quote,rate,batch.ObservedUtc,DateTimeOffset.UtcNow);
+                }
             }
             catch (Exception e) when (!ct.IsCancellationRequested &&
                 e is HttpRequestException or InvalidOperationException or FormatException or
@@ -106,6 +117,6 @@ public sealed class PaperRiskReviewService(IDbContextFactory<RacDbContext> facto
                 x.Symbol, x.Quantity, x.EntryPriceBrl, x.LastPriceBrl,
                 x.StopPriceBrl, x.OpenedUtc, x.Quantity * x.LastPriceBrl)).ToArray(),
             Incidents: alerts.Concat(decisions).OrderByDescending(x => x.CreatedUtc).ToArray(),
-            RequiredNextStep: "Investigar incidente e posição; revisão humana com justificativa. Esta rota não desbloqueia PAPER.", RecoveryPreview: preview);
+            RequiredNextStep: "Investigar incidente e posição; revisão humana com justificativa. Esta rota não desbloqueia PAPER.", RecoveryPreview: preview, CurrentRisk: currentRisk);
     }
 }

@@ -17,7 +17,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 button{background:#2a73b5;color:white;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
 small,.muted{color:#abbccc}.danger{color:#ffb4b4}.warning{color:#ffd794}
 </style>
-<script src="/paper-risk-review.js?v=16396" defer></script>
+<script src="/paper-risk-review.js?v=16397" defer></script>
 </head>
 <body>
 <header>
@@ -55,6 +55,15 @@ small,.muted{color:#abbccc}.danger{color:#ffb4b4}.warning{color:#ffd794}
 <section><h2>Incidentes e recomendacoes registradas</h2>
 <div class="scroll"><table><thead><tr><th>Data UTC</th><th>Evento</th><th>Descrição</th></tr></thead><tbody id="events"></tbody></table></div>
 </section>
+<section><h2>Avaliacao de risco com cotacao publica</h2>
+<p id="currentRiskStatus" role="status">Indisponivel: atualize as evidencias.</p>
+<div class="info" id="currentRiskMetrics" hidden>
+<div class="metric">Preco de referencia (BRL)<strong id="riskMark"></strong></div>
+<div class="metric">Patrimonio estimado (BRL)<strong id="riskEquity"></strong></div>
+<div class="metric">Stop-loss<strong id="riskStop"></strong></div>
+<div class="metric">Limites de Carlos<strong id="riskLimit"></strong></div>
+<div class="metric">Cotacao recebida em<strong id="riskTime"></strong></div>
+</div><p class="muted">Estimativa de consulta, nao liquida a posicao nem autoriza reinicio.</p></section>
 <section><h2>Previa financeira de encerramento PAPER</h2>
 <p id="previewStatus" role="status">Indisponivel</p>
 <p class="muted">Estimativa com cotacao publica, taxas e slippage. Nao executa venda nem libera a trava.</p>

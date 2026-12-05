@@ -47,6 +47,22 @@ function fillRows(id,rows,columns){
     tr.appendChild(td);target.appendChild(tr);
   }
 }
+function renderCurrentRisk(r){
+ field('currentRiskMetrics').hidden=true;
+ text('currentRiskStatus','Indisponivel: cotacao recente ou dados validos ausentes.');
+ for(const id of ['riskMark','riskEquity','riskStop','riskLimit','riskTime']) text(id,'-');
+ if(!r || !Number.isFinite(r.markBrl) || !Number.isFinite(r.equityBrl) ||
+    typeof r.stopBreached!=='boolean' || typeof r.quoteUtc!=='string') return;
+ const age=Date.now()-Date.parse(r.quoteUtc);
+ if(!Number.isFinite(age) || age<0 || age>30000) return;
+ text('riskMark','R$ '+formatNumber(r.markBrl));
+ text('riskEquity','R$ '+formatNumber(r.equityBrl));
+ text('riskStop',r.stopBreached?'Atingido':'Nao atingido');
+ text('riskLimit',typeof r.riskReason==='string' && r.riskReason.length>0?r.riskReason:'Sem violacao financeira calculada');
+ text('riskTime',dateValue(r.quoteUtc));
+ text('currentRiskStatus','Avaliacao informativa; carteira permanece bloqueada.');
+ field('currentRiskMetrics').hidden=false;
+}
 function renderPreview(p){
  field('previewMetrics').hidden=true;
  text('previewStatus','Indisponivel: sem evidencia valida de encerramento.');
@@ -62,7 +78,7 @@ function renderPreview(p){
 }
 function clear(){
  accountVersion=null;decisionEnabled(false);text('reviewer','-');
- renderPreview(null);
+ renderPreview(null);renderCurrentRisk(null);
  for(const id of ['reviewState','paperState','lockState','approval','cycle',
  'valuation','cash','equity','daily','drawdown','fills','testnet','reason'])
    text(id,'—');
@@ -104,6 +120,7 @@ async function refresh(){
   text('testnet',formatNumber(data.testnetOrders)+(data.testnetEnabled?' — HABILITADA':''));
   text('reason',data.riskReason||'Não registrado');
   text('required',data.requiredNextStep);
+  renderCurrentRisk(data.currentRisk);
   renderPreview(data.recoveryPreview);
   fillRows('positions',data.positions,p=>[p.symbol,formatNumber(p.quantity),
     formatNumber(p.entryPriceBrl),formatNumber(p.lastPriceBrl),
