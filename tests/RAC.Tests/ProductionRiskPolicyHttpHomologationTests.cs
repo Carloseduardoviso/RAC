@@ -252,7 +252,27 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
                 Assert.False(account.Running);
                 Assert.Equal(79m, account.CashBrl);
                 Assert.Equal(accountVersion, Convert.ToBase64String(account.RowVersion));
-                Assert.Equal(2, await db.AuditEvents.CountAsync(x => x.EventType == "PAPER_RECOVERY_DECISION"));
+                var decisions = await db.AuditEvents.AsNoTracking()
+                    .Where(x => x.EventType == "PAPER_RECOVERY_DECISION")
+                    .OrderBy(x => x.Id).ToArrayAsync();
+                Assert.Equal(2, decisions.Length);
+                foreach (var audit in decisions)
+                {
+                    using var evidence = JsonDocument.Parse(audit.Description);
+                    var root = evidence.RootElement;
+                    Assert.Equal("KEEP_LOCKED", root.GetProperty("Recommendation").GetString());
+                    Assert.Equal(accountVersion, root.GetProperty("AccountVersion").GetString());
+                    Assert.Equal(1, root.GetProperty("accountId").GetInt32());
+                    Assert.False(root.GetProperty("paperRunning").GetBoolean());
+                    Assert.True(root.GetProperty("paperRiskLocked").GetBoolean());
+                    Assert.False(root.GetProperty("testnetEnabled").GetBoolean());
+                    Assert.Equal(0, root.GetProperty("testnetOrders").GetInt32());
+                    Assert.Equal(0, root.GetProperty("positions").GetArrayLength());
+                    Assert.False(root.GetProperty("unlockPermitted").GetBoolean());
+                    Assert.False(root.GetProperty("executionAuthorized").GetBoolean());
+                    Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("reviewerId").GetString()));
+                    Assert.Contains(root.GetProperty("reviewer").GetString(), new[] { "reviewer", "admin" });
+                }
                 Assert.Empty(await db.TestnetOrders.ToArrayAsync());
             }
 
