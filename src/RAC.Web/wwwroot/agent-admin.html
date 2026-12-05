@@ -35,5 +35,12 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 <div class="toolbar"><button id="refreshActivity" type="button">Atualizar agora</button>
 <label><input id="autoRefreshActivity" type="checkbox" checked> Atualizar automaticamente a cada 10 segundos</label></div>
 <p id="activityStatus" role="status" aria-live="polite"></p><div id="activity" class="cards"></div></section>
+<section id="rebecaReview" hidden><h2>Rebeca | Revisao de mercado</h2>
+<p>Analise consultiva dos relatorios recentes de Daniel e Gabriel. Nao autoriza negociacoes.</p>
+<form id="rebecaReviewForm">
+<p><label for="danielTaskId">ID da tarefa de Daniel</label><br><input id="danielTaskId" required maxlength="36" size="38"></p>
+<p><label for="gabrielTaskId">ID da tarefa de Gabriel</label><br><input id="gabrielTaskId" required maxlength="36" size="38"></p>
+<button id="rebecaReviewSubmit" type="submit">Solicitar revisao de Rebeca</button>
+</form><p id="rebecaReviewStatus" role="status" aria-live="polite"></p></section>
 <section id="issued" hidden><h2>Credencial temporaria emitida</h2><p id="issuedAgent"></p><code id="token" class="token"></code><p id="expires"></p><button id="hideToken" type="button">Ocultar token</button></section>
 </body></html>

@@ -101,12 +101,14 @@ async function request(path, init = {}) {
   return response.status === 204 ? null : response.json();
 }
 async function refresh() {
+  $('rebecaReview').hidden = true;
   clearToken();
   $('agents').replaceChildren();
   try {
     const identity = await request('/api/auth/me');
     if (identity.role !== 'Administrator') throw new Error('Acesso exclusivo de administrador.');
     const data = await request('/api/admin/agents');
+    $('rebecaReview').hidden = false;
     current = data.agents || [];
     for (const agent of current) {
       if (!members.includes(agent.id)) continue;
@@ -202,3 +204,30 @@ $('refresh').onclick = refresh;
 $('hideToken').onclick = clearToken;
 addEventListener('pagehide', clearToken);
 refresh();
+$('rebecaReviewForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const danielTaskId = $('danielTaskId').value.trim();
+  const gabrielTaskId = $('gabrielTaskId').value.trim();
+  const guid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const output = $('rebecaReviewStatus');
+  if (!guid.test(danielTaskId) || !guid.test(gabrielTaskId) ||
+      danielTaskId.toLowerCase() === gabrielTaskId.toLowerCase() ||
+      [danielTaskId, gabrielTaskId].includes('00000000-0000-0000-0000-000000000000')) {
+    output.textContent = 'Informe dois identificadores de tarefas validos e distintos.';
+    return;
+  }
+  const button = $('rebecaReviewSubmit');
+  button.disabled = true;
+  output.textContent = 'Consultando evidencias...';
+  try {
+    const result = await request('/api/ana/rebeca/market-review', {
+      method:'POST', body:JSON.stringify({danielTaskId,gabrielTaskId})
+    });
+    output.textContent = 'Resultado: ' + result.status +
+      ' | Publicado: ' + (result.published === true ? 'Sim' : 'Nao') +
+      ' | Motivos: ' + (Array.isArray(result.reasons) ? result.reasons.join(', ') : '') +
+      ' | Sem autorizacao de negociacao.';
+    void refreshActivity();
+  } catch(e) { output.textContent = 'Revisao indisponivel: ' + e.message; }
+  finally { button.disabled = false; }
+});

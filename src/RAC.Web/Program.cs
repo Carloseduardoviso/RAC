@@ -44,7 +44,7 @@ var getRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 };
 var postRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
-    "/api/paper/recovery-decision", "/api/auth/login", "/api/auth/logout", "/api/risk/review", "/api/risk/policies",
+    "/api/ana/rebeca/market-review", "/api/paper/recovery-decision", "/api/auth/login", "/api/auth/logout", "/api/risk/review", "/api/risk/policies",
     "/api/control/start", "/api/control/pause", "/api/control/step", "/api/control/reset",
     "/api/portfolio/snapshot", "/api/portfolio/plan", "/api/portfolio/cashflows",
     "/api/portfolio/activity/import", "/api/paper/start", "/api/paper/pause",
