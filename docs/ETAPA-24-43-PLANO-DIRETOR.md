@@ -195,7 +195,7 @@ Prioridade proposta: P1/P2. Convergência/dependências de referência: 15,20,22
 ## Etapa 43 — Excelência operacional e maturidade
 Prioridade proposta: P6. Convergência/dependências de referência: 20,21,22,40,42. Revisar IDs existentes antes de detalhar ou implementar.
 
-- [ ] 43.01 Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável.
+- [ ] 43.01 Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: avaliador local em C# (`MasterMaturityAssessment.cs`), oito níveis e critérios mínimos, relatório `RAC-MASTER-MATURIDADE.json`, teste xUnit e verificação de CI; não atribui maturidade nem substitui homologação humana.
 - [ ] 43.02 Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável.
 - [ ] 43.03 Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável.
 - [ ] 43.04 Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: auditor documental em C# com relatório por 534 IDs em `RAC-MASTER-AUDITORIA.json` e evidência em `ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md`; ainda requer revisão funcional e homologação individual.

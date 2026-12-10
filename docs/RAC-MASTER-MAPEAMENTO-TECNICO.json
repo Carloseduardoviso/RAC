@@ -3,6 +3,16 @@
   "politica": "Mapeamento de caminhos tecnicos; nao comprova aceite nem homologacao.",
   "mapeamentos": [
     {
+      "id": "43.01",
+      "codigo": [
+        "tools/RAC.MasterCli/MasterMaturityAssessment.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterMaturityAssessmentTests.cs"
+      ],
+      "limites": "Modelo de oito niveis com criterios pendentes; sem certificacao, aceite ou promocao de maturidade."
+    },
+    {
       "id": "43.04",
       "codigo": [
         "tools/RAC.MasterCli/MasterAudit.cs"

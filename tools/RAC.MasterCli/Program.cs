@@ -54,6 +54,12 @@ try {
             var review=MasterPriorityReview.Analyze(root);
             Console.WriteLine($"Revisao 43.05: {review.total} requisitos; {review.semBeneficioComprovado} sem beneficio comprovado; aprovacao humana obrigatoria.");
             break;
+        case "maturidade":
+            var maturityPath=Get("saida",Path.Combine(docs,"RAC-MASTER-MATURIDADE.json"));
+            MasterMaturityAssessment.Generate(root,maturityPath,values.ContainsKey("--check"));
+            var maturity=MasterMaturityAssessment.Analyze(root);
+            Console.WriteLine($"Maturidade 43.01: {maturity.niveis.Length} niveis definidos; {maturity.nivelHomologado} homologados por este avaliador; {maturity.totalRequisitos} requisitos sob revisao.");
+            break;
         case "validar":
             var (ids,evidences)=MasterEvidenceValidator.Validate(Get("docs",docs));
             Console.WriteLine($"IDs unicos: {ids}; evidencias: {evidences}");

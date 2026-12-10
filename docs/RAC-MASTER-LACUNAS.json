@@ -4,8 +4,8 @@
   "fonte": "docs/RAC-MASTER-INVENTARIO.md",
   "politica": "Backlog de verificacao; sem deduplicacao confirmada, estimativas inventadas, aceite, aprovacoes ou operacoes financeiras.",
   "total": 534,
-  "comMapeamentoTecnico": 6,
-  "semMapeamentoTecnico": 528,
+  "comMapeamentoTecnico": 7,
+  "semMapeamentoTecnico": 527,
   "requisitos": [
     {
       "id": "08.16.13",
@@ -15383,21 +15383,26 @@
     },
     {
       "id": "43.01",
-      "descricao": "Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável.",
+      "descricao": "Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: avaliador local em C# (`MasterMaturityAssessment.cs`), oito níveis e critérios mínimos, relatório `RAC-MASTER-MATURIDADE.json`, teste xUnit e verificação de CI; não atribui maturidade nem substitui homologação humana.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/MasterMaturityAssessment.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterMaturityAssessmentTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-24-43-PLANO-DIRETOR.md"
+        "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "tests/RAC.Tests/MasterMaturityAssessmentTests.cs",
+        "tools/RAC.MasterCli/MasterMaturityAssessment.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -15433,7 +15438,8 @@
       "codigo": [],
       "testes": [],
       "evidencias": [
-        "docs/ETAPA-24-43-PLANO-DIRETOR.md"
+        "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "tests/RAC.Tests/MasterMaturityAssessmentTests.cs"
       ],
       "lacunas": [
         "MAPEAR_CODIGO",

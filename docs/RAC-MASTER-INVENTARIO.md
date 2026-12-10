@@ -626,7 +626,7 @@ Total: 534 subetapas. Status conforme checklist de origem; nao comprova implemen
 
 ## Etapa 43 - 6 subetapas
 
-- [ ] **43.01** Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável. ([origem](ETAPA-24-43-PLANO-DIRETOR.md))
+- [ ] **43.01** Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: avaliador local em C# (`MasterMaturityAssessment.cs`), oito níveis e critérios mínimos, relatório `RAC-MASTER-MATURIDADE.json`, teste xUnit e verificação de CI; não atribui maturidade nem substitui homologação humana. ([origem](ETAPA-24-43-PLANO-DIRETOR.md))
 - [ ] **43.02** Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável. ([origem](ETAPA-24-43-PLANO-DIRETOR.md))
 - [ ] **43.03** Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável. ([origem](ETAPA-24-43-PLANO-DIRETOR.md))
 - [ ] **43.04** Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: auditor documental em C# com relatório por 534 IDs em `RAC-MASTER-AUDITORIA.json` e evidência em `ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md`; ainda requer revisão funcional e homologação individual. ([origem](ETAPA-24-43-PLANO-DIRETOR.md))

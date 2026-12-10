@@ -8,12 +8,12 @@
     "checklistMarcado": 2,
     "checklistNaoMarcado": 532,
     "comReferenciasDeCodigo": 0,
-    "comMencoesIdEmCodigo": 1,
+    "comMencoesIdEmCodigo": 2,
     "comDocumentacaoReferenciada": 0,
-    "semReferenciasDiretas": 527,
+    "semReferenciasDiretas": 525,
     "revisaoPendente": 534,
     "comprovadosHomologados": 0,
-    "comCodigoETesteMapeados": 6
+    "comCodigoETesteMapeados": 7
   },
   "requisitos": [
     {
@@ -8835,16 +8835,31 @@
     {
       "id": "43.01",
       "etapa": 43,
-      "descricao": "Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável.",
+      "descricao": "Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: avaliador local em C# (`MasterMaturityAssessment.cs`), oito níveis e critérios mínimos, relatório `RAC-MASTER-MATURIDADE.json`, teste xUnit e verificação de CI; não atribui maturidade nem substitui homologação humana.",
       "origem": "ETAPA-24-43-PLANO-DIRETOR.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "SEM_EVIDENCIA_DIRETA",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-24-43-PLANO-DIRETOR.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterMaturityAssessmentTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tools/RAC.MasterCli/MasterMaturityAssessment.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tools/RAC.MasterCli/Program.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -8855,13 +8870,18 @@
       "descricao": "Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável.",
       "origem": "ETAPA-24-43-PLANO-DIRETOR.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "SEM_EVIDENCIA_DIRETA",
+      "classificacao": "MENCAO_CODIGO_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-24-43-PLANO-DIRETOR.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterMaturityAssessmentTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true

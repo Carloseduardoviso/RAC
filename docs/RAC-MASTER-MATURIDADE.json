@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "modo": "SOMENTE_LEITURA",
+  "politica": "O nivel 0 significa nenhuma maturidade homologada por este avaliador; nao significa que o RAC nao funciona. Niveis requerem evidencias independentes e aceite humano; nenhuma promocao automatica.",
+  "nivelHomologado": 0,
+  "totalRequisitos": 534,
+  "requisitosComAceiteComprovado": 0,
+  "requisitosSemRevisaoConcluida": 534,
+  "evidenciasPendenteVerificacao": 534,
+  "niveis": [
+    {
+      "nivel": 1,
+      "nome": "Robo",
+      "status": "SEM_HOMOLOGACAO_VERIFICADA",
+      "criteriosPendentes": [
+        "COMPORTAMENTO_VALIDADO",
+        "TESTES_REPRODUZIVEIS",
+        "RISCO_PAPER_VALIDADO"
+      ],
+      "homologado": false
+    },
+    {
+      "nivel": 2,
+      "nome": "Plataforma inteligente",
+      "status": "SEM_HOMOLOGACAO_VERIFICADA",
+      "criteriosPendentes": [
+        "NIVEL_1_HOMOLOGADO",
+        "SERVICOS_MONITORADOS",
+        "SEGREGACAO_DE_ACESSO"
+      ],
+      "homologado": false
+    },
+    {
+      "nivel": 3,
+      "nome": "Organizacao digital",
+      "status": "SEM_HOMOLOGACAO_VERIFICADA",
+      "criteriosPendentes": [
+        "NIVEL_2_HOMOLOGADO",
+        "RESPONSAVEIS_DESIGNADOS",
+        "AUDITORIA_DE_GOVERNANCA"
+      ],
+      "homologado": false
+    },
+    {
+      "nivel": 4,
+      "nome": "Adaptativa",
+      "status": "SEM_HOMOLOGACAO_VERIFICADA",
+      "criteriosPendentes": [
+        "NIVEL_3_HOMOLOGADO",
+        "REVISAO_DE_MUDANCAS",
+        "EXPERIMENTOS_ISOLADOS"
+      ],
+      "homologado": false
+    },
+    {
+      "nivel": 5,
+      "nome": "Cientifica",
+      "status": "SEM_HOMOLOGACAO_VERIFICADA",
+      "criteriosPendentes": [
+        "NIVEL_4_HOMOLOGADO",
+        "REPRODUTIBILIDADE",
+        "VALIDACAO_INDEPENDENTE"
+      ],
+      "homologado": false
+    },
+    {
+      "nivel": 6,
+      "nome": "Gestora patrimonial",
+      "status": "SEM_HOMOLOGACAO_VERIFICADA",
+      "criteriosPendentes": [
+        "NIVEL_5_HOMOLOGADO",
+        "CONTROLE_PATRIMONIAL",
+        "SEGREGACAO_FINANCEIRA"
+      ],
+      "homologado": false
+    },
+    {
+      "nivel": 7,
+      "nome": "Empresa digital",
+      "status": "SEM_HOMOLOGACAO_VERIFICADA",
+      "criteriosPendentes": [
+        "NIVEL_6_HOMOLOGADO",
+        "CONTINUIDADE_AUDITADA",
+        "GOVERNANCA_VERIFICADA"
+      ],
+      "homologado": false
+    },
+    {
+      "nivel": 8,
+      "nome": "Ecossistema integrado",
+      "status": "SEM_HOMOLOGACAO_VERIFICADA",
+      "criteriosPendentes": [
+        "NIVEL_7_HOMOLOGADO",
+        "INTEGRACOES_HOMOLOGADAS",
+        "REVISAO_EXTERNA"
+      ],
+      "homologado": false
+    }
+  ]
+}
