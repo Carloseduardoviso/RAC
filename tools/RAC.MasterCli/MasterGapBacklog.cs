@@ -9,10 +9,13 @@ public static class MasterGapBacklog
 {
     private static readonly Regex InventoryLine = new(
         @"^- \[([ xX])\] \*\*(\d{2}(?:\.\d{2})+)\*\* (.+)$", RegexOptions.Compiled);
+    public sealed record DependencyHint(string etapaOrigem,string[] etapasRelacionadas,string fundamento,
+        bool confirmada);
     public sealed record BacklogItem(string id,string descricao,string estadoVerificacao,
         string prioridadeProposta,string responsavel,string[] dependencias,
         string estimativa,string criterioAceite,string[] codigo,string[] testes,
         string[] evidencias,string[] lacunas,string[] possiveisDuplicidades,
+        DependencyHint[] dependenciasSugeridas,string criterioAceiteVerificavel,
         bool revisaoHumanaObrigatoria,bool aprovado);
     public sealed record BacklogReport(int schemaVersion,string modo,string fonte,
         string politica,int total,int comMapeamentoTecnico,int semMapeamentoTecnico,
@@ -40,6 +43,7 @@ public static class MasterGapBacklog
             var match=InventoryLine.Match(line);
             if(match.Success) descriptions.Add(match.Groups[2].Value,match.Groups[3].Value);
         }
+        var etapaHints=ExtractStageHints(repoRoot);
         var items=new List<BacklogItem>();
         foreach(var req in audit.requisitos)
         {
@@ -48,6 +52,10 @@ public static class MasterGapBacklog
             string[] tests=pair.tests??[];
             var evidence=req.evidencias.Select(x=>x.path).Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+            var hints=etapaHints.TryGetValue(req.etapa,out var proposedStages)
+                ? new[]{new DependencyHint(req.etapa.ToString("D2"),proposedStages,
+                    "Convergencia/dependencias citadas no plano diretor; sugestao nao homologada.",false)}
+                : Array.Empty<DependencyHint>();
             var gaps=new List<string>();
             if(code.Length==0) gaps.Add("MAPEAR_CODIGO");
             if(tests.Length==0) gaps.Add("MAPEAR_TESTES");
@@ -60,13 +68,39 @@ public static class MasterGapBacklog
                 req.id,req.descricao,"REVISAO_PENDENTE",priority,
                 "NAO_ATRIBUIDO",[],"NAO_ESTIMADA",
                 "Verificar criterios do requisito, execucao de testes e aceite humano.",
-                code,tests,evidence,gaps.ToArray(),[],true,false));
+                code,tests,evidence,gaps.ToArray(),[],hints,
+                "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
+                true,false));
         }
         if(items.Count!=audit.resumo.total) throw new InvalidDataException("Inventario e auditoria divergentes.");
         int mapped=items.Count(i=>i.codigo.Length>0 && i.testes.Length>0);
         return new BacklogReport(1,"SOMENTE_LEITURA","docs/RAC-MASTER-INVENTARIO.md",
             "Backlog de verificacao; sem deduplicacao confirmada, estimativas inventadas, aceite, aprovacoes ou operacoes financeiras.",
             items.Count,mapped,items.Count-mapped,items.ToArray());
+    }
+
+    private static Dictionary<int,string[]> ExtractStageHints(string root)
+    {
+        var results=new Dictionary<int,string[]>();
+        string file=Path.Combine(root,"docs","ETAPA-24-43-PLANO-DIRETOR.md");
+        if(!File.Exists(file)) return results;
+        int stage=-1;
+        var stageHeader=new Regex(@"^## Etapa (\d{2})\b",RegexOptions.Compiled);
+        var hintLine=new Regex(@"^Prioridade proposta:.*Convergência/dependências de referência:\s*(.*)$",RegexOptions.Compiled|RegexOptions.IgnoreCase);
+        foreach(string line in File.ReadLines(file,Encoding.UTF8))
+        {
+            var header=stageHeader.Match(line);
+            if(header.Success){stage=int.Parse(header.Groups[1].Value);continue;}
+            var hint=hintLine.Match(line);
+            if(stage>=0 && hint.Success)
+            {
+                var values=Regex.Matches(hint.Groups[1].Value,@"(?<!\d)\d{2}(?!\d)")
+                    .Select(m=>m.Value).Where(v=>v!=stage.ToString("D2"))
+                    .Distinct(StringComparer.Ordinal).OrderBy(v=>v,StringComparer.Ordinal).ToArray();
+                if(values.Length>0)results[stage]=values;
+            }
+        }
+        return results;
     }
 
     public static string Serialize(BacklogReport report) =>

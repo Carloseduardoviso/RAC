@@ -1351,7 +1351,7 @@ Documentos: 176; registros extraidos: 1929.
 - L200: - [ ] 43.03 Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável.
 - L201: - [ ] 43.04 Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: auditor documental em C# com relatório por 534 IDs em `RAC-MASTER-AUDITORIA.json` e evidência em `ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md`; ainda requer revisão funcional e homologação individual.
 - L202: - [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: revisão somente leitura em C# (`MasterPriorityReview.cs`), relatório `RAC-MASTER-REVISAO-PRIORIDADES.json`, testes xUnit e verificação em CI; benefícios, prioridade e decisões ainda requerem evidências e aprovação humana.
-- L203: - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; dependências, deduplicação e homologação aguardam revisão.
+- L203: - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; sugestões de convergência por etapa para 120 requisitos sem confirmação automática, critérios genéricos de verificação e testes xUnit; dependências por ID, deduplicação, estimativas, responsáveis e homologação ainda aguardam revisão.
 - L205: ## Diretrizes transversais
 
 ## [docs/ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md](../docs/ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md)
@@ -2416,12 +2416,12 @@ Documentos: 176; registros extraidos: 1929.
 - L5: ## Etapa atual
 - L8: ## Próxima etapa priorizada
 - L11: ## Pendências principais
-- L12: - **43.01–43.03:** sem homologação completa registrada.
-- L13: - **43.04:** revisão funcional e evidências individuais de todos os 534 requisitos.
-- L14: - **43.05:** validação de benefícios, custo, capacidade, decisão humana e revisão periódica.
-- L15: - **43.06:** responsáveis, estimativas, dependências, duplicidades, testes e homologação isolada.
-- L16: - **44.02:** triagem heurística sem cobertura integral do histórico e código existente.
-- L17: - **44.03–44.07 e 44.09–44.10:** governança futura ainda aberta; 44.08 possui evidências locais parciais.
+- L12: - **43.01–43.03:** implementação, testes de comportamento e homologação ainda não comprovados integralmente.
+- L13: - **43.04:** revisão funcional de todos os 534 requisitos e evidências individuais.
+- L14: - **43.05:** benefícios reais, capacidade, custo, prioridade, decisão humana e periodicidade.
+- L15: - **43.06:** dependências por ID, possíveis duplicidades, donos reais, estimativas, critérios específicos, testes e homologação isolada.
+- L16: - **44.02:** triagem heurística ainda sem cobertura integral do histórico e do código.
+- L17: - **44.03–44.07 e 44.09–44.10:** governança futura aberta; 44.08 tem evidências locais parciais.
 - L21: ## Controle de avanço
 
 ## [README.md](../README.md)

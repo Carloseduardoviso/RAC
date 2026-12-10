@@ -8950,7 +8950,7 @@
     {
       "id": "43.06",
       "etapa": 43,
-      "descricao": "Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; dependências, deduplicação e homologação aguardam revisão.",
+      "descricao": "Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; sugestões de convergência por etapa para 120 requisitos sem confirmação automática, critérios genéricos de verificação e testes xUnit; dependências por ID, deduplicação, estimativas, responsáveis e homologação ainda aguardam revisão.",
       "origem": "ETAPA-24-43-PLANO-DIRETOR.md",
       "checklist": "NAO_MARCADO",
       "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",

@@ -4,7 +4,7 @@ Data: 2026-12-10. Implementação local C# .NET 10: tools/RAC.MasterCli/MasterGa
 
 A ferramenta cruza o inventário integrado com a auditoria 43.04 e o mapeamento técnico confirmado por caminhos. Exporta docs/RAC-MASTER-LACUNAS.json com 534 IDs, código, testes, evidências existentes e lacunas explícitas. Para cada requisito mantém responsável NAO_ATRIBUIDO, estimativa NAO_ESTIMADA, revisão humana obrigatória e aprovado=false. A prioridade é apenas sugestão de fila; não vincula autorização de execução nem altera status dos requisitos.
 
-Constatações iniciais: 5 IDs têm mapeamento explícito de código e testes (incluindo 43.06); 529 carecem desse vínculo manual. A existência de arquivos não prova funcionalidade ou teste aprovado. Todos os 534 exigem verificação humana, e a ferramenta não confirma duplicidades automaticamente.
+Atualização incremental: 6 IDs têm mapeamento explícito de código e testes; 528 ainda carecem desse vínculo técnico. O novo parser de dependências registra sugestões de convergência do Plano Diretor para 120 requisitos. Essas referências são por **etapa**, não por requisito específico; todas permanecem `confirmada=false`, exigindo verificação da dependência por ID. Cada requisito também recebe um critério de verificação em ambiente isolado, ainda genérico, que deve ser detalhado e aprovado individualmente. A existência de arquivos não prova funcionalidade ou teste aprovado. Todos os 534 exigem verificação humana e nenhuma duplicidade é confirmada automaticamente.
 
 Comandos:
 - dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -- lacunas

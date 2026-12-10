@@ -18,6 +18,8 @@ public sealed class MasterGapBacklogTests
                 "- [ ] **43.06** Consolidar lacunas ([origem](SOURCE.md))"
             ]);
             File.WriteAllText(Path.Combine(root,"docs","SOURCE.md"),"Planejamento.");
+            File.WriteAllText(Path.Combine(root,"docs","ETAPA-24-43-PLANO-DIRETOR.md"),
+                "## Etapa 43 - Maturidade\nPrioridade proposta: P6. Convergência/dependências de referência: 20,21,22,40,42. Revisar.\n");
             File.WriteAllText(Path.Combine(root,"tools","Audit.cs"),"public sealed class Audit {}");
             File.WriteAllText(Path.Combine(root,"tests","AuditTests.cs"),"public sealed class AuditTests {}");
             File.WriteAllText(Path.Combine(root,"docs","RAC-MASTER-MAPEAMENTO-TECNICO.json"),
@@ -37,6 +39,12 @@ public sealed class MasterGapBacklogTests
             });
             Assert.Contains("MAPEAR_CODIGO",report.requisitos[1].lacunas);
             Assert.DoesNotContain("MAPEAR_CODIGO",report.requisitos[0].lacunas);
+            Assert.All(report.requisitos,item=>{
+                Assert.Single(item.dependenciasSugeridas);
+                Assert.False(item.dependenciasSugeridas[0].confirmada);
+                Assert.Equal(["20","21","22","40","42"],item.dependenciasSugeridas[0].etapasRelacionadas);
+                Assert.Contains("ambiente isolado",item.criterioAceiteVerificavel);
+            });
             string output=Path.Combine(root,"docs","lacunas.json");
             MasterGapBacklog.Generate(root,output);
             MasterGapBacklog.Generate(root,output,true);
