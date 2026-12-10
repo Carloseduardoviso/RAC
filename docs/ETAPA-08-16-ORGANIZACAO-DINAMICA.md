@@ -161,3 +161,22 @@ Contratação significa provisionamento de agentes virtuais, não contratação 
 - Oito leitores, 24 consultas e uma gravacao de rejeicao concorrente; consistencia de origem, historico e estado, sem duplicidade ou ordens Testnet.
 - O teste verifica estados observados, nao garante sobreposicao de todas as operacoes nem desempenho em producao.
 - Integracao operacional, autenticacao de executores e recuperacao integral da API permanecem pendentes. Nenhuma migracao operacional aplicada.
+
+
+## Ampliação do cronograma — Lideranças e departamentos dinâmicos (2026-12-09)
+
+Requisito estratégico solicitado pelo proprietário: Motor de Inteligência Organizacional RAC. Ana, Carlos e Rebeca são lideranças fundadoras, não um limite de cargos. Preservar entregas e registros anteriores; executar após as dependências de identidade, memória e autorização, antes da homologação final da organização e de qualquer operação real.
+
+- [ ] 08.16.13 Hierarquia persistente e dinâmica, cargos e competências configuráveis, sem ciclos ou limites fixos de funções.
+- [ ] 08.16.14 Detectar lacunas de liderança, sobrecarga, demanda e custo-benefício com evidências auditáveis.
+- [ ] 08.16.15 Contratar virtualmente novos líderes via fábrica e executores homologados; deduplicar, autenticar, testar e ativar sob política autorizada.
+- [ ] 08.16.16 Promover, rebaixar, substituir e desativar líderes com critérios de competência, qualidade, risco e custo, não apenas lucro.
+- [ ] 08.16.17 Criar, fundir e desativar departamentos e equipes conforme demanda; cargos não restritos a catálogo fixo.
+- [ ] 08.16.18 Delegar tarefas e permissões mínimas por escopo, com segregação de funções e revisão independente de risco.
+- [ ] 08.16.19 Avaliar desempenho das lideranças, qualidade, custos, resultados ajustados ao risco e conformidade.
+- [ ] 08.16.20 Reestruturar equipes, transferir agentes e sincronizar organograma, painel administrativo e escritório virtual.
+- [ ] 08.16.21 Aplicar orçamento computacional, limites de capacidade, períodos de avaliação e proteção contra contratações oscilantes; aumentos de orçamento exigem autorização do proprietário.
+- [ ] 08.16.22 Garantir sucessão segura, drenagem de tarefas, continuidade, memória e histórico; preservar funções essenciais de coordenação e veto independente de risco.
+- [ ] 08.16.23 Homologar ciclo completo em SQL isolado e PAPER: contratação, promoção, delegação, concorrência, reinício, auditoria, reversão e regressão; aprovação antes da ativação.
+
+Restrições: proprietário permanece autoridade máxima. Nenhum líder pode elevar privilégios próprios, alterar limites financeiros, remover travas ou autorizar ordens reais/Testnet por contratação. Sem execução arbitrária de código, contratação de pessoas ou serviços pagos. Novas competências sem executor homologado permanecem pendentes. Preservar saldo, posições, histórico e modo PAPER. Todas as novas entregas estão planejadas, não implementadas. Confirmar numeração contra a versão mais recente do repositório antes de iniciar desenvolvimento.

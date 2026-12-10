@@ -61,3 +61,18 @@ Os cinco requisitos abaixo sao obrigatorios e detalham as entregas existentes, s
 - [ ] AC05 (08.16/10.08/10.17): criar dinamicamente agentes e especialistas por demanda, competencia, corretora, conta, ambiente, ativo e estrategia; deduplicar, treinar e homologar antes da ativacao. Nenhum provisionamento concede autorizacao financeira.
 
 Demonstrar todos os criterios com testes de interface, integracao SQL, simulacao multicorretoras, isolamento de contas e regressao antes da ativacao operacional. Preservar protecoes existentes e todas as pendencias anteriores. Cadastro e teste de conexao nao autorizam ordens reais.
+
+
+## Roteamento inteligente de ordens Spot (SOR) — 2026-12-09
+
+Requisito complementar obrigatório do proprietário: escolher automaticamente a melhor corretora elegível para cada ordem normal de compra ou venda, independentemente de existir arbitragem. Complementa 10.03, 10.07, 10.10–10.16 e AC01–AC05.
+
+- [ ] 10.21 Interface Web: configurar modo automático SOR ou seleção manual por conta/estratégia, corretoras elegíveis, prioridade de desempate, limites de slippage, idade de cotação e custos; somente adaptadores homologados.
+- [ ] 10.22 Comparador de preços executáveis por quantidade e moeda de referência: menor custo total de compra e maior receita líquida de venda, incluindo profundidade, taxas, spread sem dupla contagem, slippage e conversão aplicável; excluir dados vencidos, mercados incompatíveis e contas sem saldo/inventário ou autorização.
+- [ ] 10.23 Roteador integrado ao motor Spot e risco global: revalidar cotação, saldo, filtros e limites antes de enviar; reservar capital, usar idempotência e reconciliar estados ambíguos antes de qualquer fallback. Não vender ativos indisponíveis na conta, nem pressupor transferências instantâneas. Sem saques, transferências automáticas, margem ou alavancagem.
+- [ ] 10.24 Painel Web de comparação por ativo e quantidade, preço bruto, custo líquido, liquidez, taxas, horário, conta selecionada e justificativa de seleção/rejeição; histórico auditável e alertas. Se nenhuma opção elegível, não operar.
+- [ ] 10.25 Homologar SOR em PAPER e sandbox/testnet quando disponível: compra, venda, empate, saldo insuficiente, taxas, cotação vencida, falhas, preenchimento parcial, concorrência, isolamento e regressão. Exigir autorização separada antes de REAL; ativação 10.14 depende destes critérios quando SOR estiver no escopo.
+
+- [ ] AC06: cadastrar e habilitar várias contas pela Web sem alterar código para provedores suportados; demonstrar seleção automática pelo melhor resultado líquido executável, inclusive quando o menor preço anunciado não é o menor custo. Demonstrar bloqueio seguro quando nenhuma conta é elegível. Comparar somente ambientes compatíveis; nunca encaminhar ordem PAPER/TESTNET para REAL.
+
+Planejamento, não implementação. Preservar etapas existentes, Binance como primeira integração Spot, proteções e autorização financeira separada. Nenhuma ordem ou alteração operacional autorizada por este registro.

@@ -25,7 +25,15 @@ test('dossier avoids unsafe approval controls and shows persisted evidence',()=>
  assert.doesNotMatch(page,/<form|type="submit"/i);
  assert.match(script,/data\.unlockPermitted!==false/);
  assert.match(script,/textContent/);
- assert.doesNotMatch(script,/innerHTML|fetch\([^]*method:\s*['"]POST/i);
+ assert.doesNotMatch(script,/innerHTML/i);
+ const calls=[...script.matchAll(/\bfetch\s*\(\s*(['"])([^'"]+)\1/g)].map(m=>m[2]);
+ assert.equal(calls.length,(script.match(/\bfetch\s*\(/g)||[]).length);
+ assert.deepEqual(calls.sort(),['/api/auth/me','/api/paper/recovery-decision','/api/paper/risk-review']);
+ assert.equal((script.match(/method:\s*['"]POST['"]/gi)||[]).length,1);
+ assert.match(script,/fetch\('\/api\/paper\/recovery-decision',\{method:'POST',credentials:'same-origin'/);
+ assert.match(script,/'X-RAC-CSRF':'1'/);
+ assert.match(script,/data\.recorded!==true \|\| data\.unlockPermitted!==false \|\| data\.paperRunning!==false \|\| data\.realOrdersEnabled!==false/);
+ assert.match(api,/app\.MapPost\("\/api\/paper\/recovery-decision"[\s\S]*?unlockPermitted = false, paperRunning = false, realOrdersEnabled = false[\s\S]*?\}\)\.RequireAuthorization\("RacRiskReviewer"\)/);
 });
 
 test('recovery preview is read-only and rejects stale quotes',()=>{

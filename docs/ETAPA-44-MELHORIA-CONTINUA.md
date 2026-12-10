@@ -1,0 +1,16 @@
+# Etapa 44 — Gestão permanente de melhorias futuras
+Planejada em 2026-12-09. Processo transversal contínuo, não uma fila de funcionalidades duplicadas. Reutilizar 16, 19, 21, 22, 42 e 43. Aplicar desde já ao planejamento, sem interromper homologação.
+
+- [ ] 44.01 Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID.
+- [ ] 44.02 Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos.
+- [ ] 44.03 Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar.
+- [ ] 44.04 Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária.
+- [ ] 44.05 Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática.
+- [ ] 44.06 Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria.
+- [ ] 44.07 Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada.
+- [ ] 44.08 Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI.
+- [ ] 44.09 Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável.
+- [ ] 44.10 Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.
+
+## Política permanente
+Toda melhoria futura aprovada deve ser registrada no cronograma, com rastreabilidade, antes de implementação. Ideias não aprovadas ficam em backlog de avaliação, sem serem tratadas como entregas autorizadas. Não duplicar requisitos; criar novos IDs somente para lacunas reais. Preservar autoridade do proprietário, risco independente, orçamento externo de tokens R$ 0, IA local, segregação, revisão humana e autorização separada para produção ou operações financeiras. Nenhuma contratação paga, ordem REAL/TESTNET, transferência, saque, alavancagem, alteração unilateral de políticas ou autoelevação de privilégios. O processo não garante lucro nem autoriza execução autônoma de mudanças.

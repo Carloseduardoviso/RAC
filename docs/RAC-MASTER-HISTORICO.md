@@ -1,0 +1,2374 @@
+# RAC Master Plan - Registro integral de requisitos e evidencias
+
+Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
+Documentos: 165; registros extraidos: 1873.
+
+
+## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
+
+- L1: # RAC — Carteira Binance Spot real (somente leitura)
+- L5: ## O que é real e o que é simulado
+- L10: - Não existe compra, venda, saque, conversão automática, reinvestimento real nem ordens de teste autenticadas nesta etapa.
+- L14: ## 1. Crie uma API Key na Binance
+- L31: ## 2. Cadastre a chave no seu próprio Windows
+- L38: # Opcional: mostrar somente a API Key enquanto digita (Secret Key continua oculta)
+- L56: ## 3. Consulte o saldo no painel
+- L58: 1. Reinicie `RAC.Api` e `RAC.Web` no Visual Studio.
+- L59: 2. Acesse `http://localhost:5081` e entre como **admin**.
+- L60: 3. Na seção **Minha carteira Binance Spot — saldo real**, clique em **Consultar saldo Binance Spot**.
+- L61: 4. Verifique o total de USDT disponível, o USDT bloqueado e os ativos não zerados.
+- L67: ## MVP 0.8: patrimônio estimado e histórico SQL Server
+- L73: ## Controle financeiro e reinvestimento
+- L79: - testes end-to-end na Binance Spot Testnet;
+- L84: ## Validação e solução de problemas
+
+## [COMO-EXECUTAR.md](../COMO-EXECUTAR.md)
+
+- L1: # RAC — Solução Visual Studio (.NET 10)
+- L5: ## Banco de dados local
+- L17: ## Crie o administrador inicial (somente uma vez)
+- L27: ## Inicie os dois serviços
+- L54: ## MVP 0.8 — Patrimônio real estimado em BRL
+- L58: ## Testes
+
+## [docs/DATA-PROTECTION-MIGRATION.md](../docs/DATA-PROTECTION-MIGRATION.md)
+
+- L1: # Data Protection migration gate
+- L6: 1. Provision a certificate and password through an authorized protected secret store; verify access independently.
+- L7: 2. Test a fresh encrypted ring in an isolated environment and verify recovery with the same certificate.
+- L8: 3. Obtain operator approval for session invalidation before switching to a fresh ring. Preserve the original ring in protected recovery storage, not in Git.
+- L9: 4. Use the key persistence and encryption overlays together. Validate API health, anonymous rejection, login and session persistence after recreation.
+- L10: 5. Verify all active key files are encrypted without printing their contents. Verify protected backup and certificate recovery.
+- L11: 6. If validation fails, restore the previous image and original ring with the previous configuration. Keep real and Testnet orders disabled.
+
+## [docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md](../docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md)
+
+- L1: # Etapa 02.17 — Homologação operacional de segurança (ambiente isolado)
+- L5: ## Escopo e isolamento
+- L10: - Certificado HTTPS `tls internal` do Caddy funciona com `curl -k`, mas **não foi homologada a cadeia de confiança no Windows**. Não tratar como TLS público confiável.
+- L12: ## Banco e migrations
+- L14: - SQL Server saudável após substituição da senha SA de teste que excedia o tamanho aceito pelo container.
+- L20: ## Serviços e testes de fumaça
+- L26: - Testes focados `OrganizationRegistrySqlTests`, `RacOrganizationProvisioningSqlTests`, `ProductionRiskPolicyHttpHomologationTests` e `AuthenticationModelTests`: **6 aprovados, 0 falhas**.
+- L28: ## Pendências obrigatórias para encerrar 02.17
+- L30: - [x] Homologar regressão completa do repositório e registrar resultado final: `dotnet test RAC.slnx --no-restore --verbosity minimal` — **807 aprovados, 0 falhas, 6 ignorados, 813 total, duração de 3m40s, exit code 0**.
+- L31: - [ ] Trocar e validar a senha administrativa padrão do Grafana: acesso `admin:admin` ainda respondia `200` na API local; alteração está sujeita à revisão de segurança do acesso remoto. **Não considerar Grafana homologado até a troca.** A tentativa de troca por ferramenta remota foi bloqueada e encaminhada à revisão; nenhuma alteração de senha foi confirmada.
+- L32: - [ ] Confirmar a persistência segura de segredos e aplicação efetiva das opções de autenticação após reinícios.
+- L33: - [ ] Configurar administrador RAC com `RAC.AdminSetup` em terminal interativo e comprovar login, logout, lockout, CSRF, sessão e restrições de função no ambiente implantado.
+- L34: - [ ] Homologar TLS com certificado/CA confiável apropriado, identidade SQL de menor privilégio e políticas de rotação; o laboratório ainda usa `sa` e `TrustServerCertificate=True` no enlace interno.
+- L35: - [ ] Executar backup/restauração isolada, restart, parada de emergência, persistência do bloqueio de risco, rollback, monitoramento e confirmação de alertas; registrar responsáveis e evidências.
+- L36: - [ ] Confirmar ausência de ordens financeiras e de ativação não autorizada ao final; revisar documentação e aprovar fechamento humano.
+- L40: ## Evidencias adicionais — 2026-12-02
+- L42: - TLS local: curl com CA exportada do Caddy, sem -k, validou cadeia e hostname; --ssl-no-revoke necessario no Windows. Revogacao e TLS de producao pendentes. Health 200 e state anonimo 401.
+- L43: - Backup RAC_Isolated_20261202163531.bak: COPY_ONLY, CHECKSUM, COMPRESSION e VERIFYONLY aprovados. Restore RAC_RestoreDrill_20261202163531, CHECKDB sem erros, 34 migrations, 21 membros, 49 tabelas rac, zero ordens. Ensaio de restore e verificacao: 1,70 s. Dez tabelas com contagens iguais; checkpoint e historico organizacional sem divergencias na comparacao realizada.
+- L44: - Ensaio sintetico somente na copia: mensagem individual, memoria coletiva vinculada a publicacao ficticia, auditoria e bloqueio ativo. Backup RAC_SyntheticDrill_20261202.bak restaurado em RAC_SyntheticRecovery_20261202, CHECKDB sem erros; um registro de cada tipo recuperado, zero ordens e TestnetOrders, zero bloqueios sinteticos no original. Nao comprova comportamento do motor sob bloqueio. Backups ainda na mesma instancia; copia externa protegida pendente.
+- L46: - Prometheus: cinco alvos UP. Alerta RacContainerMetricsStale disparado por falta de publicacao no diretorio montado. Publisher recebeu parametro MetricsDirectory preservando default anterior. Tarefa Windows RAC-Isolated-ContainerMetrics a cada minuto, usuario interativo, privilegio limitado, IgnoreNew; execucoes confirmadas com retorno 0. Nove containers reportaram running=1. Sete regras inactive/health ok apos recuperacao. Coleta depende de sessao Windows conectada; teste de indisponibilidade controlada e entrega externa de notificacoes pendentes. Alertmanager tem receptor local sem destino externo.
+- L48: ## Ensaios de alertas e parada externa
+- L50: - Web interrompido no projeto rac-isolated: RacServiceUnavailable pending -> firing, recebido pelo Alertmanager, Web reiniciado e alerta normalizado. Processo 121,87 s, exit 0. Nove containers recuperados. Entrega externa ainda pendente.
+- L52: - TestnetSqlRecoveryIntegrationTests e ProductionRiskGateTests: 14 aprovados, zero falhas, zero ignorados, exit 0. Testes isolados; nao equivalem a homologacao operacional completa.
+- L53: ## Homologacao HTTP focada em banco descartavel - 2026-12-02
+- L55: - Executado `dotnet test RAC.slnx --no-restore --filter 'FullyQualifiedName~ProductionRiskPolicyHttpHomologationTests|FullyQualifiedName~ProductionRiskPolicyAuthorizationTests|FullyQualifiedName~ProductionRiskPolicyHardeningTests|FullyQualifiedName~ProductionRiskPolicySqlIntegrationTests|FullyQualifiedName~ProductionRiskPolicyStoreTests|FullyQualifiedName~AuthenticationModelTests|FullyQualifiedName~TestnetSqlRecoveryIntegrationTests' --verbosity minimal` no DESKTOP-MI73RHO.
+- L56: - Resultado: 21 aprovados, 0 falhas, 0 ignorados, 21 total, 20 s de testes, processo 36,88 s, exit code 0.
+- L57: - A homologacao HTTP usa subprocessos em loopback e bancos SQL descartaveis com nomes aleatorios; nao muda nem comprova as credenciais ou autenticacao operacional do RAC implantado.
+- L58: - Permanecem pendentes: administrador interativo RAC em ambiente implantado, Grafana, notificacoes externas, TLS/SQL adequados a producao, verificacao do comportamento operacional do bloqueio persistente e aprovacao humana de fechamento.
+- L59: ## Administrador implantado e persistencia - 2026-12-02
+- L65: ## Ensaio direto do motor persistente - 2026-12-02
+- L67: - No DESKTOP-MI73RHO, caminho `C:\Users\Carlos Eduardo\source\repos\RAC`, foi executado `dotnet test RAC.slnx --no-restore --filter FullyQualifiedName~PersistentEngineRiskRecoveryTests --verbosity minimal`: 1 aprovado, 0 falhas, 0 ignorados, exit 0.
+- L69: - Regressao completa `dotnet test RAC.slnx --no-restore --verbosity minimal`: 808 aprovados, 0 falhas, 6 ignorados, 814 total, 4m04s de testes, processo 269,96s, exit 0. Os seis skips previstos nao representam ensaios operacionais realizados.
+- L70: - Este teste nao altera o RAC_Isolated nem comprova autenticacao operacional, restart de containers com sessao ativa, logoff, seguranca do Grafana, notificacoes externas, backup externo protegido, TLS/SQL de producao ou rollback. A etapa 02.17 permanece ABERTA e nao autoriza ordens reais ou Testnet.
+- L71: ## Verificacao operacional read-only adicional - 2026-12-02
+- L73: - DESKTOP-MI73RHO, diretorio RAC: repositorio main sincronizado com origin/main; commit a8a39c2 ja continha teste PersistedEngineRiskRecoveryTests e evidencia de 808 aprovados, zero falhas, seis ignorados (814 total). Nao houve necessidade de repetir commit ou testes.
+- L75: - Consultado GET http://127.0.0.1:13000/api/user com Basic admin:admin: retornou HTTP 401. Evidencia de que a senha padrao nao autenticou nesta consulta; nao comprova rotacao efetiva, login com credencial nova, persistencia, ACL ou homologacao completa do Grafana. Historico anterior citava HTTP 200, portanto a condicao mudou ou requer reconciliacao com trilha de auditoria.
+- L76: - Codigo da API confirma POST /api/auth/logout com autorizacao, SignOutAsync, e login com bloqueio de cinco tentativas por 15 minutos, cookie de oito horas; nao houve teste de logout com cookie operacional apos restart. A autenticacao e a sessao operacional ainda necessitam evidencia independente.
+- L78: - Ainda pendentes: teste operacional logout/sessao, auditoria da senha Grafana e segredo persistente, alerta externo, backup externo protegido, rollback controlado, identidade SQL/TLS de producao e homologacao humana. Etapa 02.17 continua aberta.
+- L79: ## Sessao operacional e carregamento inicial
+- L81: - Usuario confirmou logout e novo login, seguidos de restart exclusivo da API rac-isolated-api-1. Docker apresentou healthy apos 36 segundos; usuario confirmou sessao preservada ao atualizar a pagina. Evidencia manual, sem teste de recriacao do container.
+- L83: - Testes focados de autenticacao e homologacao HTTP: quatro aprovados, zero falhas, zero ignorados. Sintaxe JS e diff verificados apos ajuste do seletor. Validacao visual e implantacao ainda pendentes.
+- L84: - Implantacao Web bf6ce40 concluida em 10,65 s, exit 0. Imagem anterior preservada com tag rac-isolated-web:rollback-bf6ce40. HTML e JS atualizados confirmados via HTTPS local, auth/me anonimo 401. API e SQL nao recriados, health realOrdersEnabled=false e testnetOrderEnabled=false. Validacao visual pelo usuario e ensaio de rollback ainda pendentes.
+- L86: ## Rollback Web e preparacao SMTP
+- L87: - Processo 26708: rollback Web e retorno a imagem atual aprovados, HTTPS e auth/me 401 em ambas as versoes, API e SQL com IDs e StartedAt inalterados, flags financeiras false. Regressao ainda em andamento na coleta desta evidencia.
+- L91: - Regressao apos rollback Web: processo 26708 concluido exit 0, 808 aprovados, 0 falhas, 6 ignorados, 814 total, 3m26s de testes. API e SQL preservados. Chaves DataProtection atualmente no filesystem do container, sem volume dedicado; persistencia apos recriacao e criptografia em repouso nao homologadas.
+- L93: - Overlay opcional compose.alertmanager.email.yaml preparado e validado com compose config --quiet, sem ativacao. Configuracao e senha SMTP devem ser arquivos locais externos ao Git, montados somente leitura. Caminhos ficticios usados apenas na validacao estrutural; entrega real pendente.
+- L95: - Processo 31144: 20 testes focados PAPER/Testnet/HTTP aprovados, zero falhas ou skips, exit 0. Consulta operacional somente leitura: TestnetOrders=0, RiskLocks ativos=1, PaperAccounts=1. Nao comprova retomada autorizada nem libera bloqueio.
+- L96: - Overlay opcional compose.api.keys.yaml validado estruturalmente com compose config --quiet. Nao ativado: requer diretorio protegido, migracao segura das chaves existentes, permissoes UID 1654 e criptografia em repouso. Nao representa homologacao de persistencia.
+- L98: - Overlay compose.api.sql-secret.yaml preparado para o mecanismo RAC_SQLSERVER_CONNECTION_FILE existente, com montagem somente leitura e remocao da conexao direta do ambiente (validacao estrutural Compose). Nao ativado: identidade SQL restrita, ACL, certificado confiavel e teste de conexao ainda necessarios.
+- L100: ## Consolidacao da homologacao local e gates de producao
+- L101: - Regressao 808/0/6 e testes focados PAPER/Testnet 20/0/0 aprovados. Rollback Web, backup/restore local, monitoramento interno, login/logout e restart autenticado comprovados. TestnetOrders=0 e RiskLocks ativos=1 na ultima consulta.
+- L103: - Gate de producao permanece ABERTO: persistencia e criptografia de chaves, identidade SQL restrita e TLS confiavel, protecao de segredos, Grafana, entrega SMTP real, backup externo protegido, homologacao operacional e aprovacao humana. Nao autoriza ativacao financeira. SMTP escolhido: email; destino externo de backup indefinido.
+- L104: - Nao repetir regressao sem mudanca executavel. Desenvolvimento independente pode prosseguir mantendo este gate aberto, mediante decisao do responsavel. Nao marcar 02.17 como integralmente concluida.
+- L106: - Diretorio DataProtection operacional restringido de 755 para 700, arquivo 600 preservado, health HTTPS ok e flags financeiras false. Dockerfile atualizado para criar diretorio 700 como usuario app; imagem de validacao construida e inspecionada sem rede. Imagem operacional nao recriada. Persistencia e criptografia em repouso continuam pendentes.
+- L108: ## Migracao operacional das chaves de sessao - 2026-12-02
+- L115: ## Revisao de credenciais locais e gates remanescentes
+- L123: - Perfil SQL rac_runtime preparado em deploy/sql/runtime-role.sql. Ensaio transacional no banco restaurado RAC_RestoreDrill_20261202163531, processo 27176: SELECT/INSERT/UPDATE/DELETE permitidos no esquema rac, ALTER e CREATE TABLE negados; leitura TestnetOrders=0; ROLE_PROBE_OK e rollback. Teste de permissoes, nao de escrita efetiva nem de conexao operacional. Identidade de login, restricoes por tabela, TLS e substituicao de sa pendentes.
+- L125: - Perfil rac_runtime implantado transacionalmente em RAC_Isolated (processo 23844), com protecao adicional dos quatro historicos append-only. AssignedMembers=0; API healthy. Commit f3bcf55 sincronizado. Identidade de login e troca da conexao sa ainda pendentes.
+- L127: ## Verificacao de continuidade da etapa 02.17 - 2026-12-02 21h (local)
+- L129: - Confirmado commit `ee353dd` na branch `main` sincronizada com `origin/main`; teste sintetico de protecao de dados comprova rejeicao de certificado incorreto e recuperacao com certificado original. Tres testes focados passaram, zero falhas; suite completa anteriormente: 810 aprovados e 6 ignorados, zero falhas (816 total). Nao equivale a migracao das chaves em uso.
+- L133: - GATES AINDA ABERTOS: validacao de credenciais e politicas do Grafana, ACL de `compose.env`, autenticacao administrativa e evidencia completa de sessao, TLS SQL confiavel e login dedicado de menor privilegio (sem `sa`), SMTP externo testado, backup externo protegido, teste de recuperacao operacional/continuidade, RPO/RTO e aprovacao humana formal.
+- L134: - Decisao: **etapa 02.17 NAO encerrada**. Nao habilitar ordens Testnet ou reais, nao remover bloqueios de risco e nao migrar chaves sem autorizacao operacional.
+- L136: - Homologacao Linux: SDK Docker 10.0.404, processo 23752, seis projetos restaurados e compilados, RacDataProtectionTests 3 aprovados/0 falhas/0 ignorados, exit 0, 58.08s. Container descartavel com copia do codigo; sem montagem de chaves operacionais. Recuperacao entre provedores e rejeicao de certificado incorreto/ausente confirmadas; nao equivale a recriacao operacional nem migracao do key ring.
+- L138: - Grafana: auditoria processos 30836/28168, porta loopback 13000, UID 472, provisionamento somente leitura, health 200 e tres endpoints privados 401. Processo 12972 reduziu permissao do diretorio de dados de 777 para 750 sem reiniciar; escrita pelo proprietario e respostas HTTP preservadas. Processo 10640 confirmou modo 750, UID 472, GID 0 e health 200. Persistencia apos recriacao e validacao administrativa ainda pendentes. SQL: processos 32228/5976 confirmaram quatro GRANT no esquema rac, oito DENY nos quatro historicos, zero membros e login dedicado inexistente. Provisionamento bloqueado pela ferramenta; requer administrador autorizado.
+- L140: - Homologacao pos-implantacao Grafana: processo 31096 concluiu recriacao exclusiva; processo 12804 confirmou diretorio de dados modo 750 UID 472/GID 0, banco grafana.db presente, escrita permitida, seis variaveis de politica presentes no container e endpoints HTTP health 200 e tres endpoints privados 401. O volume nomeado rac-isolated_grafana-data foi mantido; demais oito containers permaneceram ativos, sem recriacao observada. Uma verificacao auxiliar com shell composto falhou por quoting; repetida com comandos separados e aprovada.
+- L142: - HTTPS Grafana: Caddy atende grafana.localhost na porta HTTPS existente 15443, com certificado interno emitido para grafana.localhost; reverse proxy para grafana:3000. Teste curl -k: /api/health 200, /api/user 401, /api/search 401, /api/admin/settings 401. GF_SECURITY_COOKIE_SECURE=true aplicado. Containers proxy e Grafana recriados; demais sete containers mantiveram-se ativos. Volume e permissao 750/UID472 preservados. Clientes precisam confiar na CA interna Caddy para remover aviso TLS; acesso local via https://grafana.localhost:15443, resolucao local de nome requerida.
+- L144: - Auditoria de backup 2026-12-02: SQL Server RAC_Isolated gerou backup temporario com CHECKSUM e COMPRESSION; RESTORE VERIFYONLY WITH CHECKSUM confirmou conjunto valido; DBCC CHECKDB executado sem mensagens de erro; arquivo 708608 bytes, modo 640, owner 10001:10001, SHA256 cdd1b33b0e3be92e58b581b562918b7fa3e2560cc98eeb483b11a8153cfc054f. Arquivo de ensaio removido apos verificacao. Este ensaio nao comprova destino externo, retencao, criptografia em repouso, agendamento ou RPO/RTO. Documentacao anterior MVP 1.6.3.5 registra restore isolado com MOVE, CHECKSUM e DBCC CHECKDB aprovados; banco operacional nao alterado.
+- L146: - Pasta backups/ criada no repositorio RAC com README e regra .gitignore para manter artefatos fora do Git. Backup COPY_ONLY do RAC_Isolated gerado no SQL Server, CHECKSUM e COMPRESSION; RESTORE VERIFYONLY aprovado; copiado para backups/RAC_Isolated-20261202-213833.bak (708608 bytes); SHA256 5304994E243BACEB3B462E7D7DB63FB9FDBC757137DF2D3BF2D1D73EA6922AFB conferido com arquivo .sha256. Arquivo temporario no container removido. Backup armazenado no mesmo host/repo, nao e copia externa nem cifrada em repouso; agendamento, retencao e destino independente permanecem pendentes.
+- L152: - Tarefa RAC-SQL-Backup-Daily registrada no Task Scheduler para 02:00 diariamente, contexto interativo do usuario atual, sem elevar privilegios; proxima execucao 2026-12-03 02:00 (-04). Teste imediato Start-ScheduledTask executou, mas LastTaskResult=1 e nao gerou novo .bak; o ultimo log SUCCESS permanece da execucao manual anterior. Agendamento existe mas execucao automatizada ainda NAO homologada. Investigar contexto Docker/variaveis do processo da tarefa antes de confiar na rotina. Nao declarar backup automatico operacional ate LastTaskResult=0 e novo arquivo + SHA256 conferidos.
+- L154: - Correcao do agendamento: tools/Backup-RacSql.ps1 corrigido para inicializar BackupDirectory apos o bloco param, evitando PSScriptRoot vazio em execucao nao interativa. Tarefa RAC-SQL-Backup-Daily atualizada e executada via Task Scheduler em 2026-12-02 21:44 (-04); LastTaskResult=0, proxima execucao 2026-12-03 02:00. Novo arquivo backups/RAC-RAC_Isolated-20261202-214403.bak (708608 bytes), RESTORE VERIFYONLY aprovado pelo script, SHA256 5952FB32A23D9C13703F281FC1AFBFAAA2BEC7663837A6F678E337848BB34CBC conferido com .sha256 e registro SUCCESS em backup.log. Execucao usa usuario interativo e depende da sessao/Docker Desktop ativo; monitorar proxima execucao agendada.
+- L156: - Monitoramento de backup implementado em tools/Monitor-RacSqlBackup.ps1. Valida tarefa RAC-SQL-Backup-Daily (LastTaskResult=0), existencia, idade maxima 30h, tamanho e SHA-256 do backup mais recente; registra SUCCESS/ERROR em backups/backup-monitor.log e falhas tambem em backup.log. Teste manual e tarefa RAC-SQL-Backup-Monitor aprovados com LastTaskResult=0; monitor agendado diariamente as 02:30, apos backup das 02:00. Notificacao externa por e-mail/webhook nao configurada por ausencia de destino/credenciais SMTP; alerta atual e local em arquivo de log. Tarefas dependem da sessao interativa e Docker Desktop.
+- L158: - Preparacao de escrow da chave: adicionadas ao modulo RacBackupCrypto.psm1 funcoes para empacotar material de chave AES/HMAC com senha fornecida interativamente (SecureString), PBKDF2 600.000 iteracoes, AES-256-CBC e HMAC-SHA256. Teste de exportacao e validacao do pacote passou usando senha temporaria de teste; artefato descartavel removido e chave operacional inalterada. Nenhum pacote de recuperacao de producao foi criado, pois requer senha escolhida pelo operador e destino independente. A unidade F: e volume fixo local e nao foi usada como offsite. Restauracao em outro perfil/computador e teste de desastre ainda pendentes; exportacao nao homologada como recuperacao completa.
+- L160: - Recuperacao independente da chave implementada: `tools/Export-RacBackupRecovery.ps1` exporta pacote `.rackey` protegido por senha e SHA-256; `tools/Restore-RacBackupRecovery.ps1` valida o sidecar e restaura o material para DPAPI CurrentUser, recusando sobrescrita do destino. Funcao `Restore-RacBackupRecoveryPackage` adicionada ao modulo.
+- L161: - Teste técnico 2026-12-02: parser PowerShell aprovou os três arquivos; pacote temporário foi gerado, validado e restaurado; material DPAPI restaurado foi comparado byte a byte com a chave operacional (MATCH); artefatos de teste removidos; `git diff --check` aprovado. O primeiro ensaio usou caminho relativo e falhou por resolução de diretório no processo remoto; repetido com caminhos absolutos e aprovado. Não houve alteração da chave operacional.
+- L162: - Limites ainda pendentes: não foi criado pacote de produção porque o destino externo e a senha operacional ainda não foram definidos; teste ocorreu no mesmo perfil/host, não comprova recuperação em outro computador; cópia offsite e restauração real do banco permanecem pendentes.
+- L164: - Preparado `tools/Copy-RacBackupOffsite.ps1`: aceita destino UNC ou unidade USB identificada pelo barramento USB; recusa disco local fixo; valida SHA-256 dos arquivos de origem, copia `.bak.enc` e sidecars, verifica hash no destino e cria manifesto JSON. Teste de sintaxe aprovado e teste negativo confirmou que F: (disco local fixo) e recusado sem criar diretorio. Nenhuma copia offsite foi feita, pois ainda nao existe destino identificado/conectado. A homologacao da 02.17 permanece aberta.
+- L167: - Revisao adicional do modulo de recuperacao: `Test-RacRecoveryPackage` deixou de criar um arquivo DPAPI temporario fixo no perfil; agora compara o material descriptografado diretamente em memoria com a chave operacional e limpa o buffer temporario. Teste repetido com senha correta aprovado e arquivo temporario removido. A implementacao rejeita senha incorreta por verificacao HMAC; teste negativo ainda nao foi repetido nesta rodada. Continua pendente destino externo aprovado pelo operador e validacao em ambiente separado.
+- L170: - Testes em 2026-12-02: sintaxe dos scripts aprovada; monitor executado e registrou `cryptographic_validation=HMAC_AND_AES_DECRYPTION`; arquivo temporario de plaintext removido; copia descartavel de backup adulterada em byte foi rejeitada por HMAC; arquivo de teste removido. Agendamentos diarios continuam habilitados e ultima execucao do backup reportou LastTaskResult=0.
+- L174: ## Decisao de escopo do operador — 2026-12-02
+- L180: ## Smoke test operacional apos decisao de escopo — 2026-12-02
+- L188: - Testes somente leitura; nenhum container reiniciado, nenhuma credencial alterada, nenhuma ordem criada e nenhum bloqueio de risco removido.
+- L191: ## Recuperacao local criptografada - 2026-12-03
+- L194: - Modulo aceita destino de restauracao opcional sem sobrescrita. Rotina de ensaio ainda nao empacotada em script dedicado. Offsite deferido; producao nao homologada.
+- L198: ## Persistencia de chaves no host 080001325ADPLAN - 2026-12-03
+- L201: - Sessao autenticada apos recriacao e criptografia em repouso ainda pendentes. Nenhuma senha registrada no repositorio.
+
+## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
+
+- L1: # Etapa 03.14 - Validacao dos limites oficiais da Binance Spot
+- L5: ## Limites retornados pelo endpoint oficial
+- L16: ## Comparacao com a protecao interna RAC
+- L24: ## Evidencias
+- L28: - Testes focados executados em 2026-12-02: 21 aprovados, 0 falhas, 0 ignorados, incluindo RacPublicWeightBudgetTests, RacPublicRequestGateTests, RacPublicRequestHandlerTests e RacPublicRequestConcurrencyTests.
+- L30: ## Limites e ressalvas
+- L36: ## Fontes oficiais
+
+## [docs/ETAPA-03-ENCERRAMENTO.md](../docs/ETAPA-03-ENCERRAMENTO.md)
+
+- L1: # Etapa 03 - Encerramento tecnico
+- L8: - Teste simulado de cinco clientes concorrentes: somente uma requisicao chega ao transporte durante bloqueio simulado.
+- L9: - Oito testes especificos aprovados; regressao definitiva: 634 aprovados, zero falhas, zero ignorados (82 segundos).
+- L12: ## Limites e pendencias operacionais
+- L16: ## Etapa 03.14 - Validacao dos limites oficiais (2026-12-02)
+
+## [docs/ETAPA-06-ENCERRAMENTO.md](../docs/ETAPA-06-ENCERRAMENTO.md)
+
+- L1: # Etapa 06 - encerramento da homologacao simulada
+- L5: ## Evidencias
+- L12: ## Limites da homologacao
+- L18: ## Etapa 07 - selecao dinamica em pesquisa
+
+## [docs/ETAPA-07-ENCERRAMENTO.md](../docs/ETAPA-07-ENCERRAMENTO.md)
+
+- L1: # Etapa 07 - homologacao de pesquisa dinamica
+- L5: ## Evidencias
+- L12: ## Desempenho sintetico
+- L23: ## Disponibilidade e limites
+- L25: - Probe publico BTCUSDT aprovado; downloads reais de 20 ativos e carga sustentada concorrente nao homologados.
+- L27: - Validacao independente, homologacao PAPER e Testnet permanecem separadas.
+- L30: ## Etapa 08 - aprendizado continuo
+
+## [docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md](../docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md)
+
+- L1: # Etapa 08.02 - Memoria quantitativa
+- L6: ## Contrato
+- L13: ## Homologacao pendente
+- L14: - Aprovado em LocalDB: interrupcao apos 24 registros, recuperacao para 144, reexecucao sem duplicatas.
+- L15: - Aprovada persistencia de 2880 resultados sinteticos para 20 ativos; medicao isolada de consumo pendente.
+- L17: - Registros parciais nao constituem uma matriz completa nem validacao independente.
+- L18: - SHA256 verifica integridade, nao autenticidade independente da fonte.
+- L21: ## Proximo incremento
+
+## [docs/ETAPA-08-03-ENCERRAMENTO.md](../docs/ETAPA-08-03-ENCERRAMENTO.md)
+
+- L1: # Etapa 08.03 - Encerramento tecnico do versionamento
+
+## [docs/ETAPA-08-04-ENCERRAMENTO.md](../docs/ETAPA-08-04-ENCERRAMENTO.md)
+
+- L1: # Etapa 08.04 - Encerramento tecnico da rastreabilidade
+
+## [docs/ETAPA-08-08-RESULTADOS-NEGATIVOS.md](../docs/ETAPA-08-08-RESULTADOS-NEGATIVOS.md)
+
+- L1: # Etapa 08.08 — Resultado negativo e continuidade segura
+- L7: ## Protocolo de pesquisa e continuidade
+- L10: - Dados maio-outubro já reutilizados são exclusivamente exploratórios. Não chamar nenhum subconjunto desses dados de validação independente.
+- L12: - Separar homologação técnica do sucesso econômico. Coleta independente sem candidatos deve ser segura e não gerar evidências fictícias. Prosseguir com entregas técnicas independentes, inclusive organização dinâmica 08.16, sem declarar congelamento ou validação temporal concluídos.
+- L17: ## 08.08.12 - Encerramento da rodada exploratoria de stop/alvo
+
+## [docs/ETAPA-08-16-05-06-07-MATRIZ-COMPETENCIAS.md](../docs/ETAPA-08-16-05-06-07-MATRIZ-COMPETENCIAS.md)
+
+- L1: # Complemento 08.16.05.06.07 — Matriz de competências e acesso mínimo
+- L3: ## Matriz implementada
+- L9: ## Segurança
+- L19: ## Testes
+- L21: - Testes unitários cobrem as três matrizes, competências exclusivas, capacidades compartilhadas e combinações inválidas.
+- L22: - Teste HTTP de homologação verifica o endpoint de permissões para Ana e a ausência de capacidades de pesquisa/risco.
+- L23: - Testes direcionados: 10 aprovados, 0 falhas, 0 ignorados.
+- L24: - `node --check` e `git diff --check` aprovados.
+- L25: - Regressão completa: 871 aprovados, 0 falhas, 6 ignorados (877 total), exit code 0.
+- L32: ## Limite importante
+
+## [docs/ETAPA-08-16-05-06-08-AUTORIZACAO-EFETIVA.md](../docs/ETAPA-08-16-05-06-08-AUTORIZACAO-EFETIVA.md)
+
+- L1: # Etapa 08.16.05.06.08 — Aplicação efetiva das competências
+- L3: ## Políticas aplicadas aos endpoints
+- L6: - `RacAgentCollectiveReview`: fila coletiva, replay coletivo, revisão coletiva, replay/avaliação científica, pacote de revisão humana, declarações independentes, consenso e leitura do histórico de avaliações; disponível às três lideranças.
+- L12: ## Verificação de isolamento
+- L16: - Os testes de memória individual continuam demonstrando isolamento por agente.
+- L17: - O POST de teste inclui o cabeçalho CSRF obrigatório (`X-RAC-CSRF: 1`), para separar corretamente a validação de CSRF da autorização por competência.
+- L18: - Endpoints de administração de credenciais e homologação permanecem protegidos por `RacWalletOwner`, não por permissões dos agentes.
+- L21: ## Testes
+- L23: - Testes direcionados de autorização e homologação: 7 aprovados, 0 falhas.
+- L24: - Teste de rota valida os nomes das políticas e o esquema de autenticação.
+- L25: - Regressão completa: 871 aprovados, 0 falhas, 6 ignorados (877 total).
+- L32: ## Limites
+
+## [docs/ETAPA-08-16-05-06-09-RISCO-COORDENACAO.md](../docs/ETAPA-08-16-05-06-09-RISCO-COORDENACAO.md)
+
+- L1: # Etapa 08.16.05.06.09 — Risco e coordenação
+
+## [docs/ETAPA-08-16-05-06-10-HOMOLOGACAO-INTEGRADA.md](../docs/ETAPA-08-16-05-06-10-HOMOLOGACAO-INTEGRADA.md)
+
+- L1: # Etapa 08.16.05.06.10 — Homologação integrada
+
+## [docs/ETAPA-08-16-05-06-DIAGNOSTICO-AUTENTICACAO.md](../docs/ETAPA-08-16-05-06-DIAGNOSTICO-AUTENTICACAO.md)
+
+- L1: # Etapa 08.16.05.06 - Diagnostico operacional de autenticacao
+- L3: ## Implementacao
+- L13: ## Testes
+- L15: - Teste de integracao cobre acesso anonimo (401), credencial correta para Ana (200), papel esperado, autenticacao, acesso a memoria e ausencia de autorizacao de trading.
+- L16: - Teste tambem verifica que usar a credencial de Ana no diagnostico da Rebeca retorna 401.
+- L18: - Resultado direcionado: 3 testes aprovados inicialmente; apos adicionar caso anonimo explicito, teste de homologacao aprovado (1/1).
+- L19: - Regressao completa: 862 aprovados, 0 falhas, 6 ignorados (868 total), exit code 0.
+- L23: - Homologacao manual autenticada dos tres agentes pelo novo botao ainda pendente: as credenciais anteriores foram revogadas apos a homologacao de expiracao. Requer nova ativacao temporaria e emissao pelo administrador.
+- L25: ## Limites
+
+## [docs/ETAPA-08-16-05-11-MEMORIA-ESPECIALISTAS.md](../docs/ETAPA-08-16-05-11-MEMORIA-ESPECIALISTAS.md)
+
+- L1: # RAC — 08.16.05.11 Integração das memórias com os especialistas
+- L3: ## Escopo implementado
+- L11: ## Homologação automatizada
+- L14: - A execução operacional dos especialistas com as chaves habilitadas fica pendente de homologação controlada, sem ligar essas funções na implantação regular.
+- L16: ## Validação e entrega
+- L17: - Testes direcionados: 6 aprovados, nenhuma falha.
+- L18: - Regressão completa: **878 aprovados, 0 falhas, 6 ignorados; 884 testes**, execução bem-sucedida.
+- L19: - Deploy da API Release no Docker `rac-isolated` concluído; somente o contêiner `rac-isolated-api-1` foi recriado, após criar a imagem de retorno `rac-isolated-api:pre-specialist-memory-20261203`.
+
+## [docs/ETAPA-08-16-05-12-MEMORIA-TRADERS-PAPER.md](../docs/ETAPA-08-16-05-12-MEMORIA-TRADERS-PAPER.md)
+
+- L1: # RAC — 08.16.05.12 Integração das memórias dos traders PAPER
+- L3: ## Implementação
+- L13: ## Homologação automatizada
+- L16: - Casos existentes `PaperLockedRecoveryIsolationTests` e `PaperSqlRecoveryIntegrationTests` aprovados juntamente com os testes de isolamento.
+- L17: - Testes de integração realizados em bancos SQL LocalDB temporários; não houve ativação no banco operacional.
+- L19: ## Publicação
+- L20: - Testes direcionados: 4 aprovados no grupo PAPER existente e 2 aprovados na integração específica, sem falhas.
+- L21: - Regressão completa: **880 aprovados, 0 falhas, 6 ignorados; total 886**, execução bem-sucedida.
+- L22: - Git de implementação: commit `29e4b9d`, push para `main` confirmado.
+- L27: - A operação real com memória ativada permanece pendente de homologação controlada; os testes em banco descartável não são equivalentes a uma execução operacional autenticada.
+
+## [docs/ETAPA-08-16-05-17-03-HEARTBEAT-LIDERES.md](../docs/ETAPA-08-16-05-17-03-HEARTBEAT-LIDERES.md)
+
+- L1: # RAC — Etapa 08.16.05.17.03 — Heartbeat dos três líderes
+- L3: ## Escopo
+- L21: ## Segurança e interpretação
+- L35: ## Validação
+- L42: - Testes direcionados: 25 aprovados, 0 falhas.
+- L43: - Regressão geral: 893 aprovados, 0 falhas, 6 ignorados (899 no total).
+- L45: ## Implantação na máquina de homologação
+
+## [docs/ETAPA-08-16-05-17-04-HEARTBEAT-ESPECIALISTAS.md](../docs/ETAPA-08-16-05-17-04-HEARTBEAT-ESPECIALISTAS.md)
+
+- L1: # Heartbeat dos seis especialistas
+
+## [docs/ETAPA-08-16-05-17-05-HEARTBEAT-TRADERS-PAPER.md](../docs/ETAPA-08-16-05-17-05-HEARTBEAT-TRADERS-PAPER.md)
+
+- L1: # RAC — Etapa 08.16.05.17.05 — Heartbeat dos 12 traders PAPER
+
+## [docs/ETAPA-08-16-05-17-06-PAINEL-AUTOMATICO.md](../docs/ETAPA-08-16-05-17-06-PAINEL-AUTOMATICO.md)
+
+- L1: # RAC — Etapa 08.16.05.17.06 — Painel automático de agentes
+- L5: - Sem heartbeat não há indicação de agente online. Ocioso indica ciclo observado concluído; RUNNING indica execução observada, não autorização de trading. O monitor é local ao processo e reinicia vazio. Os 12 traders têm apenas um motor PAPER e só reportam avaliações persistidas com carteira em operação simulada, nunca 12 processos independentes.
+- L7: - Testes direcionados: 13 aprovados, zero falhas; testes HTTP de administrador e operador, 21 membros inicialmente não observados, isolamento de Ana e payload sem segredos; sintaxe JavaScript validada por node --check. A regressão completa inicial detectou injeção obrigatória em testes de rotas sem monitor DI; resolvido com leitura opcional do singleton e estado NOT_OBSERVED por padrão, sem relaxar a autorização. Os 8 testes de regressão relacionados passaram novamente.
+- L8: - Regressão completa após a correção: 901 aprovados, 0 falhas, 6 ignorados, total 907 em 04/12/2026.
+
+## [docs/ETAPA-08-16-05-17-07-CONCORRENCIA-HEARTBEATS.md](../docs/ETAPA-08-16-05-17-07-CONCORRENCIA-HEARTBEATS.md)
+
+- L1: # RAC — Etapa 08.16.05.17.07 — Concorrência de heartbeats
+- L5: - O monitor local agora conta execuções simultâneas por agente; a conclusão ou falha de um ciclo não marca IDLE/FAILED enquanto outro ciclo permanece em execução.
+- L7: - Testes direcionados de heartbeat: 11 aprovados, zero falhas, incluindo dois novos cenários concorrentes.
+- L8: - Um teste de integração SQL (RacAgentMemoryEndpointTests) reexecutado isoladamente: 2 aprovados.
+- L9: - Regressão completa paralela apresentou múltiplas falhas em testes SQL; pendente diagnóstico conclusivo do ambiente/concorrência e reexecução controlada. Não considerar homologação geral aprovada por esta etapa.
+
+## [docs/ETAPA-08-16-05-17-08-VALIDACAO-SEQUENCIAL.md](../docs/ETAPA-08-16-05-17-08-VALIDACAO-SEQUENCIAL.md)
+
+- L1: # Etapa 08.16.05.17.08 - Validacao sequencial e cancelamento concorrente
+
+## [docs/ETAPA-08-16-05-17-09-HOMOLOGACAO-OPERACIONAL.md](../docs/ETAPA-08-16-05-17-09-HOMOLOGACAO-OPERACIONAL.md)
+
+- L1: # Etapa 08.16.05.17.09 — Homologação operacional dos 21 agentes
+- L5: ## Validação realizada
+- L8: - Teste `RacAgentHomologationHttpTests` aprovado: 1/1. Verifica a rota de 21 agentes, controle de acesso, homologação temporária, revogação e ausência de autorização para negociar.
+- L9: - Teste `ProductionRiskPolicyHttpHomologationTests` aprovado: 2/2. Corrigido o caminho dos binários para o layout de compilação isolada (commit `c2b9497`).
+- L12: - Relatórios temporários de teste preservados no computador e ignorados pelo Git (commit `202644f`).
+- L14: ## Limitações e pendências
+- L16: - O teste de 21 agentes valida o comportamento da API **isolada**; não demonstra que os 21 executores estejam ativos no ambiente Docker.
+- L17: - A regressão antiga utilizava binários anteriores à correção de caminho e mostrou a falha esperada de descoberta do RAC.Web.dll. Uma regressão sequencial dos binários corrigidos foi preparada para começar após o término da anterior. Somente seu resultado final pode liberar a homologação.
+- L22: ## Critérios de conclusão
+- L24: 1. Regressão completa corrigida aprovada ou falhas remanescentes investigadas.
+- L25: 2. Deploy controlado no compose isolado usando a configuração de segredo já existente, sem expor a credencial.
+- L26: 3. Verificação autenticada do estado efetivo dos 21 heartbeats no dashboard administrativo.
+- L27: 4. Conferência da operação PAPER e recuperação após restart, sem ordens financeiras reais.
+
+## [docs/ETAPA-08-16-05-17-10-IMPLANTACAO-CONTROLADA.md](../docs/ETAPA-08-16-05-17-10-IMPLANTACAO-CONTROLADA.md)
+
+- L1: # Etapa 08.16.05.17.10 - Implantacao controlada
+- L2: - Regressao corrigida: 904 aprovados, zero falhas, 6 ignorados, 910 total.
+- L3: - Build Release API/Web concluido com exit code 0.
+- L9: - Pendente: restaurar configuracao original de Compose, comparar hashes e implantar somente API/Web; validar sessao administrativa e atividade dos 21 agentes.
+
+## [docs/ETAPA-08-16-05-17-11-VALIDACAO-21-AGENTES.md](../docs/ETAPA-08-16-05-17-11-VALIDACAO-21-AGENTES.md)
+
+- L1: # Etapa 08.16.05.17.11 - Validacao do monitor dos 21 agentes
+
+## [docs/ETAPA-08-16-05-17-13-VALIDACAO-HTTP.md](../docs/ETAPA-08-16-05-17-13-VALIDACAO-HTTP.md)
+
+- L1: # Etapa 08.16.05.17.13 - Validacao HTTP dos 21 agentes
+
+## [docs/ETAPA-08-16-05-17-14-VALIDACAO-EXECUTORES.md](../docs/ETAPA-08-16-05-17-14-VALIDACAO-EXECUTORES.md)
+
+- L1: # Etapa 08.16.05.17.14 - Validacao integrada dos executores
+
+## [docs/ETAPA-08-16-05-17-15-RESILIENCIA-ESPECIALISTAS.md](../docs/ETAPA-08-16-05-17-15-RESILIENCIA-ESPECIALISTAS.md)
+
+- L1: # Etapa 08.16.05.17.15 - Resiliencia do heartbeat de especialistas
+
+## [docs/ETAPA-08-16-05-17-16-RECUPERACAO-ESPECIALISTAS.md](../docs/ETAPA-08-16-05-17-16-RECUPERACAO-ESPECIALISTAS.md)
+
+- L1: # Etapa 08.16.05.17.16 - Recuperacao do heartbeat dos especialistas
+
+## [docs/ETAPA-08-16-05-17-17-RECUPERACAO-TAREFAS.md](../docs/ETAPA-08-16-05-17-17-RECUPERACAO-TAREFAS.md)
+
+
+## [docs/ETAPA-08-16-05-17-18-LIMITE-TENTATIVAS.md](../docs/ETAPA-08-16-05-17-18-LIMITE-TENTATIVAS.md)
+
+
+## [docs/ETAPA-08-16-05-17-19-RECUPERACAO-ISOLADA.md](../docs/ETAPA-08-16-05-17-19-RECUPERACAO-ISOLADA.md)
+
+
+## [docs/ETAPA-08-16-05-17-20-21-CONCORRENCIA.md](../docs/ETAPA-08-16-05-17-20-21-CONCORRENCIA.md)
+
+
+## [docs/ETAPA-08-16-05-17-22-ENTREGA-RELATORIOS.md](../docs/ETAPA-08-16-05-17-22-ENTREGA-RELATORIOS.md)
+
+
+## [docs/ETAPA-08-16-05-17-23-REVISAO-LIDERES.md](../docs/ETAPA-08-16-05-17-23-REVISAO-LIDERES.md)
+
+
+## [docs/ETAPA-08-16-05-17-27-PERFIL-PAPER.md](../docs/ETAPA-08-16-05-17-27-PERFIL-PAPER.md)
+
+
+## [docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md](../docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md)
+
+
+## [docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md](../docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md)
+
+- L1: # RAC — Homologação parcial no computador principal (03/12/2026)
+- L5: ## Verificações concluídas
+- L9: - Testes direcionados de autenticação e memória no computador principal: **9 aprovados, 0 falhas**. Regressão global prévia no secundário: **860 aprovados, 6 ignorados, 0 falhas**; não repetida aqui.
+- L11: - Restauração do backup em banco temporário separada, DBCC CHECKDB aprovado; 50 tabelas, 4 ordens, zero Testnet. Banco temporário removido.
+- L13: - API recompilada e recriada com configuração Docker Compose verificada por hash, volume persistente rac-isolated_api-dpkeys preservado, rede rac-isolated_egress reconectada. Imagem anterior identificada localmente por rac-isolated-api:pre-agent-homologation-20261203.
+- L19: ## Pendências e restrições
+- L21: - A confirmação da autenticação real via credenciais válidas e a persistência de sessões autenticadas após novo restart ainda não foi realizada no computador principal, porque os três agentes continuam REGISTERED e sem credenciais. Não marcar homologação operacional como completa.
+- L22: - Integração de memória individual dos três agentes é opt-in e consultiva, não validação de execução autônoma. Testes realizados localmente utilizam bancos descartáveis; não alteram os estados do banco operacional.
+- L23: - A validação de credenciais de administrador, criptografia adicional da chave DataProtection, privilégios SQL mínimos, aprovação científica independente e itens abertos da etapa 02.17 permanecem pendentes.
+- L26: ## Validação complementar
+- L28: - Bateria ampliada de autenticação dos agentes, memória individual e consulta/revisão coletiva no computador principal: **14 testes aprovados, nenhum ignorado e nenhuma falha**. Execução concluída com código 0; casos com LocalDB são isolados do banco operacional.
+
+## [docs/ETAPA-08-16-INTEGRACAO-MEMORIA.md](../docs/ETAPA-08-16-INTEGRACAO-MEMORIA.md)
+
+- L1: # Integracao operacional da memoria coletiva - 08.16.05.04.25
+- L5: ## Contratos e dependencias
+- L15: ## Criterios de aceite
+- L19: - AC03: evidencias vinculadas a memoria, fonte, revisor e decisao, com verificacao independente.
+- L22: - AC06: teste isolado de integracao, concorrencia, cancelamento e falhas.
+- L23: - AC07: reinicio integral da aplicacao em ambiente de homologacao, sem tocar banco operacional.
+- L24: - AC08: regressao completa e revisao humana antes de habilitar qualquer fluxo operacional.
+- L26: ## Sequencia
+- L28: 1. Inventariar consumidores e contratos existentes.
+- L29: 2. Definir fluxo interno de consulta, sem novos privilegios.
+- L30: 3. Resolver autenticacao e verificacao de evidencias antes da integracao de revisoes.
+- L31: 4. Homologar compartilhamento restrito a pesquisa.
+- L32: 5. Homologar recuperacao integral, carga e auditoria.
+- L33: 6. Registrar resultados e pendencias no cronograma principal.
+- L37: ## Inventario verificado - 08.16.05.04.26
+- L47: ## Contratos propostos de consulta
+- L58: ## Registro parcial - 08.16.05.04.28
+- L59: - Regressao anterior: 767 aprovados, zero falhas, zero ignorados; commit d8bd7c1 publicado.
+- L61: - Teste SQL existente adaptado para consumir a interface; 44 testes coletivos aprovados, zero falhas, zero ignorados (10s).
+- L63: - Integracao dos consumidores, autenticacao e verificacao de evidencias continuam pendentes.
+- L65: ## Registro parcial - 08.16.05.04.33
+- L66: - Regressao anterior: 767 aprovados, zero falhas, zero ignorados; commit 76d8a92 publicado.
+- L68: - Testes coletivos: 45 aprovados, zero falhas, zero ignorados (10s).
+- L69: - O teste confirma isolamento do servico bloqueado, nao autenticacao de executores nem integracao de compartilhamento. Nenhuma ordem ou autorizacao financeira.
+- L71: ## Registro parcial - 08.16.05.04.38
+- L72: - Regressao anterior: 768 aprovados, zero falhas, zero ignorados; commit 2693778 publicado.
+- L74: - Dois testes cobrem 32 combinacoes booleanas e entrada nula; 47 testes coletivos aprovados.
+- L75: - Nenhuma classificacao autoriza compartilhamento ou negociacao. Verificadores confiaveis e autenticacao real permanecem pendentes.
+- L77: ## Registro parcial - 08.16.05.04.42
+- L78: - Regressao anterior: 770 aprovados, zero falhas, zero ignorados; commit e53008e publicado.
+- L80: - Teste SQL isolado cobre fonte cientifica, execucoes validas e invalidas, ausencia de fonte, cancelamento e preservacao de bloqueios.
+- L81: - Testes coletivos: 48 aprovados, zero falhas, zero ignorados (10s).
+- L84: ## Registro parcial - 08.16.05.04.46
+- L85: - Regressao anterior: 771 aprovados, zero falhas, zero ignorados; commit 7de8afa publicado.
+- L88: - Testes coletivos: 55 aprovados, zero falhas, zero ignorados (14s).
+- L92: ## Registro parcial - 08.16.05.04.48
+- L93: - Regressao anterior: 778 aprovados, zero falhas, zero ignorados; commit 460ff20 publicado.
+- L95: - Oito cenarios aprovados: correspondencia, divergencia de DOI, titulo, evidencia, categoria, nivel, versao e ausencia de metadados.
+- L96: - Testes coletivos: 63 aprovados, zero falhas, zero ignorados (15s).
+- L97: - Correspondencia bibliografica nao demonstra validade cientifica, origem independente dos metadados ou autenticacao dos revisores. Nenhuma permissao concedida.
+- L99: ## Registro parcial - 08.16.05.04.50
+- L100: - Regressao anterior: 786 aprovados, zero falhas, zero ignorados; commit 097dc03 publicado.
+- L103: - Testes coletivos: 69 aprovados, zero falhas, zero ignorados (15s).
+- L104: - Cliente operacional exige transporte sem redirecionamentos ou cookies. Consulta real e integracao com memoria ainda pendentes.
+- L107: ## Registro parcial - 08.16.05.04.52
+- L108: - Regressao anterior: 792 aprovados, zero falhas, zero ignorados; commit 960bd64 publicado.
+- L111: - Testes coletivos: 74 aprovados, zero falhas, zero ignorados (17s).
+- L112: - Resultado bibliografico nao valida conclusoes cientificas nem autentica revisores. Nenhuma permissao concedida.
+- L113: - Transporte operacional seguro, consulta externa real, autenticacao e integracao dos consumidores permanecem pendentes.
+- L115: ## Bloco 1 - Consolidacao da memoria (08.16.05.04.55)
+- L116: - Regressao de 797 casos: 796 aprovados e uma falha de checksum no teste CollectorResumesAfterInterruptedArchiveDownload.
+- L118: - Reexecucao dirigida: 75 aprovados, zero falhas e zero ignorados (18s), incluindo o teste que falhou e os 74 testes coletivos.
+- L119: - Regressao completa obrigatoria antes de publicar. Integracao cientifica ainda nao operacional.
+- L121: ## Bloco 1 - Transporte e recuperacao
+- L122: - Regressao anterior: 797 aprovados, zero falhas e ignorados; commit 7a4c96f publicado.
+- L124: - Recuperacao entre processos exige relatorio TRX com um resultado aprovado do teste esperado.
+- L125: - Testes coletivos executados antes da regressao. Transporte ainda nao integrado aos consumidores; fontes reais e autenticacao pendentes.
+- L127: ## Bloco 1 - Consulta bibliografica externa
+- L128: - Regressao anterior: 798 aprovados, zero falhas e ignorados; commit 7950bd6 publicado.
+- L130: - Teste C# ExplicitPublicMetadataSmokeCheck executado com RAC_CROSSREF_LIVE_CHECK=1: 1 aprovado, compilacao sem avisos ou erros.
+- L131: - Sem a variavel, o teste externo retorna sem consultar a rede; nao contabilizar esse retorno como nova verificacao externa.
+- L133: - Validade cientifica, autenticacao, compartilhamento e reinicio integral continuam pendentes.
+- L135: ## Bloco 1 - Homologacao SQL e Crossref
+- L136: - Commit e895234 publicado apos regressao de 799 testes.
+- L137: - Integracao real SQL LocalDB isolado e Crossref: dois testes aprovados com opt-in explicito; evidencia de titulo reproduzida sem autorizacao cientifica, compartilhamento ou trading.
+- L138: - Testes externos agora usam RacCrossrefLiveFact: sem opt-in sao explicitamente ignorados, em vez de retornar como aprovados.
+- L139: - Autenticacao dos executores e integracao operacional continuam pendentes.
+- L141: ## Bloco 1 - Inspecao de autorizacao registrada
+- L146: - Seis testes unitarios e integracao SQL isolada cobrem estados, cancelamento, ausencia, imutabilidade e ausencia de ordens.
+- L149: ## Bloco 1 - Replay publico quantitativo
+- L151: - Teste externo opt-in reproduz resultado calculado de arquivo publico BTCUSDT de maio de 2026, com nova consulta e verificacao de integridade.
+- L155: ## Replay publico de evidencia persistida
+- L156: - Teste opt-in com BTCUSDT real, SQL LocalDB isolado e nova consulta publica a partir da memoria registrada.
+- L160: ## Memoria individual transacional
+- L162: - Teste LocalDB verifica isolamento, recuperacao em nova instancia, limites e cancelamento.
+- L165: ## Concorrencia da memoria individual
+- L170: ## Recuperacao individual entre processos
+- L171: - Dois hosts de teste independentes usam LocalDB descartavel: persistencia e recuperacao.
+- L173: - Valida persistencia entre processos de teste, nao reinicio operacional da API.
+- L179: ## 08.16.05.06 - Autenticacao dos agentes (implementacao inicial)
+- L187: - Migracao 20261203023251_AgentCredentials gerada. Testes SQL aplicaram todas as migrations em LocalDB descartavel e validaram hash, token incorreto, rotacao, estado pausado, expiracao e revogacao.
+- L188: - Testes dirigidos: 2 aprovados, zero falhas. Regressao integral: 813 aprovados, 6 ignorados, zero falhas.
+- L189: - Limites ainda pendentes: nenhum worker/consumidor foi integrado para apresentar credenciais; nenhum agente foi ativado ou recebeu segredo; nao foi feita migracao no banco operacional. A integracao das identidades com memoria individual/coletiva permanece para os blocos seguintes. Nenhuma ordem foi enviada.
+- L191: ## 08.16.05.06 - Memoria individual autenticada
+- L194: - Testes de metadados da rota e invocacao direta verificam identidades anonima, humana e divergente, limites e isolamento em LocalDB descartavel.
+- L195: - Regressao integral no computador secundario 080001325ADPLAN: 816 aprovados, 6 ignorados, zero falhas, 4m22s. Os seis ignorados sao testes externos opt-in e auxiliares de recuperacao.
+- L196: - Fluxo HTTP integral e homologacao operacional ainda pendentes. Nenhuma migracao operacional, credencial real ou ordem financeira.
+- L199: ### 08.16.05.03.14 / .18 — Vinculacao de evidencia e diagnostico autenticado (2026-12-03)
+- L204: - Novos testes locais de ligacao a origem, referencia divergente, membro inativo e integridade/reproducao simulada aprovados (filtros direcionados: 10/10 e 3/3).
+- L205: - Teste HTTP integral `RacCollectiveHttpIntegrationTests`: Kestrel real em loopback, Bearer real emitido/revogado, fila autorizada, avaliacao 409, replay sem fonte, credencial revogada 401, zero revisoes e ordens; 1/1 aprovado. Banco LocalDB descartavel, sem alteracao no ambiente operacional principal.
+- L206: - PENDENTE: validacao cientifica independente e autenticacao de evidencias de revisores com persistencia autorizada; compartilhamento segue negado. Nao foram testados dados publicos reais nesta rodada. Nao ativar ordens/testnet.
+- L207: - Configuracoes operacionais definitivas somente em DESKTOP-MI73RHO; computador secundario usado para codigo e testes.
+- L209: ## 08.16.05.07 - Auditoria persistente de avaliacoes cientificas (2026-12-03)
+- L217: - Testes SQL verificam persistencia dos tres revisores, hash de 64 caracteres, bloqueio de UPDATE/DELETE, rejeicao de fonte alterada, consulta do historico e ausencia de linhas em CollectiveMemoryReviews e TestnetOrders.
+- L218: - Testes dirigidos: 5 aprovados, zero falhas (rotas, autorizacao, gravacao e leitura). Regressao integral: 841 aprovados, 6 ignorados, zero falhas (3m25s). Build Release: zero avisos e zero erros; git diff --check aprovado.
+- L220: - PENDENTE: validacao cientifica independente, integracao de evidencias de revisores independentes, fluxo humano de aprovacao e homologacao apos reinicio integral da API. Nao ativar Testnet ou ordens reais. Nenhuma credencial nova foi emitida e nenhum segredo foi apresentado.
+- L221: - Estado Git: alteracoes locais ainda nao commitadas nem enviadas ao GitHub.
+- L223: ## 08.16.05.08 - Consenso documental autenticado
+- L227: - Testes dirigidos: 4 aprovados; teste HTTP Kestrel com token emitido e revogado: 1 aprovado.
+- L228: - Consenso documental nao constitui validacao cientifica independente. Compartilhamento e trading permanecem bloqueados.
+- L229: - Banco descartavel utilizado nos testes; nenhuma migration operacional aplicada.
+- L231: ## 08.16.05.09 - Triagem independente e decisao humana auditavel
+- L241: ### Consulta humana das evidencias - complemento da etapa 08.16.05.09
+- L247: ### Interface de revisao cientifica - consulta, fila e historico (03/12/2026)
+- L252: - Validacoes: build RAC.slnx 0 erros e 0 avisos; node --check aprovado; teste Kestrel HTTP de fila, acesso anonimo/agente/operador, revisor autorizado, usuario desativado, revisao, decisao e historico aprovado. Suite dirigida adicional: 5 aprovados, 0 falhas, 0 ignorados.
+- L253: - Pendente: homologacao visual em navegador e proxy realmente iniciado contra a API no ambiente principal, testes de interface automatizados, paginacao e validacao cientifica independente real. O aceite humano significa apenas revisao posterior; nunca habilita negociacao ou compartilhamento.
+- L256: ### Validacao automatizada do frontend e proxy
+- L258: - Node.js: 4 testes aprovados, 0 falhas, 0 ignorados.
+- L259: - Testes de interface com DOM simulado: selecao, pacote incompleto, sessao expirada, digest, CSRF e bloqueio de reenvio.
+- L260: - Teste HTTP com RAC.Web real e backend sintetico local: allowlist, cookie, query, CSRF, no-store e rejeicao de rotas indevidas.
+- L262: - Homologacao visual em navegador real e integracao operacional permanecem pendentes; nenhuma ordem ou configuracao operacional alterada.
+- L264: ### Homologacao automatizada do painel com dados sinteticos (03/12/2026)
+- L267: - Ao selecionar pesquisa da fila, a pagina exibiu pacote, fonte, tres avaliacoes documentais de ana/rebeca/carlos, uma declaracao independente e um registro de decisao humana.
+- L269: - Inspecao visual das capturas mostrou textos e controles legiveis nas duas larguras; conteudo longo permanece em rolagem vertical normal. Dados de teste, nao evidencias cientificas reais.
+- L270: - Suite Node.js: 5 testes aprovados, 0 falhas. Regressao RAC.Tests: 853 aprovados, 6 ignorados, 0 falhas, 859 total; exit code 0.
+- L271: - Permanecem pendentes a integracao com executores reais, a validacao cientifica independente e a homologacao operacional no DESKTOP-MI73RHO. Nenhuma migration operacional, negociacao ou autorizacao financeira executada.
+- L273: ### 08.16.05.02.11 - Primeiro vinculo de leitura individual aos executores (03/12/2026)
+- L278: - Teste HTTP real com credenciais Bearer distintas, banco LocalDB descartavel e isolamentos de mensagens/tarefas de ana, rebeca e carlos; bloqueios para anonimato, token invalido, token revogado e agente PAUSED; regressao dirigida com 4 testes aprovados, 0 falhas.
+- L279: - Teste process-local cobre as tres instancias, rejeita objetos falsificados e bloqueia membro PAUSED e mudanca de funcao. Nao exibe o conteudo bruto das mensagens nem emite ordens.
+- L280: - ESTE E UM ADAPTADOR PREPARATORIO: composicao dos executores de producao, memoria carregada nos ciclos automaticos e recuperacao operacional apos reinicio ainda pendentes. Nao registrar agentes como ACTIVE em ambiente operacional sem homologacao.
+- L282: - Regressao integral apos essa implementacao: 854 aprovados, 6 ignorados, 0 falhas, total 860, exit code 0. Build Release RAC.slnx: 0 erros, 0 avisos.
+- L284: ### 08.16.05.02.11 - Opt-in no ciclo consultivo da Ana (03/12/2026)
+- L288: - Identidade ana ACTIVE e funcao COORDINATION sao obrigatorias dentro da transacao SQL da leitura. PAUSED/REGISTERED ou funcao alterada bloqueiam o ciclo antes de gravar analise; falhas SQL tambem interrompem o ciclo. Nenhum estado foi modificado fora das bases descartaveis de testes.
+- L289: - Teste LocalDB descartavel cobre estado REGISTERED, ativacao somente no teste, leitura isolada, tarefa e mensagem, bloqueios PAUSED/funcao incorreta, reinicio simulado por recriacao de leitores e ciclo e persistencia idempotente. O teste confirma zero ordens reais ou Testnet.
+- L290: - Testes especificos 13/13 e build Release sem erros/avisos. Regressao global a confirmar separadamente.
+- L291: - Pendente: homologacao do reinicio real em DESKTOP-MI73RHO; uso efetivo da memoria na logica da Ana somente com revisao humana e politica explicita; integracao dos ciclos de Rebeca e Carlos. Nao ativar agente nem trading real.
+- L292: - Regressao completa: 858 aprovados, 6 ignorados, 0 falhas; total 864, exit code 0. Release build 0 avisos, 0 erros.
+- L294: ### 08.16.05.02.11 - Rebeca: memoria individual no publicador consultivo
+- L296: - Teste LocalDB descartavel: bloqueios, publicacao, recriacao, idempotencia e zero ordens. 15 testes dirigidos aprovados; Release sem erros ou avisos. Regressao global desta alteracao ainda pendente.
+- L298: ### 08.16.05.02.11 - Carlos: memoria individual antes da publicacao financeira (03/12/2026)
+- L300: - Configuracao independente Specialists:Carlos:IndividualMemoryEnabled, desligada por omissao e disponivel somente quando Specialists:AnaAdvisory:Enabled e CarlosBatchEnabled forem explicitamente habilitados. Nenhuma alteracao de flags no ambiente principal ou secundario.
+- L302: - Teste em LocalDB descartavel cobre REGISTERED, role RESEARCH incorreta, ACTIVE/RISK, publicacao idempotente apos recriacao do publicador, PAUSED, e zero ordens reais/Testnet. Os testes dirigidos passaram 13/13, Release build 0 erros, 0 avisos. Regressao completa permanece a confirmar.
+- L303: - Integracoes Ana, Rebeca e Carlos possuem preflight de memoria individual opt-in e sao consultivas. Pendente homologacao no computador principal, ativacao supervisionada e verificacao operacional do reinicio/autenticacao; nao realizar trading real.
+- L304: - Regressao completa confirmada: 860 testes aprovados, 6 ignorados, 0 falhas, total 866; execucao exit 0. Release sem erros/avisos.
+
+## [docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md](../docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md)
+
+- L1: # Etapa 08.16 — Organização dinâmica de agentes e especialistas
+- L5: ## Entregas obrigatórias (pendentes)
+- L7: - [ ] 08.16.01 Cadastro persistente SQL, identidade estável, migração idempotente dos 21 agentes e histórico de estados.
+- L8: - [ ] 08.16.02 Fábrica de agentes baseada em competências e executores homologados, sem execução arbitrária de código.
+- L9: - [ ] 08.16.03 Detecção de lacunas, demanda, oportunidades e sobrecarga; deduplicação de funções e ativos.
+- L10: - [ ] 08.16.04 Fluxo automático de contratação virtual pela Ana, com avaliação de Rebeca e Carlos conforme a função.
+- L11: - [ ] 08.16.05 Memória individual e coletiva, proveniência e continuidade após reinício.
+- L12: - [ ] 08.16.06 Treinamento e homologação em pesquisa/PAPER antes da ativação; competências novas sem executor homologado ficam pendentes.
+- L13: - [ ] 08.16.07 Métricas de desempenho, qualidade, demanda, custos e critérios auditáveis de promoção/substituição.
+- L14: - [ ] 08.16.08 Agentes temporários, escalonamento automático de equipe, orçamento computacional, limites configuráveis e proteção contra oscilações.
+- L15: - [ ] 08.16.09 Desativação, drenagem de tarefas, reativação e substituição; nunca abandonar posição aberta ou apagar histórico.
+- L16: - [ ] 08.16.10 Escritório virtual sincronizado com cadastro, hierarquia e estado real dos agentes.
+- L17: - [ ] 08.16.11 Permissões mínimas, trilha de auditoria, controle de concorrência, idempotência e recuperação após falhas.
+- L18: - [ ] 08.16.12 Testes isolados SQL, concorrência, reinício, integração coletiva, regressão, backup/restauração e ativação controlada.
+- L20: ## Restrições
+- L25: ## Registro de implementacao parcial - 08.16.03 (2026-12-01)
+- L30: - Propostas PENDING_HOMOLOGATION reduzem novas solicitacoes, mas nao contam como capacidade registrada.
+- L32: - Sete testes especificos aprovados em Debug; regressao completa atualizada em Debug: 706 aprovados, zero falhas, zero ignorados.
+- L33: - Integracao com fontes de demanda, oportunidades e fluxo automatico de Ana ainda pendente. Nao marcar 08.16.03 como concluida integralmente.
+- L36: ## Registro de implementacao parcial - 08.16.04 - Identificacao de ativos (2026-12-01)
+- L42: - 27 testes especificos aprovados em Debug, incluindo SQL isolado; regressao completa Debug: 711 aprovados, zero falhas, zero ignorados.
+- L43: - Fluxo automatico da Ana, fontes de demanda e avaliacoes de Rebeca e Carlos ainda pendentes.
+- L45: ## Registro parcial - 08.16.04.11 - Coletor de demanda
+- L51: - Teste SQL isolado cobre sobrecarga, capacidade, proposta pendente, tarefas concluidas, roteamento invalido e ausencia de ordens Testnet.
+- L52: - Testes especificos Debug: 28 aprovados, zero falhas, zero ignorados.
+- L53: - Integracao de oportunidades adicionais, motor Ana e avaliacao de lideres pendentes. Nenhuma ativacao operacional.
+- L54: - Regressao completa Debug: 712 aprovados, zero falhas, zero ignorados.
+- L56: ## Registro parcial - 08.16.04.12 - Politica de contratacao Ana
+- L62: - Persistencia aprovada, identidade de avaliacao vinculada a evidencia e revisao dos lideres ainda pendentes.
+- L63: - Teste SQL isolado cobre quatro avaliacoes concorrentes, identidade consistente, ausencia de mutacoes durante leitura e reavaliacao apos registro de proposta.
+- L64: - Testes especificos Debug: 34 aprovados, zero falhas, zero ignorados.
+- L65: - Regressao completa Debug: 718 aprovados, zero falhas, zero ignorados (3m22s).
+- L67: ## Registro parcial - 08.16.04.13 - Avaliacao dos lideres
+- L69: - Seis testes especificos Debug aprovados, zero falhas, zero ignorados.
+- L71: - Autenticacao e integridade das evidencias pendentes; nenhuma contratacao automatica autorizada.
+- L72: - Persistencia futura exige revalidacao de demanda sob bloqueio transacional, deduplicacao, historico e estado PENDING_HOMOLOGATION.
+- L73: - Regressao completa Debug: 724 aprovados, zero falhas, zero ignorados (3m34s).
+- L75: ## Registro parcial - 08.16.05.01 - Auditoria de memoria
+- L81: - Acesso por identidade autenticada, escopo de leitura, deduplicacao, recuperacao e testes SQL ainda pendentes.
+- L84: ## Registro parcial - 08.16.05.02 - Memoria individual
+- L87: - Teste SQL isolado aprovado: 1 de 1. Regressao Debug: 725 aprovados, zero falhas, zero ignorados (3m35s).
+- L88: - Recuperacao em nova instancia do leitor validada; reinicio integral e autorizacao do solicitante ainda pendentes.
+- L91: ## Registro parcial - 08.16.05.03.03 - Persistencia coletiva
+- L98: - Teste SQL isolado: 1 aprovado, zero falhas, zero ignorados; quatro solicitacoes concorrentes e recuperacao em nova instancia verificadas.
+- L99: - Autenticacao do solicitante, revisao coletiva, historico de validacao e compartilhamento autorizado ainda pendentes.
+- L100: - Regressao completa Debug: 726 aprovados, zero falhas, zero ignorados (3m17s).
+- L102: ## Registro parcial - 08.16.05.03.04 - Revisao coletiva
+- L108: - Testes especificos: 6 aprovados, zero falhas, incluindo concorrencia e trigger em LocalDB isolado.
+- L115: - Regressao completa Debug: 731 aprovados, zero falhas, zero ignorados (3m21s).
+- L118: - Seis testes especificos aprovados apos as duas alteracoes; script idempotente gerado e inspecionado, ainda nao executado integralmente.
+- L120: - Regressao intermediaria Debug: 731 aprovados, zero falhas, zero ignorados (3m19s), anterior a restricao do leitor e ao bloqueio preventivo.
+- L124: - Regressao dos controles preventivos: 733 aprovados, zero falhas, zero ignorados (3m42s); anterior aos verificadores de fonte e identidade quantitativa.
+- L126: - Filtro RacCollective: 17 testes aprovados, zero falhas, incluindo sete casos de identidade quantitativa.
+- L129: - Regressao dos verificadores de fonte e identidade: 740 aprovados, zero falhas, zero ignorados (3m16s), anterior aos verificadores de resultado e replay.
+- L130: - Validacao estrutural e replay historico: 31 testes especificos aprovados, zero falhas; arquivos sinteticos. Origem independente e identidade dos avaliadores ainda pendentes.
+- L131: - Integracao de replay com cliente de arquivos publicos Spot: 38 testes especificos aprovados, zero falhas, incluindo HTTP simulado, checksum, divergencia de resultado e cancelamento.
+- L133: - Sem download real nesta homologacao. Origem externa real, autenticacao dos executores e compartilhamento autorizado continuam pendentes.
+- L134: - Regressao completa Debug: 761 aprovados, zero falhas, zero ignorados (3m24s). Compartilhamento e autenticacao de executores ainda pendentes.
+- L135: - Controle de cancelamento das revisoes dos tres lideres homologado.
+- L137: - Regressao Debug: 762 aprovados, zero falhas, zero ignorados (3m29s). Testes coletivos: 39 aprovados.
+- L138: - Identidade efetiva, testes especificos da fronteira, vinculacao das evidencias e compartilhamento autorizado permanecem pendentes. A tentativa de integracao foi bloqueada pela ferramenta remota; nenhuma liberacao de revisoes foi efetuada.
+- L139: - Rastreabilidade de origem: 39 testes coletivos aprovados; leitor interno somente consulta, com DOI, hash, versao e datas. Autenticacao efetiva ainda pendente.
+- L140: - Historico consolidado das avaliacoes: 39 testes coletivos aprovados, zero falhas, incluindo estados registrados, ordenacao e recuperacao em nova instancia.
+- L141: - Novo teste dedicado de recuperacao com opcoes, contextos, fabrica e servicos novos em SQL isolado; homologacao pendente. Nao equivale a reinicio completo do processo ou servidor.
+- L142: - Recuperacao com novos contextos, fabrica e leitores: 40 testes coletivos aprovados, zero falhas, zero ignorados (9s).
+- L143: - Reabertura de conexoes SQL apos limpeza dos pools adicionada ao teste isolado; nao representa reinicio de servidor ou processo. Homologacao pendente.
+- L144: - Reconexao SQL apos limpeza dos pools: 40 testes coletivos aprovados, zero falhas (7s). Teste entre processos independentes e autenticacao permanecem pendentes.
+- L145: - Recuperacao entre dois processos de teste independentes: 3/3 testes aprovados (13s), incluindo metodo auxiliar. Banco LocalDB descartavel; nao representa reinicio da API operacional.
+- L146: - Auditoria integrada: verificacoes cruzadas de identidade, origem, data, historico e decisao de risco adicionadas ao teste de recuperacao; homologacao pendente. Nao autentica revisores nem autoriza compartilhamento ou negociacao.
+- L147: - Auditoria integrada e recuperacao entre processos de teste: 42/42 testes coletivos aprovados, zero falhas (10s). Autenticacao dos executores e reinicio integral da aplicacao permanecem pendentes.
+- L148: ## Registro parcial - 08.16.05.04.16 - Auditoria integrada
+- L150: - Teste SQL isolado cobre ambas as fontes, estado pendente, rejeicao, nova instancia, cancelamento e ausencia de ordens.
+- L151: - Testes coletivos Debug: 43 aprovados, zero falhas, zero ignorados (10s).
+- L152: - Leitor interno, sem integracao operacional ou autenticacao de revisores. Hash registrado nao comprova autenticidade da fonte. Teste nao comprova reinicio integral da API nem concorrencia sob carga.
+- L153: ## Registro parcial - 08.16.05.04.20 - Reutilizacao de consultas
+- L154: - Regressao anterior: 766 aprovados, zero falhas, zero ignorados, commit 5510c65 publicado.
+- L156: - Testes coletivos apos refatoracao: 43 aprovados, zero falhas, zero ignorados (10s).
+- L157: - Autenticacao de executores, integracao operacional, concorrencia sob carga e reinicio integral da API permanecem pendentes. Nenhuma permissao financeira concedida.
+- L158: ## Registro parcial - 08.16.05.04.24 - Concorrencia da auditoria
+- L159: - Regressao da refatoracao: 766 aprovados, zero falhas, zero ignorados; commit cd3be39 publicado.
+- L160: - Testes coletivos com concorrencia SQL isolada: 44 aprovados, zero falhas, zero ignorados (10s).
+- L162: - O teste verifica estados observados, nao garante sobreposicao de todas as operacoes nem desempenho em producao.
+- L163: - Integracao operacional, autenticacao de executores e recuperacao integral da API permanecem pendentes. Nenhuma migracao operacional aplicada.
+- L166: ## Ampliação do cronograma — Lideranças e departamentos dinâmicos (2026-12-09)
+- L170: - [ ] 08.16.13 Hierarquia persistente e dinâmica, cargos e competências configuráveis, sem ciclos ou limites fixos de funções.
+- L171: - [ ] 08.16.14 Detectar lacunas de liderança, sobrecarga, demanda e custo-benefício com evidências auditáveis.
+- L172: - [ ] 08.16.15 Contratar virtualmente novos líderes via fábrica e executores homologados; deduplicar, autenticar, testar e ativar sob política autorizada.
+- L173: - [ ] 08.16.16 Promover, rebaixar, substituir e desativar líderes com critérios de competência, qualidade, risco e custo, não apenas lucro.
+- L174: - [ ] 08.16.17 Criar, fundir e desativar departamentos e equipes conforme demanda; cargos não restritos a catálogo fixo.
+- L175: - [ ] 08.16.18 Delegar tarefas e permissões mínimas por escopo, com segregação de funções e revisão independente de risco.
+- L176: - [ ] 08.16.19 Avaliar desempenho das lideranças, qualidade, custos, resultados ajustados ao risco e conformidade.
+- L177: - [ ] 08.16.20 Reestruturar equipes, transferir agentes e sincronizar organograma, painel administrativo e escritório virtual.
+- L178: - [ ] 08.16.21 Aplicar orçamento computacional, limites de capacidade, períodos de avaliação e proteção contra contratações oscilantes; aumentos de orçamento exigem autorização do proprietário.
+- L179: - [ ] 08.16.22 Garantir sucessão segura, drenagem de tarefas, continuidade, memória e histórico; preservar funções essenciais de coordenação e veto independente de risco.
+- L180: - [ ] 08.16.23 Homologar ciclo completo em SQL isolado e PAPER: contratação, promoção, delegação, concorrência, reinício, auditoria, reversão e regressão; aprovação antes da ativação.
+
+## [docs/ETAPA-08-16-PAINEL-ADMIN-AGENTES.md](../docs/ETAPA-08-16-PAINEL-ADMIN-AGENTES.md)
+
+- L1: # RAC — Painel administrativo de credenciais dos agentes (03/12/2026)
+- L5: ## Implementacao
+- L13: ## Testes
+- L14: - Novo teste HTTP de administrador e operador com banco LocalDB descartavel: acesso anonimo 401, operador 403, administrador 200; emissao, autenticacao separada, memoria individual, protecao CSRF no DELETE, revogacao e recarga da API em nova instancia. Retorno a REGISTERED e zero Orders/TestnetOrders no banco de teste.
+- L15: - Bateria direcionada com este teste e os de seguranca anteriores: 6 aprovados, 0 falhas, 0 ignorados.
+- L18: ## Pendencias
+- L19: - Homologacao efetiva no banco principal: Ana/Rebeca/Carlos ainda REGISTERED, credenciais nao emitidas e Testnet desligada antes da publicacao.
+- L23: ## Publicacao e verificacao no host principal
+- L29: - Validacao via sessao administrativa real no navegador e homologacao operacional de ativacao temporaria continuam pendentes.
+
+## [docs/ETAPA-08-17-HOMOLOGACAO-AGENTES.md](../docs/ETAPA-08-17-HOMOLOGACAO-AGENTES.md)
+
+- L1: # RAC - Etapa 08.17 - Homologacao parcial dos agentes
+
+## [docs/ETAPA-08-18-HOMOLOGACAO-TEMPORARIA.md](../docs/ETAPA-08-18-HOMOLOGACAO-TEMPORARIA.md)
+
+- L1: # RAC - Etapa 08.18 - Homologacao temporaria administrada
+- L5: ## Escopo implementado
+- L6: - Rotas administrativas `POST /api/admin/agents/{id}/homologation/start` com `{ "minutes": 5 }` (aceita 1 a 15 minutos) e `POST /api/admin/agents/{id}/homologation/stop` com `{}`.
+- L7: - Apenas `ana`, `rebeca` e `carlos`, com papeis esperados, entram em homologacao. Requer sessao de administrador e cabecalho `X-RAC-CSRF: 1`.
+- L9: - Inicio registra prazo no evento `HOMOLOGATION_START:<UTC>`; nova ativacao sobre `ACTIVE` e bloqueada. O inicio revoga credenciais antigas, impedindo que uma nova janela herde tokens anteriores.
+- L10: - Emissao das credenciais dos tres agentes exige prazo vigente e estado ACTIVE. O vencimento da credencial nao ultrapassa o fim da homologacao.
+- L18: ## Restricoes
+- L19: - A implantacao no Docker operacional e a homologacao com sessao real sao etapas distintas e ainda precisam ser verificadas.
+- L22: - Esta etapa nao substitui aprovacao de trading; o uso autorizado e exclusivamente para homologacao de identidade/memoria.
+
+## [docs/ETAPA-08-19-IMPLANTACAO-HOMOLOGACAO.md](../docs/ETAPA-08-19-IMPLANTACAO-HOMOLOGACAO.md)
+
+- L1: # Etapa 08.19 - Implantacao controlada
+- L5: - Regressao completa: 862 aprovados, 0 falhas, 6 ignorados, 868 total.
+- L6: - Imagens API/Web Release compiladas; rollback preservado nas tags pre-homologation-20261203.
+- L9: - HTTPS localhost:15443: health, agent-admin.html e agent-admin.js 200; admin anonimo e POST start anonimo 401; agents/me pelo proxy 404. JS publicado contem rota homologation/start.
+- L11: - Nenhuma ativacao ou emissao operacional realizada. Homologacao autenticada com sessao administrativa real permanece pendente; nao acessar segredos do navegador nem contornar autenticacao.
+
+## [docs/ETAPA-08-20-EXPIRACAO-OPERACIONAL-AGENTES.md](../docs/ETAPA-08-20-EXPIRACAO-OPERACIONAL-AGENTES.md)
+
+- L1: # Etapa 08.20 - Expiracao automatica de agentes (homologacao operacional)
+- L5: ## Evidencia operacional
+- L10: - Revogacao e HOMOLOGATION_STOP: Ana 21:19:22.4896517Z; Carlos 21:19:32.5666708Z; Rebeca 21:19:32.5788118Z. Expiracoes originais respectivamente 21:19:21.6511106Z, 21:19:24.1834724Z e 21:19:25.9751252Z.
+- L15: ## Limites do escopo
+- L18: - Autenticacao real com bearer e isolamento de memoria de cada agente nao foram exercitados nesta homologacao operacional: testes automatizados ja cobrem tais fluxos, mas isto nao substitui a verificacao operacional autenticada.
+
+## [docs/ETAPA-08-APROVACAO-HUMANA.md](../docs/ETAPA-08-APROVACAO-HUMANA.md)
+
+- L1: # Etapa 08 - Ensaio de aprovacao humana consultiva
+
+## [docs/ETAPA-08-ATIVACAO-V2.md](../docs/ETAPA-08-ATIVACAO-V2.md)
+
+- L1: # Checklist de ativacao controlada V2
+- L3: 1. Confirmar regressao completa, commit e push.
+- L4: 2. Conferir versao implantada, API/Web e estado PAPER bloqueado.
+- L5: 3. Backup COPY_ONLY CHECKSUM, RESTORE VERIFYONLY e teste de restauracao isolada.
+- L6: 4. Revisar SQL da migracao e aplicar somente apos autorizacao operacional.
+- L7: 5. Verificar coluna WindowVersion, indice composto e preservacao dos registros.
+- L8: 6. Habilitar pesquisa historica, memoria e congelamento V2 somente em configuracao autorizada; manter coleta desativada inicialmente.
+- L9: 7. Validar arquivos publicos reais, manifesto completo e congelamento antes de 2027-01-01 UTC. Nao retroagir datas.
+- L10: 8. Validar auditoria Ana, ausencia de alteracao financeira e ausencia de ordens.
+- L11: 9. Habilitar coleta somente apos homologacao; primeiro mes completo disponivel a partir de fevereiro de 2027.
+- L12: 10. Em falha, desativar flags de pesquisa e preservar evidencias. Nao desbloquear PAPER nem executar downgrade destrutivo.
+
+## [docs/ETAPA-08-JANELA-V2-COLETA.md](../docs/ETAPA-08-JANELA-V2-COLETA.md)
+
+- L1: # Etapa 08 - janela prospectiva V2 e coleta independente
+- L9: - Homologacao isolada com arquivos sinteticos: falha HTTP, retomada, persistencia de duas evidencias e repeticao sem duplicidade. Nao demonstra rentabilidade.
+- L11: - Pendente: migracao e ativacao operacional autorizadas, congelamento prospectivo real, coleta real, acompanhamento dos seis meses e homologacao coletiva operacional.
+
+## [docs/ETAPA-09-ATIVACAO-CONTROLADA.md](../docs/ETAPA-09-ATIVACAO-CONTROLADA.md)
+
+- L1: # Etapa 09 — Ativação controlada da revisão financeira
+- L5: ## Configuração
+- L16: ## Aceitação operacional pendente
+
+## [docs/ETAPA-10-MULTICORRETORAS.md](../docs/ETAPA-10-MULTICORRETORAS.md)
+
+- L1: # Etapa 10 - Plataforma multicorretoras e operacao automatica
+- L7: ## Entregas obrigatorias (pendentes)
+- L9: - [ ] 10.01 Inventario das integracoes existentes, contratos de adaptadores, capacidades, ambientes e compatibilidade de cada corretora.
+- L10: - [ ] 10.02 Cadastro persistente de corretoras e contas independentes, identificadores estaveis, habilitacao e estado; migracao incremental sem perder dados Binance.
+- L11: - [ ] 10.03 Tela administrativa Corretoras: listar, adicionar, selecionar provedor homologado, editar nome e ambiente, cadastrar/substituir credenciais e testar conexao; campos especificos do provedor, sem exigir alteracao manual de codigo/configuracao para contas suportadas.
+- L12: - [ ] 10.04 Cofre de credenciais cifradas no servidor, segregacao por conta e ambiente, acesso minimo, redacao de logs, rotacao, revogacao, auditoria e recuperacao segura; nunca devolver segredo ao navegador apos cadastro.
+- L13: - [ ] 10.05 Adaptadores independentes de dados publicos, saldo, filtros, ordens, cancelamento, reconciliacao e saude; normalizar ativos, quantidade, preco, precisao, taxas e erros; registrar capacidades reais de cada provedor.
+- L14: - [ ] 10.06 Adaptar Binance Spot existente; testes de regressao e migracao de configuracao sem ativar negociacao. Integrar outros provedores candidatos (Bybit, OKX, Kraken, Coinbase ou outros selecionados pelo proprietario), conforme disponibilidade regional, termos, API e homologacao. Nao prometer suporte sem adaptador.
+- L15: - [ ] 10.07 Streaming de mercado por corretora, reconexao, sincronizacao, deteccao de dados atrasados, limites de requisicoes, fallback seguro e monitoramento 24/7.
+- L16: - [ ] 10.08 Integrar etapa 08.16: demanda por competencia, corretora, conta, ambiente, ativo e estrategia; criar especialistas e agentes dinamicamente com deduplicacao, treinamento PAPER e executores homologados; proteger posicoes e historico na desativacao.
+- L17: - [ ] 10.09 Carteira individual e consolidada: saldo, posicoes, ordens, historico, taxas, lucro/prejuizo liquido realizado e nao realizado, moeda de referencia, exposicao e capital alocado; evitar dupla contagem e reconciliar com a corretora.
+- L18: - [ ] 10.10 Motor automatico de negociacao Spot por conta/corretora, orquestracao concorrente, idempotencia e reconciliacao; nenhum reenvio ambiguo; nenhum uso de margem ou alavancagem nesta entrega.
+- L19: - [ ] 10.11 Risco global e por conta: capital e exposicao configuraveis, perdas, drawdown, liquidez, custos, parada de emergencia, falhas de conexao; preservar trava atual, nenhuma ampliacao automatica de capital ou privilegios.
+- L20: - [ ] 10.12 Interface: configuracao por corretora, selecao de ativos e estrategias homologadas, estado PAPER/TESTNET/REAL, controle individual e global, paineis de agentes, desempenho e alertas; distinguir leitura de autorizacao de ordens.
+- L21: - [ ] 10.13 Pesquisa de rentabilidade liquida apos custos, validacao fora da amostra, testes PAPER e sandbox/testnet quando suportada, falhas simuladas, integridade de dados, concorrencia, recuperacao, backup e regressao.
+- L22: - [ ] 10.14 Homologacao individual por corretora e conta; revisao humana e autorizacao operacional separada antes de habilitar ordens reais. Ativacao gradual, reconciliacao, monitoramento continuo e plano de reversao.
+- L24: ## Regras de interface e seguranca
+- L29: - Cada conta possui credenciais e configuracao independentes. Suporte simultaneo depende de isolamento de saldos, posicoes, ordens, estrategia, limites e circuit breakers.
+- L30: - URLs, endpoints e capacidades sao definidos por adaptadores homologados, nao por enderecos arbitrarios digitados na interface.
+- L35: ## Dependencias
+- L40: ## Comparacao inteligente entre corretoras e arbitragem Spot
+- L44: - [ ] 10.15 Arbitragem: cotacoes simultaneas bid/ask, livro de ofertas, profundidade por quantidade, normalizacao de moeda e ativo, carimbo temporal, deteccao de cotacao atrasada e divergencias de identidade do ativo.
+- L45: - [ ] 10.16 Motor de oportunidades: comparar melhor compra e venda executaveis, calcular resultado liquido apos taxas de negociacao, spread, slippage, conversao cambial, rebalanceamento e custos aplicaveis; excluir mercados sem liquidez ou dados confiaveis.
+- L46: - [ ] 10.17 Coordenacao: Daniel monitora oportunidades, Samuel valida liquidez e custos, Gabriel pesquisa e homologa estrategias, Rafael verifica capital, Lucas verifica disponibilidade das corretoras, Rebeca analisa evidencias, Carlos avalia risco, Ana coordena agentes dinamicos por conta, ativo e estrategia.
+- L47: - [ ] 10.18 Execucao simulada de arbitragem: validar saldos independentes, inventario previamente alocado, risco de preenchimento parcial e divergencia entre pernas, concorrencia, idempotencia, reconciliacao, plano de contingencia, limites por conta e parada global; nao pressupor transferencia instantanea ou execucao atomica entre corretoras.
+- L48: - [ ] 10.19 Painel de oportunidades: melhor compra/venda, quantidade executavel, taxas, lucro liquido estimado, idade das cotacoes, capital, estado e motivo de aprovacao/rejeicao. Configurar habilitacao por corretora, ativo, estrategia e limites de risco.
+- L49: - [ ] 10.20 Homologar estrategias com dados historicos e prospectivos, PAPER e ambiente de testes quando disponivel, falhas simuladas, resultados negativos, reconciliacao e revisao humana antes de ativacao real. A ativacao 10.14 deve aguardar estas entregas quando arbitragem fizer parte do escopo autorizado.
+- L53: ## Criterios obrigatorios de aceite multicorretoras
+- L57: - [ ] AC01 (10.03): escolher uma corretora homologada diretamente na tela, adicionar varias contas e editar o cadastro sem alterar codigo ou arquivos de configuracao.
+- L58: - [ ] AC02 (10.03/10.04): cadastrar, substituir e revogar API Key, API Secret e campos adicionais exigidos pelo provedor na interface protegida; testar conexao, mascarar segredos e nunca solicitar permissao de saque.
+- L59: - [ ] AC03 (10.07/10.10/10.11): monitorar e operar simultaneamente em varias contas homologadas, com isolamento por conta e ambiente, reconciliacao, controles de risco globais e individuais e autorizacao real separada.
+- L60: - [ ] AC04 (10.02/10.12): configurar individualmente ambiente, ativos, estrategias, capital, limites, habilitacao e parada de cada conta; preservar configuracoes e historico das demais contas.
+- L61: - [ ] AC05 (08.16/10.08/10.17): criar dinamicamente agentes e especialistas por demanda, competencia, corretora, conta, ambiente, ativo e estrategia; deduplicar, treinar e homologar antes da ativacao. Nenhum provisionamento concede autorizacao financeira.
+- L66: ## Roteamento inteligente de ordens Spot (SOR) — 2026-12-09
+- L70: - [ ] 10.21 Interface Web: configurar modo automático SOR ou seleção manual por conta/estratégia, corretoras elegíveis, prioridade de desempate, limites de slippage, idade de cotação e custos; somente adaptadores homologados.
+- L71: - [ ] 10.22 Comparador de preços executáveis por quantidade e moeda de referência: menor custo total de compra e maior receita líquida de venda, incluindo profundidade, taxas, spread sem dupla contagem, slippage e conversão aplicável; excluir dados vencidos, mercados incompatíveis e contas sem saldo/inventário ou autorização.
+- L72: - [ ] 10.23 Roteador integrado ao motor Spot e risco global: revalidar cotação, saldo, filtros e limites antes de enviar; reservar capital, usar idempotência e reconciliar estados ambíguos antes de qualquer fallback. Não vender ativos indisponíveis na conta, nem pressupor transferências instantâneas. Sem saques, transferências automáticas, margem ou alavancagem.
+- L73: - [ ] 10.24 Painel Web de comparação por ativo e quantidade, preço bruto, custo líquido, liquidez, taxas, horário, conta selecionada e justificativa de seleção/rejeição; histórico auditável e alertas. Se nenhuma opção elegível, não operar.
+- L74: - [ ] 10.25 Homologar SOR em PAPER e sandbox/testnet quando disponível: compra, venda, empate, saldo insuficiente, taxas, cotação vencida, falhas, preenchimento parcial, concorrência, isolamento e regressão. Exigir autorização separada antes de REAL; ativação 10.14 depende destes critérios quando SOR estiver no escopo.
+- L76: - [ ] AC06: cadastrar e habilitar várias contas pela Web sem alterar código para provedores suportados; demonstrar seleção automática pelo melhor resultado líquido executável, inclusive quando o menor preço anunciado não é o menor custo. Demonstrar bloqueio seguro quando nenhuma conta é elegível. Comparar somente ambientes compatíveis; nunca encaminhar ordem PAPER/TESTNET para REAL.
+
+## [docs/ETAPA-11-MULTIATIVOS.md](../docs/ETAPA-11-MULTIATIVOS.md)
+
+- L1: # Etapa 11 — Plataforma multiativos e gestão patrimonial
+- L5: ## Entregas obrigatórias (pendentes)
+- L7: - [ ] 11.01 Arquitetura multiativos: cadastro de instrumentos, classes, mercados, moedas, calendários, precisão, lotes e regras de liquidação; migração incremental sem perda de histórico.
+- L8: - [ ] 11.02 Integração B3 por dados e APIs oficiais/licenciados; validar disponibilidade, termos, custos, direitos de dados e negociação automatizada por provedor.
+- L9: - [ ] 11.03 Cadastro Web de corretoras tradicionais e contas, reutilizando adaptadores, cofre de segredos e controles da etapa 10; não presumir API de negociação disponível.
+- L10: - [ ] 11.04 Departamento de ações: estratégias homologadas de longo prazo, dividendos e negociação; indicadores P/L, P/VP, ROE, ROIC, dívida e fluxo de caixa.
+- L11: - [ ] 11.05 Departamento de FIIs: DY, P/VP, vacância, contratos, qualidade de imóveis, crédito, endividamento, liquidez e sustentabilidade de rendimentos.
+- L12: - [ ] 11.06 Integrar contratação dinâmica de líderes, especialistas e agentes por classe, mercado, competência e demanda; orçamento, homologação e veto independente de risco.
+- L13: - [ ] 11.07 Análise fundamentalista automatizada com fontes verificáveis, datas, revisão de evidências e dados disponíveis no momento da decisão.
+- L14: - [ ] 11.08 Análise técnica, regimes, liquidez e estratégias independentes por classe; respeitar sessões, leilões, feriados e interrupções.
+- L15: - [ ] 11.09 Gestão de dividendos, JCP e rendimentos de FIIs: datas, direitos, recebimentos, conciliação e histórico; não presumir rendimentos garantidos.
+- L16: - [ ] 11.10 Reinvestimento automático opt-in, somente sobre saldo liquidado e disponível, dentro dos limites e autorizações definidos pelo proprietário.
+- L17: - [ ] 11.11 Carteira patrimonial consolidada por conta, ativo, classe e moeda; custos, proventos, posições, resultado líquido realizado/não realizado e reconciliação sem dupla contagem.
+- L18: - [ ] 11.12 Alocação e rebalanceamento configuráveis pela Web, limites por classe, reserva, tolerâncias, custos e impostos; não aumentar capital automaticamente.
+- L19: - [ ] 11.13 Eventos corporativos (desdobramentos, grupamentos, subscrições etc.), custo médio e relatórios tributários conforme regras vigentes verificadas; revisão humana, sem presumir apuração fiscal definitiva.
+- L20: - [ ] 11.14 Risco multiativos global e por conta/classe: concentração, correlação, drawdown, liquidez, exposição, liquidação e parada de emergência; sem margem, alavancagem ou venda descoberta no escopo inicial.
+- L21: - [ ] 11.15 Dashboard Web: patrimônio, alocação, rentabilidade líquida, proventos, riscos, ordens, corretoras, equipes e configurações por classe; separar PAPER/TESTNET/REAL.
+- L22: - [ ] 11.16 Backtesting e PAPER com custos, eventos corporativos, dados point-in-time, vieses de sobrevivência e antecipação, validação fora da amostra e prospectiva; resultados negativos registrados.
+- L23: - [ ] 11.17 Homologação individual de adaptadores e contas: dados, ordens, cancelamento, preenchimento parcial, idempotência, reconciliação, falhas, concorrência, segurança e recuperação; comparar execução/custos na B3, sem pressupor preços independentes por corretora.
+- L24: - [ ] 11.18 Ativação controlada por classe e conta após testes, regressão, aprovação humana e autorização financeira separada; monitoramento, limites e reversão segura.
+- L26: ## Critérios de aceite e dependências
+- L31: ## Ampliação aprovada em 2026-12-09 — seleção e substituição inteligente de ativos
+- L35: - [ ] 11.19 Expandir universo B3 para ETFs, BDRs, FIAGROs, FI-INFRA e outras classes homologadas individualmente; renda fixa e mercados internacionais diretos permanecem sujeitos a aprovação.
+- L36: - [ ] 11.20 Rastrear oportunidades elegíveis com dados licenciados, atualizados e verificáveis.
+- L37: - [ ] 11.21 Ranking por classe, objetivo, fundamentos, preço, liquidez, risco e confiança; não decidir apenas por pontuação.
+- L38: - [ ] 11.22 Estimar preço justo por metodologias adequadas à classe, com intervalos e sensibilidade.
+- L39: - [ ] 11.23 Detectar deterioração de fundamentos, governança, crédito e tese; queda de preço isolada não implica venda.
+- L40: - [ ] 11.24 Comparar posições atuais com alternativas, inclusive manter e reserva, considerando retorno total esperado e risco.
+- L41: - [ ] 11.25 Substituir total ou parcialmente ativos somente quando vantagem líquida esperada superar margem configurada e risco aprovar; respeitar saldo liquidado, execução parcial e reconciliação.
+- L42: - [ ] 11.26 Considerar impostos vigentes, taxas, spread, slippage e custo de oportunidade; relatórios sujeitos a revisão.
+- L43: - [ ] 11.27 Rebalancear dentro de limites autorizados, tolerâncias, diversificação, frequência e teto de rotatividade.
+- L44: - [ ] 11.28 Monitorar proventos anunciados e estimados, distinguindo fatos de projeções e avaliando sustentabilidade.
+- L45: - [ ] 11.29 Identificar ativos potencialmente subavaliados, incluindo risco de armadilhas de valor.
+- L46: - [ ] 11.30 Revisar teses periodicamente e por eventos, registrando evidências, incerteza e motivos de compra, aumento, manutenção, redução, substituição ou venda.
+- L47: - [ ] 11.31 Dashboard de oportunidades, comparações, decisões, custos, justificativas e parâmetros Web.
+- L48: - [ ] 11.32 Aprender com decisões positivas e negativas, comparar benchmarks e contrafactuais, controlar vieses e versões; sem autopromoção de modelos.
+- L49: - [ ] 11.33 Homologar gestão autônoma em PAPER com dados point-in-time, eventos corporativos, impostos, liquidação, falhas, rotatividade, validação prospectiva e veto independente de risco.
+- L51: ## Ampliação aprovada — instituições financeiras e múltiplas carteiras Web
+- L53: - [ ] 11.34 Cadastro dinâmico de instituições e contas por adaptadores homologados: Rico, XP, Nubank, BTG, Clear, Inter e outras candidatas; validar APIs, termos e capacidades, sem presumir execução disponível.
+- L54: - [ ] 11.35 Criar, editar, arquivar e listar múltiplas carteiras persistentes, com identificadores e histórico.
+- L55: - [ ] 11.36 Vincular carteira a conta/instituição e ambiente; permitir várias carteiras lógicas por conta somente com segregação contábil, reservas e prevenção de dupla alocação.
+- L56: - [ ] 11.37 Configurar classes e ativos permitidos por carteira, conforme capacidade homologada da instituição.
+- L57: - [ ] 11.38 Configurar objetivos (renda, crescimento, equilibrado, negociação), estratégias, horizonte, revisão e autonomia.
+- L58: - [ ] 11.39 Limites individuais de capital, concentração, setor, perdas, risco, reserva e rotatividade; limites globais prevalecem.
+- L59: - [ ] 11.40 Sincronizar saldos, posições, ordens, proventos e liquidação; bloquear execução com dados inconsistentes ou vencidos.
+- L60: - [ ] 11.41 Gestão individual em modos manual assistido, somente leitura ou automático autorizado; sem contornar restrições de API.
+- L61: - [ ] 11.42 Reinvestimento opt-in por carteira, somente saldo disponível e limites autorizados.
+- L62: - [ ] 11.43 Habilitar substituição inteligente individualmente, com margem mínima de vantagem, custos, aprovação manual ou autorização prévia e veto de risco.
+- L63: - [ ] 11.44 Consolidar patrimônio e desempenho líquido entre instituições, contas e carteiras sem dupla contagem, separando ambientes.
+- L64: - [ ] 11.45 Importar extratos e posições por formatos autorizados, validar origem, duplicidade, datas e conciliação; dados importados não autorizam ordens.
+- L65: - [ ] 11.46 Integrar contratação dinâmica de agentes e líderes por carteira, competência e demanda, com orçamento e homologação; sem concessão de privilégios financeiros.
+- L66: - [ ] 11.47 Dashboard administrativo Web com cadastro de instituições, carteiras, objetivos, classes, capital, modos, saldos, riscos, oportunidades, histórico e parada individual/global.
+- L67: - [ ] 11.48 Homologar cadastro, cofre de segredos, permissões, isolamento, importação, reconciliação, execução simulada, concorrência, recuperação e regressão integrada.
+
+## [docs/ETAPA-12-CRESCIMENTO-CAPITAL.md](../docs/ETAPA-12-CRESCIMENTO-CAPITAL.md)
+
+- L1: # Etapa 12 — Inteligência evolutiva e crescimento de capital
+- L5: ## Entregas obrigatórias (pendentes)
+- L7: - [ ] 12.01 RAC Capital Growth Engine: consolidar capital disponível e liquidado, oportunidades, custos e risco; decisões auditáveis e possibilidade de não operar.
+- L8: - [ ] 12.02 Reinvestimento opt-in de lucros líquidos realizados e proventos, reserva configurável, juros compostos e simulações com cenários negativos; sem aumento automático de limites.
+- L9: - [ ] 12.03 Alocação dinâmica por estratégia, agente, classe e conta, respeitando orçamento, liquidez, exposição, incerteza e veto independente de risco.
+- L10: - [ ] 12.04 RAC Research Lab: pesquisa contínua, hipóteses, experimentos isolados, dados versionados, backtesting e registro de resultados negativos; sem execução arbitrária de código.
+- L11: - [ ] 12.05 Aprendizado contínuo com memória individual/coletiva, proveniência, revisão, detecção de drift e versões reproduzíveis; aprendizado não autoriza produção.
+- L12: - [ ] 12.06 Ranking champion/challenger por retorno líquido ajustado ao risco, Sharpe, Sortino, drawdown, amostra, estabilidade e custos; evitar seleção por lucro bruto ou amostra insuficiente.
+- L13: - [ ] 12.07 Identificação de regimes de alta, baixa, lateralização, volatilidade e liquidez; avaliar incerteza e abstenção, sem presumir previsibilidade.
+- L14: - [ ] 12.08 Inteligência macroeconômica: juros, inflação, câmbio, eventos e notícias com fontes verificáveis, horários e dados disponíveis no momento da decisão.
+- L15: - [ ] 12.09 Previsões probabilísticas calibradas, intervalos, validação fora da amostra e comparação com baselines; bloquear uso de modelos degradados.
+- L16: - [ ] 12.10 Monte Carlo e bootstrap apropriado à dependência temporal, cenários adversos, risco de ruína e sensibilidade a premissas; não tratar estimativas como garantias.
+- L17: - [ ] 12.11 Otimização de carteiras com concentração, correlação variável, liquidez, custos, restrições e robustez; integrar etapa 11.
+- L18: - [ ] 12.12 Proteção patrimonial: reserva, limites de perdas/drawdown, redução de exposição e circuit breakers; nunca remover travas automaticamente.
+- L19: - [ ] 12.13 Recuperação de desempenho: diagnóstico de perdas, suspensão, retreinamento e revalidação; proibir martingale, aumento de risco para recuperar perdas e perseguição de metas.
+- L20: - [ ] 12.14 Auditoria independente de dados, decisões, agentes, modelos, ordens e resultados; segregação de funções, histórico imutável conforme controles existentes e veto de risco.
+- L21: - [ ] 12.15 Controle de custos de corretagem, spread, slippage, tributos aplicáveis, dados, infraestrutura e modelos; medir benefício líquido incremental.
+- L22: - [ ] 12.16 Evolução controlada: registro de versões, aprovação, champion/challenger em PAPER, promoção gradual, rollback e monitoramento; nenhuma automodificação de código ou segurança em produção.
+- L23: - [ ] 12.17 Dashboard Web: patrimônio, aportes, retiradas, resultado líquido, benchmark, drawdown, alocação, custos, ranking, experimentos, alertas e parâmetros autorizados; separar simulação e real.
+- L24: - [ ] 12.18 Testes de estresse: crises, gaps, correlações extremas, baixa liquidez, falhas de dados/corretoras, preenchimento parcial, custos elevados e perdas prolongadas.
+- L25: - [ ] 12.19 Homologação integrada: walk-forward, dados point-in-time, vieses de antecipação/sobrevivência, múltiplos testes, validação prospectiva PAPER, concorrência, reconciliação, backup, recuperação e regressão.
+- L26: - [ ] 12.20 Ativação progressiva por estratégia e conta somente após critérios objetivos previamente definidos, revisão independente e autorização humana separada; monitoramento e reversão segura.
+- L28: ## Organização e critérios de aceite
+
+## [docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md](../docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md)
+
+- L1: # Etapa 13 — Inteligência Artificial Avançada, Gratuita e Independente
+- L5: ## Entregas pendentes
+- L7: - [ ] 13.01 Integração multimodelos locais via Ollama em Docker e interface de adaptadores; candidatos Qwen, DeepSeek, Gemma, Llama, Mistral, GPT-OSS, embeddings e coder; verificar licença, disponibilidade local e qualidade antes de selecionar.
+- L8: - [ ] 13.02 Cadastro Web de modelos, versões, endpoints locais autorizados, capacidades e estado; administração autenticada e auditada, sem endpoints arbitrários ou segredos expostos.
+- L9: - [ ] 13.03 RAC AI Gateway: roteamento por tarefa, qualidade, latência, capacidade e disponibilidade; compartilhar modelos entre agentes, filas, cache seguro, limites de contexto e concorrência; falhar com segurança sem fallback pago.
+- L10: - [ ] 13.04 Conselho de agentes com evidências, divergências e revisão independente; consenso não substitui controles determinísticos de risco.
+- L11: - [ ] 13.05 RAG e memória institucional local, isolamento, proveniência, permissões e retenção; embeddings locais e armazenamento vetorial compatível.
+- L12: - [ ] 13.06 Base de conhecimento financeiro com fontes verificáveis, licenças, atualização e defesa contra injeção de instruções em documentos.
+- L13: - [ ] 13.07 Aprendizado por reforço exclusivamente em ambiente isolado e simulado, sem dinheiro real, com validação prospectiva.
+- L14: - [ ] 13.08 Algoritmos evolutivos para pesquisa de estratégias em sandbox, sem código arbitrário em produção.
+- L15: - [ ] 13.09 Otimização bayesiana com limites de experimentos, validação fora da amostra e controle de sobreajuste.
+- L16: - [ ] 13.10 Factor Investing e pesquisa de momentum, valor, qualidade, dividendos, smart beta, arbitragem estatística e risk parity dentro do escopo Spot/sem alavancagem; nenhuma venda descoberta.
+- L17: - [ ] 13.11 Rotação setorial e de classes com custos, risco e critérios de abstenção.
+- L18: - [ ] 13.12 Dados alternativos autorizados, inclusive on-chain, com qualidade, origem e horários verificáveis.
+- L19: - [ ] 13.13 Sentimento de mercado com modelos locais, incerteza e defesa contra manipulação.
+- L20: - [ ] 13.14 Inteligência macroeconômica global, integrar etapa 12 e fontes autorizadas.
+- L21: - [ ] 13.15 Gêmeo digital financeiro com posições, custos, liquidação e eventos realistas, sem efeitos sobre contas reais.
+- L22: - [ ] 13.16 Carteiras virtuais concorrentes e champion/challenger, controlar múltiplos testes e comparar benchmarks líquidos.
+- L23: - [ ] 13.17 IA explicável: evidências, versões, justificativas e incerteza; não exigir exposição de raciocínio interno privado dos modelos.
+- L24: - [ ] 13.18 Detecção de anomalias de dados, mercado, modelos e operações; alertas e bloqueios determinísticos.
+- L25: - [ ] 13.19 Controle de custos e capacidade: orçamento externo zero, CPU/GPU/RAM/disco, energia estimada, filas, latência e custo por tarefa; inventário e benchmark de hardware antes de escolher tamanhos de modelos. Não adquirir hardware ou serviços sem autorização.
+- L26: - [ ] 13.20 Alta disponibilidade dimensionada conforme infraestrutura autorizada; evitar dependência de um único modelo e definir operação degradada segura.
+- L27: - [ ] 13.21 Recuperação automática de serviços, filas persistentes, backup, restauração testada, rollback e idempotência.
+- L28: - [ ] 13.22 Observabilidade com Grafana, Prometheus, Loki, Tempo e OpenTelemetry, reutilizando infraestrutura disponível; métricas por modelo, agente e tarefa sem expor segredos.
+- L29: - [ ] 13.23 Segurança e auditoria: modelos e imagens versionados, verificação de origem/licença, rede restrita, bloqueio de APIs pagas e egress não autorizado, defesa contra prompt injection, permissões mínimas; IA não altera limites, credenciais ou autorizações financeiras.
+- L30: - [ ] 13.24 Homologação integrada: comparar modelos locais e algoritmos determinísticos, qualidade, latência, concorrência, indisponibilidade, consumo, isolamento, segurança e regressão; demonstrar operação sem APIs externas de IA e sem cobranças por tokens. Usar bibliotecas locais gratuitas conforme licença (PyTorch, scikit-learn, XGBoost, LightGBM, MLflow, Optuna, Stable-Baselines3 e Qdrant quando justificadas).
+- L31: - [ ] 13.25 Ativação progressiva de modelos homologados, substituição controlada, monitoramento de drift, rollback e aprovação humana; nenhuma autorização de ordens REAL/TESTNET concedida.
+- L33: ## Critérios de aceite
+
+## [docs/ETAPA-14-INTELIGENCIA-PATRIMONIAL.md](../docs/ETAPA-14-INTELIGENCIA-PATRIMONIAL.md)
+
+- L1: # Etapa 14 — Inteligência Patrimonial, Estratégica e Proteção Avançada
+- L5: ## Entregas pendentes
+- L7: - [ ] 14.01 RAC Opportunity Radar: monitorar universo elegível, fundamentos, eventos e oportunidades líquidas ajustadas ao risco; integrar ranking da etapa 11, com abstenção.
+- L8: - [ ] 14.02 RAC Crisis Intelligence: sinais de liquidez, recessão, inflação, volatilidade, risco sistêmico e geopolítico; cenários, incerteza, alertas e redução de exposição somente dentro de política autorizada.
+- L9: - [ ] 14.03 RAC Strategic Intelligence: planejamento de curto, médio e longo prazo, cenários, prioridades e revisão periódica por carteira.
+- L10: - [ ] 14.04 RAC Treasury Management: caixa, reservas, saldo liquidado, compromissos, liquidez e prevenção de dupla alocação; sem transferências automáticas.
+- L11: - [ ] 14.05 RAC Financial Goals: metas Web configuráveis por patrimônio, prazo, renda e carteira; projeções nominais/reais, inflação, custos, cenários negativos e incerteza; não prometer retorno.
+- L12: - [ ] 14.06 Planejamento de aportes e calendário, simulações e acompanhamento; aportes efetivos dependem do proprietário, sem movimentação bancária automática.
+- L13: - [ ] 14.07 Inteligência de renda passiva: sustentabilidade, diversificação, calendário e conciliação de proventos; integrar reinvestimento opt-in.
+- L14: - [ ] 14.08 Planejamento de independência financeira com despesas, inflação, horizonte, risco de sequência de retornos e cenários de retirada; não elevar risco para perseguir metas.
+- L15: - [ ] 14.09 Renda fixa: Tesouro Direto, CDB, LCI, LCA e instrumentos homologados; crédito, garantias aplicáveis, vencimentos, liquidez, marcação a mercado, tributação e adequação; execução depende de autorização separada e adaptador homologado.
+- L16: - [ ] 14.10 Expansão internacional: ações, REITs, ETFs e exposição a ouro por instrumentos autorizados; mercados, custódia, câmbio, custos, tributação e requisitos regulatórios; homologação e autorização individual antes de operar.
+- L17: - [ ] 14.11 Inteligência cambial: exposição por moeda, conversão auditável, custos e cenários; sem derivativos alavancados ou câmbio automático não autorizado.
+- L18: - [ ] 14.12 RAC Scientific Intelligence: monitorar literatura e metodologias públicas/licenciadas, reproduzir experimentos isolados, registrar resultados negativos, fontes e limitações; sem execução arbitrária de código.
+- L19: - [ ] 14.13 Descoberta de tecnologias gratuitas e locais, comparação de qualidade, licenças, manutenção, segurança e custo total; propostas de evolução sem instalação ou alteração de produção autônoma.
+- L20: - [ ] 14.14 Grafos de conhecimento financeiro com relações entre empresas, setores, ativos e fatores, proveniência e validade temporal.
+- L21: - [ ] 14.15 Análise de dependências econômicas, correlação variável, concentração indireta e contágio; não confundir correlação com causalidade.
+- L22: - [ ] 14.16 Inteligência tributária: custo médio, ganhos/perdas, compensações quando legalmente aplicáveis, regras versionadas por jurisdição e data, estimativas e revisão profissional; sem envio automático de declarações.
+- L23: - [ ] 14.17 Inteligência contábil: razão patrimonial, proventos, custos, eventos, resultados realizados/não realizados e relatórios mensais/anuais auditáveis.
+- L24: - [ ] 14.18 Conciliação patrimonial por conta, moeda, carteira e instituição, extratos, divergências, idempotência e bloqueio de execução inconsistente.
+- L25: - [ ] 14.19 Qualidade e rastreabilidade de dados: contratos, validação, linhagem, versões point-in-time, quarentena, integridade e licenciamento.
+- L26: - [ ] 14.20 Processamento distribuído conforme benchmark e orçamento, filas, backpressure, isolamento, limites CPU/GPU/RAM e recuperação; não adicionar complexidade sem benefício mensurável.
+- L27: - [ ] 14.21 RAC Self-Healing: diagnóstico, recuperação de serviços, circuit breakers, rollback e verificação pós-recuperação; nunca reativar negociação bloqueada sem autorização exigida.
+- L28: - [ ] 14.22 RAC Cyber Defense: gestão de segredos, menor privilégio, segmentação, análise de vulnerabilidades, monitoramento de runtime, defesa contra manipulação de dados e prompt injection, resposta a incidentes; sem ações ofensivas.
+- L29: - [ ] 14.23 Continuidade de negócios: RPO/RTO definidos, backups criptografados, restauração testada, contingência, reconciliação e parada segura.
+- L30: - [ ] 14.24 Homologação integrada PAPER: cenários de crise, metas, tesouraria, renda fixa/internacional simuladas, impostos, conciliação, segurança, falhas e regressão; revisão independente.
+- L31: - [ ] 14.25 Ativação controlada por módulo, mercado e conta, após critérios objetivos, homologação e autorização humana separada; monitoramento e reversão segura.
+- L33: ## Tecnologias candidatas e organização
+- L37: ## Aceite e dependências
+
+## [docs/ETAPA-15-RAC-BRAIN.md](../docs/ETAPA-15-RAC-BRAIN.md)
+
+- L1: # Etapa 15 — RAC Brain: Cérebro Central, Memória Institucional e Aprendizado Contínuo
+- L5: ## Entregas pendentes
+- L7: - [ ] 15.01 Arquitetura do cérebro central: contratos de ingestão, consulta, eventos, fontes de verdade, isolamento e disponibilidade; cérebro lógico compartilhado, sem ponto único obrigatório de falha.
+- L8: - [ ] 15.02 Integração local com Graphify: verificar projeto exato, origem, licença, versão, suporte a linguagens e execução offline antes de instalar; análise estrutural e integração semântica local quando suportadas; nenhum fallback pago.
+- L9: - [ ] 15.03 Mapeamento automático do código, documentação, APIs, esquemas e dependências por commit; excluir segredos, dados pessoais desnecessários e arquivos sensíveis; distinguir fatos de inferências.
+- L10: - [ ] 15.04 Grafo institucional de componentes, agentes, decisões, estratégias, eventos e evidências, com relações tipadas, origem e validade temporal; Graphify como índice técnico, não fonte única de verdade.
+- L11: - [ ] 15.05 Memória técnica: arquitetura, decisões, migrations, testes, cronograma, histórico de mudanças e runbooks.
+- L12: - [ ] 15.06 Memória episódica: acontecimentos, contexto, timestamps, identificadores e resultados.
+- L13: - [ ] 15.07 Memória semântica: conceitos, RAG, embeddings locais, fontes e citações, integração etapa 13.
+- L14: - [ ] 15.08 Memória procedimental: procedimentos aprovados, versões, pré-condições e permissões; não executar instruções recuperadas automaticamente.
+- L15: - [ ] 15.09 Memória financeira: operações, custos, resultados, posições e evidências por conta e ambiente; razão operacional permanece fonte de verdade.
+- L16: - [ ] 15.10 Memória estratégica: hipóteses, estratégias aprovadas/rejeitadas, benchmarks, regimes, experimentos e limitações.
+- L17: - [ ] 15.11 Memória organizacional: agentes, competências, departamentos, delegações e histórico; não conceder permissões a partir de memória.
+- L18: - [ ] 15.12 Registro central de erros, incidentes e resultados negativos com correlação de logs e evidências; separar perda normal de falha real.
+- L19: - [ ] 15.13 Investigação de causas: hipóteses, evidências contrárias, confiança e revisão; não presumir causalidade.
+- L20: - [ ] 15.14 Aprendizado com erros: detectar, investigar, registrar, propor, testar isoladamente, validar, publicar, monitorar recorrência e reverter quando necessário.
+- L21: - [ ] 15.15 Aprendizado com acertos: distinguir habilidade de acaso, validar fora da amostra, controlar viés de seleção e custos.
+- L22: - [ ] 15.16 Compartilhamento de conhecimento por API/eventos, permissões por agente e departamento, notificações e confirmação de versão.
+- L23: - [ ] 15.17 Aprendizado coletivo: incorporar lições validadas em contexto e procedimentos homologados; não implica retreinamento automático nem mudança de política.
+- L24: - [ ] 15.18 Detecção de erros recorrentes, agrupamento, alertas e métricas de reincidência.
+- L25: - [ ] 15.19 Consolidação de experiências: deduplicação, resumos com referências, retenção, arquivamento e preservação de evidências.
+- L26: - [ ] 15.20 Validação e versionamento: estados proposto, em revisão, validado, rejeitado, obsoleto; aprovação proporcional ao risco, trilha auditável e rollback.
+- L27: - [ ] 15.21 Atualização incremental do grafo por mudanças Git e eventos autorizados, jobs idempotentes, reconciliação e monitoramento de atraso.
+- L28: - [ ] 15.22 Mapa visual Web de conhecimento, filtros, relações, origem, versão e impacto de mudanças.
+- L29: - [ ] 15.23 Chat Web com cérebro via Ollama e RAG local, respostas com evidências, incerteza e abstenção; somente leitura por padrão, sem acesso irrestrito a dados ou execução financeira.
+- L30: - [ ] 15.24 Dashboard de evolução intelectual: cobertura, qualidade, lições, recorrência, atualização, consultas e desempenho; sem métricas fictícias em produção.
+- L31: - [ ] 15.25 Segurança: RBAC, isolamento por conta/ambiente, criptografia, minimização, retenção e exclusão autorizada, defesa contra prompt injection e envenenamento de memória; nunca indexar senhas ou chaves API.
+- L32: - [ ] 15.26 Backup e recuperação: snapshots versionados, reconstrução de índices, restauração testada, RPO/RTO e continuidade segura.
+- L33: - [ ] 15.27 Prevenção de conhecimento incorreto: verificação de fontes, contradições, expiração, quarentena, revisão humana de alto impacto e correção rastreável.
+- L34: - [ ] 15.28 Preservação de conhecimento de agentes desligados: manter lições autorizadas e proveniência, revogar acesso e respeitar retenção/privacidade.
+- L35: - [ ] 15.29 Homologação integrada PAPER: cobertura do grafo, consultas, citações, aprendizagem, regressão, isolamento, injeção, falhas, restauração, latência e custo externo zero.
+- L36: - [ ] 15.30 Ativação controlada por módulo, com aprovação, monitoramento e reversão; sem autorização de ordens REAL/TESTNET, alteração de limites, instalação ou código autônomo em produção.
+- L38: ## Tecnologias candidatas
+- L42: ## Aceite e prioridade
+
+## [docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md](../docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md)
+
+- L1: # Etapa 16 — Superinteligência Organizacional e Evolução Supervisionada
+- L5: ## Entregas pendentes
+- L7: - [ ] 16.01 RAC Intelligence: simulação avançada de cenários probabilísticos, estresse, custos, liquidez, regimes e incerteza; reutilizar Monte Carlo e gêmeo digital.
+- L8: - [ ] 16.02 Avaliação contrafactual de decisões: comparar alternativas incluindo não operar, com dados disponíveis à época, custos e vieses controlados; não inferir causalidade sem evidências.
+- L9: - [ ] 16.03 RAC University: plataforma Web de formação, currículo por função, catálogo de competências e integração com lições validadas do RAC Brain.
+- L10: - [ ] 16.04 Formação inicial de agentes em sandbox, identidade, políticas, tarefas e limites; sem acesso operacional até homologação.
+- L11: - [ ] 16.05 Especialização por mercado, risco, pesquisa, tecnologia, auditoria e outras competências conforme demanda.
+- L12: - [ ] 16.06 Certificação de competências com avaliações práticas isoladas, critérios objetivos, validade, revisão independente e revogação; não conceder privilégios automaticamente.
+- L13: - [ ] 16.07 Progressão de carreira integrada à etapa 08.16, baseada em competência, qualidade, risco e custo; autorização e segregação de funções.
+- L14: - [ ] 16.08 Reciclagem profissional por lacunas, mudanças de políticas ou desempenho; suspender competências quando necessário e reavaliar.
+- L15: - [ ] 16.09 RAC Guardian: fiscalização independente de trading e metas de lucro, relatórios ao proprietário, política de bloqueios predefinida e auditável.
+- L16: - [ ] 16.10 Auditoria independente de decisões, ordens, dados, experimentos, permissões, conflitos de interesse e conformidade; sem poder movimentar capital.
+- L17: - [ ] 16.11 Detecção de manipulação de resultados, cherry-picking, vazamento temporal, fraude de métricas e inconsistências; revisão de alertas e evidências.
+- L18: - [ ] 16.12 RAC Evolution: inventário, análise de arquitetura, gargalos, segurança e propostas de evolução integradas ao RAC Brain e Graphify.
+- L19: - [ ] 16.13 Análise contínua de código e dependências em cópia isolada, somente leitura por padrão, rastreabilidade por commit e proteção de segredos.
+- L20: - [ ] 16.14 Geração supervisionada de melhorias e testes em sandbox com recursos limitados, sem credenciais de produção, sem execução arbitrária no host; revisão humana antes de merge e implantação.
+- L21: - [ ] 16.15 Integração GitLab com permissões mínimas, branches e Merge Requests de propostas autorizadas, CI e trilha auditável; sem push direto a branches protegidas, merge ou deploy autônomo.
+- L22: - [ ] 16.16 Integração SonarQube: qualidade, segurança, cobertura e Quality Gate por escopo efetivamente analisado; não confundir resultado geral com análise de MR.
+- L23: - [ ] 16.17 Atualização supervisionada de dependências: inventário/SBOM, licenças, vulnerabilidades, versões, testes, rollback e aprovação; sem instalação automática em produção.
+- L24: - [ ] 16.18 RAC War Room: painel Web de incidentes, risco, corretoras, agentes, cérebro, serviços, alertas e controles autorizados.
+- L25: - [ ] 16.19 Gerenciamento de crises: severidade, runbooks, suspensão de novas ordens, isolamento, contingência, reconciliação e recuperação; reativação conforme autorização, sem liquidação indiscriminada.
+- L26: - [ ] 16.20 RAC Performance: painel de desempenho por função, agente, estratégia e departamento; métricas líquidas, risco, qualidade, custos, consistência e amostra.
+- L27: - [ ] 16.21 Avaliação de competências e resultados com critérios específicos por função, benchmarks, revisão independente e recomendações de treinamento/promoção/substituição.
+- L28: - [ ] 16.22 Rede de comunicação entre agentes: identidade, contratos versionados, mensageria, correlação, idempotência, filas, limites, autorização e integração com RAC Brain.
+- L29: - [ ] 16.23 Avaliar e integrar MCP local quando necessário, ferramentas allowlist, schemas, permissões mínimas, isolamento, defesa contra prompt injection e aprovação para efeitos externos.
+- L30: - [ ] 16.24 Avaliar Agent2Agent (A2A) local, interoperabilidade, autenticação, escopo de delegação, limites de chamadas e prevenção de ciclos; não duplicar mensageria existente sem benefício.
+- L31: - [ ] 16.25 RAC Alpha: laboratório de descoberta de oportunidades e estratégias, pesquisa de ineficiências, sazonalidade, fundamentos, liquidez e degradação; integração etapas 12–14.
+- L32: - [ ] 16.26 Descoberta de vantagens quantitativas: hipóteses reproduzíveis, walk-forward, out-of-sample, múltiplos testes, custos, benchmarks, PAPER e critérios de rejeição; nenhuma garantia de lucro.
+- L33: - [ ] 16.27 Ambientes paralelos Development, Laboratory, Training, Simulation, Paper, Testnet, Production e Disaster Recovery, isolamento de dados, credenciais, contas e permissões; Testnet/Production exigem autorização separada, não provisionar todos sem necessidade.
+- L34: - [ ] 16.28 RAC Command Center: painel do proprietário com patrimônio, organização, Brain, University, Guardian, corretoras, investimentos, laboratório, metas, desenvolvimento, infraestrutura, autorizações, monitoramento, crises, configurações e cronograma; RBAC, MFA quando aplicável, confirmação de ações críticas e auditoria.
+- L35: - [ ] 16.29 Homologação integrada PAPER: treinamento, certificação, auditoria, cenários, pesquisa, segurança, CI, comunicação, isolamento, falhas, restauração e regressão; comprovar ausência de cobrança externa de IA.
+- L36: - [ ] 16.30 Ativação controlada por módulo com critérios objetivos, revisão independente, autorização humana, monitoramento e rollback; nenhuma autorização de negociação REAL/TESTNET concedida por este registro.
+- L38: ## Dependências e critérios de aceite
+
+## [docs/ETAPA-17-INTELIGENCIA-OPERACIONAL.md](../docs/ETAPA-17-INTELIGENCIA-OPERACIONAL.md)
+
+- L1: # Etapa 17 — Inteligência Operacional e Competitividade Avançada
+- L5: ## Entregas
+- L6: - [ ] 17.01 RAC Market Intelligence: monitoramento contínuo de fontes autorizadas, proveniência, atualização, qualidade e integração Brain; respeitar horários de negociação.
+- L7: - [ ] 17.02 Monitoramento econômico global: BCB, Fed, juros, câmbio, commodities, calendário e notícias internacionais; dados com horário de publicação e revisões.
+- L8: - [ ] 17.03 Eventos empresariais: CVM, B3, balanços, fatos relevantes, proventos e eventos corporativos; validação temporal e licenças.
+- L9: - [ ] 17.04 Blockchain: dados públicos autorizados, liquidez, atividade e anomalias, sem inferir identidade privada ou tratar sinais isolados como certeza.
+- L10: - [ ] 17.05 RAC Strategy Factory: pipeline de hipóteses, backtest, validação independente, competição, PAPER, homologação e monitoramento; integrar Alpha e laboratório.
+- L11: - [ ] 17.06 Geração supervisionada de estratégias versionadas em sandbox; sem código arbitrário em produção, com revisão e testes.
+- L12: - [ ] 17.07 Competição permanente com benchmarks, amostras suficientes, custos, risco, walk-forward e controle de múltiplos testes.
+- L13: - [ ] 17.08 Detectar degradação, drift, perda de eficiência e recomendar suspensão/revisão com critérios predefinidos.
+- L14: - [ ] 17.09 RAC Capital DNA: perfis de crescimento, renda passiva, preservação, trading, oportunidades e internacional.
+- L15: - [ ] 17.10 Configuração Web por carteira de objetivos, instituições, classes, agentes, estratégias, risco, reinvestimento e autorizações; impedir dupla alocação.
+- L16: - [ ] 17.11 RAC Attribution: atribuição reconciliada ao ledger por carteira, ativo, estratégia, fator e período.
+- L17: - [ ] 17.12 Decompor lucros/prejuízos realizados e não realizados, proventos, câmbio, taxas e impostos; distinguir exposição, habilidade estimada e incerteza sem afirmar causalidade indevida.
+- L18: - [ ] 17.13 Benchmarks adequados por classe, moeda, risco e horizonte; retornos líquidos e métricas ajustadas ao risco, metodologia versionada.
+- L19: - [ ] 17.14 RAC Shadow: estratégias concorrentes em paralelo sem enviar ordens, com dados equivalentes e isolamento de capital virtual.
+- L20: - [ ] 17.15 Simulação de execução realista com latência, liquidez, preenchimentos parciais, taxas e slippage; promoção apenas após evidência e autorização.
+- L21: - [ ] 17.16 RAC Execution Intelligence: integrar SOR, profundidade, spread, latência, impacto, probabilidade de execução e custo líquido por quantidade.
+- L22: - [ ] 17.17 Avaliar qualidade histórica de corretoras, falhas, disponibilidade, rejeições e execução efetiva, considerando diferenças de mercados e contas.
+- L23: - [ ] 17.18 Otimizar custos de execução dentro de limites autorizados; evitar duplicidade de ordens, reconciliar estados ambíguos, não operar sem alternativa elegível.
+- L24: - [ ] 17.19 RAC Immune System: detectar agentes, dados, memória, corretoras, código, credenciais, ordens e recursos anormais; integrar Guardian, War Room e Brain.
+- L25: - [ ] 17.20 Isolamento proporcional de componentes comprometidos, suspensão segura, preservação de evidências, recuperação e reativação autorizada; não liquidar indiscriminadamente.
+- L26: - [ ] 17.21 RAC Time Machine: arquitetura de eventos versionados e snapshots, retenção, integridade e rastreabilidade; ledger permanece fonte financeira oficial.
+- L27: - [ ] 17.22 Reconstrução histórica de dados disponíveis, agentes, decisões, versões de código/modelos, políticas e eventos por data, respeitando acesso e retenção.
+- L28: - [ ] 17.23 Replay isolado e reproduzível de incidentes e decisões, com relógio simulado e sem efeitos externos ou ordens reais.
+- L29: - [ ] 17.24 RAC Resource Intelligence: monitorar CPU, GPU, VRAM, RAM, armazenamento, filas e capacidade de agentes.
+- L30: - [ ] 17.25 Otimizar inferência local, cache, batching, concorrência e prioridades; medir qualidade, latência, energia e recursos.
+- L31: - [ ] 17.26 Gerenciar capacidade, limitar recursos, suspender tarefas ociosas não críticas, preservar risco e recuperação; recomendar hardware sem comprar automaticamente.
+- L32: - [ ] 17.27 RAC Mobile PWA: interface responsiva instalável para patrimônio, operações, agentes, metas, Brain, relatórios e incidentes; sem segredos em cache.
+- L33: - [ ] 17.28 Alertas e controles móveis com RBAC, autenticação reforçada, confirmação de ações críticas, auditoria e suspensão de novas ordens; sem negociação offline ou reativação indevida.
+- L34: - [ ] 17.29 Homologação integrada PAPER: fontes, atribuição reconciliada, shadow, execução, incidentes, replay, recursos, PWA, segurança, regressão e custo externo zero de IA.
+- L35: - [ ] 17.30 Ativação progressiva por módulo, critérios de aceite, revisão independente, autorização humana, monitoramento e rollback.
+- L37: ## Tecnologias candidatas
+- L40: ## Restrições e dependências
+
+## [docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md](../docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md)
+
+- L1: # Etapa 18 — Inteligência Preditiva, Governança e Autonomia Financeira
+- L5: ## Entregas
+- L6: - [ ] 18.01 RAC Prediction: serviço de previsões probabilísticas versionadas, dados point-in-time, intervalos de incerteza e avaliação independente.
+- L7: - [ ] 18.02 Previsões de mercado, tendências e recuperação de ativos, comparadas a baselines, calibração, walk-forward e testes fora da amostra; não tratar previsão como certeza.
+- L8: - [ ] 18.03 Previsão de volatilidade e liquidez por mercado, horizonte e regime, incluindo estresse e erro de previsão.
+- L9: - [ ] 18.04 Projeção de proventos e fluxo de caixa, distinguindo valores anunciados de estimativas e considerando cortes, datas e impostos.
+- L10: - [ ] 18.05 Detecção de riscos empresariais, insolvência e sinais de bolhas com fontes autorizadas, evidências e incerteza.
+- L11: - [ ] 18.06 RAC Parliament: conselho virtual de coordenação, pesquisa, investimentos, economia, risco e auditoria; acesso direto do risco e auditoria ao proprietário.
+- L12: - [ ] 18.07 Conselho dinâmico com composição por competência, quórum, impedimentos, conflitos de interesse e delegação limitada.
+- L13: - [ ] 18.08 Governança coletiva: propostas, argumentos contrários, evidências, votos, dissenso, atas e veto independente de risco; votação não concede autorização financeira.
+- L14: - [ ] 18.09 RAC Constitution: autoridade do proprietário, direitos e responsabilidades, hierarquia, contratação e desligamento, limites, independência de risco/auditoria, proteção patrimonial, IA gratuita e rastreabilidade.
+- L15: - [ ] 18.10 Políticas versionadas, revisão, aprovação explícita do proprietário, vigência, auditoria e rollback; agentes não alteram unilateralmente regras ou privilégios.
+- L16: - [ ] 18.11 RAC Devil's Advocate: função contestadora independente, análise de premissas, evidências, alternativas, excesso de confiança e riscos omitidos.
+- L17: - [ ] 18.12 Contestação de decisões relevantes com critérios de escalonamento, registro de divergências, revisão independente e possibilidade de não operar.
+- L18: - [ ] 18.13 RAC Financial Planner: área Web de planejamento financeiro por carteira e objetivo, integrada à etapa 14.
+- L19: - [ ] 18.14 Metas de curto, médio e longo prazo, aportes, prazos, liquidez, prioridades e acompanhamento de desvios; ajustes dentro de políticas autorizadas.
+- L20: - [ ] 18.15 Projeções patrimoniais com simulador de capital inicial, aportes, prazo, retorno hipotético, inflação, taxas e impostos; cenários adversos e probabilidades, sem garantia de lucro.
+- L21: - [ ] 18.16 RAC Financial Health: avaliação transparente da saúde patrimonial, com dados reconciliados e metodologia versionada.
+- L22: - [ ] 18.17 Indicadores de diversificação, liquidez, concentração, drawdown, retorno ajustado ao risco, eficiência tributária e exposição a crises; pesos explicáveis e validados, sem pontuação inventada.
+- L23: - [ ] 18.18 RAC Tax Intelligence: aprofundar módulo tributário, preço médio, resultados realizados, proventos, estimativas de tributos e relatórios.
+- L24: - [ ] 18.19 Regras fiscais por jurisdição, classe e vigência, compensações legalmente permitidas, fontes oficiais e revisão humana; sem declaração ou pagamento automático.
+- L25: - [ ] 18.20 RAC Capital Protection: integrar motor de risco, tesouraria e proteção de capital; reserva de liquidez e controle de perdas acumuladas.
+- L26: - [ ] 18.21 Proteção multicamadas por ativo, setor, classe, instituição, custódia, contraparte, moeda e geografia; testes de estresse e suspensão segura, sem liquidação indiscriminada.
+- L27: - [ ] 18.22 RAC Opportunity Scanner: radar multiativos com fontes autorizadas, critérios por classe, fundamentos, liquidez e risco.
+- L28: - [ ] 18.23 Comparar oportunidades com carteira atual e alternativa de manter caixa, retorno líquido esperado, custos, impostos, risco e metas; ranking não dispara ordens automaticamente.
+- L29: - [ ] 18.24 RAC Mission Control: criação Web de missões de pesquisa, auditoria, tecnologia, investimentos e planejamento com prazo, orçamento, responsáveis e critérios de conclusão.
+- L30: - [ ] 18.25 Gerenciamento de missões com subtarefas, delegação, evidências, relatório final, limites de recursos e contratação virtual de competências conforme etapa 08.16; sem efeitos externos não autorizados.
+- L31: - [ ] 18.26 RAC Autonomy Levels: níveis 0 observação, 1 assistência, 2 aprovação humana, 3 autonomia PAPER, 4 ações reais limitadas previamente autorizadas, 5 autonomia organizacional dentro de políticas; nível 5 não implica permissão financeira superior.
+- L32: - [ ] 18.27 Controle granular por agente, departamento, carteira, ambiente e ação; menor privilégio, negação por padrão, expiração, revogação e auditoria; sem autoelevação.
+- L33: - [ ] 18.28 RAC Digital Laboratory: investigar tecnologias locais gratuitas, avaliar licenças, hardware, qualidade, segurança e benefício; experimentos isolados e resultados no Brain.
+- L34: - [ ] 18.29 Homologação integrada PAPER: calibração, governança, veto, políticas, planejamento, tributação, proteção, missões, isolamento, permissões, regressão e custo externo zero de IA.
+- L35: - [ ] 18.30 Ativação controlada por módulo, critérios objetivos, revisão independente, autorização humana, monitoramento e rollback.
+- L37: ## Tecnologias candidatas
+- L40: ## Dependências e restrições
+
+## [docs/ETAPA-19-INTELIGENCIA-ADAPTATIVA.md](../docs/ETAPA-19-INTELIGENCIA-ADAPTATIVA.md)
+
+- L1: # Etapa 19 — Inteligência Adaptativa, Eficiência e Excelência Operacional
+- L5: ## Entregas
+- L6: - [ ] 19.01 RAC Meta Intelligence: avaliar agentes, modelos e estratégias por métricas independentes, qualidade, custo e evolução temporal.
+- L7: - [ ] 19.02 Autoavaliação intelectual com testes objetivos, baselines e revisão externa ao agente; autocrítica não substitui evidência.
+- L8: - [ ] 19.03 Avaliar confiança, calibração, erros e contradições; abstenção quando evidência insuficiente.
+- L9: - [ ] 19.04 Identificar lacunas de conhecimento e encaminhar treinamento ao University e Brain com validação.
+- L10: - [ ] 19.05 RAC Genetic Engine: pesquisa evolutiva isolada, integrar etapas 13 e 17.
+- L11: - [ ] 19.06 Evolução controlada de parâmetros e estratégias candidatas, versões, sementes, walk-forward, out-of-sample, múltiplos testes e PAPER; sem código autônomo em produção.
+- L12: - [ ] 19.07 Otimização multiobjetivo de retorno líquido, risco, liquidez, custos e recursos; fronteiras de Pareto e limites autorizados.
+- L13: - [ ] 19.08 RAC Capital Efficiency: identificar capital ocioso, concentração, custos e alternativas sem considerar reservas automaticamente improdutivas.
+- L14: - [ ] 19.09 Avaliar eficiência por classe, carteira e estratégia, com benchmarks, liquidez e risco.
+- L15: - [ ] 19.10 Custo de oportunidade comparado a manter posição ou caixa, líquido de impostos e custos, com incerteza e aprovação aplicável.
+- L16: - [ ] 19.11 RAC Correlation Intelligence: mapear riscos compartilhados entre ativos, setores, moedas e instituições.
+- L17: - [ ] 19.12 Correlações móveis, fatores comuns, dependência em caudas e cenários de crise; dados alinhados temporalmente e limites de interpretação.
+- L18: - [ ] 19.13 RAC Knowledge Discovery: integrar Graphify para conhecimento técnico, grafos institucionais e pesquisa estatística ao Brain.
+- L19: - [ ] 19.14 Descobrir relações e hipóteses, registrar proveniência, confiança e validação independente; não confundir associação com causalidade.
+- L20: - [ ] 19.15 RAC Model Arena: comparar modelos locais candidatos Qwen, DeepSeek, GPT-OSS, Mistral, Gemma e Llama, sujeitos a licença e hardware.
+- L21: - [ ] 19.16 Competição reproduzível por tarefa, precisão, segurança, documentos, código, latência, RAM/VRAM, energia e confiabilidade; testes isolados e sem vazamento.
+- L22: - [ ] 19.17 Seleção adaptativa apenas entre modelos homologados, com limites de recursos, fallback local seguro, monitoramento e rollback.
+- L23: - [ ] 19.18 RAC Talent Intelligence: integrar organização dinâmica, University e Performance.
+- L24: - [ ] 19.19 Mapear competências, talentos, sucessão, redistribuição, sobrecarga e ociosidade com métricas por função e segregação de responsabilidades.
+- L25: - [ ] 19.20 Equipes temporárias multidisciplinares por missão, delegação limitada, orçamento computacional, encerramento e revogação de acessos.
+- L26: - [ ] 19.21 RAC Quality Intelligence: indicadores de qualidade de dados, código, estratégias, decisões, modelos, operações, documentação, testes e memória.
+- L27: - [ ] 19.22 Gestão integrada com Guardian, Evolution e Brain; critérios objetivos de aceite, responsáveis, incidentes, ações corretivas e auditoria.
+- L28: - [ ] 19.23 RAC Digital Board: reuniões virtuais estruturadas, pautas, evidências, participantes, atas e dissenso.
+- L29: - [ ] 19.24 Cadências configuráveis: operacional diária, estratégias e riscos semanal/evento, patrimônio/agentes/tecnologia mensal, estratégia trimestral e emergência sob demanda; tarefas, prazos, responsáveis e limites de processamento.
+- L30: - [ ] 19.25 RAC Data Center: central lógica de coleta, integração, validação, armazenamento, histórico, processamento e catálogo de dados; fontes autorizadas, proveniência, retenção, isolamento, disponibilidade e ledger como verdade financeira.
+- L31: - [ ] 19.26 RAC Open Finance: avaliar viabilidade de interfaces oficiais e consentimento para saldos, investimentos, movimentações, rendimentos, despesas e patrimônio; acesso mínimo, revogação, proteção de dados e custos. Não presumir acesso direto gratuito ou autorização de negociação; sem scraping ou contorno de MFA.
+- L32: - [ ] 19.27 RAC Owner Assistant: assistente executivo Web/PWA com IA local, consultas autorizadas a Brain e dados financeiros, patrimônio, estratégias, riscos, metas, agentes, aprendizado, cronograma e aprovações; respostas com evidências, incerteza, leitura por padrão e ações críticas em fluxo separado.
+- L33: - [ ] 19.28 RAC Technology Radar: pesquisa de tecnologias gratuitas, avaliação de licença, segurança, manutenção, compatibilidade, custo e benefício, experimentos isolados e registro no Brain.
+- L34: - [ ] 19.29 Homologação integrada PAPER: avaliação de modelos, calibração, pesquisa, atribuição, correlações, qualidade, equipes, dados, consentimento, assistente, segurança, regressão e custo externo zero de IA.
+- L35: - [ ] 19.30 Ativação controlada por módulo, critérios objetivos, revisão independente, autorização humana, monitoramento e rollback.
+- L37: ## Tecnologias candidatas
+- L40: ## RAC Master Plan — diretriz de consolidação
+- L43: ## Restrições
+
+## [docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md](../docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md)
+
+- L1: # Etapa 20 — Inteligência Sistêmica, Autonomia Integrada e Maturidade Financeira
+- L5: ## Entregas
+- L6: - [ ] 20.01 RAC Nervous System: comunicação integrada entre Brain, agentes, mercados, corretoras, risco, segurança e infraestrutura, sem ponto único de falha.
+- L7: - [ ] 20.02 Eventos versionados, autenticação, autorização, outbox, idempotência, ordenação quando necessária, retries limitados, dead-letter e rastreabilidade.
+- L8: - [ ] 20.03 Distribuição seletiva de informações por competência, prioridade e necessidade de acesso; deduplicação, controle de carga e prevenção de ciclos.
+- L9: - [ ] 20.04 RAC Capital Allocator: avaliar capital liquidado disponível, metas, reservas, risco, custos, impostos e oportunidades por carteira.
+- L10: - [ ] 20.05 Otimização global de capital com restrições de concentração, liquidez, exposição, correlação, incerteza e alternativa de manter caixa; integrar etapas 11, 12 e 19.
+- L11: - [ ] 20.06 Distribuição dinâmica virtual entre carteiras dentro de políticas autorizadas, sem dupla alocação, respeitando segregação de contas; nenhuma transferência financeira automática.
+- L12: - [ ] 20.07 RAC Market Microstructure: livro de ofertas, volume profile, spread, fluxo, impacto, anomalias e condições de execução com dados autorizados.
+- L13: - [ ] 20.08 Inteligência de fluxo de ordens, qualidade temporal, pressão compradora/vendedora e avaliação estatística sem manipulação de mercado.
+- L14: - [ ] 20.09 Liquidez executável por quantidade, custos, slippage, preenchimentos parciais, latência e impacto; integrar SOR e Execution Intelligence.
+- L15: - [ ] 20.10 RAC Causal Intelligence: investigar hipóteses causais sobre resultados, erros, regimes, juros, notícias, exposição e execução.
+- L16: - [ ] 20.11 Testar hipóteses com premissas explícitas, confundidores, sensibilidade, dados point-in-time e validação independente; registrar evidências, incerteza e limitações no Brain.
+- L17: - [ ] 20.12 RAC Strategy DNA: identidade permanente, autoria, mercado, responsáveis, parâmetros, ambiente, status e histórico de cada estratégia.
+- L18: - [ ] 20.13 Genealogia, versões imutáveis, ancestralidade, datasets, código, testes, aprovação, desempenho e rollback; integrar Strategy Factory e Genetic Engine.
+- L19: - [ ] 20.14 RAC Memory Lifecycle: memória imediata, curta, longa, institucional, científica, histórica, obsoleta e quarentena; integrar Brain.
+- L20: - [ ] 20.15 Consolidar duplicidades, contradições e conhecimentos validados, preservando proveniência, evidências e versões.
+- L21: - [ ] 20.16 Políticas de retenção, expiração, arquivamento, recuperação, exclusão autorizada e proteção de registros financeiros/auditoria; não apagar evidências obrigatórias.
+- L22: - [ ] 20.17 RAC Autonomous Workflow: fluxos versionados entre departamentos, agentes, pesquisa, risco, autorização, execução, auditoria e aprendizado.
+- L23: - [ ] 20.18 Editor visual Web com componentes autorizados, validação de contratos, simulação, revisão e publicação controlada; sem execução arbitrária de código.
+- L24: - [ ] 20.19 Orquestração durável com prazos, compensações seguras, idempotência, limites de recursos, aprovações, interrupção e recuperação; risco não pode ser contornado.
+- L25: - [ ] 20.20 RAC Financial Stress Lab: laboratório isolado de crises financeiras, juros, câmbio, liquidez, contraparte, infraestrutura, segurança e falhas de IA.
+- L26: - [ ] 20.21 Simulação integrada de crises, cenários históricos e sintéticos, falhas combinadas, reconciliação, continuidade e critérios de recuperação; sem efeitos em produção.
+- L27: - [ ] 20.22 RAC Infrastructure Cloud: arquitetura privada modular para API/Web/workers, IA, dados, pesquisa, observabilidade e recuperação; começar na infraestrutura existente.
+- L28: - [ ] 20.23 Distribuição de serviços conforme necessidade comprovada, rede segura, segredos, infraestrutura como código, backups, disponibilidade e isolamento.
+- L29: - [ ] 20.24 Escalonamento conforme filas, CPU, GPU, RAM, VRAM e prioridades; limites de capacidade, proteção de serviços críticos e avaliação de custos; sem aquisição automática.
+- L30: - [ ] 20.25 RAC Financial Scorecard: painel executivo reconciliado, separado por ambiente, carteira, estratégia, moeda e período.
+- L31: - [ ] 20.26 Indicadores de retorno líquido, CAGR, Sharpe, Sortino, drawdown, profit factor, expectância, alpha, recovery factor, turnover, custo operacional, eficiência computacional e risco de ruína estimado; metodologia, amostra, incerteza e benchmarks.
+- L32: - [ ] 20.27 RAC Maturity Engine: níveis 1 fundação, 2 operacional PAPER, 3 inteligente, 4 adaptativo, 5 multiativos, 6 auto-organizável, 7 autônomo supervisionado, 8 excelência operacional.
+- L33: - [ ] 20.28 Certificação de maturidade por evidências, critérios objetivos, revisão independente, validade, regressão e reavaliação; maturidade não concede permissões financeiras.
+- L34: - [ ] 20.29 Homologação integrada PAPER: eventos, alocação, microestrutura, causalidade, versões, memória, workflows, crises, infraestrutura, métricas, maturidade, segurança e regressão.
+- L35: - [ ] 20.30 Ativação progressiva por módulo, critérios de aceite, autorização humana, monitoramento e rollback.
+- L37: ## Tecnologias candidatas
+- L40: ## Prioridades e dependências
+
+## [docs/ETAPA-21-INTELIGENCIA-COMPETITIVA.md](../docs/ETAPA-21-INTELIGENCIA-COMPETITIVA.md)
+
+- L1: # Etapa 21 — Inteligência Competitiva, Experimentação Científica e Sustentabilidade Financeira
+- L5: ## Entregas
+- L6: - [ ] 21.01 RAC Alpha Hunter: pesquisa quantitativa, finanças comportamentais, ineficiências, dados alternativos autorizados e relações entre mercados; integrar Alpha e Strategy Factory.
+- L7: - [ ] 21.02 Pesquisar vantagens estatísticas líquidas de custos, impostos, slippage e risco, com dados point-in-time, benchmarks e validação independente.
+- L8: - [ ] 21.03 Detectar alpha decay, drift e perda de eficiência, distinguir ruído de deterioração e encaminhar revisão.
+- L9: - [ ] 21.04 RAC Scientific Engine: observação, hipótese, experimento, validação, aprendizado e monitoramento.
+- L10: - [ ] 21.05 Automatizar protocolos científicos com hipóteses e critérios de aceite prévios, controles contra vieses, múltiplos testes e sobreajuste; registrar resultados positivos e negativos no Brain.
+- L11: - [ ] 21.06 Reprodutibilidade com versões de código, dados, modelos, parâmetros, sementes, ambiente e evidências; walk-forward e amostras fora do treinamento.
+- L12: - [ ] 21.07 RAC Tournament: competição permanente em PAPER com capital virtual isolado e condições comparáveis.
+- L13: - [ ] 21.08 Campeonato de estratégias e agentes traders, benchmarks, regras comuns, períodos comparáveis e registro de experimentos.
+- L14: - [ ] 21.09 Classificação por retorno líquido, risco, Sharpe/Sortino, drawdown, consistência e tamanho de amostra; propostas de alocação somente após homologação e autorização aplicável.
+- L15: - [ ] 21.10 RAC Market Clock: sessões, feriados, fusos, horários especiais, interrupções e disponibilidade de mercados.
+- L16: - [ ] 21.11 Calendários oficiais de cripto, B3, EUA, Europa, Ásia e janelas de renda fixa por instituição; versionar fontes e tratar horário de verão.
+- L17: - [ ] 21.12 Agendamento de agentes conforme mercado, eventos e demanda, mantendo risco, reconciliação e monitoramento críticos ativos.
+- L18: - [ ] 21.13 RAC Dividend Intelligence: dividendos, JCP, rendimentos de FIIs e outros proventos; integrar multiativos e planejamento patrimonial.
+- L19: - [ ] 21.14 Renda passiva por carteira, calendário, pagamentos conciliados, reinvestimento opt-in de recursos liquidados, crescimento real e riscos de concentração.
+- L20: - [ ] 21.15 Projeções de proventos com sustentabilidade, cobertura, cenários de redução, inflação, custos e impostos; distinguir anunciado de estimado, sem garantia.
+- L21: - [ ] 21.16 RAC Capital Goals: metas patrimoniais configuráveis no Web, horizontes, aportes, renda e liquidez; integrar Financial Planner.
+- L22: - [ ] 21.17 Simulador e acompanhamento de metas com cenários, retorno variável, inflação, taxas, impostos e desvios; não aumentar risco automaticamente para cumprir metas.
+- L23: - [ ] 21.18 RAC Data Intelligence: catálogo de fontes autorizadas, proveniência, qualidade e rastreabilidade.
+- L24: - [ ] 21.19 Classificar confiabilidade, atualização, disponibilidade, consistência, licença, custo, integridade e relevância; quarentena de dados suspeitos e validação independente.
+- L25: - [ ] 21.20 RAC Compliance Engine: regras aplicáveis CVM, BCB, B3, Receita Federal, LGPD, corretoras, licenciamento e jurisdições internacionais quando pertinentes.
+- L26: - [ ] 21.21 Monitorar fontes oficiais, vigência e mudanças regulatórias, registrar no Brain e encaminhar revisão humana; sem alteração autônoma de políticas ou declaração tributária automática.
+- L27: - [ ] 21.22 RAC Strategy Retirement: ciclo de vida integrado a Strategy DNA, Factory, Shadow e Guardian.
+- L28: - [ ] 21.23 Estados pesquisa, treinamento, homologação, ativação, monitoramento, suspensão, recuperação e aposentadoria; preservar histórico, revogar permissões, reconciliar ordens e posições, sem liquidação indiscriminada.
+- L29: - [ ] 21.24 RAC Business Continuity: continuidade segura diante de falhas de IA, corretoras, banco, internet, agentes, líderes, dados e servidores.
+- L30: - [ ] 21.25 Modos degradados, suspensão segura de novas ordens, reconciliação antes de retomada/fallback, sucessão autorizada, quarentena, backups, RPO/RTO e exercícios de recuperação.
+- L31: - [ ] 21.26 RAC Executive Reports: relatórios Web diários, semanais, mensais, trimestrais e anuais com cadências configuráveis.
+- L32: - [ ] 21.27 Relatórios automatizados de operações, riscos, incidentes, estratégias, aprendizado, patrimônio, custos, proventos, metas e tributos; exportação PDF, Excel e CSV, segregação por ambiente e carteira, dados reconciliados, proteção de informações e notificações autorizadas.
+- L33: - [ ] 21.28 RAC Personalization: Web para perfil e tolerância ao risco, mercados, classes, metas, instituições, horários, notificações, estratégias, limites, autonomia, reinvestimento e restrições por carteira; preferências explícitas, versionadas e aprovadas pelo proprietário, sem alteração unilateral por agentes.
+- L34: - [ ] 21.29 Homologação integrada PAPER: pesquisa, reprodutibilidade, competição, calendários, proventos, metas, fontes, conformidade, aposentadoria, continuidade, relatórios, personalização, segurança, regressão e custo externo zero de IA.
+- L35: - [ ] 21.30 Ativação controlada por módulo, critérios objetivos, revisão independente, autorização humana, monitoramento e rollback.
+- L37: ## Tecnologias candidatas
+- L40: ## Dependências e restrições
+
+## [docs/ETAPA-22-INTELIGENCIA-CORPORATIVA.md](../docs/ETAPA-22-INTELIGENCIA-CORPORATIVA.md)
+
+- L1: # Etapa 22 — Inteligência Corporativa, Autogestão e Evolução Contínua
+- L5: - [ ] 22.01 RAC Digital Enterprise: modelo organizacional integrado à etapa 08.16 (P2; depende 08.16 e 18.09).
+- L6: - [ ] 22.02 Administração corporativa virtual: papéis, responsabilidades e segregação (P2; 22.01).
+- L7: - [ ] 22.03 Indicadores departamentais auditáveis e específicos por função (P2; 22.02, 16.21).
+- L8: - [ ] 22.04 RAC Project Manager: gestão interna de projetos e entregas (P1; 18.24, 15.05).
+- L9: - [ ] 22.05 Projetos internos com objetivos, responsáveis, prazos e critérios de aceite (P1; 22.04).
+- L10: - [ ] 22.06 Integração com Master Plan, IDs únicos, evidências e sincronização Git supervisionada (P1; 22.05).
+- L11: - [ ] 22.07 Distribuição dinâmica de tarefas com limites, competências e autorização (P2; 22.05, 19.20).
+- L12: - [ ] 22.08 Dependências, ciclos, bloqueios e caminho crítico com estimativas explícitas (P1; 22.06).
+- L13: - [ ] 22.09 RAC Decision Intelligence: registro versionado de expectativas e resultados (P2; 15.10, 17.21).
+- L14: - [ ] 22.10 Avaliação histórica com alternativas, incerteza e dados disponíveis na época (P2; 22.09).
+- L15: - [ ] 22.11 Padrões de erros e lições validadas no Brain, sem confundir perda normal com erro (P2; 22.10, 15.14).
+- L16: - [ ] 22.12 RAC Innovation Center: integrar laboratório e radar tecnológico (P5; 18.28, 19.28).
+- L17: - [ ] 22.13 Pesquisa de tecnologias locais gratuitas, licenças e compatibilidade (P5; 22.12).
+- L18: - [ ] 22.14 Avaliação de propostas por benefício, custo, risco e experimento reproduzível (P5; 22.13).
+- L19: - [ ] 22.15 RAC Economic Intelligence: métricas de benefício econômico e custo total (P2; 17.24, 19.08).
+- L20: - [ ] 22.16 Custo operacional por agente/modelo, energia e recursos compartilhados (P2; 22.15).
+- L21: - [ ] 22.17 Produtividade, qualidade e contribuição por função, sem promoção automática por lucro (P2; 22.16, 16.21).
+- L22: - [ ] 22.18 RAC Agent Marketplace: catálogo interno, sem contratação comercial (P4; 08.16, 19.18).
+- L23: - [ ] 22.19 Competências, versões, permissões, certificações e proveniência (P4; 22.18, 16.06).
+- L24: - [ ] 22.20 Reutilização de agentes e ferramentas homologadas com isolamento e revogação (P4; 22.19).
+- L25: - [ ] 22.21 RAC Red Team independente: testes autorizados em sandbox (P2; 16.09, 18.09).
+- L26: - [ ] 22.22 Testes adversariais de IA, políticas, aplicação e dados sintéticos, sem atacar terceiros (P2; 22.21).
+- L27: - [ ] 22.23 Simulação de falhas organizacionais, conflitos, indisponibilidade e recuperação (P2; 22.21, 20.20).
+- L28: - [ ] 22.24 RAC Release Manager: integrar Evolution e CI/CD (P1; 16.12–17).
+- L29: - [ ] 22.25 Versões, SBOM, evidências, mudanças, aprovação humana e rollback; sem deploy autônomo (P1; 22.24).
+- L30: - [ ] 22.26 RAC Financial Optimizer: otimização multiobjetivo de custos e capital dentro das políticas (P2; 12.11, 20.04).
+- L31: - [ ] 22.27 Eficiência de recursos e capital, incluindo alternativa de manter caixa, custos e risco (P2; 22.26, 22.16).
+- L32: - [ ] 22.28 RAC Digital CEO: painel Web executivo consultivo, dados reconciliados e acesso do proprietário (P2; 22.03, 22.06, 22.09, 22.15, 16.28).
+- L33: - [ ] 22.29 Homologação integrada PAPER: testes de isolamento, permissões, qualidade, custos e rastreabilidade; evidências por item (P0 gate; 22.01–28).
+- L34: - [ ] 22.30 Ativação progressiva supervisionada por módulo, aprovação explícita, monitoramento e rollback (P0 gate; 22.29).
+- L36: ## Tecnologias candidatas
+- L39: ## Restrições e aceite
+
+## [docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md](../docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md)
+
+- L1: # Etapa 23 — Inteligência Antecipativa, Conhecimento Coletivo e Vantagem Competitiva
+- L5: - [ ] 23.01 RAC Early Warning: integrar alertas de crise e risco (P2; 14.02, 18.20).
+- L6: - [ ] 23.02 Detecção antecipada de crises com indicadores macroeconômicos e validação histórica (P2; 23.01).
+- L7: - [ ] 23.03 Riscos emergentes de liquidez, contraparte, empresas, proventos, regulação e concentração; fontes autorizadas (P2; 23.01, 21.20).
+- L8: - [ ] 23.04 RAC Collective Intelligence: agregar evidências e opiniões divergentes (P2; 15.16, 18.06).
+- L9: - [ ] 23.05 Inteligência entre departamentos com isolamento e permissões (P2; 23.04, 08.16).
+- L10: - [ ] 23.06 Consolidação de análises independentes, deduplicação de fontes e prevenção de consenso artificial (P2; 23.05).
+- L11: - [ ] 23.07 RAC Global Intelligence: integrar macroeconomia e mercados globais (P5; 13.14, 17.01).
+- L12: - [ ] 23.08 Relações entre países, moedas, commodities e setores, com incerteza explícita (P5; 23.07).
+- L13: - [ ] 23.09 Fluxos de capital observáveis, qualidade e atraso das fontes (P5; 23.07, 21.18).
+- L14: - [ ] 23.10 RAC Market Behavior: pesquisa comportamental quantitativa (P5; 21.01).
+- L15: - [ ] 23.11 Ciclos, comportamento de investidores e liquidez sem inferências individuais indevidas (P5; 23.10).
+- L16: - [ ] 23.12 Anomalias financeiras e mudanças de regime, controle de falsos positivos (P5; 23.10, 13.18).
+- L17: - [ ] 23.13 RAC Strategy Composer: combinar estratégias versionadas homologadas em laboratório (P5; 17.05, 20.11).
+- L18: - [ ] 23.14 Combinação de estratégias com exposição agregada, correlação e custos (P5; 23.13, 19.11).
+- L19: - [ ] 23.15 Otimização multiobjetivo com walk-forward, amostra externa e controle de múltiplos testes (P5; 23.14, 19.07).
+- L20: - [ ] 23.16 RAC Historical Intelligence: biblioteca temporal integrada ao Brain (P2; 15.06, 17.21).
+- L21: - [ ] 23.17 Histórico de mercados, crises, estratégias e decisões com proveniência e dados point-in-time (P2; 23.16).
+- L22: - [ ] 23.18 Comparação de ciclos econômicos sem presumir repetição de resultados (P5; 23.17).
+- L23: - [ ] 23.19 RAC Opportunity Forecast: integrar Prediction e Opportunity Scanner (P5; 18.01, 18.22).
+- L24: - [ ] 23.20 Previsão probabilística de oportunidades líquidas de custos e riscos, com baselines (P5; 23.19).
+- L25: - [ ] 23.21 Cenários futuros favoráveis e adversos, simulação e intervalos calibrados (P5; 23.20, 20.20).
+- L26: - [ ] 23.22 RAC Confidence Engine: qualidade de evidências e confiança calibrada por tarefa (P1; 19.03, 21.18).
+- L27: - [ ] 23.23 Calibração histórica fora da amostra, atualidade e independência de fontes; sem percentuais inventados (P1; 23.22).
+- L28: - [ ] 23.24 Abstenção e bloqueio de decisões sem evidências suficientes conforme política determinística de risco (P1; 23.23, 18.09).
+- L29: - [ ] 23.25 RAC Knowledge Exchange: reutilizar compartilhamento do Brain (P2; 15.16–20).
+- L30: - [ ] 23.26 Compartilhar lições validadas, versionadas e revogáveis entre equipes (P2; 23.25).
+- L31: - [ ] 23.27 RAC Competitive Intelligence: comparação líquida ajustada ao risco (P1; 17.11–13).
+- L32: - [ ] 23.28 Benchmarks CDI, Ibovespa, IFIX, S&P 500, Bitcoin, IPCA, carteiras passivas e internas conforme classe, moeda, horizonte e custos; não comparar índices incompatíveis (P1; 23.27).
+- L33: - [ ] 23.29 Homologação integrada PAPER com evidências por ID, testes de calibração, vieses, segurança, custos e revisão independente (P0 gate; 23.01–28).
+- L34: - [ ] 23.30 Ativação progressiva supervisionada por módulo, autorização explícita, monitoramento e rollback (P0 gate; 23.29).
+- L36: ## Tecnologias candidatas
+- L39: ## Restrições e aceite
+
+## [docs/ETAPA-24-43-PLANO-DIRETOR.md](../docs/ETAPA-24-43-PLANO-DIRETOR.md)
+
+- L1: # RAC Enterprise AI — Plano diretor de evolução 24–43
+- L5: ## Etapa 24 — IA avançada
+- L8: - [ ] 24.01 Roteamento e conselho multimodelo com benchmark por tarefa; mapear requisitos existentes, lacunas e aceite mensurável.
+- L9: - [ ] 24.02 Treinamento, fine-tuning e destilação locais com dados autorizados; mapear requisitos existentes, lacunas e aceite mensurável.
+- L10: - [ ] 24.03 Evolução versionada de prompts e validação de alucinações; mapear requisitos existentes, lacunas e aceite mensurável.
+- L11: - [ ] 24.04 Compressão, cache com validade e escalonamento CPU/GPU; mapear requisitos existentes, lacunas e aceite mensurável.
+- L12: - [ ] 24.05 Multimodalidade para documentos, imagens e gráficos; mapear requisitos existentes, lacunas e aceite mensurável.
+- L13: - [ ] 24.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L15: ## Etapa 25 — Memória cognitiva
+- L18: - [ ] 25.01 Grafo institucional e Graphify com proveniência; mapear requisitos existentes, lacunas e aceite mensurável.
+- L19: - [ ] 25.02 Memórias episódica, semântica, procedural, financeira, corretiva e científica; mapear requisitos existentes, lacunas e aceite mensurável.
+- L20: - [ ] 25.03 Consolidação, deduplicação, contradições e expiração; mapear requisitos existentes, lacunas e aceite mensurável.
+- L21: - [ ] 25.04 Knowledge DNA e influência de evidências nas decisões; mapear requisitos existentes, lacunas e aceite mensurável.
+- L22: - [ ] 25.05 Recuperação, compartilhamento e destilação de conhecimento validado; mapear requisitos existentes, lacunas e aceite mensurável.
+- L23: - [ ] 25.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L25: ## Etapa 26 — Engenharia financeira
+- L28: - [ ] 26.01 Crescimento, alocação, rotação e reinvestimento de saldo liquidado; mapear requisitos existentes, lacunas e aceite mensurável.
+- L29: - [ ] 26.02 Reservas, liquidez e orçamento de risco por carteira; mapear requisitos existentes, lacunas e aceite mensurável.
+- L30: - [ ] 26.03 Metas, projeções, recuperação sem martingale e proteção patrimonial; mapear requisitos existentes, lacunas e aceite mensurável.
+- L31: - [ ] 26.04 Custos, tributação legal e custo de oportunidade versus caixa; mapear requisitos existentes, lacunas e aceite mensurável.
+- L32: - [ ] 26.05 Planejamento de retiradas exclusivamente consultivo; mapear requisitos existentes, lacunas e aceite mensurável.
+- L33: - [ ] 26.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L35: ## Etapa 27 — Mercados e integração financeira
+- L38: - [ ] 27.01 Cripto spot e conectores oficiais Binance, Coinbase, Kraken, Bybit, OKX e Mercado Bitcoin; mapear requisitos existentes, lacunas e aceite mensurável.
+- L39: - [ ] 27.02 B3: ações, FIIs, ETFs, BDRs, FIAGRO e FI-INFRA; mapear requisitos existentes, lacunas e aceite mensurável.
+- L40: - [ ] 27.03 Renda fixa: Tesouro, CDB, LCI, LCA e fundos; mapear requisitos existentes, lacunas e aceite mensurável.
+- L41: - [ ] 27.04 Mercados internacionais: ações, REITs, ETFs, ouro, commodities e câmbio sem alavancagem; mapear requisitos existentes, lacunas e aceite mensurável.
+- L42: - [ ] 27.05 Avaliar APIs oficiais XP, Rico, Clear, Nubank, BTG, Inter e Interactive Brokers; roteamento líquido e conciliação; mapear requisitos existentes, lacunas e aceite mensurável.
+- L43: - [ ] 27.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L45: ## Etapa 28 — Estratégias quantitativas
+- L48: - [ ] 28.01 Momentum, tendência, retorno à média e múltiplos períodos; mapear requisitos existentes, lacunas e aceite mensurável.
+- L49: - [ ] 28.02 Value, growth, quality e dividend growth; mapear requisitos existentes, lacunas e aceite mensurável.
+- L50: - [ ] 28.03 Fatores, smart beta e rotação setorial; mapear requisitos existentes, lacunas e aceite mensurável.
+- L51: - [ ] 28.04 Risk parity, otimização e regimes de mercado; mapear requisitos existentes, lacunas e aceite mensurável.
+- L52: - [ ] 28.05 Arbitragem estatística apenas pesquisa compatível com spot, volatilidade, ensembles e adaptação supervisionada; mapear requisitos existentes, lacunas e aceite mensurável.
+- L53: - [ ] 28.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L55: ## Etapa 29 — Pesquisa científica
+- L58: - [ ] 29.01 Laboratório, hipóteses, reprodução e registro de experimentos; mapear requisitos existentes, lacunas e aceite mensurável.
+- L59: - [ ] 29.02 Alpha Hunter, Strategy Factory, Composer e torneios PAPER; mapear requisitos existentes, lacunas e aceite mensurável.
+- L60: - [ ] 29.03 Genética de estratégias e carteiras com genealogia; mapear requisitos existentes, lacunas e aceite mensurável.
+- L61: - [ ] 29.04 Inferência causal, Bayes, contrafactuais e Monte Carlo; mapear requisitos existentes, lacunas e aceite mensurável.
+- L62: - [ ] 29.05 Controle de vieses, múltiplos testes, amostras externas e revisão independente; mapear requisitos existentes, lacunas e aceite mensurável.
+- L63: - [ ] 29.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L65: ## Etapa 30 — Organização avançada
+- L68: - [ ] 30.01 Contratação virtual, sandbox, certificação e treinamento; mapear requisitos existentes, lacunas e aceite mensurável.
+- L69: - [ ] 30.02 Promoção, rebaixamento, substituição e sucessão sem elevação de privilégios; mapear requisitos existentes, lacunas e aceite mensurável.
+- L70: - [ ] 30.03 Departamentos, equipes temporárias e gestão de conflitos; mapear requisitos existentes, lacunas e aceite mensurável.
+- L71: - [ ] 30.04 Avaliação de contribuição, orçamento e planejamento departamental; mapear requisitos existentes, lacunas e aceite mensurável.
+- L72: - [ ] 30.05 Catálogo interno de competências, agentes e ferramentas homologadas; mapear requisitos existentes, lacunas e aceite mensurável.
+- L73: - [ ] 30.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L75: ## Etapa 31 — Economia global
+- L78: - [ ] 31.01 Economia brasileira e mundial, bancos centrais, juros e inflação; mapear requisitos existentes, lacunas e aceite mensurável.
+- L79: - [ ] 31.02 Emprego, atividade econômica e calendário de eventos; mapear requisitos existentes, lacunas e aceite mensurável.
+- L80: - [ ] 31.03 Commodities, moedas e liquidez global; mapear requisitos existentes, lacunas e aceite mensurável.
+- L81: - [ ] 31.04 Risco político, geopolítico e regulatório com fontes verificáveis; mapear requisitos existentes, lacunas e aceite mensurável.
+- L82: - [ ] 31.05 Inteligência empresarial, exposições e alertas antecipados; mapear requisitos existentes, lacunas e aceite mensurável.
+- L83: - [ ] 31.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L85: ## Etapa 32 — Segurança e resiliência
+- L88: - [ ] 32.01 Guardian, Red Team autorizado, Blue Team e Immune System; mapear requisitos existentes, lacunas e aceite mensurável.
+- L89: - [ ] 32.02 Identidade, segredos, zero trust e segregação de ambientes; mapear requisitos existentes, lacunas e aceite mensurável.
+- L90: - [ ] 32.03 Fraudes, anomalias, kill switch e auditoria inviolável; mapear requisitos existentes, lacunas e aceite mensurável.
+- L91: - [ ] 32.04 Backups, recuperação de desastre e testes de restauração; mapear requisitos existentes, lacunas e aceite mensurável.
+- L92: - [ ] 32.05 Privacidade, LGPD, cadeia de suprimentos e gestão de vulnerabilidades; mapear requisitos existentes, lacunas e aceite mensurável.
+- L93: - [ ] 32.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L95: ## Etapa 33 — Infraestrutura inteligente
+- L98: - [ ] 33.01 Inventário, saúde, capacidade, armazenamento e energia; mapear requisitos existentes, lacunas e aceite mensurável.
+- L99: - [ ] 33.02 Containers, balanceamento, escalonamento e GPU scheduler; mapear requisitos existentes, lacunas e aceite mensurável.
+- L100: - [ ] 33.03 Computação distribuída e alta disponibilidade conforme necessidade; mapear requisitos existentes, lacunas e aceite mensurável.
+- L101: - [ ] 33.04 Self-healing limitado a ações autorizadas e reversíveis; mapear requisitos existentes, lacunas e aceite mensurável.
+- L102: - [ ] 33.05 Infraestrutura como código, continuidade e observabilidade; mapear requisitos existentes, lacunas e aceite mensurável.
+- L103: - [ ] 33.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L105: ## Etapa 34 — Engenharia de software
+- L108: - [ ] 34.01 Architecture Intelligence e mapeamento de código; mapear requisitos existentes, lacunas e aceite mensurável.
+- L109: - [ ] 34.02 Tarefas, branches isoladas e geração supervisionada de código e testes; mapear requisitos existentes, lacunas e aceite mensurável.
+- L110: - [ ] 34.03 SonarQube no escopo correto, SBOM e análise de segurança; mapear requisitos existentes, lacunas e aceite mensurável.
+- L111: - [ ] 34.04 PR/MR, aprovação humana, versões e rollback; mapear requisitos existentes, lacunas e aceite mensurável.
+- L112: - [ ] 34.05 Registro de incidentes e aprendizado técnico no Brain; mapear requisitos existentes, lacunas e aceite mensurável.
+- L113: - [ ] 34.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L115: ## Etapa 35 — Gestão patrimonial e Family Office
+- L118: - [ ] 35.01 Patrimônio consolidado, contabilidade e fluxo de caixa; mapear requisitos existentes, lacunas e aceite mensurável.
+- L119: - [ ] 35.02 Planejamento financeiro, aposentadoria e independência; mapear requisitos existentes, lacunas e aceite mensurável.
+- L120: - [ ] 35.03 Renda passiva, calendário de dividendos e rebalanceamento; mapear requisitos existentes, lacunas e aceite mensurável.
+- L121: - [ ] 35.04 Saúde financeira, tributação e organização sucessória com revisão profissional; mapear requisitos existentes, lacunas e aceite mensurável.
+- L122: - [ ] 35.05 Open Finance oficial consentido e revogável; isolamento por titular; mapear requisitos existentes, lacunas e aceite mensurável.
+- L123: - [ ] 35.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L125: ## Etapa 36 — Engenharia de dados
+- L128: - [ ] 36.01 Data lake/warehouse proporcionais, catálogo e linhagem; mapear requisitos existentes, lacunas e aceite mensurável.
+- L129: - [ ] 36.02 Qualidade, validação, deduplicação e conciliação; mapear requisitos existentes, lacunas e aceite mensurável.
+- L130: - [ ] 36.03 Versionamento, retenção e contratos de dados; mapear requisitos existentes, lacunas e aceite mensurável.
+- L131: - [ ] 36.04 Streaming, outbox e feature store quando justificado; mapear requisitos existentes, lacunas e aceite mensurável.
+- L132: - [ ] 36.05 Dados point-in-time, replay e proteção contra vazamento temporal; mapear requisitos existentes, lacunas e aceite mensurável.
+- L133: - [ ] 36.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L135: ## Etapa 37 — Inteligência preditiva
+- L138: - [ ] 37.01 Previsões probabilísticas de mercado, volatilidade e liquidez; mapear requisitos existentes, lacunas e aceite mensurável.
+- L139: - [ ] 37.02 Proventos, fluxo de caixa, inadimplência e risco; mapear requisitos existentes, lacunas e aceite mensurável.
+- L140: - [ ] 37.03 Crises, oportunidades e cenários alternativos; mapear requisitos existentes, lacunas e aceite mensurável.
+- L141: - [ ] 37.04 Calibração, intervalos, drift e abstenção; mapear requisitos existentes, lacunas e aceite mensurável.
+- L142: - [ ] 37.05 Early Warning com avaliação de falsos positivos e baselines; mapear requisitos existentes, lacunas e aceite mensurável.
+- L143: - [ ] 37.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L145: ## Etapa 38 — Governança corporativa
+- L148: - [ ] 38.01 Constitution, Policy Engine, ética e níveis de autonomia; mapear requisitos existentes, lacunas e aceite mensurável.
+- L149: - [ ] 38.02 Parliament, Digital Board, CEO e contestação independente; mapear requisitos existentes, lacunas e aceite mensurável.
+- L150: - [ ] 38.03 Mission Control, Project Manager e Master Plan; mapear requisitos existentes, lacunas e aceite mensurável.
+- L151: - [ ] 38.04 Compliance, auditoria de decisões e centro de aprovações; mapear requisitos existentes, lacunas e aceite mensurável.
+- L152: - [ ] 38.05 Feedback humano versionado sem alteração unilateral de políticas; mapear requisitos existentes, lacunas e aceite mensurável.
+- L153: - [ ] 38.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L155: ## Etapa 39 — Web e mobile
+- L158: - [ ] 39.01 Dashboard executivo, patrimônio, corretoras e investimentos; mapear requisitos existentes, lacunas e aceite mensurável.
+- L159: - [ ] 39.02 Brain, agentes, organograma e University; mapear requisitos existentes, lacunas e aceite mensurável.
+- L160: - [ ] 39.03 Laboratório, competição, projetos e Master Plan; mapear requisitos existentes, lacunas e aceite mensurável.
+- L161: - [ ] 39.04 Segurança, infraestrutura, modelos, relatórios e alertas; mapear requisitos existentes, lacunas e aceite mensurável.
+- L162: - [ ] 39.05 PWA acessível, configurações e assistente do proprietário com permissões; mapear requisitos existentes, lacunas e aceite mensurável.
+- L163: - [ ] 39.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L165: ## Etapa 40 — Eficiência e sustentabilidade
+- L168: - [ ] 40.01 Retorno líquido, alpha, Sharpe, Sortino e drawdown; mapear requisitos existentes, lacunas e aceite mensurável.
+- L169: - [ ] 40.02 Profit factor, expectancy e benchmarks comparáveis; mapear requisitos existentes, lacunas e aceite mensurável.
+- L170: - [ ] 40.03 Custos por agente, estratégia, modelo e infraestrutura; mapear requisitos existentes, lacunas e aceite mensurável.
+- L171: - [ ] 40.04 Energia, capacidade, qualidade de conhecimento e tempo de recuperação; mapear requisitos existentes, lacunas e aceite mensurável.
+- L172: - [ ] 40.05 Value Realization: benefício observado versus custo e alternativa simples; mapear requisitos existentes, lacunas e aceite mensurável.
+- L173: - [ ] 40.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L175: ## Etapa 41 — Simulação e gêmeos digitais
+- L178: - [ ] 41.01 Capital Simulator com aportes, inflação e custos; mapear requisitos existentes, lacunas e aceite mensurável.
+- L179: - [ ] 41.02 Financial DNA e Economic Twin versionados; mapear requisitos existentes, lacunas e aceite mensurável.
+- L180: - [ ] 41.03 Decision Replay com informação disponível na época; mapear requisitos existentes, lacunas e aceite mensurável.
+- L181: - [ ] 41.04 Regulatory Sandbox e cenários de estresse; mapear requisitos existentes, lacunas e aceite mensurável.
+- L182: - [ ] 41.05 Portfolio Genetic Lab, explicabilidade e comparação com caixa; mapear requisitos existentes, lacunas e aceite mensurável.
+- L183: - [ ] 41.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L185: ## Etapa 42 — Arquitetura e integração sistêmica
+- L188: - [ ] 42.01 Capability Registry com IDs, responsáveis e dependências; mapear requisitos existentes, lacunas e aceite mensurável.
+- L189: - [ ] 42.02 Data Contract Registry e compatibilidade de schemas; mapear requisitos existentes, lacunas e aceite mensurável.
+- L190: - [ ] 42.03 Architecture Intelligence: ciclos, redundância e simplificação; mapear requisitos existentes, lacunas e aceite mensurável.
+- L191: - [ ] 42.04 Agendamento por mercado, prioridade e capacidade; mapear requisitos existentes, lacunas e aceite mensurável.
+- L192: - [ ] 42.05 Incident Intelligence correlacionando eventos técnicos e financeiros; mapear requisitos existentes, lacunas e aceite mensurável.
+- L193: - [ ] 42.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L195: ## Etapa 43 — Excelência operacional e maturidade
+- L198: - [ ] 43.01 Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável.
+- L199: - [ ] 43.02 Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável.
+- L200: - [ ] 43.03 Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável.
+- L201: - [ ] 43.04 Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável.
+- L202: - [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável.
+- L203: - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L205: ## Diretrizes transversais
+
+## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
+
+- L1: # Etapa 44 — Gestão permanente de melhorias futuras
+- L4: - [ ] 44.01 Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID.
+- L5: - [ ] 44.02 Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos.
+- L6: - [ ] 44.03 Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar.
+- L7: - [ ] 44.04 Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária.
+- L8: - [ ] 44.05 Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática.
+- L9: - [ ] 44.06 Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria.
+- L10: - [ ] 44.07 Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada.
+- L11: - [ ] 44.08 Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI.
+- L12: - [ ] 44.09 Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável.
+- L13: - [ ] 44.10 Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.
+- L15: ## Política permanente
+
+## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
+
+- L1: # RAC MVP 0.8 — Gestão do patrimônio real Binance Spot
+- L3: ## Objetivo e limites
+- L14: ## Estimativa da carteira
+- L26: ## Banco de dados e migration
+- L38: ## Rotas (todas exigem Administrator)
+- L49: ## Como usar no Visual Studio
+- L51: 1. Recompile a solução `RAC.slnx`, inicie `RAC.Api` e `RAC.Web` com F5
+- L52: 2. Entre com `admin` em `http://localhost:5081`
+- L53: 3. Use **Minha carteira Binance Spot — saldo real** para verificar o saldo *sem gravá-lo* no histórico
+- L54: 4. Use **Patrimônio real Binance Spot — gestão e histórico** para capturar e gravar um instantâneo
+- L55: 5. Confira o valor estimado, a cobertura de preços, o histórico, o plano de R$ 200/mês e reinvestimento planejado de 100%
+- L56: 6. Se quiser, registre aportes/retiradas que efetivamente ocorreram; as anotações são suas declarações, não comprovantes da Binance
+- L60: ## Testes
+- L69: ## Próximos passos antes de negociar
+- L71: 1. Conciliação de depósitos, ordens executadas, custo médio, taxas e P&L líquido
+- L72: 2. Treinamento e testes de estratégias com preços reais e backtesting fora da amostra
+- L73: 3. Política de risco segregada para o capital real; limites por dia/posição e travamento persistente
+- L74: 4. Binance Spot Testnet com ordens autenticadas por **outra chave de teste**, nunca pela chave Spot de leitura
+- L75: 5. Auditoria de segurança e autorização **explícita** antes de qualquer operação financeira real
+
+## [docs/history/MVP-0.9.md](../docs/history/MVP-0.9.md)
+
+- L1: # RAC MVP 0.9 — prévia de histórico Binance Spot somente leitura
+- L3: ## O que foi implementado na branch
+- L18: ## Limites importantes: NÃO é ainda uma conciliação contábil concluída
+- L35: ## Como testar após obter a branch no computador
+- L37: 1. Use a branch `main` e mantenha alterações locais protegidas.
+- L38: 2. Pare as instâncias atuais de `RAC.Api` e `RAC.Web`.
+- L39: 3. Execute, na pasta raiz do RAC:
+- L48: 4. Inicie ambos os projetos (portas 5080 e 5081), faça login como `admin` e procure
+- L50: 5. Escolha um par, como BTCUSDT, e clique em **Consultar e registrar histórico real**.
+- L51: 6. Confira os avisos de cobertura, os lançamentos e as taxas sem interpretar o saldo
+- L58: ## Próxima evolução antes de calcular P&L real
+- L60: 1. Implementar paginação por símbolo/janela e sincronização retomável sob rate limit
+- L61: 2. Conciliação das transferências internas e entre carteiras
+- L62: 3. Reconstrução de lotes/custo médio desde o primeiro evento relevante
+- L63: 4. Cálculo de taxas convertido à data da execução e P&L verificável, com erros de arredondamento controlados
+- L64: 5. Testes integrados com respostas Binance simuladas e instância SQL temporária
+- L65: 6. Revisão de segurança, permissões, backup e retenção antes de qualquer implantação
+
+## [docs/history/MVP-1.0.md](../docs/history/MVP-1.0.md)
+
+- L1: # RAC MVP 1.0 — sinais com dados reais e backtest ilustrativo
+- L3: ## Escopo implementado
+- L15: ## Atenção: dois mundos separados
+- L17: 1. **Agentes observacionais:** calculam sinais com dados Binance reais e mostram backtest histórico ilustrativo.
+- L18: 2. **Motor anterior de simulação:** continua com capital de R$ 100 **fictícios**, preços gerados aleatoriamente e ordens sintéticas persistidas. **Ele ainda NÃO obedece aos sinais observacionais.**
+- L22: ## Validação e execução
+- L32: ## Próximas condições para automação
+- L34: 1. Desenvolver uma **carteira de papel** separada, alimentada por sinais reais, com reconciliação e checkpoints próprios, sem dinheiro.
+- L35: 2. Validar estratégias fora da amostra, com custos, filtros de spread, latência, liquidez, restrições mínimas, limites de posição, risco de mercado e falhas de rede.
+- L36: 3. Integrar Ana (coordenação), Rebeca (notícias verificáveis) e Carlos (risco) ao fluxo verificável de aprovação automática.
+- L37: 4. Binance Spot Testnet com credenciais **de teste separadas**, idempotência de ordens, reconciliação, circuit breakers e monitoramento.
+- L38: 5. Somente após homologação e autorização explícita considerar um modo de produção distinto, com limite de capital e desligamento de emergência.
+
+## [docs/history/MVP-1.1.1.md](../docs/history/MVP-1.1.1.md)
+
+- L1: # RAC MVP 1.1.1 — Monitoramento e auditoria da carteira PAPER ONLY
+- L3: ## Escopo implementado
+- L5: - Observador independente `RacPaperMonitoringWorker`, com consultas ao SQL Server a cada 60 segundos. Ele continua executando mesmo se o worker de trading fictício for interrompido por falha.
+- L15: ## Recuperação e travas
+- L19: ## Banco SQL Server
+- L29: ## Testes e limites
+
+## [docs/history/MVP-1.1.md](../docs/history/MVP-1.1.md)
+
+- L1: # RAC MVP 1.1 — operação automática exclusivamente simulada
+- L3: ## Controles fixos do motor PAPER
+- L16: ## Arquitetura e segurança
+- L18: 1. `RacPaperTradingService` usa um singleton e trava de serialização para gerar no máximo um processamento de cada candle por par.
+- L19: 2. Dados de entrada são `rac.MarketCandles` fechados e `BinancePortfolioPricesClient` público, com conversão BRL via par público USDTBRL.
+- L20: 3. Entradas de papel são sinalizadas pela estratégia SMA/RSI/ATR do MVP 1.0 e limitadas pelo `PaperRisk`.
+- L21: 4. Saídas de papel seguem stop de 2 ATR na entrada ou sinal de saída (sem ordens reais).
+- L22: 5. A execução é no preço público observado na requisição, com ajustes **hipotéticos** de slippage; não é backtest real nem cotação de ordem garantida.
+- L23: 6. `rac.PaperAccounts` mantém saldo, pico, dia, travas, capital total e estado. `rac.PaperAgentCursors` evita reprocessar candles. `rac.PaperPositions` e `rac.PaperFills` persistem posições e operações fictícias.
+- L24: 7. A persistência de ciclo/fills/cursors ocorre no mesmo `SaveChangesAsync` e o checkpoint usa `rowversion` SQL.
+- L25: 8. Erros de mercado, câmbio, ausência de dados de posição, volatilidade atípica ou falhas de persistência interrompem o worker e tentam registrar **bloqueio de risco**. O motor não tenta retomar automaticamente.
+- L26: 9. Ao iniciar o servidor, a conta é forçada a **PAUSADA**. O operador precisa clicar em **Iniciar simulação automática** após login.
+- L27: 10. Após bloqueio de risco, não existe desbloqueio remoto genérico ou reset silencioso. Exige uma futura rotina de revisão auditável.
+- L28: 11. Riscos de execução dupla por **múltiplas instâncias** não foram homologados. Execute somente **uma instância** do `RAC.Api`; validação de liderança distribuída e teste de falhas concorrentes são requisitos futuros.
+- L30: ## APIs e painel
+- L37: - A simulação sintética antiga é independente e não representa o lucro da carteira de papel, tampouco o patrimônio Binance Spot real.
+- L39: ## Inicialização segura
+- L50: ## Lacunas antes da Testnet e da produção
+
+## [docs/history/MVP-1.2.1.md](../docs/history/MVP-1.2.1.md)
+
+- L1: # RAC MVP 1.2.1 — Homologação exclusivamente simulada
+- L5: ## Objetivo e isolamento
+- L9: ## Segurança
+- L15: - No painel a mensagem **MVP 1.2.1: somente testes simulados** explica o estado e os contadores SQL; nenhum valor de credencial é exibido.
+- L18: ## Cobertura automatizada
+- L29: - Estados NEW, PARTIALLY_FILLED, FILLED, CANCELED, UNKNOWN e validação de quantidades sem regressão.
+- L35: ## Validar sem desligar a simulação PAPER
+- L54: ## Critérios para uma futura autorização separada
+
+## [docs/history/MVP-1.2.2.md](../docs/history/MVP-1.2.2.md)
+
+- L1: # RAC MVP 1.2.2 — Endurecimento da recuperação PAPER
+- L5: ## Entrega
+- L11: ## Segurança operacional
+- L19: ## Validação
+- L25: ## Próximos itens não incluídos
+
+## [docs/history/MVP-1.2.3.md](../docs/history/MVP-1.2.3.md)
+
+- L1: # RAC MVP 1.2.3 — Recuperação SQL e observabilidade de 12 agentes
+- L5: ## Recuperação isolada
+- L9: ## Monitoramento individual
+- L15: ## Validação
+- L21: ## Implantação
+
+## [docs/history/MVP-1.2.3-IMPLANTACAO.md](../docs/history/MVP-1.2.3-IMPLANTACAO.md)
+
+- L1: # RAC MVP 1.2.3 — release preparada sem reiniciar o PAPER
+- L3: ## Release local validada
+- L7: ## Backup e preflight
+- L11: ## Ativação ainda pendente
+
+## [docs/history/MVP-1.2.4.md](../docs/history/MVP-1.2.4.md)
+
+- L1: # RAC MVP 1.2.4 — Desempenho individual dos 12 agentes PAPER
+- L5: ## Entrega
+- L11: ## Diagnóstico observado durante desenvolvimento
+- L15: ## Segurança e testes
+- L21: ## Implantação
+
+## [docs/history/MVP-1.2.4-ESTABILIDADE.md](../docs/history/MVP-1.2.4-ESTABILIDADE.md)
+
+- L1: # RAC MVP 1.2.4 — correções de estabilidade antes do MVP 1.2.5
+- L5: ## Diagnóstico real do PAPER
+- L9: ## Melhorias de diagnóstico
+- L15: ## Segurança
+- L19: ## Publicação
+
+## [docs/history/MVP-1.2.5.md](../docs/history/MVP-1.2.5.md)
+
+- L1: # RAC MVP 1.2.5 — Diagnostico detalhado por agente PAPER
+- L5: ## Escopo entregue
+- L12: ## Testes e limites
+- L15: - Testes de fronteira: candle com 240 segundos e aceito; com 241 segundos fica `STALE`; timestamp futuro e `CLOCK_SKEW`.
+- L17: - `dotnet test RAC.slnx -c Release`: 102 testes aprovados; `node --check src/RAC.Web/wwwroot/app.js`: aprovado.
+- L20: ## Implantacao
+
+## [docs/history/MVP-1.2.6.md](../docs/history/MVP-1.2.6.md)
+
+- L1: # RAC MVP 1.2.6 — Analise de desempenho PAPER
+- L5: ## Metricas (somente leitura)
+- L14: ## Garantias
+- L18: - Testes de matematica e de recuperacao em SQL descartavel incluem as novas propriedades. Testes Release: 113 aprovados; verificacao de sintaxe do JavaScript aprovada.
+- L21: ## Implantacao
+
+## [docs/history/MVP-1.2.7.md](../docs/history/MVP-1.2.7.md)
+
+- L1: # RAC MVP 1.2.7 — Comparativo historico dos agentes PAPER
+- L5: ## Escopo
+- L14: ## Interpretacao e seguranca
+- L19: - Testes automatizados Release: 119/119, incluindo integracao SQL descartavel e fronteiras de janela/variacao; `node --check` passou.
+- L21: ## Ativacao
+
+## [docs/history/MVP-1.2.8.md](../docs/history/MVP-1.2.8.md)
+
+- L1: # RAC MVP 1.2.8 — Validacao exploratoria de estrategias PAPER
+- L5: ## Entrega
+- L8: - Simulacao ilustrativa long-only com capital independente de 100 USDT por simbolo, entrada no **open do candle seguinte** ao sinal, sem preenchimento na barra do sinal.
+- L14: ## Restricoes e interpretacao
+- L17: - Somente teste **in-sample**, nao e walk-forward nem validacao out-of-sample, nem valida liquidez, filtro minNotional, spread real ou execucoes Binance.
+- L22: ## Testes
+- L24: - 119/119 testes Release aprovados, incluindo SQL descartavel: endpoint de validacao retorna 12 agentes, protege modo somente leitura e nao fabrica trades quando nao existem candles.
+- L25: - Testes de determinismo, custo assumido, metricas de risco nao-negativas, controle de lacunas, falta de candles e sintaxe JavaScript aprovados.
+- L27: ## Operacao
+- L29: - Commit/push na branch `main` e release preparada em `%LOCALAPPDATA%\RAC\staging\mvp-1.2.8`; nao reiniciar PAPER durante desenvolvimento.
+
+## [docs/history/MVP-1.2.8-RISK-REVIEW.md](../docs/history/MVP-1.2.8-RISK-REVIEW.md)
+
+- L1: # RAC MVP 1.2.8 — Diagnostico de risco somente leitura
+- L5: ## Achados operacionais no banco RAC
+- L14: - Os dados nao sao evidencia suficiente para concluir que os sinais ou stops estejam errados; custos, regime de mercado, liquidez e reentradas devem ser investigados com mais amostras e validacao fora da amostra.
+- L16: ## Evolucao implementada
+- L22: - 125 testes automatizados Release aprovados, incluindo verificacoes de estado e ausencias no SQL descartavel; sintaxe JS aprovada.
+- L24: ## Seguranca e proximo passo
+
+## [docs/history/MVP-1.2.9.md](../docs/history/MVP-1.2.9.md)
+
+- L1: # RAC MVP 1.2.9 - Comparacao SHADOW de stops e reentradas
+- L5: ## Implementado
+- L16: ## Criterios e cautelas
+- L18: - As duas metades sao ensaios historicos, **nao** prova fora da amostra: o cooldown foi escolhido como exemplo, nao treinado exclusivamente num periodo anterior nem testado em amostra independente.
+- L23: ## Operacao
+- L25: - Testes .NET Release, SQL descartavel, JavaScript e diff Git verificados antes do commit.
+
+## [docs/history/MVP-1.2.9-SHADOW-RESULTS.md](../docs/history/MVP-1.2.9-SHADOW-RESULTS.md)
+
+- L1: # RAC MVP 1.2.9 — Resultado da análise SHADOW dos 12 agentes
+- L5: ## Método e limites
+- L9: - Capital fictício e independente de 100 USDT em cada teste, taxa hipotética 0,1%, slippage 0,05% e meio spread 0,01% por lado. `returnPct` é a variação percentual sobre 100 USDT. Stops são apenas os do cenário experimental e não reproduzem a execução e dimensionamento da carteira PAPER BRL.
+- L10: - Trata-se de comparação de dois períodos da **mesma amostra observada**: os parâmetros não foram escolhidos exclusivamente usando um período de treino separado, tampouco passaram por um holdout prospectivo ou teste walk-forward completo. Não interpretar como comprovação de rentabilidade.
+- L12: ## Resultados individuais
+- L31: ## Síntese
+- L39: ## Situação operacional e decisão
+
+## [docs/history/MVP-1.2.md](../docs/history/MVP-1.2.md)
+
+- L1: # RAC MVP 1.2 — Executor de ordens Binance Spot Testnet
+- L3: ## Segurança e limites
+- L9: ## Configurar as credenciais de teste no próprio Windows
+- L21: ## Execução e auditoria
+- L24: - Os 12 agentes continuam usando candles reais públicos e o motor de sinais existente. **Somente fills PAPER novos após a ativação Testnet podem gerar ordens de teste**, sem replay de fills antigos.
+- L29: - Antes de enviar, registra intenção como `SUBMITTING`. O worker consulta ordens pendentes por `origClientOrderId` antes de nova tentativa. **Uma ordem ambígua não é reenviada**; falhas acionam circuit breaker persistido.
+- L31: - A parada de emergência desativa o executor imediatamente e tenta cancelar apenas ordens **TESTNET** conhecidas que estejam abertas. Cancelamento pendente ou sem confirmação é exposto no SQL e painel. **Não equivale a zerar posições nem garante cancelamento de ordens já executadas**.
+- L33: ## Rotas privadas e painel
+- L43: ## Instalação e validação
+- L55: ## Limitações e homologação ainda necessária
+- L57: - Sem chave Testnet configurada, a implantação é somente de infraestrutura e **nenhuma ordem Testnet real é enviada**. A verificação ponta a ponta de confirmações, taxas, saldos e reinícios com fundos de teste deverá ocorrer depois de registrar uma chave exclusivamente de teste.
+- L59: - A execução do piloto assume **uma única instância** de RAC.Api; não foram homologadas liderança distribuída ou ordens concorrentes em múltiplos servidores.
+- L61: - Se a posição PAPER vender mas a posição Testnet não tiver compra anterior confirmada, a venda Testnet é bloqueada para evitar consumir outros ativos de teste.
+- L66: ## Verificação autenticada exclusivamente de leitura
+
+## [docs/history/MVP-1.3.0.md](../docs/history/MVP-1.3.0.md)
+
+- L1: # RAC MVP 1.3.0 — Amostra publica ampliada e walk-forward SHADOW
+- L5: ## O que foi implementado
+- L9: - O historico expandido e mantido apenas **em memoria** para a analise, sem adicionar candles artificiais ou gravar dados no SQL operacional. A rotina independente de atualizacao publica da carteira continua inalterada. Nova pesquisa exige o botao; nenhuma requisicao de historico e agendada.
+- L12: - Cada fold usa **180 candles passados para treino** e **120 candles posteriores para avaliacao**. Avanco de 120 candles por fold: testes futuros nao se sobrepoem; as janelas de treino podem se sobrepor (rolling window).
+- L13: - O criterio de selecao usa **somente o resultado do treino**, sem consultar o teste: duas hipoteses predefinidas (`BASELINE` com stop 2xATR e `COOLDOWN_5` com o mesmo stop e 5 candles de espera). Em caso de empate, preserva a baseline.
+- L14: - Cada fold zera o capital ficticio de 100 USDT para treino e teste, com as mesmas premissas hipoteticas de taxa 0,1%, slippage 0,05% e meio spread 0,01% por lado. A metrica de retorno e uma media de resultados percentuais independentes, nao uma curva de capital composta.
+- L15: - O painel exibe quantidade de folds, escolhas de cooldown em treino, testes posteriores positivos e retorno medio de baseline versus politica selecionada.
+- L17: ## Limitacoes essenciais
+- L19: - No maximo ~16h40 de dados 1m por chamada Binance (1000 candles por par), **ainda e uma amostra curta** para aferir regime e custos reais. Walk-forward com folds historicos reduz contaminacao treino/teste, mas nao elimina vieses e overfitting em escolhas futuras.
+- L21: - Os folds de treino sobrepoem-se, logo nao sao amostras estatisticamente independentes. O snapshot tambem pode ser atualizado a cada nova consulta.
+- L25: ## Validacao e implantacao
+- L27: - Testes de amostra curta, lacunas, candles antigos, selecao sem vazamento, janelas de teste sem sobreposicao, integridade da rota publica HTTP GET e rejeicao de par nao monitorado.
+- L28: - `dotnet test RAC.slnx -c Release`, `node --check src/RAC.Web/wwwroot/app.js` e `git diff --check` devem ser verdes antes do commit/push.
+
+## [docs/history/MVP-1.3.0-VERIFICATION.md](../docs/history/MVP-1.3.0-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.0 — Verificação de dados públicos e walk-forward
+- L5: ## Comprovação funcional
+- L9: - Todos os **12 agentes** tiveram dados consecutivos recentes e **6 folds** de teste por par; total de 72 folds não sobrepostos dentro de cada par.
+- L10: - Treino de 180 candles e avaliação posterior de 120 candles por fold. As janelas de treino têm sobreposição; portanto, resultados sucessivos não são independentes estatisticamente.
+- L12: ## Retornos históricos médios por janela de teste
+- L31: ## Conclusão
+- L35: - Amostra curta (menos de 17 horas), custos fixos, capital independente por fold e ausência de reprodução do dimensionamento de risco PAPER limitam substancialmente a validade externa.
+
+## [docs/history/MVP-1.3.1.md](../docs/history/MVP-1.3.1.md)
+
+- L1: # RAC MVP 1.3.1 — Diagnóstico observacional de rentabilidade
+- L5: ## Escopo e segurança
+- L11: ## Métricas e interpretação correta
+- L17: - Stops ATR e trades históricos nos testes de walk-forward são extraídos do **simulador experimental SHADOW**, nas janelas de teste separadas. Eles não correspondem diretamente às saídas, posições ou fills da conta PAPER em reais.
+- L20: ## Resultados e próximos controles
+- L22: - Comparar os indicadores de entrada/custos nos 12 agentes com os 72 testes holdout anteriores, reconhecendo que na última amostra **0 dos 72 folds selecionados foram lucrativos**.
+- L26: ## Verificações
+- L28: - Bateria .NET Release, testes de ausência de sinais, validade de dados, custos aproximados, idempotência/determinismo, separação de períodos, `node --check` e verificação Git de whitespace.
+
+## [docs/history/MVP-1.3.1-VERIFICATION.md](../docs/history/MVP-1.3.1-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.1 — Verificação real em modo somente leitura
+- L5: ## Evidência funcional
+- L14: ## Amostra por agente
+- L31: ## Limitações e decisão
+- L37: - Implementação: commit `edb0cb4`; testes automatizados Release **135/135 aprovados**. Versão preparada em `%LOCALAPPDATA%\RAC\staging\mvp-1.3.1`, ainda não implantada nos serviços.
+
+## [docs/history/MVP-1.3.2.md](../docs/history/MVP-1.3.2.md)
+
+- L1: # RAC MVP 1.3.2 — Filtros de entrada, pesquisa SHADOW walk-forward
+- L5: ## Escopo
+- L10: - Divisão de tempo por agente: 180 candles de treino para seleção de filtro, seguidos de 120 candles posteriores de teste; os testes não se sobrepõem. Janelas de treino consecutivas podem se sobrepor. A seleção usa **apenas o treino anterior**.
+- L15: ## Limitações
+- L20: - Folds sem sinais de compra no teste retornam média `null`, e não lucro zero. Uma amostra com no máximo ~17 horas de 1m não comprova resultado estatisticamente robusto.
+- L23: ## Segurança e release
+- L27: - Testes automatizados verificam determinismo, ausência de trades fictícios em janelas vazias, mínimos de amostra, dados antigos e falha conservadora. Código JavaScript é validado com `node --check`.
+
+## [docs/history/MVP-1.3.2-VERIFICATION.md](../docs/history/MVP-1.3.2-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.2 — Verificação com candles públicos reais
+- L5: ## Validações
+- L8: - 12 pares com **999 candles fechados por par**, cada um com **6 folds de treino/teste** e métricas de comparação de movimentos no candle seguinte.
+- L9: - As escolhas de filtro são feitas apenas com 180 candles anteriores de treino e avaliadas em 120 candles seguintes, separados. Os testes não se sobrepõem **dentro de cada par**; os treinos podem sobrepor-se.
+- L12: ## Resumo da última amostra
+- L29: ## Interpretação e decisão
+
+## [docs/history/MVP-1.3.3.md](../docs/history/MVP-1.3.3.md)
+
+- L1: # RAC MVP 1.3.3 — Operações completas, horizontes e risco (SHADOW)
+- L5: ## Implementação
+- L8: - Quatro horizontes predefinidos: **1, 5, 15 e 30 minutos**. Cada candidato simula operações completas com sinal no fechamento, compra na abertura do candle seguinte, stop fixado no preço de entrada menos **2x ATR14**, e saída por stop, conclusão do horizonte ou liquidação final da janela.
+- L11: - Pesquisa walk-forward: **180 candles de treino** e **120 candles de teste posteriores**, com testes cronológicos não sobrepostos. Horizonte é escolhido apenas pelo maior retorno do treino; empate conserva horizonte de 1 minuto, candidato sem trades no treino não é escolhido. A seleção de 1 minuto é baseline.
+- L14: ## Limitações e proteção
+- L16: - Simulação é completamente independente do PAPER: dimensionamento, custos e stops podem ser diferentes do ambiente real, e reiniciar capital a cada janela não replica uma conta operando continuamente.
+- L17: - Treinos walk-forward **se sobrepõem**, mas os testes dentro de cada símbolo não. Quatro horizontes são avaliados no treino, então há risco de sobreajuste apesar da separação cronológica.
+- L23: ## Validação
+- L26: - Testes dedicados: horizontes 1/5/15/30, contabilidade de fechamentos, igualdade wins+losses, consistência de motivos, limite de duração, determinismo, dados antigos/insuficientes e falha conservadora.
+
+## [docs/history/MVP-1.3.3-VERIFICATION.md](../docs/history/MVP-1.3.3-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.3 — Evidência de validação histórica pública
+- L6: - 12 símbolos, 999 candles fechados cada, **72 folds** com seleção pelo treino e testes cronológicos separados. Em todos os 72 folds foi selecionado um horizonte alternativo no treino e **nenhum holdout selecionado apresentou retorno positivo**.
+- L7: - As médias abaixo são médias dos retornos (%) das seis janelas de teste de cada símbolo com 100 USDT reiniciados; não representam uma conta de operações concatenadas, previsão ou saldo real.
+- L24: ## Decisão de pesquisa
+
+## [docs/history/MVP-1.3.4.md](../docs/history/MVP-1.3.4.md)
+
+- L1: # RAC MVP 1.3.4 — Validação histórica ampliada de 48h, modo SHADOW
+- L5: ## Implementação
+- L10: - Para cada símbolo, `PaperExtendedHistoryResearch` usa **360 candles de treino** e **240 candles de teste posteriores** (10 folds em 2.880 candles), com holdouts não sobrepostos por par. Treinos podem se sobrepor; seleção por melhor retorno no treino, entre 1/5/15/30 minutos, mantendo baseline 1 minuto em empate e rejeitando candidato sem trades no treino.
+- L13: - Condições para **apenas revisão manual de pesquisa**: pelo menos 12 trades de teste encerrados, 70% das janelas positivas, média de retorno selecionada positiva e superior à baseline, e pior drawdown <=5%. Se não atingir, o gate rejeita; dados insuficientes bloqueiam análise. O retorno hipotético da alternativa **não operar** é 0%. Mesmo que passe no gate, **nenhuma estratégia é promovida**.
+- L16: ## Limitações
+- L23: ## Qualidade e deploy
+- L25: - Testes de paginação pública de 3 páginas sem credenciais, sequência cronológica e rejeição de símbolos inválidos, dados atrasados, trades inexistentes e holdouts consecutivos.
+
+## [docs/history/MVP-1.3.4-VERIFICATION.md](../docs/history/MVP-1.3.4-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.4 — Validação pública isolada de 48 horas
+- L6: - Coleta de 2.880 candles fechados e cronologicamente contíguos por par: **34.560 candles** no total. São **10 folds** walk-forward para cada par, 120 holdouts no conjunto, de 240 minutos cada, com 360 minutos de treino anteriores. Treinos podem se sobrepor; períodos de teste não.
+- L8: - Critério de triagem para pesquisa: >=12 trades de teste, >=70% de folds positivos, retorno médio selecionado >0% e superior ao baseline, pior drawdown <=5%; mesmo se passasse, a decisão seria revisão manual apenas.
+- L25: ## Interpretação
+
+## [docs/history/MVP-1.3.5.md](../docs/history/MVP-1.3.5.md)
+
+- L1: # RAC MVP 1.3.5 — Arquivo mensal público de pesquisa isolada
+- L5: ## Escopo entregue
+- L15: ## Pesquisa histórica
+- L19: ## Verificação
+- L21: - Testes em `MonthlyArchiveResearchTests`: valida mês completo, 1440 candles/dia, microtimestamp, rejeição de lacunas, arquivo de outro mês e símbolo não suportado.
+- L22: - Build da solução sem avisos e suíte de testes `dotnet test RAC.slnx -c Release`.
+
+## [docs/history/MVP-1.3.5-VERIFICATION.md](../docs/history/MVP-1.3.5-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.5 — Comprovação do acervo mensal público
+- L5: ## Integridade
+- L12: ## Regimes descritivos diários
+- L31: ## Situação operacional verificada depois da coleta
+
+## [docs/history/MVP-1.3.6.md](../docs/history/MVP-1.3.6.md)
+
+- L1: # RAC MVP 1.3.6 — Backtest mensal walk-forward SHADOW, isolado
+- L5: ## Entrega
+- L10: - Cada um dos 31 dias UTC usa **primeiras 720 velas de 1 minuto para treino** e **últimas 720 para teste cronológico**. O horizonte de entrada/saída é selecionado pelo retorno simulado **somente durante o treino** (alternativas fixas de 1/5/15/30 minutos), e a mesma escolha é executada no teste posterior do próprio dia.
+- L11: - Trades fictícios completos com stop de 2x ATR, compra após candle fechado, custos fixos estimados por lado de 0,1% taxa, 0,05% slippage e 0,01% meio spread. Cada teste começa com 100 USDT simulados e termina liquidando posição aberta. Reporta trades encerrados, vitórias, perdas, stops, retorno líquido e drawdown.
+- L12: - **372 períodos de teste no total**, 31 por agente, sem sobreposição temporal entre treino e teste em cada dia. A escolha do próximo dia não reutiliza o desempenho do teste anterior, apenas o treino do próprio dia.
+- L14: - Gate de pesquisa (nunca de trading): requer >=30 trades fechados, >=70% dias de teste positivos, retorno médio selecionado positivo e superior ao baseline 1m e pior drawdown <=5%. Se não atender, `REJECTED_NO_EDGE`; se insuficiente, `INSUFFICIENT_TRADES`. Mesmo `RESEARCH_REVIEW_ONLY` não autoriza promoção.
+- L18: ## Limitações
+- L20: - Este é um backtest **offline e exploratório de um mês**, não validação de vários meses, regimes independentes, order book, fills de verdade ou taxas operacionais verificadas.
+- L25: ## Qualidade
+- L27: - Testes automatizados validam um mês completo fictício, regime descritivo, ausência de resultado inventado sem trades e rejeição de sequência com lacunas.
+- L29: - Release independente em `%LOCALAPPDATA%\RAC\staging\mvp-1.3.6\research`, sem necessidade de reiniciar o aplicativo operacional MVP 1.3.4.
+
+## [docs/history/MVP-1.3.6-VERIFICATION.md](../docs/history/MVP-1.3.6-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.6 — Verificação do walk-forward mensal
+- L5: ## Amostra e segregação
+- L10: - **0 dias de teste positivos no conjunto de 372**, **0 agentes aprovados**. Todos foram classificados como `REJECTED_NO_EDGE`.
+- L13: ## Resultados por símbolo
+- L32: ## Regimes descritivos
+- L36: ## Evidência em disco
+- L41: ## Decisão
+
+## [docs/history/MVP-1.3.7.md](../docs/history/MVP-1.3.7.md)
+
+- L1: # RAC MVP 1.3.7 — Três meses de walk-forward offline e stress de custos
+- L5: ## Entrega
+- L10: - Cada dia: treino de 720 candles (primeiras 12h UTC), teste posterior de 720 candles, seleção fixa entre horizontes 1/5/15/30min **exclusivamente no treino**. Sem escolha baseada no teste.
+- L11: - Dois cenários re-simulados de forma independente a partir dos mesmos candles:
+- L15: - Relatório por símbolo: meses, janelas de teste, dias positivos, trades encerrados, retorno médio líquido na base e sob estresse, pior drawdown e decisão de triagem. Retornos são médias de períodos com **USDT 100 fictícios reiniciados a cada dia**, e **não** retorno composto de carteira real.
+- L20: ## Limitações
+- L22: - Meses consecutivos representam **períodos distintos**, mas não são independentes do ponto de vista de regimes macroeconômicos, nem comprovam comportamento futuro.
+- L27: ## Evidência
+- L29: - Testes do simulador com custo de 1x/2x, rejeição de fatores inválidos, recusa de três meses incompletos/não consecutivos e flags de segurança.
+
+## [docs/history/MVP-1.3.7-VERIFICATION.md](../docs/history/MVP-1.3.7-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.7 — Validação de três meses e estresse de custos
+- L5: ## Amostra
+- L7: - Três meses UTC completos consecutivos: **agosto (31 dias), setembro (30 dias) e outubro de 2026 (31 dias)**. São 92 dias por ativo, **1.104 janelas diárias de teste** para 12 agentes e **1.589.760 candles históricos** em total (92×1.440×12).
+- L8: - Cada dia: 720 candles para seleção e 720 candles seguintes para teste de operações completas com 100 USDT fictícios reiniciados por janela. 1/5/15/30 minutos; horizonte escolhido apenas no treino do dia. Holdouts distintos e sem usar os resultados de teste na seleção.
+- L13: ## Resultados consolidados
+- L32: ## Conclusão e limites
+- L35: - A amostra de três meses consecutivos não garante variação macroeconômica independente. Ainda faltam microestrutura de ordens, custos variáveis, latência e teste Testnet específico e autorizado.
+
+## [docs/history/MVP-1.3.8.md](../docs/history/MVP-1.3.8.md)
+
+- L1: # RAC MVP 1.3.8 — Filtros de entrada e decisão de não operar (SHADOW)
+- L5: ## Entregue
+- L15: ## Restrições e interpretação
+- L19: - O conjunto de candidatos é menor que a busca irrestrita, porém comparar oito opções em cada treino aumenta o risco de sobreajuste; os testes posteriores são indispensáveis. Ainda faltam taxas por volume, slippage variável, liquidez e validação multirregime.
+
+## [docs/history/MVP-1.3.8-VERIFICATION.md](../docs/history/MVP-1.3.8-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.8 — Evidência de filtros conservadores e NO_TRADE
+- L5: - Cada dia: primeiras 720 velas 1m **treino**, 720 velas 1m posteriores **teste**. A escolha de um dentre quatro gates (`BASELINE`, `TREND_STRENGTH`, `ATR_COST`, `TREND_AND_ATR`) com horizontes de 15/30m é feita **somente no treino**. Se não houver pelo menos três operações de treino encerradas com lucro líquido simulado estritamente positivo, `NO_TRADE` é escolhido (retorno e drawdown 0%). O teste pode ainda gerar perdas.
+- L27: ## Conclusão
+
+## [docs/history/MVP-1.3.9.md](../docs/history/MVP-1.3.9.md)
+
+- L1: # RAC MVP 1.3.9 — Consolidação auditável de filtros NO_TRADE em três meses
+- L5: ## O que foi implementado
+- L8: - Lê unicamente os relatórios SHADOW `entry-quality-no-trade.json` previamente gerados em três meses UTC consecutivos concluídos, sem acesso à API do RAC, SQL, chaves de Binance, PAPER ou executores de ordens.
+- L14: ## Segurança e limites
+- L19: - Ainda dependemos de uma estratégia com rentabilidade positiva genuína em dados fora da amostra, auditoria de custos variáveis e testes de segurança por separado antes de discutir ativação operacional.
+- L21: ## Validação
+- L23: - Foram acrescentados 3 testes automatizados para consistência dos meses, modo de recusa de relatórios incompletos, resultados NO_TRADE iguais a zero e ausência permanente de promoção.
+
+## [docs/history/MVP-1.3.9-VERIFICATION.md](../docs/history/MVP-1.3.9-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.9 — Verificação da consolidação SHADOW
+- L5: ## Resultado aferido
+- L11: - **12 agentes, três meses completos, 92 dias por agente**, perfazendo **1.104 janelas de teste**.
+- L13: - **364 operações simuladas encerradas** nos testes escolhidos; **2 janelas positivas** e **12 agentes rejeitados** para revisão de pesquisa.
+- L17: ## Evidência e limites
+- L21: - Novos testes verificam rejeição de mês ausente, desordem cronológica, flags inseguras e impossibilidade de ativar ordens mesmo com dados sintéticos muito favoráveis.
+- L22: - **157/157 testes automatizados aprovados**. Estudo offline; nenhuma execução de PAPER/SQL ou envio de ordens Binance.
+- L23: - Esta análise depende de custos estimados, candidatos de entrada predefinidos e capital fictício reiniciado diariamente; não é garantia de lucro nem substituto de homologação e gestão de risco.
+
+## [docs/history/MVP-1.4.0.md](../docs/history/MVP-1.4.0.md)
+
+- L1: # RAC MVP 1.4.0 — Sensibilidade de filtros de entrada a custos duplicados
+- L3: ## Escopo
+- L11: ## Segurança
+
+## [docs/history/MVP-1.4.0-VERIFICATION.md](../docs/history/MVP-1.4.0-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.0 — Verificação real de estresse 2x dos filtros
+- L5: ## Procedimento
+- L12: ## Resultado consolidado observado
+- L22: - O estudo 2x seleciona os gates independentemente sob custos dobrados: portanto a diferença entre 1x e 2x não é uma comparação das mesmas operações. A seleção pode favorecer NO_TRADE em vez de aceitar mais custos.
+- L24: ## Segurança
+
+## [docs/history/MVP-1.4.1.md](../docs/history/MVP-1.4.1.md)
+
+- L1: # RAC MVP 1.4.1 — Auditoria do simulador SHADOW de trades completos
+- L5: ## Correções aplicadas
+- L13: ## Testes
+- L15: - Testes de reconciliação: orçamento da compra = taxa + custo do ativo; caixa da venda = valor bruto ajustado - taxa, reconciliação de ida e volta em cotação invariável, custos 2× mais caros que 1×, pior preço em abertura com gap, rejeição de preço/volume/horário impossíveis, e bloqueio de dados inválidos mesmo em NO_TRADE.
+- L18: ## Limitações ainda abertas
+- L22: - Esses testes **não demonstram retorno líquido positivo** e não autorizam promoção automática ao PAPER, Testnet ou operações reais.
+
+## [docs/history/MVP-1.4.1-VERIFICATION.md](../docs/history/MVP-1.4.1-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.1 — Verificação da aritmética de execução SHADOW
+- L5: ## Auditoria implementada
+- L8: - Teste de round-trip ao mesmo preço: custos fixos estimados produzem prejuízo, e custos 2× produzem prejuízo maior. Taxas de referência: 0,1% por lado, slippage 0,05% por lado, meio spread 0,01% por lado; cenário 2× dobra todas essas parcelas.
+- L13: ## Suíte e reexecução
+- L15: - **162/162 testes automatizados aprovados**, incluindo os novos testes de custos, caixa, stops e candles inválidos. Build Release da solução.
+- L20: ## Avaliação
+
+## [docs/history/MVP-1.4.2.md](../docs/history/MVP-1.4.2.md)
+
+- L1: # RAC MVP 1.4.2 — Auditoria hipotética de custos variáveis e capacidade
+- L5: ## Implementação
+- L14: ## Limitações
+- L18: ## Segurança
+
+## [docs/history/MVP-1.4.2-VERIFICATION.md](../docs/history/MVP-1.4.2-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.2 — Verificação da auditoria de liquidez e custo
+- L5: ## Resultado observado
+- L13: ## Testes
+- L15: - **166/166 testes .NET em Release aprovados**, incluindo cenários de zero volume, preenchimento parcial, conservação de valores solicitado/preenchido/não preenchido, maiores custos sob estresse, maior penalidade em candle volátil, parâmetros inválidos e flags de segurança.
+- L18: ## Interpretação
+
+## [docs/history/MVP-1.4.3.md](../docs/history/MVP-1.4.3.md)
+
+- L1: # RAC MVP 1.4.3 — Backtest SHADOW com restrição hipotética de liquidez
+- L5: ## Implementação
+- L11: - Novo modo opt-in `liquidityStressResearch=true` na pesquisa mensal com treino diário de 720 minutos e teste seguinte de 720 minutos, mantendo regras de NO_TRADE e apenas promoção à revisão científica se cumpridos os critérios estabelecidos. O padrão anterior é preservado.
+- L15: ## Limitações e segurança
+
+## [docs/history/MVP-1.4.3-VERIFICATION.md](../docs/history/MVP-1.4.3-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.3 — Verificação de backtest SHADOW com capacidade
+- L5: ## Resultados observados
+- L7: - **169/169 testes .NET Release aprovados**, incluindo simulação com volume zero, NO_TRADE preservado, restrição proporcional de capacidade e impossibilidade de promoção ao mercado.
+- L8: - **372 janelas cronológicas** (31 por cada um de 12 agentes), com 720 candles de treino e 720 seguintes de teste por dia; 347 janelas selecionaram **NO_TRADE**, 25 escolheram estratégia de entrada para simular.
+- L13: ## Ressalvas
+- L17: - Quando o resultado é 0% porque NO_TRADE foi escolhido, isso representa ausência de negociação, **não lucro**. Nenhuma estratégia é aprovada para operações reais.
+
+## [docs/history/MVP-1.4.4.md](../docs/history/MVP-1.4.4.md)
+
+- L1: # RAC MVP 1.4.4 — Auditoria SHADOW de capacidade de saída parcial
+- L5: ## Implementação
+- L11: - Se ainda houver quantidade residual ao término do horizonte, o status é `UNRESOLVED_EXIT`. A conclusão integral é `FULLY_SIMULATED_EXIT`, que significa apenas que **o modelo** encontrou capacidade suficiente.
+- L14: ## Limites e próximos passos
+- L18: - Um cenário `FULLY_SIMULATED_EXIT` não comprova liquidação verdadeira; `UNRESOLVED_EXIT` significa incapacidade dentro das regras hipotéticas deste teste, não uma afirmação de que a Binance teria recusado a venda.
+
+## [docs/history/MVP-1.4.4-VERIFICATION.md](../docs/history/MVP-1.4.4-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.4 — Verificação da liquidação parcial SHADOW
+- L5: ## Resultado real da execução de pesquisa
+- L10: - Saídas pendentes permanecem identificadas como `UNRESOLVED_EXIT` e não são declaradas venda integral. As taxas e o dinheiro realizado incidem apenas nas frações teoricamente vendidas.
+- L14: ## Qualidade
+- L16: - **173/173 testes automatizados .NET Release aprovados**, cobrindo no-fill com volume zero, vendas parciais durante cinco candles, quantidade vendida + restante = quantidade inicial, custos duplicados, gap de stop, histórico inválido e flags de segurança.
+- L17: - A ferramenta existe apenas no modo de pesquisa offline e não envia ordens, não opera no PAPER, não altera SQL ou os limites de risco. O relatório descreve **capacidade simulada**: não foi feita homologação de ordem na Binance.
+- L19: ## Conclusão
+
+## [docs/history/MVP-1.4.5.md](../docs/history/MVP-1.4.5.md)
+
+- L1: # RAC MVP 1.4.5 — Gate SHADOW de capacidade de saída nos holdouts
+- L5: ## Implementação
+- L14: ## Limitações
+
+## [docs/history/MVP-1.4.5-VERIFICATION.md](../docs/history/MVP-1.4.5-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.5 — Verificação local de saídas nos holdouts
+- L5: ## Execução e resultados
+- L8: - **372 janelas de teste**, **347 NO_TRADE**, 25 janelas ativas, **223 trades teóricos encerrados pelo simulador anterior**.
+- L11: - **0 estratégias aprovadas para revisão**, nenhuma promovida para PAPER/Testnet/real. `promotionAllowed=false`, `orderPlacementEnabled=false`, `paperModified=false`.
+- L15: ## Testes e ambiente local
+- L17: - **178/178 testes automatizados .NET 10 em Release**, incluindo recusa de inventário sem volume, saída coberta sem autorização de ordens, falta de futuro observável, contagens de saída divergentes e preservação do comportamento anterior com auditoria desligada.
+- L21: ## Limitações
+
+## [docs/history/MVP-1.4.6.md](../docs/history/MVP-1.4.6.md)
+
+- L1: # RAC MVP 1.4.6 — Painel auditável de pesquisa SHADOW dos 12 agentes
+- L5: ## Implementação
+- L15: ## Segurança
+
+## [docs/history/MVP-1.4.6-VERIFICATION.md](../docs/history/MVP-1.4.6-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.6 — Validação do painel de pesquisas SHADOW
+- L5: ## Resultado da fonte histórica
+- L7: - Fonte: relatório do MVP 1.4.5 gerado em outubro de 2026, **12 pares × 31 dias**, 372 janelas de teste.
+- L8: - **347 janelas NO_TRADE**, 25 janelas com operações, **223 trades hipotéticos**, **20 saídas sem cobertura** em cinco candles e **12/12 agentes rejeitados**. Não há agentes aprovados para revisão.
+- L12: ## Testes esperados da implementação
+- L14: - `dotnet test RAC.slnx -c Release --nologo --verbosity quiet` para testes de integridade, ausência de relatório, casos de flags de promoção inseguras e rejeição de mês inválido.
+- L19: ## Limitações
+- L25: ## Execução concluída em 23/11/2026
+- L27: - **181/181 testes automatizados aprovados** (`dotnet test RAC.slnx -c Release`).
+- L32: - Consulta **sem autenticação** a `/api/research/shadow-dashboard`: **HTTP 401**, comprovando proteção de acesso. Não foram usadas nem expostas credenciais de login durante o teste.
+
+## [docs/history/MVP-1.4.7.md](../docs/history/MVP-1.4.7.md)
+
+- L1: # RAC MVP 1.4.7 — Gráficos comparativos de risco SHADOW
+- L5: ## Implementado
+- L14: ## Segurança e limites
+
+## [docs/history/MVP-1.4.7-VERIFICATION.md](../docs/history/MVP-1.4.7-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.7 — Verificação do comparativo visual SHADOW
+- L5: ## Testes e implantação
+- L7: - `dotnet test RAC.slnx -c Release --nologo --verbosity quiet`: **181/181 testes aprovados**, zero falhas.
+- L8: - `node --check src/RAC.Web/wwwroot/app.js`: sintaxe JavaScript aprovada.
+- L14: ## Evidência exibida
+- L18: ## Limitação
+
+## [docs/history/MVP-1.4.8.md](../docs/history/MVP-1.4.8.md)
+
+- L1: # RAC MVP 1.4.8 — Histórico SHADOW de agosto a outubro de 2026
+- L5: ## Escopo
+- L8: - Execução manual do modo de pesquisa offline `--exit-constrained-backtest 2026-08` e `--exit-constrained-backtest 2026-09`, utilizando o mesmo modelo SHADOW de outubro, treino diário de 720 candles e teste cronologicamente posterior de 720 candles. Cada mês seleciona parâmetros apenas em treinamento; os resultados dos meses posteriores não são usados para escolher o gate de um mês anterior.
+- L14: ## Reproduzir a pesquisa
+- L26: ## Limitações
+
+## [docs/history/MVP-1.4.8-VERIFICATION.md](../docs/history/MVP-1.4.8-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.8 — Evidência de pesquisa comparativa e implantação
+- L5: ## Histórico importado e pesquisa SHADOW
+- L14: ## Testes automatizados
+- L16: - `dotnet test RAC.slnx -c Release --nologo --verbosity quiet`: **184/184 testes aprovados**, incluindo testes de histórico faltante, ordenação cronológica, reconciliação de três meses, ausência de promoção, falha fechada em arquivos faltantes e rejeição de reporte inseguro pelos validadores existentes.
+- L20: ## Implantação
+- L25: ## Implantação concluída no computador 080001325ADPLAN
+- L27: - **184/184 testes .NET Release aprovados**; `node --check` sem erros.
+
+## [docs/history/MVP-1.4.9.md](../docs/history/MVP-1.4.9.md)
+
+- L1: # RAC MVP 1.4.9 — Diagnóstico de consistência e risco de overfitting
+- L5: ## Objetivo
+- L9: ## Implementação
+- L13: - Calcula um **teste exato unilateral de sinais** nas médias mensais **não nulas**, sob uma hipótese idealizada de sinais positivos e negativos equiprováveis e independentes. Empates são descartados somente para o cálculo do p-valor; não são tratados como ganhos. Ajusta o p-valor por Bonferroni para as **12 comparações** (`min(1, 12 * p)`, alfa nominal de 5%).
+- L14: - Exige, como **filtro exploratório mínimo**, pelo menos **seis meses com média não nula** para sequer sinalizar uma candidatura à revisão. Com apenas três meses no acervo, **nenhum agente pode superar esse filtro**, independentemente do p-valor. Mesmo em meses adicionais, o p-valor não substitui validação de independência, negociação, custos reais, modelo econômico ou avaliação fora da amostra.
+- L17: - Nova seção web **MVP 1.4.9 — Consistência estatística e risco de overfitting**: quatro indicadores, tabela dos 12 agentes com meses positivos/negativos/neutros, saídas sem cobertura, valores do teste de sinais e diagnóstico; botão manual de recarregar.
+- L20: ## Limitações metodológicas
+- L26: ## Segurança
+
+## [docs/history/MVP-1.4.9-VERIFICATION.md](../docs/history/MVP-1.4.9-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.9 — Verificação do teste exploratório de sinais
+- L5: ## Evidência de pesquisa local
+- L11: - ADAUSDT foi o único com **uma média mensal positiva** e não foi aprovado: outras duas médias negativas e saídas incompletas. Nenhum p-valor Bonferroni passou o filtro de significância.
+- L14: ## Qualidade
+- L16: - Testes de binomial exata unilateral, correção Bonferroni, três meses positivos insuficientes, saídas incompletas bloqueantes, casos NO_TRADES e relatório faltante.
+- L19: ## Observação essencial
+- L23: ## Implantação final em 23/11/2026
+- L25: - **194/194 testes automatizados aprovados**, zero falhas; `node --check` aprovado.
+
+## [docs/history/MVP-1.5.0.md](../docs/history/MVP-1.5.0.md)
+
+- L1: # RAC MVP 1.5.0 — Validação SHADOW longitudinal de seis meses
+- L5: ## Execução e arquitetura
+- L7: - Importados e validados por SHA-256 os 12 arquivos públicos Binance Spot 1m dos meses de maio, junho e julho de 2026. Já existiam agosto, setembro e outubro. Cada mês foi submetido ao mesmo CLI `--exit-constrained-backtest YYYY-MM`, que valida novamente o acervo e aplica treino cronológico diário de 720 minutos seguido de teste fora da amostra de 720 minutos; seleção de entrada, horizonte e filtros só usa o treino diário de cada respectivo mês.
+- L8: - Novo `RacShadowSixMonthValidation.Load`: **exige seis relatórios completos** de maio a outubro de 2026 no modo `EXIT_CAPACITY_GATED_SHADOW_ONLY`, valida os 12 símbolos, quantidades, flags e reconcilia trades e saídas. Mês ausente interrompe a análise; não é preenchido por zeros. Não cruza treinamento entre meses e não atualiza os gates com conhecimento posterior a cada teste.
+- L9: - Novo diagnóstico por símbolo: meses positivos, negativos e neutros; meses com trades; número de trades e saídas incompletas; pior retorno médio mensal; teste exato unilateral de sinais de meses não nulos e correção Bonferroni para 12 agentes. **Mesmo seis meses cronológicos não constituem seis resultados independentes**. Recusa agentes sem trades, com saídas não resolvidas, meses negativos, meses insuficientes ou correção estatística não significativa.
+- L15: ## Limitações explícitas
+- L19: - O teste de sinais e a correção para 12 agentes são apenas diagnósticos exploratórios; o universo de experimentos e suas dependências pode ser maior. Não deve ser interpretado como teste inferencial definitivo.
+
+## [docs/history/MVP-1.5.0-VERIFICATION.md](../docs/history/MVP-1.5.0-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.0 — Validação longitudinal SHADOW e instalação local
+- L5: ## Resultado consolidado
+- L21: ## Segurança e qualidade
+- L24: - Testes da solução .NET Release, verificação sintática do JS e deploy das publicações separadas para API/Web/CLI.
+- L28: ## Limitações
+- L32: ## Implantação final — 23/11/2026
+- L34: - **197/197 testes automatizados .NET Release aprovados**; `node --check` também passou.
+
+## [docs/history/MVP-1.5.1.md](../docs/history/MVP-1.5.1.md)
+
+- L1: # RAC MVP 1.5.1 — Auditoria temporal de decisões congeladas SHADOW
+- L5: ## Implementação
+- L11: - Novo endpoint autenticado GET `/api/research/frozen-decisions`, sem rotas POST; validação com falha fechada. A Web inclui seção **MVP 1.5.1 — Decisões congeladas antes do teste**, com tabela por agente, votos, janelas e interpretação. API e Web preservam as rotas anteriores.
+- L14: ## Limitações e próximos passos
+
+## [docs/history/MVP-1.5.10.md](../docs/history/MVP-1.5.10.md)
+
+- L1: # RAC MVP 1.5.10 — Persistência e auditoria das propostas de risco
+- L5: ## Escopo concluído
+- L11: - Configuração financeira real inicial não foi aprovada, não foram inseridas propostas nem aprovações no banco.
+- L15: ## Validação e aplicação no SQL Server
+- L17: - Testes .NET Release: 240/240 aprovados, zero falhas.
+- L24: ## Limitações
+
+## [docs/history/MVP-1.5.11.md](../docs/history/MVP-1.5.11.md)
+
+- L1: # RAC MVP 1.5.11 — API e dashboard para propostas de risco
+- L5: ## Entregas
+- L16: ## Verificações
+- L18: - Suíte .NET Release: **247 testes aprovados**, zero falhas.
+- L20: - Build completo Release: zero erros e avisos; verificação JavaScript `node --check` aprovada.
+- L25: ## Segurança e limitações
+
+## [docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.11 — implantação local verificada
+- L5: ## Backup e preservação
+- L8: - `BACKUP DATABASE WITH CHECKSUM` e `RESTORE VERIFYONLY WITH CHECKSUM`: aprovados.
+- L12: ## Publicação e testes
+- L21: ## Estado final
+
+## [docs/history/MVP-1.5.12.md](../docs/history/MVP-1.5.12.md)
+
+- L1: # RAC MVP 1.5.12 — Homologação e reforço da auditoria documental
+- L5: ## Implementação
+- L8: - Os indicadores de observabilidade documental incluem propostas pendentes, revisões favoráveis (sem permissão de negociação), rejeitadas e contagem de alertas de integridade. A checagem explícita de integridade cobre as **40 políticas mais recentes** devolvidas pelo histórico; totais de status vêm do SQL. Não são métricas de segurança em tempo real do motor de trading.
+- L14: ## Verificação
+- L16: - Suíte Release do projeto: **250/250 testes aprovados**, zero falhas.
+- L17: - Teste novo com LocalDB descartável comprova indicador pendente/rejeitado, detecção de alteração do JSON e não liberação de operações.
+- L18: - Teste concorrente reproduziu deadlock com o mecanismo anterior e passou após bloqueio de atualização: duas tentativas de revisão simultâneas geram exatamente **uma** revisão persistida e dois eventos de auditoria (proposta + revisão).
+- L19: - Teste de configuração das políticas de autorização confirma papéis exigidos e recusa de usuários anônimos no contrato de autorização.
+- L20: - Build da solução Release: zero avisos/erros. `node --check` no JavaScript: aprovado.
+- L23: ## Limites e próximos controles
+- L26: - Não foi realizada navegação autenticada ponta a ponta nem teste de sessão expirada na API em execução. A checagem de políticas é de configuração, não substitui testes HTTP autenticados completos.
+- L27: - A integridade por SHA-256 não é assinatura digital contra administradores do banco com permissão de edição: exige trilha de auditoria externa/append-only para garantia independente.
+- L28: - Indisponibilidade transitória específica de banco e limites de concorrência mais amplos exigem testes de carga adicionais; não configurar retry cego de transações que possam duplicar revisão.
+- L29: - O mecanismo continua **documental**, nenhuma estratégia foi aprovada para execução e `ProductionRiskGate.RealTradingImplementedAndAuthorized` permanece falso.
+
+## [docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.12 — verificação de implantação controlada
+- L5: ## Backup e proteção de dados
+- L14: ## Ativação
+- L18: - A segunda tentativa, com bind IPv4 explícito `http://127.0.0.1:5080` e `http://127.0.0.1:5081`, foi bem-sucedida: API PID 25168, Web PID 15640 durante os testes.
+- L26: ## Resultado final
+- L31: - Mudança local em `src/RAC.Web/wwwroot/styles.css` e arquivos `docs/superpowers/` de outras tarefas foram preservados sem commit.
+
+## [docs/history/MVP-1.5.13.md](../docs/history/MVP-1.5.13.md)
+
+- L1: # RAC MVP 1.5.13 — Homologação HTTP autenticada do fluxo de políticas
+- L5: ## Implementado e executado
+- L7: - Criado teste automatizado `ProductionRiskPolicyHttpHomologationTests` para exercitar uma instância **isolada** da API RAC em porta IPv4 aleatória, com banco SQL Server LocalDB descartável `RAC_MVP1513_HTTP_<guid>`.
+- L9: - API subprocessada aponta explicitamente para o banco descartável com `RAC_SQLSERVER_CONNECTION`, sem substituir o serviço real nas portas 5080/5081. O subprocesso é encerrado e o banco de testes excluído no bloco `finally`.
+- L11: ## Cenários confirmados por requisições HTTP reais
+- L13: 1. Acesso anônimo a propostas recebe HTTP 401.
+- L14: 2. Requisição POST autenticada sem cabeçalho CSRF recebe HTTP 403.
+- L15: 3. Login por cookie funciona para três perfis: `Administrator`, `RiskReviewer`, `Viewer`.
+- L16: 4. `Viewer` não consulta nem propõe políticas (HTTP 403).
+- L17: 5. `RiskReviewer` consulta e propõe políticas (HTTP 200), mas não revisa (HTTP 403).
+- L18: 6. `Administrator` pode revisar proposta de outro usuário e retorna `REVIEWED_NO_TRADING_PERMISSION` e `orderPlacementEnabled=false`.
+- L19: 7. Nova tentativa de revisar a mesma proposta retorna conflito HTTP 409.
+- L20: 8. Administrador não pode revisar a própria proposta (HTTP 409).
+- L21: 9. Histórico autenticado retorna indicadores de uma proposta pendente, uma revisada e `tradingEnabled=false`.
+- L22: 10. Usuário desabilitado no SQL perde autorização de sessão na requisição seguinte (HTTP 401).
+- L23: 11. Banco de teste contém exatamente 2 propostas e 3 auditorias; zero ordens Testnet.
+- L25: ## Evidência de execução
+- L27: - Teste HTTP isolado: aprovado.
+- L28: - Suíte completa .NET Release: **251 testes aprovados**, 0 falhas.
+- L32: ## Limites
+- L34: - A homologação abrangeu os endpoints HTTP e o contrato de autenticação/CSRF, não incluiu inspeção visual com navegador ou teste automatizado de cliques nos formulários.
+- L37: - Os arquivos modificados `src/RAC.Web/wwwroot/app.js`, `index.html`, `styles.css` e os arquivos `docs/superpowers/` foram preservados como alterações locais de trabalho distinto, sem commit nesta etapa.
+
+## [docs/history/MVP-1.5.14.md](../docs/history/MVP-1.5.14.md)
+
+- L1: # RAC MVP 1.5.14 — Monitoramento de segurança e testes de recuperação
+- L5: ## Implementação
+- L8: - `RacSafetyMonitoringService`: consulta SQL Server **somente leitura** para estado da conta PAPER, último ciclo e amostra do monitoramento, alertas persistidos, estado Testnet, quantidade de ordens Testnet históricas e propostas de risco pendentes.
+- L12: - O dashboard principal (`index.html`, `app.js`, `styles.css`) possui alterações locais de outro trabalho; **não foi modificado nem incluído neste commit**.
+- L15: ## Testes executados
+- L17: - Testes unitários de estado saudável, pausa voluntária do PAPER, dados antigos, falta de estado persistido, bloqueio de risco, pendências e ativação inesperada da Testnet.
+- L18: - Teste real HTTP de autorização na instância de teste isolada: usuários anônimos e `Viewer` impedidos, `RiskReviewer` autenticado autorizado e resposta com `realOrdersEnabled=false`.
+- L19: - Teste SQL de recuperação com banco LocalDB **descartável**: reabertura de conexão, duas consultas de monitoramento e verificação de que PAPER, posição, fill, amostra e ordens Testnet permaneceram intactos.
+- L20: - Suíte Release: **258 testes aprovados, zero falhas**.
+- L22: - JavaScript `node --check` do painel separado aprovado.
+- L24: ## Ocorrência operacional detectada e recuperação
+- L31: ## Entrega e limites
+- L33: - **Somente código e testes**: não foi aplicado deploy do MVP 1.5.14 na API/Web; a página nova passará a estar disponível depois de um deploy controlado.
+- L34: - Não foi realizado teste visual automatizado de navegação na nova página; foram validados lógica, JS, API autenticada e acesso aos dados em ambiente isolado.
+
+## [docs/history/MVP-1.5.15.md](../docs/history/MVP-1.5.15.md)
+
+- L1: # RAC MVP 1.5.15 — Mapa fotorealista e recuperacao operacional local
+- L5: ## Mapa e validacao
+- L9: - 7 testes frontend aprovados, nenhum falhou.
+- L10: - 258 testes .NET Release aprovados, nenhum falhou.
+- L11: - `dotnet publish` Release API e Web concluidos em `%LOCALAPPDATA%\RAC\staging\mvp-1.5.15`.
+- L13: ## Backup e servicos
+- L16: - `RESTORE VERIFYONLY WITH CHECKSUM` aprovado. Nenhuma exclusao ou migracao operacional.
+- L23: ## Estado operacional e bloqueio preservado
+- L30: - A disponibilidade apos reinicio do Windows e a correspondencia visual final com imagens/video permanecem para homologacao separada.
+
+## [docs/history/MVP-1.5.16.md](../docs/history/MVP-1.5.16.md)
+
+- L1: # RAC MVP 1.5.16 — Recuperação segura da API/Web e diagnóstico PAPER
+- L5: ## Diagnóstico e limites das evidências
+- L14: ## Recuperação de processos — somente serviços locais
+- L17: - Novo `tools/Watch-RacServices.ps1`: trava por mutex para evitar sobreposição, verifica API `/api/health` e Web HTML estaticamente (independente da API). Reinicia apenas serviço **sem listener**; não finaliza processos desconhecidos nem reinicia porta ocupada porém não saudável.
+- L19: - `tools/Install-RacServiceWatchdog.ps1` registrou tarefa `RAC-MVP1516-Watchdog` com privilégios limitados do usuário conectado, verificando a cada 2 minutos. Usa logon interativo e duração de repetição de 365 dias; **não** substitui um serviço Windows independente de login ou alta disponibilidade.
+- L21: - Teste sem tocar nos serviços: `powershell -File tools\Watch-RacServices.ps1 -ApiPort 55080 -WebPort 55081 -DryRun`.
+- L23: ## Backup, implantação e reconciliação
+- L25: - Backup operacional com CHECKSUM e `RESTORE VERIFYONLY WITH CHECKSUM` aprovados: `%LOCALAPPDATA%\RAC\backups\RAC-pre-MVP1516-20261123-133342.bak`.
+- L28: - Testes de falha **reais, locais e controlados**: parar apenas Web PID 14092 e executar watchdog => Web PID 6428 recuperado; parar API PID 4108 e executar watchdog => API PID 38876 recuperada, sem criar instâncias duplicadas.
+- L30: - Testes .NET Release: **269 aprovados**, 0 falhas. Incluem testes de classificação sem vazamento de dados e de reinício com trava persistente, posições, fills e auditoria em SQL descartável.
+- L34: ## Pendências explícitas
+- L36: 1. Identificar a origem da falha de 16:14 exigirá registros de exceção contemporâneos ou nova ocorrência; a mensagem histórica genérica não permite diagnóstico retroativo conclusivo.
+- L37: 2. Revisar manualmente o incidente e a posição DOTUSDT antes de qualquer desbloqueio; nenhuma liberação foi realizada.
+- L38: 3. Validar execução da tarefa no Agendador e renovar a configuração após 365 dias. Para operação sem usuário conectado, planejar serviço dedicado com identidade e acesso ao SQL apropriados, após homologação.
+- L39: 4. Homologar login, navegação visual do mapa e acesso autenticado ao painel de segurança no navegador real.
+
+## [docs/history/MVP-1.5.17.md](../docs/history/MVP-1.5.17.md)
+
+- L1: # RAC MVP 1.5.17 — Homologação do dossiê de revisão de risco PAPER
+- L5: ## Contexto e escopo
+- L7: - **Não confundir** `POST /api/risk/review`, que controla o simulador anterior, com a carteira independente `rac.PaperAccounts`.
+- L12: ## Implementação
+- L22: ## Homologação e dados preservados
+- L24: - 9 testes de frontend aprovados, 0 falhas; inclui proibição de POST e conteúdo do dossiê.
+- L25: - Suíte .NET Release: 270 testes aprovados, 0 falhas, incluindo prova SQL isolada (banco descartável) que preserva a trava, a posição, fill e auditoria após múltiplas consultas do serviço.
+- L26: - Teste HTTP autenticado isolado, com usuários temporários e SQL descartável, validou: anônimo HTTP 401; Viewer HTTP 403; RiskReviewer e Administrator HTTP 200; tentativa POST na rota HTTP 405; resposta sem permissão de desbloqueio.
+- L27: - Backup SQL antes do deploy: `%LOCALAPPDATA%\RAC\backups\RAC-pre-MVP1517-20261123-134712.bak`; `BACKUP WITH CHECKSUM` e `RESTORE VERIFYONLY WITH CHECKSUM` aprovados.
+- L28: - `dotnet publish` Release da API e Web concluído em `%LOCALAPPDATA%\RAC\staging\mvp-1.5.17`. API e Web foram substituídos apenas após identificação das DLLs nas portas locais 5080/5081.
+- L33: - Arquivo local `src/RAC.Web/wwwroot/qa-photoreal-preview.html` não rastreado pertence a outro trabalho e foi preservado fora do commit.
+- L35: ## Pendências / decisão humana separada
+- L37: 1. Revisar o dossiê autenticado no computador do RAC e investigar o motivo do incidente. O motivo genérico histórico não demonstra causa raiz conclusiva.
+- L38: 2. Avaliar a posição DOTUSDT, as cotações e a atualização dos dados antes de uma decisão futura sobre o PAPER.
+- L39: 3. Somente com **autorização humana explícita e separada**, projetar e homologar eventual workflow de liberação com justificativa, auditoria e controles de acesso. **Este MVP não libera a trava.**
+- L40: 4. Teste de navegação com usuário autenticado no navegador operacional continua pendente; o fluxo de autenticação foi homologado por HTTP em banco descartável.
+
+## [docs/history/MVP-1.5.17-map-motion.md](../docs/history/MVP-1.5.17-map-motion.md)
+
+- L1: # RAC — Mapa de agentes com movimentos e diálogos visuais (MVP 1.5.17)
+- L3: ## Objetivo
+- L7: ## Funcionalidades visuais
+- L16: ## Limitações técnicas
+- L23: ## Validação e proteção
+- L25: - Testes JavaScript unitários de roteamento dos 12 agentes, destino por estado PAPER, solicitações de liderança e integridade dos três arquivos WebP.
+- L26: - Verificação `node --check` nos módulos de frontend, testes .NET existentes e build Release sem modificar serviços.
+
+## [docs/history/MVP-1.5.18-AGENT-MOTION.md](../docs/history/MVP-1.5.18-AGENT-MOTION.md)
+
+- L1: # RAC — Mapa de agentes com movimentos e diálogos visuais (MVP 1.5.18)
+- L3: ## Objetivo
+- L7: ## Funcionalidades visuais
+- L16: ## Limitações técnicas
+- L23: ## Validação e proteção
+- L25: - Testes JavaScript unitários de roteamento dos 12 agentes, destino por estado PAPER, solicitações de liderança e integridade dos três arquivos WebP.
+- L26: - Verificação `node --check` nos módulos de frontend, testes .NET existentes e build Release sem modificar serviços.
+
+## [docs/history/MVP-1.5.1-VERIFICATION.md](../docs/history/MVP-1.5.1-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.1 — Validação de decisões congeladas
+- L5: ## Evidências de pesquisa
+- L12: ## Qualidade e segurança
+- L14: - Testes cobrem seleção majoritária, empate conservador em NO_TRADE, recusa de enum e horizonte inválidos, entrada vazia e ausência de relatórios sem converter falta de evidência em retorno zero.
+- L15: - `dotnet test RAC.slnx -c Release --nologo --verbosity quiet`: **201/201 testes aprovados**, zero falhas. `node --check` da interface aprovado.
+- L18: ## Interpretação
+- L22: ## Implantação final — 23/11/2026
+- L24: - **201/201 testes automatizados .NET Release aprovados**, zero falhas; `node --check` aprovado.
+
+## [docs/history/MVP-1.5.2.md](../docs/history/MVP-1.5.2.md)
+
+- L1: # RAC MVP 1.5.2 — Consistência dos relatórios SHADOW
+- L5: ## Implementação
+- L8: - Confere novamente os hashes após a validação e ao concluir a leitura das seleções de treinamento, rejeitando alterações durante a análise.
+- L10: - Testes adicionados verificam a detecção de mudança de conteúdo e rejeição de entradas ausentes/pequenas.
+- L11: - Todas as alterações são restritas à pesquisa SHADOW e aos testes. PAPER, chaves Binance, permissões de negociação e dados SQL operacionais não são alterados.
+- L13: ## Verificação
+- L15: - `dotnet test tests/RAC.Tests/RAC.Tests.csproj --no-restore --verbosity quiet`: 206 testes aprovados, zero falhas.
+- L17: ## Limitações
+
+## [docs/history/MVP-1.5.3.md](../docs/history/MVP-1.5.3.md)
+
+- L1: # RAC MVP 1.5.3 — Auditoria de proveniência local SHADOW
+- L5: ## Implementação
+- L12: ## Verificação local
+- L17: ## Limitações
+- L19: - Coincidência com SHA-256 registrado no manifesto local não comprova assinatura independente ou autenticidade externa dos arquivos da Binance. A origem é declarada, não autenticada criptograficamente.
+
+## [docs/history/MVP-1.5.4.md](../docs/history/MVP-1.5.4.md)
+
+- L1: # RAC MVP 1.5.4 — Replay de decisões congeladas
+- L5: ## Implementação
+- L14: ## Validação neste computador
+- L17: - Testes .NET Release: 211/211 aprovados, zero falhas.
+- L20: ## Limitações
+- L24: - O SHA-256 contra os manifestos locais não prova assinatura criptográfica independente da Binance.
+
+## [docs/history/MVP-1.5.5.md](../docs/history/MVP-1.5.5.md)
+
+- L1: # RAC MVP 1.5.5 — Stress de custos e risco no replay fixo
+- L5: ## Implementação
+- L11: - Testes incluem determinismo de janela ativa, rejeição de custo fora de 1x/2x, janela incompleta e configuração de gate inválida.
+- L13: ## Validação
+- L15: - `dotnet test tests/RAC.Tests/RAC.Tests.csproj -c Release --no-restore --verbosity quiet`: 213/213 aprovados.
+- L17: - CLI de replay histórico novamente executado: 36 cenários (12 agentes, agosto–outubro), todos NO_TRADE, 0 trades e 0 estratégias aprovadas.
+- L19: ## Limitações
+- L21: - O conjunto atual não contém decisões congeladas ativas; o cenário de custos 2x foi coberto por testes sintéticos, não estimou retorno ativo nos 36 casos históricos.
+
+## [docs/history/MVP-1.5.6.md](../docs/history/MVP-1.5.6.md)
+
+- L1: # RAC MVP 1.5.6 — Diagnóstico de decisões congeladas e avaliação posterior
+- L5: ## Implementação
+- L14: ## Validação
+- L16: - `dotnet test tests/RAC.Tests/RAC.Tests.csproj -c Release --no-restore --verbosity quiet`: 216/216 aprovados; 0 falhas.
+- L20: ## Restrições
+
+## [docs/history/MVP-1.5.7.md](../docs/history/MVP-1.5.7.md)
+
+- L1: # RAC MVP 1.5.7 — Diagnóstico de robustez SHADOW
+- L5: ## Implementação
+- L13: ## Validação
+- L15: - Testes .NET Release: **218/218 aprovados**, zero falhas.
+- L18: - Testes sintéticos cobrem mês de perda sob estratégia ativa, sensibilidade de custos e rejeição por evidência incompleta.
+- L20: ## Limites e segurança
+
+## [docs/history/MVP-1.5.8.md](../docs/history/MVP-1.5.8.md)
+
+- L1: # RAC MVP 1.5.8 — Painel de robustez SHADOW
+- L5: ## Implementação
+- L14: ## Validação
+- L16: - `dotnet test tests/RAC.Tests/RAC.Tests.csproj -c Release --no-restore --verbosity quiet`: **221 testes aprovados**, zero falhas.
+- L18: - `node --check src/RAC.Web/wwwroot/app.js`: aprovado.
+- L19: - Publicações Release independentes geradas em `%LOCALAPPDATA%\RAC\staging\mvp-1.5.8\api` e `...\web`; arquivos verificados.
+- L21: ## Implantação e limitações
+
+## [docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.8 — implantação local validada
+- L5: ## Preservação
+- L8: - `BACKUP DATABASE ... WITH CHECKSUM` e `RESTORE VERIFYONLY ... WITH CHECKSUM` concluídos com sucesso.
+- L12: ## Implantação
+- L20: ## Estado final
+- L27: ## Observação
+
+## [docs/history/MVP-1.5.9.md](../docs/history/MVP-1.5.9.md)
+
+- L1: # RAC MVP 1.5.9 — preparação da política de risco para produção
+- L5: ## Escopo implementado nesta etapa
+- L8: - `ProductionRiskLimits.Unapproved` começa com capital zero, sem pares autorizados nem limites aprovados: falha de forma segura.
+- L13: - Testes em `ProductionRiskGateTests.cs`: bloqueio estrutural, política ausente, símbolos e lados, valor da ordem, rede, reconciliação, dados antigos, emergência, revisão humana, capital, exposição, posições, frequência, perda e drawdown.
+- L15: ## Limitações explícitas e próximo desenvolvimento
+- L23: ## Validação
+
+## [docs/INFRAESTRUTURA-PRODUCTION-LIKE.md](../docs/INFRAESTRUTURA-PRODUCTION-LIKE.md)
+
+- L1: # Infraestrutura production-like do RAC
+- L5: ## Matriz de ambientes
+- L16: ## Configuração externa e segredos
+- L23: ## SQL Server, TLS e recuperação
+- L29: 1. Defina com o operador a perda máxima de dados aceitável (RPO) e o tempo máximo de recuperação (RTO). Alinhe frequência, retenção e política de backup a esses objetivos. Proteja as cópias com criptografia e acesso restrito e mantenha uma cópia separada da instância.
+- L30: 2. Restaure periodicamente uma cópia em um SQL Server isolado. Verifique a integridade do banco, a presença dos checkpoints, das trilhas de auditoria e dos bloqueios de risco. Suba o RAC em modo pausado, com execução externa bloqueada, e valide a leitura dos dados restaurados.
+- L31: 3. Registre data, responsável, ponto recuperado, duração, resultado e desvios em relação ao RPO e ao RTO. A prontidão exige evidência de restauração bem-sucedida.
+- L32: 4. Se o ponto restaurado for anterior a um bloqueio ou houver dúvida sobre o estado de risco, mantenha a parada externa ativa até reconciliar a auditoria e recuperar o bloqueio. Mantenha uma decisão humana registrada antes de retomar qualquer ensaio.
+- L34: ## Horário, logs e alertas
+- L36: - Sincronize os relógios dos hosts da Web, da API, do SQL Server e da observabilidade com fontes confiáveis. Use UTC em eventos, métricas e auditoria. Monitore a saúde da sincronização e o desvio de relógio. Suspenda os ensaios de Testnet quando a sincronização falhar ou o desvio exceder o limite operacional aprovado.
+- L38: - Configure alertas para indisponibilidade e reinícios repetidos, falhas de TLS ou SQL Server, falhas de backup ou restauração, desvio de horário, interrupção da coleta de logs e ativação de bloqueios de risco ou da parada externa. Defina responsável, canal, prazo e regra de escalonamento. Teste a entrega e o reconhecimento dos alertas em Testnet.
+- L40: ## Parada externa e retomada
+- L42: 1. Configure o kill switch fora da Web e da API, com a `RAC.Api` como alvo. O operador deve conseguir parar o processo da API pelo gerenciador de processos mesmo com o painel indisponível. Parar a `RAC.Api` interrompe também o serviço hospedado `RacTestnetWorker` e indisponibiliza a API.
+- L43: 2. Ao acionar a parada, impeça o reinício automático da `RAC.Api` e confirme que o processo encerrou e a API ficou indisponível. Registre motivo, horário e responsável.
+- L44: 3. Mantenha o bloqueio externo durante reinícios manuais ou automáticos. Confirme em Testnet que o RAC inicia pausado, preserva bloqueios persistidos no SQL Server e recusa a retomada enquanto houver bloqueio. Se a persistência ou a confirmação falhar, mantenha a execução bloqueada.
+- L45: 4. Para retomar um ensaio em Testnet, reconcilie o estado e obtenha aprovação humana. Use o fluxo autorizado e auditado para revisar bloqueios de risco. Retome somente os ensaios de simulação e leitura após validar os controles. O bloqueio de ordens reais continua ativo.
+- L47: ## Rollback
+- L49: 1. Diante de falha de inicialização, degradação grave, perda de integridade ou falha em um controle de risco, acione a parada externa. Preserve logs, estado do banco, versões e horário da falha.
+- L50: 2. Volte à última versão validada da Web e da API e à configuração externa compatível, mantendo a execução bloqueada. Antes de iniciar, verifique a compatibilidade com o esquema atual. Se ela faltar, siga o procedimento aprovado de recuperação em banco isolado e avalie a perda de dados e a reconciliação antes de decidir sobre a troca de banco.
+- L51: 3. Com a execução bloqueada, verifique saúde, HTTPS, autenticação, leitura do banco, checkpoints, auditoria e bloqueios persistidos. Registre o resultado e solicite aprovação humana antes de retomar um ensaio. A troca de versão e a restauração mantêm ordens reais desabilitadas.
+- L53: ## Dockerfile atual e topologia futura
+- L66: ## Checklist de prontidão e critérios de bloqueio
+- L68: - [ ] Local e Testnet isolados. Destinos e configuração efetiva conferidos, com ordens reais desabilitadas e ausência de credenciais de negociação real confirmada.
+- L69: - [ ] HTTPS e TLS do SQL Server validados. Identidades, permissões, rotação de segredos e acesso operacional revisados. Para produção futura, inclua MFA, recuperação de contas e revisão de segurança.
+- L70: - [ ] Backup restaurado em ambiente isolado, com integridade, checkpoint, auditoria e bloqueios conferidos e RPO e RTO registrados.
+- L71: - [ ] Sincronização de horário conferida e alertas recebidos pelo responsável.
+- L72: - [ ] Ensaios de simulação e leitura validados, com evidências da parada externa da API, do reinício e do rollback. Bloqueios persistiram e a retomada exigiu autorização humana. O envio de ordens na Testnet permanece bloqueado nesta fase.
+- L73: - [ ] Para eventual fase futura, permissões de uma credencial dedicada revisadas pelo operador, com saques e transferências desabilitados e acesso limitado ao mínimo necessário.
+- L74: - [ ] Operador responsável e aprovador humano identificados. Evidências, pendências e decisão registradas.
+
+## [docs/MVP-1.6.0-DIAGNOSTICO.md](../docs/MVP-1.6.0-DIAGNOSTICO.md)
+
+- L1: # MVP 1.6.0 - Diagnostico financeiro e pre-condicoes
+- L3: ## Evidencia observada em 2026-11-24
+- L14: ## Proxima etapa
+
+## [docs/MVP-1.6.1-RENTABILIDADE.md](../docs/MVP-1.6.1-RENTABILIDADE.md)
+
+- L1: # MVP 1.6.1 - Avaliacao de rentabilidade
+
+## [docs/MVP-1.6.2.10-PROTOCOLO.md](../docs/MVP-1.6.2.10-PROTOCOLO.md)
+
+- L1: # MVP 1.6.2.10 - Protocolo prospectivo de pesquisa
+
+## [docs/MVP-1.6.2-PESQUISA.md](../docs/MVP-1.6.2-PESQUISA.md)
+
+- L1: # MVP 1.6.2 - Pesquisa ampliada
+
+## [docs/MVP-1.6.3.14.2.2-REBECA.md](../docs/MVP-1.6.3.14.2.2-REBECA.md)
+
+- L1: # Rebeca continuous research
+
+## [docs/MVP-1.6.3.2-REVISAO-PAPER.md](../docs/MVP-1.6.3.2-REVISAO-PAPER.md)
+
+- L1: # MVP 1.6.3.2 - Revisao de incidente PAPER
+- L10: ## Checklist antes de qualquer reativacao
+- L11: - [ ] Revisao humana do incidente e aceitacao documentada da causa indeterminada.
+- L12: - [ ] Backup verificavel e reconciliacao consistente em snapshot transacional.
+- L13: - [ ] Validar candles fechados, conversao USDT/BRL, marcacao e stop da posicao sem alterar o ledger.
+- L14: - [ ] Validar limites de risco com patrimonio atualizado, sem redefinir perdas ou pico.
+- L15: - [ ] Revisar procedimento de recuperacao autenticado e auditado, com controle de concorrencia.
+- L16: - [ ] Autorizacao humana separada para PAPER; Testnet e producao continuam desabilitadas.
+- L17: - [ ] Confirmar rotacao das credenciais Testnet antes de homologacao de ordens.
+
+## [docs/MVP-1.6.3.4-RECUPERACAO.md](../docs/MVP-1.6.3.4-RECUPERACAO.md)
+
+- L1: # MVP 1.6.3.4 - Previa de recuperacao virtual
+
+## [docs/MVP-1.6.3.5-RESTORE.md](../docs/MVP-1.6.3.5-RESTORE.md)
+
+- L1: # MVP 1.6.3.5 - Restore isolado
+
+## [docs/OPERACAO-RISCO.md](../docs/OPERACAO-RISCO.md)
+
+- L1: # Política de risco operacional do RAC
+- L3: ## Objetivo e escopo
+- L7: ## Modos de operação
+- L15: ## Limites da simulação
+- L32: ## Parada e revisão humana
+- L34: 1. Ao atingir a perda diária de 1% ou o drawdown acumulado de 10%, o RAC bloqueia novas entradas, pausa a simulação, encerra as posições sintéticas abertas e persiste a trava de risco no SQL Server.
+- L35: 2. A trava permanece ativa após aportes e reinícios da API, sejam manuais ou automáticos. Reiniciar a API não autoriza retomar a simulação nem liberar a trava. Uma falha de persistência interrompe os comandos da simulação.
+- L36: 3. Um `Administrator` ou `RiskReviewer` autenticado analisa o motivo da parada, os registros das operações e as perdas. Se aprovar a liberação, registra uma justificativa de 20 a 500 caracteres na revisão humana.
+- L37: 4. A aprovação é auditada no evento `RISK_REVIEW_APPROVED` e libera a trava para uma nova simulação pausada, com preservação do histórico. Um `Operator` pode comandar a simulação, inclusive iniciar o novo cenário após a liberação. A liberação é reservada aos perfis autorizados a revisar o risco.
+- L39: ## Checklist antes de considerar produção
+- L41: - [ ] Definir capital real inicial, limites de risco e critérios mensuráveis de aprovação. Verificar se os mínimos da corretora permitem respeitar o orçamento de risco.
+- L42: - [ ] Validar a estratégia com backtest fora da amostra e simulação em tempo real. Revisar resultado líquido após taxas, spread e slippage, drawdown e qualidade dos dados.
+- L43: - [ ] Autorizar a etapa de Testnet separadamente e, quando autorizada, validar ordens Spot, filtros de símbolo, cancelamento e reconciliação com credenciais exclusivas do ambiente de teste.
+- L44: - [ ] Comprovar o comportamento sob falhas de rede, retorno incerto e reinício. Validar reenvio idempotente, reconciliação de posições e saldos, parada de emergência, persistência da trava e trilha de auditoria.
+- L45: - [ ] Concluir a revisão de segurança e definir quem opera, quem revisa o risco e quem autoriza a retomada. Prever credenciais segregadas e protegidas, permissões restritas a Spot, sem margem, alavancagem ou saques, e restrição de acesso por IP.
+- L46: - [ ] Registrar a aprovação humana explícita da mudança de modo e os responsáveis pelo monitoramento e pela interrupção da operação. Até essa aprovação, a produção permanece desativada.
+- L48: ## Referências no repositório
+
+## [README.md](../README.md)
+
+- L13: # RAC — Rebeca, Ana e Carlos | MVP 0.3 — Plano patrimonial
+- L17: ## Executar
+- L26: ## Política implementada
+- L49: ## Agentes
+- L58: ## API
+- L67: ## Etapas para considerar ordens reais (NÃO implementadas)
+- L69: 1. Alimentação com cotações reais da Binance; manter ordens desativadas e armazenar preços com timestamps e rastreabilidade.
+- L70: 2. Backtest com dados históricos, custos, spread e slippage, separação de treino/teste e testes fora da amostra. Sem alterar estratégia após ver os resultados do teste final.
+- L71: 3. Paper trading em tempo real, relatórios transparentes de perdas, drawdown, custos e comparação com comprar-e-manter.
+- L72: 4. Validar ordens **Spot Testnet** via API autenticada (chaves **somente da Testnet**, armazenadas em secret manager, sem chaves reais), com filtros `LOT_SIZE`, `MARKET_LOT_SIZE`, `NOTIONAL`, `MIN_NOTIONAL`, `PRICE_FILTER` e precisão aplicáveis ao símbolo.
+- L73: 5. Testes de resiliência: tempo limite, retorno incerto de ordem, retry idempotente, reconciliação de posições/saldo, falha de notícia/preço, kill switch, interrupção e reinício, desconexão, auditoria imutável.
+- L74: 6. Revisão de segurança e autorização humana **explícita** para futura mudança de modo. Se não houver resultado consistente após taxas ou os mínimos inviabilizarem o orçamento de R$ 100, permanecer em simulação. Futura implantação real inicialmente com pequeno capital, Spot sem margem/alavancagem e API com saques desabilitados e restrição por IP.
+- L80: ## Estado de validação
+
+## [SEGURANCA.md](../SEGURANCA.md)
+
+- L1: # RAC MVP 0.6 — Acesso e revisão de risco
+- L3: ## Primeira utilização (no computador do desenvolvedor)
+- L21: ## Permissões
+- L30: ## Revisão de risco (agente Carlos)
+- L38: ## Controles básicos
+- L48: ## Limitações e cuidados
+- L54: ## Testes
+
+## [SQL-SERVER.md](../SQL-SERVER.md)
+
+- L1: # RAC — Persistência e segurança no SQL Server (MVP 0.6)
+- L3: ## Ambiente local
+- L15: ## Migrations aplicadas ao banco RAC
+- L28: ## Estado e histórico
+- L41: ## API e painel
+- L49: ## Limitações e segurança
+- L53: ## Mercado público Binance Spot (MVP 0.7)
+- L74: ## Validar
+

@@ -1,0 +1,83 @@
+# RAC Master Plan — Cronograma Mestre Integrado
+Data: 2026-12-09. Referência central de planejamento; documentos de origem preservam requisitos e evidências. [Inventário integral das expansões](RAC-MASTER-INVENTARIO.md).
+
+## Ordem de implantação e gates
+| Onda | Prioridade | Escopo | Dependência e aceite |
+|---|---|---|---|
+| A | P0 | Etapas 01–09 existentes; 18.09–10, 18.26–27; segurança, identidade, risco, ledger e autorização | Auditar código e pendências; regressão, reconciliação, recuperação, segregação e veto independente |
+| B | P1 | Núcleo PAPER, 12.04–10, 12.18, 17.11–15, 20.25–26, 21.04–09 | A; resultados reproduzíveis líquidos de custos, benchmarks, amostra e risco; critérios definidos antes dos testes |
+| C | P2 | 13.01–06, 15.01–30, 19.13–17, 20.01–03 e 20.14–16 | A; identidade, fontes e memória verificáveis, IA local, isolamento, recuperação e zero tokens externos; desenvolvimento isolado paralelo a B |
+| D | P3 | 10.01–25 e AC01–06, 11.01–48, 12.01–03 e 12.11–13, 14.04–11, 17.09–10 e 17.16–18, 19.08–12, 20.04–09, 21.10–17 | A–B e capacidades de C aplicáveis; adaptadores homologados, carteiras segregadas, custos, liquidação, SOR e PAPER; APIs e licenças verificadas |
+| E | P4 | 08.16.13–23, 16.03–11 e 16.20–24, 18.06–08 e 18.24–27, 19.18–24, 20.17–19 | A e C; fábrica, competências, sucessão, delegação, auditoria e orçamento computacional; não concede direitos financeiros |
+| F | P5 | Pesquisa e evolução restantes de 12–21, incluindo causalidade, previsão, genética, Alpha, qualidade, relatórios e aprendizado | B–C e dados pertinentes de D; experimentos isolados, validação independente, revisão e rollback |
+| G | P6 | Expansão de mercados, infraestrutura distribuída, Open Finance, PWA e demais entregas avançadas de 14–21 | Gates pertinentes anteriores; necessidade e custo comprovados, consentimento, segurança e continuidade |
+| H | Gate | Homologações e ativações de cada módulo | Dependências específicas concluídas; autorização separada, monitoramento e reversão; REAL/TESTNET não autorizados por este plano |
+
+Ondas são agrupamentos de trabalho, não dependências rígidas de todos os itens de uma etapa. Requisitos de segurança e homologação são transversais e antecipados quando necessários. Nenhum item do inventário é descartado: itens não explicitamente destacados nas ondas entram em F/G conforme escopo e dependências de origem. Antes de iniciar cada item, registrar dependências específicas por ID, responsável, evidências, critério de aceite e estimativa. Não inventar datas sem auditoria de capacidade.
+
+## Mapa de convergência (reutilizar uma implementação, preservar todos os critérios)
+| Capacidade compartilhada | Referências |
+|---|---|
+| Pesquisa, competição e evolução de estratégias | 12.04–06; 13.07–11,16; 16.25–26; 17.05–08,14–15; 19.05–07; 20.12–13; 21.01–09,22–23 |
+| Memória, grafos e descoberta | 08.16.05; 13.05–06; 14.14–15; 15; 19.13–14; 20.14–16 |
+| Alocação, seleção, metas e proventos | 11; 12.01–03,11–13; 14.04–11; 18.13–23; 19.08–12; 20.04–06; 21.13–17 |
+| Execução e microestrutura | 10; 17.16–18; 20.07–09 |
+| Organização, formação e governança | 08.16; 16.03–11,20–24; 18.06–12,24–27; 19.18–24 |
+| Dados, fontes e eventos | 14.19; 17.01–04; 19.25; 20.01–03; 21.10–12,18–19 |
+| IA local e avaliação | 13; 17.24–26; 19.01–04,15–17 |
+| Segurança, crise e continuidade | 14.21–23; 16.09–11,18–19; 17.19–23; 18.20–21; 20.20–24; 21.20–21,24–25 |
+| Painéis, relatórios e métricas | 12.17; 16.20–21,28; 17.11–13,27–28; 19.27; 20.25–28; 21.26–28 |
+| Automação e tecnologia | 14.12–13,20; 16.12–17; 18.28; 19.28; 20.17–19,22–24 |
+
+## Política obrigatória para novas etapas
+1. Criar documento docs/ETAPA-NN-NOME.md com IDs únicos NN.XX, checklist, requisitos, dependências por ID, prioridade P0–P6, critérios de aceite, restrições e evidências.
+2. Antes de aprovar desenvolvimento, comparar com o mapa de convergência; ampliar componentes existentes quando possível. Atualizar ondas e mapa neste arquivo para cada nova etapa.
+3. Executar powershell -NoProfile -File tools/Atualizar-RacMasterPlan.ps1 para regenerar inventário. Executar novamente com -Check para verificar sincronização. Não editar inventário gerado manualmente.
+4. Revisar diff, IDs, contagem, dependências e critérios; incluir documentos e inventário no mesmo commit/MR. Não marcar concluído sem evidência de homologação. Recomenda-se integrar -Check ao pipeline após verificar configuração atual.
+5. Novos requisitos dentro das etapas existentes também devem atualizar inventário e mapa. O gerador cobre checklists numerados das expansões 08.16.13+, 10.21+ e etapas 11 em diante; etapas anteriores e AC permanecem nos documentos originais.
+6. Preservar risco determinístico independente, autoridade do proprietário, IA local gratuita, menor privilégio e segregação PAPER/TESTNET/REAL. Sem autorização implícita de ordens, saques, transferências, compras ou serviços pagos.
+
+## Estado inicial
+344 IDs de expansão registrados; contagem não equivale a percentual de implementação. Auditoria de código, dependências individuais, estimativas, responsáveis, integração CI e sincronização Git ainda pendentes. Nenhuma alteração operacional autorizada.
+
+## Abrangência integral — etapas antigas e futuras
+O Master Plan passa a incluir [registro histórico e requisitos](RAC-MASTER-HISTORICO.md), além do inventário de 344 expansões. O registro reúne checklists, títulos, entregas, testes, commits e pendências documentados na raiz e em docs/history e docs (exceto rascunhos superpowers). As fontes originais continuam sendo autoridade para detalhes. Registros repetidos não são subetapas únicas. A numeração antiga não deve ser reconstruída por suposição.
+- Etapas 01–07: fundação, segurança, risco e evolução histórica; consultar README, encerramentos e MVPs históricos. Estado individual a reconciliar com código e evidências.
+- Etapa 08: agentes, memória, organização e homologação; preservar registros parciais e pendências, inclusive 08.16.05.17.
+- Etapa 09: ativação controlada; não confundir planejamento com autorização.
+- Etapa 10: incluir requisitos originais 10.01–20 e AC01–06 no registro histórico, além de 10.21–25 no inventário.
+- Etapas 11–21 e futuras: inventário de expansões e registro histórico sincronizados.
+## Controle de progresso
+Estados: planejado, em desenvolvimento, parcial, implementado, homologado, implantado, bloqueado, a verificar. Só atribuir estado com evidência identificada, data, ambiente e commit quando disponível. Não converter checkbox antigo ou relato de teste em confirmação atual. Percentual real: somente após reconciliar universo único de entregas e estados; publicar denominador e critério. Próxima atividade: auditar HEAD, pendências da etapa 08 e evidências PAPER antes de selecionar próxima entrega. Não alterar operação.
+## Atualização integral obrigatória
+Substituir a execução isolada do gerador de expansões pelo comando powershell -NoProfile -File tools/Atualizar-RacMasterCompleto.ps1, seguido do mesmo comando com -Check. Atualizar este plano e fontes a cada nova etapa ou entrega, incluindo evidências e dependências. Revisar alterações e incluir no mesmo commit/MR. Integração CI ainda pendente. O índice histórico é uma extração documental, não uma auditoria de código nem inventário deduplicado de todas as tarefas antigas.
+
+## Auditoria de baseline — 2026-12-09
+- HEAD local main: 844ea88 (Validate paper profile and research matrix container mount). Consulta ls-remote origin main: 010c805f9bf5a0eaed5ae8efa3867811c56e69d1. Baselines diferentes; ancestralidade e divergências ainda não verificadas. Não publicar ou sobrescrever antes de reconciliar.
+- 19 arquivos de planejamento modificados/novos observados antes deste registro. Preservar todos.
+- 08.16.05.17.27: perfil PAPER opt-in e configuração Compose validados documentalmente; matriz 1728 linhas sem validação independente; Carlos batch e solicitações de revisão desabilitados.
+- 08.16.05.17.28: configuração Compose e montagem somente leitura validadas documentalmente; implantação pendente na evidência local por espaço e credencial SQL indisponível. Não presumir estado remoto atual.
+- Etapa 09: homologação LocalDB histórica, 665 testes na baseline 6f1bdd9; aceitação operacional e observação sustentada pendentes segundo documento local.
+- Espaço livre observado C: 8320151552 bytes; D: 928253288448 bytes. Não mover dados ou alterar serviços sem planejamento.
+- Próximo gate P0: reconciliar baseline remoto e preservar alterações locais; atualizar evidências e inventário; auditar pendências atuais antes de escolher próxima implementação. Percentual global permanece a verificar. Nenhum teste de aplicação ou implantação executado nesta auditoria.
+
+## Reconciliação Git — 2026-12-09
+Fetch origin main e merge --ff-only concluídos: 844ea88 -> 010c805, 10 commits remotos, zero locais exclusivos, 22 arquivos de código/testes atualizados. Os 19 arquivos de planejamento foram preservados. Evidências de histórico Git (não testes reexecutados): 476cd12 revisão Rebeca; cc65a7f serialização requisições Binance; 6ef1c11 avaliação de risco somente leitura; 280f6f1 recomendações consultivas; 8225132 dossier simulado; bf5e12e expiração browser; e20a3de ausência/expiração evidência; 7368b2f rejeição de ensaio inseguro; 30d8e9a auditoria conta/posição; 010c805 verificação HTTP autenticada. Próximo gate: validar inventário e executar testes isolados após verificar requisitos de ambiente. Sem implantação, autorização financeira ou alteração de serviços.
+
+## Homologação técnica — 2026-12-09
+Baseline 010c805. SDK 10.0.403 e Node 24.18.0 disponíveis. Frontend: 31 testes, 29 aprovados, 1 falha, 1 ignorado (Chromium). Falha paper-risk-review.test.js: regra antiga proíbe POST, código atual registra recomendações em /api/paper/recovery-decision. Revisar contrato e autorização backend e adicionar testes de segurança específicos antes de alterar assertiva. Não remover proteção genericamente. CI atual não executa validação do Master Plan nem frontend. Nenhuma implantação autorizada.
+
+## Evidências de regressão e CI — 2026-12-09
+Build Release aprovado (0 erros, 0 avisos, 21,44 s). Teste frontend atualizado para permitir somente POST consultivo autorizado, preservando verificações de CSRF e bloqueio. Regressão frontend: 30 aprovados, 0 falhas, 1 ignorado Chromium. Workflow rac-mvp-09-build.yml atualizado localmente para validar Master Plan e executar frontend Node 24, mantendo build/test .NET e gatilhos de documentação. Validação local Master Plan: 344 IDs únicos, 161 documentos, 1653 registros; git diff --check sem erros, avisos LF/CRLF. Execução CI remoto e resultado final .NET ainda pendentes de confirmação. Sem implantação ou autorização financeira.
+
+## Expansão 22 — Inteligência Corporativa
+Fonte: [Etapa 22](ETAPA-22-INTELIGENCIA-CORPORATIVA.md). Integrar 22.04–08 e 22.24–25 à onda B/P1 (gestão de entregas e qualidade); 22.01–03, 22.09–11, 22.15–17, 22.21–23 e 22.26–28 às ondas C/E conforme dependências (P2); 22.18–20 à onda E/P4; 22.12–14 à onda F/P5; 22.29–30 à onda H (gates P0 por módulo). Convergência: Project Manager reutiliza Mission Control e Master Plan; Decision Intelligence reutiliza Brain/Time Machine; Innovation Center reutiliza Digital Laboratory/Technology Radar; Economic Intelligence reutiliza Resource Intelligence/Performance; Marketplace reutiliza Talent/University; Red Team reutiliza Guardian/Immune System; Release Manager reutiliza Evolution/CI; Financial Optimizer reutiliza Capital Allocator; Digital CEO reutiliza Command Center. Não criar serviços redundantes. Prioridade imediata permanece homologação atual. Dependências e aceite por ID na fonte; estimativas e responsáveis pendentes.
+
+## Expansão 23 — Inteligência Antecipativa
+Fonte: [Etapa 23](ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md). Onda B/P1: 23.22–24 e 23.27–28; onda C/P2: 23.01–06, 23.16–17 e 23.25–26; onda F/P5: 23.07–15 e 23.18–21; onda H: 23.29–30 (gates P0). Convergência: Early Warning reutiliza Crisis Intelligence/Capital Protection; Collective Intelligence e Knowledge Exchange reutilizam Brain/Parliament; Global Intelligence e Market Behavior reutilizam Market Intelligence/Alpha Hunter; Strategy Composer reutiliza Strategy Factory/Genetic Engine; Historical Intelligence reutiliza Time Machine; Opportunity Forecast reutiliza Prediction/Scanner; Confidence Engine reutiliza Meta Intelligence/Data Intelligence; Competitive Intelligence reutiliza Attribution/Scorecard. Não criar serviços redundantes. Dependências e aceite por ID na fonte; responsáveis e estimativas pendentes. Prioridade imediata: concluir homologação atual.
+
+## Plano diretor RAC Enterprise AI — etapas 24–43
+Fonte: [Plano diretor](ETAPA-24-43-PLANO-DIRETOR.md). Vinte etapas e 120 pacotes de trabalho de alto nível, todos pendentes; 600 subetapas detalhadas são estimativa bruta anterior, não requisito de contagem. Total previsto de registros de expansão após inclusão: 524 (404 + 120), sujeitos a validação automática e reconciliação semântica. Onda A/P0: 32,38 (segurança e governança); B/P1: 26,34,42 (fundação financeira e engenharia); C/P2: 24,25,36,39,40,42; D/P3: 26,27; E/P4: 30,38; F/P5: 28,29,31,37,41; G/P6: 27,33,35,39,43; H: homologação por módulo. Prioridades mistas resolvidas por dependências. Antes de detalhar cada pacote, cruzar com 01–23, reutilizar requisitos e serviços existentes, cadastrar somente lacunas reais, preservar histórico e registrar evidências. Prioridade imediata permanece homologação atual; sem instalação ou ativação automática.
+
+## Etapa 44 — Política permanente de melhorias futuras
+Fonte: [Gestão permanente de melhorias](ETAPA-44-MELHORIA-CONTINUA.md). Dez pacotes transversais pendentes; aplicar a triagem e registro desde já (P1), demais atividades conforme dependências e prioridade P0–P6. Revisão mensal proposta e após incidentes relevantes. Toda nova melhoria aprovada integra o Master Plan com ID, origem, lacuna, dependências, responsável, estimativa, aceite e evidências; ideias não aprovadas permanecem em avaliação. Reutilizar 16,19,21,22,42,43. Regenerar inventário e histórico e executar -Check no mesmo commit/MR. Total previsto: 534 registros de expansão (524 + 10), ainda sujeito a validação automática e reconciliação semântica. Não autoriza implantação nem automação financeira.
