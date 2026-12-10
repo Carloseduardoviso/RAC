@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 173; registros extraidos: 1910.
+Documentos: 174; registros extraidos: 1921.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1358,11 +1358,12 @@ Documentos: 173; registros extraidos: 1910.
 
 - L1: # RAC — Auditoria inicial de rastreabilidade do cronograma mestre (43.04 parcial)
 - L5: ## Evidência coletada
-- L10: - **2** possuem menção literal ao ID em código-fonte; menções podem ser comentários ou testes e **não provam implementação**.
+- L9: - **4** requisitos possuem vínculo técnico explícito entre código C# e arquivo de testes: `43.04`, `44.01`, `44.02` e `44.08`, no mapa `RAC-MASTER-MAPEAMENTO-TECNICO.json`.
+- L10: - **1** requisito possui menção literal ao ID em código fora dos quatro mapeamentos; menções podem ser comentários ou testes e **não provam implementação**.
 - L12: - **534** continuam classificados como `requerRevisaoHumana=true`; **0** foram declarados homologados pela ferramenta. Isso **não significa** ausência de funcionalidades implementadas: comprovação demanda inspeção de comportamento, testes, critérios de aceite e evidências individuais.
 - L15: ## Escopo e limites
-- L21: ## Comandos
-- L29: ## Próxima revisão humana/técnica
+- L23: ## Comandos
+- L31: ## Próxima revisão humana/técnica
 
 ## [docs/ETAPA-44-01-REGISTRO-IMPLEMENTACAO.md](../docs/ETAPA-44-01-REGISTRO-IMPLEMENTACAO.md)
 
@@ -2395,6 +2396,19 @@ Documentos: 173; registros extraidos: 1910.
 - L45: - [ ] Concluir a revisão de segurança e definir quem opera, quem revisa o risco e quem autoriza a retomada. Prever credenciais segregadas e protegidas, permissões restritas a Spot, sem margem, alavancagem ou saques, e restrição de acesso por IP.
 - L46: - [ ] Registrar a aprovação humana explícita da mudança de modo e os responsáveis pelo monitoramento e pela interrupção da operação. Até essa aprovação, a produção permanece desativada.
 - L48: ## Referências no repositório
+
+## [docs/RAC-STATUS-DESENVOLVIMENTO.md](../docs/RAC-STATUS-DESENVOLVIMENTO.md)
+
+- L1: # RAC — Status de desenvolvimento e próximas etapas
+- L5: ## Etapa atual
+- L8: ## Próxima etapa priorizada
+- L11: ## Pendências principais
+- L12: - **Rastreabilidade:** 530 subetapas ainda sem mapeamento manual validado de código e testes; todas as 534 requerem verificação funcional e homologação caso a caso.
+- L14: - **43.01–43.03 e 43.05:** ainda sem homologação documentada nesta auditoria.
+- L15: - **44.02:** triagem heurística implementada, mas sem cobertura de todo o histórico e inspeção do código.
+- L16: - **44.03–44.07 e 44.09–44.10:** etapas de governança ainda abertas; 44.08 possui evidências locais parciais.
+- L17: - **C#:** 3 scripts PowerShell substituídos por componentes C# com testes; 12 scripts operacionais/administrativos ainda aguardam migração segura.
+- L20: ## Critério de passagem
 
 ## [README.md](../README.md)
 

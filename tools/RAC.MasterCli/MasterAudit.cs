@@ -14,11 +14,13 @@ public static class MasterAudit
     private static readonly Regex FileReference = new(@"(?<file>[A-Za-z0-9_.\-/]+\.(?:cs|md|json|js|ps1))",RegexOptions.Compiled|RegexOptions.IgnoreCase);
 
     public sealed record Evidence(string path,string tipo,string fundamento);
+    public sealed record TechnicalMapping(string id,string[] codigo,string[] testes,string limites);
+    public sealed record TechnicalMappingFile(int schemaVersion,string politica,TechnicalMapping[] mapeamentos);
     public sealed record AuditItem(string id, int etapa, string descricao, string origem, string checklist,
         string classificacao, string fundamento, Evidence[] evidencias, bool requerRevisaoHumana);
     public sealed record Summary(int total, int checklistMarcado, int checklistNaoMarcado,
         int comReferenciasDeCodigo, int comMencoesIdEmCodigo, int comDocumentacaoReferenciada, int semReferenciasDiretas,
-        int revisaoPendente, int comprovadosHomologados);
+        int revisaoPendente, int comprovadosHomologados, int comCodigoETesteMapeados);
     public sealed record AuditReport(int schemaVersion,string modo,string politica,string fonte,
         Summary resumo,AuditItem[] requisitos);
 
@@ -35,6 +37,7 @@ public static class MasterAudit
             .Select(path=>Path.GetRelativePath(repoRoot,path).Replace('\\','/'))
             .ToArray();
         var fileLookup=new HashSet<string>(repoFiles,StringComparer.OrdinalIgnoreCase);
+        var technicalMap=LoadTechnicalMappings(repoRoot,fileLookup);
         var codeFiles=repoFiles.Where(path=>
             (path.StartsWith("src/",StringComparison.OrdinalIgnoreCase)
             ||path.StartsWith("tests/",StringComparison.OrdinalIgnoreCase)
@@ -74,6 +77,15 @@ public static class MasterAudit
             if(source.Success) description=description[..source.Index];
             string canonicalSource=string.IsNullOrWhiteSpace(origin)?"": "docs/"+origin;
             var evidences=new List<Evidence>();
+            if(technicalMap.TryGetValue(id,out var mapping))
+            {
+                foreach(var mappedSource in mapping.codigo)
+                    evidences.Add(new Evidence(mappedSource,"CODIGO_MAPEADO",
+                        "Arquivo verificado por caminho; comportamento e aceite requerem revisao."));
+                foreach(var test in mapping.testes)
+                    evidences.Add(new Evidence(test,"TESTE_MAPEADO",
+                        "Teste identificado por caminho; resultado e cobertura exigem validacao independente."));
+            }
             if(canonicalSource.Length>0 && fileLookup.Contains(canonicalSource))
                 evidences.Add(new Evidence(canonicalSource,"DOCUMENTO_ORIGEM",
                     "Origem de planejamento; nao prova implementacao."));
@@ -96,7 +108,8 @@ public static class MasterAudit
             bool referencedCode=evidences.Any(e=>e.tipo=="ARQUIVO_REFERENCIADO"
                 && codeFiles.Contains(e.path,StringComparer.OrdinalIgnoreCase));
             bool directDoc=evidences.Any(e=>e.tipo=="DOCUMENTO");
-            string classification=referencedCode?"CODIGO_REFERENCIADO_REVISAR":
+            string classification=technicalMap.ContainsKey(id)?"CODIGO_E_TESTE_MAPEADOS_REVISAR":
+                referencedCode?"CODIGO_REFERENCIADO_REVISAR":
                 evidences.Any(e=>e.tipo=="MENCAO_ID_EM_CODIGO")?"MENCAO_CODIGO_REVISAR":
                 directDoc?"DOCUMENTACAO_REFERENCIADA_REVISAR":
                 m.Groups[1].Value.Equals("x",StringComparison.OrdinalIgnoreCase)
@@ -108,16 +121,55 @@ public static class MasterAudit
                 evidences.OrderBy(e=>e.path,StringComparer.Ordinal).ToArray(),true));
         }
         if(found.Count==0) throw new InvalidDataException("Inventario sem IDs.");
+        foreach(var mappedId in technicalMap.Keys)
+            if(!ids.Contains(mappedId))
+                throw new InvalidDataException("Mapa referencia ID fora do inventario: "+mappedId);
         var marked=found.Count(e=>e.checklist=="MARCADO");
         var summary=new Summary(found.Count,marked,found.Count-marked,
             found.Count(e=>e.classificacao=="CODIGO_REFERENCIADO_REVISAR"),
             found.Count(e=>e.classificacao=="MENCAO_CODIGO_REVISAR"),
             found.Count(e=>e.classificacao=="DOCUMENTACAO_REFERENCIADA_REVISAR"),
             found.Count(e=>e.classificacao is "SEM_EVIDENCIA_DIRETA" or "CHECKLIST_MARCADO_SEM_HOMOLOGACAO_VERIFICADA"),
-            found.Count,0);
+            found.Count,0,found.Count(e=>e.classificacao=="CODIGO_E_TESTE_MAPEADOS_REVISAR"));
         return new AuditReport(1,"SOMENTE_LEITURA",
             "Nenhum item e declarado concluido sem evidencia tecnica, testes e homologacao independentes.",
             "docs/RAC-MASTER-INVENTARIO.md",summary,found.ToArray());
+    }
+
+    private static Dictionary<string,TechnicalMapping> LoadTechnicalMappings(string repoRoot,HashSet<string> fileLookup)
+    {
+        string path=Path.Combine(repoRoot,"docs","RAC-MASTER-MAPEAMENTO-TECNICO.json");
+        var mappings=new Dictionary<string,TechnicalMapping>(StringComparer.Ordinal);
+        if(!File.Exists(path)) return mappings;
+        var data=JsonSerializer.Deserialize<TechnicalMappingFile>(File.ReadAllText(path),
+            new JsonSerializerOptions{PropertyNameCaseInsensitive=true})
+            ?? throw new InvalidDataException("Mapa tecnico nulo.");
+        if(data.schemaVersion!=1 || data.mapeamentos is null)
+            throw new InvalidDataException("Mapa tecnico com schema invalido.");
+        foreach(var entry in data.mapeamentos)
+        {
+            if(!Regex.IsMatch(entry.id??"",@"^\d{2}(?:\.\d{2})+$")
+                ||entry.codigo is null ||entry.testes is null
+                ||entry.codigo.Length==0 ||entry.testes.Length==0 ||string.IsNullOrWhiteSpace(entry.limites)
+                ||!mappings.TryAdd(entry.id!,entry))
+                throw new InvalidDataException("Mapa tecnico incompleto ou ID repetido.");
+            foreach(var source in entry.codigo)
+                if((!source.StartsWith("tools/",StringComparison.Ordinal)
+                    &&!source.StartsWith("src/",StringComparison.Ordinal))
+                    ||source.Contains("..",StringComparison.Ordinal)
+                    ||source.Contains('\\')
+                    ||!source.EndsWith(".cs",StringComparison.OrdinalIgnoreCase)
+                    ||!fileLookup.Contains(source))
+                    throw new InvalidDataException("Fonte mapeada invalida ou ausente: "+source);
+            foreach(var test in entry.testes)
+                if(!test.StartsWith("tests/",StringComparison.Ordinal)
+                    ||test.Contains("..",StringComparison.Ordinal)
+                    ||test.Contains('\\')
+                    ||!test.EndsWith(".cs",StringComparison.OrdinalIgnoreCase)
+                    ||!fileLookup.Contains(test))
+                    throw new InvalidDataException("Teste mapeado invalido ou ausente: "+test);
+        }
+        return mappings;
     }
 
     public static string Serialize(AuditReport report) =>

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "politica": "Mapeamento de caminhos tecnicos; nao comprova aceite nem homologacao.",
+  "mapeamentos": [
+    {
+      "id": "43.04",
+      "codigo": [
+        "tools/RAC.MasterCli/MasterAudit.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterAuditTests.cs"
+      ],
+      "limites": "Auditoria documental e de IDs; falta revisao funcional e homologacao de todas as capacidades."
+    },
+    {
+      "id": "44.01",
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementRegistry.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterCliMigrationTests.cs"
+      ],
+      "limites": "Cadastro local e concorrencia testados; painel Web e CI remoto nao homologados."
+    },
+    {
+      "id": "44.02",
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementTriage.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterCliMigrationTests.cs"
+      ],
+      "limites": "Triagem heuristica; falta comparar historico 01-10, codigo completo e validacao humana."
+    },
+    {
+      "id": "44.08",
+      "codigo": [
+        "tools/RAC.MasterCli/MasterEvidenceValidator.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterCliMigrationTests.cs"
+      ],
+      "limites": "Validador .NET testado; gerador legado PowerShell e workflow CI remoto sem homologacao."
+    }
+  ]
+}

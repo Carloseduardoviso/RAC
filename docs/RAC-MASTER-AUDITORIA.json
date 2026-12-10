@@ -7,12 +7,13 @@
     "total": 534,
     "checklistMarcado": 2,
     "checklistNaoMarcado": 532,
-    "comReferenciasDeCodigo": 1,
-    "comMencoesIdEmCodigo": 2,
+    "comReferenciasDeCodigo": 0,
+    "comMencoesIdEmCodigo": 1,
     "comDocumentacaoReferenciada": 0,
-    "semReferenciasDiretas": 531,
+    "semReferenciasDiretas": 529,
     "revisaoPendente": 534,
-    "comprovadosHomologados": 0
+    "comprovadosHomologados": 0,
+    "comCodigoETesteMapeados": 4
   },
   "requisitos": [
     {
@@ -8888,13 +8889,23 @@
       "descricao": "Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: auditor documental em C# com relatório por 534 IDs em `RAC-MASTER-AUDITORIA.json` e evidência em `ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md`; ainda requer revisão funcional e homologação individual.",
       "origem": "ETAPA-24-43-PLANO-DIRETOR.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "SEM_EVIDENCIA_DIRETA",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-24-43-PLANO-DIRETOR.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterAuditTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tools/RAC.MasterCli/MasterAudit.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         }
       ],
       "requerRevisaoHumana": true
@@ -8939,7 +8950,7 @@
       "descricao": "Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID. Implementação local: `tools/RAC.MasterCli/ImprovementRegistry.cs`, `docs/RAC-MELHORIAS-REGISTRO.json`, testes xUnit de gravação, DryRun e concorrência; script legado preservado para rollback. CI remoto e interface Web ainda não homologados.",
       "origem": "ETAPA-44-MELHORIA-CONTINUA.md",
       "checklist": "MARCADO",
-      "classificacao": "CODIGO_REFERENCIADO_REVISAR",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
@@ -8959,6 +8970,11 @@
         },
         {
           "path": "tests/RAC.Tests/MasterCliMigrationTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterTechnicalMappingTests.cs",
           "tipo": "MENCAO_ID_EM_CODIGO",
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         },
@@ -8966,6 +8982,11 @@
           "path": "tests/powershell/Triar-RacMelhorias.Tests.ps1",
           "tipo": "MENCAO_ID_EM_CODIGO",
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
+          "path": "tools/RAC.MasterCli/ImprovementRegistry.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         },
         {
           "path": "tools/RAC.MasterCli/ImprovementRegistry.cs",
@@ -8981,7 +9002,7 @@
       "descricao": "Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos. Parcial: implementação C# `RAC.MasterCli/ImprovementTriage.cs`, verificação local heurística do inventário 08.16.13+, 10.21+ e 11–44, com vínculos explícitos, títulos repetidos, candidatos textuais e relatório em `RAC-MELHORIAS-TRIAGEM.json`; ainda falta cruzamento com código e requisitos antigos completos, além de revisão humana.",
       "origem": "ETAPA-44-MELHORIA-CONTINUA.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "MENCAO_CODIGO_REVISAR",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
@@ -8996,6 +9017,11 @@
         },
         {
           "path": "tests/RAC.Tests/MasterCliMigrationTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterTechnicalMappingTests.cs",
           "tipo": "MENCAO_ID_EM_CODIGO",
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         },
@@ -9005,12 +9031,12 @@
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         },
         {
-          "path": "tools/RAC.MasterCli/Program.cs",
-          "tipo": "MENCAO_ID_EM_CODIGO",
-          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+          "path": "tools/RAC.MasterCli/ImprovementTriage.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         },
         {
-          "path": "tools/Triar-RacMelhorias.ps1",
+          "path": "tools/RAC.MasterCli/Program.cs",
           "tipo": "MENCAO_ID_EM_CODIGO",
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
@@ -9108,13 +9134,23 @@
       "descricao": "Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: atualização documental ainda por `Atualizar-RacMasterCompleto.ps1`, validador `RAC.MasterCli/MasterEvidenceValidator.cs` em C#, workflow Windows, checagem local de 534 IDs; execução remota do CI ainda a confirmar.",
       "origem": "ETAPA-44-MELHORIA-CONTINUA.md",
       "checklist": "MARCADO",
-      "classificacao": "CHECKLIST_MARCADO_SEM_HOMOLOGACAO_VERIFICADA",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-44-MELHORIA-CONTINUA.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterCliMigrationTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tools/RAC.MasterCli/MasterEvidenceValidator.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         }
       ],
       "requerRevisaoHumana": true
