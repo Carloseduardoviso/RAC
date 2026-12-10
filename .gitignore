@@ -9,6 +9,9 @@
 rac-transfer.b64
 rac-mvp-0.3-transfer.zip
 
+# Local lock for append-only improvement registry (registry JSON is versioned)
+docs/RAC-MELHORIAS-REGISTRO.json.lock
+
 # RAC database backups: keep backup artifacts out of Git
 backups/*
 !backups/README.md

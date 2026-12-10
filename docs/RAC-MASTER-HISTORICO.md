@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 168; registros extraidos: 1883.
+Documentos: 169; registros extraidos: 1888.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1354,10 +1354,18 @@ Documentos: 168; registros extraidos: 1883.
 - L203: - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
 - L205: ## Diretrizes transversais
 
+## [docs/ETAPA-44-01-REGISTRO-IMPLEMENTACAO.md](../docs/ETAPA-44-01-REGISTRO-IMPLEMENTACAO.md)
+
+- L1: # Etapa 44.01 — Registro local de melhorias
+- L5: ## Funcionamento
+- L9: - `-DryRun` fornece visualização sem alterar o JSON. `-RegistroPath` permite testes em arquivo descartável. Lock exclusivo durante a operação evita colisões de IDs e perda de gravações paralelas; arquivo lock local ignorado no Git.
+- L12: ## Testes locais
+- L18: ## Limites e próximos itens
+
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
 - L1: # Etapa 44 — Gestão permanente de melhorias futuras
-- L4: - [ ] 44.01 Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID.
+- L4: - [x] 44.01 Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID. Implementação local: `tools/Registrar-RacMelhoria.ps1`, `docs/RAC-MELHORIAS-REGISTRO.json`, testes de gravação, DryRun e concorrência em `tests/powershell/Registrar-RacMelhoria.Tests.ps1`; CI remoto e interface Web ainda não homologados.
 - L5: - [ ] 44.02 Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos.
 - L6: - [ ] 44.03 Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar.
 - L7: - [ ] 44.04 Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária.

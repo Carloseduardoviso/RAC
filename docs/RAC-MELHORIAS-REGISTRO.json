@@ -1,0 +1,13 @@
+[
+    {
+        "id":  "MEL-000001",
+        "tipo":  "SOLICITACAO",
+        "titulo":  "Priorizar subetapas de desenvolvimento rapido",
+        "descricao":  "Implementar primeiro subetapas menores, independentes e de baixo risco; validar com testes e commits, preservando gates de seguranca antes de qualquer operacao financeira.",
+        "origem":  "Solicitacao do proprietario no chat em 2026-12-10",
+        "requisito":  "44.01",
+        "responsavel":  "",
+        "status":  "PROPOSTA",
+        "criadoUtc":  "2026-12-10T21:42:00.6356217+00:00"
+    }
+]

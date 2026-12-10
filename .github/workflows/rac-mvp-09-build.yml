@@ -34,6 +34,9 @@ jobs:
       - name: Validate master plan evidence links
         shell: powershell
         run: .\tools\Validar-RacMasterEvidencias.ps1 -Check
+      - name: Test improvement registry
+        shell: powershell
+        run: .\tests\powershell\Registrar-RacMelhoria.Tests.ps1
       - name: Frontend tests
         run: node --test tests/frontend/*.test.js
       - name: Restore

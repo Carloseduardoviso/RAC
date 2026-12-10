@@ -635,7 +635,7 @@ Total: 534 subetapas. Status conforme checklist de origem; nao comprova implemen
 
 ## Etapa 44 - 10 subetapas
 
-- [ ] **44.01** Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
+- [x] **44.01** Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID. Implementação local: `tools/Registrar-RacMelhoria.ps1`, `docs/RAC-MELHORIAS-REGISTRO.json`, testes de gravação, DryRun e concorrência em `tests/powershell/Registrar-RacMelhoria.Tests.ps1`; CI remoto e interface Web ainda não homologados. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
 - [ ] **44.02** Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
 - [ ] **44.03** Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
 - [ ] **44.04** Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
