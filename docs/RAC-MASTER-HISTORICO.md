@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 170; registros extraidos: 1891.
+Documentos: 172; registros extraidos: 1903.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1371,14 +1371,14 @@ Documentos: 170; registros extraidos: 1891.
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
 - L1: # Etapa 44 — Gestão permanente de melhorias futuras
-- L4: - [x] 44.01 Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID. Implementação local: `tools/Registrar-RacMelhoria.ps1`, `docs/RAC-MELHORIAS-REGISTRO.json`, testes de gravação, DryRun e concorrência em `tests/powershell/Registrar-RacMelhoria.Tests.ps1`; CI remoto e interface Web ainda não homologados.
-- L5: - [ ] 44.02 Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos. Parcial: verificação local heurística do inventário 08.16.13+, 10.21+ e 11–44, com vínculos explícitos, títulos repetidos, candidatos textuais e relatório em `RAC-MELHORIAS-TRIAGEM.json`; ainda falta cruzamento com código e requisitos antigos completos, além de revisão humana.
+- L4: - [x] 44.01 Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID. Implementação local: `tools/RAC.MasterCli/ImprovementRegistry.cs`, `docs/RAC-MELHORIAS-REGISTRO.json`, testes xUnit de gravação, DryRun e concorrência; script legado preservado para rollback. CI remoto e interface Web ainda não homologados.
+- L5: - [ ] 44.02 Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos. Parcial: implementação C# `RAC.MasterCli/ImprovementTriage.cs`, verificação local heurística do inventário 08.16.13+, 10.21+ e 11–44, com vínculos explícitos, títulos repetidos, candidatos textuais e relatório em `RAC-MELHORIAS-TRIAGEM.json`; ainda falta cruzamento com código e requisitos antigos completos, além de revisão humana.
 - L6: - [ ] 44.03 Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar.
 - L7: - [ ] 44.04 Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária.
 - L8: - [ ] 44.05 Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática.
 - L9: - [ ] 44.06 Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria.
 - L10: - [ ] 44.07 Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada.
-- L11: - [x] 44.08 Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: scripts Atualizar-RacMasterCompleto.ps1 e Validar-RacMasterEvidencias.ps1, workflow Windows, checagem local de 534 IDs; execução remota do CI ainda a confirmar.
+- L11: - [x] 44.08 Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: atualização documental ainda por `Atualizar-RacMasterCompleto.ps1`, validador `RAC.MasterCli/MasterEvidenceValidator.cs` em C#, workflow Windows, checagem local de 534 IDs; execução remota do CI ainda a confirmar.
 - L12: - [ ] 44.09 Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável.
 - L13: - [ ] 44.10 Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.
 - L15: ## Política permanente
@@ -2286,6 +2286,24 @@ Documentos: 170; registros extraidos: 1891.
 - L72: - [ ] Ensaios de simulação e leitura validados, com evidências da parada externa da API, do reinício e do rollback. Bloqueios persistiram e a retomada exigiu autorização humana. O envio de ordens na Testnet permanece bloqueado nesta fase.
 - L73: - [ ] Para eventual fase futura, permissões de uma credencial dedicada revisadas pelo operador, com saques e transferências desabilitados e acesso limitado ao mínimo necessário.
 - L74: - [ ] Operador responsável e aprovador humano identificados. Evidências, pendências e decisão registradas.
+
+## [docs/MIGRACAO-CSHARP-ETAPAS-44-01-44-02.md](../docs/MIGRACAO-CSHARP-ETAPAS-44-01-44-02.md)
+
+- L1: # RAC — migração incremental de PowerShell para C# (.NET 10)
+- L4: ## Primeira entrega
+- L12: ## Comandos
+- L20: ## Pendências
+- L22: - A análise 44.02 continua parcial: requisitos anteriores, inspeção semântica do código e revisão humana ainda não concluídos.
+
+## [docs/MIGRACAO-CSHARP-SCRIPTS-RAC.md](../docs/MIGRACAO-CSHARP-SCRIPTS-RAC.md)
+
+- L1: # Plano de migração dos scripts PowerShell para C# — RAC
+- L4: ## Convertidos em C# nesta entrega
+- L13: ## Pendentes de migração
+- L21: ## Segurança e aceitação
+- L22: - Não apagar scripts legados até comparação de comportamento, testes e rollback para cada grupo.
+- L23: - Validar JSON legado sem perder campos adicionais; nunca escrever em registro produtivo durante testes.
+- L25: - CI remoto, homologação em ambiente definitivo e migração dos demais 12 scripts ainda pendentes.
 
 ## [docs/MVP-1.6.0-DIAGNOSTICO.md](../docs/MVP-1.6.0-DIAGNOSTICO.md)
 

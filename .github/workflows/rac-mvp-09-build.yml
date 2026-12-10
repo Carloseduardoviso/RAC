@@ -31,23 +31,15 @@ jobs:
       - name: Validate master plan
         shell: powershell
         run: .\tools\Atualizar-RacMasterCompleto.ps1 -Check
-      - name: Validate master plan evidence links
-        shell: powershell
-        run: .\tools\Validar-RacMasterEvidencias.ps1 -Check
-      - name: Test improvement registry
-        shell: powershell
-        run: .\tests\powershell\Registrar-RacMelhoria.Tests.ps1
-      - name: Test improvement deduplication
-        shell: powershell
-        run: .\tests\powershell\Triar-RacMelhorias.Tests.ps1
-      - name: Validate improvement triage
-        shell: powershell
-        run: .\tools\Triar-RacMelhorias.ps1 -Check
       - name: Frontend tests
         run: node --test tests/frontend/*.test.js
       - name: Restore
         run: dotnet restore RAC.slnx
       - name: Build
         run: dotnet build RAC.slnx -c Release --no-restore --nologo
+      - name: Validate master evidence with C#
+        run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- validar
+      - name: Validate improvement triage with C#
+        run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- triar --check
       - name: Test
         run: dotnet test RAC.slnx -c Release --no-build --nologo

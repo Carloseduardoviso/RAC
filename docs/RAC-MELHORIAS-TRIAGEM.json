@@ -1,20 +1,16 @@
 {
-    "schemaVersion":  1,
-    "modo":  "SOMENTE_LEITURA",
-    "politica":  "Resultados heurÃ­sticos; sem aprovaÃ§Ã£o, exclusÃ£o ou alteraÃ§Ã£o automÃ¡tica.",
-    "total":  1,
-    "resultados":  [
-                       {
-                           "id":  "MEL-000001",
-                           "statusTriagem":  "VINCULO_VALIDO",
-                           "requisitoInformado":  "44.01",
-                           "candidatos":  [
-
-                                          ],
-                           "registrosRelacionados":  [
-
-                                                     ],
-                           "revisaoHumanaObrigatoria":  true
-                       }
-                   ]
+  "schemaVersion": 1,
+  "modo": "SOMENTE_LEITURA",
+  "politica": "Resultados heur\u00EDsticos; sem aprova\u00E7\u00E3o, exclus\u00E3o ou altera\u00E7\u00E3o autom\u00E1tica.",
+  "total": 1,
+  "resultados": [
+    {
+      "id": "MEL-000001",
+      "statusTriagem": "VINCULO_VALIDO",
+      "requisitoInformado": "44.01",
+      "candidatos": [],
+      "registrosRelacionados": [],
+      "revisaoHumanaObrigatoria": true
+    }
+  ]
 }
