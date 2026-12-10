@@ -36,6 +36,12 @@ try {
                 values.ContainsKey("--check"));
             Console.WriteLine("Triagem 44.02 validada; revisao humana obrigatoria.");
             break;
+        case "auditar":
+            var auditPath=Get("saida",Path.Combine(docs,"RAC-MASTER-AUDITORIA.json"));
+            MasterAudit.Generate(root,auditPath,values.ContainsKey("--check"));
+            var audit=MasterAudit.Analyze(root);
+            Console.WriteLine($"Auditoria mestre: {audit.resumo.total} itens; {audit.resumo.checklistMarcado} marcados; {audit.resumo.revisaoPendente} aguardam revisao independente.");
+            break;
         case "validar":
             var (ids,evidences)=MasterEvidenceValidator.Validate(Get("docs",docs));
             Console.WriteLine($"IDs unicos: {ids}; evidencias: {evidences}");
