@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 177; registros extraidos: 1930.
+Documentos: 178; registros extraidos: 1932.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1347,7 +1347,7 @@ Documentos: 177; registros extraidos: 1930.
 - L193: - [ ] 42.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
 - L195: ## Etapa 43 — Excelência operacional e maturidade
 - L198: - [ ] 43.01 Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: avaliador local em C# (`MasterMaturityAssessment.cs`), oito níveis e critérios mínimos, relatório `RAC-MASTER-MATURIDADE.json`, teste xUnit e verificação de CI; não atribui maturidade nem substitui homologação humana.
-- L199: - [ ] 43.02 Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável.
+- L199: - [ ] 43.02 Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: catálogo técnico somente leitura em C# (`MasterCapabilityCatalog.cs`), nove referências de código, relatório `RAC-MASTER-CATALOGO.json`, testes xUnit e verificação CI; homologação e catalogação completa ainda dependem de revisão.
 - L200: - [ ] 43.03 Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável.
 - L201: - [ ] 43.04 Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: auditor documental em C# com relatório por 534 IDs em `RAC-MASTER-AUDITORIA.json` e evidência em `ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md`; ainda requer revisão funcional e homologação individual.
 - L202: - [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: revisão somente leitura em C# (`MasterPriorityReview.cs`), relatório `RAC-MASTER-REVISAO-PRIORIDADES.json`, testes xUnit e verificação em CI; benefícios, prioridade e decisões ainda requerem evidências e aprovação humana.
@@ -1357,6 +1357,10 @@ Documentos: 177; registros extraidos: 1930.
 ## [docs/ETAPA-43-01-MATURIDADE.md](../docs/ETAPA-43-01-MATURIDADE.md)
 
 - L1: # RAC — Etapa 43.01: Modelo de maturidade de oito níveis (parcial)
+
+## [docs/ETAPA-43-02-CATALOGO-INTERNO.md](../docs/ETAPA-43-02-CATALOGO-INTERNO.md)
+
+- L1: # RAC — Etapa 43.02: catálogo de estratégias, modelos e ferramentas (parcial)
 
 ## [docs/ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md](../docs/ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md)
 
@@ -2420,13 +2424,14 @@ Documentos: 177; registros extraidos: 1930.
 - L5: ## Etapa atual
 - L8: ## Próxima etapa priorizada
 - L11: ## Pendências principais
-- L12: - **43.01:** métricas de maturidade e critérios específicos por nível, evidências independentes, revisão e aceite humano.
-- L13: - **43.02–43.03:** catálogo e scorecard ainda não desenvolvidos/homologados integralmente.
-- L14: - **43.04:** inspeção funcional e evidências individuais para os 534 requisitos.
-- L15: - **43.05:** benefícios reais, prioridades, custo, capacidade, revisão humana e cadência.
-- L16: - **43.06:** dependências por ID, duplicidades, estimativas, responsáveis, critérios individuais, testes e homologação isolada.
-- L17: - **44.02:** triagem de histórico e código ainda parcial; 44.03–44.07 e 44.09–44.10 ainda abertos; 44.08 parcialmente evidenciada.
-- L21: ## Controle de avanço
+- L12: - **43.01:** critérios mensuráveis por nível, evidência independente e aceite.
+- L13: - **43.02:** proveniência/versões, cobertura de catálogo, vínculo de testes específicos e homologação dos itens.
+- L14: - **43.03:** scorecard e validação de métricas ainda não implementados.
+- L15: - **43.04:** inspeção funcional individual dos 534 requisitos.
+- L16: - **43.05:** comprovação de benefícios, prioridades, capacidade e revisão humana.
+- L17: - **43.06:** dependências por ID, duplicidades, responsáveis e estimativas validadas, aceite isolado.
+- L18: - **44.02:** triagem de histórico/código ainda parcial; 44.03–44.07 e 44.09–44.10 abertos; 44.08 parcialmente evidenciada.
+- L22: ## Controle de avanço
 
 ## [README.md](../README.md)
 

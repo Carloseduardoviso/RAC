@@ -1,22 +1,23 @@
 # RAC — Status de desenvolvimento e próximas etapas
 
-Atualizado em 2026-12-10. Este acompanhamento não confunde relatório técnico, checklist ou arquivo existente com homologação funcional.
+Atualizado em 2026-12-10. Este acompanhamento distingue código encontrado, testes e homologação; não equipara checklist a funcionalidade concluída.
 
 ## Etapa atual
-**43.01 — Modelo de maturidade em oito níveis (PARCIAL).** Avaliador em C# com oito níveis e critérios explícitos, relatório RAC-MASTER-MATURIDADE.json e teste xUnit. Todos os 534 requisitos continuam exigindo revisão humana. Nível homologado por este avaliador: 0 (nenhuma homologação verificada, não é nota de funcionalidade do RAC). O mapeamento técnico possui agora 7 requisitos com arquivos C# e testes.
+**43.02 — Catálogo interno de estratégias, modelos e ferramentas (PARCIAL).** Catálogo em C# com 9 referências de código (4 estratégias, 2 modelos e 3 ferramentas) e status de revisão humana pendente, sem habilitar negociação. Mapeamento técnico de código e testes agora cobre 8 requisitos do inventário. Todos os 534 requisitos permanecem sujeitos à revisão funcional independente.
 
 ## Próxima etapa priorizada
-**43.02 — Catálogo interno de estratégias, modelos e ferramentas.** Criar inventário somente leitura com proveniência, revisão e estados de homologação sem habilitar ferramentas automaticamente.
+**43.03 — Scorecard de valor, qualidade e sustentabilidade.** Implementar medição conservadora a partir das evidências verificáveis, sem atribuir métricas ou resultados não comprovados.
 
 ## Pendências principais
-- **43.01:** métricas de maturidade e critérios específicos por nível, evidências independentes, revisão e aceite humano.
-- **43.02–43.03:** catálogo e scorecard ainda não desenvolvidos/homologados integralmente.
-- **43.04:** inspeção funcional e evidências individuais para os 534 requisitos.
-- **43.05:** benefícios reais, prioridades, custo, capacidade, revisão humana e cadência.
-- **43.06:** dependências por ID, duplicidades, estimativas, responsáveis, critérios individuais, testes e homologação isolada.
-- **44.02:** triagem de histórico e código ainda parcial; 44.03–44.07 e 44.09–44.10 ainda abertos; 44.08 parcialmente evidenciada.
+- **43.01:** critérios mensuráveis por nível, evidência independente e aceite.
+- **43.02:** proveniência/versões, cobertura de catálogo, vínculo de testes específicos e homologação dos itens.
+- **43.03:** scorecard e validação de métricas ainda não implementados.
+- **43.04:** inspeção funcional individual dos 534 requisitos.
+- **43.05:** comprovação de benefícios, prioridades, capacidade e revisão humana.
+- **43.06:** dependências por ID, duplicidades, responsáveis e estimativas validadas, aceite isolado.
+- **44.02:** triagem de histórico/código ainda parcial; 44.03–44.07 e 44.09–44.10 abertos; 44.08 parcialmente evidenciada.
 - **Migração C#:** três scripts PowerShell substituídos por componentes C#, doze scripts restantes aguardam migração segura.
-- **Segurança financeira:** somente PAPER. Não há autorização de REAL/TESTNET, margem, alavancagem, saque, transferência ou ativação automática.
+- **Segurança financeira:** somente PAPER no desenvolvimento; nenhuma autorização de negociação REAL/TESTNET, margem, alavancagem, saque, transferência ou ativação automática.
 
 ## Controle de avanço
 Etapa atual -> próxima -> pendências -> evidências -> testes -> revisão humana -> aceite -> commit. Relatórios automáticos não equivalem a homologação.

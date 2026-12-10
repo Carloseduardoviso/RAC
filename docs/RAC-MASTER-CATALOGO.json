@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "modo": "SOMENTE_LEITURA",
+  "politica": "Catalogo de referencias tecnicas existentes; presenca de codigo nao e homologacao, recomendacao de investimento ou autorizacao para operar.",
+  "total": 9,
+  "estrategias": 4,
+  "modelos": 2,
+  "ferramentas": 3,
+  "homologados": 0,
+  "itens": [
+    {
+      "id": "CAT-EST-001",
+      "categoria": "ESTRATEGIA",
+      "nome": "Avaliador de estrategias",
+      "arquivoFonte": "src/RAC.Application/RacStrategyEvaluator.cs",
+      "origem": "CODIGO_FONTE_EXISTENTE",
+      "estadoVerificacao": "REVISAO_HUMANA_PENDENTE",
+      "criterioAceite": "Revisar codigo, testes e evidencias; homologar separadamente em ambiente isolado.",
+      "homologado": false,
+      "tradingAutorizado": false
+    },
+    {
+      "id": "CAT-EST-002",
+      "categoria": "ESTRATEGIA",
+      "nome": "Candidatos de estrategias de pesquisa",
+      "arquivoFonte": "src/RAC.Application/ResearchStrategyCandidates.cs",
+      "origem": "CODIGO_FONTE_EXISTENTE",
+      "estadoVerificacao": "REVISAO_HUMANA_PENDENTE",
+      "criterioAceite": "Revisar codigo, testes e evidencias; homologar separadamente em ambiente isolado.",
+      "homologado": false,
+      "tradingAutorizado": false
+    },
+    {
+      "id": "CAT-EST-003",
+      "categoria": "ESTRATEGIA",
+      "nome": "Comparacao shadow PAPER",
+      "arquivoFonte": "src/RAC.Application/PaperStrategyShadowComparison.cs",
+      "origem": "CODIGO_FONTE_EXISTENTE",
+      "estadoVerificacao": "REVISAO_HUMANA_PENDENTE",
+      "criterioAceite": "Revisar codigo, testes e evidencias; homologar separadamente em ambiente isolado.",
+      "homologado": false,
+      "tradingAutorizado": false
+    },
+    {
+      "id": "CAT-EST-004",
+      "categoria": "ESTRATEGIA",
+      "nome": "Walk-forward PAPER",
+      "arquivoFonte": "src/RAC.Application/PaperStrategyWalkForward.cs",
+      "origem": "CODIGO_FONTE_EXISTENTE",
+      "estadoVerificacao": "REVISAO_HUMANA_PENDENTE",
+      "criterioAceite": "Revisar codigo, testes e evidencias; homologar separadamente em ambiente isolado.",
+      "homologado": false,
+      "tradingAutorizado": false
+    },
+    {
+      "id": "CAT-MOD-001",
+      "categoria": "MODELO",
+      "nome": "Catalogo da engine de pesquisa",
+      "arquivoFonte": "src/RAC.Application/ResearchEngineCatalog.cs",
+      "origem": "CODIGO_FONTE_EXISTENTE",
+      "estadoVerificacao": "REVISAO_HUMANA_PENDENTE",
+      "criterioAceite": "Revisar codigo, testes e evidencias; homologar separadamente em ambiente isolado.",
+      "homologado": false,
+      "tradingAutorizado": false
+    },
+    {
+      "id": "CAT-MOD-002",
+      "categoria": "MODELO",
+      "nome": "Ranking de estrategias",
+      "arquivoFonte": "src/RAC.Application/GabrielStrategyRanking.cs",
+      "origem": "CODIGO_FONTE_EXISTENTE",
+      "estadoVerificacao": "REVISAO_HUMANA_PENDENTE",
+      "criterioAceite": "Revisar codigo, testes e evidencias; homologar separadamente em ambiente isolado.",
+      "homologado": false,
+      "tradingAutorizado": false
+    },
+    {
+      "id": "CAT-FER-001",
+      "categoria": "FERRAMENTA",
+      "nome": "Catalogo de fontes financeiras",
+      "arquivoFonte": "src/RAC.Application/ValidationChain/FinancialSourceCatalog.cs",
+      "origem": "CODIGO_FONTE_EXISTENTE",
+      "estadoVerificacao": "REVISAO_HUMANA_PENDENTE",
+      "criterioAceite": "Revisar codigo, testes e evidencias; homologar separadamente em ambiente isolado.",
+      "homologado": false,
+      "tradingAutorizado": false
+    },
+    {
+      "id": "CAT-FER-002",
+      "categoria": "FERRAMENTA",
+      "nome": "CLI de catalogo de pesquisa",
+      "arquivoFonte": "src/RAC.HistoryResearch/ResearchStrategyCatalogCli.cs",
+      "origem": "CODIGO_FONTE_EXISTENTE",
+      "estadoVerificacao": "REVISAO_HUMANA_PENDENTE",
+      "criterioAceite": "Revisar codigo, testes e evidencias; homologar separadamente em ambiente isolado.",
+      "homologado": false,
+      "tradingAutorizado": false
+    },
+    {
+      "id": "CAT-FER-003",
+      "categoria": "FERRAMENTA",
+      "nome": "Persistencia de catalogo de pesquisa",
+      "arquivoFonte": "src/RAC.Infrastructure/ResearchStrategyCatalogStore.cs",
+      "origem": "CODIGO_FONTE_EXISTENTE",
+      "estadoVerificacao": "REVISAO_HUMANA_PENDENTE",
+      "criterioAceite": "Revisar codigo, testes e evidencias; homologar separadamente em ambiente isolado.",
+      "homologado": false,
+      "tradingAutorizado": false
+    }
+  ]
+}

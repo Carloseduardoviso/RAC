@@ -49,5 +49,7 @@ jobs:
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- revisar --check
       - name: Validate maturity model with C#
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- maturidade --check
+      - name: Validate capability catalog with C#
+        run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- catalogo --check
       - name: Test
         run: dotnet test RAC.slnx -c Release --no-build --nologo

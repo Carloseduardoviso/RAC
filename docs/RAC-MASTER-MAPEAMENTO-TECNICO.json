@@ -13,6 +13,16 @@
       "limites": "Modelo de oito niveis com criterios pendentes; sem certificacao, aceite ou promocao de maturidade."
     },
     {
+      "id": "43.02",
+      "codigo": [
+        "tools/RAC.MasterCli/MasterCapabilityCatalog.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterCapabilityCatalogTests.cs"
+      ],
+      "limites": "Catalogo de nove referencias de codigo; nao habilita ferramentas ou estrategias, exige homologacao humana."
+    },
+    {
       "id": "43.04",
       "codigo": [
         "tools/RAC.MasterCli/MasterAudit.cs"

@@ -4,8 +4,8 @@
   "fonte": "docs/RAC-MASTER-INVENTARIO.md",
   "politica": "Backlog de verificacao; sem deduplicacao confirmada, estimativas inventadas, aceite, aprovacoes ou operacoes financeiras.",
   "total": 534,
-  "comMapeamentoTecnico": 7,
-  "semMapeamentoTecnico": 527,
+  "comMapeamentoTecnico": 8,
+  "semMapeamentoTecnico": 526,
   "requisitos": [
     {
       "id": "08.16.13",
@@ -15428,22 +15428,27 @@
     },
     {
       "id": "43.02",
-      "descricao": "Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável.",
+      "descricao": "Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: catálogo técnico somente leitura em C# (`MasterCapabilityCatalog.cs`), nove referências de código, relatório `RAC-MASTER-CATALOGO.json`, testes xUnit e verificação CI; homologação e catalogação completa ainda dependem de revisão.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/MasterCapabilityCatalog.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterCapabilityCatalogTests.cs"
+      ],
       "evidencias": [
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
-        "tests/RAC.Tests/MasterMaturityAssessmentTests.cs"
+        "tests/RAC.Tests/MasterCapabilityCatalogTests.cs",
+        "tests/RAC.Tests/MasterMaturityAssessmentTests.cs",
+        "tools/RAC.MasterCli/MasterCapabilityCatalog.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"

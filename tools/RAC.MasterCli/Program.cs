@@ -60,6 +60,12 @@ try {
             var maturity=MasterMaturityAssessment.Analyze(root);
             Console.WriteLine($"Maturidade 43.01: {maturity.niveis.Length} niveis definidos; {maturity.nivelHomologado} homologados por este avaliador; {maturity.totalRequisitos} requisitos sob revisao.");
             break;
+        case "catalogo":
+            var catalogPath=Get("saida",Path.Combine(docs,"RAC-MASTER-CATALOGO.json"));
+            MasterCapabilityCatalog.Generate(root,catalogPath,values.ContainsKey("--check"));
+            var catalog=MasterCapabilityCatalog.Analyze(root);
+            Console.WriteLine($"Catalogo 43.02: {catalog.total} referencias; {catalog.estrategias} estrategias; {catalog.modelos} modelos; {catalog.ferramentas} ferramentas; {catalog.homologados} homologados por esta ferramenta.");
+            break;
         case "validar":
             var (ids,evidences)=MasterEvidenceValidator.Validate(Get("docs",docs));
             Console.WriteLine($"IDs unicos: {ids}; evidencias: {evidences}");
