@@ -199,7 +199,7 @@ Prioridade proposta: P6. Convergência/dependências de referência: 20,21,22,40
 - [ ] 43.02 Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável.
 - [ ] 43.03 Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável.
 - [ ] 43.04 Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: auditor documental em C# com relatório por 534 IDs em `RAC-MASTER-AUDITORIA.json` e evidência em `ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md`; ainda requer revisão funcional e homologação individual.
-- [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável.
+- [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: revisão somente leitura em C# (`MasterPriorityReview.cs`), relatório `RAC-MASTER-REVISAO-PRIORIDADES.json`, testes xUnit e verificação em CI; benefícios, prioridade e decisões ainda requerem evidências e aprovação humana.
 - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; dependências, deduplicação e homologação aguardam revisão.
 
 ## Diretrizes transversais

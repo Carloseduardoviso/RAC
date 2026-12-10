@@ -48,6 +48,12 @@ try {
             var backlog=MasterGapBacklog.Analyze(root);
             Console.WriteLine($"Backlog 43.06: {backlog.total} itens; {backlog.comMapeamentoTecnico} com mapeamento tecnico; revisao humana obrigatoria.");
             break;
+        case "revisar":
+            var reviewPath=Get("saida",Path.Combine(docs,"RAC-MASTER-REVISAO-PRIORIDADES.json"));
+            MasterPriorityReview.Generate(root,reviewPath,values.ContainsKey("--check"));
+            var review=MasterPriorityReview.Analyze(root);
+            Console.WriteLine($"Revisao 43.05: {review.total} requisitos; {review.semBeneficioComprovado} sem beneficio comprovado; aprovacao humana obrigatoria.");
+            break;
         case "validar":
             var (ids,evidences)=MasterEvidenceValidator.Validate(Get("docs",docs));
             Console.WriteLine($"IDs unicos: {ids}; evidencias: {evidences}");

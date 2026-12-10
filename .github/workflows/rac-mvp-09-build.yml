@@ -45,5 +45,7 @@ jobs:
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- auditar --check
       - name: Validate master gaps backlog with C#
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- lacunas --check
+      - name: Validate priority review with C#
+        run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- revisar --check
       - name: Test
         run: dotnet test RAC.slnx -c Release --no-build --nologo

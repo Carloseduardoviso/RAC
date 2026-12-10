@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 175; registros extraidos: 1923.
+Documentos: 176; registros extraidos: 1929.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1350,7 +1350,7 @@ Documentos: 175; registros extraidos: 1923.
 - L199: - [ ] 43.02 Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável.
 - L200: - [ ] 43.03 Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável.
 - L201: - [ ] 43.04 Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: auditor documental em C# com relatório por 534 IDs em `RAC-MASTER-AUDITORIA.json` e evidência em `ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md`; ainda requer revisão funcional e homologação individual.
-- L202: - [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável.
+- L202: - [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: revisão somente leitura em C# (`MasterPriorityReview.cs`), relatório `RAC-MASTER-REVISAO-PRIORIDADES.json`, testes xUnit e verificação em CI; benefícios, prioridade e decisões ainda requerem evidências e aprovação humana.
 - L203: - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; dependências, deduplicação e homologação aguardam revisão.
 - L205: ## Diretrizes transversais
 
@@ -1364,6 +1364,15 @@ Documentos: 175; registros extraidos: 1923.
 - L15: ## Escopo e limites
 - L23: ## Comandos
 - L31: ## Próxima revisão humana/técnica
+
+## [docs/ETAPA-43-05-REVISAO-PRIORIDADES.md](../docs/ETAPA-43-05-REVISAO-PRIORIDADES.md)
+
+- L1: # RAC — Etapa 43.05: revisao periodica de prioridades e beneficios (parcial)
+- L5: ## Entrega
+- L7: - docs/RAC-MASTER-REVISAO-PRIORIDADES.json apresenta os 534 requisitos, prioridades propostas do backlog, evidencias de beneficios e pontos de decisao ainda pendentes.
+- L8: - Todos os beneficios nao documentados ficam como NAO_COMPROVADO e a recomendacao e REVISAR. Nenhum item recebe aprovado=true, nem e marcada uma subetapa como concluida.
+- L12: ## Uso
+- L16: ## Pendencias
 
 ## [docs/ETAPA-43-06-BACKLOG-LACUNAS.md](../docs/ETAPA-43-06-BACKLOG-LACUNAS.md)
 
@@ -2407,13 +2416,13 @@ Documentos: 175; registros extraidos: 1923.
 - L5: ## Etapa atual
 - L8: ## Próxima etapa priorizada
 - L11: ## Pendências principais
-- L12: - **43.04:** inspecionar comportamento real e evidências para os 534 requisitos; nenhuma homologação automática.
-- L13: - **43.06:** completar e revisar responsáveis, estimativas, deduplicação, dependências, testes e homologação isolada.
-- L14: - **43.01–43.03 e 43.05:** ainda sem homologação documentada nesta auditoria.
-- L15: - **44.02:** triagem heurística implementada, mas sem cobertura de todo histórico e inspeção exaustiva do código.
-- L16: - **44.03–44.07 e 44.09–44.10:** governança futura aberta; 44.08 parcialmente evidenciada.
-- L17: - **Migração C#:** três scripts migrados com testes; 12 scripts administrativos e operacionais pendentes.
-- L20: ## Controle de avanço
+- L12: - **43.01–43.03:** sem homologação completa registrada.
+- L13: - **43.04:** revisão funcional e evidências individuais de todos os 534 requisitos.
+- L14: - **43.05:** validação de benefícios, custo, capacidade, decisão humana e revisão periódica.
+- L15: - **43.06:** responsáveis, estimativas, dependências, duplicidades, testes e homologação isolada.
+- L16: - **44.02:** triagem heurística sem cobertura integral do histórico e código existente.
+- L17: - **44.03–44.07 e 44.09–44.10:** governança futura ainda aberta; 44.08 possui evidências locais parciais.
+- L21: ## Controle de avanço
 
 ## [README.md](../README.md)
 

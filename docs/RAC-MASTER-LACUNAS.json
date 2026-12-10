@@ -4,8 +4,8 @@
   "fonte": "docs/RAC-MASTER-INVENTARIO.md",
   "politica": "Backlog de verificacao; sem deduplicacao confirmada, estimativas inventadas, aceite, aprovacoes ou operacoes financeiras.",
   "total": 534,
-  "comMapeamentoTecnico": 5,
-  "semMapeamentoTecnico": 529,
+  "comMapeamentoTecnico": 6,
+  "semMapeamentoTecnico": 528,
   "requisitos": [
     {
       "id": "08.16.13",
@@ -13066,21 +13066,26 @@
     },
     {
       "id": "43.05",
-      "descricao": "Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável.",
+      "descricao": "Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: revisão somente leitura em C# (`MasterPriorityReview.cs`), relatório `RAC-MASTER-REVISAO-PRIORIDADES.json`, testes xUnit e verificação em CI; benefícios, prioridade e decisões ainda requerem evidências e aprovação humana.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/MasterPriorityReview.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterPriorityReviewTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-24-43-PLANO-DIRETOR.md"
+        "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "tests/RAC.Tests/MasterPriorityReviewTests.cs",
+        "tools/RAC.MasterCli/MasterPriorityReview.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -13107,6 +13112,7 @@
       "evidencias": [
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
         "tests/RAC.Tests/MasterGapBacklogTests.cs",
+        "tests/RAC.Tests/MasterPriorityReviewTests.cs",
         "tools/RAC.MasterCli/MasterGapBacklog.cs",
         "tools/RAC.MasterCli/Program.cs"
       ],
