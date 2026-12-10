@@ -33,6 +33,8 @@ test('dossier avoids unsafe approval controls and shows persisted evidence',()=>
  assert.match(script,/fetch\('\/api\/paper\/recovery-decision',\{method:'POST',credentials:'same-origin'/);
  assert.match(script,/'X-RAC-CSRF':'1'/);
  assert.match(script,/data\.recorded!==true \|\| data\.unlockPermitted!==false \|\| data\.paperRunning!==false \|\| data\.realOrdersEnabled!==false/);
+ assert.match(script,/data\.duplicate===true/);
+ assert.match(api,/duplicate = receipt\.Duplicate/);
  assert.match(api,/app\.MapPost\("\/api\/paper\/recovery-decision"[\s\S]*?unlockPermitted = false, paperRunning = false, realOrdersEnabled = false[\s\S]*?\}\)\.RequireAuthorization\("RacRiskReviewer"\)/);
 });
 

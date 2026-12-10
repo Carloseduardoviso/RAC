@@ -20,7 +20,9 @@ async function recordDecision(recommendation){
   if(data.recorded!==true || data.unlockPermitted!==false || data.paperRunning!==false || data.realOrdersEnabled!==false)
    throw new Error('Resposta inesperada. Consulte o historico antes de repetir.');
   field('justification').value='';
-  text('decisionNotice','Recomendacao registrada. Trava preservada.');
+  text('decisionNotice',data.duplicate===true
+   ? 'Recomendacao ja registrada. Nenhuma nova alteracao; trava preservada.'
+   : 'Recomendacao registrada. Trava preservada.');
   await refresh();
  }catch(error){text('decisionNotice',error.message);}
  finally{field('refresh').disabled=false;}

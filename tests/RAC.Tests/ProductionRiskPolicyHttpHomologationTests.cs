@@ -244,7 +244,39 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
             Assert.True(receipt.GetProperty("recorded").GetBoolean());
             Assert.False(receipt.GetProperty("unlockPermitted").GetBoolean());
             Assert.False(receipt.GetProperty("realOrdersEnabled").GetBoolean());
-            Assert.Equal(HttpStatusCode.OK, (await admin.Post("/api/paper/recovery-decision", decision)).StatusCode);
+            Assert.False(receipt.GetProperty("duplicate").GetBoolean());
+            // A retry of the same authenticated POST must not create a second audit event.
+            using (var retry = await reviewer.Post("/api/paper/recovery-decision", decision))
+            {
+                Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+                var retryReceipt = await retry.Content.ReadFromJsonAsync<JsonElement>();
+                Assert.True(retryReceipt.GetProperty("recorded").GetBoolean());
+                Assert.True(retryReceipt.GetProperty("duplicate").GetBoolean());
+                Assert.False(retryReceipt.GetProperty("unlockPermitted").GetBoolean());
+                Assert.False(retryReceipt.GetProperty("paperRunning").GetBoolean());
+                Assert.False(retryReceipt.GetProperty("realOrdersEnabled").GetBoolean());
+            }
+            // Concurrent retries through the API or Web proxy must collapse to one event.
+            var concurrent = await Task.WhenAll(Enumerable.Range(0, 4)
+                .Select(_ => reviewer.Post("/api/paper/recovery-decision", decision)));
+            foreach (var response in concurrent)
+            {
+                using (response)
+                {
+                    Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                    var concurrentReceipt = await response.Content.ReadFromJsonAsync<JsonElement>();
+                    Assert.True(concurrentReceipt.GetProperty("recorded").GetBoolean());
+                    Assert.True(concurrentReceipt.GetProperty("duplicate").GetBoolean());
+                    Assert.False(concurrentReceipt.GetProperty("unlockPermitted").GetBoolean());
+                    Assert.False(concurrentReceipt.GetProperty("realOrdersEnabled").GetBoolean());
+                }
+            }
+            using (var adminReceipt = await admin.Post("/api/paper/recovery-decision", decision))
+            {
+                Assert.Equal(HttpStatusCode.OK, adminReceipt.StatusCode);
+                Assert.False((await adminReceipt.Content.ReadFromJsonAsync<JsonElement>())
+                    .GetProperty("duplicate").GetBoolean());
+            }
             await using (var db = new RacDbContext(options))
             {
                 var account = await db.PaperAccounts.AsNoTracking().SingleAsync(x => x.Id == 1);

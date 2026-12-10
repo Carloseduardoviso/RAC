@@ -12,7 +12,8 @@ namespace RAC.Api.Services;
 public sealed class PaperRecoveryDecisionService(IDbContextFactory<RacDbContext> factory, IAuthorizationService authorization)
 {
     public sealed record Decision(string Recommendation, string Justification, string AccountVersion);
-    public async Task RecordAsync(ClaimsPrincipal principal, Decision decision, CancellationToken ct)
+    public sealed record Receipt(bool Recorded, bool Duplicate);
+    public async Task<Receipt> RecordAsync(ClaimsPrincipal principal, Decision decision, CancellationToken ct)
     {
         var reviewer=principal.Identity?.Name;
         var reviewerId=principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -63,10 +64,11 @@ public sealed class PaperRecoveryDecisionService(IDbContextFactory<RacDbContext>
             .AsNoTracking().AnyAsync(x =>
             x.EventType == "PAPER_RECOVERY_DECISION" &&
             x.Description.Contains(idempotencyKey), ct))
-            return;
+            return new Receipt(Recorded: true, Duplicate: true);
         db.AuditEvents.Add(new AuditEvent { EventType="PAPER_RECOVERY_DECISION",
             Description=auditDescription });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        return new Receipt(Recorded: true, Duplicate: false);
     }
 }

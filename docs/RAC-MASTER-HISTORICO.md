@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 167; registros extraidos: 1879.
+Documentos: 168; registros extraidos: 1883.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2326,6 +2326,13 @@ Documentos: 167; registros extraidos: 1879.
 - L1: # MVP 1.6.3.7 - Idempotencia e limite da auditoria PAPER
 - L8: - Dois novos testes em banco SQL LocalDB descartavel: repeticao do mesmo revisor/revisor distinto; excesso realista de evidencias por multiplas posicoes. A primeira execucao encontrou erro no fixture acima de 500 caracteres em `PaperAccount.RiskReason`, corrigido sem alterar esquema da aplicacao.
 - L9: - Validacao de integracao selecionada: `dotnet test tests/RAC.Tests/RAC.Tests.csproj --no-restore --filter 'FullyQualifiedName~PaperRecoveryDecisionServiceTests|FullyQualifiedName~ProductionRiskPolicyHttpHomologationTests' --verbosity quiet`: **9 aprovados, 0 falhas, 0 ignorados**. Nao constitui regressao completa ou homologacao operacional.
+
+## [docs/MVP-1.6.3.8-HTTP-IDEMPOTENCIA-PAPER.md](../docs/MVP-1.6.3.8-HTTP-IDEMPOTENCIA-PAPER.md)
+
+- L1: # MVP 1.6.3.8 - Retentativas HTTP idempotentes na revisao PAPER
+- L7: - Homologacao HTTP contra API direta e proxy Web em bancos SQL descartaveis: retentativa sequencial, quatro retentativas HTTP simultaneas, revisor independente, estado bloqueado, saldo e versao imutaveis, inexistencia de ordens Testnet e evidencias auditadas.
+- L8: - Validacao: `node --test tests/frontend/paper-risk-review.test.js` (3 aprovados); `dotnet test tests/RAC.Tests/RAC.Tests.csproj --no-restore --filter 'FullyQualifiedName~PaperRecoveryDecisionServiceTests|FullyQualifiedName~ProductionRiskPolicyHttpHomologationTests' --verbosity quiet` (9 aprovados), sem falhas.
+- L9: - Limite de aceite: testes selecionados, nao regressao integral; nenhuma autorizacao operacional, de ordens reais ou desbloqueio do PAPER.
 
 ## [docs/OPERACAO-RISCO.md](../docs/OPERACAO-RISCO.md)
 

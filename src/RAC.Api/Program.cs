@@ -598,10 +598,13 @@ app.MapPost("/api/paper/recovery-decision", async (
     http.Response.Headers.CacheControl = "no-store";
     try
     {
-        await service.RecordAsync(user, decision, ct);
-        return Results.Ok(new { recorded = true, recommendation = decision.Recommendation,
+        var receipt = await service.RecordAsync(user, decision, ct);
+        return Results.Ok(new { recorded = receipt.Recorded, duplicate = receipt.Duplicate,
+            recommendation = decision.Recommendation,
             unlockPermitted = false, paperRunning = false, realOrdersEnabled = false,
-            message = "Recomendacao registrada para auditoria. Nenhuma alteracao operacional foi executada." });
+            message = receipt.Duplicate
+                ? "Recomendacao ja registrada para esta revisao. Nenhuma alteracao operacional foi executada."
+                : "Recomendacao registrada para auditoria. Nenhuma alteracao operacional foi executada." });
     }
     catch (UnauthorizedAccessException) { return Results.Forbid(); }
     catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
