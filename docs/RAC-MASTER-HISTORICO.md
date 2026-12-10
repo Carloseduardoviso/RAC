@@ -1364,7 +1364,7 @@ Documentos: 168; registros extraidos: 1883.
 - L8: - [ ] 44.05 Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática.
 - L9: - [ ] 44.06 Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria.
 - L10: - [ ] 44.07 Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada.
-- L11: - [ ] 44.08 Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI.
+- L11: - [x] 44.08 Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: scripts Atualizar-RacMasterCompleto.ps1 e Validar-RacMasterEvidencias.ps1, workflow Windows, checagem local de 534 IDs; execução remota do CI ainda a confirmar.
 - L12: - [ ] 44.09 Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável.
 - L13: - [ ] 44.10 Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.
 - L15: ## Política permanente

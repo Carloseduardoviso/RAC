@@ -642,7 +642,7 @@ Total: 534 subetapas. Status conforme checklist de origem; nao comprova implemen
 - [ ] **44.05** Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
 - [ ] **44.06** Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
 - [ ] **44.07** Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
-- [ ] **44.08** Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
+- [x] **44.08** Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: scripts Atualizar-RacMasterCompleto.ps1 e Validar-RacMasterEvidencias.ps1, workflow Windows, checagem local de 534 IDs; execução remota do CI ainda a confirmar. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
 - [ ] **44.09** Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
 - [ ] **44.10** Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))
 

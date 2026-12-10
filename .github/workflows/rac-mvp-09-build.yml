@@ -31,6 +31,9 @@ jobs:
       - name: Validate master plan
         shell: powershell
         run: .\tools\Atualizar-RacMasterCompleto.ps1 -Check
+      - name: Validate master plan evidence links
+        shell: powershell
+        run: .\tools\Validar-RacMasterEvidencias.ps1 -Check
       - name: Frontend tests
         run: node --test tests/frontend/*.test.js
       - name: Restore
