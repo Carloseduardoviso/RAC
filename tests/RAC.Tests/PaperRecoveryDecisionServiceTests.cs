@@ -128,6 +128,62 @@ public sealed class PaperRecoveryDecisionServiceTests
         }
     }
 
+    [Theory]
+    [InlineData("testnet-enabled")]
+    [InlineData("testnet-order")]
+    [InlineData("invalid-position")]
+    public async Task Unsafe_execution_or_position_evidence_rejects_recovery_review(string scenario)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var options = Options();
+        try
+        {
+            await using (var db = new RacDbContext(options))
+            {
+                await db.Database.EnsureCreatedAsync();
+                db.PaperAccounts.Add(new PaperAccount { Id = 1, Running = false,
+                    RiskLocked = true, CashBrl = 79m });
+                if (scenario == "testnet-enabled")
+                    db.TestnetExecutionStates.Add(new TestnetExecutionState { Id = 1, Enabled = true });
+                if (scenario == "testnet-order")
+                    db.TestnetOrders.Add(new TestnetOrderRecord
+                    {
+                        PaperFillId = 1, Symbol = "BTCUSDT", Side = "BUY",
+                        ClientOrderId = "isolated-review-test", CreatedUtc = DateTimeOffset.UtcNow
+                    });
+                if (scenario == "invalid-position")
+                    db.PaperPositions.Add(new PaperPosition
+                    {
+                        Symbol = "BTCUSDT", Quantity = 0m, EntryPriceBrl = 1m,
+                        StopPriceBrl = 1m, LastPriceBrl = 1m
+                    });
+                await db.SaveChangesAsync();
+            }
+            string version;
+            await using (var db = new RacDbContext(options))
+                version = Convert.ToBase64String(
+                    (await db.PaperAccounts.AsNoTracking().SingleAsync()).RowVersion);
+            var service = new PaperRecoveryDecisionService(new Factory(options), Authorization());
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.RecordAsync(
+                Principal(RacRoles.RiskReviewer),
+                new("KEEP_LOCKED", "Manter bloqueio ate investigar evidencia inconsistente.", version),
+                CancellationToken.None));
+
+            await using var verify = new RacDbContext(options);
+            var account = await verify.PaperAccounts.AsNoTracking().SingleAsync();
+            Assert.True(account.RiskLocked);
+            Assert.False(account.Running);
+            Assert.Equal(79m, account.CashBrl);
+            Assert.Equal(version, Convert.ToBase64String(account.RowVersion));
+            Assert.Empty(await verify.AuditEvents.ToArrayAsync());
+        }
+        finally
+        {
+            await using var cleanup = new RacDbContext(options);
+            await cleanup.Database.EnsureDeletedAsync();
+        }
+    }
+
     private static DbContextOptions<RacDbContext> Options() => new DbContextOptionsBuilder<RacDbContext>()
         .UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_RECOVERY_DECISION_" +
             Guid.NewGuid().ToString("N") + ";Integrated Security=True;Encrypt=True;TrustServerCertificate=True")

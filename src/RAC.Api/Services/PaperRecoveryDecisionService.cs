@@ -32,6 +32,11 @@ public sealed class PaperRecoveryDecisionService(IDbContextFactory<RacDbContext>
         var testnet=await db.TestnetExecutionStates.AsNoTracking()
             .SingleOrDefaultAsync(x=>x.Id==1,ct);
         var testnetOrders=await db.TestnetOrders.CountAsync(ct);
+        // Refuse advice when TESTNET activity or invalid positions make the snapshot unsafe.
+        if (testnet?.Enabled == true || testnetOrders != 0)
+            throw new InvalidOperationException("Testnet activity prevents PAPER recovery review.");
+        if (positions.Any(x => x.Quantity <= 0m || string.IsNullOrWhiteSpace(x.Symbol)))
+            throw new InvalidOperationException("Invalid PAPER position evidence.");
         db.AuditEvents.Add(new AuditEvent { EventType="PAPER_RECOVERY_DECISION",
             Description=JsonSerializer.Serialize(new {
                 reviewer, reviewerId=principal.FindFirst(ClaimTypes.NameIdentifier)?.Value,

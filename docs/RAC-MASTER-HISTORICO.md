@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 165; registros extraidos: 1873.
+Documentos: 166; registros extraidos: 1876.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2314,6 +2314,12 @@ Documentos: 165; registros extraidos: 1873.
 ## [docs/MVP-1.6.3.5-RESTORE.md](../docs/MVP-1.6.3.5-RESTORE.md)
 
 - L1: # MVP 1.6.3.5 - Restore isolado
+
+## [docs/MVP-1.6.3.6-REVISAO-PAPER-SEGURA.md](../docs/MVP-1.6.3.6-REVISAO-PAPER-SEGURA.md)
+
+- L1: # MVP 1.6.3.6 — Veto a evidências inseguras na revisão PAPER
+- L8: - Validação local em `DESKTOP-MI73RHO`: `dotnet test tests/RAC.Tests/RAC.Tests.csproj --no-restore --filter 'FullyQualifiedName~PaperRecoveryDecisionServiceTests|FullyQualifiedName~ProductionRiskPolicyHttpHomologationTests' --verbosity quiet`: **7 aprovados, 0 falhas, 0 ignorados**. Esse resultado não é uma regressão integral.
+- L9: - Próxima verificação: avaliar duplicidade/idempotência da auditoria e limites de comprimento de evidências; manter PAPER bloqueado até revisão humana independente, sem habilitar Testnet/REAL.
 
 ## [docs/OPERACAO-RISCO.md](../docs/OPERACAO-RISCO.md)
 
