@@ -37,6 +37,12 @@ jobs:
       - name: Test improvement registry
         shell: powershell
         run: .\tests\powershell\Registrar-RacMelhoria.Tests.ps1
+      - name: Test improvement deduplication
+        shell: powershell
+        run: .\tests\powershell\Triar-RacMelhorias.Tests.ps1
+      - name: Validate improvement triage
+        shell: powershell
+        run: .\tools\Triar-RacMelhorias.ps1 -Check
       - name: Frontend tests
         run: node --test tests/frontend/*.test.js
       - name: Restore

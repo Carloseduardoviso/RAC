@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 169; registros extraidos: 1888.
+Documentos: 170; registros extraidos: 1891.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1362,11 +1362,17 @@ Documentos: 169; registros extraidos: 1888.
 - L12: ## Testes locais
 - L18: ## Limites e próximos itens
 
+## [docs/ETAPA-44-02-TRIAGEM-PARCIAL.md](../docs/ETAPA-44-02-TRIAGEM-PARCIAL.md)
+
+- L1: # Etapa 44.02 — Triagem local inicial de duplicidades (parcial)
+- L8: - Testes isolados `tests/powershell/Triar-RacMelhorias.Tests.ps1`: vínculo válido, duplicidade, vínculo inexistente, ausência de correspondência, verificação do relatório, preservação do registro.
+- L9: - Limitações: a análise textual é apenas heurística, não identifica todas as duplicidades semânticas e não equivale a inspeção do código existente. Ainda não contempla integralmente requisitos históricos antigos (01–10). Essas lacunas impedem considerar a subetapa 44.02 concluída integralmente.
+
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
 - L1: # Etapa 44 — Gestão permanente de melhorias futuras
 - L4: - [x] 44.01 Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID. Implementação local: `tools/Registrar-RacMelhoria.ps1`, `docs/RAC-MELHORIAS-REGISTRO.json`, testes de gravação, DryRun e concorrência em `tests/powershell/Registrar-RacMelhoria.Tests.ps1`; CI remoto e interface Web ainda não homologados.
-- L5: - [ ] 44.02 Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos.
+- L5: - [ ] 44.02 Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos. Parcial: verificação local heurística do inventário 08.16.13+, 10.21+ e 11–44, com vínculos explícitos, títulos repetidos, candidatos textuais e relatório em `RAC-MELHORIAS-TRIAGEM.json`; ainda falta cruzamento com código e requisitos antigos completos, além de revisão humana.
 - L6: - [ ] 44.03 Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar.
 - L7: - [ ] 44.04 Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária.
 - L8: - [ ] 44.05 Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática.
