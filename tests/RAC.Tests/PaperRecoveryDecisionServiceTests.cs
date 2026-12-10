@@ -63,7 +63,9 @@ public sealed class PaperRecoveryDecisionServiceTests
             verify.AuditEvents.Add(new AuditEvent { EventType = "PAPER_RISK_LOCK", Description = "Original incident", CreatedUtc = DateTimeOffset.UtcNow.AddDays(-1) });
             await verify.SaveChangesAsync();
             for (var i = 0; i < 5; i++)
-                await service.RecordAsync(principal, new("KEEP_LOCKED", "Preserve lock pending independent review.", version), CancellationToken.None);
+                await service.RecordAsync(principal,
+                    new("KEEP_LOCKED", "Preserve lock pending independent review " + i + ".", version),
+                    CancellationToken.None);
             var dossier = await new PaperRiskReviewService(new Factory(options)).SnapshotAsync(CancellationToken.None);
             Assert.Contains(dossier.Incidents, x => x.Type == "PAPER_RISK_LOCK" && x.Description == "Original incident");
             Assert.Equal(5, dossier.Incidents.Count(x => x.Type == "PAPER_RECOVERY_DECISION"));
@@ -176,6 +178,97 @@ public sealed class PaperRecoveryDecisionServiceTests
             Assert.Equal(79m, account.CashBrl);
             Assert.Equal(version, Convert.ToBase64String(account.RowVersion));
             Assert.Empty(await verify.AuditEvents.ToArrayAsync());
+        }
+        finally
+        {
+            await using var cleanup = new RacDbContext(options);
+            await cleanup.Database.EnsureDeletedAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Identical_review_retry_is_idempotent_but_distinct_reviewers_are_preserved()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var options = Options();
+        try
+        {
+            await using (var db = new RacDbContext(options))
+            {
+                await db.Database.EnsureCreatedAsync();
+                db.PaperAccounts.Add(new PaperAccount { Id = 1, Running = false,
+                    RiskLocked = true, CashBrl = 79m });
+                await db.SaveChangesAsync();
+            }
+            string version;
+            await using (var db = new RacDbContext(options))
+                version = Convert.ToBase64String(
+                    (await db.PaperAccounts.AsNoTracking().SingleAsync()).RowVersion);
+            var reviewer = Principal(RacRoles.RiskReviewer);
+            var otherReviewer = Principal(RacRoles.RiskReviewer);
+            var service = new PaperRecoveryDecisionService(new Factory(options), Authorization());
+            var decision = new PaperRecoveryDecisionService.Decision("KEEP_LOCKED",
+                "Preservar bloqueio para auditoria independente.", version);
+            await service.RecordAsync(reviewer, decision, CancellationToken.None);
+            await service.RecordAsync(reviewer, decision, CancellationToken.None);
+            await service.RecordAsync(otherReviewer, decision, CancellationToken.None);
+
+            await using var verify = new RacDbContext(options);
+            var events = await verify.AuditEvents.AsNoTracking().OrderBy(x => x.Id).ToArrayAsync();
+            Assert.Equal(2, events.Length);
+            Assert.All(events, x => Assert.True(x.Description.Length <= 4000));
+            var keys = events.Select(x => System.Text.Json.JsonDocument.Parse(x.Description))
+                .ToArray();
+            try
+            {
+                Assert.NotEqual(keys[0].RootElement.GetProperty("idempotencyKey").GetString(),
+                    keys[1].RootElement.GetProperty("idempotencyKey").GetString());
+            }
+            finally { foreach (var key in keys) key.Dispose(); }
+            var account = await verify.PaperAccounts.AsNoTracking().SingleAsync();
+            Assert.True(account.RiskLocked);
+            Assert.False(account.Running);
+            Assert.Equal(version, Convert.ToBase64String(account.RowVersion));
+        }
+        finally
+        {
+            await using var cleanup = new RacDbContext(options);
+            await cleanup.Database.EnsureDeletedAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Oversized_audit_evidence_is_rejected_without_writing_or_unlocking()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var options = Options();
+        try
+        {
+            await using (var db = new RacDbContext(options))
+            {
+                await db.Database.EnsureCreatedAsync();
+                db.PaperAccounts.Add(new PaperAccount { Id = 1, Running = false,
+                    RiskLocked = true, RiskReason = new string('R', 500) });
+                for (var i = 0; i < 35; i++)
+                    db.PaperPositions.Add(new PaperPosition
+                    {
+                        Symbol = $"ASSET{i:D2}USDT", Quantity = 1m,
+                        EntryPriceBrl = 1m, StopPriceBrl = 1m, LastPriceBrl = 1m
+                    });
+                await db.SaveChangesAsync();
+            }
+            string version;
+            await using (var db = new RacDbContext(options))
+                version = Convert.ToBase64String(
+                    (await db.PaperAccounts.AsNoTracking().SingleAsync()).RowVersion);
+            var service = new PaperRecoveryDecisionService(new Factory(options), Authorization());
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.RecordAsync(
+                Principal(RacRoles.RiskReviewer),
+                new("KEEP_LOCKED", "Analisar evidencias extensas antes de decidir.", version),
+                CancellationToken.None));
+            await using var verify = new RacDbContext(options);
+            Assert.Empty(await verify.AuditEvents.ToArrayAsync());
+            Assert.True((await verify.PaperAccounts.AsNoTracking().SingleAsync()).RiskLocked);
         }
         finally
         {

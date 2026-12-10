@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
@@ -13,7 +15,9 @@ public sealed class PaperRecoveryDecisionService(IDbContextFactory<RacDbContext>
     public async Task RecordAsync(ClaimsPrincipal principal, Decision decision, CancellationToken ct)
     {
         var reviewer=principal.Identity?.Name;
+        var reviewerId=principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if(principal.Identity?.IsAuthenticated!=true || string.IsNullOrWhiteSpace(reviewer) ||
+           string.IsNullOrWhiteSpace(reviewerId) ||
            !(await authorization.AuthorizeAsync(principal,null,"RacRiskReviewer")).Succeeded)
             throw new UnauthorizedAccessException();
         if(decision.Recommendation is not ("KEEP_LOCKED" or "REQUEST_RECOVERY_REVIEW") ||
@@ -37,15 +41,31 @@ public sealed class PaperRecoveryDecisionService(IDbContextFactory<RacDbContext>
             throw new InvalidOperationException("Testnet activity prevents PAPER recovery review.");
         if (positions.Any(x => x.Quantity <= 0m || string.IsNullOrWhiteSpace(x.Symbol)))
             throw new InvalidOperationException("Invalid PAPER position evidence.");
+        var justification = decision.Justification.Trim();
+        // Identical decisions from the same authenticated reviewer are one logical
+        // request for a given account version. Distinct reviewers remain independent.
+        var idempotencyKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+            JsonSerializer.Serialize(new { reviewerId, decision.AccountVersion,
+                decision.Recommendation, justification }))));
+        var auditDescription = JsonSerializer.Serialize(new {
+            reviewer, reviewerId, decision.Recommendation, justification,
+            decision.AccountVersion, accountId=account.Id,
+            paperRunning=account.Running, paperRiskLocked=account.RiskLocked,
+            riskReason=account.RiskReason, positions,
+            testnetEnabled=testnet?.Enabled??false, testnetOrders,
+            unlockPermitted=false, executionAuthorized=false, idempotencyKey });
+        // AuditEvents.Description is nvarchar(4000): reject, never silently truncate.
+        if (auditDescription.Length > 4000)
+            throw new InvalidOperationException("PAPER recovery evidence exceeds audit storage limit.");
+        // Lock the audit table while checking duplicates to serialize competing reviewers.
+        // This operation has no financial side effects.
+        if (await db.AuditEvents.FromSqlRaw("SELECT * FROM rac.AuditEvents WITH (UPDLOCK, HOLDLOCK)")
+            .AsNoTracking().AnyAsync(x =>
+            x.EventType == "PAPER_RECOVERY_DECISION" &&
+            x.Description.Contains(idempotencyKey), ct))
+            return;
         db.AuditEvents.Add(new AuditEvent { EventType="PAPER_RECOVERY_DECISION",
-            Description=JsonSerializer.Serialize(new {
-                reviewer, reviewerId=principal.FindFirst(ClaimTypes.NameIdentifier)?.Value,
-                decision.Recommendation, justification=decision.Justification.Trim(),
-                decision.AccountVersion, accountId=account.Id,
-                paperRunning=account.Running, paperRiskLocked=account.RiskLocked,
-                riskReason=account.RiskReason, positions,
-                testnetEnabled=testnet?.Enabled??false, testnetOrders,
-                unlockPermitted=false, executionAuthorized=false }) });
+            Description=auditDescription });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
     }

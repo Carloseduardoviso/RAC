@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 166; registros extraidos: 1876.
+Documentos: 167; registros extraidos: 1879.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2320,6 +2320,12 @@ Documentos: 166; registros extraidos: 1876.
 - L1: # MVP 1.6.3.6 — Veto a evidências inseguras na revisão PAPER
 - L8: - Validação local em `DESKTOP-MI73RHO`: `dotnet test tests/RAC.Tests/RAC.Tests.csproj --no-restore --filter 'FullyQualifiedName~PaperRecoveryDecisionServiceTests|FullyQualifiedName~ProductionRiskPolicyHttpHomologationTests' --verbosity quiet`: **7 aprovados, 0 falhas, 0 ignorados**. Esse resultado não é uma regressão integral.
 - L9: - Próxima verificação: avaliar duplicidade/idempotência da auditoria e limites de comprimento de evidências; manter PAPER bloqueado até revisão humana independente, sem habilitar Testnet/REAL.
+
+## [docs/MVP-1.6.3.7-IDEMPOTENCIA-AUDITORIA-PAPER.md](../docs/MVP-1.6.3.7-IDEMPOTENCIA-AUDITORIA-PAPER.md)
+
+- L1: # MVP 1.6.3.7 - Idempotencia e limite da auditoria PAPER
+- L8: - Dois novos testes em banco SQL LocalDB descartavel: repeticao do mesmo revisor/revisor distinto; excesso realista de evidencias por multiplas posicoes. A primeira execucao encontrou erro no fixture acima de 500 caracteres em `PaperAccount.RiskReason`, corrigido sem alterar esquema da aplicacao.
+- L9: - Validacao de integracao selecionada: `dotnet test tests/RAC.Tests/RAC.Tests.csproj --no-restore --filter 'FullyQualifiedName~PaperRecoveryDecisionServiceTests|FullyQualifiedName~ProductionRiskPolicyHttpHomologationTests' --verbosity quiet`: **9 aprovados, 0 falhas, 0 ignorados**. Nao constitui regressao completa ou homologacao operacional.
 
 ## [docs/OPERACAO-RISCO.md](../docs/OPERACAO-RISCO.md)
 
