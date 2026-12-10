@@ -10,10 +10,10 @@
     "comReferenciasDeCodigo": 0,
     "comMencoesIdEmCodigo": 1,
     "comDocumentacaoReferenciada": 0,
-    "semReferenciasDiretas": 529,
+    "semReferenciasDiretas": 528,
     "revisaoPendente": 534,
     "comprovadosHomologados": 0,
-    "comCodigoETesteMapeados": 4
+    "comCodigoETesteMapeados": 5
   },
   "requisitos": [
     {
@@ -8903,6 +8903,11 @@
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
         },
         {
+          "path": "tests/RAC.Tests/MasterGapBacklogTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
           "path": "tools/RAC.MasterCli/MasterAudit.cs",
           "tipo": "CODIGO_MAPEADO",
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
@@ -8930,16 +8935,31 @@
     {
       "id": "43.06",
       "etapa": 43,
-      "descricao": "Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.",
+      "descricao": "Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; dependências, deduplicação e homologação aguardam revisão.",
       "origem": "ETAPA-24-43-PLANO-DIRETOR.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "SEM_EVIDENCIA_DIRETA",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-24-43-PLANO-DIRETOR.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterGapBacklogTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tools/RAC.MasterCli/MasterGapBacklog.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tools/RAC.MasterCli/Program.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true

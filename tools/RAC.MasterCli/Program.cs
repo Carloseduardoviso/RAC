@@ -42,6 +42,12 @@ try {
             var audit=MasterAudit.Analyze(root);
             Console.WriteLine($"Auditoria mestre: {audit.resumo.total} itens; {audit.resumo.checklistMarcado} marcados; {audit.resumo.revisaoPendente} aguardam revisao independente.");
             break;
+        case "lacunas":
+            var gapPath=Get("saida",Path.Combine(docs,"RAC-MASTER-LACUNAS.json"));
+            MasterGapBacklog.Generate(root,gapPath,values.ContainsKey("--check"));
+            var backlog=MasterGapBacklog.Analyze(root);
+            Console.WriteLine($"Backlog 43.06: {backlog.total} itens; {backlog.comMapeamentoTecnico} com mapeamento tecnico; revisao humana obrigatoria.");
+            break;
         case "validar":
             var (ids,evidences)=MasterEvidenceValidator.Validate(Get("docs",docs));
             Console.WriteLine($"IDs unicos: {ids}; evidencias: {evidences}");

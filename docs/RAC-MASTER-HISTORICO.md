@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 174; registros extraidos: 1921.
+Documentos: 175; registros extraidos: 1923.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1351,19 +1351,23 @@ Documentos: 174; registros extraidos: 1921.
 - L200: - [ ] 43.03 Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável.
 - L201: - [ ] 43.04 Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: auditor documental em C# com relatório por 534 IDs em `RAC-MASTER-AUDITORIA.json` e evidência em `ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md`; ainda requer revisão funcional e homologação individual.
 - L202: - [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável.
-- L203: - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada.
+- L203: - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; dependências, deduplicação e homologação aguardam revisão.
 - L205: ## Diretrizes transversais
 
 ## [docs/ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md](../docs/ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md)
 
 - L1: # RAC — Auditoria inicial de rastreabilidade do cronograma mestre (43.04 parcial)
 - L5: ## Evidência coletada
-- L9: - **4** requisitos possuem vínculo técnico explícito entre código C# e arquivo de testes: `43.04`, `44.01`, `44.02` e `44.08`, no mapa `RAC-MASTER-MAPEAMENTO-TECNICO.json`.
-- L10: - **1** requisito possui menção literal ao ID em código fora dos quatro mapeamentos; menções podem ser comentários ou testes e **não provam implementação**.
+- L9: - **5** requisitos possuem vínculo técnico explícito entre código C# e arquivo de testes: `43.04`, `43.06`, `44.01`, `44.02` e `44.08`, no mapa `RAC-MASTER-MAPEAMENTO-TECNICO.json`.
+- L10: - **1** requisito possui menção literal ao ID em código fora dos cinco mapeamentos; menções podem ser comentários ou testes e **não provam implementação**.
 - L12: - **534** continuam classificados como `requerRevisaoHumana=true`; **0** foram declarados homologados pela ferramenta. Isso **não significa** ausência de funcionalidades implementadas: comprovação demanda inspeção de comportamento, testes, critérios de aceite e evidências individuais.
 - L15: ## Escopo e limites
 - L23: ## Comandos
 - L31: ## Próxima revisão humana/técnica
+
+## [docs/ETAPA-43-06-BACKLOG-LACUNAS.md](../docs/ETAPA-43-06-BACKLOG-LACUNAS.md)
+
+- L1: # RAC — Etapa 43.06: backlog técnico de lacunas (entrega parcial)
 
 ## [docs/ETAPA-44-01-REGISTRO-IMPLEMENTACAO.md](../docs/ETAPA-44-01-REGISTRO-IMPLEMENTACAO.md)
 
@@ -2403,12 +2407,13 @@ Documentos: 174; registros extraidos: 1921.
 - L5: ## Etapa atual
 - L8: ## Próxima etapa priorizada
 - L11: ## Pendências principais
-- L12: - **Rastreabilidade:** 530 subetapas ainda sem mapeamento manual validado de código e testes; todas as 534 requerem verificação funcional e homologação caso a caso.
+- L12: - **43.04:** inspecionar comportamento real e evidências para os 534 requisitos; nenhuma homologação automática.
+- L13: - **43.06:** completar e revisar responsáveis, estimativas, deduplicação, dependências, testes e homologação isolada.
 - L14: - **43.01–43.03 e 43.05:** ainda sem homologação documentada nesta auditoria.
-- L15: - **44.02:** triagem heurística implementada, mas sem cobertura de todo o histórico e inspeção do código.
-- L16: - **44.03–44.07 e 44.09–44.10:** etapas de governança ainda abertas; 44.08 possui evidências locais parciais.
-- L17: - **C#:** 3 scripts PowerShell substituídos por componentes C# com testes; 12 scripts operacionais/administrativos ainda aguardam migração segura.
-- L20: ## Critério de passagem
+- L15: - **44.02:** triagem heurística implementada, mas sem cobertura de todo histórico e inspeção exaustiva do código.
+- L16: - **44.03–44.07 e 44.09–44.10:** governança futura aberta; 44.08 parcialmente evidenciada.
+- L17: - **Migração C#:** três scripts migrados com testes; 12 scripts administrativos e operacionais pendentes.
+- L20: ## Controle de avanço
 
 ## [README.md](../README.md)
 
