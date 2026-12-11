@@ -66,6 +66,12 @@ try {
             var catalog=MasterCapabilityCatalog.Analyze(root);
             Console.WriteLine($"Catalogo 43.02: {catalog.total} referencias; {catalog.estrategias} estrategias; {catalog.modelos} modelos; {catalog.ferramentas} ferramentas; {catalog.homologados} homologados por esta ferramenta.");
             break;
+        case "scorecard":
+            var scorePath=Get("saida",Path.Combine(docs,"RAC-MASTER-SCORECARD.json"));
+            MasterValueScorecard.Generate(root,scorePath,values.ContainsKey("--check"));
+            var score=MasterValueScorecard.Analyze(root);
+            Console.WriteLine($"Scorecard 43.03: {score.indicadores.Length} indicadores; {score.requisitos} requisitos; {score.requisitosHomologados} homologados por este avaliador; operacoes financeiras nao autorizadas.");
+            break;
         case "validar":
             var (ids,evidences)=MasterEvidenceValidator.Validate(Get("docs",docs));
             Console.WriteLine($"IDs unicos: {ids}; evidencias: {evidences}");

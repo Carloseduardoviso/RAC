@@ -4,8 +4,8 @@
   "fonte": "docs/RAC-MASTER-INVENTARIO.md",
   "politica": "Backlog de verificacao; sem deduplicacao confirmada, estimativas inventadas, aceite, aprovacoes ou operacoes financeiras.",
   "total": 534,
-  "comMapeamentoTecnico": 8,
-  "semMapeamentoTecnico": 526,
+  "comMapeamentoTecnico": 9,
+  "semMapeamentoTecnico": 525,
   "requisitos": [
     {
       "id": "08.16.13",
@@ -15474,21 +15474,26 @@
     },
     {
       "id": "43.03",
-      "descricao": "Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável.",
+      "descricao": "Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: scorecard documental somente leitura em C# (`MasterValueScorecard.cs`) com oito indicadores e relatório `RAC-MASTER-SCORECARD.json`; medição independente de valor e sustentabilidade continua pendente.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/MasterValueScorecard.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterValueScorecardTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-24-43-PLANO-DIRETOR.md"
+        "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "tests/RAC.Tests/MasterValueScorecardTests.cs",
+        "tools/RAC.MasterCli/MasterValueScorecard.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -15531,6 +15536,7 @@
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
         "tests/RAC.Tests/MasterAuditTests.cs",
         "tests/RAC.Tests/MasterGapBacklogTests.cs",
+        "tests/RAC.Tests/MasterValueScorecardTests.cs",
         "tools/RAC.MasterCli/MasterAudit.cs"
       ],
       "lacunas": [

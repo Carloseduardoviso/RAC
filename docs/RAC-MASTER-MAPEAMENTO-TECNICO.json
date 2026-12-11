@@ -23,6 +23,16 @@
       "limites": "Catalogo de nove referencias de codigo; nao habilita ferramentas ou estrategias, exige homologacao humana."
     },
     {
+      "id": "43.03",
+      "codigo": [
+        "tools/RAC.MasterCli/MasterValueScorecard.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterValueScorecardTests.cs"
+      ],
+      "limites": "Indicadores documentais, sem comprovar resultados financeiros, qualidade funcional ou sustentabilidade medida."
+    },
+    {
       "id": "43.04",
       "codigo": [
         "tools/RAC.MasterCli/MasterAudit.cs"

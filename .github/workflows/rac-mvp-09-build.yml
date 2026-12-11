@@ -51,5 +51,7 @@ jobs:
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- maturidade --check
       - name: Validate capability catalog with C#
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- catalogo --check
+      - name: Validate value quality sustainability scorecard with C#
+        run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- scorecard --check
       - name: Test
         run: dotnet test RAC.slnx -c Release --no-build --nologo

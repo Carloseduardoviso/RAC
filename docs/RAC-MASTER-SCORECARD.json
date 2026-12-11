@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "modo": "SOMENTE_LEITURA",
+  "politica": "Scorecard tecnico preliminar; metricas documentais nao sao resultados de negocio nem comprovacao de desempenho ou sustentabilidade.",
+  "avaliacaoGeral": "EVIDENCIAS_PENDENTES",
+  "requisitos": 534,
+  "requisitosHomologados": 0,
+  "indicadores": [
+    {
+      "dominio": "QUALIDADE",
+      "indicador": "Requisitos com vinculo tecnico de codigo e testes",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 9,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-LACUNAS.json",
+      "interpretacao": "Mapeamento de caminho de arquivos nao prova qualidade funcional ou testes homologados."
+    },
+    {
+      "dominio": "QUALIDADE",
+      "indicador": "Requisitos com revisao humana pendente",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 534,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-AUDITORIA.json",
+      "interpretacao": "Contagem de itens sem verificacao independente; nao significa que estejam sem codigo."
+    },
+    {
+      "dominio": "GOVERNANCA",
+      "indicador": "Itens marcados no checklist",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 2,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-INVENTARIO.md",
+      "interpretacao": "Marcacao nao equivale a aceite homologado."
+    },
+    {
+      "dominio": "VALOR",
+      "indicador": "Beneficios realizados comprovados",
+      "estado": "SEM_EVIDENCIA_INDEPENDENTE",
+      "numerador": null,
+      "denominador": null,
+      "unidade": "nao apurado",
+      "fonte": "RAC-MASTER-REVISAO-PRIORIDADES.json",
+      "interpretacao": "Nenhum resultado financeiro ou beneficio e inferido sem evidencias reais."
+    },
+    {
+      "dominio": "VALOR",
+      "indicador": "Requisitos sem beneficio comprovado nesta revisao",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 534,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-REVISAO-PRIORIDADES.json",
+      "interpretacao": "Pendencia documental, nao conclusao de ausencia de beneficios."
+    },
+    {
+      "dominio": "SUSTENTABILIDADE",
+      "indicador": "Consumo operacional e custo de infraestrutura",
+      "estado": "SEM_MEDICAO_HOMOLOGADA",
+      "numerador": null,
+      "denominador": null,
+      "unidade": "nao apurado",
+      "fonte": "SEM_FONTE_MEDIDA",
+      "interpretacao": "Nao presume uso energetico, custo, impacto ou ganho."
+    },
+    {
+      "dominio": "SUSTENTABILIDADE",
+      "indicador": "Continuidade e recuperacao homologadas",
+      "estado": "SEM_EVIDENCIA_INDEPENDENTE",
+      "numerador": null,
+      "denominador": null,
+      "unidade": "nao apurado",
+      "fonte": "RAC-MASTER-MATURIDADE.json",
+      "interpretacao": "Niveis de maturidade ainda dependem de aceite e testes independentes."
+    },
+    {
+      "dominio": "GOVERNANCA",
+      "indicador": "Referencias de catalogo nao homologadas",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 9,
+      "denominador": 9,
+      "unidade": "referencias",
+      "fonte": "RAC-MASTER-CATALOGO.json",
+      "interpretacao": "Componentes catalogados nao sao estrategias autorizadas."
+    }
+  ],
+  "autorizaOperacoesFinanceiras": false
+}

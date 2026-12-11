@@ -1,0 +1,53 @@
+using RAC.MasterCli;
+
+namespace RAC.Tests;
+
+public sealed class MasterValueScorecardTests
+{
+    [Fact]
+    public void Scorecard_separates_documentary_counts_from_unmeasured_business_outcomes()
+    {
+        var root=Path.Combine(Path.GetTempPath(),"rac-score-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(root,"docs"));
+        string[] sources=[
+            "src/RAC.Application/RacStrategyEvaluator.cs",
+            "src/RAC.Application/ResearchStrategyCandidates.cs",
+            "src/RAC.Application/PaperStrategyShadowComparison.cs",
+            "src/RAC.Application/PaperStrategyWalkForward.cs",
+            "src/RAC.Application/ResearchEngineCatalog.cs",
+            "src/RAC.Application/GabrielStrategyRanking.cs",
+            "src/RAC.Application/ValidationChain/FinancialSourceCatalog.cs",
+            "src/RAC.HistoryResearch/ResearchStrategyCatalogCli.cs",
+            "src/RAC.Infrastructure/ResearchStrategyCatalogStore.cs"
+        ];
+        try
+        {
+            foreach(var source in sources)
+            {
+                string path=Path.Combine(root,source.Replace('/',Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path,"// test");
+            }
+            File.WriteAllText(Path.Combine(root,"docs","ORIGEM.md"),"Planejamento.");
+            File.WriteAllLines(Path.Combine(root,"docs","RAC-MASTER-INVENTARIO.md"),[
+                "- [x] **43.03** Scorecard de valor ([origem](ORIGEM.md))",
+                "- [ ] **43.04** Auditoria ([origem](ORIGEM.md))"
+            ]);
+            var score=MasterValueScorecard.Analyze(root);
+            Assert.Equal(2,score.requisitos);
+            Assert.Equal(0,score.requisitosHomologados);
+            Assert.Equal(8,score.indicadores.Length);
+            Assert.False(score.autorizaOperacoesFinanceiras);
+            Assert.Equal("EVIDENCIAS_PENDENTES",score.avaliacaoGeral);
+            Assert.Contains(score.indicadores,metric=>metric.indicador=="Itens marcados no checklist"&&metric.numerador==1);
+            Assert.Contains(score.indicadores,metric=>metric.dominio=="VALOR"&&metric.estado=="SEM_EVIDENCIA_INDEPENDENTE"&&metric.numerador is null);
+            Assert.Contains(score.indicadores,metric=>metric.dominio=="SUSTENTABILIDADE"&&metric.estado=="SEM_MEDICAO_HOMOLOGADA"&&metric.numerador is null);
+            var outPath=Path.Combine(root,"docs","score.json");
+            MasterValueScorecard.Generate(root,outPath);
+            MasterValueScorecard.Generate(root,outPath,check:true);
+            File.AppendAllText(outPath,"desatualizado");
+            Assert.Throws<InvalidOperationException>(()=>MasterValueScorecard.Generate(root,outPath,check:true));
+        }
+        finally {Directory.Delete(root,true);}
+    }
+}
