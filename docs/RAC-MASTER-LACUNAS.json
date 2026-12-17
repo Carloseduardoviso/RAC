@@ -15929,7 +15929,7 @@
     },
     {
       "id": "44.09",
-      "descricao": "Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável. Parcial: `src/RAC.Web/wwwroot/improvements.html` + `improvements.js`, rota GET `/api/improvements/dashboard` protegida por `RacRiskReviewer`, resumo consolidado de registro, triagem, avaliação, planejamento, experimentos e observações documentais, apenas leitura. Não constitui trilha de decisões auditadas; histórico formal de transições, fluxo de aprovação humana, persistência operacional, CI remoto e homologação Web continuam pendentes.",
+      "descricao": "Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável. Parcial: `src/RAC.Web/wwwroot/improvements.html` + `improvements.js`, rota GET `/api/improvements/dashboard` protegida por `RacRiskReviewer`, resumo consolidado de registro, triagem, avaliação, planejamento, experimentos e observações documentais, apenas leitura. Não constitui trilha de decisões auditadas; histórico formal de transições, fluxo de aprovação humana, persistência operacional, CI remoto e homologação Web continuam pendentes. Evolucao local: RacImprovementDecisionStore e migration de pareceres humanos append-only criados; 15 testes direcionados aprovados, inclusive integracao SQL LocalDB; workflow, implantacao e autorizacao independente pendentes.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
@@ -15945,7 +15945,9 @@
       "evidencias": [
         "docs/ETAPA-44-MELHORIA-CONTINUA.md",
         "src/RAC.Api/RacImprovementDashboard.cs",
-        "tests/RAC.Tests/RacImprovementDashboardTests.cs"
+        "tests/RAC.Tests/RacImprovementDashboardTests.cs",
+        "tests/RAC.Tests/RacImprovementDecisionAuditTests.cs",
+        "tests/RAC.Tests/RacImprovementSqlAuditTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",

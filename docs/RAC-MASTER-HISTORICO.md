@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 1992.
+Documentos: 186; registros extraidos: 1998.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1483,6 +1483,12 @@ Documentos: 186; registros extraidos: 1992.
 - L9: - `src/RAC.Api/RacImprovementDashboard.cs`: rota GET `/api/improvements/dashboard` autorizada exclusivamente a administradores ou revisores de risco via `RacRiskReviewer`; interpreta o registro e relatorios de triagem, avaliacao e priorizacao, bem como experimentos e observacoes documentais. Falhas ou divergencias retornam HTTP 503 e nao dados parciais. A resposta nunca afirma aprovacao, homologacao, verificacao independente ou operacoes financeiras autorizadas.
 - L12: - `tests/RAC.Tests/RacImprovementDashboardTests.cs`: testes para estado consultivo, dados invalidos, report inconsistente, duplicidade e ausencia de arquivo.
 - L14: ## Limitacoes e proxima entrega
+- L20: ## Atualizacao de desenvolvimento - 2026-12-17
+- L22: - 44.09.01: testes HTTP de painel com cookies sinteticos (401 anonimo, 403 operador, 503 para revisores autorizados com documentos indisponiveis, no-store); validacao de sessao real e retorno 200 ponta a ponta pendentes.
+- L23: - 44.09.02: RacImprovementDecision valida parecer humano APROVAR/REJEITAR, identidade, justificativa de 20 a 2000 caracteres e estado TRIAGEM; nenhum direito financeiro.
+- L24: - 44.09.03: RacImprovementDecisionStore persiste parecer interno em rac.ImprovementDecisions (migration 20261217170649_ImprovementDecisionAudit), com ID, SHA-256 da proposta apresentada pelo painel, revisor, papel, justificativa e data UTC; verifica usuario ativo e papel no SQL, exclui identidade de agente, recusa versao divergente e parecer duplicado por revisor/versao. A migration inclui indice unico, restricoes e trigger de UPDATE/DELETE; EF tambem recusa alteracoes e exclusoes rastreadas.
+- L25: - Testes direcionados RacImprovement: 15 aprovados, zero falhas, zero ignorados (22,91 s total; 6 s de testes). Integracao LocalDB em banco temporario isolado: migration, registro de parecer, recusa de digest divergente e duplicidade, bloqueio SQL direto de UPDATE e DELETE (erro 51006), preservacao de estado TRIAGEM e limpeza do banco testado.
+- L26: - Limites: parecer nao altera status, nao aprova implementacao nem concede acesso financeiro. Digest abrange a proposta exibida pelo painel, nao atesta todo o arquivo de origem. Trigger nao protege contra administradores que possam desabilita-lo, TRUNCATE ou DDL; restricoes de privilegios e backup/auditoria independente ainda necessarios. Sem endpoint de escrita, interface, workflow de transicoes, ou migration aplicada em banco operacional.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1495,7 +1501,7 @@ Documentos: 186; registros extraidos: 1992.
 - L9: - [ ] 44.06 Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria. Parcial: `ImprovementPerformanceReview.cs`, observações rastreáveis, vínculo MEL e inventário, comparação declarada de baseline/resultado, integração com scorecard e recomendações consultivas; relatório `RAC-MELHORIAS-REVISAO-DESEMPENHO.json`; coleta de telemetria, validação de evidências e revisão humana pendentes.
 - L10: - [ ] 44.07 Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada. Parcial: ImprovementExperiments.cs valida protocolo, criterios, reproducao declarada, isolamento, PAPER, revisao independente e reversao planejada; relatorio RAC-MELHORIAS-EXPERIMENTOS.json; faltam execucoes reais isoladas, verificacao de evidencias e homologacao humana.
 - L11: - [x] 44.08 Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: gerador paralelo `MasterDocumentGenerator.cs` em C# para inventário e histórico, comando `gerar-master --check` equivalente ao PowerShell no ambiente Windows local com 534 IDs; testes de regressão e etapa de comparação adicionada ao workflow. Scripts PowerShell preservados para rollback; CI remoto, commits/MR e substituição definitiva ainda não homologados.
-- L12: - [ ] 44.09 Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável. Parcial: `src/RAC.Web/wwwroot/improvements.html` + `improvements.js`, rota GET `/api/improvements/dashboard` protegida por `RacRiskReviewer`, resumo consolidado de registro, triagem, avaliação, planejamento, experimentos e observações documentais, apenas leitura. Não constitui trilha de decisões auditadas; histórico formal de transições, fluxo de aprovação humana, persistência operacional, CI remoto e homologação Web continuam pendentes.
+- L12: - [ ] 44.09 Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável. Parcial: `src/RAC.Web/wwwroot/improvements.html` + `improvements.js`, rota GET `/api/improvements/dashboard` protegida por `RacRiskReviewer`, resumo consolidado de registro, triagem, avaliação, planejamento, experimentos e observações documentais, apenas leitura. Não constitui trilha de decisões auditadas; histórico formal de transições, fluxo de aprovação humana, persistência operacional, CI remoto e homologação Web continuam pendentes. Evolucao local: RacImprovementDecisionStore e migration de pareceres humanos append-only criados; 15 testes direcionados aprovados, inclusive integracao SQL LocalDB; workflow, implantacao e autorizacao independente pendentes.
 - L13: - [ ] 44.10 Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.
 - L15: ## Política permanente
 

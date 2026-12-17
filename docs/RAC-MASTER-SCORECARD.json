@@ -10,7 +10,7 @@
       "dominio": "QUALIDADE",
       "indicador": "Requisitos com vinculo tecnico de codigo e testes",
       "estado": "CONTAGEM_DOCUMENTAL",
-      "numerador": 14,
+      "numerador": 15,
       "denominador": 534,
       "unidade": "requisitos",
       "fonte": "RAC-MASTER-LACUNAS.json",

@@ -1139,6 +1139,63 @@ namespace RAC.Infrastructure.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacImprovementDecisionRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Justification")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ProposalDigest")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<string>("ProposalId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("ReviewerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ReviewerRole")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProposalId", "RecordedUtc");
+
+                    b.HasIndex("ProposalId", "ProposalDigest", "ReviewerId")
+                        .IsUnique();
+
+                    b.ToTable("ImprovementDecisions", "rac", t =>
+                        {
+                            t.HasTrigger("TR_ImprovementDecisions_AppendOnly");
+
+                            t.HasCheckConstraint("CK_ImprovementDecisions_Decision", "[Decision] IN ('APROVAR','REJEITAR')");
+
+                            t.HasCheckConstraint("CK_ImprovementDecisions_Justification", "LEN([Justification]) BETWEEN 20 AND 2000");
+
+                            t.HasCheckConstraint("CK_ImprovementDecisions_Role", "[ReviewerRole] IN ('Administrator','RiskReviewer')");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacIndependentReviewerDeclarationRecord", b =>
                 {
                     b.Property<Guid>("Id")
