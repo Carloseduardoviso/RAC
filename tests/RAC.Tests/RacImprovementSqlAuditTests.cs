@@ -1,4 +1,12 @@
 using System.Security.Claims;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using RAC.Api.Security;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using RAC.Api;
@@ -38,6 +46,8 @@ public sealed class RacImprovementSqlAuditTests
             await db.Database.MigrateAsync(ct);
             var user = new RacUser { UserName = "audit-test", NormalizedUserName = "AUDIT-TEST",
                 PasswordHash = "not-a-real-password-hash", Role = RacRoles.RiskReviewer };
+            var password = Guid.NewGuid().ToString("N") + "Aa!";
+            user.PasswordHash = new PasswordHasher<RacUser>().HashPassword(user, password);
             db.Users.Add(user);
             await db.SaveChangesAsync(ct);
             var principal = new ClaimsPrincipal(new ClaimsIdentity(new[] {
@@ -49,7 +59,100 @@ public sealed class RacImprovementSqlAuditTests
             const string reason = "Justificativa sintetica para teste.";
             await Assert.ThrowsAsync<InvalidOperationException>(() => store.RecordAsync(
                 root, "MEL-000001", "wrong-digest", "APROVAR", reason, principal, ct));
-            var recorded = await store.RecordAsync(root, "MEL-000001", digest, "APROVAR", reason, principal, ct);
+            // Exercise the production cookie login and authorization pipeline against the disposable database.
+            var builder = WebApplication.CreateBuilder();
+            builder.WebHost.UseUrls("http://127.0.0.1:0");
+            builder.Services.AddSingleton<IDbContextFactory<RacDbContext>>(new Factory(options));
+            builder.Services.AddRacAuthentication(true);
+            builder.Services.AddScoped<RacImprovementDecisionStore>();
+            await using var app = builder.Build();
+            app.UseRacSecurity();
+            app.MapRacAuthentication();
+            app.MapRacImprovementDecisions(root);
+            await app.StartAsync(ct);
+            try
+            {
+                using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+                    { BaseAddress = new Uri(app.Urls.Single()) };
+                const string reviewPath = "/api/improvements/MEL-000001/review";
+                const string decisionsPath = "/api/improvements/MEL-000001/decisions";
+                using var anonymous = await http.GetAsync(reviewPath, ct);
+                Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+                http.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
+                using var login = await http.PostAsJsonAsync("/api/auth/login",
+                    new { userName = user.UserName, password }, ct);
+                Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+                using var reviewResponse = await http.GetAsync(reviewPath, ct);
+                Assert.Equal(HttpStatusCode.OK, reviewResponse.StatusCode);
+                Assert.True(reviewResponse.Headers.CacheControl?.NoStore);
+                var reviewPacket = await reviewResponse.Content.ReadFromJsonAsync<RacImprovementDecisionStore.ReviewPacket>(ct);
+                Assert.NotNull(reviewPacket);
+                Assert.True(reviewPacket.CanSubmitOpinion);
+                Assert.False(reviewPacket.StatusTransitionAuthorized);
+                Assert.False(reviewPacket.FinancialAuthorization);
+                Assert.Equal(digest, reviewPacket.ProposalDigest);
+
+                var payload = new { proposalDigest = digest, decision = "APROVAR", justification = reason };
+                http.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
+                using var noCsrf = await http.PostAsJsonAsync(decisionsPath, payload, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, noCsrf.StatusCode);
+                http.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
+                using var stale = await http.PostAsJsonAsync(decisionsPath,
+                    new { proposalDigest = new string('A', 64), decision = "APROVAR", justification = reason }, ct);
+                Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+                using var extra = await http.PostAsJsonAsync(decisionsPath,
+                    new { proposalDigest = digest, decision = "APROVAR", justification = reason, financialAuthorization = true }, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, extra.StatusCode);
+                using var invalid = await http.PostAsJsonAsync(decisionsPath,
+                    new { proposalDigest = digest, decision = "EXECUTAR", justification = reason }, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+                Assert.Empty(await db.ImprovementDecisions.AsNoTracking().ToArrayAsync(ct));
+                using var accepted = await http.PostAsJsonAsync(decisionsPath, payload, ct);
+                Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+                Assert.True(accepted.Headers.CacheControl?.NoStore);
+                using var resultJson = JsonDocument.Parse(await accepted.Content.ReadAsStringAsync(ct));
+                Assert.False(resultJson.RootElement.GetProperty("statusTransitionAuthorized").GetBoolean());
+                Assert.False(resultJson.RootElement.GetProperty("financialAuthorization").GetBoolean());
+                using var repeated = await http.PostAsJsonAsync(decisionsPath, payload, ct);
+                Assert.Equal(HttpStatusCode.Conflict, repeated.StatusCode);
+                using var after = await http.GetAsync(reviewPath, ct);
+                var updated = await after.Content.ReadFromJsonAsync<RacImprovementDecisionStore.ReviewPacket>(ct);
+                Assert.NotNull(updated);
+                Assert.False(updated.CanSubmitOpinion);
+                using var history = await http.GetAsync(decisionsPath, ct);
+                Assert.Equal(HttpStatusCode.OK, history.StatusCode);
+                var historyPage = await history.Content.ReadFromJsonAsync<RacImprovementDecisionStore.HistoryPage>(ct);
+                Assert.NotNull(historyPage);
+                Assert.Single(historyPage.Decisions);
+                Assert.Equal(user.Id, historyPage.Decisions[0].ReviewerId);
+                Assert.False(historyPage.FinancialAuthorization);
+                Assert.False(historyPage.StatusTransitionAuthorized);
+                Assert.False(historyPage.Truncated);
+                using var badId = await http.GetAsync("/api/improvements/INVALID/review", ct);
+                Assert.Equal(HttpStatusCode.BadRequest, badId.StatusCode);
+
+                // Revoking the human account invalidates even an existing cookie.
+                user.Enabled = false;
+                await db.SaveChangesAsync(ct);
+                using var disabled = await http.GetAsync(reviewPath, ct);
+                Assert.Equal(HttpStatusCode.Unauthorized, disabled.StatusCode);
+                user.Enabled = true;
+                user.Role = RacRoles.Operator;
+                await db.SaveChangesAsync(ct);
+                using var operatorLogin = await http.PostAsJsonAsync("/api/auth/login",
+                    new { userName = user.UserName, password }, ct);
+                Assert.Equal(HttpStatusCode.OK, operatorLogin.StatusCode);
+                using var operatorRead = await http.GetAsync(reviewPath, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, operatorRead.StatusCode);
+                using var operatorHistory = await http.GetAsync(decisionsPath, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, operatorHistory.StatusCode);
+                using var operatorPost = await http.PostAsJsonAsync(decisionsPath, payload, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, operatorPost.StatusCode);
+                user.Role = RacRoles.RiskReviewer;
+                await db.SaveChangesAsync(ct);
+            }
+            finally { await app.StopAsync(); }
+            var recorded = await db.ImprovementDecisions.AsNoTracking().SingleAsync(ct);
             Assert.Equal(user.Id, recorded.ReviewerId);
             Assert.Equal(digest, recorded.ProposalDigest);
             Assert.Equal("APROVAR", recorded.Decision);

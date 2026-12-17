@@ -1,0 +1,88 @@
+using System.Security.Claims;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using RAC.Api.Security;
+
+namespace RAC.Api;
+
+public static class RacImprovementDecisionEndpoints
+{
+    public const string Policy = "RacImprovementHumanReviewer";
+    private const int MaxBodyBytes = 16_384;
+    private static readonly Regex ProposalId = new(@"\AMEL-[0-9]{6}\z", RegexOptions.Compiled);
+    private static readonly Regex Digest = new(@"\A[0-9A-F]{64}\z", RegexOptions.Compiled);
+    private static readonly JsonSerializerOptions RequestOptions = new(JsonSerializerDefaults.Web)
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        MaxDepth = 8
+    };
+    public sealed record DecisionRequest(string? ProposalDigest, string? Decision, string? Justification);
+
+    public static void MapRacImprovementDecisions(this WebApplication app, string repositoryRoot)
+    {
+        var group = app.MapGroup("/api/improvements/{proposalId}").RequireAuthorization(Policy);
+        group.MapGet("/review", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+                Results.Ok(await store.ReadReviewAsync(repositoryRoot, proposalId, http.User, http.RequestAborted))));
+        group.MapGet("/decisions", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+                Results.Ok(await store.ReadHistoryAsync(proposalId, http.User, http.RequestAborted))));
+        group.MapPost("/decisions", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+            {
+                if (!string.Equals(http.Request.Headers[RacAuthentication.CsrfHeader], "1", StringComparison.Ordinal))
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
+                if (!http.Request.HasJsonContentType())
+                    return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+                if (http.Request.ContentLength > MaxBodyBytes)
+                    return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+
+                // Bound both declared and chunked payloads before JSON deserialization.
+                var bytes = new byte[MaxBodyBytes + 1];
+                var count = 0;
+                while (count < bytes.Length)
+                {
+                    var read = await http.Request.Body.ReadAsync(bytes.AsMemory(count), http.RequestAborted);
+                    if (read == 0) break;
+                    count += read;
+                }
+                if (count > MaxBodyBytes) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+                DecisionRequest? request;
+                try { request = JsonSerializer.Deserialize<DecisionRequest>(bytes.AsSpan(0, count), RequestOptions); }
+                catch (JsonException) { return Results.BadRequest(); }
+                if (request?.ProposalDigest is null || !Digest.IsMatch(request.ProposalDigest) ||
+                    request.Decision is not ("APROVAR" or "REJEITAR") ||
+                    request.Justification is null || request.Justification.Trim().Length is < 20 or > 2000)
+                    return Results.BadRequest();
+                var opinion = await store.RecordAsync(repositoryRoot, proposalId, request.ProposalDigest,
+                    request.Decision, request.Justification, http.User, http.RequestAborted);
+                return Results.Ok(new { state = "PARECER_REGISTRADO", opinion,
+                    statusTransitionAuthorized = false, financialAuthorization = false });
+            }));
+    }
+
+    private static async Task<IResult> ExecuteAsync(HttpContext http, string proposalId, Func<Task<IResult>> action)
+    {
+        http.Response.Headers.CacheControl = "no-store";
+        var identities = http.User.Identities.Where(x => x.IsAuthenticated).ToArray();
+        if (identities.Length != 1 || identities[0].AuthenticationType != RacAuthentication.Scheme ||
+            !Guid.TryParse(identities[0].FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) || id == Guid.Empty)
+            return Results.Unauthorized();
+        if (!ProposalId.IsMatch(proposalId) || http.Request.Query.Count != 0)
+            return Results.BadRequest();
+        try { return await action(); }
+        catch (UnauthorizedAccessException) { return Results.StatusCode(StatusCodes.Status403Forbidden); }
+        catch (KeyNotFoundException) { return Results.NotFound(); }
+        catch (ArgumentException) { return Results.BadRequest(); }
+        catch (RacImprovementDecisionStore.DocumentsUnavailableException)
+        { return Results.Problem("Documentacao indisponivel.", statusCode: 503); }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        { return Results.Conflict(new { error = "Parecer ja registrado." }); }
+        catch (DbUpdateException) { return Results.Problem("Persistencia indisponivel.", statusCode: 503); }
+        catch (SqlException) { return Results.Problem("Persistencia indisponivel.", statusCode: 503); }
+        catch (InvalidOperationException) { return Results.Conflict(new { error = "Parecer nao aceito; revise a proposta." }); }
+    }
+}

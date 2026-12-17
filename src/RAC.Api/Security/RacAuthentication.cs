@@ -60,6 +60,7 @@ public static class RacAuthentication
 
         services.AddAuthorizationBuilder()
             .AddPolicy("RacHumanScientificReviewer", p => p.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser().RequireRole(RacRoles.Administrator,RacRoles.RiskReviewer))
+            .AddPolicy(RacImprovementDecisionEndpoints.Policy, p => p.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser().RequireRole(RacRoles.Administrator, RacRoles.RiskReviewer))
             .AddPolicy("RacOperator", p => p.RequireAuthenticatedUser()
                 .RequireRole(RacRoles.Administrator, RacRoles.Operator))
             .AddPolicy("RacRiskReviewer", p => p.RequireAuthenticatedUser()

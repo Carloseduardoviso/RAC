@@ -17,6 +17,7 @@ if (string.IsNullOrWhiteSpace(racConnection))
 
 builder.Services.AddDbContextFactory<RacDbContext>(options => options.UseSqlServer(racConnection));
 builder.Services.AddRacAuthentication(builder.Environment.IsDevelopment());
+builder.Services.AddScoped<RacImprovementDecisionStore>();
 builder.Services.AddRacAgentAuthentication();
 builder.Services.AddSingleton<RacAgentHeartbeatMonitor>();
 builder.Services.AddHostedService<RacAgentHomologationExpiryWorker>();
@@ -281,6 +282,7 @@ app.MapProductionRiskPolicyEndpoints();
 RAC.Api.RacAnaAdvisoryEndpoints.MapRacAnaAdvisories(app);
 var improvementRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", ".."));
 RAC.Api.RacImprovementDashboard.MapRacImprovements(app, improvementRoot);
+app.MapRacImprovementDecisions(improvementRoot);
 
 app.MapGet("/api/health", async (IDbContextFactory<RacDbContext> factory, CancellationToken ct) =>
 {

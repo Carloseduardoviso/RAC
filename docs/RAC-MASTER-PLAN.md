@@ -84,3 +84,7 @@ Fonte: [Gestão permanente de melhorias](ETAPA-44-MELHORIA-CONTINUA.md). Dez pac
 
 ## Evidencias de desenvolvimento 44.09 - 2026-12-17
 Testes HTTP isolados, regras de parecer humano e persistencia SQL com migration 20261217170649_ImprovementDecisionAudit implementados localmente. Consultar ETAPA-44-09-PAINEL-WEB-PARCIAL.md para evidencias e restricoes. 15 testes direcionados aprovados inclusive integracao LocalDB descartavel. 44.09 permanece parcial; workflow, sessao real ponta a ponta, implantacao e homologacao independente pendentes. Sem autorizacao financeira.
+
+
+## Evidencias 44.09.04 - 2026-12-17
+API de parecer humano autenticada e historico append-only testados via HTTP com login RAC em LocalDB descartavel. Regressao direcionada: 15 aprovados, zero falhas, zero ignorados. Sem transicao de status ou autorizacao financeira. Proximo incremento: proxy Web estritamente delimitado e interface de parecer, com testes negativos. 44.09 permanece parcial.
