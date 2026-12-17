@@ -70,6 +70,29 @@ public sealed class MasterCliMigrationTests
     }
 
     [Fact]
+    public void Triage_recognizes_historical_checklists_without_replacing_inventory()
+    {
+        var directory=Path.Combine(Path.GetTempPath(),"rac-history-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try {
+            var registry=Path.Combine(directory,"registry.json");
+            var inventory=Path.Combine(directory,"inventory.md");
+            File.WriteAllText(inventory,"- [ ] **44.01** Registro permanente de melhorias. ([origem](ETAPA-44-MELHORIA-CONTINUA.md))");
+            File.WriteAllText(Path.Combine(directory,"ETAPA-07-ENCERRAMENTO.md"),
+                "- [x] **07.03** Recuperacao segura de sessao e memoria.\n");
+            File.WriteAllText(registry,JsonSerializer.Serialize(new[] {
+                new Improvement { Id="MEL-000001",Title="Revisar recuperacao segura",
+                    Description="Recuperacao de sessao e memoria",Requirement="07.03" }
+            },ImprovementRegistry.JsonOptions));
+            var original=File.ReadAllBytes(registry);
+            var report=ImprovementTriage.Analyze(registry,inventory);
+            Assert.Equal("VINCULO_VALIDO",Assert.Single(report.resultados).statusTriagem);
+            Assert.True(report.resultados[0].revisaoHumanaObrigatoria);
+            Assert.Equal(original,File.ReadAllBytes(registry));
+        } finally {Directory.Delete(directory,true);}
+    }
+
+    [Fact]
     public void Triage_detects_duplicates_invalid_links_and_never_edits_registry()
     {
         var directory=Path.Combine(Path.GetTempPath(),"rac-triage-"+Guid.NewGuid().ToString("N"));

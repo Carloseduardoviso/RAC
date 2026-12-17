@@ -10,6 +10,9 @@ public static class ImprovementTriage
     static readonly Regex Canonical = new(
         @"^- \[[ xX]\] \*\*(\d{2}(?:\.\d{2})+)\*\* (.*?)(?: \(\[origem\]|$)",
         RegexOptions.Compiled);
+    static readonly Regex Historical = new(
+        @"^\s*-\s*\[[ xX]\]\s+(?:\*\*)?(\d{2}(?:\.\d{2})+)(?:\*\*)?\s+(.+)$",
+        RegexOptions.Compiled);
     static readonly Regex Words = new("[a-z0-9]{4,}",RegexOptions.Compiled);
     static readonly HashSet<string> Stop = new(
         ["para","como","sem","com","uma","por","que","das","dos","nos","nas",
@@ -28,6 +31,28 @@ public static class ImprovementTriage
                 if(!canon.TryAdd(match.Groups[1].Value,match.Groups[2].Value))
                     throw new InvalidDataException("ID canonico repetido.");
             }
+        }
+        // Historical checklists complement the generated inventory. They are proposals,
+        // never evidence that a capability has been implemented or approved.
+        var historicalDir=Path.GetDirectoryName(Path.GetFullPath(inventory))!;
+        foreach(var file in Directory.EnumerateFiles(historicalDir,"ETAPA-*.md").OrderBy(f=>f,StringComparer.Ordinal)) {
+            foreach(var line in File.ReadLines(file)) {
+                var historical=Historical.Match(line);
+                if(!historical.Success) continue;
+                var id=historical.Groups[1].Value;
+                if(!canon.ContainsKey(id))
+                    canon.Add(id,historical.Groups[2].Value.Trim());
+            }
+        }
+        // Reuse the audited mapping, without scanning arbitrary source contents or
+        // interpreting the existence of files as a successful test or approval.
+        var mapping=new Dictionary<string,MasterAudit.TechnicalMapping>(StringComparer.Ordinal);
+        if(string.Equals(Path.GetFileName(historicalDir),"docs",StringComparison.OrdinalIgnoreCase)
+            && Directory.GetParent(historicalDir) is { } parent) {
+            mapping=MasterAudit.LoadTechnicalMappings(parent.FullName);
+            foreach(var mappedId in mapping.Keys)
+                if(!canon.ContainsKey(mappedId))
+                    throw new InvalidDataException("Mapa referencia ID fora da triagem: "+mappedId);
         }
         var items=new List<TriageItem>();
         foreach(var entry in entries) {
@@ -53,10 +78,17 @@ public static class ImprovementTriage
             string status=req.Length>0
                 ? canon.ContainsKey(req)?"VINCULO_VALIDO":"VINCULO_NAO_ENCONTRADO"
                 : top.Length>0 || related.Length>0?"POSSIVEL_DUPLICIDADE":"SEM_CORRESPONDENCIA";
-            items.Add(new TriageItem(entry.Id,status,req,top,related,true));
+            var hints=top.Select(c=>c.requisito).Append(req)
+                .Distinct(StringComparer.Ordinal).Where(mapping.ContainsKey)
+                .OrderBy(id=>id,StringComparer.Ordinal)
+                .Select(id=>new TechnicalHint(id,
+                    mapping[id].codigo.OrderBy(p=>p,StringComparer.Ordinal).ToArray(),
+                    mapping[id].testes.OrderBy(p=>p,StringComparer.Ordinal).ToArray(),
+                    mapping[id].limites,true)).ToArray();
+            items.Add(new TriageItem(entry.Id,status,req,top,related,true,hints));
         }
-        return new TriageReport(1,"SOMENTE_LEITURA",
-            "Resultados heurísticos; sem aprovação, exclusão ou alteração automática.",
+        return new TriageReport(2,"SOMENTE_LEITURA",
+            "Resultados heurísticos e caminhos técnicos mapeados; não comprovam implementação, execução de testes ou homologação. Sem aprovação, exclusão ou alteração automática.",
             items.Count,items.ToArray());
     }
 

@@ -18,7 +18,10 @@ public sealed class Improvement
 }
 
 public sealed record Candidate(string requisito, decimal score, string descricao);
+public sealed record TechnicalHint(string requisito, string[] codigo, string[] testes,
+    string limites, bool revisaoHumanaObrigatoria);
 public sealed record TriageItem(string id, string statusTriagem, string requisitoInformado,
-    Candidate[] candidatos, string[] registrosRelacionados, bool revisaoHumanaObrigatoria);
+    Candidate[] candidatos, string[] registrosRelacionados, bool revisaoHumanaObrigatoria,
+    TechnicalHint[] referenciasTecnicas);
 public sealed record TriageReport(int schemaVersion, string modo, string politica,
     int total, TriageItem[] resultados);

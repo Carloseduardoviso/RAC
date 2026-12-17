@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1424">
+<title>RAC — Gestão de Melhorias</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+:root{color-scheme:dark}body{background:#0b1120;color:#e9eef8}
+.im-wrap{max-width:1240px;padding:26px 18px 60px;margin:0 auto}
+.im-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.im-top a{color:#93c5fd}.im-sub{color:#aabbd5;line-height:1.6}
+.im-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:13px;margin:20px 0}
+.im-stat{border:1px solid #2b3c58;background:#142038;padding:18px;border-radius:15px}
+.im-stat span{display:block;color:#adbedb}.im-stat strong{display:block;font-size:2rem;margin-top:9px}
+.im-panel{margin-top:19px;border:1px solid #2b3c58;background:#141e32;padding:21px;border-radius:15px}
+.im-actions{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:18px 0}
+.im-actions label{display:flex;flex-direction:column;gap:8px;color:#c9d7ea}
+.im-actions select,.im-actions input{background:#0b1426;border:1px solid #50627e;border-radius:8px;color:#fff;padding:10px}
+.im-actions button{padding:11px 17px;border-radius:9px}
+.im-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:780px}td,th{padding:13px;text-align:left;border-bottom:1px solid #33435a;vertical-align:top}
+th{color:#c3d7f4}td{color:#d9e2f2}small{color:#a9b9d0}
+.im-chip{display:inline-block;padding:4px 9px;border:1px solid #456383;border-radius:99px;background:#1f3450;font-size:.8rem;color:#dceeff}
+.im-warn{color:#ffd28a}.im-empty{padding:22px;color:#c0cde1}#notice{min-height:1.5rem}
+@media(max-width:650px){.im-wrap{padding:15px}.im-panel{padding:14px}.im-top h1{font-size:1.5rem}}
+</style>
+<script src="/improvements.js" defer></script>
+</head>
+<body><main class="im-wrap">
+<header class="im-top"><div><p class="im-sub">RAC · Master Plan · Etapa 44.09</p><h1>Gestão de melhorias</h1><p class="im-sub">Acompanhamento documental com revisão humana obrigatória.</p></div><a href="/">Voltar ao RAC</a></header>
+<p class="im-warn">Somente leitura. Propostas, avaliações e históricos não comprovam aprovação, homologação ou autorização de negociação.</p>
+<div class="im-stats" aria-label="Indicadores documentais">
+<div class="im-stat"><span>Propostas registradas</span><strong id="total">—</strong></div>
+<div class="im-stat"><span>Com pendências documentais</span><strong id="pending">—</strong></div>
+<div class="im-stat"><span>Registros históricos</span><strong id="events">—</strong></div>
+<div class="im-stat"><span>Ativações autorizadas</span><strong id="activations">0</strong></div>
+</div>
+<section class="im-panel"><div class="im-top"><div><h2>Propostas e planejamento</h2><p class="im-sub">Situação declarada no registro; avaliações e prioridades são consultivas.</p></div><button id="reload" type="button">Atualizar dados</button></div>
+<p id="notice" role="status" aria-live="polite">Entre no RAC com uma conta autorizada para revisar melhorias.</p>
+<div class="im-actions"><label>Situação<select id="filter"><option value="">Todas</option><option>PROPOSTA</option><option>TRIAGEM</option><option>APROVADA</option><option>PLANEJADA</option><option>EM_EXECUCAO</option><option>HOMOLOGADA</option><option>REJEITADA</option><option>ADIADA</option><option>APOSENTADA</option></select></label>
+<label>Buscar por ID ou título<input id="search" maxlength="160" type="search" placeholder="MEL-000001"></label></div>
+<div class="im-scroll"><table><thead><tr><th>ID e proposta</th><th>Estado registrado</th><th>Triagem</th><th>Avaliação</th><th>Prioridade / planejamento</th><th>Pendências</th></tr></thead><tbody id="proposals"><tr><td colspan="6">Aguardando consulta.</td></tr></tbody></table></div></section>
+<section class="im-panel"><h2>Histórico documental</h2><p class="im-sub">Observações e experimentos declarados. Não se trata de trilha operacional de aprovações.</p><div class="im-scroll"><table><thead><tr><th>Tipo</th><th>Proposta</th><th>Descrição</th><th>Estado</th><th>Fonte</th></tr></thead><tbody id="history"><tr><td colspan="5">Aguardando consulta.</td></tr></tbody></table></div></section>
+<p class="im-sub">Os campos aprovados não são editáveis nesta tela. Ações de registro, revisão independente, homologação e ativação exigem processos separados.</p>
+</main></body></html>

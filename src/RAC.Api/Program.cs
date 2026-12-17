@@ -279,6 +279,8 @@ app.MapRacAuthentication();
 app.MapRacAgentAuthentication();
 app.MapProductionRiskPolicyEndpoints();
 RAC.Api.RacAnaAdvisoryEndpoints.MapRacAnaAdvisories(app);
+var improvementRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", ".."));
+RAC.Api.RacImprovementDashboard.MapRacImprovements(app, improvementRoot);
 
 app.MapGet("/api/health", async (IDbContextFactory<RacDbContext> factory, CancellationToken ct) =>
 {

@@ -75,22 +75,86 @@
     {
       "id": "44.02",
       "codigo": [
-        "tools/RAC.MasterCli/ImprovementTriage.cs"
+        "tools/RAC.MasterCli/ImprovementTriage.cs",
+        "tools/RAC.MasterCli/MasterAudit.cs"
       ],
       "testes": [
-        "tests/RAC.Tests/MasterCliMigrationTests.cs"
+        "tests/RAC.Tests/MasterCliMigrationTests.cs",
+        "tests/RAC.Tests/MasterTechnicalMappingTests.cs"
       ],
-      "limites": "Triagem heuristica; falta comparar historico 01-10, codigo completo e validacao humana."
+      "limites": "Triagem heuristica com checklists historicos numerados e caminhos mapeados; cobertura historica integral, reconciliacao semantica e validacao humana pendentes."
+    },
+    {
+      "id": "44.03",
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementAssessment.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementAssessmentTests.cs"
+      ],
+      "limites": "Avaliacao documental de oito criterios com pareceres declarados; evidencias reais, verificacao independente e aceite humano pendentes."
+    },
+    {
+      "id": "44.04",
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementPrioritization.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementPrioritizationTests.cs"
+      ],
+      "limites": "Ordem consultiva com prioridades declaradas, dependencias por ID e deteccao de ciclos; validacao independente e aprovacao humana pendentes."
+    },
+    {
+      "id": "44.05",
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementTechnologyRadar.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementTechnologyRadarTests.cs"
+      ],
+      "limites": "Radar documental com observacoes, validade e custos declarados; coleta periodica e verificacao primaria independentes pendentes, sem instalacao ou aprovacao."
+    },
+    {
+      "id": "44.06",
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementPerformanceReview.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementPerformanceReviewTests.cs"
+      ],
+      "limites": "Revisao documental comparativa de observacoes declaradas, incidentes e divida tecnica; telemetria, evidencias reais e aceite independente pendentes."
+    },
+    {
+      "id": "44.07",
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementExperiments.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementExperimentTests.cs"
+      ],
+      "limites": "Validacao documental consultiva de plano, reproducao de laboratorio, evidencias PAPER e revisao declarada; execucao real isolada, verificacao independente e homologacao pendentes."
     },
     {
       "id": "44.08",
       "codigo": [
+        "tools/RAC.MasterCli/MasterDocumentGenerator.cs",
         "tools/RAC.MasterCli/MasterEvidenceValidator.cs"
       ],
       "testes": [
+        "tests/RAC.Tests/MasterDocumentGeneratorTests.cs",
         "tests/RAC.Tests/MasterCliMigrationTests.cs"
       ],
-      "limites": "Validador .NET testado; gerador legado PowerShell e workflow CI remoto sem homologacao."
+      "limites": "Gerador C# de inventario e historico equivalente ao PowerShell no check local; fonte legada mantida para rollback e CI remoto ainda sem homologacao."
+    },
+    {
+      "id": "44.09",
+      "codigo": [
+        "src/RAC.Api/RacImprovementDashboard.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacImprovementDashboardTests.cs"
+      ],
+      "limites": "Consulta Web documental GET com acesso por perfil, sem mudanca de estado ou ativacao; falta homologacao ponta a ponta e trilha de transicoes auditavel."
     }
   ]
 }

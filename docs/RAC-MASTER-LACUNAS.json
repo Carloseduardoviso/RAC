@@ -4,8 +4,8 @@
   "fonte": "docs/RAC-MASTER-INVENTARIO.md",
   "politica": "Backlog de verificacao; sem deduplicacao confirmada, estimativas inventadas, aceite, aprovacoes ou operacoes financeiras.",
   "total": 534,
-  "comMapeamentoTecnico": 9,
-  "semMapeamentoTecnico": 525,
+  "comMapeamentoTecnico": 15,
+  "semMapeamentoTecnico": 519,
   "requisitos": [
     {
       "id": "08.16.13",
@@ -2287,7 +2287,8 @@
       "codigo": [],
       "testes": [],
       "evidencias": [
-        "docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md"
+        "docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md",
+        "tests/RAC.Tests/MasterImprovementTechnologyRadarTests.cs"
       ],
       "lacunas": [
         "MAPEAR_CODIGO",
@@ -15674,6 +15675,7 @@
         "docs/RAC-MELHORIAS-REGISTRO.json",
         "tests/RAC.Tests/MasterAuditTests.cs",
         "tests/RAC.Tests/MasterCliMigrationTests.cs",
+        "tests/RAC.Tests/MasterImprovementPerformanceReviewTests.cs",
         "tests/RAC.Tests/MasterTechnicalMappingTests.cs",
         "tests/powershell/Triar-RacMelhorias.Tests.ps1",
         "tools/RAC.MasterCli/ImprovementRegistry.cs"
@@ -15691,7 +15693,7 @@
     },
     {
       "id": "44.02",
-      "descricao": "Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos. Parcial: implementação C# `RAC.MasterCli/ImprovementTriage.cs`, verificação local heurística do inventário 08.16.13+, 10.21+ e 11–44, com vínculos explícitos, títulos repetidos, candidatos textuais e relatório em `RAC-MELHORIAS-TRIAGEM.json`; ainda falta cruzamento com código e requisitos antigos completos, além de revisão humana.",
+      "descricao": "Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos. Parcial: implementação C# `RAC.MasterCli/ImprovementTriage.cs`, triagem heurística do inventário e checklists históricos numerados, vínculos explícitos, títulos repetidos, candidatos textuais e referências de código/testes verificadas por caminho no relatório `RAC-MELHORIAS-TRIAGEM.json` (schema 2); faltam cobertura histórica integral, reconciliação semântica e revisão humana.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
@@ -15699,10 +15701,12 @@
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
       "codigo": [
-        "tools/RAC.MasterCli/ImprovementTriage.cs"
+        "tools/RAC.MasterCli/ImprovementTriage.cs",
+        "tools/RAC.MasterCli/MasterAudit.cs"
       ],
       "testes": [
-        "tests/RAC.Tests/MasterCliMigrationTests.cs"
+        "tests/RAC.Tests/MasterCliMigrationTests.cs",
+        "tests/RAC.Tests/MasterTechnicalMappingTests.cs"
       ],
       "evidencias": [
         "docs/ETAPA-44-MELHORIA-CONTINUA.md",
@@ -15711,6 +15715,7 @@
         "tests/RAC.Tests/MasterTechnicalMappingTests.cs",
         "tests/powershell/Triar-RacMelhorias.Tests.ps1",
         "tools/RAC.MasterCli/ImprovementTriage.cs",
+        "tools/RAC.MasterCli/MasterAudit.cs",
         "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
@@ -15726,21 +15731,27 @@
     },
     {
       "id": "44.03",
-      "descricao": "Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar.",
+      "descricao": "Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar. Parcial: avaliador C# `ImprovementAssessment.cs`, oito critérios, pareceres declarados e relatório `RAC-MELHORIAS-AVALIACAO.json`, validação de evidências informadas e testes locais; faltam evidências reais verificadas, revisão humana e CI remoto.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementAssessment.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementAssessmentTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-44-MELHORIA-CONTINUA.md"
+        "docs/ETAPA-44-MELHORIA-CONTINUA.md",
+        "tests/RAC.Tests/MasterImprovementAssessmentTests.cs",
+        "tests/RAC.Tests/MasterImprovementPrioritizationTests.cs",
+        "tools/RAC.MasterCli/ImprovementAssessment.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -15753,21 +15764,26 @@
     },
     {
       "id": "44.04",
-      "descricao": "Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária.",
+      "descricao": "Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária. Parcial: `ImprovementPrioritization.cs`, ordem consultiva por dependências e prioridade declarada, validação de ciclos e integração com avaliação, relatório `RAC-MELHORIAS-PRIORIZACAO.json` e testes locais; dados reais, validação de dependências, decisão humana e CI remoto pendentes.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementPrioritization.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementPrioritizationTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-44-MELHORIA-CONTINUA.md"
+        "docs/ETAPA-44-MELHORIA-CONTINUA.md",
+        "tests/RAC.Tests/MasterImprovementPrioritizationTests.cs",
+        "tools/RAC.MasterCli/ImprovementPrioritization.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -15780,21 +15796,26 @@
     },
     {
       "id": "44.05",
-      "descricao": "Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática.",
+      "descricao": "Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática. Parcial: `ImprovementTechnologyRadar.cs`, observações rastreáveis, validade explícita, verificação estrutural de referências, custos declarados e integração consultiva com inventário/catálogo; relatório `RAC-MELHORIAS-RADAR.json`; faltam coleta periódica, fontes primárias verificadas, integração auditável com propostas e revisão humana.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementTechnologyRadar.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementTechnologyRadarTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-44-MELHORIA-CONTINUA.md"
+        "docs/ETAPA-44-MELHORIA-CONTINUA.md",
+        "tests/RAC.Tests/MasterImprovementTechnologyRadarTests.cs",
+        "tools/RAC.MasterCli/ImprovementTechnologyRadar.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -15807,21 +15828,26 @@
     },
     {
       "id": "44.06",
-      "descricao": "Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria.",
+      "descricao": "Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria. Parcial: `ImprovementPerformanceReview.cs`, observações rastreáveis, vínculo MEL e inventário, comparação declarada de baseline/resultado, integração com scorecard e recomendações consultivas; relatório `RAC-MELHORIAS-REVISAO-DESEMPENHO.json`; coleta de telemetria, validação de evidências e revisão humana pendentes.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementPerformanceReview.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementPerformanceReviewTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-44-MELHORIA-CONTINUA.md"
+        "docs/ETAPA-44-MELHORIA-CONTINUA.md",
+        "tests/RAC.Tests/MasterImprovementPerformanceReviewTests.cs",
+        "tools/RAC.MasterCli/ImprovementPerformanceReview.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -15834,21 +15860,26 @@
     },
     {
       "id": "44.07",
-      "descricao": "Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada.",
+      "descricao": "Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada. Parcial: ImprovementExperiments.cs valida protocolo, criterios, reproducao declarada, isolamento, PAPER, revisao independente e reversao planejada; relatorio RAC-MELHORIAS-EXPERIMENTOS.json; faltam execucoes reais isoladas, verificacao de evidencias e homologacao humana.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementExperiments.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementExperimentTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-44-MELHORIA-CONTINUA.md"
+        "docs/ETAPA-44-MELHORIA-CONTINUA.md",
+        "tests/RAC.Tests/MasterImprovementExperimentTests.cs",
+        "tools/RAC.MasterCli/ImprovementExperiments.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -15861,7 +15892,7 @@
     },
     {
       "id": "44.08",
-      "descricao": "Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: atualização documental ainda por `Atualizar-RacMasterCompleto.ps1`, validador `RAC.MasterCli/MasterEvidenceValidator.cs` em C#, workflow Windows, checagem local de 534 IDs; execução remota do CI ainda a confirmar.",
+      "descricao": "Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: gerador paralelo `MasterDocumentGenerator.cs` em C# para inventário e histórico, comando `gerar-master --check` equivalente ao PowerShell no ambiente Windows local com 534 IDs; testes de regressão e etapa de comparação adicionada ao workflow. Scripts PowerShell preservados para rollback; CI remoto, commits/MR e substituição definitiva ainda não homologados.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
@@ -15869,15 +15900,21 @@
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
       "codigo": [
+        "tools/RAC.MasterCli/MasterDocumentGenerator.cs",
         "tools/RAC.MasterCli/MasterEvidenceValidator.cs"
       ],
       "testes": [
+        "tests/RAC.Tests/MasterDocumentGeneratorTests.cs",
         "tests/RAC.Tests/MasterCliMigrationTests.cs"
       ],
       "evidencias": [
         "docs/ETAPA-44-MELHORIA-CONTINUA.md",
         "tests/RAC.Tests/MasterCliMigrationTests.cs",
-        "tools/RAC.MasterCli/MasterEvidenceValidator.cs"
+        "tests/RAC.Tests/MasterDocumentGeneratorTests.cs",
+        "tests/RAC.Tests/MasterImprovementExperimentTests.cs",
+        "tools/RAC.MasterCli/MasterDocumentGenerator.cs",
+        "tools/RAC.MasterCli/MasterEvidenceValidator.cs",
+        "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -15892,21 +15929,25 @@
     },
     {
       "id": "44.09",
-      "descricao": "Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável.",
+      "descricao": "Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável. Parcial: `src/RAC.Web/wwwroot/improvements.html` + `improvements.js`, rota GET `/api/improvements/dashboard` protegida por `RacRiskReviewer`, resumo consolidado de registro, triagem, avaliação, planejamento, experimentos e observações documentais, apenas leitura. Não constitui trilha de decisões auditadas; histórico formal de transições, fluxo de aprovação humana, persistência operacional, CI remoto e homologação Web continuam pendentes.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "src/RAC.Api/RacImprovementDashboard.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacImprovementDashboardTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-44-MELHORIA-CONTINUA.md"
+        "docs/ETAPA-44-MELHORIA-CONTINUA.md",
+        "src/RAC.Api/RacImprovementDashboard.cs",
+        "tests/RAC.Tests/RacImprovementDashboardTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "modo": "SOMENTE_LEITURA",
+  "politica": "Ordem de consulta por dependencias e prioridade declarada P0-P6. Nao e fila de execucao; requisitos e dependencias exigem validacao independente. Sem prioridade ou estimativa inventada, aprovacao ou operacao financeira.",
+  "total": 1,
+  "semPrioridade": 1,
+  "comPendencias": 1,
+  "paraRevisaoHumana": 0,
+  "propostas": [
+    {
+      "id": "MEL-000001",
+      "titulo": "Priorizar subetapas de desenvolvimento rapido",
+      "requisito": "44.01",
+      "statusProposta": "PROPOSTA",
+      "prioridadeProposta": "NAO_DEFINIDA",
+      "justificativaPrioridade": null,
+      "responsavel": null,
+      "estimativaHoras": null,
+      "referenciaEstimativa": null,
+      "dependencias": [],
+      "criterioAceite": null,
+      "referenciaAceite": null,
+      "estadoAvaliacao": "INFORMACOES_PENDENTES",
+      "estadoPlanejamento": "AVALIACAO_PENDENTE_OU_RESTRITA",
+      "pendencias": [
+        "JUSTIFICAR_PRIORIDADE",
+        "DEFINIR_RESPONSAVEL",
+        "FUNDAMENTAR_ESTIMATIVA",
+        "DECLARAR_DEPENDENCIAS",
+        "DEFINIR_ACEITE_E_EVIDENCIA",
+        "REVISAR_AVALIACAO"
+      ],
+      "revisaoHumanaObrigatoria": true,
+      "aprovado": false
+    }
+  ]
+}

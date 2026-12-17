@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "modo": "SOMENTE_LEITURA",
+  "politica": "Radar documental: fontes e custos declarados, sem verificacao externa. Validade relativa a data de referencia explicita. Nenhuma consulta de rede, instalacao, compra, alteracao de politica ou operacao financeira autorizada.",
+  "dataReferencia": "2026-12-17",
+  "total": 2,
+  "comPendencias": 2,
+  "comRestricoes": 0,
+  "expirados": 0,
+  "paraRevisaoHumana": 0,
+  "itens": [
+    {
+      "observacao": {
+        "id": "RAD-000001",
+        "categoria": "TECNOLOGIA",
+        "nome": "Ollama",
+        "requisito": "13.01",
+        "tipoFonte": "PLANO_INTERNO",
+        "fonte": "docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md",
+        "observadoEm": "2026-12-17",
+        "revisarAte": null,
+        "achado": "O plano prev\u00EA integra\u00E7\u00E3o multimodelos locais via Ollama; n\u00E3o confirma vers\u00E3o, licen\u00E7a, custo ou instala\u00E7\u00E3o.",
+        "proposta": "Verificar fonte oficial, licen\u00E7a, vers\u00F5es suportadas e capacidade local antes de qualquer ensaio.",
+        "versao": null,
+        "licenca": null,
+        "custoInicialBrl": null,
+        "custoExternoMensalBrl": null,
+        "execucaoLocal": null,
+        "criterioAceite": "Demonstrar execu\u00E7\u00E3o isolada sem API externa paga, medir lat\u00EAncia e recursos e comparar com alternativas.",
+        "catalogoRelacionado": []
+      },
+      "estado": "INFORMACOES_PENDENTES",
+      "pendencias": [
+        "DEFINIR_VALIDADE",
+        "OBTER_FONTE_PRIMARIA_ATUAL",
+        "IDENTIFICAR_VERSAO",
+        "CONFIRMAR_LICENCA",
+        "CONFIRMAR_CUSTOS_EXTERNOS",
+        "CONFIRMAR_EXECUCAO_LOCAL"
+      ],
+      "restricoes": [],
+      "fonteVerificada": false,
+      "revisaoHumanaObrigatoria": true,
+      "aprovado": false,
+      "instalacaoAutorizada": false
+    },
+    {
+      "observacao": {
+        "id": "RAD-000002",
+        "categoria": "TECNOLOGIA",
+        "nome": "Graphify",
+        "requisito": "15.02",
+        "tipoFonte": "PLANO_INTERNO",
+        "fonte": "docs/ETAPA-15-RAC-BRAIN.md",
+        "observadoEm": "2026-12-17",
+        "revisarAte": null,
+        "achado": "O plano prev\u00EA avalia\u00E7\u00E3o de Graphify; o projeto exato, vers\u00E3o, origem e licen\u00E7a ainda precisam ser confirmados.",
+        "proposta": "Identificar projeto e origem exatos; avaliar an\u00E1lise estrutural e suporte offline.",
+        "versao": null,
+        "licenca": null,
+        "custoInicialBrl": null,
+        "custoExternoMensalBrl": null,
+        "execucaoLocal": null,
+        "criterioAceite": "Validar indexa\u00E7\u00E3o local em c\u00F3pia isolada, sem credenciais, rede externa ou modifica\u00E7\u00E3o do reposit\u00F3rio operacional.",
+        "catalogoRelacionado": []
+      },
+      "estado": "INFORMACOES_PENDENTES",
+      "pendencias": [
+        "DEFINIR_VALIDADE",
+        "OBTER_FONTE_PRIMARIA_ATUAL",
+        "IDENTIFICAR_VERSAO",
+        "CONFIRMAR_LICENCA",
+        "CONFIRMAR_CUSTOS_EXTERNOS",
+        "CONFIRMAR_EXECUCAO_LOCAL"
+      ],
+      "restricoes": [],
+      "fonteVerificada": false,
+      "revisaoHumanaObrigatoria": true,
+      "aprovado": false,
+      "instalacaoAutorizada": false
+    }
+  ]
+}

@@ -136,8 +136,10 @@ public static class MasterAudit
             "docs/RAC-MASTER-INVENTARIO.md",summary,found.ToArray());
     }
 
-    private static Dictionary<string,TechnicalMapping> LoadTechnicalMappings(string repoRoot,HashSet<string> fileLookup)
+    internal static Dictionary<string,TechnicalMapping> LoadTechnicalMappings(string repoRoot,HashSet<string>? fileLookup=null)
     {
+        bool Exists(string relativePath) => fileLookup?.Contains(relativePath)
+            ?? File.Exists(Path.Combine(repoRoot,relativePath));
         string path=Path.Combine(repoRoot,"docs","RAC-MASTER-MAPEAMENTO-TECNICO.json");
         var mappings=new Dictionary<string,TechnicalMapping>(StringComparer.Ordinal);
         if(!File.Exists(path)) return mappings;
@@ -159,14 +161,14 @@ public static class MasterAudit
                     ||source.Contains("..",StringComparison.Ordinal)
                     ||source.Contains('\\')
                     ||!source.EndsWith(".cs",StringComparison.OrdinalIgnoreCase)
-                    ||!fileLookup.Contains(source))
+                    ||!Exists(source))
                     throw new InvalidDataException("Fonte mapeada invalida ou ausente: "+source);
             foreach(var test in entry.testes)
                 if(!test.StartsWith("tests/",StringComparison.Ordinal)
                     ||test.Contains("..",StringComparison.Ordinal)
                     ||test.Contains('\\')
                     ||!test.EndsWith(".cs",StringComparison.OrdinalIgnoreCase)
-                    ||!fileLookup.Contains(test))
+                    ||!Exists(test))
                     throw new InvalidDataException("Teste mapeado invalido ou ausente: "+test);
         }
         return mappings;

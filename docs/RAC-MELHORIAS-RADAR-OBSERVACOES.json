@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "dataReferencia": "2026-12-17",
+  "observacoes": [
+    {
+      "id": "RAD-000001",
+      "categoria": "TECNOLOGIA",
+      "nome": "Ollama",
+      "requisito": "13.01",
+      "tipoFonte": "PLANO_INTERNO",
+      "fonte": "docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md",
+      "observadoEm": "2026-12-17",
+      "revisarAte": null,
+      "achado": "O plano prevê integração multimodelos locais via Ollama; não confirma versão, licença, custo ou instalação.",
+      "proposta": "Verificar fonte oficial, licença, versões suportadas e capacidade local antes de qualquer ensaio.",
+      "versao": null,
+      "licenca": null,
+      "custoInicialBrl": null,
+      "custoExternoMensalBrl": null,
+      "execucaoLocal": null,
+      "criterioAceite": "Demonstrar execução isolada sem API externa paga, medir latência e recursos e comparar com alternativas.",
+      "catalogoRelacionado": []
+    },
+    {
+      "id": "RAD-000002",
+      "categoria": "TECNOLOGIA",
+      "nome": "Graphify",
+      "requisito": "15.02",
+      "tipoFonte": "PLANO_INTERNO",
+      "fonte": "docs/ETAPA-15-RAC-BRAIN.md",
+      "observadoEm": "2026-12-17",
+      "revisarAte": null,
+      "achado": "O plano prevê avaliação de Graphify; o projeto exato, versão, origem e licença ainda precisam ser confirmados.",
+      "proposta": "Identificar projeto e origem exatos; avaliar análise estrutural e suporte offline.",
+      "versao": null,
+      "licenca": null,
+      "custoInicialBrl": null,
+      "custoExternoMensalBrl": null,
+      "execucaoLocal": null,
+      "criterioAceite": "Validar indexação local em cópia isolada, sem credenciais, rede externa ou modificação do repositório operacional.",
+      "catalogoRelacionado": []
+    }
+  ]
+}

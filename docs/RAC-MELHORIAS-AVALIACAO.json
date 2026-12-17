@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "modo": "SOMENTE_LEITURA",
+  "politica": "Pareceres declarados, referencias nao verificadas. NAO_IMPLEMENTAR avalia a justificativa comparativa para implementar em vez de manter o estado atual. Sem notas presumidas, aprovacao, implantacao ou operacao financeira.",
+  "total": 1,
+  "comPendencias": 1,
+  "comRestricoes": 0,
+  "paraRevisaoHumana": 0,
+  "avaliacoes": [
+    {
+      "id": "MEL-000001",
+      "titulo": "Priorizar subetapas de desenvolvimento rapido",
+      "requisito": "44.01",
+      "statusProposta": "PROPOSTA",
+      "estadoAvaliacao": "INFORMACOES_PENDENTES",
+      "criterios": [
+        {
+          "criterio": "BENEFICIO",
+          "parecerDeclarado": "NAO_INFORMADO",
+          "justificativa": null,
+          "referencia": null,
+          "evidenciaVerificada": false
+        },
+        {
+          "criterio": "CUSTO_TOTAL",
+          "parecerDeclarado": "NAO_INFORMADO",
+          "justificativa": null,
+          "referencia": null,
+          "evidenciaVerificada": false
+        },
+        {
+          "criterio": "RISCO",
+          "parecerDeclarado": "NAO_INFORMADO",
+          "justificativa": null,
+          "referencia": null,
+          "evidenciaVerificada": false
+        },
+        {
+          "criterio": "VIABILIDADE",
+          "parecerDeclarado": "NAO_INFORMADO",
+          "justificativa": null,
+          "referencia": null,
+          "evidenciaVerificada": false
+        },
+        {
+          "criterio": "LICENCIAMENTO",
+          "parecerDeclarado": "NAO_INFORMADO",
+          "justificativa": null,
+          "referencia": null,
+          "evidenciaVerificada": false
+        },
+        {
+          "criterio": "SEGURANCA",
+          "parecerDeclarado": "NAO_INFORMADO",
+          "justificativa": null,
+          "referencia": null,
+          "evidenciaVerificada": false
+        },
+        {
+          "criterio": "CAPACIDADE",
+          "parecerDeclarado": "NAO_INFORMADO",
+          "justificativa": null,
+          "referencia": null,
+          "evidenciaVerificada": false
+        },
+        {
+          "criterio": "NAO_IMPLEMENTAR",
+          "parecerDeclarado": "NAO_INFORMADO",
+          "justificativa": null,
+          "referencia": null,
+          "evidenciaVerificada": false
+        }
+      ],
+      "pendencias": [
+        "BENEFICIO",
+        "CUSTO_TOTAL",
+        "RISCO",
+        "VIABILIDADE",
+        "LICENCIAMENTO",
+        "SEGURANCA",
+        "CAPACIDADE",
+        "NAO_IMPLEMENTAR"
+      ],
+      "revisaoHumanaObrigatoria": true,
+      "aprovado": false
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "dataReferencia": "2026-12-17",
+  "observacoes": [
+    {
+      "id": "REV-000001",
+      "categoria": "DIVIDA_TECNICA",
+      "requisito": "44.08",
+      "proposta": null,
+      "componente": "Geracao documental e CI do Master Plan",
+      "ambiente": "DESENVOLVIMENTO",
+      "inicio": "2026-12-17",
+      "fim": "2026-12-17",
+      "descricao": "O cronograma registra gerador documental legado em PowerShell e CI remoto sem homologacao. Esta observacao documental nao comprova falha operacional.",
+      "referencia": "docs/ETAPA-44-MELHORIA-CONTINUA.md, requisito 44.08",
+      "severidade": null,
+      "estadoIncidente": null,
+      "medicao": null,
+      "acaoProposta": "CORRIGIR",
+      "justificativaAcao": "Revisar equivalencia da geracao em C# e comprovar CI antes de declarar homologacao; preservar rollback e fontes."
+    }
+  ]
+}

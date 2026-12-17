@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "modo": "SOMENTE_LEITURA",
+  "politica": "Avalia declaracoes, nao executa testes, nao verifica identidade ou conteudo de evidencias, nao homologa PAPER nem autoriza ativacao, ordens ou alteracoes externas.",
+  "dataReferencia": "2026-12-17",
+  "total": 0,
+  "bloqueados": 0,
+  "pacotesDeclaradosParaRevisao": 0,
+  "itens": []
+}

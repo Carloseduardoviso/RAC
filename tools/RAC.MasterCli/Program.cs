@@ -2,7 +2,7 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | auditar | lacunas | revisar | maturidade | catalogo | scorecard | validar.");
     var values=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     for(int i=1;i<args.Length;i++) {
         if(!args[i].StartsWith("--",StringComparison.Ordinal))
@@ -35,6 +35,49 @@ try {
                 Get("saida",Path.Combine(docs,"RAC-MELHORIAS-TRIAGEM.json")),
                 values.ContainsKey("--check"));
             Console.WriteLine("Triagem 44.02 validada; revisao humana obrigatoria.");
+            break;
+        case "avaliar":
+            ImprovementAssessment.Generate(
+                Get("registro",Path.Combine(docs,"RAC-MELHORIAS-REGISTRO.json")),
+                Get("evidencias",Path.Combine(docs,"RAC-MELHORIAS-EVIDENCIAS-AVALIACAO.json")),
+                Get("saida",Path.Combine(docs,"RAC-MELHORIAS-AVALIACAO.json")),
+                values.ContainsKey("--check"));
+            Console.WriteLine("Avaliacao 44.03 validada; pareceres declarados, revisao humana obrigatoria.");
+            break;
+        case "priorizar":
+            ImprovementPrioritization.Generate(
+                Get("registro",Path.Combine(docs,"RAC-MELHORIAS-REGISTRO.json")),
+                Get("evidencias",Path.Combine(docs,"RAC-MELHORIAS-EVIDENCIAS-AVALIACAO.json")),
+                Get("planejamento",Path.Combine(docs,"RAC-MELHORIAS-PLANEJAMENTO.json")),
+                Get("inventario",Path.Combine(docs,"RAC-MASTER-INVENTARIO.md")),
+                Get("saida",Path.Combine(docs,"RAC-MELHORIAS-PRIORIZACAO.json")),
+                values.ContainsKey("--check"));
+            Console.WriteLine("Priorizacao 44.04 validada; ordem consultiva e revisao humana obrigatoria.");
+            break;
+        case "radar":
+            ImprovementTechnologyRadar.Generate(root,
+                Get("observacoes",Path.Combine(docs,"RAC-MELHORIAS-RADAR-OBSERVACOES.json")),
+                Get("inventario",Path.Combine(docs,"RAC-MASTER-INVENTARIO.md")),
+                Get("saida",Path.Combine(docs,"RAC-MELHORIAS-RADAR.json")),
+                values.ContainsKey("--check"));
+            Console.WriteLine("Radar 44.05 validado; observacoes consultivas e revisao humana obrigatoria.");
+            break;
+        case "desempenho":
+            ImprovementPerformanceReview.Generate(root,
+                Get("registro",Path.Combine(docs,"RAC-MELHORIAS-REGISTRO.json")),
+                Get("observacoes",Path.Combine(docs,"RAC-MELHORIAS-REVISAO-OBSERVACOES.json")),
+                Get("saida",Path.Combine(docs,"RAC-MELHORIAS-REVISAO-DESEMPENHO.json")),
+                values.ContainsKey("--check"));
+            Console.WriteLine("Revisao 44.06 validada; evidencias declaradas e revisao humana obrigatoria.");
+            break;
+        case "experimentos":
+            ImprovementExperiments.Generate(
+                Get("registro",Path.Combine(docs,"RAC-MELHORIAS-REGISTRO.json")),
+                Get("inventario",Path.Combine(docs,"RAC-MASTER-INVENTARIO.md")),
+                Get("planos",Path.Combine(docs,"RAC-MELHORIAS-EXPERIMENTOS-PLANOS.json")),
+                Get("saida",Path.Combine(docs,"RAC-MELHORIAS-EXPERIMENTOS.json")),
+                values.ContainsKey("--check"));
+            Console.WriteLine("Experimentos 44.07 validados; nenhuma execucao, homologacao ou ativacao autorizada.");
             break;
         case "auditar":
             var auditPath=Get("saida",Path.Combine(docs,"RAC-MASTER-AUDITORIA.json"));
@@ -71,6 +114,10 @@ try {
             MasterValueScorecard.Generate(root,scorePath,values.ContainsKey("--check"));
             var score=MasterValueScorecard.Analyze(root);
             Console.WriteLine($"Scorecard 43.03: {score.indicadores.Length} indicadores; {score.requisitos} requisitos; {score.requisitosHomologados} homologados por este avaliador; operacoes financeiras nao autorizadas.");
+            break;
+        case "gerar-master":
+            MasterDocumentGenerator.Generate(root, values.ContainsKey("--check"), values.ContainsKey("--write"));
+            Console.WriteLine("Gerador C# 44.08: inventario e historico equivalentes ou atualizados, sem alterar homologacao.");
             break;
         case "validar":
             var (ids,evidences)=MasterEvidenceValidator.Validate(Get("docs",docs));

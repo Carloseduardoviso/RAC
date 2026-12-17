@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "modo": "SOMENTE_LEITURA",
-  "politica": "Resultados heur\u00EDsticos; sem aprova\u00E7\u00E3o, exclus\u00E3o ou altera\u00E7\u00E3o autom\u00E1tica.",
+  "politica": "Resultados heur\u00EDsticos e caminhos t\u00E9cnicos mapeados; n\u00E3o comprovam implementa\u00E7\u00E3o, execu\u00E7\u00E3o de testes ou homologa\u00E7\u00E3o. Sem aprova\u00E7\u00E3o, exclus\u00E3o ou altera\u00E7\u00E3o autom\u00E1tica.",
   "total": 1,
   "resultados": [
     {
@@ -10,7 +10,20 @@
       "requisitoInformado": "44.01",
       "candidatos": [],
       "registrosRelacionados": [],
-      "revisaoHumanaObrigatoria": true
+      "revisaoHumanaObrigatoria": true,
+      "referenciasTecnicas": [
+        {
+          "requisito": "44.01",
+          "codigo": [
+            "tools/RAC.MasterCli/ImprovementRegistry.cs"
+          ],
+          "testes": [
+            "tests/RAC.Tests/MasterCliMigrationTests.cs"
+          ],
+          "limites": "Cadastro local e concorrencia testados; painel Web e CI remoto nao homologados.",
+          "revisaoHumanaObrigatoria": true
+        }
+      ]
     }
   ]
 }

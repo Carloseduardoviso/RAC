@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 179; registros extraidos: 1933.
+Documentos: 186; registros extraidos: 1992.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1403,19 +1403,99 @@ Documentos: 179; registros extraidos: 1933.
 - L1: # Etapa 44.02 — Triagem local inicial de duplicidades (parcial)
 - L8: - Testes isolados `tests/powershell/Triar-RacMelhorias.Tests.ps1`: vínculo válido, duplicidade, vínculo inexistente, ausência de correspondência, verificação do relatório, preservação do registro.
 - L9: - Limitações: a análise textual é apenas heurística, não identifica todas as duplicidades semânticas e não equivale a inspeção do código existente. Ainda não contempla integralmente requisitos históricos antigos (01–10). Essas lacunas impedem considerar a subetapa 44.02 concluída integralmente.
+- L12: ## Evolução C# — 2026-12-17
+- L14: - O relatório passa ao schemaVersion 2: `referenciasTecnicas` vincula requisitos explícitos e candidatos textuais aos caminhos de código e testes validados pelo mapeamento técnico da auditoria, com seus limites e revisão humana obrigatória. Ausência de referência não significa ausência de implementação.
+- L15: - Mapeamentos inválidos, testes ausentes e IDs desconhecidos são rejeitados; não alteram o registro de propostas nem sobrescrevem um relatório existente quando a análise falha.
+- L16: - Testes focados `FullyQualifiedName~Master`: 13 aprovados, 0 falhas, 0 ignorados, exit 0, no computador 080001325ADPLAN com SDK .NET 10.0.403. Não houve implantação ou autorização financeira.
+- L17: - Pendências: levantamento integral dos requisitos históricos e reconciliação semântica com o código, revisão humana e homologação. A etapa 44.02 permanece parcial.
+
+## [docs/ETAPA-44-03-AVALIACAO-PARCIAL.md](../docs/ETAPA-44-03-AVALIACAO-PARCIAL.md)
+
+- L1: # Etapa 44.03 — Avaliação documental de melhorias (parcial)
+- L5: ## Entrega local
+- L8: - Critérios: BENEFICIO (resultado esperado e métrica); CUSTO_TOTAL (implantação, manutenção, operação e reversão); RISCO (probabilidade, impacto e mitigação); VIABILIDADE (dependências e ensaio técnico); LICENCIAMENTO (permissões, termos e custo); SEGURANCA (segregação, segredos, risco independente); CAPACIDADE (CPU, RAM, armazenamento, filas e equipe); NAO_IMPLEMENTAR (comparação fundamentada com manter o estado atual, adiar ou simplificar).
+- L9: - Dados de avaliação são pareceres declarados por revisores. Cada item identifica uma proposta existente, cada critério exige parecer FAVORAVEL, DESFAVORAVEL ou INCONCLUSIVO, justificativa e referência identificável. FAVORAVEL em NAO_IMPLEMENTAR significa que a comparação favorece a implementação, não que manter o estado atual é a opção favorável.
+- L10: - Ausência de dados ou parecer inconclusivo gera pendência; parecer desfavorável gera restrição. Somente os oito pareceres favoráveis deixam o item pronto para revisão humana. Nenhuma evidência é declarada verificada automaticamente, nenhuma nota é inventada e nenhuma proposta é aprovada.
+- L12: - Testes focados `FullyQualifiedName~Master`: 19 aprovados, 0 falhas, 0 ignorados, exit 0, em 080001325ADPLAN. Inclui seis casos de avaliação (ausência de dados, pareceres, entradas inválidas, relatório desatualizado e proteção das fontes).
+- L13: - CI configurado para `avaliar --check`; execução remota e regressão integral ainda não realizadas.
+- L15: ## Uso local
+
+## [docs/ETAPA-44-04-PRIORIZACAO-PARCIAL.md](../docs/ETAPA-44-04-PRIORIZACAO-PARCIAL.md)
+
+- L1: # Etapa 44.04 — Priorização consultiva de melhorias (parcial)
+- L5: ## Entrega local
+- L6: - `tools/RAC.MasterCli/ImprovementPrioritization.cs`: recalcula a avaliação 44.03 diretamente das fontes; não confia em relatório salvo que possa estar desatualizado.
+- L9: - Dependências identificadas por ID MEL ou requisito existente no inventário. Lista vazia significa ausência declarada de dependências; omitida ou nula significa informação pendente. Referências históricas não contempladas no inventário exigem reconciliação prévia. Checklists marcados não comprovam satisfação.
+- L10: - Rejeita dependência própria, inexistente, repetida e ciclos entre propostas, além de prioridades fora de P0–P6, estimativas inválidas e planos duplicados. Ordem topológica de consulta: dependência MEL antes do dependente; entre itens elegíveis, menor nível P e ID ordinal. Não é uma fila de execução.
+- L11: - Avaliação incompleta ou restrita bloqueia planejamento. Vínculo canônico não reconhecido, status diferente de PROPOSTA, dados faltantes ou qualquer dependência aguardando validação humana mantêm pendência. Mesmo item completo é apenas pronto para revisão; `aprovado=false` sempre.
+- L12: - Testes focados `FullyQualifiedName~Master`: 25 aprovados, 0 falhas, 0 ignorados, exit 0, computador 080001325ADPLAN. Seis novos testes cobrem dados ausentes, ordenação, avaliação atualizada, entradas inválidas e ciclos, vínculo/status e proteção das fontes.
+- L13: - Workflow local inclui `priorizar --check`; CI remoto e regressão integral não executados.
+- L15: ## Uso
+
+## [docs/ETAPA-44-05-RADAR-PARCIAL.md](../docs/ETAPA-44-05-RADAR-PARCIAL.md)
+
+- L1: # Etapa 44.05 — Radar tecnológico consultivo (parcial)
+- L5: ## Entrega local
+- L6: - `tools/RAC.MasterCli/ImprovementTechnologyRadar.cs` lê `RAC-MELHORIAS-RADAR-OBSERVACOES.json` (schema 1), cruza requisitos do inventário e IDs do catálogo 43.02 calculado a partir dos arquivos conhecidos, e gera `RAC-MELHORIAS-RADAR.json`.
+- L10: - Mesmo candidato declarado gratuito, local e completo só fica pronto para revisão humana; fonteVerificada, aprovado e instalacaoAutorizada são false. Priorizar alternativas gratuitas verificadas sem presumir custo total de infraestrutura zero. Propostas são sugestões textuais; não geram novos IDs MEL, cronograma aprovado, instalação ou execução automaticamente.
+- L11: - Arquivo inicial: Ollama (13.01, documento ETAPA-13-IA-GRATUITA-INDEPENDENTE.md) e Graphify (15.02, documento ETAPA-15-RAC-BRAIN.md), observados no plano em 2026-12-17. Sem atribuição de versão, custo, licença ou disponibilidade externa. São referências internas já previstas, não novidades verificadas.
+- L12: - Testes focados `FullyQualifiedName~Master`: 31 aprovados, 0 falhas, 0 ignorados, exit 0, computador 080001325ADPLAN. Seis novos testes abrangem dados desconhecidos, parecer consultivo, restrições, categorias de mercado/regulação, rejeição de observações inválidas, validade e proteção de fontes.
+- L13: - CI local configurado para `radar --check`. CI remoto e regressão integral ainda não executados.
+- L15: ## Uso
+
+## [docs/ETAPA-44-06-DESEMPENHO-PARCIAL.md](../docs/ETAPA-44-06-DESEMPENHO-PARCIAL.md)
+
+- L1: # Etapa 44.06 — Revisão de desempenho e melhorias (parcial)
+- L5: ## Entrega local
+- L6: - `tools/RAC.MasterCli/ImprovementPerformanceReview.cs` lê cadastro MEL, inventário e `RAC-MELHORIAS-REVISAO-OBSERVACOES.json` (schema 1), recalcula contexto documental do scorecard 43.03 e gera `RAC-MELHORIAS-REVISAO-DESEMPENHO.json`.
+- L8: - Medição comparativa inclui indicador, unidade, direção desejada (MAIOR_MELHOR/MENOR_MELHOR), baseline e resultado declarados, período anterior não sobreposto, referências e declaração de método comparável. Variação absoluta = resultado menos baseline; sem comparabilidade ou dados suficientes, permanece nula. Resultado favorável, regressão ou estabilidade são classificações declaradas, não prova independente.
+- L9: - Contexto documental e contagens não equivalem a desempenho operacional ou retorno. Ausência de observações não prova ausência de incidentes ou dívida. Contagens de incidentes abertos e regressões se referem às observações registradas, não ao universo de incidentes únicos. Data de referência explícita permite reprodução.
+- L10: - Sugere investigar correção em caso de incidente, dívida ou regressão; validar melhora quando declarada; revisar ações propostas (CORRIGIR, SIMPLIFICAR, AVALIAR_APOSENTADORIA, MANTER, INVESTIGAR) somente com justificativa. Nada é executado automaticamente; evidenciaVerificada, aprovado e alteracaoAutorizada sempre false. Pendências de preenchimento são distintas da validação humana obrigatória.
+- L11: - A revisão inicial REV-000001 registra a dívida técnica documental já indicada em 44.08 (gerador PowerShell legado e CI remoto sem homologação), sem inventar incidentes, métricas, ganhos ou perdas. Nenhum registro MEL novo é criado e nenhuma situação de proposta é alterada.
+- L13: - Testes focados `FullyQualifiedName~Master`: 39 aprovados, 0 falhas, 0 ignorados, exit 0, computador 080001325ADPLAN. Oito casos adicionados (incluindo três parâmetros de comparação), cobrindo lacunas, regressão, estabilidade, melhora, ausência de medição, incidentes/feedback e proteção dos arquivos.
+- L14: - Workflow local inclui `desempenho --check`; execução CI remota e regressão integral ainda não realizadas.
+- L16: ## Uso local
+
+## [docs/ETAPA-44-07-EXPERIMENTOS-PARCIAL.md](../docs/ETAPA-44-07-EXPERIMENTOS-PARCIAL.md)
+
+- L1: # Etapa 44.07 - Experimentos controlados (parcial)
+- L5: ## Entrega local
+- L11: - Revisao independente declarada deve identificar revisor distinto do responsavel e dos executores (comparacao textual, nao autenticacao), data igual ou posterior a todas as execucoes, parecer, referencia e todos os IDs de execucao revisados.
+- L12: - Estados: PLANEJADO, EVIDENCIAS_PENDENTES, BLOQUEADO, PACOTE_DECLARADO_PARA_REVISAO. Mesmo o ultimo estado nunca significa homologacao: evidenciaVerificada, homologadoPaper e ativacaoAutorizada permanecem false e revisaoHumanaObrigatoria permanece true.
+- L14: - Registro inicial vazio de forma intencional: ainda nao existe plano assinado com responsavel e evidencias auditaveis. Os dados de laboratorio/PAPER no xUnit sao fixtures sinteticas exclusivas dos testes, nao resultados operacionais reais.
+- L15: - Testes locais focados FullyQualifiedName~Master: 50 aprovados, 0 falhas, 0 ignorados (11 novos casos), maquina 080001325ADPLAN. Workflow inclui experimentos --check; CI remoto e suite integral ainda nao homologados.
+- L17: ## Uso local
+- L22: ## Pendencias de homologacao
+
+## [docs/ETAPA-44-08-GERADOR-CSHARP-PARCIAL.md](../docs/ETAPA-44-08-GERADOR-CSHARP-PARCIAL.md)
+
+- L1: # Etapa 44.08 — Migração documental para C# (parcial)
+- L5: ## Entrega local
+- L11: ## Validação
+- L14: - Testes xUnit verificam geração determinística, ordem de histórico, 534 IDs, modo sem escrita, escrita explícita, idempotência, detecção de duplicidade/ausência de requisitos e exclusão de fontes geradas ou temporárias.
+- L16: - CI remoto ainda não executado/homologado. A etapa 44.08 continua documentalmente parcial, embora o checklist original esteja marcado. Commit/MR e testes de execução em ambientes limpos ainda pendentes.
+- L18: ## Comandos
+
+## [docs/ETAPA-44-09-PAINEL-WEB-PARCIAL.md](../docs/ETAPA-44-09-PAINEL-WEB-PARCIAL.md)
+
+- L1: # Etapa 44.09 — Painel Web documental de melhorias (parcial)
+- L5: ## Componentes
+- L9: - `src/RAC.Api/RacImprovementDashboard.cs`: rota GET `/api/improvements/dashboard` autorizada exclusivamente a administradores ou revisores de risco via `RacRiskReviewer`; interpreta o registro e relatorios de triagem, avaliacao e priorizacao, bem como experimentos e observacoes documentais. Falhas ou divergencias retornam HTTP 503 e nao dados parciais. A resposta nunca afirma aprovacao, homologacao, verificacao independente ou operacoes financeiras autorizadas.
+- L12: - `tests/RAC.Tests/RacImprovementDashboardTests.cs`: testes para estado consultivo, dados invalidos, report inconsistente, duplicidade e ausencia de arquivo.
+- L14: ## Limitacoes e proxima entrega
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
 - L1: # Etapa 44 — Gestão permanente de melhorias futuras
 - L4: - [x] 44.01 Registro permanente de ideias, solicitações do proprietário, incidentes, feedback e oportunidades, com origem e ID. Implementação local: `tools/RAC.MasterCli/ImprovementRegistry.cs`, `docs/RAC-MELHORIAS-REGISTRO.json`, testes xUnit de gravação, DryRun e concorrência; script legado preservado para rollback. CI remoto e interface Web ainda não homologados.
-- L5: - [ ] 44.02 Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos. Parcial: implementação C# `RAC.MasterCli/ImprovementTriage.cs`, verificação local heurística do inventário 08.16.13+, 10.21+ e 11–44, com vínculos explícitos, títulos repetidos, candidatos textuais e relatório em `RAC-MELHORIAS-TRIAGEM.json`; ainda falta cruzamento com código e requisitos antigos completos, além de revisão humana.
-- L6: - [ ] 44.03 Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar.
-- L7: - [ ] 44.04 Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária.
-- L8: - [ ] 44.05 Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática.
-- L9: - [ ] 44.06 Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria.
-- L10: - [ ] 44.07 Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada.
-- L11: - [x] 44.08 Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: atualização documental ainda por `Atualizar-RacMasterCompleto.ps1`, validador `RAC.MasterCli/MasterEvidenceValidator.cs` em C#, workflow Windows, checagem local de 534 IDs; execução remota do CI ainda a confirmar.
-- L12: - [ ] 44.09 Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável.
+- L5: - [ ] 44.02 Triagem de lacunas e duplicidades contra etapas 01–43 e código existente; vincular melhorias a requisitos canônicos. Parcial: implementação C# `RAC.MasterCli/ImprovementTriage.cs`, triagem heurística do inventário e checklists históricos numerados, vínculos explícitos, títulos repetidos, candidatos textuais e referências de código/testes verificadas por caminho no relatório `RAC-MELHORIAS-TRIAGEM.json` (schema 2); faltam cobertura histórica integral, reconciliação semântica e revisão humana.
+- L6: - [ ] 44.03 Avaliação de benefício, custo total, risco, viabilidade, licenciamento, segurança e capacidade; comparar alternativa de não implementar. Parcial: avaliador C# `ImprovementAssessment.cs`, oito critérios, pareceres declarados e relatório `RAC-MELHORIAS-AVALIACAO.json`, validação de evidências informadas e testes locais; faltam evidências reais verificadas, revisão humana e CI remoto.
+- L7: - [ ] 44.04 Priorização P0–P6, dependências, responsáveis, estimativas, critérios de aceite e evidências; aprovação do proprietário quando necessária. Parcial: `ImprovementPrioritization.cs`, ordem consultiva por dependências e prioridade declarada, validação de ciclos e integração com avaliação, relatório `RAC-MELHORIAS-PRIORIZACAO.json` e testes locais; dados reais, validação de dependências, decisão humana e CI remoto pendentes.
+- L8: - [ ] 44.05 Radar de tecnologias e modelos locais, mudanças de mercado e requisitos regulatórios; propostas fundamentadas, sem instalação automática. Parcial: `ImprovementTechnologyRadar.cs`, observações rastreáveis, validade explícita, verificação estrutural de referências, custos declarados e integração consultiva com inventário/catálogo; relatório `RAC-MELHORIAS-RADAR.json`; faltam coleta periódica, fontes primárias verificadas, integração auditável com propostas e revisão humana.
+- L9: - [ ] 44.06 Revisão de desempenho, incidentes, dívida técnica, feedback e valor realizado; propor correção, simplificação ou aposentadoria. Parcial: `ImprovementPerformanceReview.cs`, observações rastreáveis, vínculo MEL e inventário, comparação declarada de baseline/resultado, integração com scorecard e recomendações consultivas; relatório `RAC-MELHORIAS-REVISAO-DESEMPENHO.json`; coleta de telemetria, validação de evidências e revisão humana pendentes.
+- L10: - [ ] 44.07 Experimentos isolados, testes reproduzíveis, revisão independente e homologação PAPER antes de ativação autorizada. Parcial: ImprovementExperiments.cs valida protocolo, criterios, reproducao declarada, isolamento, PAPER, revisao independente e reversao planejada; relatorio RAC-MELHORIAS-EXPERIMENTOS.json; faltam execucoes reais isoladas, verificacao de evidencias e homologacao humana.
+- L11: - [x] 44.08 Atualização do Master Plan, inventário e histórico no mesmo commit/MR; validar IDs únicos e consistência em CI. Evidência técnica parcial: gerador paralelo `MasterDocumentGenerator.cs` em C# para inventário e histórico, comando `gerar-master --check` equivalente ao PowerShell no ambiente Windows local com 534 IDs; testes de regressão e etapa de comparação adicionada ao workflow. Scripts PowerShell preservados para rollback; CI remoto, commits/MR e substituição definitiva ainda não homologados.
+- L12: - [ ] 44.09 Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável. Parcial: `src/RAC.Web/wwwroot/improvements.html` + `improvements.js`, rota GET `/api/improvements/dashboard` protegida por `RacRiskReviewer`, resumo consolidado de registro, triagem, avaliação, planejamento, experimentos e observações documentais, apenas leitura. Não constitui trilha de decisões auditadas; histórico formal de transições, fluxo de aprovação humana, persistência operacional, CI remoto e homologação Web continuam pendentes.
 - L13: - [ ] 44.10 Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.
 - L15: ## Política permanente
 
