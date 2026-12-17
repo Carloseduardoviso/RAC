@@ -68,6 +68,19 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
         path["/api/risk/policies/".Length..^"/review".Length] is var policyId &&
         long.TryParse(policyId, out var parsedId) && parsedId > 0 &&
         policyId.Length <= 18 && policyId.All(char.IsAsciiDigit);
+    // Human opinions are narrowly scoped: MEL-NNNNNN, review and decisions only.
+    // No dynamic status changes, approval of implementation or financial routes.
+    var improvementSegments = path.Split('/');
+    var improvementPath = improvementSegments.Length == 5 &&
+        improvementSegments[1].Equals("api", StringComparison.Ordinal) &&
+        improvementSegments[2].Equals("improvements", StringComparison.Ordinal) &&
+        improvementSegments[3].Length == 10 &&
+        improvementSegments[3].StartsWith("MEL-", StringComparison.Ordinal) &&
+        improvementSegments[3].AsSpan(4).ToArray().All(char.IsAsciiDigit) &&
+        (improvementSegments[4] is "review" or "decisions") &&
+        !context.Request.QueryString.HasValue;
+    var improvementRead = improvementPath;
+    var improvementDecision = improvementPath && improvementSegments[4] == "decisions";
     var scientificRead = path.StartsWith("/api/research/human-scientific-review/", StringComparison.OrdinalIgnoreCase) &&
         Guid.TryParseExact(path["/api/research/human-scientific-review/".Length..], "D", out var reviewId) && reviewId != Guid.Empty;
     var scientificDecision = path.StartsWith("/api/research/human-scientific-decisions/", StringComparison.OrdinalIgnoreCase) &&
@@ -100,9 +113,9 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
         path.Split('/')[4].Equals("credentials", StringComparison.OrdinalIgnoreCase) &&
         Guid.TryParseExact(path.Split('/')[5], "D", out var credentialId) && credentialId != Guid.Empty;
     var permitted = HttpMethods.IsGet(context.Request.Method)
-        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead
+        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead
         : HttpMethods.IsPost(context.Request.Method)
-            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue
+            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision
             : HttpMethods.IsDelete(context.Request.Method) && agentCredentialRevoke;
     if (!permitted) return Results.NotFound();
 

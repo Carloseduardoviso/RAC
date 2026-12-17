@@ -16,8 +16,8 @@
 .im-panel{margin-top:19px;border:1px solid #2b3c58;background:#141e32;padding:21px;border-radius:15px}
 .im-actions{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:18px 0}
 .im-actions label{display:flex;flex-direction:column;gap:8px;color:#c9d7ea}
-.im-actions select,.im-actions input{background:#0b1426;border:1px solid #50627e;border-radius:8px;color:#fff;padding:10px}
-.im-actions button{padding:11px 17px;border-radius:9px}
+.im-actions select,.im-actions input,.im-actions textarea{background:#0b1426;border:1px solid #50627e;border-radius:8px;color:#fff;padding:10px}
+.im-actions button,.im-review-button,#review-submit{padding:11px 17px;border-radius:9px;background:#244b77;color:#fff;border:1px solid #6b90bf;cursor:pointer}.im-actions button:disabled,.im-review-button:disabled,#review-submit:disabled{opacity:.55;cursor:not-allowed}#review-form .im-actions label{flex:1;min-width:230px}#review-justification{width:100%;resize:vertical}#review-panel[hidden],#review-form[hidden]{display:none}
 .im-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:780px}td,th{padding:13px;text-align:left;border-bottom:1px solid #33435a;vertical-align:top}
 th{color:#c3d7f4}td{color:#d9e2f2}small{color:#a9b9d0}
 .im-chip{display:inline-block;padding:4px 9px;border:1px solid #456383;border-radius:99px;background:#1f3450;font-size:.8rem;color:#dceeff}
@@ -25,10 +25,11 @@ th{color:#c3d7f4}td{color:#d9e2f2}small{color:#a9b9d0}
 @media(max-width:650px){.im-wrap{padding:15px}.im-panel{padding:14px}.im-top h1{font-size:1.5rem}}
 </style>
 <script src="/improvements.js" defer></script>
+<script src="/improvements-review.js" defer></script>
 </head>
 <body><main class="im-wrap">
 <header class="im-top"><div><p class="im-sub">RAC · Master Plan · Etapa 44.09</p><h1>Gestão de melhorias</h1><p class="im-sub">Acompanhamento documental com revisão humana obrigatória.</p></div><a href="/">Voltar ao RAC</a></header>
-<p class="im-warn">Somente leitura. Propostas, avaliações e históricos não comprovam aprovação, homologação ou autorização de negociação.</p>
+<p class="im-warn">Dados documentais somente para consulta. A única ação disponível é registrar parecer humano auditável sobre proposta em triagem; isso não aprova implementação, homologação, mudança de estado ou negociação.</p>
 <div class="im-stats" aria-label="Indicadores documentais">
 <div class="im-stat"><span>Propostas registradas</span><strong id="total">—</strong></div>
 <div class="im-stat"><span>Com pendências documentais</span><strong id="pending">—</strong></div>
@@ -39,7 +40,20 @@ th{color:#c3d7f4}td{color:#d9e2f2}small{color:#a9b9d0}
 <p id="notice" role="status" aria-live="polite">Entre no RAC com uma conta autorizada para revisar melhorias.</p>
 <div class="im-actions"><label>Situação<select id="filter"><option value="">Todas</option><option>PROPOSTA</option><option>TRIAGEM</option><option>APROVADA</option><option>PLANEJADA</option><option>EM_EXECUCAO</option><option>HOMOLOGADA</option><option>REJEITADA</option><option>ADIADA</option><option>APOSENTADA</option></select></label>
 <label>Buscar por ID ou título<input id="search" maxlength="160" type="search" placeholder="MEL-000001"></label></div>
-<div class="im-scroll"><table><thead><tr><th>ID e proposta</th><th>Estado registrado</th><th>Triagem</th><th>Avaliação</th><th>Prioridade / planejamento</th><th>Pendências</th></tr></thead><tbody id="proposals"><tr><td colspan="6">Aguardando consulta.</td></tr></tbody></table></div></section>
+<div class="im-scroll"><table><thead><tr><th>ID e proposta</th><th>Estado registrado</th><th>Triagem</th><th>Avaliação</th><th>Prioridade / planejamento</th><th>Pendências</th><th>Parecer humano</th></tr></thead><tbody id="proposals"><tr><td colspan="7">Aguardando consulta.</td></tr></tbody></table></div></section>
+<section class="im-panel" id="review-panel" hidden aria-labelledby="review-title">
+<h2 id="review-title">Parecer humano independente</h2>
+<p class="im-warn">Aprovar ou rejeitar registra apenas um parecer auditável. Não modifica o estado da proposta, não aprova implantação, não ativa agentes e não autoriza operações financeiras.</p>
+<p id="review-notice" role="status" aria-live="polite"></p>
+<p id="review-proposal" class="im-sub"></p>
+<form id="review-form" hidden>
+<div class="im-actions"><label>Parecer<select id="review-decision" required><option value="">Selecione</option><option value="APROVAR">Aprovar parecer</option><option value="REJEITAR">Rejeitar parecer</option></select></label>
+<label>Justificativa fundamentada (20 a 2000 caracteres)<textarea id="review-justification" required minlength="20" maxlength="2000" rows="4" placeholder="Informe o motivo técnico da sua avaliação"></textarea></label></div>
+<button type="submit" id="review-submit">Registrar parecer humano</button>
+</form>
+<h3>Histórico auditável de pareceres</h3><p id="review-truncated" class="im-sub"></p>
+<div class="im-scroll"><table><thead><tr><th>Data UTC</th><th>Parecer</th><th>Perfil do revisor</th><th>Justificativa</th></tr></thead><tbody id="review-history"><tr><td colspan="4">Selecione uma proposta.</td></tr></tbody></table></div>
+</section>
 <section class="im-panel"><h2>Histórico documental</h2><p class="im-sub">Observações e experimentos declarados. Não se trata de trilha operacional de aprovações.</p><div class="im-scroll"><table><thead><tr><th>Tipo</th><th>Proposta</th><th>Descrição</th><th>Estado</th><th>Fonte</th></tr></thead><tbody id="history"><tr><td colspan="5">Aguardando consulta.</td></tr></tbody></table></div></section>
-<p class="im-sub">Os campos aprovados não são editáveis nesta tela. Ações de registro, revisão independente, homologação e ativação exigem processos separados.</p>
+<p class="im-sub">Parecer humano não equivale à aprovação de implementação. Mudanças de estado, homologação e ativação exigem processos independentes e autorização específica.</p>
 </main></body></html>

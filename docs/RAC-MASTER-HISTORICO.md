@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2002.
+Documentos: 186; registros extraidos: 2007.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1493,6 +1493,10 @@ Documentos: 186; registros extraidos: 2002.
 - L32: - Teste HTTP usando Kestrel local, cookie emitido pelo login RAC real e banco SQL LocalDB descartavel: anonimato 401, operador 403, usuario desabilitado 401, CSRF ausente 403, digest divergente e duplicado 409, campo extra e decisao invalida 400, leitura 200, parecer 200, historico auditado e status TRIAGEM inalterado. Invariantes de nao autorizacao financeira e de transicao verificados.
 - L33: - Regressao direcionada RacImprovement: 15 testes aprovados, 0 falhas, 0 ignorados. Nenhuma migration aplicada em banco operacional; sem alteracao de flags financeiras.
 - L34: - Pendente: proxy Web restrito, interface de parecer, testes de navegador/proxy, homologacao independente, workflow de transicoes e implantacao. Painel documental continua somente leitura; a API de parecer nao concede aprovacao de implementacao.
+- L36: ## Atualizacao 44.09.05 - interface de parecer e proxy Web - 2026-12-17
+- L40: - Teste `tests/frontend/improvements-proxy.test.js`: servidor ASP.NET RAC.Web real com backend HTTP isolado; exercita somente rotas permitidas, 401, 403, 404, 409, 503, CSRF 403, tipo 415, payload 413, encaminhamento de cookie e corpo sem autorizacoes financeiras.
+- L41: - Teste `tests/frontend/improvements-browser.test.js`: Edge isolado via DevTools e backend de teste, verifica selecao de proposta, justificativa curta recusada, parecer unico registrado, historico exibido, XSS tratado como texto, controle de permissoes e nenhuma ativacao. Execucao opt-in com `RAC_TEST_BROWSER`.
+- L43: - Entrega parcial: proxy e interface implementados localmente; permanecem pendentes migracao operacional sob janela autorizada, homologacao independente, workflow auditavel de transicoes de estado, revisao de privilegios SQL e implantacao. Nenhuma operacao financeira.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1508,6 +1512,7 @@ Documentos: 186; registros extraidos: 2002.
 - L12: - [ ] 44.09 Painel Web de melhorias: proposta, triagem, aprovada, planejada, em execução, homologada, rejeitada, adiada e aposentada; histórico auditável. Parcial: `src/RAC.Web/wwwroot/improvements.html` + `improvements.js`, rota GET `/api/improvements/dashboard` protegida por `RacRiskReviewer`, resumo consolidado de registro, triagem, avaliação, planejamento, experimentos e observações documentais, apenas leitura. Não constitui trilha de decisões auditadas; histórico formal de transições, fluxo de aprovação humana, persistência operacional, CI remoto e homologação Web continuam pendentes. Evolucao local: RacImprovementDecisionStore e migration de pareceres humanos append-only criados; 15 testes direcionados aprovados, inclusive integracao SQL LocalDB; API de parecer com sessao RAC, CSRF, historico e teste HTTP LocalDB aprovado; proxy Web, interface, workflow, implantacao e autorizacao independente pendentes.
 - L13: - [ ] 44.10 Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.
 - L15: ## Política permanente
+- L18: ## Progresso 44.09.05 - 2026-12-17
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

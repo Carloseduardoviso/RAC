@@ -14,3 +14,7 @@ Planejada em 2026-12-09. Processo transversal contínuo, não uma fila de funcio
 
 ## Política permanente
 Toda melhoria futura aprovada deve ser registrada no cronograma, com rastreabilidade, antes de implementação. Ideias não aprovadas ficam em backlog de avaliação, sem serem tratadas como entregas autorizadas. Não duplicar requisitos; criar novos IDs somente para lacunas reais. Preservar autoridade do proprietário, risco independente, orçamento externo de tokens R$ 0, IA local, segregação, revisão humana e autorização separada para produção ou operações financeiras. Nenhuma contratação paga, ordem REAL/TESTNET, transferência, saque, alavancagem, alteração unilateral de políticas ou autoelevação de privilégios. O processo não garante lucro nem autoriza execução autônoma de mudanças.
+
+## Progresso 44.09.05 - 2026-12-17
+
+Proxy Web estrito, painel de parecer humano APROVAR/REJEITAR (opiniao auditavel, nao aprovacao de implantacao), justificativa, historico persistido, CSRF e verificacao fail-closed dos indicadores de nao autorizacao implementados no repositorio RAC. Testes HTTP com RAC.Web real e backend isolado, e navegador Edge isolado com dados sinteticos. Workflow de transicao de estado, homologacao independente, migracao operacional e implantacao permanecem pendentes. Nenhum direito financeiro habilitado.

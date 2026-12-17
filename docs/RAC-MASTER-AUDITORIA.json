@@ -9398,6 +9398,11 @@
           "path": "tests/RAC.Tests/RacImprovementSqlAuditTests.cs",
           "tipo": "MENCAO_ID_EM_CODIGO",
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
+          "path": "tests/frontend/improvements-browser.test.js",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true

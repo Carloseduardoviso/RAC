@@ -15947,7 +15947,8 @@
         "src/RAC.Api/RacImprovementDashboard.cs",
         "tests/RAC.Tests/RacImprovementDashboardTests.cs",
         "tests/RAC.Tests/RacImprovementDecisionAuditTests.cs",
-        "tests/RAC.Tests/RacImprovementSqlAuditTests.cs"
+        "tests/RAC.Tests/RacImprovementSqlAuditTests.cs",
+        "tests/frontend/improvements-browser.test.js"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",

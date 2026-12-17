@@ -47,14 +47,21 @@
       text(plan, "p", p.estadoPlanejamento || "Não planejado");
       cell(tr, Array.isArray(p.pendencias) && p.pendencias.length
         ? p.pendencias.join(" · ") : "Sem pendências declaradas");
+      const actions = tr.insertCell();
+      const review = document.createElement("button");
+      review.type = "button";
+      review.className = "im-review-button";
+      review.dataset.proposalId = p.id;
+      review.textContent = "Consultar pareceres";
+      actions.appendChild(review);
     }
-    if (!visible.length) reset(target, 6, "Nenhuma proposta encontrada.");
+    if (!visible.length) reset(target, 7, "Nenhuma proposta encontrada.");
   }
   async function load() {
     $("reload").disabled = true;
     $("notice").textContent = "Consultando os relatórios documentais...";
     proposals = [];
-    reset($("proposals"), 6, "Consultando...");
+    reset($("proposals"), 7, "Consultando...");
     reset($("history"), 5, "Consultando...");
     for (const id of ["total", "pending", "events"]) $(id).textContent = "—";
     try {
@@ -90,7 +97,7 @@
       $("notice").textContent = "Relatórios carregados. Dados consultivos, sem operações habilitadas.";
     } catch {
       $("notice").textContent = "Relatórios indisponíveis ou inconsistentes. Consulte o administrador.";
-      reset($("proposals"), 6, "Não foi possível validar os dados.");
+      reset($("proposals"), 7, "Não foi possível validar os dados.");
       reset($("history"), 5, "Histórico indisponível.");
     } finally {
       $("reload").disabled = false;

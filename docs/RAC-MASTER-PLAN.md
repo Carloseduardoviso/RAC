@@ -88,3 +88,7 @@ Testes HTTP isolados, regras de parecer humano e persistencia SQL com migration 
 
 ## Evidencias 44.09.04 - 2026-12-17
 API de parecer humano autenticada e historico append-only testados via HTTP com login RAC em LocalDB descartavel. Regressao direcionada: 15 aprovados, zero falhas, zero ignorados. Sem transicao de status ou autorizacao financeira. Proximo incremento: proxy Web estritamente delimitado e interface de parecer, com testes negativos. 44.09 permanece parcial.
+
+## Evidencias 44.09.05 - 2026-12-17
+
+Incremento de interface Web e proxy estrito de parecer humano registrado no repositorio: GET review/decisions e POST decisions restritos a MEL-NNNNNN, cookie de sessao RAC e CSRF, painel com decisao APROVAR/REJEITAR, justificativa e historico SQL auditavel. Validacoes de ausencia de autorizacao financeira e de transicao de status continuam obrigatorias. Testes locais cobrem proxy HTTP e navegador Edge com backend sintetico. A etapa 44.09 continua parcial: workflow de transicao, homologacao humana independente, migracao/implantacao operacional e privilegios SQL ainda pendentes. Nao habilitar ordens ou movimentacoes financeiras.
