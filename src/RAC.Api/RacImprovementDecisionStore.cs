@@ -91,6 +91,57 @@ public sealed class RacImprovementDecisionStore(IDbContextFactory<RacDbContext> 
         return new HistoryPage(rows.Take(100).ToArray(), rows.Length > 100, false, false);
     }
 
+    public sealed record TransitionRequestsPage(RacImprovementTransitionRequestRecord[] Requests,
+        bool Truncated, bool StatusTransitionAuthorized, bool FinancialAuthorization);
+
+    public async Task<TransitionRequestsPage> ReadTransitionRequestsAsync(string proposalId,
+        ClaimsPrincipal principal, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await RequireHumanAsync(db, principal, ct);
+        var rows = await db.ImprovementTransitionRequests.AsNoTracking()
+            .Where(x => x.ProposalId == proposalId)
+            .OrderByDescending(x => x.RequestedUtc).ThenByDescending(x => x.Id)
+            .Take(101).ToArrayAsync(ct);
+        await tx.CommitAsync(ct);
+        return new TransitionRequestsPage(rows.Take(100).ToArray(), rows.Length > 100, false, false);
+    }
+
+    // A request is an audit record, never an authorized or applied transition.
+    public async Task<RacImprovementTransitionRequestRecord> RequestTransitionAsync(
+        string repositoryRoot, string proposalId, string expectedDigest, string toStatus,
+        string justification, ClaimsPrincipal principal, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var requester = await RequireHumanAsync(db, principal, ct);
+        var proposal = FindProposal(repositoryRoot, proposalId);
+        var digest = Fingerprint(proposal);
+        if (!string.Equals(expectedDigest, digest, StringComparison.Ordinal))
+            throw new InvalidOperationException("Proposta alterada; atualize a consulta.");
+        if (!RacImprovementTransitionPolicy.IsCandidate(proposal.status, toStatus))
+            throw new ArgumentException("Transicao candidata invalida.", nameof(toStatus));
+        var reason = justification?.Trim() ?? "";
+        if (reason.Length is < 20 or > 2000)
+            throw new ArgumentException("Justificativa invalida.", nameof(justification));
+        if (await db.ImprovementTransitionRequests.AnyAsync(x =>
+            x.ProposalId == proposal.id && x.ProposalDigest == digest &&
+            x.ToStatus == toStatus && x.RequesterId == requester.Id, ct))
+            throw new InvalidOperationException("Solicitacao ja registrada para esta versao.");
+        var entry = new RacImprovementTransitionRequestRecord
+        {
+            Id = Guid.NewGuid(), ProposalId = proposal.id, ProposalDigest = digest,
+            FromStatus = proposal.status, ToStatus = toStatus, RequesterId = requester.Id,
+            RequesterRole = requester.Role, Justification = reason,
+            RequestedUtc = DateTimeOffset.UtcNow
+        };
+        db.ImprovementTransitionRequests.Add(entry);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return entry;
+    }
+
     public async Task<RacImprovementDecisionRecord> RecordAsync(string repositoryRoot,
         string proposalId, string expectedDigest, string decision, string justification,
         ClaimsPrincipal principal, CancellationToken ct = default)

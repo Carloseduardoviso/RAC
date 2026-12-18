@@ -57,6 +57,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<IndependentResearchEvidenceRecord> IndependentResearchEvidence => Set<IndependentResearchEvidenceRecord>();
     public DbSet<RacCollectiveMemoryReviewRecord> CollectiveMemoryReviews => Set<RacCollectiveMemoryReviewRecord>();
     public DbSet<RacImprovementDecisionRecord> ImprovementDecisions => Set<RacImprovementDecisionRecord>();
+    public DbSet<RacImprovementTransitionRequestRecord> ImprovementTransitionRequests => Set<RacImprovementTransitionRequestRecord>();
     public DbSet<RacHumanScientificDecisionRecord> HumanScientificDecisions => Set<RacHumanScientificDecisionRecord>();
     public DbSet<RacIndependentReviewerDeclarationRecord> IndependentReviewerDeclarations => Set<RacIndependentReviewerDeclarationRecord>();
     public DbSet<RacScientificAssessmentRecord> ScientificAssessments => Set<RacScientificAssessmentRecord>();
@@ -73,6 +74,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     {
         GuardResearchFreezes();
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
+        if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
         if(ChangeTracker.Entries<RacHumanScientificDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Human scientific decisions are append-only.");
         if(ChangeTracker.Entries<RacIndependentReviewerDeclarationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent reviewer declarations are append-only.");
@@ -83,6 +85,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     {
         GuardResearchFreezes();
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
+        if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
         if(ChangeTracker.Entries<RacHumanScientificDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Human scientific decisions are append-only.");
         if(ChangeTracker.Entries<RacIndependentReviewerDeclarationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent reviewer declarations are append-only.");
@@ -92,6 +95,25 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("rac");
+        model.Entity<RacImprovementTransitionRequestRecord>(e =>
+        {
+            e.ToTable("ImprovementTransitionRequests", t =>
+            {
+                t.HasTrigger("TR_ImprovementTransitionRequests_AppendOnly");
+                t.HasCheckConstraint("CK_ImprovementTransitionRequests_Role", "[RequesterRole] IN ('Administrator','RiskReviewer')");
+                t.HasCheckConstraint("CK_ImprovementTransitionRequests_Justification", "LEN([Justification]) BETWEEN 20 AND 2000");
+                t.HasCheckConstraint("CK_ImprovementTransitionRequests_Status", "[FromStatus] IN ('PROPOSTA','TRIAGEM','APROVADA','PLANEJADA','EM_EXECUCAO','HOMOLOGADA','REJEITADA','ADIADA','APOSENTADA') AND [ToStatus] IN ('PROPOSTA','TRIAGEM','APROVADA','PLANEJADA','EM_EXECUCAO','HOMOLOGADA','REJEITADA','ADIADA','APOSENTADA') AND [FromStatus] <> [ToStatus]");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.ProposalId).HasMaxLength(10).IsRequired();
+            e.Property(x => x.ProposalDigest).HasColumnType("char(64)").IsRequired();
+            e.Property(x => x.FromStatus).HasMaxLength(20).IsRequired();
+            e.Property(x => x.ToStatus).HasMaxLength(20).IsRequired();
+            e.Property(x => x.RequesterRole).HasMaxLength(32).IsRequired();
+            e.Property(x => x.Justification).HasMaxLength(2000).IsRequired();
+            e.HasIndex(x => new { x.ProposalId, x.ProposalDigest, x.ToStatus, x.RequesterId }).IsUnique();
+            e.HasIndex(x => new { x.ProposalId, x.RequestedUtc });
+        });
         model.Entity<RacImprovementDecisionRecord>(e =>
         {
             e.ToTable("ImprovementDecisions", t =>

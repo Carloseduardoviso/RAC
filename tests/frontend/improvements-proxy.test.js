@@ -57,6 +57,7 @@ test("Web proxy permits only guarded human-opinion endpoints and preserves API p
     const review = base + "/api/improvements/MEL-000001/review";
     const history = base + "/api/improvements/MEL-000001/decisions";
     const readiness = base + "/api/improvements/MEL-000001/transition-readiness";
+    const transitionRequests = base + "/api/improvements/MEL-000001/transition-requests";
     const cookie = {Cookie:"RAC.Session=reviewer"};
     const headers = {...cookie,"Content-Type":"application/json","X-RAC-CSRF":"1"};
     assert.equal((await call(review)).status,401);
@@ -68,9 +69,17 @@ test("Web proxy permits only guarded human-opinion endpoints and preserves API p
     assert.equal((await call(readiness,"GET",{headers:cookie})).status,200);
     assert.equal((await call(readiness,"POST",{headers,body:"{}"})).status,404);
     assert.equal((await call(readiness,"DELETE",{headers})).status,404);
+    assert.equal((await call(transitionRequests)).status,401);
+    assert.equal((await call(transitionRequests,"GET",{headers:{Cookie:"RAC.Session=operator"}})).status,403);
+    assert.equal((await call(transitionRequests,"GET",{headers:cookie})).status,200);
+    assert.equal((await call(transitionRequests,"DELETE",{headers})).status,404);
+    assert.equal((await call(transitionRequests,"POST",{headers:{"Content-Type":"application/json",...cookie},body:"{}"})).status,403);
+    assert.equal((await call(transitionRequests,"POST",{headers:{...cookie,"X-RAC-CSRF":"1","Content-Type":"text/plain"},body:"hello"})).status,415);
+    assert.equal((await call(transitionRequests,"POST",{headers,body:"x".repeat(16385)})).status,413);
     for (const p of ["/api/improvements/MEL-000001/status","/api/improvements/MEL-000001/approve",
       "/api/improvements/MEL-000001/review?x=1","/api/improvements/MEL-000001/decisions?x=1",
       "/api/improvements/MEL-000001/transition-readiness?target=APROVADA",
+      "/api/improvements/MEL-000001/transition-requests?target=APROVADA",
       "/api/improvements/MEL-000001/decisions/extra","/api/improvements/MEL-00001/review",
       "/api/improvements/MEL-0000011/review","/api/improvements/mel-000001/review",
       "/api/improvements/MEL-000001%2freview"]) {
@@ -93,6 +102,14 @@ test("Web proxy permits only guarded human-opinion endpoints and preserves API p
     assert.equal(posted.cookie,"RAC.Session=reviewer");
     assert.equal(posted.csrf,"1");
     assert.deepEqual(JSON.parse(posted.body),JSON.parse(payload));
+    const transitionPayload = JSON.stringify({proposalDigest:"A".repeat(64),toStatus:"APROVADA",justification:"Solicitação humana para revisão futura."});
+    assert.equal((await call(transitionRequests,"POST",{headers,body:transitionPayload})).status,200);
+    const transitionForwarded = seen.at(-1);
+    assert.equal(transitionForwarded.method,"POST");
+    assert.equal(transitionForwarded.url,"/api/improvements/MEL-000001/transition-requests");
+    assert.equal(transitionForwarded.cookie,"RAC.Session=reviewer");
+    assert.equal(transitionForwarded.csrf,"1");
+    assert.deepEqual(JSON.parse(transitionForwarded.body),JSON.parse(transitionPayload));
     assert.equal((await call(base+"/api/improvements/MEL-000409/decisions","POST",{headers,body:payload})).status,409);
     assert.equal((await call(base+"/api/improvements/MEL-000503/review","GET",{headers:cookie})).status,503);
   } finally {

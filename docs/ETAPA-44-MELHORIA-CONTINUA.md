@@ -22,3 +22,7 @@ Proxy Web estrito, painel de parecer humano APROVAR/REJEITAR (opiniao auditavel,
 ## Progresso 44.09.06 - 2026-12-18
 
 Politica consultiva da maquina de estados e endpoint GET autenticado de pre-avaliacao implementados, exibindo rotas candidatas e bloqueios. Pareceres distintos por papel e identidade, versao SHA-256, rejeicoes e pendencias sao considerados; autorizacao do proprietario, revisao de evidencias e ledger de transicoes permanecem bloqueantes. Nada altera o status documental, implanta software ou habilita operacao financeira. A etapa 44.09 continua parcial.
+
+## Progresso 44.09.07 - 2026-12-18
+
+Implementada solicitacao de transicao auditavel em SQL append-only (migration criada apenas no repositorio), API GET/POST com sessao RAC, CSRF, validacao de candidato/digest e protecao contra repeticoes, proxy restrito e formulario/historico no painel. Solicitacoes permanecem PENDENTES e nao alteram o status documental. Atestado de evidencias, autorizacao formal do proprietario, transicao atomica autorizada, homologacao e implantacao pendentes. Nao concede permissoes financeiras.

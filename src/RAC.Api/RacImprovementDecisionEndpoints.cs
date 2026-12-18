@@ -20,6 +20,7 @@ public static class RacImprovementDecisionEndpoints
         MaxDepth = 8
     };
     public sealed record DecisionRequest(string? ProposalDigest, string? Decision, string? Justification);
+    public sealed record TransitionRequest(string? ProposalDigest, string? ToStatus, string? Justification);
 
     public static void MapRacImprovementDecisions(this WebApplication app, string repositoryRoot)
     {
@@ -34,6 +35,24 @@ public static class RacImprovementDecisionEndpoints
         group.MapGet("/decisions", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
                 Results.Ok(await store.ReadHistoryAsync(proposalId, http.User, http.RequestAborted))));
+        group.MapGet("/transition-requests", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+                Results.Ok(await store.ReadTransitionRequestsAsync(proposalId, http.User, http.RequestAborted))));
+        group.MapPost("/transition-requests", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+            {
+                var result = await ReadStrictJsonAsync<TransitionRequest>(http);
+                if (result.Error is not null) return result.Error;
+                var request = result.Value;
+                if (request?.ProposalDigest is null || !Digest.IsMatch(request.ProposalDigest) ||
+                    request.ToStatus is null || request.Justification is null ||
+                    request.Justification.Trim().Length is < 20 or > 2000)
+                    return Results.BadRequest();
+                var record = await store.RequestTransitionAsync(repositoryRoot, proposalId,
+                    request.ProposalDigest, request.ToStatus, request.Justification, http.User, http.RequestAborted);
+                return Results.Ok(new { state = "SOLICITACAO_REGISTRADA_PENDENTE",
+                    request = record, statusTransitionAuthorized = false, financialAuthorization = false });
+            }));
         group.MapPost("/decisions", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
             {
@@ -66,6 +85,28 @@ public static class RacImprovementDecisionEndpoints
                 return Results.Ok(new { state = "PARECER_REGISTRADO", opinion,
                     statusTransitionAuthorized = false, financialAuthorization = false });
             }));
+    }
+
+    private static async Task<(T? Value, IResult? Error)> ReadStrictJsonAsync<T>(HttpContext http)
+    {
+        if (!string.Equals(http.Request.Headers[RacAuthentication.CsrfHeader], "1", StringComparison.Ordinal))
+            return (default, Results.StatusCode(StatusCodes.Status403Forbidden));
+        if (!http.Request.HasJsonContentType())
+            return (default, Results.StatusCode(StatusCodes.Status415UnsupportedMediaType));
+        if (http.Request.ContentLength > MaxBodyBytes)
+            return (default, Results.StatusCode(StatusCodes.Status413PayloadTooLarge));
+        var bytes = new byte[MaxBodyBytes + 1];
+        var count = 0;
+        while (count < bytes.Length)
+        {
+            var read = await http.Request.Body.ReadAsync(bytes.AsMemory(count), http.RequestAborted);
+            if (read == 0) break;
+            count += read;
+        }
+        if (count > MaxBodyBytes)
+            return (default, Results.StatusCode(StatusCodes.Status413PayloadTooLarge));
+        try { return (JsonSerializer.Deserialize<T>(bytes.AsSpan(0, count), RequestOptions), null); }
+        catch (JsonException) { return (default, Results.BadRequest()); }
     }
 
     private static async Task<IResult> ExecuteAsync(HttpContext http, string proposalId, Func<Task<IResult>> action)

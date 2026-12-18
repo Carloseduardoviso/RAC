@@ -7,6 +7,8 @@
   let digest = null;
   let allowed = false;
   let busy = false;
+  let requestBusy = false;
+  let candidates = [];
   let sequence = 0;
   const gateLabels = {
     ESTADO_TERMINAL_SEM_TRANSICAO: "Estado terminal: sem transições candidatas.",
@@ -26,6 +28,19 @@
     $("transition-gates").replaceChildren();
   };
   const message = value => { $("review-notice").textContent = value; };
+  const requestMessage = value => { $("request-notice").textContent = value; };
+  const resetRequests = value => {
+    const tbody = $("request-history");
+    tbody.replaceChildren();
+    const tr = tbody.insertRow();
+    tr.insertCell().colSpan = 5;
+    tr.cells[0].textContent = value;
+    $("request-truncated").textContent = "";
+  };
+  const showRequestForm = value => {
+    $("request-form").hidden = !value;
+    $("request-submit").disabled = !value || requestBusy;
+  };
   const showForm = value => {
     $("review-form").hidden = !value;
     $("review-submit").disabled = !value || busy;
@@ -60,6 +75,12 @@
     selected = id;
     digest = null;
     allowed = false;
+    candidates = [];
+    $("request-to-status").replaceChildren();
+    $("request-justification").value = "";
+    resetRequests("Consultando histórico de solicitações...");
+    requestMessage("Consultando solicitações de transição...");
+    showRequestForm(false);
     $("review-panel").hidden = false;
     $("review-proposal").textContent = "Proposta " + id;
     $("review-decision").value = "";
@@ -71,18 +92,21 @@
     message("Consultando parecer e histórico auditável...");
     try {
       const base = "/api/improvements/" + id;
-      const [reviewResponse, historyResponse, readinessResponse] = await Promise.all([
+      const [reviewResponse, historyResponse, readinessResponse, requestsResponse] = await Promise.all([
         fetch(base + "/review", {credentials: "same-origin", cache: "no-store"}),
         fetch(base + "/decisions", {credentials: "same-origin", cache: "no-store"}),
-        fetch(base + "/transition-readiness", {credentials: "same-origin", cache: "no-store"})
+        fetch(base + "/transition-readiness", {credentials: "same-origin", cache: "no-store"}),
+        fetch(base + "/transition-requests", {credentials: "same-origin", cache: "no-store"})
       ]);
       if (mySequence !== sequence) return;
       if (!reviewResponse.ok) throw Object.assign(new Error("Review unavailable"), {status: reviewResponse.status});
       if (!historyResponse.ok) throw Object.assign(new Error("History unavailable"), {status: historyResponse.status});
       if (!readinessResponse.ok) throw Object.assign(new Error("Readiness unavailable"), {status: readinessResponse.status});
+      if (!requestsResponse.ok) throw Object.assign(new Error("Transition requests unavailable"), {status: requestsResponse.status});
       const review = checkResponse(reviewResponse, await reviewResponse.json());
       const history = checkResponse(historyResponse, await historyResponse.json());
       const readiness = checkResponse(readinessResponse, await readinessResponse.json());
+      const requestPage = checkResponse(requestsResponse, await requestsResponse.json());
       if (mySequence !== sequence) return;
       if (!review || review.financialAuthorization !== false ||
           review.statusTransitionAuthorized !== false ||
@@ -106,7 +130,15 @@
           !Number.isSafeInteger(readiness.approvingAdministrators) ||
           !Number.isSafeInteger(readiness.approvingRiskReviewers) ||
           !Number.isSafeInteger(readiness.rejectingOpinions) ||
-          !Number.isSafeInteger(readiness.distinctHumanApprovals))
+          !Number.isSafeInteger(readiness.distinctHumanApprovals) ||
+          requestPage?.statusTransitionAuthorized !== false ||
+          requestPage?.financialAuthorization !== false ||
+          !Array.isArray(requestPage.requests) || requestPage.requests.length > 100 ||
+          typeof requestPage.truncated !== "boolean" ||
+          !requestPage.requests.every(x => x.proposalId === id &&
+            digestPattern.test(x.proposalDigest) &&
+            typeof x.fromStatus === "string" && typeof x.toStatus === "string" &&
+            typeof x.justification === "string" && x.justification.length <= 2000) )
         throw new Error("Unexpected response");
       resetReadiness("Transições não autorizadas. Bloqueios de governança em vigor.");
       $("transition-candidates").textContent = readiness.candidateStates.length ?
@@ -121,6 +153,33 @@
         item.textContent = gateLabels[gate];
         $("transition-gates").appendChild(item);
       }
+      candidates = readiness.candidateStates;
+      const selector = $("request-to-status");
+      selector.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Selecione um estado candidato";
+      selector.appendChild(placeholder);
+      for (const state of candidates) {
+        const option = document.createElement("option");
+        option.value = state;
+        option.textContent = state;
+        selector.appendChild(option);
+      }
+      const requestHistory = $("request-history");
+      requestHistory.replaceChildren();
+      for (const entry of requestPage.requests) {
+        const tr = requestHistory.insertRow();
+        cell(tr, entry.requestedUtc);
+        cell(tr, entry.fromStatus);
+        cell(tr, entry.toStatus);
+        cell(tr, entry.requesterRole);
+        cell(tr, entry.justification);
+      }
+      if (!requestPage.requests.length) resetRequests("Nenhuma solicitação pendente registrada.");
+      $("request-truncated").textContent = requestPage.truncated ? "Exibindo as 100 solicitações mais recentes." : "";
+      showRequestForm(candidates.length > 0);
+      requestMessage(candidates.length ? "Solicitações ficam pendentes; nenhum estado será alterado." : "Este estado não permite novas solicitações de transição.");
       digest = review.proposalDigest;
       allowed = review.canSubmitOpinion && review.proposal.status === "TRIAGEM";
       $("review-proposal").textContent = id + " — " + review.proposal.titulo +
@@ -144,7 +203,11 @@
       if (mySequence !== sequence) return;
       digest = null;
       allowed = false;
+      candidates = [];
       showForm(false);
+      showRequestForm(false);
+      resetRequests("Solicitações indisponíveis. Nenhum estado foi alterado.");
+      requestMessage("Solicitações indisponíveis; registro bloqueado.");
       resetHistory("Histórico indisponível. Nenhum registro foi modificado.");
       resetReadiness("Pré-avaliação indisponível; nenhuma transição autorizada.");
       message(failMessage(error?.status));
@@ -160,10 +223,57 @@
     selected = null;
     digest = null;
     allowed = false;
+    candidates = [];
     $("review-panel").hidden = true;
+    showRequestForm(false);
+    resetRequests("Selecione uma proposta.");
     resetReadiness("Selecione uma proposta.");
     showForm(false);
   }, true);
+  $("request-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const id = selected;
+    const version = digest;
+    const chosen = $("request-to-status").value;
+    const justification = $("request-justification").value.trim();
+    if (requestBusy || !idPattern.test(id || "") || !digestPattern.test(version || "") ||
+        !candidates.includes(chosen) || justification.length < 20 || justification.length > 2000) {
+      requestMessage("Selecione estado candidato e informe justificativa entre 20 e 2000 caracteres.");
+      return;
+    }
+    if (!window.confirm("Registrar somente solicitação PENDENTE de " + id + " para " + chosen +
+      "? Nenhum estado será alterado e nenhuma operação financeira será autorizada.")) return;
+    const selection = ++sequence;
+    requestBusy = true;
+    showRequestForm(false);
+    requestMessage("Registrando solicitação pendente...");
+    try {
+      const response = await fetch("/api/improvements/" + id + "/transition-requests", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: {"Content-Type":"application/json", "X-RAC-CSRF":"1"},
+        body: JSON.stringify({proposalDigest: version, toStatus: chosen, justification})
+      });
+      if (!response.ok) throw Object.assign(new Error("Request rejected"), {status: response.status});
+      const receipt = await response.json();
+      if (receipt.state !== "SOLICITACAO_REGISTRADA_PENDENTE" ||
+          receipt.statusTransitionAuthorized !== false || receipt.financialAuthorization !== false ||
+          receipt.request?.proposalId !== id || receipt.request?.proposalDigest !== version ||
+          receipt.request?.toStatus !== chosen) throw new Error("Unexpected receipt");
+      if (selected === id && sequence === selection) {
+        await openReview(id);
+        requestMessage("Solicitação registrada e pendente. Nenhuma transição foi executada.");
+      }
+    } catch (error) {
+      if (selected === id && sequence === selection) {
+        requestMessage(failMessage(error?.status));
+        if (error?.status === 409) await openReview(id);
+        else showRequestForm(candidates.length > 0);
+      }
+    } finally {
+      requestBusy = false;
+      $("request-submit").disabled = !(candidates.length && selected === id);
+    }
+  });
   $("review-form").addEventListener("submit", async event => {
     event.preventDefault();
     const id = selected;

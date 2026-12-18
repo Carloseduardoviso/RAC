@@ -96,3 +96,7 @@ Incremento de interface Web e proxy estrito de parecer humano registrado no repo
 ## Evidencias 44.09.06 - 2026-12-18
 
 Proximo incremento local: regra formal consultiva de arestas candidatas da maquina de estados, GET de pre-avaliacao protegido pelo RAC e painel Web para bloqueios. Dois papeis humanos distintos e digest atual sao apenas requisitos preliminares: proprietario, evidencia independente e registro de transicoes nao foram homologados. Nenhum endpoint de transicao efetiva foi implementado e todas as flags de status/financas seguem false. Testes .NET LocalDB, proxy e navegador verificam bloqueios. 44.09 ainda parcial; implantacao e operacoes financeiras nao autorizadas.
+
+## Evidencias 44.09.07 - 2026-12-18
+
+Fluxo de solicitacao de transicao, sem execucao, acrescentado ao painel Web e API autenticada. Trilha SQL append-only prevista por migration, com indice unico, protecao contra mutacoes, dados de autor e hash documental. Registros sao pedidos PENDENTES, jamais autorizacoes ou alteracoes de status. Testes usam banco descartavel; migration ainda nao aplicada em ambiente operacional. A etapa 44.09 continua PARCIAL por faltar assinatura do proprietario, evidencia independente, ledger de efetivacao de estados, revisao SQL e homologacao. Sem operacoes financeiras.

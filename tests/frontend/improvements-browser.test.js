@@ -17,6 +17,7 @@ test("Web UI requests protected human opinions, displays history and refuses imp
   const profile=fs.mkdtempSync(path.join(os.tmpdir(),"rac-improvements-browser-"));
   const proposals=[p("MEL-000001","Proposta <script>alert(1)</script>"),p("MEL-000403","Acesso negado")];
   const opinions=[];
+  const pendingTransitions=[];
   const requests=[];
   const server=http.createServer(async(req,res)=>{
     const url=req.url;
@@ -40,6 +41,23 @@ test("Web UI requests protected human opinions, displays history and refuses imp
           approvingAdministrators:0,approvingRiskReviewers:opinions.length,
           rejectingOpinions:0,distinctHumanApprovals:opinions.length,
           statusTransitionAuthorized:false,financialAuthorization:false}));
+      }
+      if(url.endsWith("/transition-requests")&&req.method==="GET") {
+        return res.end(JSON.stringify({requests:pendingTransitions,truncated:false,
+          statusTransitionAuthorized:false,financialAuthorization:false}));
+      }
+      if(url.endsWith("/transition-requests")&&req.method==="POST") {
+        if(req.headers["x-rac-csrf"]!=="1"){res.statusCode=403;return res.end("{}");}
+        if(pendingTransitions.length){res.statusCode=409;return res.end("{}");}
+        const data=JSON.parse(body);
+        if(data.toStatus!=="APROVADA"||data.proposalDigest!==digest||
+            data.justification.trim().length<20){res.statusCode=400;return res.end("{}");}
+        const record={proposalId:"MEL-000001",proposalDigest:digest,
+          fromStatus:"TRIAGEM",toStatus:data.toStatus,justification:data.justification,
+          requesterRole:"RiskReviewer",requestedUtc:"2026-12-18T15:00:00Z"};
+        pendingTransitions.push(record);
+        return res.end(JSON.stringify({state:"SOLICITACAO_REGISTRADA_PENDENTE",
+          request:record,statusTransitionAuthorized:false,financialAuthorization:false}));
       }
       if(url.endsWith("/review")){
         return res.end(JSON.stringify({proposal:proposals[0],proposalDigest:digest,canSubmitOpinion:opinions.length===0,
@@ -112,7 +130,8 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(await evalJs('document.getElementById("transition-notice").textContent.includes("não autorizadas")'),true);
     assert.equal(await evalJs('document.getElementById("transition-candidates").textContent.includes("APROVADA")'),true);
     assert.equal(await evalJs('document.getElementById("transition-gates").textContent.includes("proprietário")'),true);
-    assert.equal(await evalJs('document.querySelectorAll("#transition-readiness button").length'),0);
+    assert.equal(await evalJs('document.querySelectorAll("#transition-readiness button").length'),1);
+    assert.equal(await evalJs('document.getElementById("request-form").hidden'),false);
     assert.equal(await evalJs('document.querySelector("#review-proposal").textContent.includes("<script>")'),true);
     await evalJs('document.getElementById("review-decision").value="APROVAR";document.getElementById("review-justification").value="curta";document.getElementById("review-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
     await delay(200);
@@ -125,8 +144,17 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(await evalJs('document.getElementById("review-history").textContent.includes("RiskReviewer")'),true);
     assert.equal(await evalJs('document.getElementById("transition-votes").textContent.includes("0 / 1")'),true);
     assert.equal(await evalJs('document.getElementById("activations").textContent'),"0");
+    await evalJs('document.getElementById("request-to-status").value="APROVADA";document.getElementById("request-justification").value="curta";document.getElementById("request-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
+    await delay(200);
+    assert.equal(pendingTransitions.length,0);
+    await evalJs('document.getElementById("request-justification").value="Solicitação humana fundamentada com análise posterior necessária.";document.getElementById("request-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
+    await waitFor('document.getElementById("request-notice").textContent.includes("Solicitação registrada e pendente")');
+    assert.equal(pendingTransitions.length,1);
+    assert.equal(await evalJs('document.getElementById("request-history").textContent.includes("APROVADA")'),true);
+    assert.equal(await evalJs('document.getElementById("transition-notice").textContent.includes("não autorizadas")'),true);
+    assert.equal(await evalJs('document.getElementById("activations").textContent'),"0");
     const posted=requests.filter(x=>x.method==="POST");
-    assert.equal(posted.length,1);
+    assert.equal(posted.length,2);
     assert.equal(posted[0].csrf,"1");
     assert.match(posted[0].cookie,/RAC.Session=reviewer/);
     await evalJs('document.querySelectorAll(".im-review-button")[1].click()');

@@ -77,10 +77,10 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
         improvementSegments[3].Length == 10 &&
         improvementSegments[3].StartsWith("MEL-", StringComparison.Ordinal) &&
         improvementSegments[3].AsSpan(4).ToArray().All(char.IsAsciiDigit) &&
-        (improvementSegments[4] is "review" or "decisions" or "transition-readiness") &&
+        (improvementSegments[4] is "review" or "decisions" or "transition-readiness" or "transition-requests") &&
         !context.Request.QueryString.HasValue;
     var improvementRead = improvementPath;
-    var improvementDecision = improvementPath && improvementSegments[4] == "decisions";
+    var improvementDecision = improvementPath && (improvementSegments[4] is "decisions" or "transition-requests");
     var scientificRead = path.StartsWith("/api/research/human-scientific-review/", StringComparison.OrdinalIgnoreCase) &&
         Guid.TryParseExact(path["/api/research/human-scientific-review/".Length..], "D", out var reviewId) && reviewId != Guid.Empty;
     var scientificDecision = path.StartsWith("/api/research/human-scientific-decisions/", StringComparison.OrdinalIgnoreCase) &&

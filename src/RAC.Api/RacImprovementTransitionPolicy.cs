@@ -19,6 +19,9 @@ public static class RacImprovementTransitionPolicy
             ["APOSENTADA"] = []
         };
 
+    public static bool IsCandidate(string fromStatus, string toStatus) =>
+        CandidateEdges.TryGetValue(fromStatus, out var next) && next.Contains(toStatus, StringComparer.Ordinal);
+
     public sealed record ReadinessPacket(
         string ProposalId, string ProposalDigest, string DocumentaryStatus,
         string[] CandidateStates, string[] GateCodes,

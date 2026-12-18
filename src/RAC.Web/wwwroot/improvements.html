@@ -53,6 +53,21 @@ th{color:#c3d7f4}td{color:#d9e2f2}small{color:#a9b9d0}
 <p id="transition-candidates" class="im-sub"></p>
 <p id="transition-votes" class="im-sub"></p>
 <ul id="transition-gates"></ul>
+<section id="transition-requests-panel" aria-label="Solicitações de transição pendentes">
+<h4>Solicitar análise de mudança de estado</h4>
+<p class="im-warn">Este formulário só registra uma solicitação pendente. Não altera estados, não aprova implantação, não autoriza negociações.</p>
+<p id="request-notice" role="status" aria-live="polite">Selecione uma proposta.</p>
+<form id="request-form" hidden>
+<div class="im-actions">
+<label>Estado candidato para análise<select id="request-to-status" required><option value="">Selecione</option></select></label>
+<label>Justificativa fundamentada (20 a 2000 caracteres)<textarea id="request-justification" required minlength="20" maxlength="2000" rows="4"></textarea></label>
+</div>
+<button id="request-submit" type="submit">Registrar solicitação pendente</button>
+</form>
+<h4>Histórico de solicitações (não são transições executadas)</h4>
+<p id="request-truncated" class="im-sub"></p>
+<div class="im-scroll"><table><thead><tr><th>Data UTC</th><th>De</th><th>Para (solicitado)</th><th>Perfil</th><th>Justificativa</th></tr></thead><tbody id="request-history"><tr><td colspan="5">Selecione uma proposta.</td></tr></tbody></table></div>
+</section>
 </section>
 <form id="review-form" hidden>
 <div class="im-actions"><label>Parecer<select id="review-decision" required><option value="">Selecione</option><option value="APROVAR">Aprovar parecer</option><option value="REJEITAR">Rejeitar parecer</option></select></label>

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2014.
+Documentos: 186; registros extraidos: 2018.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1503,6 +1503,9 @@ Documentos: 186; registros extraidos: 2014.
 - L51: - Painel de pareceres exibe estados candidatos, contagem de revisores independentes e bloqueios em linguagem clara, somente leitura, com renderizacao `textContent` e contrato de resposta que recusa flags de autorizacao indevidas.
 - L52: - Testes C# cobrem as nove situacoes documentais, falta de pareceres, digest divergente, rejeicao, mesma identidade representando dois papeis e invariantes financeiros. Integracao LocalDB com sessao RAC real verifica 401/403, respostas 200, ausencia de POST e preservacao do estado. Testes frontend validam Edge, proxy e estados de bloqueio. Nao aplicar migration nem implantar em producao nesta etapa.
 - L53: - Proxima etapa: projetar comprovacao de autorizacao do proprietario e atestado de evidencia independente, ledger append-only para eventos de transicao com atomicidade e concorrencia, revisao de privilegios SQL e homologacao formal antes de qualquer mudanca de estado.
+- L55: ## Incremento 44.09.07 - solicitacoes de transicao auditadas, pendentes - 2026-12-18
+- L62: - Testes direcionados .NET usam SQL LocalDB descartavel e sessao RAC real para HTTP 401/403, CSRF 403, digest desatualizado 409, caminho invalido 400, propriedade extra 400, resposta pendente 200, duplicidade 409, append-only SQL e estado de proposta inalterado. Testes Edge e proxy validam formulario e bloqueios com backend sintetico.
+- L63: - Limites: registro de solicitacao nao equivale a aprovacao do proprietario, homologacao ou concessao de privilegio financeiro. Ainda faltam comprovacao de autorizacao do proprietario, atestado independente das evidencias, mecanismo atomico de aplicacao de transicoes, revisao dos privilegios SQL, migration em ambiente operacional autorizada, homologacao e deploy. Nenhum dado operacional ou ordem REAL/TESTNET alterado.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1520,6 +1523,7 @@ Documentos: 186; registros extraidos: 2014.
 - L15: ## Política permanente
 - L18: ## Progresso 44.09.05 - 2026-12-17
 - L22: ## Progresso 44.09.06 - 2026-12-18
+- L26: ## Progresso 44.09.07 - 2026-12-18
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

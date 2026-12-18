@@ -1196,6 +1196,68 @@ namespace RAC.Infrastructure.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacImprovementTransitionRequestRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Justification")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ProposalDigest")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<string>("ProposalId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTimeOffset>("RequestedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequesterRole")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProposalId", "RequestedUtc");
+
+                    b.HasIndex("ProposalId", "ProposalDigest", "ToStatus", "RequesterId")
+                        .IsUnique();
+
+                    b.ToTable("ImprovementTransitionRequests", "rac", t =>
+                        {
+                            t.HasTrigger("TR_ImprovementTransitionRequests_AppendOnly");
+
+                            t.HasCheckConstraint("CK_ImprovementTransitionRequests_Justification", "LEN([Justification]) BETWEEN 20 AND 2000");
+
+                            t.HasCheckConstraint("CK_ImprovementTransitionRequests_Role", "[RequesterRole] IN ('Administrator','RiskReviewer')");
+
+                            t.HasCheckConstraint("CK_ImprovementTransitionRequests_Status", "[FromStatus] IN ('PROPOSTA','TRIAGEM','APROVADA','PLANEJADA','EM_EXECUCAO','HOMOLOGADA','REJEITADA','ADIADA','APOSENTADA') AND [ToStatus] IN ('PROPOSTA','TRIAGEM','APROVADA','PLANEJADA','EM_EXECUCAO','HOMOLOGADA','REJEITADA','ADIADA','APOSENTADA') AND [FromStatus] <> [ToStatus]");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacIndependentReviewerDeclarationRecord", b =>
                 {
                     b.Property<Guid>("Id")
