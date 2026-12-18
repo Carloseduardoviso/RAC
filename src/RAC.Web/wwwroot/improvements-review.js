@@ -8,6 +8,23 @@
   let allowed = false;
   let busy = false;
   let sequence = 0;
+  const gateLabels = {
+    ESTADO_TERMINAL_SEM_TRANSICAO: "Estado terminal: sem transições candidatas.",
+    PENDENCIAS_DOCUMENTAIS: "Há pendências documentais a resolver.",
+    PARECER_ADMINISTRADOR_AUSENTE: "Falta parecer de administrador.",
+    PARECER_RISCO_INDEPENDENTE_AUSENTE: "Falta parecer de revisor de risco independente.",
+    PARECER_CONTRARIO_REGISTRADO: "Existe parecer humano contrário nesta versão.",
+    REGISTRO_DE_PARECER_INCONSISTENTE: "Inconsistência detectada no registro dos pareceres.",
+    AUTORIZACAO_FORMAL_DO_PROPRIETARIO_PENDENTE: "Autorização formal do proprietário não disponível.",
+    REVISAO_INDEPENDENTE_DE_EVIDENCIAS_PENDENTE: "Revisão independente das evidências pendente.",
+    PERSISTENCIA_AUDITAVEL_DE_TRANSICAO_PENDENTE: "Registro auditável de transições ainda não implementado."
+  };
+  const resetReadiness = value => {
+    $("transition-notice").textContent = value;
+    $("transition-candidates").textContent = "";
+    $("transition-votes").textContent = "";
+    $("transition-gates").replaceChildren();
+  };
   const message = value => { $("review-notice").textContent = value; };
   const showForm = value => {
     $("review-form").hidden = !value;
@@ -48,20 +65,24 @@
     $("review-decision").value = "";
     $("review-justification").value = "";
     $("review-truncated").textContent = "";
+    resetReadiness("Consultando regras e bloqueios...");
     showForm(false);
     resetHistory("Carregando histórico de pareceres...");
     message("Consultando parecer e histórico auditável...");
     try {
       const base = "/api/improvements/" + id;
-      const [reviewResponse, historyResponse] = await Promise.all([
+      const [reviewResponse, historyResponse, readinessResponse] = await Promise.all([
         fetch(base + "/review", {credentials: "same-origin", cache: "no-store"}),
-        fetch(base + "/decisions", {credentials: "same-origin", cache: "no-store"})
+        fetch(base + "/decisions", {credentials: "same-origin", cache: "no-store"}),
+        fetch(base + "/transition-readiness", {credentials: "same-origin", cache: "no-store"})
       ]);
       if (mySequence !== sequence) return;
       if (!reviewResponse.ok) throw Object.assign(new Error("Review unavailable"), {status: reviewResponse.status});
       if (!historyResponse.ok) throw Object.assign(new Error("History unavailable"), {status: historyResponse.status});
+      if (!readinessResponse.ok) throw Object.assign(new Error("Readiness unavailable"), {status: readinessResponse.status});
       const review = checkResponse(reviewResponse, await reviewResponse.json());
       const history = checkResponse(historyResponse, await historyResponse.json());
+      const readiness = checkResponse(readinessResponse, await readinessResponse.json());
       if (mySequence !== sequence) return;
       if (!review || review.financialAuthorization !== false ||
           review.statusTransitionAuthorized !== false ||
@@ -72,7 +93,34 @@
           !history || history.financialAuthorization !== false ||
           history.statusTransitionAuthorized !== false ||
           !Array.isArray(history.decisions) || history.decisions.length > 100 ||
-          typeof history.truncated !== "boolean") throw new Error("Unexpected response");
+          typeof history.truncated !== "boolean" ||
+          !readiness || readiness.proposalId !== id ||
+          readiness.proposalDigest !== review.proposalDigest ||
+          readiness.documentaryStatus !== review.proposal.status ||
+          readiness.statusTransitionAuthorized !== false ||
+          readiness.financialAuthorization !== false ||
+          !Array.isArray(readiness.candidateStates) || readiness.candidateStates.length > 9 ||
+          !readiness.candidateStates.every(x => typeof x === "string" && x.length <= 24) ||
+          !Array.isArray(readiness.gateCodes) || readiness.gateCodes.length > 20 ||
+          !readiness.gateCodes.every(x => typeof x === "string" && Object.hasOwn(gateLabels,x)) ||
+          !Number.isSafeInteger(readiness.approvingAdministrators) ||
+          !Number.isSafeInteger(readiness.approvingRiskReviewers) ||
+          !Number.isSafeInteger(readiness.rejectingOpinions) ||
+          !Number.isSafeInteger(readiness.distinctHumanApprovals))
+        throw new Error("Unexpected response");
+      resetReadiness("Transições não autorizadas. Bloqueios de governança em vigor.");
+      $("transition-candidates").textContent = readiness.candidateStates.length ?
+        "Próximos estados candidatos: " + readiness.candidateStates.join(", ") :
+        "Nenhuma transição candidata a partir deste estado.";
+      $("transition-votes").textContent = "Pareceres favoráveis (administrador / risco independente): " +
+        readiness.approvingAdministrators + " / " + readiness.approvingRiskReviewers +
+        " | Pareceres contrários: " + readiness.rejectingOpinions +
+        " | Identidades distintas favoráveis: " + readiness.distinctHumanApprovals;
+      for (const gate of readiness.gateCodes) {
+        const item = document.createElement("li");
+        item.textContent = gateLabels[gate];
+        $("transition-gates").appendChild(item);
+      }
       digest = review.proposalDigest;
       allowed = review.canSubmitOpinion && review.proposal.status === "TRIAGEM";
       $("review-proposal").textContent = id + " — " + review.proposal.titulo +
@@ -98,6 +146,7 @@
       allowed = false;
       showForm(false);
       resetHistory("Histórico indisponível. Nenhum registro foi modificado.");
+      resetReadiness("Pré-avaliação indisponível; nenhuma transição autorizada.");
       message(failMessage(error?.status));
     }
   }
@@ -112,6 +161,7 @@
     digest = null;
     allowed = false;
     $("review-panel").hidden = true;
+    resetReadiness("Selecione uma proposta.");
     showForm(false);
   }, true);
   $("review-form").addEventListener("submit", async event => {

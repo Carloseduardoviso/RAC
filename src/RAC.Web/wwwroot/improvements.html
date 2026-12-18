@@ -46,6 +46,14 @@ th{color:#c3d7f4}td{color:#d9e2f2}small{color:#a9b9d0}
 <p class="im-warn">Aprovar ou rejeitar registra apenas um parecer auditável. Não modifica o estado da proposta, não aprova implantação, não ativa agentes e não autoriza operações financeiras.</p>
 <p id="review-notice" role="status" aria-live="polite"></p>
 <p id="review-proposal" class="im-sub"></p>
+<section id="transition-readiness" aria-label="Pré-avaliação de transições" class="im-stat">
+<h3>Pré-avaliação de transições (somente leitura)</h3>
+<p class="im-warn">Os próximos estados são possibilidades documentais, nunca ações autorizadas. Nenhuma transição ou operação financeira pode ser executada por esta tela.</p>
+<p id="transition-notice" role="status" aria-live="polite">Selecione uma proposta.</p>
+<p id="transition-candidates" class="im-sub"></p>
+<p id="transition-votes" class="im-sub"></p>
+<ul id="transition-gates"></ul>
+</section>
 <form id="review-form" hidden>
 <div class="im-actions"><label>Parecer<select id="review-decision" required><option value="">Selecione</option><option value="APROVAR">Aprovar parecer</option><option value="REJEITAR">Rejeitar parecer</option></select></label>
 <label>Justificativa fundamentada (20 a 2000 caracteres)<textarea id="review-justification" required minlength="20" maxlength="2000" rows="4" placeholder="Informe o motivo técnico da sua avaliação"></textarea></label></div>

@@ -27,6 +27,10 @@ public static class RacImprovementDecisionEndpoints
         group.MapGet("/review", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
                 Results.Ok(await store.ReadReviewAsync(repositoryRoot, proposalId, http.User, http.RequestAborted))));
+        group.MapGet("/transition-readiness", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+                Results.Ok(await store.ReadTransitionReadinessAsync(repositoryRoot, proposalId,
+                    http.User, http.RequestAborted))));
         group.MapGet("/decisions", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
                 Results.Ok(await store.ReadHistoryAsync(proposalId, http.User, http.RequestAborted))));

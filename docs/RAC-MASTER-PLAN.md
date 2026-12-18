@@ -92,3 +92,7 @@ API de parecer humano autenticada e historico append-only testados via HTTP com 
 ## Evidencias 44.09.05 - 2026-12-17
 
 Incremento de interface Web e proxy estrito de parecer humano registrado no repositorio: GET review/decisions e POST decisions restritos a MEL-NNNNNN, cookie de sessao RAC e CSRF, painel com decisao APROVAR/REJEITAR, justificativa e historico SQL auditavel. Validacoes de ausencia de autorizacao financeira e de transicao de status continuam obrigatorias. Testes locais cobrem proxy HTTP e navegador Edge com backend sintetico. A etapa 44.09 continua parcial: workflow de transicao, homologacao humana independente, migracao/implantacao operacional e privilegios SQL ainda pendentes. Nao habilitar ordens ou movimentacoes financeiras.
+
+## Evidencias 44.09.06 - 2026-12-18
+
+Proximo incremento local: regra formal consultiva de arestas candidatas da maquina de estados, GET de pre-avaliacao protegido pelo RAC e painel Web para bloqueios. Dois papeis humanos distintos e digest atual sao apenas requisitos preliminares: proprietario, evidencia independente e registro de transicoes nao foram homologados. Nenhum endpoint de transicao efetiva foi implementado e todas as flags de status/financas seguem false. Testes .NET LocalDB, proxy e navegador verificam bloqueios. 44.09 ainda parcial; implantacao e operacoes financeiras nao autorizadas.

@@ -15948,6 +15948,7 @@
         "tests/RAC.Tests/RacImprovementDashboardTests.cs",
         "tests/RAC.Tests/RacImprovementDecisionAuditTests.cs",
         "tests/RAC.Tests/RacImprovementSqlAuditTests.cs",
+        "tests/RAC.Tests/RacImprovementTransitionPolicyTests.cs",
         "tests/frontend/improvements-browser.test.js"
       ],
       "lacunas": [

@@ -62,6 +62,24 @@ public sealed class RacImprovementDecisionStore(IDbContextFactory<RacDbContext> 
         return new ReviewPacket(proposal, digest, canSubmit, false, false);
     }
 
+    public async Task<RacImprovementTransitionPolicy.ReadinessPacket> ReadTransitionReadinessAsync(
+        string repositoryRoot, string proposalId, ClaimsPrincipal principal, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await RequireHumanAsync(db, principal, ct);
+        var proposal = FindProposal(repositoryRoot, proposalId);
+        var digest = Fingerprint(proposal);
+        var opinions = await db.ImprovementDecisions.AsNoTracking()
+            .Where(x => x.ProposalId == proposal.id && x.ProposalDigest == digest)
+            .OrderBy(x => x.Id).Take(10001).ToArrayAsync(ct);
+        if (opinions.Length > 10000)
+            throw new DocumentsUnavailableException(new InvalidDataException("Pareceres excedem limite de auditoria."));
+        var readiness = RacImprovementTransitionPolicy.Evaluate(proposal, digest, opinions);
+        await tx.CommitAsync(ct);
+        return readiness;
+    }
+
     public async Task<HistoryPage> ReadHistoryAsync(string proposalId, ClaimsPrincipal principal, CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);

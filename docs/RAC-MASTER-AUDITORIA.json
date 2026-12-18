@@ -9400,6 +9400,11 @@
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         },
         {
+          "path": "tests/RAC.Tests/RacImprovementTransitionPolicyTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
           "path": "tests/frontend/improvements-browser.test.js",
           "tipo": "MENCAO_ID_EM_CODIGO",
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."

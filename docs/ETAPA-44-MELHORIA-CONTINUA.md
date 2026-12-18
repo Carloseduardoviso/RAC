@@ -18,3 +18,7 @@ Toda melhoria futura aprovada deve ser registrada no cronograma, com rastreabili
 ## Progresso 44.09.05 - 2026-12-17
 
 Proxy Web estrito, painel de parecer humano APROVAR/REJEITAR (opiniao auditavel, nao aprovacao de implantacao), justificativa, historico persistido, CSRF e verificacao fail-closed dos indicadores de nao autorizacao implementados no repositorio RAC. Testes HTTP com RAC.Web real e backend isolado, e navegador Edge isolado com dados sinteticos. Workflow de transicao de estado, homologacao independente, migracao operacional e implantacao permanecem pendentes. Nenhum direito financeiro habilitado.
+
+## Progresso 44.09.06 - 2026-12-18
+
+Politica consultiva da maquina de estados e endpoint GET autenticado de pre-avaliacao implementados, exibindo rotas candidatas e bloqueios. Pareceres distintos por papel e identidade, versao SHA-256, rejeicoes e pendencias sao considerados; autorizacao do proprietario, revisao de evidencias e ledger de transicoes permanecem bloqueantes. Nada altera o status documental, implanta software ou habilita operacao financeira. A etapa 44.09 continua parcial.

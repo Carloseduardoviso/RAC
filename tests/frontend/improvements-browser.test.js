@@ -32,6 +32,15 @@ test("Web UI requests protected human opinions, displays history and refuses imp
           registrosDeHistorico:0,propostas:proposals,historico:[]}));
       }
       if(url.includes("MEL-000403")){res.statusCode=403;return res.end("{}");}
+      if(url.endsWith("/transition-readiness")) {
+        return res.end(JSON.stringify({proposalId:"MEL-000001",proposalDigest:digest,
+          documentaryStatus:"TRIAGEM",candidateStates:["APROVADA","REJEITADA","ADIADA"],
+          gateCodes:["PARECER_ADMINISTRADOR_AUSENTE","AUTORIZACAO_FORMAL_DO_PROPRIETARIO_PENDENTE",
+            "REVISAO_INDEPENDENTE_DE_EVIDENCIAS_PENDENTE","PERSISTENCIA_AUDITAVEL_DE_TRANSICAO_PENDENTE"],
+          approvingAdministrators:0,approvingRiskReviewers:opinions.length,
+          rejectingOpinions:0,distinctHumanApprovals:opinions.length,
+          statusTransitionAuthorized:false,financialAuthorization:false}));
+      }
       if(url.endsWith("/review")){
         return res.end(JSON.stringify({proposal:proposals[0],proposalDigest:digest,canSubmitOpinion:opinions.length===0,
           statusTransitionAuthorized:false,financialAuthorization:false}));
@@ -100,6 +109,10 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(await evalJs('document.querySelector("script:not([src])")?.textContent?.includes("alert(1)")||false'),false);
     await evalJs('document.querySelector(".im-review-button").click()');
     await waitFor('document.getElementById("review-form").hidden===false');
+    assert.equal(await evalJs('document.getElementById("transition-notice").textContent.includes("não autorizadas")'),true);
+    assert.equal(await evalJs('document.getElementById("transition-candidates").textContent.includes("APROVADA")'),true);
+    assert.equal(await evalJs('document.getElementById("transition-gates").textContent.includes("proprietário")'),true);
+    assert.equal(await evalJs('document.querySelectorAll("#transition-readiness button").length'),0);
     assert.equal(await evalJs('document.querySelector("#review-proposal").textContent.includes("<script>")'),true);
     await evalJs('document.getElementById("review-decision").value="APROVAR";document.getElementById("review-justification").value="curta";document.getElementById("review-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
     await delay(200);
@@ -110,6 +123,7 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(opinions[0].decision,"APROVAR");
     assert.equal(await evalJs('document.getElementById("review-form").hidden'),true);
     assert.equal(await evalJs('document.getElementById("review-history").textContent.includes("RiskReviewer")'),true);
+    assert.equal(await evalJs('document.getElementById("transition-votes").textContent.includes("0 / 1")'),true);
     assert.equal(await evalJs('document.getElementById("activations").textContent'),"0");
     const posted=requests.filter(x=>x.method==="POST");
     assert.equal(posted.length,1);

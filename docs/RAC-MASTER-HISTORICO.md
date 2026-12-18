@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2007.
+Documentos: 186; registros extraidos: 2014.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1497,6 +1497,12 @@ Documentos: 186; registros extraidos: 2007.
 - L40: - Teste `tests/frontend/improvements-proxy.test.js`: servidor ASP.NET RAC.Web real com backend HTTP isolado; exercita somente rotas permitidas, 401, 403, 404, 409, 503, CSRF 403, tipo 415, payload 413, encaminhamento de cookie e corpo sem autorizacoes financeiras.
 - L41: - Teste `tests/frontend/improvements-browser.test.js`: Edge isolado via DevTools e backend de teste, verifica selecao de proposta, justificativa curta recusada, parecer unico registrado, historico exibido, XSS tratado como texto, controle de permissoes e nenhuma ativacao. Execucao opt-in com `RAC_TEST_BROWSER`.
 - L43: - Entrega parcial: proxy e interface implementados localmente; permanecem pendentes migracao operacional sob janela autorizada, homologacao independente, workflow auditavel de transicoes de estado, revisao de privilegios SQL e implantacao. Nenhuma operacao financeira.
+- L45: ## Incremento 44.09.06 - pre-avaliacao de transicoes de estado - 2026-12-18
+- L47: - `RacImprovementTransitionPolicy` documenta as arestas candidatas do fluxo PROPOSTA, TRIAGEM, APROVADA, PLANEJADA, EM_EXECUCAO, HOMOLOGADA, REJEITADA, ADIADA e APOSENTADA; estados terminais nao oferecem transicao candidata. A politica e exclusivamente consultiva e retorna sempre `statusTransitionAuthorized=false` e `financialAuthorization=false`.
+- L49: - Gates permanentes nao satisfeitos: autorizacao formal do proprietario, verificacao independente das evidencias e mecanismo auditavel/atomico de persistencia de transicoes. Ate concluir todos os gates, NENHUMA transicao pode ser autorizada; pareceres humanos isolados nunca concedem esse direito.
+- L51: - Painel de pareceres exibe estados candidatos, contagem de revisores independentes e bloqueios em linguagem clara, somente leitura, com renderizacao `textContent` e contrato de resposta que recusa flags de autorizacao indevidas.
+- L52: - Testes C# cobrem as nove situacoes documentais, falta de pareceres, digest divergente, rejeicao, mesma identidade representando dois papeis e invariantes financeiros. Integracao LocalDB com sessao RAC real verifica 401/403, respostas 200, ausencia de POST e preservacao do estado. Testes frontend validam Edge, proxy e estados de bloqueio. Nao aplicar migration nem implantar em producao nesta etapa.
+- L53: - Proxima etapa: projetar comprovacao de autorizacao do proprietario e atestado de evidencia independente, ledger append-only para eventos de transicao com atomicidade e concorrencia, revisao de privilegios SQL e homologacao formal antes de qualquer mudanca de estado.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1513,6 +1519,7 @@ Documentos: 186; registros extraidos: 2007.
 - L13: - [ ] 44.10 Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.
 - L15: ## Política permanente
 - L18: ## Progresso 44.09.05 - 2026-12-17
+- L22: ## Progresso 44.09.06 - 2026-12-18
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

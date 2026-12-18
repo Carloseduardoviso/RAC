@@ -68,8 +68,8 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
         path["/api/risk/policies/".Length..^"/review".Length] is var policyId &&
         long.TryParse(policyId, out var parsedId) && parsedId > 0 &&
         policyId.Length <= 18 && policyId.All(char.IsAsciiDigit);
-    // Human opinions are narrowly scoped: MEL-NNNNNN, review and decisions only.
-    // No dynamic status changes, approval of implementation or financial routes.
+    // Read-only transition preflight and human opinions: only MEL-NNNNNN under this allowlist.
+    // No dynamic status change, implementation approval or financial routes.
     var improvementSegments = path.Split('/');
     var improvementPath = improvementSegments.Length == 5 &&
         improvementSegments[1].Equals("api", StringComparison.Ordinal) &&
@@ -77,7 +77,7 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
         improvementSegments[3].Length == 10 &&
         improvementSegments[3].StartsWith("MEL-", StringComparison.Ordinal) &&
         improvementSegments[3].AsSpan(4).ToArray().All(char.IsAsciiDigit) &&
-        (improvementSegments[4] is "review" or "decisions") &&
+        (improvementSegments[4] is "review" or "decisions" or "transition-readiness") &&
         !context.Request.QueryString.HasValue;
     var improvementRead = improvementPath;
     var improvementDecision = improvementPath && improvementSegments[4] == "decisions";

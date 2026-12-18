@@ -56,14 +56,21 @@ test("Web proxy permits only guarded human-opinion endpoints and preserves API p
     assert.ok(ready, "RAC.Web failed to start: " + output);
     const review = base + "/api/improvements/MEL-000001/review";
     const history = base + "/api/improvements/MEL-000001/decisions";
+    const readiness = base + "/api/improvements/MEL-000001/transition-readiness";
     const cookie = {Cookie:"RAC.Session=reviewer"};
     const headers = {...cookie,"Content-Type":"application/json","X-RAC-CSRF":"1"};
     assert.equal((await call(review)).status,401);
     assert.equal((await call(review,"GET",{headers:{Cookie:"RAC.Session=operator"}})).status,403);
     assert.equal((await call(review,"GET",{headers:cookie})).status,200);
     assert.equal((await call(history,"GET",{headers:cookie})).status,200);
+    assert.equal((await call(readiness)).status,401);
+    assert.equal((await call(readiness,"GET",{headers:{Cookie:"RAC.Session=operator"}})).status,403);
+    assert.equal((await call(readiness,"GET",{headers:cookie})).status,200);
+    assert.equal((await call(readiness,"POST",{headers,body:"{}"})).status,404);
+    assert.equal((await call(readiness,"DELETE",{headers})).status,404);
     for (const p of ["/api/improvements/MEL-000001/status","/api/improvements/MEL-000001/approve",
       "/api/improvements/MEL-000001/review?x=1","/api/improvements/MEL-000001/decisions?x=1",
+      "/api/improvements/MEL-000001/transition-readiness?target=APROVADA",
       "/api/improvements/MEL-000001/decisions/extra","/api/improvements/MEL-00001/review",
       "/api/improvements/MEL-0000011/review","/api/improvements/mel-000001/review",
       "/api/improvements/MEL-000001%2freview"]) {

@@ -76,6 +76,9 @@ public sealed class RacImprovementSqlAuditTests
                     { BaseAddress = new Uri(app.Urls.Single()) };
                 const string reviewPath = "/api/improvements/MEL-000001/review";
                 const string decisionsPath = "/api/improvements/MEL-000001/decisions";
+                const string readinessPath = "/api/improvements/MEL-000001/transition-readiness";
+                using var anonymousReadiness = await http.GetAsync(readinessPath, ct);
+                Assert.Equal(HttpStatusCode.Unauthorized, anonymousReadiness.StatusCode);
                 using var anonymous = await http.GetAsync(reviewPath, ct);
                 Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
                 http.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
@@ -91,6 +94,16 @@ public sealed class RacImprovementSqlAuditTests
                 Assert.False(reviewPacket.StatusTransitionAuthorized);
                 Assert.False(reviewPacket.FinancialAuthorization);
                 Assert.Equal(digest, reviewPacket.ProposalDigest);
+                using var firstReadiness = await http.GetAsync(readinessPath, ct);
+                Assert.Equal(HttpStatusCode.OK, firstReadiness.StatusCode);
+                Assert.True(firstReadiness.Headers.CacheControl?.NoStore);
+                var firstGates = await firstReadiness.Content.ReadFromJsonAsync<RacImprovementTransitionPolicy.ReadinessPacket>(ct);
+                Assert.NotNull(firstGates);
+                Assert.Equal("TRIAGEM", firstGates.DocumentaryStatus);
+                Assert.Contains("PARECER_RISCO_INDEPENDENTE_AUSENTE", firstGates.GateCodes);
+                Assert.False(firstGates.StatusTransitionAuthorized);
+                Assert.False(firstGates.FinancialAuthorization);
+                Assert.Equal(digest, firstGates.ProposalDigest);
 
                 var payload = new { proposalDigest = digest, decision = "APROVAR", justification = reason };
                 http.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
@@ -128,6 +141,17 @@ public sealed class RacImprovementSqlAuditTests
                 Assert.False(historyPage.FinancialAuthorization);
                 Assert.False(historyPage.StatusTransitionAuthorized);
                 Assert.False(historyPage.Truncated);
+                using var afterReadiness = await http.GetAsync(readinessPath, ct);
+                Assert.Equal(HttpStatusCode.OK, afterReadiness.StatusCode);
+                var afterGates = await afterReadiness.Content.ReadFromJsonAsync<RacImprovementTransitionPolicy.ReadinessPacket>(ct);
+                Assert.NotNull(afterGates);
+                Assert.Equal(1, afterGates.ApprovingRiskReviewers);
+                Assert.Contains("PARECER_ADMINISTRADOR_AUSENTE", afterGates.GateCodes);
+                Assert.False(afterGates.StatusTransitionAuthorized);
+                Assert.False(afterGates.FinancialAuthorization);
+                using var prohibitedTransition = await http.PostAsJsonAsync(readinessPath,
+                    new { toStatus = "APROVADA" }, ct);
+                Assert.Equal(HttpStatusCode.MethodNotAllowed, prohibitedTransition.StatusCode);
                 using var badId = await http.GetAsync("/api/improvements/INVALID/review", ct);
                 Assert.Equal(HttpStatusCode.BadRequest, badId.StatusCode);
 
@@ -146,6 +170,8 @@ public sealed class RacImprovementSqlAuditTests
                 Assert.Equal(HttpStatusCode.Forbidden, operatorRead.StatusCode);
                 using var operatorHistory = await http.GetAsync(decisionsPath, ct);
                 Assert.Equal(HttpStatusCode.Forbidden, operatorHistory.StatusCode);
+                using var operatorReadiness = await http.GetAsync(readinessPath, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, operatorReadiness.StatusCode);
                 using var operatorPost = await http.PostAsJsonAsync(decisionsPath, payload, ct);
                 Assert.Equal(HttpStatusCode.Forbidden, operatorPost.StatusCode);
                 user.Role = RacRoles.RiskReviewer;
