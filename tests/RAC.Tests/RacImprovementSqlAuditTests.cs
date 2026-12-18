@@ -78,6 +78,9 @@ public sealed class RacImprovementSqlAuditTests
                 const string decisionsPath = "/api/improvements/MEL-000001/decisions";
                 const string readinessPath = "/api/improvements/MEL-000001/transition-readiness";
                 const string transitionRequestsPath = "/api/improvements/MEL-000001/transition-requests";
+                const string attestationsPath = "/api/improvements/MEL-000001/transition-attestations";
+                using var anonymousAttestations = await http.GetAsync(attestationsPath, ct);
+                Assert.Equal(HttpStatusCode.Unauthorized, anonymousAttestations.StatusCode);
                 using var anonymousTransitionRequests = await http.GetAsync(transitionRequestsPath, ct);
                 Assert.Equal(HttpStatusCode.Unauthorized, anonymousTransitionRequests.StatusCode);
                 using var anonymousReadiness = await http.GetAsync(readinessPath, ct);
@@ -137,6 +140,42 @@ public sealed class RacImprovementSqlAuditTests
                 using var extraTransition = await http.PostAsJsonAsync(transitionRequestsPath,
                     new { transitionPayload.proposalDigest, transitionPayload.toStatus, transitionPayload.justification, financialAuthorization = true }, ct);
                 Assert.Equal(HttpStatusCode.BadRequest, extraTransition.StatusCode);
+                using var anonymousTransitionWrite = new HttpRequestMessage(HttpMethod.Post, transitionRequestsPath)
+                {
+                    Content = JsonContent.Create(transitionPayload)
+                };
+                using (var anonymousHttp = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+                    { BaseAddress = new Uri(app.Urls.Single()) })
+                {
+                    anonymousTransitionWrite.Headers.Add(RacAuthentication.CsrfHeader, "1");
+                    using var anonymousWrite = await anonymousHttp.SendAsync(anonymousTransitionWrite, ct);
+                    Assert.Equal(HttpStatusCode.Unauthorized, anonymousWrite.StatusCode);
+                }
+                using var invalidTransitionId = await http.PostAsJsonAsync(
+                    "/api/improvements/INVALID/transition-requests", transitionPayload, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, invalidTransitionId.StatusCode);
+                using var invalidTransitionQuery = await http.PostAsJsonAsync(
+                    transitionRequestsPath + "?approved=true", transitionPayload, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, invalidTransitionQuery.StatusCode);
+                using var wrongTransitionType = new HttpRequestMessage(HttpMethod.Post, transitionRequestsPath)
+                {
+                    Content = new StringContent("not-json", System.Text.Encoding.UTF8, "text/plain")
+                };
+                using var wrongTransitionTypeResponse = await http.SendAsync(wrongTransitionType, ct);
+                Assert.Equal(HttpStatusCode.UnsupportedMediaType, wrongTransitionTypeResponse.StatusCode);
+                using var tooLargeTransition = await http.PostAsJsonAsync(transitionRequestsPath,
+                    new { transitionPayload.proposalDigest, transitionPayload.toStatus,
+                        justification = new string('A', 17_000) }, ct);
+                Assert.Equal(HttpStatusCode.RequestEntityTooLarge, tooLargeTransition.StatusCode);
+                using var shortTransition = await http.PostAsJsonAsync(transitionRequestsPath,
+                    new { transitionPayload.proposalDigest, transitionPayload.toStatus, justification = "curta" }, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, shortTransition.StatusCode);
+                using var terminalTransition = await http.PostAsJsonAsync(transitionRequestsPath,
+                    new { transitionPayload.proposalDigest, toStatus = "APOSENTADA",
+                        transitionPayload.justification }, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, terminalTransition.StatusCode);
+                Assert.Empty(await db.ImprovementTransitionRequests.AsNoTracking().ToArrayAsync(ct));
+                Assert.Equal("TRIAGEM", RacImprovementDashboard.Read(root).propostas.Single().status);
                 using var transitionResponse = await http.PostAsJsonAsync(transitionRequestsPath, transitionPayload, ct);
                 Assert.Equal(HttpStatusCode.OK, transitionResponse.StatusCode);
                 Assert.True(transitionResponse.Headers.CacheControl?.NoStore);
@@ -158,6 +197,116 @@ public sealed class RacImprovementSqlAuditTests
                 Assert.False(storedTransitions.FinancialAuthorization);
                 Assert.Equal("TRIAGEM", RacImprovementDashboard.Read(root).propostas.Single().status);
 
+                var requestId = storedTransitions.Requests[0].Id;
+                var attestationPayload = new {
+                    transitionRequestId = requestId, kind = "OWNER_EVIDENCE",
+                    evidenceReference = "DOC-OWNER-0044",
+                    evidenceSha256 = new string('C', 64),
+                    justification = "Documento de origem declarado e ainda nao verificado."
+                };
+                using var emptyAttestations = await http.GetAsync(attestationsPath, ct);
+                Assert.Equal(HttpStatusCode.OK, emptyAttestations.StatusCode);
+                var emptyAttPage = await emptyAttestations.Content.ReadFromJsonAsync<RacImprovementDecisionStore.AttestationPage>(ct);
+                Assert.NotNull(emptyAttPage);
+                Assert.Empty(emptyAttPage.Attestations);
+                Assert.False(emptyAttPage.OwnerAuthorizationVerified);
+                Assert.False(emptyAttPage.IndependentEvidenceVerified);
+                Assert.False(emptyAttPage.StatusTransitionAuthorized);
+                Assert.False(emptyAttPage.FinancialAuthorization);
+                http.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
+                using var noAttestationCsrf = await http.PostAsJsonAsync(attestationsPath, attestationPayload, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, noAttestationCsrf.StatusCode);
+                http.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
+                using var invalidClaim = await http.PostAsJsonAsync(attestationsPath,
+                    new { attestationPayload.transitionRequestId, attestationPayload.kind,
+                        attestationPayload.evidenceReference, attestationPayload.evidenceSha256,
+                        attestationPayload.justification, ownerAuthorizationVerified = true }, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, invalidClaim.StatusCode);
+                using var riskAsOwner = await http.PostAsJsonAsync(attestationsPath, attestationPayload, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, riskAsOwner.StatusCode);
+                using var selfReview = await http.PostAsJsonAsync(attestationsPath,
+                    new { attestationPayload.transitionRequestId, kind = "INDEPENDENT_EVIDENCE",
+                        attestationPayload.evidenceReference, attestationPayload.evidenceSha256,
+                        attestationPayload.justification }, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, selfReview.StatusCode);
+
+                var owner = new RacUser {
+                    UserName = "owner-declaration-test", NormalizedUserName = "OWNER-DECLARATION-TEST",
+                    PasswordHash = "test-hash-no-login", Role = RacRoles.Administrator
+                };
+                var independent = new RacUser {
+                    UserName = "independent-risk-test", NormalizedUserName = "INDEPENDENT-RISK-TEST",
+                    PasswordHash = "test-hash-no-login", Role = RacRoles.RiskReviewer
+                };
+                db.Users.AddRange(owner, independent);
+                await db.SaveChangesAsync(ct);
+                ClaimsPrincipal AsPrincipal(RacUser actor) => new(new ClaimsIdentity(new [] {
+                    new Claim(ClaimTypes.NameIdentifier, actor.Id.ToString("D")),
+                    new Claim(ClaimTypes.Name, actor.UserName),
+                    new Claim(ClaimTypes.Role, actor.Role) }, "test"));
+                var ownerRecord = await store.RecordAttestationAsync(root, "MEL-000001", requestId,
+                    "OWNER_EVIDENCE", attestationPayload.evidenceReference,
+                    attestationPayload.evidenceSha256, attestationPayload.justification, AsPrincipal(owner), ct);
+                Assert.Equal("DECLARED_UNVERIFIED", ownerRecord.VerificationStatus);
+                var independentRecord = await store.RecordAttestationAsync(root, "MEL-000001", requestId,
+                    "INDEPENDENT_EVIDENCE", "DOC-RISK-0044", new string('D', 64),
+                    "Revisao documental independente sem autorizacao operacional.",
+                    AsPrincipal(independent), ct);
+                Assert.Equal("DECLARED_UNVERIFIED", independentRecord.VerificationStatus);
+                await Assert.ThrowsAsync<InvalidOperationException>(() => store.RecordAttestationAsync(
+                    root, "MEL-000001", requestId, "OWNER_EVIDENCE",
+                    attestationPayload.evidenceReference, attestationPayload.evidenceSha256,
+                    attestationPayload.justification, AsPrincipal(owner), ct));
+                using var attestationHistory = await http.GetAsync(attestationsPath, ct);
+                Assert.Equal(HttpStatusCode.OK, attestationHistory.StatusCode);
+                var attestationPage = await attestationHistory.Content.ReadFromJsonAsync<RacImprovementDecisionStore.AttestationPage>(ct);
+                Assert.NotNull(attestationPage);
+                Assert.Equal(2, attestationPage.Attestations.Length);
+                Assert.All(attestationPage.Attestations, x => Assert.Equal("DECLARED_UNVERIFIED", x.VerificationStatus));
+                Assert.False(attestationPage.OwnerAuthorizationVerified);
+                Assert.False(attestationPage.IndependentEvidenceVerified);
+                Assert.False(attestationPage.StatusTransitionAuthorized);
+                Assert.False(attestationPage.FinancialAuthorization);
+                Assert.Equal("TRIAGEM", RacImprovementDashboard.Read(root).propostas.Single().status);
+
+                var declarationPayload = new
+                {
+                    transitionRequestId = storedTransitions.Requests[0].Id,
+                    kind = "INDEPENDENT_EVIDENCE",
+                    evidenceReference = "PROTOCOL-TEST-001",
+                    evidenceSha256 = new string('A', 64),
+                    justification = "Declaracao sintetica para teste sem verificacao independente."
+                };
+                using var anonymousAttestationPost = new HttpRequestMessage(HttpMethod.Post, attestationsPath)
+                {
+                    Content = JsonContent.Create(declarationPayload)
+                };
+                anonymousAttestationPost.Headers.Add(RacAuthentication.CsrfHeader, "1");
+                using (var anonymousHttp = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+                    { BaseAddress = new Uri(app.Urls.Single()) })
+                using (var anonymousResult = await anonymousHttp.SendAsync(anonymousAttestationPost, ct))
+                    Assert.Equal(HttpStatusCode.Unauthorized, anonymousResult.StatusCode);
+                http.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
+                using var attestationNoCsrf = await http.PostAsJsonAsync(attestationsPath, declarationPayload, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, attestationNoCsrf.StatusCode);
+                http.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
+                using var malformedAttestation = await http.PostAsJsonAsync(attestationsPath,
+                    new { declarationPayload.transitionRequestId, declarationPayload.kind,
+                        declarationPayload.evidenceReference, declarationPayload.evidenceSha256,
+                        declarationPayload.justification, statusTransitionAuthorized = true }, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, malformedAttestation.StatusCode);
+                using var wrongEvidence = await http.PostAsJsonAsync(attestationsPath,
+                    new { declarationPayload.transitionRequestId, declarationPayload.kind,
+                        declarationPayload.evidenceReference, evidenceSha256 = "broken",
+                        declarationPayload.justification }, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, wrongEvidence.StatusCode);
+                using var duplicateSelfReview = await http.PostAsJsonAsync(attestationsPath, declarationPayload, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, duplicateSelfReview.StatusCode);
+                using var ownerWrongRole = await http.PostAsJsonAsync(attestationsPath,
+                    new { declarationPayload.transitionRequestId, kind = "OWNER_EVIDENCE",
+                        declarationPayload.evidenceReference, declarationPayload.evidenceSha256,
+                        declarationPayload.justification }, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, ownerWrongRole.StatusCode);
                 var payload = new { proposalDigest = digest, decision = "APROVAR", justification = reason };
                 http.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
                 using var noCsrf = await http.PostAsJsonAsync(decisionsPath, payload, ct);
@@ -229,6 +378,8 @@ public sealed class RacImprovementSqlAuditTests
                 Assert.Equal(HttpStatusCode.Forbidden, operatorTransitionRequests.StatusCode);
                 using var operatorTransitionPost = await http.PostAsJsonAsync(transitionRequestsPath, transitionPayload, ct);
                 Assert.Equal(HttpStatusCode.Forbidden, operatorTransitionPost.StatusCode);
+                using var operatorAttestations = await http.GetAsync(attestationsPath, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, operatorAttestations.StatusCode);
                 using var operatorPost = await http.PostAsJsonAsync(decisionsPath, payload, ct);
                 Assert.Equal(HttpStatusCode.Forbidden, operatorPost.StatusCode);
                 user.Role = RacRoles.RiskReviewer;
@@ -260,6 +411,17 @@ public sealed class RacImprovementSqlAuditTests
             Assert.Equal(51007, transitionDelete.Number);
             Assert.Equal("APROVADA", (await db.ImprovementTransitionRequests.AsNoTracking().SingleAsync(ct)).ToStatus);
             Assert.Equal("TRIAGEM", RacImprovementDashboard.Read(root).propostas.Single().status);
+            var recordedAttestation = await db.ImprovementTransitionAttestations.AsNoTracking()
+                .SingleAsync(x => x.Kind == "OWNER_EVIDENCE", ct);
+            var attestationUpdate = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE rac.ImprovementTransitionAttestations SET VerificationStatus = 'VERIFIED' WHERE Id = {recordedAttestation.Id}", ct));
+            Assert.Equal(51008, attestationUpdate.Number);
+            var attestationDelete = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync(
+                $"DELETE FROM rac.ImprovementTransitionAttestations WHERE Id = {recordedAttestation.Id}", ct));
+            Assert.Equal(51008, attestationDelete.Number);
+            Assert.Equal(2, await db.ImprovementTransitionAttestations.AsNoTracking().CountAsync(ct));
+            Assert.False(await db.ImprovementTransitionAttestations.AsNoTracking()
+                .AnyAsync(x => x.VerificationStatus != "DECLARED_UNVERIFIED", ct));
         }
         finally
         {

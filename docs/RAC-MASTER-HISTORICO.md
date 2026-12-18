@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2018.
+Documentos: 186; registros extraidos: 2035.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1506,6 +1506,22 @@ Documentos: 186; registros extraidos: 2018.
 - L55: ## Incremento 44.09.07 - solicitacoes de transicao auditadas, pendentes - 2026-12-18
 - L62: - Testes direcionados .NET usam SQL LocalDB descartavel e sessao RAC real para HTTP 401/403, CSRF 403, digest desatualizado 409, caminho invalido 400, propriedade extra 400, resposta pendente 200, duplicidade 409, append-only SQL e estado de proposta inalterado. Testes Edge e proxy validam formulario e bloqueios com backend sintetico.
 - L63: - Limites: registro de solicitacao nao equivale a aprovacao do proprietario, homologacao ou concessao de privilegio financeiro. Ainda faltam comprovacao de autorizacao do proprietario, atestado independente das evidencias, mecanismo atomico de aplicacao de transicoes, revisao dos privilegios SQL, migration em ambiente operacional autorizada, homologacao e deploy. Nenhum dado operacional ou ordem REAL/TESTNET alterado.
+- L65: ## Regressao HTTP adicional 44.09.07 - 2026-12-18
+- L68: - Resultado local direcionado: `dotnet test tests/RAC.Tests/RAC.Tests.csproj --no-restore --filter 'FullyQualifiedName~RacImprovementSqlAuditTests|FullyQualifiedName~RacImprovementTransitionRequestAuditTests' --verbosity quiet`: 5 aprovados, 0 falhas, 0 ignorados. `node --test tests/frontend/improvements-proxy.test.js`: 1 aprovado, zero falhas. Nao constituem regressao integral nem homologacao operacional.
+- L69: - Testes adicionais reforcam a negativa de autorizacao implicita: solicitacoes continuam apenas pendentes, statusTransitionAuthorized=false e financialAuthorization=false. Migration em producao, aplicacao de transicoes, autorizacao financeira e deploy nao executados nesta regressao.
+- L71: ## Incremento 44.09.08 - declaracoes documentais nao verificadas - 2026-12-18
+- L73: - Criada migration local `20261218133847_ImprovementTransitionEvidenceDeclarations` e entidade `RacImprovementTransitionAttestationRecord` para registrar alegacoes documentais de proprietario e revisor de risco vinculadas a solicitacao pendente. O status de toda declaracao e obrigatoriamente `DECLARED_UNVERIFIED`; nenhuma propriedade, assinatura, origem de arquivo ou independencia foi efetivamente verificada.
+- L74: - A API RAC de sessao propria oferece GET e POST `transition-attestations`; exige papeis humanos ativos, CSRF, JSON estrito, SHA-256 formatado, justificativa e referencia, impede duplicidade por solicitacao/tipo/autor e recusa revisor de risco que tambem seja solicitante ou autor da declaracao de proprietario. A tabela tem FK restritiva, indices e trigger append-only; mantem `ownerAuthorizationVerified=false`, `independentEvidenceVerified=false`, `statusTransitionAuthorized=false` e `financialAuthorization=false`.
+- L75: - Painel Web mostra as declaracoes como nao verificadas, com selecao da solicitacao e historico textual; o proxy segue uma allowlist sem rota de efetivacao. Testes locais direcionados: 5 testes .NET aprovados (incluindo LocalDB descartavel, HTTP/CSRF, papeis e integridade da migration), proxy Web 1 aprovado e navegador Edge isolado 1 aprovado; build de solucao 0 erros e 0 avisos. Estas evidencias nao constituem regressao integral nem homologacao operacional.
+- L76: - Pendente: verificacao autentica de titularidade e evidencias, aceite humano independente e ato formal do proprietario, restricoes de privilegios SQL, concorrencia e ledger atomico para qualquer futura efetivacao de estados, migracao operacional autorizada e homologacao. Esta etapa nao autoriza transicoes, operacoes REAL/TESTNET, ordens ou deploy.
+- L78: ## Incremento 44.09.08 - declarações documentais não verificadas - 2026-12-18
+- L80: - Nova entidade `RacImprovementTransitionAttestationRecord` vinculada por FK à solicitação de transição pendente: proposta e digest documental, tipo `OWNER_EVIDENCE` (admin) ou `INDEPENDENT_EVIDENCE` (revisor de risco), identificador do ator, referência documental, SHA-256 informado, justificativa e registro UTC.
+- L81: - O status é SEMPRE `DECLARED_UNVERIFIED`. Trata-se de documentação declarada: nem a identidade do proprietário, nem o arquivo de origem, nem a sua autenticidade foram verificados. O SHA-256 é apresentado como valor informado por usuário, NÃO calculado ou validado contra arquivo custodiado nesta etapa. Registrar declarações NÃO concede autorização de proprietário, atestado de revisão independente, transição de estado ou permissão financeira.
+- L83: - API com sessão RAC e política de revisor humano: GET e POST `/api/improvements/{proposalId}/transition-attestations`. POST exige CSRF, JSON sem propriedades extras, 16 KiB máximo, solicitação existente e atualizada, digest/estado documental correspondente e aresta candidata. Somente administrador pode declarar documento do proprietário; somente RiskReviewer pode declarar revisão independente, e esse usuário deve ser diferente do solicitante e de quem declarou documento de proprietário. A verificação de perfil é refeita no banco.
+- L84: - Respostas GET e POST possuem `ownerAuthorizationVerified=false`, `independentEvidenceVerified=false`, `statusTransitionAuthorized=false` e `financialAuthorization=false`. Histórico no máximo 100 registros e indicador de truncamento; interface usa `textContent` e recusa flags de autorização indevidas.
+- L85: - Painel Web adiciona formulário de referência, SHA-256, justificativa, tipo, pedido pendente e confirmação explícita da natureza não verificada. O histórico sempre identifica declarações como NÃO VERIFICADAS, sem ação para mudança de estado ou habilitação de ordens.
+- L86: - Testes .NET: modelo e migration (append-only/índice/checagem), SQL LocalDB isolado de ponta a ponta, CSRF, identidades não autorizadas, separação de papéis, prevenção de autorrevisão, rejeição de campos extras, duplicidade, preservação de `TRIAGEM` e trigger de UPDATE/DELETE. Testes de navegador Edge e proxy Web exercitam consulta, renderização segura e recusas. Nenhuma negociação PAPER/TESTNET/REAL ou deploy operacional executado.
+- L87: - Ainda faltam cadastro e verificação formal do proprietário, custódia/validação real do arquivo-fonte e hash, protocolo de revisão independente verificada, trilha atômica de transição, privilégios SQL revisados, migração em janela aprovada e homologação humana independente.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1524,6 +1540,7 @@ Documentos: 186; registros extraidos: 2018.
 - L18: ## Progresso 44.09.05 - 2026-12-17
 - L22: ## Progresso 44.09.06 - 2026-12-18
 - L26: ## Progresso 44.09.07 - 2026-12-18
+- L30: ## Progresso 44.09.08 - 2026-12-18
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

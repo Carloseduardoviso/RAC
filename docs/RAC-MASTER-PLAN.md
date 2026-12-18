@@ -100,3 +100,7 @@ Proximo incremento local: regra formal consultiva de arestas candidatas da maqui
 ## Evidencias 44.09.07 - 2026-12-18
 
 Fluxo de solicitacao de transicao, sem execucao, acrescentado ao painel Web e API autenticada. Trilha SQL append-only prevista por migration, com indice unico, protecao contra mutacoes, dados de autor e hash documental. Registros sao pedidos PENDENTES, jamais autorizacoes ou alteracoes de status. Testes usam banco descartavel; migration ainda nao aplicada em ambiente operacional. A etapa 44.09 continua PARCIAL por faltar assinatura do proprietario, evidencia independente, ledger de efetivacao de estados, revisao SQL e homologacao. Sem operacoes financeiras.
+
+## Evidencias 44.09.08 - 2026-12-18
+
+Incremento de documentação controlada para solicitações de transição: administrador declara fonte documental de proprietário e revisor de risco distinto pode declarar revisão independente. Ambos ficam `DECLARED_UNVERIFIED`: o RAC não verifica titularidade, assinatura ou integridade de arquivo nesta entrega. Migration SQL append-only, proteção por sessão RAC/CSRF, histórico e formulário Web foram implementados e validados com bancos descartáveis. StatusTransitionAuthorized, FinancialAuthorization, OwnerAuthorizationVerified e IndependentEvidenceVerified permanecem false. Sem migration operacional, sem implantação e sem transição executada. Escopo 44.09 parcial, sujeito a verificação independente real e homologação.

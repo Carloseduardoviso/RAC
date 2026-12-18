@@ -1196,6 +1196,82 @@ namespace RAC.Infrastructure.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacImprovementTransitionAttestationRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorRole")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("EvidenceReference")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("nvarchar(240)");
+
+                    b.Property<string>("EvidenceSha256")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<string>("Justification")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("ProposalDigest")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<string>("ProposalId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("TransitionRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProposalId", "RecordedUtc");
+
+                    b.HasIndex("TransitionRequestId", "Kind", "ActorId")
+                        .IsUnique();
+
+                    b.ToTable("ImprovementTransitionAttestations", "rac", t =>
+                        {
+                            t.HasTrigger("TR_ImprovementTransitionAttestations_AppendOnly");
+
+                            t.HasCheckConstraint("CK_ImprovementTransitionAttestations_Justification", "LEN([Justification]) BETWEEN 20 AND 2000");
+
+                            t.HasCheckConstraint("CK_ImprovementTransitionAttestations_Kind", "[Kind] IN ('OWNER_EVIDENCE','INDEPENDENT_EVIDENCE')");
+
+                            t.HasCheckConstraint("CK_ImprovementTransitionAttestations_Role", "[ActorRole] IN ('Administrator','RiskReviewer')");
+
+                            t.HasCheckConstraint("CK_ImprovementTransitionAttestations_Status", "[VerificationStatus] = 'DECLARED_UNVERIFIED'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacImprovementTransitionRequestRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2428,6 +2504,15 @@ namespace RAC.Infrastructure.Migrations
                     b.HasOne("RAC.Domain.RacCollectiveMemoryRecord", null)
                         .WithMany()
                         .HasForeignKey("MemoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacImprovementTransitionAttestationRecord", b =>
+                {
+                    b.HasOne("RAC.Domain.RacImprovementTransitionRequestRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TransitionRequestId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

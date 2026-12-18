@@ -8,7 +8,9 @@
   let allowed = false;
   let busy = false;
   let requestBusy = false;
+  let attestationBusy = false;
   let candidates = [];
+  let currentRequests = [];
   let sequence = 0;
   const gateLabels = {
     ESTADO_TERMINAL_SEM_TRANSICAO: "Estado terminal: sem transições candidatas.",
@@ -28,6 +30,16 @@
     $("transition-gates").replaceChildren();
   };
   const message = value => { $("review-notice").textContent = value; };
+  const attestationMessage = value => { $("attestation-notice").textContent = value; };
+  const resetAttestations = value => {
+    const table = $("attestation-history"); table.replaceChildren();
+    const tr = table.insertRow(); tr.insertCell().colSpan = 7; tr.cells[0].textContent = value;
+    $("attestation-truncated").textContent = "";
+  };
+  const showAttestationForm = value => {
+    $("attestation-form").hidden = !value;
+    $("attestation-submit").disabled = !value || attestationBusy;
+  };
   const requestMessage = value => { $("request-notice").textContent = value; };
   const resetRequests = value => {
     const tbody = $("request-history");
@@ -76,6 +88,15 @@
     digest = null;
     allowed = false;
     candidates = [];
+    currentRequests = [];
+    $("attestation-request").replaceChildren();
+    $("attestation-kind").value = "";
+    $("attestation-reference").value = "";
+    $("attestation-sha256").value = "";
+    $("attestation-justification").value = "";
+    resetAttestations("Consultando documentos declarados...");
+    attestationMessage("Consultando declarações...");
+    showAttestationForm(false);
     $("request-to-status").replaceChildren();
     $("request-justification").value = "";
     resetRequests("Consultando histórico de solicitações...");
@@ -92,21 +113,24 @@
     message("Consultando parecer e histórico auditável...");
     try {
       const base = "/api/improvements/" + id;
-      const [reviewResponse, historyResponse, readinessResponse, requestsResponse] = await Promise.all([
+      const [reviewResponse, historyResponse, readinessResponse, requestsResponse, attestationsResponse] = await Promise.all([
         fetch(base + "/review", {credentials: "same-origin", cache: "no-store"}),
         fetch(base + "/decisions", {credentials: "same-origin", cache: "no-store"}),
         fetch(base + "/transition-readiness", {credentials: "same-origin", cache: "no-store"}),
-        fetch(base + "/transition-requests", {credentials: "same-origin", cache: "no-store"})
+        fetch(base + "/transition-requests", {credentials: "same-origin", cache: "no-store"}),
+        fetch(base + "/transition-attestations", {credentials: "same-origin", cache: "no-store"})
       ]);
       if (mySequence !== sequence) return;
       if (!reviewResponse.ok) throw Object.assign(new Error("Review unavailable"), {status: reviewResponse.status});
       if (!historyResponse.ok) throw Object.assign(new Error("History unavailable"), {status: historyResponse.status});
       if (!readinessResponse.ok) throw Object.assign(new Error("Readiness unavailable"), {status: readinessResponse.status});
       if (!requestsResponse.ok) throw Object.assign(new Error("Transition requests unavailable"), {status: requestsResponse.status});
+      if (!attestationsResponse.ok) throw Object.assign(new Error("Attestations unavailable"), {status: attestationsResponse.status});
       const review = checkResponse(reviewResponse, await reviewResponse.json());
       const history = checkResponse(historyResponse, await historyResponse.json());
       const readiness = checkResponse(readinessResponse, await readinessResponse.json());
       const requestPage = checkResponse(requestsResponse, await requestsResponse.json());
+      const attestations = checkResponse(attestationsResponse, await attestationsResponse.json());
       if (mySequence !== sequence) return;
       if (!review || review.financialAuthorization !== false ||
           review.statusTransitionAuthorized !== false ||
@@ -135,6 +159,19 @@
           requestPage?.financialAuthorization !== false ||
           !Array.isArray(requestPage.requests) || requestPage.requests.length > 100 ||
           typeof requestPage.truncated !== "boolean" ||
+          attestations?.ownerAuthorizationVerified !== false ||
+          attestations?.independentEvidenceVerified !== false ||
+          attestations?.statusTransitionAuthorized !== false ||
+          attestations?.financialAuthorization !== false ||
+          !Array.isArray(attestations.attestations) || attestations.attestations.length > 100 ||
+          typeof attestations.truncated !== "boolean" ||
+          !attestations.attestations.every(x => x.proposalId === id &&
+            digestPattern.test(x.proposalDigest) &&
+            digestPattern.test(x.evidenceSha256) &&
+            x.verificationStatus === "DECLARED_UNVERIFIED" &&
+            ["OWNER_EVIDENCE", "INDEPENDENT_EVIDENCE"].includes(x.kind) &&
+            typeof x.evidenceReference === "string" && x.evidenceReference.length <= 240 &&
+            typeof x.justification === "string" && x.justification.length <= 2000) ||
           !requestPage.requests.every(x => x.proposalId === id &&
             digestPattern.test(x.proposalDigest) &&
             typeof x.fromStatus === "string" && typeof x.toStatus === "string" &&
@@ -177,6 +214,42 @@
         cell(tr, entry.justification);
       }
       if (!requestPage.requests.length) resetRequests("Nenhuma solicitação pendente registrada.");
+      const selectorRequests = $("attestation-request");
+      selectorRequests.replaceChildren();
+      const pendingOption = document.createElement("option");
+      pendingOption.value = "";
+      pendingOption.textContent = "Selecione uma solicitação";
+      selectorRequests.appendChild(pendingOption);
+      currentRequests = requestPage.requests.filter(x =>
+        x.proposalDigest === review.proposalDigest &&
+        /^[0-9a-f-]{36}$/i.test(x.id) &&
+        x.fromStatus === review.proposal.status &&
+        readiness.candidateStates.includes(x.toStatus));
+      for (const pending of currentRequests) {
+        const option = document.createElement("option");
+        option.value = pending.id;
+        option.textContent = pending.toStatus + " (" + pending.requestedUtc + ")";
+        selectorRequests.appendChild(option);
+      }
+      const evidenceHistory = $("attestation-history");
+      evidenceHistory.replaceChildren();
+      for (const att of attestations.attestations) {
+        const tr = evidenceHistory.insertRow();
+        cell(tr, att.recordedUtc);
+        cell(tr, att.kind);
+        cell(tr, att.actorRole);
+        cell(tr, att.evidenceReference);
+        cell(tr, att.evidenceSha256);
+        cell(tr, att.justification);
+        cell(tr, att.verificationStatus);
+      }
+      if (!attestations.attestations.length) resetAttestations("Nenhuma declaração registrada.");
+      $("attestation-truncated").textContent = attestations.truncated ?
+        "Exibindo somente as 100 declarações mais recentes." : "";
+      showAttestationForm(currentRequests.length > 0);
+      attestationMessage(currentRequests.length ?
+        "Registros documentais não verificados; nenhuma autorização concedida." :
+        "Não há solicitação vigente elegível para documentação.");
       $("request-truncated").textContent = requestPage.truncated ? "Exibindo as 100 solicitações mais recentes." : "";
       showRequestForm(candidates.length > 0);
       requestMessage(candidates.length ? "Solicitações ficam pendentes; nenhum estado será alterado." : "Este estado não permite novas solicitações de transição.");
@@ -204,8 +277,12 @@
       digest = null;
       allowed = false;
       candidates = [];
+      currentRequests = [];
       showForm(false);
       showRequestForm(false);
+      showAttestationForm(false);
+      resetAttestations("Declarações indisponíveis; nenhuma autorização concedida.");
+      attestationMessage("Declaração indisponível; verificação bloqueada.");
       resetRequests("Solicitações indisponíveis. Nenhum estado foi alterado.");
       requestMessage("Solicitações indisponíveis; registro bloqueado.");
       resetHistory("Histórico indisponível. Nenhum registro foi modificado.");
@@ -224,12 +301,71 @@
     digest = null;
     allowed = false;
     candidates = [];
+    currentRequests = [];
     $("review-panel").hidden = true;
+    showAttestationForm(false);
+    resetAttestations("Selecione uma proposta.");
     showRequestForm(false);
     resetRequests("Selecione uma proposta.");
     resetReadiness("Selecione uma proposta.");
     showForm(false);
   }, true);
+  $("attestation-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const id = selected;
+    const requestId = $("attestation-request").value;
+    const kind = $("attestation-kind").value;
+    const evidenceReference = $("attestation-reference").value.trim();
+    const evidenceSha256 = $("attestation-sha256").value.trim().toUpperCase();
+    const justification = $("attestation-justification").value.trim();
+    if (attestationBusy || !idPattern.test(id || "") ||
+        !currentRequests.some(x => x.id === requestId) ||
+        !["OWNER_EVIDENCE","INDEPENDENT_EVIDENCE"].includes(kind) ||
+        evidenceReference.length < 5 || evidenceReference.length > 240 ||
+        /[\x00-\x1f\x7f]/.test(evidenceReference) ||
+        !digestPattern.test(evidenceSha256) ||
+        justification.length < 20 || justification.length > 2000) {
+      attestationMessage("Informe solicitação, tipo, referência, SHA-256 e justificativa válidos.");
+      return;
+    }
+    if (!window.confirm("Registrar documento declarado NÃO VERIFICADO? A operação não atesta propriedade, não verifica conteúdo e não autoriza estados ou negociações.")) return;
+    const selection = ++sequence;
+    attestationBusy = true;
+    showAttestationForm(false);
+    attestationMessage("Registrando declaração documental não verificada...");
+    try {
+      const response = await fetch("/api/improvements/" + id + "/transition-attestations", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: {"Content-Type":"application/json","X-RAC-CSRF":"1"},
+        body: JSON.stringify({transitionRequestId:requestId,kind,evidenceReference,
+          evidenceSha256,justification})
+      });
+      if (!response.ok) throw Object.assign(new Error("Evidence rejected"), {status:response.status});
+      const receipt = await response.json();
+      if (receipt.state !== "EVIDENCIA_DECLARADA_NAO_VERIFICADA" ||
+          receipt.ownerAuthorizationVerified !== false ||
+          receipt.independentEvidenceVerified !== false ||
+          receipt.statusTransitionAuthorized !== false || receipt.financialAuthorization !== false ||
+          receipt.attestation?.proposalId !== id ||
+          receipt.attestation?.transitionRequestId?.toLowerCase() !== requestId.toLowerCase() ||
+          receipt.attestation?.kind !== kind ||
+          receipt.attestation?.verificationStatus !== "DECLARED_UNVERIFIED")
+        throw new Error("Invalid receipt");
+      if (selected === id && sequence === selection) {
+        await openReview(id);
+        attestationMessage("Declaração registrada como NÃO VERIFICADA. Nenhuma autorização concedida.");
+      }
+    } catch(error) {
+      if (selected === id && sequence === selection) {
+        attestationMessage(failMessage(error?.status));
+        if (error?.status === 409) await openReview(id);
+        else showAttestationForm(currentRequests.length > 0);
+      }
+    } finally {
+      attestationBusy = false;
+      $("attestation-submit").disabled = !(currentRequests.length && selected === id);
+    }
+  });
   $("request-form").addEventListener("submit", async event => {
     event.preventDefault();
     const id = selected;

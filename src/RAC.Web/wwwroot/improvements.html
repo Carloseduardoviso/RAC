@@ -67,6 +67,22 @@ th{color:#c3d7f4}td{color:#d9e2f2}small{color:#a9b9d0}
 <h4>Histórico de solicitações (não são transições executadas)</h4>
 <p id="request-truncated" class="im-sub"></p>
 <div class="im-scroll"><table><thead><tr><th>Data UTC</th><th>De</th><th>Para (solicitado)</th><th>Perfil</th><th>Justificativa</th></tr></thead><tbody id="request-history"><tr><td colspan="5">Selecione uma proposta.</td></tr></tbody></table></div>
+<h4>Declaração documental de proprietário ou evidência independente</h4>
+<p class="im-warn">Documento declarado NÃO VERIFICADO: o RAC não confirma a identidade do proprietário nem a autenticidade do documento nesta etapa. Não se trata de autorização formal ou de homologação.</p>
+<p id="attestation-notice" role="status" aria-live="polite">Selecione uma proposta.</p>
+<form id="attestation-form" hidden>
+<div class="im-actions">
+<label>Solicitação pendente<select id="attestation-request" required></select></label>
+<label>Tipo de documento<select id="attestation-kind" required><option value="">Selecione</option><option value="OWNER_EVIDENCE">Documento declarado de proprietário (administrador)</option><option value="INDEPENDENT_EVIDENCE">Revisão independente declarada (risco)</option></select></label>
+<label>Referência do documento<input id="attestation-reference" required minlength="5" maxlength="240" placeholder="Registro ou protocolo documental"></label>
+<label>SHA-256 do documento (64 caracteres hexadecimais)<input id="attestation-sha256" required minlength="64" maxlength="64" placeholder="SHA-256 calculado do arquivo"></label>
+<label>Justificativa (20 a 2000 caracteres)<textarea id="attestation-justification" required minlength="20" maxlength="2000" rows="3"></textarea></label>
+</div>
+<button id="attestation-submit" type="submit">Registrar declaração não verificada</button>
+</form>
+<h4>Declarações documentais (todas não verificadas)</h4>
+<p id="attestation-truncated" class="im-sub"></p>
+<div class="im-scroll"><table><thead><tr><th>Data UTC</th><th>Tipo</th><th>Perfil</th><th>Referência</th><th>SHA-256</th><th>Justificativa</th><th>Estado</th></tr></thead><tbody id="attestation-history"><tr><td colspan="7">Selecione uma proposta.</td></tr></tbody></table></div>
 </section>
 </section>
 <form id="review-form" hidden>

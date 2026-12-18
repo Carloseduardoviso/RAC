@@ -18,6 +18,13 @@ test("Web UI requests protected human opinions, displays history and refuses imp
   const proposals=[p("MEL-000001","Proposta <script>alert(1)</script>"),p("MEL-000403","Acesso negado")];
   const opinions=[];
   const pendingTransitions=[];
+  const auditDocuments=[{
+    proposalId:"MEL-000001",proposalDigest:digest,
+    transitionRequestId:"00000000-0000-4000-8000-000000000009",
+    kind:"OWNER_EVIDENCE",actorRole:"Administrator",evidenceReference:"PROTOCOLO <script>123</script>",
+    evidenceSha256:"E".repeat(64),justification:"Comprovante declarado sem verificação.",
+    verificationStatus:"DECLARED_UNVERIFIED",recordedUtc:"2026-12-18T15:01:00Z"
+  }];
   const requests=[];
   const server=http.createServer(async(req,res)=>{
     const url=req.url;
@@ -42,6 +49,14 @@ test("Web UI requests protected human opinions, displays history and refuses imp
           rejectingOpinions:0,distinctHumanApprovals:opinions.length,
           statusTransitionAuthorized:false,financialAuthorization:false}));
       }
+      if(url.endsWith("/transition-attestations")&&req.method==="GET")
+        return res.end(JSON.stringify({attestations:auditDocuments,truncated:false,
+          ownerAuthorizationVerified:false,independentEvidenceVerified:false,
+          statusTransitionAuthorized:false,financialAuthorization:false}));
+      if(url.endsWith("/transition-attestations")&&req.method==="POST") {
+        res.statusCode=403;
+        return res.end("{}");
+      }
       if(url.endsWith("/transition-requests")&&req.method==="GET") {
         return res.end(JSON.stringify({requests:pendingTransitions,truncated:false,
           statusTransitionAuthorized:false,financialAuthorization:false}));
@@ -52,7 +67,8 @@ test("Web UI requests protected human opinions, displays history and refuses imp
         const data=JSON.parse(body);
         if(data.toStatus!=="APROVADA"||data.proposalDigest!==digest||
             data.justification.trim().length<20){res.statusCode=400;return res.end("{}");}
-        const record={proposalId:"MEL-000001",proposalDigest:digest,
+        const record={id:"00000000-0000-4000-8000-000000000009",
+          proposalId:"MEL-000001",proposalDigest:digest,
           fromStatus:"TRIAGEM",toStatus:data.toStatus,justification:data.justification,
           requesterRole:"RiskReviewer",requestedUtc:"2026-12-18T15:00:00Z"};
         pendingTransitions.push(record);
@@ -130,7 +146,7 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(await evalJs('document.getElementById("transition-notice").textContent.includes("não autorizadas")'),true);
     assert.equal(await evalJs('document.getElementById("transition-candidates").textContent.includes("APROVADA")'),true);
     assert.equal(await evalJs('document.getElementById("transition-gates").textContent.includes("proprietário")'),true);
-    assert.equal(await evalJs('document.querySelectorAll("#transition-readiness button").length'),1);
+    assert.equal(await evalJs('document.querySelectorAll("#transition-readiness button").length'),2);
     assert.equal(await evalJs('document.getElementById("request-form").hidden'),false);
     assert.equal(await evalJs('document.querySelector("#review-proposal").textContent.includes("<script>")'),true);
     await evalJs('document.getElementById("review-decision").value="APROVAR";document.getElementById("review-justification").value="curta";document.getElementById("review-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
@@ -151,10 +167,21 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     await waitFor('document.getElementById("request-notice").textContent.includes("Solicitação registrada e pendente")');
     assert.equal(pendingTransitions.length,1);
     assert.equal(await evalJs('document.getElementById("request-history").textContent.includes("APROVADA")'),true);
+    assert.equal(await evalJs('document.getElementById("attestation-form").hidden'),false);
+    assert.equal(await evalJs('document.getElementById("attestation-history").textContent.includes("DECLARED_UNVERIFIED")'),true);
+    assert.equal(await evalJs('document.getElementById("attestation-history").textContent.includes("<script>")'),true);
+    await evalJs('document.getElementById("attestation-request").value="00000000-0000-4000-8000-000000000009";document.getElementById("attestation-kind").value="OWNER_EVIDENCE";document.getElementById("attestation-reference").value="DOC-OWNER-TEST";document.getElementById("attestation-sha256").value="invalido";document.getElementById("attestation-justification").value="Declaração fundamentada apenas para fins de teste.";document.getElementById("attestation-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
+    await delay(200);
+    assert.equal(requests.filter(x=>x.url.endsWith("/transition-attestations")&&x.method==="POST").length,0);
+    await evalJs('document.getElementById("attestation-sha256").value="E".repeat(64);document.getElementById("attestation-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
+    await waitFor('document.getElementById("attestation-notice").textContent.includes("sem permissão")');
+    assert.equal(requests.filter(x=>x.url.endsWith("/transition-attestations")&&x.method==="POST").length,1);
+    assert.equal(auditDocuments.length,1);
+    assert.equal(await evalJs('document.getElementById("attestation-history").textContent.includes("DECLARED_UNVERIFIED")'),true);
     assert.equal(await evalJs('document.getElementById("transition-notice").textContent.includes("não autorizadas")'),true);
     assert.equal(await evalJs('document.getElementById("activations").textContent'),"0");
     const posted=requests.filter(x=>x.method==="POST");
-    assert.equal(posted.length,2);
+    assert.equal(posted.length,3);
     assert.equal(posted[0].csrf,"1");
     assert.match(posted[0].cookie,/RAC.Session=reviewer/);
     await evalJs('document.querySelectorAll(".im-review-button")[1].click()');

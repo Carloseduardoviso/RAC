@@ -26,3 +26,7 @@ Politica consultiva da maquina de estados e endpoint GET autenticado de pre-aval
 ## Progresso 44.09.07 - 2026-12-18
 
 Implementada solicitacao de transicao auditavel em SQL append-only (migration criada apenas no repositorio), API GET/POST com sessao RAC, CSRF, validacao de candidato/digest e protecao contra repeticoes, proxy restrito e formulario/historico no painel. Solicitacoes permanecem PENDENTES e nao alteram o status documental. Atestado de evidencias, autorizacao formal do proprietario, transicao atomica autorizada, homologacao e implantacao pendentes. Nao concede permissoes financeiras.
+
+## Progresso 44.09.08 - 2026-12-18
+
+Declarações documentais de autorização de proprietário e revisão independente implementadas como documentos NÃO VERIFICADOS, nunca como aprovações. Tabela SQL append-only com FK para pedido pendente, regras de papéis e independência no backend, GET/POST com CSRF, painel de evidências declaradas, testes isolados. É indispensável validar identidade real do proprietário e conteúdo do documento antes de qualquer autorização: todas as flags continuam false. Projeto permanece parcial e não altera estados, negociações ou ambiente operacional.

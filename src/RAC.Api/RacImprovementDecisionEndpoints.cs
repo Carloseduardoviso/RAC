@@ -21,6 +21,8 @@ public static class RacImprovementDecisionEndpoints
     };
     public sealed record DecisionRequest(string? ProposalDigest, string? Decision, string? Justification);
     public sealed record TransitionRequest(string? ProposalDigest, string? ToStatus, string? Justification);
+    public sealed record AttestationRequest(Guid TransitionRequestId, string? Kind,
+        string? EvidenceReference, string? EvidenceSha256, string? Justification);
 
     public static void MapRacImprovementDecisions(this WebApplication app, string repositoryRoot)
     {
@@ -38,6 +40,29 @@ public static class RacImprovementDecisionEndpoints
         group.MapGet("/transition-requests", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
                 Results.Ok(await store.ReadTransitionRequestsAsync(proposalId, http.User, http.RequestAborted))));
+        group.MapGet("/transition-attestations", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+                Results.Ok(await store.ReadAttestationsAsync(proposalId, http.User, http.RequestAborted))));
+        group.MapPost("/transition-attestations", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+            {
+                var result = await ReadStrictJsonAsync<AttestationRequest>(http);
+                if (result.Error is not null) return result.Error;
+                var request = result.Value;
+                if (request is null || request.TransitionRequestId == Guid.Empty ||
+                    request.Kind is not ("OWNER_EVIDENCE" or "INDEPENDENT_EVIDENCE") ||
+                    request.EvidenceSha256 is null || !Digest.IsMatch(request.EvidenceSha256) ||
+                    request.EvidenceReference is null ||
+                    request.Justification is null)
+                    return Results.BadRequest();
+                var record = await store.RecordAttestationAsync(repositoryRoot, proposalId,
+                    request.TransitionRequestId, request.Kind, request.EvidenceReference,
+                    request.EvidenceSha256, request.Justification, http.User, http.RequestAborted);
+                return Results.Ok(new { state = "EVIDENCIA_DECLARADA_NAO_VERIFICADA",
+                    attestation = record, ownerAuthorizationVerified = false,
+                    independentEvidenceVerified = false,
+                    statusTransitionAuthorized = false, financialAuthorization = false });
+            }));
         group.MapPost("/transition-requests", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
             {

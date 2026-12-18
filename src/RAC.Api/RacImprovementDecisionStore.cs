@@ -8,7 +8,8 @@ using RAC.Infrastructure;
 
 namespace RAC.Api;
 
-// Records human opinions only; never changes proposal status or grants financial authority.
+// Records human governance opinions, requests and unverified evidence declarations only.
+// Never changes documentary status or grants financial authority.
 public sealed class RacImprovementDecisionStore(IDbContextFactory<RacDbContext> factory)
 {
     public sealed class DocumentsUnavailableException(Exception inner)
@@ -140,6 +141,84 @@ public sealed class RacImprovementDecisionStore(IDbContextFactory<RacDbContext> 
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return entry;
+    }
+
+    public sealed record AttestationPage(
+        RacImprovementTransitionAttestationRecord[] Attestations, bool Truncated,
+        bool OwnerAuthorizationVerified, bool IndependentEvidenceVerified,
+        bool StatusTransitionAuthorized, bool FinancialAuthorization);
+
+    public async Task<AttestationPage> ReadAttestationsAsync(string proposalId,
+        ClaimsPrincipal principal, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await RequireHumanAsync(db, principal, ct);
+        var records = await db.ImprovementTransitionAttestations.AsNoTracking()
+            .Where(x => x.ProposalId == proposalId)
+            .OrderByDescending(x => x.RecordedUtc).ThenByDescending(x => x.Id)
+            .Take(101).ToArrayAsync(ct);
+        await tx.CommitAsync(ct);
+        return new AttestationPage(records.Take(100).ToArray(), records.Length > 100,
+            false, false, false, false);
+    }
+
+    // Both source documents and claimed ownership remain UNVERIFIED.
+    // Even two distinct human records cannot authorize a transition.
+    public async Task<RacImprovementTransitionAttestationRecord> RecordAttestationAsync(
+        string repositoryRoot, string proposalId, Guid transitionRequestId, string kind,
+        string evidenceReference, string evidenceSha256, string justification,
+        ClaimsPrincipal principal, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var user = await RequireHumanAsync(db, principal, ct);
+        if (transitionRequestId == Guid.Empty ||
+            kind is not ("OWNER_EVIDENCE" or "INDEPENDENT_EVIDENCE") ||
+            !System.Text.RegularExpressions.Regex.IsMatch(evidenceSha256 ?? "", @"\A[A-F0-9]{64}\z") ||
+            evidenceReference is null || evidenceReference.Trim().Length is < 5 or > 240 ||
+            evidenceReference.Any(char.IsControl) ||
+            justification is null || justification.Trim().Length is < 20 or > 2000)
+            throw new ArgumentException("Declaracao invalida.");
+        if (kind == "OWNER_EVIDENCE" && user.Role != RacRoles.Administrator)
+            throw new UnauthorizedAccessException("Declaracao requer administrador.");
+        if (kind == "INDEPENDENT_EVIDENCE" && user.Role != RacRoles.RiskReviewer)
+            throw new UnauthorizedAccessException("Revisao requer perfil de risco.");
+        var pending = await db.ImprovementTransitionRequests.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == transitionRequestId && x.ProposalId == proposalId, ct)
+            ?? throw new KeyNotFoundException("Solicitacao indisponivel.");
+        var proposal = FindProposal(repositoryRoot, proposalId);
+        if (pending.ProposalDigest != Fingerprint(proposal) ||
+            pending.FromStatus != proposal.status ||
+            !RacImprovementTransitionPolicy.IsCandidate(proposal.status, pending.ToStatus))
+            throw new InvalidOperationException("Solicitacao desatualizada.");
+        if (kind == "INDEPENDENT_EVIDENCE" &&
+            (user.Id == pending.RequesterId ||
+             await db.ImprovementTransitionAttestations.AnyAsync(x =>
+                 x.TransitionRequestId == pending.Id && x.Kind == "OWNER_EVIDENCE" &&
+                 x.ActorId == user.Id, ct)))
+            throw new UnauthorizedAccessException("Revisao nao independente.");
+        if (kind == "OWNER_EVIDENCE" &&
+            await db.ImprovementTransitionAttestations.AnyAsync(x =>
+                x.TransitionRequestId == pending.Id && x.Kind == "INDEPENDENT_EVIDENCE" &&
+                x.ActorId == user.Id, ct))
+            throw new UnauthorizedAccessException("Declaracao e revisao devem ser independentes.");
+        if (await db.ImprovementTransitionAttestations.AnyAsync(x =>
+            x.TransitionRequestId == pending.Id && x.Kind == kind && x.ActorId == user.Id, ct))
+            throw new InvalidOperationException("Declaracao ja registrada.");
+        var record = new RacImprovementTransitionAttestationRecord
+        {
+            Id = Guid.NewGuid(), TransitionRequestId = pending.Id,
+            ProposalId = proposalId, ProposalDigest = pending.ProposalDigest,
+            Kind = kind, ActorId = user.Id, ActorRole = user.Role,
+            EvidenceReference = evidenceReference.Trim(), EvidenceSha256 = evidenceSha256!,
+            Justification = justification.Trim(), VerificationStatus = "DECLARED_UNVERIFIED",
+            RecordedUtc = DateTimeOffset.UtcNow
+        };
+        db.ImprovementTransitionAttestations.Add(record);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return record;
     }
 
     public async Task<RacImprovementDecisionRecord> RecordAsync(string repositoryRoot,
