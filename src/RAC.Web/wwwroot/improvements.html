@@ -83,6 +83,19 @@ th{color:#c3d7f4}td{color:#d9e2f2}small{color:#a9b9d0}
 <h4>Declarações documentais (todas não verificadas)</h4>
 <p id="attestation-truncated" class="im-sub"></p>
 <div class="im-scroll"><table><thead><tr><th>Data UTC</th><th>Tipo</th><th>Perfil</th><th>Referência</th><th>SHA-256</th><th>Justificativa</th><th>Estado</th></tr></thead><tbody id="attestation-history"><tr><td colspan="7">Selecione uma proposta.</td></tr></tbody></table></div>
+<h4>Conferência independente de integridade SHA-256</h4>
+<p class="im-warn">Selecione o arquivo original (até 1 MiB) para comparar seus bytes com o SHA-256 declarado. O arquivo é enviado temporariamente ao servidor, não é armazenado, e não é executado. Correspondência de hash NÃO verifica autoria, propriedade, assinatura ou legitimidade do documento e NÃO autoriza transições ou negociações.</p>
+<p id="integrity-notice" role="status" aria-live="polite">Selecione uma proposta.</p>
+<form id="integrity-form" hidden>
+<div class="im-actions">
+<label>Declaração a conferir<select id="integrity-attestation" required></select></label>
+<label>Arquivo original para comparação<input id="integrity-file" type="file" required></label>
+</div>
+<button id="integrity-submit" type="submit">Comparar hash (sem autorizar)</button>
+</form>
+<h4>Histórico de correspondências de hash (não são validações de propriedade)</h4>
+<p id="integrity-truncated" class="im-sub"></p>
+<div class="im-scroll"><table><thead><tr><th>Data UTC</th><th>Declaração</th><th>Conferente</th><th>SHA-256 calculado</th><th>Resultado limitado</th></tr></thead><tbody id="integrity-history"><tr><td colspan="5">Selecione uma proposta.</td></tr></tbody></table></div>
 </section>
 </section>
 <form id="review-form" hidden>

@@ -30,3 +30,7 @@ Implementada solicitacao de transicao auditavel em SQL append-only (migration cr
 ## Progresso 44.09.08 - 2026-12-18
 
 Declarações documentais de autorização de proprietário e revisão independente implementadas como documentos NÃO VERIFICADOS, nunca como aprovações. Tabela SQL append-only com FK para pedido pendente, regras de papéis e independência no backend, GET/POST com CSRF, painel de evidências declaradas, testes isolados. É indispensável validar identidade real do proprietário e conteúdo do documento antes de qualquer autorização: todas as flags continuam false. Projeto permanece parcial e não altera estados, negociações ou ambiente operacional.
+
+## Progresso 44.09.09 - 2026-12-18
+
+Conferencia server-side SHA-256 de bytes temporarios de arquivos ate 1 MiB implementada com recibos SQL imutaveis e conferente humano de papel distinto do declarante e solicitante. O resultado HASH_MATCH_ONLY prova somente correspondencia dos bytes apresentados com o digest anteriormente declarado, jamais titularidade, custodia ou assinatura. O painel, proxy RAC e API exigem sessao propria e CSRF. Todos os indicadores de autorizacao, transicao e financas seguem false, etapa parcial. Testes locais: 44 .NET e 33 frontend aprovados. Migration nao aplicada em producao.

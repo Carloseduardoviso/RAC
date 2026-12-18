@@ -19,7 +19,7 @@ test("Web UI requests protected human opinions, displays history and refuses imp
   const opinions=[];
   const pendingTransitions=[];
   const auditDocuments=[{
-    proposalId:"MEL-000001",proposalDigest:digest,
+    id:"00000000-0000-4000-8000-000000000010",proposalId:"MEL-000001",proposalDigest:digest,
     transitionRequestId:"00000000-0000-4000-8000-000000000009",
     kind:"OWNER_EVIDENCE",actorRole:"Administrator",evidenceReference:"PROTOCOLO <script>123</script>",
     evidenceSha256:"E".repeat(64),justification:"Comprovante declarado sem verificação.",
@@ -48,6 +48,14 @@ test("Web UI requests protected human opinions, displays history and refuses imp
           approvingAdministrators:0,approvingRiskReviewers:opinions.length,
           rejectingOpinions:0,distinctHumanApprovals:opinions.length,
           statusTransitionAuthorized:false,financialAuthorization:false}));
+      }
+      if(url.endsWith("/evidence-integrity")&&req.method==="GET") {
+        return res.end(JSON.stringify({checks:[],truncated:false,
+          ownerAuthorizationVerified:false,independentEvidenceVerified:false,
+          statusTransitionAuthorized:false,financialAuthorization:false}));
+      }
+      if(url.endsWith("/evidence-integrity")&&req.method==="POST") {
+        res.statusCode=403;return res.end("{}");
       }
       if(url.endsWith("/transition-attestations")&&req.method==="GET")
         return res.end(JSON.stringify({attestations:auditDocuments,truncated:false,
@@ -146,7 +154,7 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(await evalJs('document.getElementById("transition-notice").textContent.includes("não autorizadas")'),true);
     assert.equal(await evalJs('document.getElementById("transition-candidates").textContent.includes("APROVADA")'),true);
     assert.equal(await evalJs('document.getElementById("transition-gates").textContent.includes("proprietário")'),true);
-    assert.equal(await evalJs('document.querySelectorAll("#transition-readiness button").length'),2);
+    assert.equal(await evalJs('document.querySelectorAll("#transition-readiness button").length'),3);
     assert.equal(await evalJs('document.getElementById("request-form").hidden'),false);
     assert.equal(await evalJs('document.querySelector("#review-proposal").textContent.includes("<script>")'),true);
     await evalJs('document.getElementById("review-decision").value="APROVAR";document.getElementById("review-justification").value="curta";document.getElementById("review-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
@@ -168,6 +176,15 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(pendingTransitions.length,1);
     assert.equal(await evalJs('document.getElementById("request-history").textContent.includes("APROVADA")'),true);
     assert.equal(await evalJs('document.getElementById("attestation-form").hidden'),false);
+    assert.equal(await evalJs('document.getElementById("integrity-form").hidden'),false);
+    assert.equal(await evalJs('document.getElementById("integrity-notice").textContent.includes("não prova titularidade")'),true);
+    await evalJs('document.getElementById("integrity-attestation").value="00000000-0000-4000-8000-000000000010";const dt=new DataTransfer();dt.items.add(new File([new Uint8Array(1048577)],"oversized.bin"));document.getElementById("integrity-file").files=dt.files;document.getElementById("integrity-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
+    await delay(200);
+    assert.equal(requests.filter(x=>x.url.endsWith("/evidence-integrity")&&x.method==="POST").length,0);
+    await evalJs('const dt2=new DataTransfer();dt2.items.add(new File([new Uint8Array([65,66,67])],"small.txt"));document.getElementById("integrity-file").files=dt2.files;document.getElementById("integrity-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
+    await waitFor('document.getElementById("integrity-notice").textContent.includes("sem permissão")');
+    assert.equal(requests.filter(x=>x.url.endsWith("/evidence-integrity")&&x.method==="POST").length,1);
+    assert.equal(await evalJs('document.getElementById("integrity-history").textContent.includes("Nenhuma correspondência")'),true);
     assert.equal(await evalJs('document.getElementById("attestation-history").textContent.includes("DECLARED_UNVERIFIED")'),true);
     assert.equal(await evalJs('document.getElementById("attestation-history").textContent.includes("<script>")'),true);
     await evalJs('document.getElementById("attestation-request").value="00000000-0000-4000-8000-000000000009";document.getElementById("attestation-kind").value="OWNER_EVIDENCE";document.getElementById("attestation-reference").value="DOC-OWNER-TEST";document.getElementById("attestation-sha256").value="invalido";document.getElementById("attestation-justification").value="Declaração fundamentada apenas para fins de teste.";document.getElementById("attestation-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
@@ -181,7 +198,7 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(await evalJs('document.getElementById("transition-notice").textContent.includes("não autorizadas")'),true);
     assert.equal(await evalJs('document.getElementById("activations").textContent'),"0");
     const posted=requests.filter(x=>x.method==="POST");
-    assert.equal(posted.length,3);
+    assert.equal(posted.length,4);
     assert.equal(posted[0].csrf,"1");
     assert.match(posted[0].cookie,/RAC.Session=reviewer/);
     await evalJs('document.querySelectorAll(".im-review-button")[1].click()');

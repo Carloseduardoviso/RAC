@@ -12,6 +12,7 @@ public static class RacImprovementDecisionEndpoints
 {
     public const string Policy = "RacImprovementHumanReviewer";
     private const int MaxBodyBytes = 16_384;
+    private const int MaxIntegrityBodyBytes = 1_500_000;
     private static readonly Regex ProposalId = new(@"\AMEL-[0-9]{6}\z", RegexOptions.Compiled);
     private static readonly Regex Digest = new(@"\A[0-9A-F]{64}\z", RegexOptions.Compiled);
     private static readonly JsonSerializerOptions RequestOptions = new(JsonSerializerDefaults.Web)
@@ -23,6 +24,7 @@ public static class RacImprovementDecisionEndpoints
     public sealed record TransitionRequest(string? ProposalDigest, string? ToStatus, string? Justification);
     public sealed record AttestationRequest(Guid TransitionRequestId, string? Kind,
         string? EvidenceReference, string? EvidenceSha256, string? Justification);
+    public sealed record IntegrityRequest(Guid AttestationId, byte[]? FileBytes);
 
     public static void MapRacImprovementDecisions(this WebApplication app, string repositoryRoot)
     {
@@ -40,6 +42,24 @@ public static class RacImprovementDecisionEndpoints
         group.MapGet("/transition-requests", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
                 Results.Ok(await store.ReadTransitionRequestsAsync(proposalId, http.User, http.RequestAborted))));
+        group.MapGet("/evidence-integrity", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+                Results.Ok(await store.ReadEvidenceIntegrityAsync(proposalId, http.User, http.RequestAborted))));
+        group.MapPost("/evidence-integrity", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+            {
+                var result = await ReadStrictJsonAsync<IntegrityRequest>(http, MaxIntegrityBodyBytes);
+                if (result.Error is not null) return result.Error;
+                var request = result.Value;
+                if (request is null || request.AttestationId == Guid.Empty ||
+                    request.FileBytes is null || request.FileBytes.Length is < 1 or > 1_048_576)
+                    return Results.BadRequest();
+                var record = await store.CheckEvidenceIntegrityAsync(repositoryRoot, proposalId,
+                    request.AttestationId, request.FileBytes, http.User, http.RequestAborted);
+                return Results.Ok(new { state = "HASH_MATCH_ONLY", receipt = record,
+                    ownerAuthorizationVerified = false, independentEvidenceVerified = false,
+                    statusTransitionAuthorized = false, financialAuthorization = false });
+            }));
         group.MapGet("/transition-attestations", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
                 Results.Ok(await store.ReadAttestationsAsync(proposalId, http.User, http.RequestAborted))));
@@ -112,15 +132,15 @@ public static class RacImprovementDecisionEndpoints
             }));
     }
 
-    private static async Task<(T? Value, IResult? Error)> ReadStrictJsonAsync<T>(HttpContext http)
+    private static async Task<(T? Value, IResult? Error)> ReadStrictJsonAsync<T>(HttpContext http, int limit = MaxBodyBytes)
     {
         if (!string.Equals(http.Request.Headers[RacAuthentication.CsrfHeader], "1", StringComparison.Ordinal))
             return (default, Results.StatusCode(StatusCodes.Status403Forbidden));
         if (!http.Request.HasJsonContentType())
             return (default, Results.StatusCode(StatusCodes.Status415UnsupportedMediaType));
-        if (http.Request.ContentLength > MaxBodyBytes)
+        if (http.Request.ContentLength > limit)
             return (default, Results.StatusCode(StatusCodes.Status413PayloadTooLarge));
-        var bytes = new byte[MaxBodyBytes + 1];
+        var bytes = new byte[limit + 1];
         var count = 0;
         while (count < bytes.Length)
         {
@@ -128,7 +148,7 @@ public static class RacImprovementDecisionEndpoints
             if (read == 0) break;
             count += read;
         }
-        if (count > MaxBodyBytes)
+        if (count > limit)
             return (default, Results.StatusCode(StatusCodes.Status413PayloadTooLarge));
         try { return (JsonSerializer.Deserialize<T>(bytes.AsSpan(0, count), RequestOptions), null); }
         catch (JsonException) { return (default, Results.BadRequest()); }
@@ -145,6 +165,8 @@ public static class RacImprovementDecisionEndpoints
             return Results.BadRequest();
         try { return await action(); }
         catch (UnauthorizedAccessException) { return Results.StatusCode(StatusCodes.Status403Forbidden); }
+        catch (RacImprovementDecisionStore.EvidenceDigestMismatchException)
+        { return Results.UnprocessableEntity(new { error = "Hash do arquivo diferente do declarado." }); }
         catch (KeyNotFoundException) { return Results.NotFound(); }
         catch (ArgumentException) { return Results.BadRequest(); }
         catch (RacImprovementDecisionStore.DocumentsUnavailableException)

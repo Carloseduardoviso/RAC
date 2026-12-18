@@ -221,6 +221,84 @@ public sealed class RacImprovementDecisionStore(IDbContextFactory<RacDbContext> 
         return record;
     }
 
+    public sealed class EvidenceDigestMismatchException : Exception { }
+    public sealed record IntegrityPage(RacImprovementEvidenceIntegrityRecord[] Checks,
+        bool Truncated, bool OwnerAuthorizationVerified, bool IndependentEvidenceVerified,
+        bool StatusTransitionAuthorized, bool FinancialAuthorization);
+
+    public async Task<IntegrityPage> ReadEvidenceIntegrityAsync(string proposalId,
+        ClaimsPrincipal principal, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await RequireHumanAsync(db, principal, ct);
+        var entries = await db.ImprovementEvidenceIntegrity.AsNoTracking()
+            .Where(x => x.ProposalId == proposalId)
+            .OrderByDescending(x => x.CheckedUtc).ThenByDescending(x => x.Id)
+            .Take(101).ToArrayAsync(ct);
+        await tx.CommitAsync(ct);
+        return new IntegrityPage(entries.Take(100).ToArray(), entries.Length > 100,
+            false, false, false, false);
+    }
+
+    // Only proves that bytes presented to this request hash to the declared digest.
+    // No file bytes are stored; no signature, custody, authorisation or ownership is verified.
+    public async Task<RacImprovementEvidenceIntegrityRecord> CheckEvidenceIntegrityAsync(
+        string repositoryRoot, string proposalId, Guid attestationId,
+        byte[] bytes, ClaimsPrincipal principal, CancellationToken ct = default)
+    {
+        if (attestationId == Guid.Empty || bytes is null || bytes.Length is < 1 or > 1_048_576)
+            throw new ArgumentException("Arquivo invalido ou fora do limite.");
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var checker = await RequireHumanAsync(db, principal, ct);
+        var attestation = await db.ImprovementTransitionAttestations.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == attestationId && x.ProposalId == proposalId, ct)
+            ?? throw new KeyNotFoundException("Declaracao indisponivel.");
+        if (attestation.VerificationStatus != "DECLARED_UNVERIFIED" ||
+            attestation.Kind is not ("OWNER_EVIDENCE" or "INDEPENDENT_EVIDENCE") ||
+            attestation.ActorRole != (attestation.Kind == "OWNER_EVIDENCE" ?
+                RacRoles.Administrator : RacRoles.RiskReviewer))
+            throw new InvalidOperationException("Declaracao inconsistente.");
+        var expectedRole = attestation.Kind == "OWNER_EVIDENCE" ?
+            RacRoles.RiskReviewer : RacRoles.Administrator;
+        if (checker.Role != expectedRole || checker.Id == attestation.ActorId)
+            throw new UnauthorizedAccessException("Conferencia independente obrigatoria.");
+        var pending = await db.ImprovementTransitionRequests.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == attestation.TransitionRequestId &&
+                x.ProposalId == proposalId, ct)
+            ?? throw new KeyNotFoundException("Solicitacao indisponivel.");
+        if (checker.Id == pending.RequesterId)
+            throw new UnauthorizedAccessException("Solicitante nao pode conferir o proprio pedido.");
+        var proposal = FindProposal(repositoryRoot, proposalId);
+        var digest = Fingerprint(proposal);
+        if (pending.ProposalDigest != digest || attestation.ProposalDigest != digest ||
+            pending.FromStatus != proposal.status ||
+            !RacImprovementTransitionPolicy.IsCandidate(proposal.status, pending.ToStatus))
+            throw new InvalidOperationException("Declaracao documental desatualizada.");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(attestation.EvidenceSha256,
+            @"\A[0-9A-F]{64}\z"))
+            throw new InvalidOperationException("Digest declarado invalido.");
+        var calculated = Convert.ToHexString(SHA256.HashData(bytes));
+        if (!string.Equals(attestation.EvidenceSha256, calculated, StringComparison.Ordinal))
+            throw new EvidenceDigestMismatchException();
+        if (await db.ImprovementEvidenceIntegrity.AnyAsync(x => x.AttestationId == attestationId, ct))
+            throw new InvalidOperationException("Integridade ja conferida para esta declaracao.");
+        var result = new RacImprovementEvidenceIntegrityRecord
+        {
+            Id = Guid.NewGuid(), AttestationId = attestation.Id,
+            TransitionRequestId = pending.Id, ProposalId = proposalId,
+            ProposalDigest = digest, CheckerId = checker.Id, CheckerRole = checker.Role,
+            DeclaredSha256 = attestation.EvidenceSha256, CalculatedSha256 = calculated,
+            ByteCount = bytes.Length, Result = "HASH_MATCH_ONLY",
+            CheckedUtc = DateTimeOffset.UtcNow
+        };
+        db.ImprovementEvidenceIntegrity.Add(result);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
     public async Task<RacImprovementDecisionRecord> RecordAsync(string repositoryRoot,
         string proposalId, string expectedDigest, string decision, string justification,
         ClaimsPrincipal principal, CancellationToken ct = default)

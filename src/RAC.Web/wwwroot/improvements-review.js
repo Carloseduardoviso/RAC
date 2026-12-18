@@ -9,7 +9,9 @@
   let busy = false;
   let requestBusy = false;
   let attestationBusy = false;
+  let integrityBusy = false;
   let candidates = [];
+  let currentAttestations = [];
   let currentRequests = [];
   let sequence = 0;
   const gateLabels = {
@@ -31,6 +33,16 @@
   };
   const message = value => { $("review-notice").textContent = value; };
   const attestationMessage = value => { $("attestation-notice").textContent = value; };
+  const integrityMessage = value => { $("integrity-notice").textContent = value; };
+  const resetIntegrity = value => {
+    const tbody = $("integrity-history"); tbody.replaceChildren();
+    const tr = tbody.insertRow(); tr.insertCell().colSpan = 5; tr.cells[0].textContent = value;
+    $("integrity-truncated").textContent = "";
+  };
+  const showIntegrityForm = value => {
+    $("integrity-form").hidden = !value;
+    $("integrity-submit").disabled = !value || integrityBusy;
+  };
   const resetAttestations = value => {
     const table = $("attestation-history"); table.replaceChildren();
     const tr = table.insertRow(); tr.insertCell().colSpan = 7; tr.cells[0].textContent = value;
@@ -74,6 +86,7 @@
       return "Sessão ausente ou perfil sem permissão. Entre no RAC como administrador ou revisor de risco.";
     if (status === 404) return "Proposta indisponível. Atualize os relatórios.";
     if (status === 409) return "Proposta alterada ou parecer já registrado. A consulta será atualizada.";
+    if (status === 422) return "SHA-256 calculado diferente do declarado. Nenhum comprovante foi registrado.";
     if (status === 503) return "Documentos ou persistência indisponíveis. Consulte o administrador.";
     return "Não foi possível concluir a operação. Confira os dados e tente novamente.";
   };
@@ -89,6 +102,12 @@
     allowed = false;
     candidates = [];
     currentRequests = [];
+    currentAttestations = [];
+    $("integrity-attestation").replaceChildren();
+    $("integrity-file").value = "";
+    resetIntegrity("Consultando comparações de hash...");
+    integrityMessage("Consultando integridade documental...");
+    showIntegrityForm(false);
     $("attestation-request").replaceChildren();
     $("attestation-kind").value = "";
     $("attestation-reference").value = "";
@@ -113,12 +132,13 @@
     message("Consultando parecer e histórico auditável...");
     try {
       const base = "/api/improvements/" + id;
-      const [reviewResponse, historyResponse, readinessResponse, requestsResponse, attestationsResponse] = await Promise.all([
+      const [reviewResponse, historyResponse, readinessResponse, requestsResponse, attestationsResponse, integrityResponse] = await Promise.all([
         fetch(base + "/review", {credentials: "same-origin", cache: "no-store"}),
         fetch(base + "/decisions", {credentials: "same-origin", cache: "no-store"}),
         fetch(base + "/transition-readiness", {credentials: "same-origin", cache: "no-store"}),
         fetch(base + "/transition-requests", {credentials: "same-origin", cache: "no-store"}),
-        fetch(base + "/transition-attestations", {credentials: "same-origin", cache: "no-store"})
+        fetch(base + "/transition-attestations", {credentials: "same-origin", cache: "no-store"}),
+        fetch(base + "/evidence-integrity", {credentials: "same-origin", cache: "no-store"})
       ]);
       if (mySequence !== sequence) return;
       if (!reviewResponse.ok) throw Object.assign(new Error("Review unavailable"), {status: reviewResponse.status});
@@ -126,11 +146,13 @@
       if (!readinessResponse.ok) throw Object.assign(new Error("Readiness unavailable"), {status: readinessResponse.status});
       if (!requestsResponse.ok) throw Object.assign(new Error("Transition requests unavailable"), {status: requestsResponse.status});
       if (!attestationsResponse.ok) throw Object.assign(new Error("Attestations unavailable"), {status: attestationsResponse.status});
+      if (!integrityResponse.ok) throw Object.assign(new Error("Integrity unavailable"), {status: integrityResponse.status});
       const review = checkResponse(reviewResponse, await reviewResponse.json());
       const history = checkResponse(historyResponse, await historyResponse.json());
       const readiness = checkResponse(readinessResponse, await readinessResponse.json());
       const requestPage = checkResponse(requestsResponse, await requestsResponse.json());
       const attestations = checkResponse(attestationsResponse, await attestationsResponse.json());
+      const integrity = checkResponse(integrityResponse, await integrityResponse.json());
       if (mySequence !== sequence) return;
       if (!review || review.financialAuthorization !== false ||
           review.statusTransitionAuthorized !== false ||
@@ -172,6 +194,17 @@
             ["OWNER_EVIDENCE", "INDEPENDENT_EVIDENCE"].includes(x.kind) &&
             typeof x.evidenceReference === "string" && x.evidenceReference.length <= 240 &&
             typeof x.justification === "string" && x.justification.length <= 2000) ||
+          integrity?.ownerAuthorizationVerified !== false ||
+          integrity?.independentEvidenceVerified !== false ||
+          integrity?.statusTransitionAuthorized !== false ||
+          integrity?.financialAuthorization !== false ||
+          !Array.isArray(integrity.checks) || integrity.checks.length > 100 ||
+          typeof integrity.truncated !== "boolean" ||
+          !integrity.checks.every(x => x.proposalId === id &&
+            digestPattern.test(x.proposalDigest) && digestPattern.test(x.calculatedSha256) &&
+            digestPattern.test(x.declaredSha256) &&
+            x.calculatedSha256 === x.declaredSha256 && x.result === "HASH_MATCH_ONLY" &&
+            Number.isSafeInteger(x.byteCount) && x.byteCount > 0 && x.byteCount <= 1048576) ||
           !requestPage.requests.every(x => x.proposalId === id &&
             digestPattern.test(x.proposalDigest) &&
             typeof x.fromStatus === "string" && typeof x.toStatus === "string" &&
@@ -244,6 +277,40 @@
         cell(tr, att.verificationStatus);
       }
       if (!attestations.attestations.length) resetAttestations("Nenhuma declaração registrada.");
+      const integritySelector = $("integrity-attestation");
+      integritySelector.replaceChildren();
+      const integrityOption = document.createElement("option");
+      integrityOption.value = "";
+      integrityOption.textContent = "Selecione a declaração documental";
+      integritySelector.appendChild(integrityOption);
+      currentAttestations = attestations.attestations.filter(x =>
+        x.proposalDigest === review.proposalDigest &&
+        /^[0-9a-f-]{36}$/i.test(x.id) &&
+        currentRequests.some(p => p.id === x.transitionRequestId) &&
+        !integrity.checks.some(r => r.attestationId === x.id));
+      for (const att of currentAttestations) {
+        const option = document.createElement("option");
+        option.value = att.id;
+        option.textContent = att.kind + " | " + att.evidenceReference;
+        integritySelector.appendChild(option);
+      }
+      const integrityHistory = $("integrity-history");
+      integrityHistory.replaceChildren();
+      for (const item of integrity.checks) {
+        const tr = integrityHistory.insertRow();
+        cell(tr, item.checkedUtc);
+        cell(tr, item.attestationId);
+        cell(tr, item.checkerRole);
+        cell(tr, item.calculatedSha256);
+        cell(tr, item.result);
+      }
+      if (!integrity.checks.length) resetIntegrity("Nenhuma correspondência de hash registrada.");
+      $("integrity-truncated").textContent = integrity.truncated ?
+        "Exibindo somente as 100 conferências mais recentes." : "";
+      showIntegrityForm(currentAttestations.length > 0);
+      integrityMessage(currentAttestations.length ?
+        "O hash pode ser conferido. Isso não prova titularidade nem autoriza estados." :
+        "Sem declaração vigente pendente de comparação de hash.");
       $("attestation-truncated").textContent = attestations.truncated ?
         "Exibindo somente as 100 declarações mais recentes." : "";
       showAttestationForm(currentRequests.length > 0);
@@ -278,8 +345,12 @@
       allowed = false;
       candidates = [];
       currentRequests = [];
+      currentAttestations = [];
       showForm(false);
       showRequestForm(false);
+      showIntegrityForm(false);
+      resetIntegrity("Conferência indisponível; nenhuma autorização concedida.");
+      integrityMessage("Conferência de hash indisponível.");
       showAttestationForm(false);
       resetAttestations("Declarações indisponíveis; nenhuma autorização concedida.");
       attestationMessage("Declaração indisponível; verificação bloqueada.");
@@ -302,7 +373,10 @@
     allowed = false;
     candidates = [];
     currentRequests = [];
+    currentAttestations = [];
     $("review-panel").hidden = true;
+    showIntegrityForm(false);
+    resetIntegrity("Selecione uma proposta.");
     showAttestationForm(false);
     resetAttestations("Selecione uma proposta.");
     showRequestForm(false);
@@ -310,6 +384,62 @@
     resetReadiness("Selecione uma proposta.");
     showForm(false);
   }, true);
+  $("integrity-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const id = selected;
+    const attestationId = $("integrity-attestation").value;
+    const file = $("integrity-file").files?.[0];
+    if (integrityBusy || !idPattern.test(id || "") ||
+        !currentAttestations.some(x => x.id === attestationId) ||
+        !file || file.size < 1 || file.size > 1048576) {
+      integrityMessage("Selecione uma declaração vigente e um arquivo de 1 byte até 1 MiB.");
+      return;
+    }
+    if (!window.confirm("Enviar temporariamente o arquivo para conferir SHA-256? Os bytes não serão armazenados, mas o envio NÃO verifica propriedade, autoria ou assinatura.")) return;
+    const selection = ++sequence;
+    integrityBusy = true;
+    showIntegrityForm(false);
+    integrityMessage("Comparando SHA-256 no servidor; não será concedida autorização...");
+    try {
+      const fileData = new Uint8Array(await file.arrayBuffer());
+      if (selected !== id || sequence !== selection) return;
+      let binary = "";
+      for (let start = 0; start < fileData.length; start += 8192) {
+        binary += String.fromCharCode(...fileData.subarray(start, start + 8192));
+      }
+      const response = await fetch("/api/improvements/" + id + "/evidence-integrity", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: {"Content-Type":"application/json","X-RAC-CSRF":"1"},
+        body: JSON.stringify({attestationId, fileBytes: btoa(binary)})
+      });
+      if (!response.ok) throw Object.assign(new Error("Integrity rejected"), {status: response.status});
+      const receipt = await response.json();
+      if (receipt.state !== "HASH_MATCH_ONLY" ||
+          receipt.ownerAuthorizationVerified !== false ||
+          receipt.independentEvidenceVerified !== false ||
+          receipt.statusTransitionAuthorized !== false ||
+          receipt.financialAuthorization !== false ||
+          receipt.receipt?.proposalId !== id ||
+          receipt.receipt?.attestationId?.toLowerCase() !== attestationId.toLowerCase() ||
+          receipt.receipt?.result !== "HASH_MATCH_ONLY" ||
+          !digestPattern.test(receipt.receipt?.calculatedSha256 || "") ||
+          receipt.receipt.calculatedSha256 !== receipt.receipt.declaredSha256)
+        throw new Error("Unexpected receipt");
+      if (selected === id && sequence === selection) {
+        await openReview(id);
+        integrityMessage("HASH CORRESPONDENTE. Identidade, autoria e propriedade permanecem NÃO VERIFICADAS.");
+      }
+    } catch (error) {
+      if (selected === id && sequence === selection) {
+        integrityMessage(failMessage(error?.status));
+        if (error?.status === 409) await openReview(id);
+        else showIntegrityForm(currentAttestations.length > 0);
+      }
+    } finally {
+      integrityBusy = false;
+      $("integrity-submit").disabled = !(currentAttestations.length && selected === id);
+    }
+  });
   $("attestation-form").addEventListener("submit", async event => {
     event.preventDefault();
     const id = selected;

@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -79,6 +81,9 @@ public sealed class RacImprovementSqlAuditTests
                 const string readinessPath = "/api/improvements/MEL-000001/transition-readiness";
                 const string transitionRequestsPath = "/api/improvements/MEL-000001/transition-requests";
                 const string attestationsPath = "/api/improvements/MEL-000001/transition-attestations";
+                const string integrityPath = "/api/improvements/MEL-000001/evidence-integrity";
+                using var anonymousIntegrity = await http.GetAsync(integrityPath, ct);
+                Assert.Equal(HttpStatusCode.Unauthorized, anonymousIntegrity.StatusCode);
                 using var anonymousAttestations = await http.GetAsync(attestationsPath, ct);
                 Assert.Equal(HttpStatusCode.Unauthorized, anonymousAttestations.StatusCode);
                 using var anonymousTransitionRequests = await http.GetAsync(transitionRequestsPath, ct);
@@ -198,10 +203,12 @@ public sealed class RacImprovementSqlAuditTests
                 Assert.Equal("TRIAGEM", RacImprovementDashboard.Read(root).propostas.Single().status);
 
                 var requestId = storedTransitions.Requests[0].Id;
+                var integrityBytes = Encoding.UTF8.GetBytes("Original synthetic audit source for isolated hash verification.");
+                var integrityHash = Convert.ToHexString(SHA256.HashData(integrityBytes));
                 var attestationPayload = new {
                     transitionRequestId = requestId, kind = "OWNER_EVIDENCE",
                     evidenceReference = "DOC-OWNER-0044",
-                    evidenceSha256 = new string('C', 64),
+                    evidenceSha256 = integrityHash,
                     justification = "Documento de origem declarado e ainda nao verificado."
                 };
                 using var emptyAttestations = await http.GetAsync(attestationsPath, ct);
@@ -238,6 +245,8 @@ public sealed class RacImprovementSqlAuditTests
                     UserName = "independent-risk-test", NormalizedUserName = "INDEPENDENT-RISK-TEST",
                     PasswordHash = "test-hash-no-login", Role = RacRoles.RiskReviewer
                 };
+                var independentPassword = Guid.NewGuid().ToString("N") + "Aa!";
+                independent.PasswordHash = new PasswordHasher<RacUser>().HashPassword(independent, independentPassword);
                 db.Users.AddRange(owner, independent);
                 await db.SaveChangesAsync(ct);
                 ClaimsPrincipal AsPrincipal(RacUser actor) => new(new ClaimsIdentity(new [] {
@@ -267,6 +276,75 @@ public sealed class RacImprovementSqlAuditTests
                 Assert.False(attestationPage.IndependentEvidenceVerified);
                 Assert.False(attestationPage.StatusTransitionAuthorized);
                 Assert.False(attestationPage.FinancialAuthorization);
+                Assert.Equal("TRIAGEM", RacImprovementDashboard.Read(root).propostas.Single().status);
+
+                using var emptyIntegrity = await http.GetAsync(integrityPath, ct);
+                Assert.Equal(HttpStatusCode.OK, emptyIntegrity.StatusCode);
+                var emptyIntegrityPage = await emptyIntegrity.Content.ReadFromJsonAsync<RacImprovementDecisionStore.IntegrityPage>(ct);
+                Assert.NotNull(emptyIntegrityPage);
+                Assert.Empty(emptyIntegrityPage.Checks);
+                Assert.False(emptyIntegrityPage.OwnerAuthorizationVerified);
+                Assert.False(emptyIntegrityPage.IndependentEvidenceVerified);
+                Assert.False(emptyIntegrityPage.StatusTransitionAuthorized);
+                Assert.False(emptyIntegrityPage.FinancialAuthorization);
+
+                var integrityPayload = new { attestationId = ownerRecord.Id, fileBytes = integrityBytes };
+                http.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
+                using var integrityNoCsrf = await http.PostAsJsonAsync(integrityPath, integrityPayload, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, integrityNoCsrf.StatusCode);
+                http.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
+                using var integrityExtra = await http.PostAsJsonAsync(integrityPath,
+                    new { integrityPayload.attestationId, integrityPayload.fileBytes,
+                        ownerAuthorizationVerified = true }, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, integrityExtra.StatusCode);
+                using var integrityBadBytes = await http.PostAsJsonAsync(integrityPath,
+                    new { integrityPayload.attestationId, fileBytes = "not base64!?" }, ct);
+                Assert.Equal(HttpStatusCode.BadRequest, integrityBadBytes.StatusCode);
+                using var integritySelf = await http.PostAsJsonAsync(integrityPath, integrityPayload, ct);
+                Assert.Equal(HttpStatusCode.Forbidden, integritySelf.StatusCode);
+                await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+                    store.CheckEvidenceIntegrityAsync(root, "MEL-000001", ownerRecord.Id,
+                        integrityBytes, AsPrincipal(owner), ct));
+                await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+                    store.CheckEvidenceIntegrityAsync(root, "MEL-000001", ownerRecord.Id,
+                        integrityBytes, AsPrincipal(user), ct));
+                await Assert.ThrowsAsync<RacImprovementDecisionStore.EvidenceDigestMismatchException>(() =>
+                    store.CheckEvidenceIntegrityAsync(root, "MEL-000001", ownerRecord.Id,
+                        Encoding.UTF8.GetBytes("different document"), AsPrincipal(independent), ct));
+                Assert.Empty(await db.ImprovementEvidenceIntegrity.AsNoTracking().ToArrayAsync(ct));
+
+                using var independentHttp = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+                    { BaseAddress = new Uri(app.Urls.Single()) };
+                independentHttp.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
+                using var independentLogin = await independentHttp.PostAsJsonAsync("/api/auth/login",
+                    new { userName = independent.UserName, password = independentPassword }, ct);
+                Assert.Equal(HttpStatusCode.OK, independentLogin.StatusCode);
+                using var badHash = await independentHttp.PostAsJsonAsync(integrityPath,
+                    new { integrityPayload.attestationId, fileBytes = Encoding.UTF8.GetBytes("wrong content") }, ct);
+                Assert.Equal(HttpStatusCode.UnprocessableEntity, badHash.StatusCode);
+                using var matchedHash = await independentHttp.PostAsJsonAsync(integrityPath, integrityPayload, ct);
+                Assert.Equal(HttpStatusCode.OK, matchedHash.StatusCode);
+                Assert.True(matchedHash.Headers.CacheControl?.NoStore);
+                using var integrityResult = JsonDocument.Parse(await matchedHash.Content.ReadAsStringAsync(ct));
+                Assert.Equal("HASH_MATCH_ONLY", integrityResult.RootElement.GetProperty("state").GetString());
+                Assert.False(integrityResult.RootElement.GetProperty("ownerAuthorizationVerified").GetBoolean());
+                Assert.False(integrityResult.RootElement.GetProperty("independentEvidenceVerified").GetBoolean());
+                Assert.False(integrityResult.RootElement.GetProperty("statusTransitionAuthorized").GetBoolean());
+                Assert.False(integrityResult.RootElement.GetProperty("financialAuthorization").GetBoolean());
+                Assert.Equal(integrityHash, integrityResult.RootElement.GetProperty("receipt").GetProperty("calculatedSha256").GetString());
+                using var repeatHash = await independentHttp.PostAsJsonAsync(integrityPath, integrityPayload, ct);
+                Assert.Equal(HttpStatusCode.Conflict, repeatHash.StatusCode);
+                using var integrityHistory = await http.GetAsync(integrityPath, ct);
+                Assert.Equal(HttpStatusCode.OK, integrityHistory.StatusCode);
+                var integrityPage = await integrityHistory.Content.ReadFromJsonAsync<RacImprovementDecisionStore.IntegrityPage>(ct);
+                Assert.NotNull(integrityPage);
+                Assert.Single(integrityPage.Checks);
+                Assert.Equal("HASH_MATCH_ONLY", integrityPage.Checks[0].Result);
+                Assert.Equal(integrityBytes.Length, integrityPage.Checks[0].ByteCount);
+                Assert.False(integrityPage.OwnerAuthorizationVerified);
+                Assert.False(integrityPage.IndependentEvidenceVerified);
+                Assert.False(integrityPage.StatusTransitionAuthorized);
+                Assert.False(integrityPage.FinancialAuthorization);
                 Assert.Equal("TRIAGEM", RacImprovementDashboard.Read(root).propostas.Single().status);
 
                 var declarationPayload = new
@@ -422,6 +500,17 @@ public sealed class RacImprovementSqlAuditTests
             Assert.Equal(2, await db.ImprovementTransitionAttestations.AsNoTracking().CountAsync(ct));
             Assert.False(await db.ImprovementTransitionAttestations.AsNoTracking()
                 .AnyAsync(x => x.VerificationStatus != "DECLARED_UNVERIFIED", ct));
+            var integrityRecord = await db.ImprovementEvidenceIntegrity.AsNoTracking().SingleAsync(ct);
+            Assert.Equal("HASH_MATCH_ONLY", integrityRecord.Result);
+            Assert.Equal(integrityRecord.DeclaredSha256, integrityRecord.CalculatedSha256);
+            var integrityUpdate = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE rac.ImprovementEvidenceIntegrity SET Result = 'OWNER_VERIFIED' WHERE Id = {integrityRecord.Id}", ct));
+            Assert.Equal(51009, integrityUpdate.Number);
+            var integrityDelete = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync(
+                $"DELETE FROM rac.ImprovementEvidenceIntegrity WHERE Id = {integrityRecord.Id}", ct));
+            Assert.Equal(51009, integrityDelete.Number);
+            Assert.Equal("HASH_MATCH_ONLY", (await db.ImprovementEvidenceIntegrity.AsNoTracking().SingleAsync(ct)).Result);
+            Assert.Equal("TRIAGEM", RacImprovementDashboard.Read(root).propostas.Single().status);
         }
         finally
         {

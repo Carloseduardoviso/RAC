@@ -59,6 +59,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacImprovementDecisionRecord> ImprovementDecisions => Set<RacImprovementDecisionRecord>();
     public DbSet<RacImprovementTransitionRequestRecord> ImprovementTransitionRequests => Set<RacImprovementTransitionRequestRecord>();
     public DbSet<RacImprovementTransitionAttestationRecord> ImprovementTransitionAttestations => Set<RacImprovementTransitionAttestationRecord>();
+    public DbSet<RacImprovementEvidenceIntegrityRecord> ImprovementEvidenceIntegrity => Set<RacImprovementEvidenceIntegrityRecord>();
     public DbSet<RacHumanScientificDecisionRecord> HumanScientificDecisions => Set<RacHumanScientificDecisionRecord>();
     public DbSet<RacIndependentReviewerDeclarationRecord> IndependentReviewerDeclarations => Set<RacIndependentReviewerDeclarationRecord>();
     public DbSet<RacScientificAssessmentRecord> ScientificAssessments => Set<RacScientificAssessmentRecord>();
@@ -77,6 +78,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionAttestationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement attestations are append-only.");
+        if(ChangeTracker.Entries<RacImprovementEvidenceIntegrityRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement integrity receipts are append-only.");
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
         if(ChangeTracker.Entries<RacHumanScientificDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Human scientific decisions are append-only.");
         if(ChangeTracker.Entries<RacIndependentReviewerDeclarationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent reviewer declarations are append-only.");
@@ -89,6 +91,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionAttestationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement attestations are append-only.");
+        if(ChangeTracker.Entries<RacImprovementEvidenceIntegrityRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement integrity receipts are append-only.");
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
         if(ChangeTracker.Entries<RacHumanScientificDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Human scientific decisions are append-only.");
         if(ChangeTracker.Entries<RacIndependentReviewerDeclarationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent reviewer declarations are append-only.");
@@ -98,6 +101,27 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("rac");
+        model.Entity<RacImprovementEvidenceIntegrityRecord>(e =>
+        {
+            e.ToTable("ImprovementEvidenceIntegrity", t =>
+            {
+                t.HasTrigger("TR_ImprovementEvidenceIntegrity_AppendOnly");
+                t.HasCheckConstraint("CK_ImprovementEvidenceIntegrity_Result", "[Result] = 'HASH_MATCH_ONLY'");
+                t.HasCheckConstraint("CK_ImprovementEvidenceIntegrity_Role", "[CheckerRole] IN ('Administrator','RiskReviewer')");
+                t.HasCheckConstraint("CK_ImprovementEvidenceIntegrity_Size", "[ByteCount] BETWEEN 1 AND 1048576");
+            });
+            e.HasKey(x => x.Id);
+            e.HasOne<RacImprovementTransitionAttestationRecord>()
+                .WithMany().HasForeignKey(x => x.AttestationId).OnDelete(DeleteBehavior.Restrict);
+            e.Property(x => x.ProposalId).HasMaxLength(10).IsRequired();
+            e.Property(x => x.ProposalDigest).HasColumnType("char(64)").IsRequired();
+            e.Property(x => x.CheckerRole).HasMaxLength(32).IsRequired();
+            e.Property(x => x.DeclaredSha256).HasColumnType("char(64)").IsRequired();
+            e.Property(x => x.CalculatedSha256).HasColumnType("char(64)").IsRequired();
+            e.Property(x => x.Result).HasMaxLength(24).IsRequired();
+            e.HasIndex(x => x.AttestationId).IsUnique();
+            e.HasIndex(x => new { x.ProposalId, x.CheckedUtc });
+        });
         model.Entity<RacImprovementTransitionAttestationRecord>(e =>
         {
             e.ToTable("ImprovementTransitionAttestations", t =>

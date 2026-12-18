@@ -77,10 +77,10 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
         improvementSegments[3].Length == 10 &&
         improvementSegments[3].StartsWith("MEL-", StringComparison.Ordinal) &&
         improvementSegments[3].AsSpan(4).ToArray().All(char.IsAsciiDigit) &&
-        (improvementSegments[4] is "review" or "decisions" or "transition-readiness" or "transition-requests" or "transition-attestations") &&
+        (improvementSegments[4] is "review" or "decisions" or "transition-readiness" or "transition-requests" or "transition-attestations" or "evidence-integrity") &&
         !context.Request.QueryString.HasValue;
     var improvementRead = improvementPath;
-    var improvementDecision = improvementPath && (improvementSegments[4] is "decisions" or "transition-requests" or "transition-attestations");
+    var improvementDecision = improvementPath && (improvementSegments[4] is "decisions" or "transition-requests" or "transition-attestations" or "evidence-integrity");
     var scientificRead = path.StartsWith("/api/research/human-scientific-review/", StringComparison.OrdinalIgnoreCase) &&
         Guid.TryParseExact(path["/api/research/human-scientific-review/".Length..], "D", out var reviewId) && reviewId != Guid.Empty;
     var scientificDecision = path.StartsWith("/api/research/human-scientific-decisions/", StringComparison.OrdinalIgnoreCase) &&
@@ -141,9 +141,11 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
 
     if (HttpMethods.IsPost(context.Request.Method))
     {
+        var requestLimit = improvementPath && improvementSegments[4] == "evidence-integrity" ?
+            1_500_000 : 16_384;
         var maxBody = context.Features.Get<IHttpMaxRequestBodySizeFeature>();
-        if (maxBody is { IsReadOnly: false }) maxBody.MaxRequestBodySize = 16_384;
-        if (context.Request.ContentLength > 16_384)
+        if (maxBody is { IsReadOnly: false }) maxBody.MaxRequestBodySize = requestLimit;
+        if (context.Request.ContentLength > requestLimit)
             return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
         if (!context.Request.HasJsonContentType())
             return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);

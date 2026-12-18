@@ -1196,6 +1196,75 @@ namespace RAC.Infrastructure.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacImprovementEvidenceIntegrityRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AttestationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ByteCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CalculatedSha256")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<DateTimeOffset>("CheckedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CheckerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CheckerRole")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("DeclaredSha256")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<string>("ProposalDigest")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<string>("ProposalId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<Guid>("TransitionRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttestationId")
+                        .IsUnique();
+
+                    b.HasIndex("ProposalId", "CheckedUtc");
+
+                    b.ToTable("ImprovementEvidenceIntegrity", "rac", t =>
+                        {
+                            t.HasTrigger("TR_ImprovementEvidenceIntegrity_AppendOnly");
+
+                            t.HasCheckConstraint("CK_ImprovementEvidenceIntegrity_Result", "[Result] = 'HASH_MATCH_ONLY'");
+
+                            t.HasCheckConstraint("CK_ImprovementEvidenceIntegrity_Role", "[CheckerRole] IN ('Administrator','RiskReviewer')");
+
+                            t.HasCheckConstraint("CK_ImprovementEvidenceIntegrity_Size", "[ByteCount] BETWEEN 1 AND 1048576");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacImprovementTransitionAttestationRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2504,6 +2573,15 @@ namespace RAC.Infrastructure.Migrations
                     b.HasOne("RAC.Domain.RacCollectiveMemoryRecord", null)
                         .WithMany()
                         .HasForeignKey("MemoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacImprovementEvidenceIntegrityRecord", b =>
+                {
+                    b.HasOne("RAC.Domain.RacImprovementTransitionAttestationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AttestationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
