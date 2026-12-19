@@ -104,8 +104,13 @@ public static class MasterGapBacklog
             var hint=hintLine.Match(line);
             if(stage>=0 && hint.Success)
             {
-                var values=Regex.Matches(hint.Groups[1].Value,@"(?<!\d)\d{2}(?!\d)")
-                    .Select(m=>m.Value).Where(v=>v!=stage.ToString("D2"))
+                // Only the leading declared references are dependency hints.
+                // A substage reference contributes its parent stage, not each numeric segment.
+                var declared=Regex.Match(hint.Groups[1].Value,
+                    @"^\s*(\d{2}(?:\.\d{2})*(?:\s*,\s*\d{2}(?:\.\d{2})*)*)(?=\s*(?:\.(?!\d)|$))");
+                if(!declared.Success) continue;
+                var values=declared.Groups[1].Value.Split(',')
+                    .Select(value=>value.Trim().Split('.')[0]).Where(v=>v!=stage.ToString("D2"))
                     .Distinct(StringComparer.Ordinal).OrderBy(v=>v,StringComparer.Ordinal).ToArray();
                 if(values.Length>0)results[stage]=values;
             }

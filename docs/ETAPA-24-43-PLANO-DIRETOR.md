@@ -238,3 +238,8 @@ Complemento de validacao 32.04.01: auditoria mestre agora aceita referencias .ps
 ## Incremento 32.06.01 - sugestoes de lacunas duplicadas - 2026-12-19
 
 Comparacao textual exata apos normalizacao Unicode NFC, espacos e caixa ordinal; candidatos reciprocos e ordenados, preservando todos os IDs. Teste sintetico abrange tres descricoes equivalentes, negacao, plural, estabilidade e ausencia de aprovacoes. Responsaveis, estimativas, dependencias confirmadas e homologacao independente continuam pendentes. Sem deploy, SSA, migrations operacionais ou ordens financeiras.
+
+
+## Incremento 32.06.02 - referencias declaradas de dependencias - 2026-12-19
+
+Backlog interpreta apenas lista inicial declarada no plano diretor; referencias de subetapa contribuem para a etapa de origem, sem confundir seus segmentos com outras etapas nem extrair numeros de texto explicativo. Auto-referencia excluida, dependencia continua sugestao nao confirmada. Testes direcionados aprovados; sem alteracao operacional, deploy, SSA ou ordens financeiras.
