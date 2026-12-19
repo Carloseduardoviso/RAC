@@ -253,3 +253,8 @@ Scorecard consolida contagens documentais de requisitos sem codigo mapeado, sem 
 ## Incremento 32.06.04 - lacunas de responsaveis e estimativas - 2026-12-19
 
 Scorecard explicita quantidade de requisitos sem responsavel atribuido e sem estimativa, mantendo estados documentais e sem inventar valores. Teste sintetico valida ambos os indicadores e preserva bloqueio financeiro. Atribuicao real, estimativas, aceite independente e homologacao continuam pendentes.
+
+
+## Incremento 32.06.05 - visibilidade de dependencias sugeridas - 2026-12-19
+
+Scorecard documental inclui contagem de requisitos com dependencias sugeridas ainda nao confirmadas, sem converter sugestoes em precedencias obrigatorias ou aprovacoes. Teste isolado confirma zero sugestoes em inventario sintetico e bloqueio financeiro. Etapa 32.06 segue parcial: validacao independente, prioridades, responsaveis, estimativas e homologacao ainda pendentes. Sem SSA, deploy ou operacoes financeiras.

@@ -37,12 +37,14 @@ public sealed class MasterValueScorecardTests
             var score=MasterValueScorecard.Analyze(root);
             Assert.Equal(3,score.requisitos);
             Assert.Equal(0,score.requisitosHomologados);
-            Assert.Equal(13,score.indicadores.Length);
+            Assert.Equal(14,score.indicadores.Length);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem codigo mapeado"&&metric.numerador==3&&metric.denominador==3);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem testes mapeados"&&metric.numerador==3&&metric.denominador==3);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos com sugestoes de duplicidade"&&metric.numerador==2&&metric.denominador==3);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem responsavel atribuido"&&metric.numerador==3&&metric.denominador==3);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem estimativa"&&metric.numerador==3&&metric.denominador==3);
+            Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos com dependencias sugeridas nao confirmadas"&&metric.numerador==0&&metric.denominador==3);
+            Assert.All(score.indicadores.Where(metric=>metric.indicador=="Requisitos com dependencias sugeridas nao confirmadas"),metric=>Assert.Equal("CONTAGEM_DOCUMENTAL",metric.estado));
             Assert.False(score.autorizaOperacoesFinanceiras);
             Assert.Equal("EVIDENCIAS_PENDENTES",score.avaliacaoGeral);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Itens marcados no checklist"&&metric.numerador==1);

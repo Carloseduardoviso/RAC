@@ -15990,7 +15990,7 @@
     },
     {
       "id": "43.03",
-      "descricao": "Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: scorecard documental somente leitura em C# (`MasterValueScorecard.cs`) com oito indicadores e relatório `RAC-MASTER-SCORECARD.json`; medição independente de valor e sustentabilidade continua pendente.",
+      "descricao": "Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: scorecard documental somente leitura em C# (`MasterValueScorecard.cs`) com quatorze indicadores e relatório `RAC-MASTER-SCORECARD.json`; medição independente de valor e sustentabilidade continua pendente.",
       "estadoVerificacao": "REVISAO_PENDENTE",
       "prioridadeProposta": "NAO_DEFINIDA",
       "responsavel": "NAO_ATRIBUIDO",

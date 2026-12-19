@@ -67,6 +67,16 @@
       "interpretacao": "Lacuna de planejamento; nao presume prazo, custo ou capacidade."
     },
     {
+      "dominio": "GOVERNANCA",
+      "indicador": "Requisitos com dependencias sugeridas nao confirmadas",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 120,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-LACUNAS.json",
+      "interpretacao": "Sugestoes de relacionamento entre etapas nao constituem dependencias aprovadas, prontidao ou autorizacao."
+    },
+    {
       "dominio": "QUALIDADE",
       "indicador": "Requisitos com revisao humana pendente",
       "estado": "CONTAGEM_DOCUMENTAL",
