@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2058.
+Documentos: 186; registros extraidos: 2062.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1539,6 +1539,9 @@ Documentos: 186; registros extraidos: 2058.
 - L122: ## Incremento 44.09.13 - anti-replay em laboratorio - 2026-12-19
 - L125: - Regressao direcionada RacImprovement: 52 aprovados, 0 falhas, 0 ignorados (inclui 3 novos testes de invalidade/expiracao, variante e capacidade, concorrencia com 32 tentativas).
 - L126: - Prototipo de laboratorio, sem API, persistencia, autorizacao ou integracao de transicao. A protecao desaparece no reinicio e nao abrange processos distintos. Pendente registro duravel atomico, identidade formal, revogacao, custodia e revisao independente. Nenhuma operacao financeira, deploy ou migration operacional.
+- L129: ## Incremento 44.09.14 - vigencia e revogacao em laboratorio - 2026-12-19
+- L132: - Regressao RacImprovement: 53 aprovados, 0 falhas, 0 ignorados, incluindo teste de chave incorreta, revogacao, janela invalida, expiracao e flags de autorizacao sempre falsas. Snapshot sintetico fornecido pelo chamador, nao cadastro real nem lista de revogacao confiavel. Nao integrado ao mecanismo anti-replay nem a API; persistencia atomica e titularidade formal continuam pendentes.
+- L133: - Avancar no trabalho independente 44.10 (revisao periodica consultiva), sem marcar 44.09 concluida nem habilitar operacoes financeiras.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1564,6 +1567,7 @@ Documentos: 186; registros extraidos: 2058.
 - L46: ## Progresso 44.09.11 - 2026-12-19
 - L50: ## Progresso 44.09.12 - 2026-12-19
 - L55: ## Incremento 44.09.13 - anti-replay em laboratorio - 2026-12-19
+- L60: ## Incremento 44.09.14 - vigencia e revogacao em laboratorio - 2026-12-19
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

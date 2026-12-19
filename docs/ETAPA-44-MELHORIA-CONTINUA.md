@@ -55,3 +55,8 @@ Perfil SQL runtime impede UPDATE/DELETE de quatro historicos de melhorias; valid
 ## Incremento 44.09.13 - anti-replay em laboratorio - 2026-12-19
 
 Prototipo anti-replay local limitado e sincronizado, bloqueando reutilizacao do ID da solicitacao sem eviction e recusando excesso de capacidade. Regressao RacImprovement: 52 aprovados, 0 falhas. Sem persistencia ou autorizacao; registro duravel atomico, revogacao e titularidade formal continuam pendentes. 44.09 parcial.
+
+
+## Incremento 44.09.14 - vigencia e revogacao em laboratorio - 2026-12-19
+
+Politica isolada de vigencia/revogacao da chave fixada, com vinculo de identidade, fingerprint e prazo do pedido; 53 testes RacImprovement aprovados, zero falhas. Snapshot sintetico apenas, sem cadastro real, persistencia ou integracao operacional. Avancar na revisao consultiva 44.10 mantendo gates pendentes de 44.09.

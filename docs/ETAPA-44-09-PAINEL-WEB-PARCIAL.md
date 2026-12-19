@@ -124,3 +124,10 @@ Nenhuma transacao REAL/TESTNET, instalacao, implantacao, migracao de banco, comm
 - `RacImprovementOwnerReplayLab` valida assinatura sintetica antes de consumir ID de solicitacao em registro local e limitado; bloqueio sincronizado admite uma unica gravacao concorrente. Variantes assinadas com mesmo ID permanecem duplicadas mesmo apos expiracao original; a capacidade esgotada recusa novos registros sem eviction.
 - Regressao direcionada RacImprovement: 52 aprovados, 0 falhas, 0 ignorados (inclui 3 novos testes de invalidade/expiracao, variante e capacidade, concorrencia com 32 tentativas).
 - Prototipo de laboratorio, sem API, persistencia, autorizacao ou integracao de transicao. A protecao desaparece no reinicio e nao abrange processos distintos. Pendente registro duravel atomico, identidade formal, revogacao, custodia e revisao independente. Nenhuma operacao financeira, deploy ou migration operacional.
+
+
+## Incremento 44.09.14 - vigencia e revogacao em laboratorio - 2026-12-19
+
+- `RacImprovementOwnerKeyPolicyLab` verifica janela de vigencia, identidade esperada, SHA-256 da chave SPKI fixada, expiracao do pedido dentro da vigencia da chave e ausencia de revogacao. Qualquer revogacao informada, inclusive incoerente no futuro, bloqueia; depois aplica verificacao criptografica P-256.
+- Regressao RacImprovement: 53 aprovados, 0 falhas, 0 ignorados, incluindo teste de chave incorreta, revogacao, janela invalida, expiracao e flags de autorizacao sempre falsas. Snapshot sintetico fornecido pelo chamador, nao cadastro real nem lista de revogacao confiavel. Nao integrado ao mecanismo anti-replay nem a API; persistencia atomica e titularidade formal continuam pendentes.
+- Avancar no trabalho independente 44.10 (revisao periodica consultiva), sem marcar 44.09 concluida nem habilitar operacoes financeiras.

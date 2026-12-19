@@ -129,3 +129,8 @@ Protecao de privilegios SQL dos historicos de melhoria implementada no script de
 ## Incremento 44.09.13 - anti-replay em laboratorio - 2026-12-19
 
 Laboratorio anti-replay por ID de solicitacao com validacao de assinatura, exclusao mutua e capacidade fail-closed, sem eviction. 52 testes RacImprovement aprovados, 0 falhas/ignorados. Nao protege reinicio ou multiplos processos; registro duravel atomico, revogacao e identidade formal pendentes. 44.09 parcial; sem autorizacao de transicao ou financeira, deploy ou migrations operacionais.
+
+
+## Incremento 44.09.14 - vigencia e revogacao em laboratorio - 2026-12-19
+
+Prototipo de politica de vigencia e revogacao para chaves sinteticas, com fingerprint SPKI e prazo do pedido dentro da janela. 53 testes RacImprovement aprovados, zero falhas. Sem cadastro, fonte confiavel de revogacao, registro duravel anti-replay integrado ou autorizacao; 44.09 continua parcial. Proximo trabalho independente: 44.10 revisao periodica consultiva. Sem deploy, migracoes operacionais ou financas.
