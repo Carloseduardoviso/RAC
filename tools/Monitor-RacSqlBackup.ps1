@@ -22,7 +22,10 @@ try {
     if ($latest.Length -le 0) { throw "Backup file is empty: $($latest.Name)" }
     $hashFile = "$($latest.FullName).sha256"
     if (-not (Test-Path -LiteralPath $hashFile)) { throw "SHA-256 sidecar missing: $hashFile" }
+    $sidecar = Get-Item -LiteralPath $hashFile -ErrorAction Stop
+    if ($sidecar.PSIsContainer -or $sidecar.Length -gt 256) { throw 'Invalid SHA-256 sidecar size or type' }
     $expected = (Get-Content -LiteralPath $hashFile -Raw).Trim()
+    if ($expected -notmatch '\A[0-9a-fA-F]{64}\z') { throw 'Invalid SHA-256 sidecar format' }
     $actual = (Get-FileHash -LiteralPath $latest.FullName -Algorithm SHA256).Hash
     if ($actual -ne $expected) { throw "SHA-256 mismatch: $($latest.Name)" }
     Import-Module (Join-Path $PSScriptRoot 'RacBackupCrypto.psm1') -Force
