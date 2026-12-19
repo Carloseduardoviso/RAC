@@ -17,7 +17,9 @@ public static class RacOrganizationHiringReview
             return new(false,"INVALID_RECOMMENDATION",false);
         if(!Valid(technical,"rebeca",p.Id) || !Valid(risk,"carlos",p.Id))
             return new(false,"REVIEW_EVIDENCE_REQUIRED",false);
-        if(!technical!.Approved || !risk!.Approved)
+        if(string.Equals(technical!.EvidenceId.Trim(), risk!.EvidenceId.Trim(), StringComparison.OrdinalIgnoreCase))
+            return new(false,"DISTINCT_REVIEW_EVIDENCE_REQUIRED",false);
+        if(!technical.Approved || !risk.Approved)
             return new(false,"REVIEW_REJECTED",false);
         return new(true,"ELIGIBLE_FOR_PENDING_HOMOLOGATION",false);
     }

@@ -4,8 +4,8 @@
   "fonte": "docs/RAC-MASTER-INVENTARIO.md",
   "politica": "Backlog de verificacao; sem deduplicacao confirmada, estimativas inventadas, aceite, aprovacoes ou operacoes financeiras.",
   "total": 534,
-  "comMapeamentoTecnico": 21,
-  "semMapeamentoTecnico": 513,
+  "comMapeamentoTecnico": 25,
+  "semMapeamentoTecnico": 509,
   "requisitos": [
     {
       "id": "08.16.13",
@@ -16,14 +16,26 @@
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "src/RAC.Application/RacOrganization.cs",
+        "src/RAC.Application/RacOrganizationHierarchy.cs",
+        "src/RAC.Domain/RacOrganizationMember.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacOrganizationHierarchyTests.cs",
+        "tests/RAC.Tests/RacOrganizationHierarchyValidationTests.cs",
+        "tests/RAC.Tests/OrganizationRegistrySqlTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md"
+        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
+        "src/RAC.Application/RacOrganization.cs",
+        "src/RAC.Application/RacOrganizationHierarchy.cs",
+        "src/RAC.Domain/RacOrganizationMember.cs",
+        "tests/RAC.Tests/OrganizationRegistrySqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationHierarchyTests.cs",
+        "tests/RAC.Tests/RacOrganizationHierarchyValidationTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -43,14 +55,26 @@
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "src/RAC.Application/RacOrganizationDemand.cs",
+        "src/RAC.Infrastructure/RacOrganizationDemandReader.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacOrganizationDemandTests.cs",
+        "tests/RAC.Tests/RacOrganizationDemandEvidenceTests.cs",
+        "tests/RAC.Tests/RacOrganizationDemandReaderSqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md"
+        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
+        "src/RAC.Application/RacOrganizationDemand.cs",
+        "src/RAC.Infrastructure/RacOrganizationDemandReader.cs",
+        "tests/RAC.Tests/RacOrganizationDemandEvidenceTests.cs",
+        "tests/RAC.Tests/RacOrganizationDemandReaderSqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationDemandTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -70,14 +94,30 @@
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "src/RAC.Application/RacOrganizationFactory.cs",
+        "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+        "src/RAC.Application/RacOrganizationHiringReview.cs",
+        "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
+        "tests/RAC.Tests/RacOrganizationHiringReviewTests.cs",
+        "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md"
+        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
+        "src/RAC.Application/RacOrganizationFactory.cs",
+        "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+        "src/RAC.Application/RacOrganizationHiringReview.cs",
+        "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs",
+        "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
+        "tests/RAC.Tests/RacOrganizationHiringReviewTests.cs",
+        "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
@@ -97,14 +137,20 @@
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "src/RAC.Application/RacLeadershipPolicy.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacLeadershipPolicyTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
+      ],
       "evidencias": [
-        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md"
+        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
+        "src/RAC.Application/RacLeadershipPolicy.cs",
+        "tests/RAC.Tests/RacLeadershipPolicyTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"

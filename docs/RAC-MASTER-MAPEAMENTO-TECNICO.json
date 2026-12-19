@@ -3,6 +3,61 @@
   "politica": "Mapeamento de caminhos tecnicos; nao comprova aceite nem homologacao.",
   "mapeamentos": [
     {
+      "id": "08.16.13",
+      "codigo": [
+        "src/RAC.Application/RacOrganization.cs",
+        "src/RAC.Application/RacOrganizationHierarchy.cs",
+        "src/RAC.Domain/RacOrganizationMember.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacOrganizationHierarchyTests.cs",
+        "tests/RAC.Tests/RacOrganizationHierarchyValidationTests.cs",
+        "tests/RAC.Tests/OrganizationRegistrySqlTests.cs"
+      ],
+      "limites": "Validador consultivo de grafo e cadastro inicial isolado; validacao integrada a alteracoes persistentes e competencias dinamicas pendentes."
+    },
+    {
+      "id": "08.16.14",
+      "codigo": [
+        "src/RAC.Application/RacOrganizationDemand.cs",
+        "src/RAC.Infrastructure/RacOrganizationDemandReader.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacOrganizationDemandTests.cs",
+        "tests/RAC.Tests/RacOrganizationDemandEvidenceTests.cs",
+        "tests/RAC.Tests/RacOrganizationDemandReaderSqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
+      ],
+      "limites": "Demanda, capacidade e segregacao de ativos testadas; planejamento de liderancas, custo-beneficio e evidencias operacionais pendentes."
+    },
+    {
+      "id": "08.16.15",
+      "codigo": [
+        "src/RAC.Application/RacOrganizationFactory.cs",
+        "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+        "src/RAC.Application/RacOrganizationHiringReview.cs",
+        "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
+        "tests/RAC.Tests/RacOrganizationHiringReviewTests.cs",
+        "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
+      ],
+      "limites": "Propostas, pareceres declarados e registro pendente isolado; autenticacao dos pareceres, integracao da aprovacao, executores e ativacao pendentes."
+    },
+    {
+      "id": "08.16.16",
+      "codigo": [
+        "src/RAC.Application/RacLeadershipPolicy.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacLeadershipPolicyTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
+      ],
+      "limites": "Criterios consultivos com limiares provisorios e precedencia de risco; transicoes persistentes e aceite independente pendentes."
+    },
+    {
       "id": "08.16.17",
       "codigo": [
         "src/RAC.Application/RacDepartmentPolicy.cs"

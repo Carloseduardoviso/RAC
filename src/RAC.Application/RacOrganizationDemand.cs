@@ -51,7 +51,11 @@ public static class RacOrganizationDemand
 
     internal static string? NormalizeAsset(string role, string? asset)
     {
-        if (role != "PAPER_TRADING") return null;
+        if (role != "PAPER_TRADING")
+        {
+            if (asset is not null) throw new ArgumentException("Asset is only supported for PAPER_TRADING.");
+            return null;
+        }
         if (string.IsNullOrWhiteSpace(asset))
             throw new ArgumentException("Trading demand requires an asset.");
         var normalized = asset.Trim().ToUpperInvariant();
