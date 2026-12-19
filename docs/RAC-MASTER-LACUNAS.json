@@ -12852,7 +12852,8 @@
       ],
       "testes": [
         "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
-        "tests/RAC.Tests/AuthenticationModelTests.cs"
+        "tests/RAC.Tests/AuthenticationModelTests.cs",
+        "tests/RAC.Tests/RacDataProtectionTests.cs"
       ],
       "evidencias": [
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
@@ -12862,6 +12863,7 @@
         "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
         "tests/RAC.Tests/AuthenticationModelTests.cs",
         "tests/RAC.Tests/MasterCliMigrationTests.cs",
+        "tests/RAC.Tests/RacDataProtectionTests.cs",
         "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
         "tests/powershell/Triar-RacMelhorias.Tests.ps1"
       ],

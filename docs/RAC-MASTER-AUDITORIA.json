@@ -7767,6 +7767,11 @@
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         },
         {
+          "path": "tests/RAC.Tests/RacDataProtectionTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
           "path": "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."

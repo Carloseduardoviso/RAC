@@ -12,7 +12,8 @@
       ],
       "testes": [
         "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
-        "tests/RAC.Tests/AuthenticationModelTests.cs"
+        "tests/RAC.Tests/AuthenticationModelTests.cs",
+        "tests/RAC.Tests/RacDataProtectionTests.cs"
       ],
       "limites": "Protecao de leitura de segredo SQL e modelo de autenticacao testados localmente; zero trust, rotacao, identidade operacional, segregacao de ambientes e homologacao independente ainda pendentes."
     },
