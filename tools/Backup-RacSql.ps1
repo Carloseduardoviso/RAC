@@ -1,18 +1,24 @@
 ﻿[CmdletBinding()]
 param(
-    [string]$Container = 'rac-isolated-sql-1',
-    [string]$Database = 'RAC_Isolated',
+    [ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\z')][string]$Container = 'rac-isolated-sql-1',
+    [ValidatePattern('\A[A-Za-z0-9_]{1,128}\z')][string]$Database = 'RAC_Isolated',
     [string]$BackupDirectory = '',
-    [ValidateRange(1,3650)][int]$RetentionDays = 14
+    [ValidateRange(1,3650)][int]$RetentionDays = 14,
+    [switch]$ValidateOnly
 )
 $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($BackupDirectory)) { $BackupDirectory = Join-Path (Split-Path -Parent $PSScriptRoot) 'backups' }
 $timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$fileName = "RAC-$Database-$timestamp.bak"
+$operationId = [guid]::NewGuid().ToString('N')
+$fileName = "RAC-$Database-$timestamp-$operationId.bak"
 $containerPath = "/var/opt/mssql/data/$fileName"
 $plainDestination = Join-Path $BackupDirectory $fileName
 $destination = "$plainDestination.enc"
 $logPath = Join-Path $BackupDirectory 'backup.log'
+if ($ValidateOnly) {
+    [pscustomobject]@{ Database = $Database; Container = $Container; FileName = $fileName; BackupDirectory = $BackupDirectory; Executed = $false } | ConvertTo-Json -Compress
+    return
+}
 New-Item -ItemType Directory -Path $BackupDirectory -Force | Out-Null
 function Write-Log([string]$Message) { Add-Content -LiteralPath $logPath -Value "$(Get-Date -Format o) $Message" -Encoding UTF8 }
 try {
