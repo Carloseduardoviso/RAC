@@ -46,3 +46,7 @@ Proxy e painel de preflight consultivo integrados, 47 testes .NET, proxy e Edge 
 ## Progresso 44.09.11 - 2026-12-19
 
 Prototipo isolado de assinatura ECDSA P-256 com vinculo ao pedido e evidencia, chave publica fixada e expiracao; 48 testes RacImprovement aprovados. Nao verifica titularidade real e nenhuma autorizacao concedida. Pendente cadastro formal, custodia/revogacao da chave, anti-replay, integracao e revisao independente; 44.09 parcial.
+
+## Progresso 44.09.12 - 2026-12-19
+
+Perfil SQL runtime impede UPDATE/DELETE de quatro historicos de melhorias; validacao LocalDB descartavel confirma SELECT/INSERT permitidos e UPDATE/DELETE/ALTER negados, com teste de idempotencia. Sem aplicacao operacional. Continuar tarefas independentes mantendo pendencias documentadas da 44.09.11.

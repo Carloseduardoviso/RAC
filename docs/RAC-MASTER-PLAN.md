@@ -120,3 +120,7 @@ Preflight consultivo integrado ao proxy e painel, GET restrito, testes HTTP RAC 
 ## Evidencias 44.09.11 - 2026-12-19
 
 Protocolo de assinatura isolado em C# com ECDSA P-256, contexto documental canonico e expiracao, chaves sinteticas e testes negativos. 48 testes RacImprovement aprovados, sem falhas. Cadastro real e chave confiavel, revogacao, anti-replay, custodia e homologacao humana sao gates pendentes; nenhuma transicao ou autorizacao financeira, etapa parcial.
+
+## Evidencias 44.09.12 - 2026-12-19
+
+Protecao de privilegios SQL dos historicos de melhoria implementada no script de provisionamento, testada em LocalDB descartavel (1 aprovado, 0 falhas); identidade e aplicacao em ambiente operacional pendentes. Pendencias de titularidade da 44.09.11 nao impedem o desenvolvimento de tarefas independentes, mas bloqueiam transicoes autorizadas. Sem negociacoes, deploy ou migrations operacionais.

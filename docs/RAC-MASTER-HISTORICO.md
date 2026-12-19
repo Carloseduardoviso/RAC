@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2050.
+Documentos: 186; registros extraidos: 2054.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1533,6 +1533,9 @@ Documentos: 186; registros extraidos: 2050.
 - L109: ## Incremento 44.09.11 - protocolo de assinatura isolado - 2026-12-19
 - L112: - Ensaio exclusivamente sintetico: chave temporaria, alteracao de campos, chave incorreta, expiracao e formatos invalidos; 48 testes RacImprovement aprovados, zero falhas/ignorados. Mesmo assinatura valida retorna ownerAuthorizationVerified=false, statusTransitionAuthorized=false e financialAuthorization=false. Nao cria chave real, cadastro, endpoint ou persistencia, nao prova identidade real nem impede replay por si so.
 - L113: - Etapa parcial: antes de integrar, o proprietario deve definir cadastro verificavel e procedimento aprovado de custodia da chave publica, revogacao, anti-replay e revisao humana independente. Nao confundir administrador local com proprietario formal. Nenhuma autorizacao, mudanca de estado, migration operacional ou implantacao.
+- L115: ## Incremento 44.09.12 - protecao de privilegios SQL em laboratorio - 2026-12-19
+- L118: - `RacImprovementRuntimeRoleTests` aplica o script duas vezes em SQL LocalDB descartavel, cria usuario de laboratorio sem login, e confirma via HAS_PERMS_BY_NAME leitura/insercao permitidas e UPDATE/DELETE/ALTER negados. 1 teste direcionado aprovado em DESKTOP-MI73RHO, zero falhas. A identidade SQL de producao e a aplicacao operacional seguem pendentes. Nenhuma autorizacao financeira.
+- L119: - Dependencia de 44.09.11: cadastro e prova formal do proprietario continuam pendentes; nao impedem desenvolvimento independente de protecoes e testes. Guardar bloqueios sem marcar 44.09 como integralmente concluida.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1556,6 +1559,7 @@ Documentos: 186; registros extraidos: 2050.
 - L38: ## Progresso 44.09.10 - 2026-12-19
 - L42: ## Complemento 44.09.10 - 2026-12-19
 - L46: ## Progresso 44.09.11 - 2026-12-19
+- L50: ## Progresso 44.09.12 - 2026-12-19
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 
