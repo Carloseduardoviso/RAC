@@ -180,3 +180,6 @@ Requisito estratégico solicitado pelo proprietário: Motor de Inteligência Org
 - [ ] 08.16.23 Homologar ciclo completo em SQL isolado e PAPER: contratação, promoção, delegação, concorrência, reinício, auditoria, reversão e regressão; aprovação antes da ativação.
 
 Restrições: proprietário permanece autoridade máxima. Nenhum líder pode elevar privilégios próprios, alterar limites financeiros, remover travas ou autorizar ordens reais/Testnet por contratação. Sem execução arbitrária de código, contratação de pessoas ou serviços pagos. Novas competências sem executor homologado permanecem pendentes. Preservar saldo, posições, histórico e modo PAPER. Todas as novas entregas estão planejadas, não implementadas. Confirmar numeração contra a versão mais recente do repositório antes de iniciar desenvolvimento.
+
+## Incremento 08.16.03 - regressao de capacidade conservadora
+- Dois testes direcionados aprovados: menor capacidade entre relatorios divergentes e exclusao de membros desativados. Sem alteracao operacional. Etapa integral permanece pendente.
