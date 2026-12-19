@@ -160,7 +160,10 @@ public static class MasterAudit
                     &&!source.StartsWith("src/",StringComparison.Ordinal))
                     ||source.Contains("..",StringComparison.Ordinal)
                     ||source.Contains('\\')
-                    ||!source.EndsWith(".cs",StringComparison.OrdinalIgnoreCase)
+                    ||!(source.EndsWith(".cs",StringComparison.OrdinalIgnoreCase)
+                        ||(source.StartsWith("tools/",StringComparison.Ordinal)
+                           &&(source.EndsWith(".ps1",StringComparison.OrdinalIgnoreCase)
+                              ||source.EndsWith(".psm1",StringComparison.OrdinalIgnoreCase))))
                     ||!Exists(source))
                     throw new InvalidDataException("Fonte mapeada invalida ou ausente: "+source);
             foreach(var test in entry.testes)

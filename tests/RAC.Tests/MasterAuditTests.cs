@@ -39,6 +39,34 @@ public sealed class MasterAuditTests
     }
 
     [Fact]
+    public void Audit_maps_backup_scripts_as_evidence_without_executing_or_approving_them()
+    {
+        var root=Directory.CreateTempSubdirectory("rac-audit-script-");
+        try {
+            foreach(var folder in new[]{"docs","src","tools","tests"}) root.CreateSubdirectory(folder);
+            File.WriteAllText(Path.Combine(root.FullName,"docs","RAC-MASTER-INVENTARIO.md"),
+                "- [ ] **32.04** Backup ([origem](SOURCE.md))");
+            File.WriteAllText(Path.Combine(root.FullName,"docs","SOURCE.md"),"Plano.");
+            foreach(var path in new[]{"tools/backup.ps1","tools/crypto.psm1","src/unsafe.ps1","tools/unsafe.exe","tests/BackupTests.cs"})
+                File.WriteAllText(Path.Combine(root.FullName,path),"synthetic");
+            void Map(params string[] sources) => File.WriteAllText(
+                Path.Combine(root.FullName,"docs","RAC-MASTER-MAPEAMENTO-TECNICO.json"),
+                System.Text.Json.JsonSerializer.Serialize(new MasterAudit.TechnicalMappingFile(1,"consultivo",
+                    [new("32.04",sources,["tests/BackupTests.cs"],"Revisao humana")])));
+            Map("tools/backup.ps1","tools/crypto.psm1");
+            var report=MasterAudit.Analyze(root.FullName);
+            Assert.Equal(1,report.resumo.comCodigoETesteMapeados);
+            Assert.Equal(0,report.resumo.comprovadosHomologados);
+            Assert.True(Assert.Single(report.requisitos).requerRevisaoHumana);
+            foreach(var invalid in new[]{"tools/unsafe.exe","src/unsafe.ps1","tools/../src/unsafe.ps1","tools/missing.ps1"})
+            {
+                Map(invalid);
+                Assert.Throws<InvalidDataException>(()=>MasterAudit.Analyze(root.FullName));
+            }
+        } finally {root.Delete(true);}
+    }
+
+    [Fact]
     public void Audit_rejects_duplicate_ids_and_missing_inventory()
     {
         string root=Path.Combine(Path.GetTempPath(),"rac-audit-"+Guid.NewGuid().ToString("N"));

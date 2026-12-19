@@ -22,6 +22,21 @@
       "limites": "Protecao de leitura de segredo SQL e modelo de autenticacao testados localmente; zero trust, rotacao, identidade operacional, segregacao de ambientes e homologacao independente ainda pendentes."
     },
     {
+      "id": "32.04",
+      "codigo": [
+        "tools/Backup-RacSql.ps1",
+        "tools/RacBackupCrypto.psm1",
+        "tools/Test-RacSqlBackupRestore.ps1",
+        "tools/Restore-RacBackupRecovery.ps1"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacSyntheticBackupRestoreTests.cs",
+        "tests/RAC.Tests/RacPaperBackupIntegrityTests.cs",
+        "tests/RAC.Tests/PaperBackupRecoveryTests.cs"
+      ],
+      "limites": "Backup, checksum, restore isolado LocalDB e reconciliacao sintetica testados; scripts operacionais, criptografia em ambiente real, RTO/RPO e recuperacao independente permanecem pendentes."
+    },
+    {
       "id": "43.01",
       "codigo": [
         "tools/RAC.MasterCli/MasterMaturityAssessment.cs"
