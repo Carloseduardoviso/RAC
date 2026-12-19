@@ -202,3 +202,21 @@ Regressao de contratacao: 13 testes aprovados, incluindo rejeicao de parecer reu
 ### Evidencia incremental 08.16.16 - 2026-12-19
 
 - RacLeadershipPolicy: recomendacoes de promocao, rebaixamento, substituicao e desativacao por competencia, qualidade, risco, custo e conformidade. Protecao dos lideres essenciais. Limiares provisorios sujeitos a aceite humano. Dez testes aprovados; sete projetos compilados. Persistencia, aprovacao e integracao de transicoes permanecem pendentes. Sem autorizacao de trading.
+
+
+## Ordem de desenvolvimento por facilidade de entrega - 2026-12-19
+
+Priorizar incrementos independentes de menor complexidade, com reaproveitamento de codigo, testes e evidencias, antes de integracoes de maior complexidade. Ordem de desenvolvimento nao altera gates de seguranca, dependencia, homologacao ou autorizacao. Nao adiar P0 necessario; nao inventar estimativas. Backlog formal consultado: 534 requisitos, 17 mapeados, 517 sem mapeamento tecnico (nao equivale a 517 sem implementacao). Responsaveis e estimativas formais permanecem a definir.
+
+### Evidencia incremental 08.16.17
+Politica de departamentos RacDepartmentPolicy no commit 96faa36: criacao, fusao e desativacao consultivas, regressao anterior 37 aprovados. Persistencia, autorizacao e sincronizacao pendentes.
+
+### Evidencia incremental 08.16.19
+RacLeadershipPerformance calcula qualidade de entregas e eficiencia de custo com dados declarados e reutiliza RacLeadershipPolicy; inclui periodo e ID de evidencia; resultado ajustado ao risco ausente ou nao positivo bloqueia recomendacao de promocao. Nao calcula retorno ajustado ao risco nem autentica evidencia. Revisao independente obrigatoria; sem aplicacao de transicoes. Dependencias tecnicas: 08.16.16, identidade e evidencias confiaveis para integracao. Aceite tecnico local: casos validos, negativos e protecao de lider essencial.
+
+### Evidencia incremental 08.16.21
+RacOrganizationCapacityPolicy limita candidatos por orcamento aprovado, unidades gastas/reservadas, capacidade de agentes, deficit bruto menos pendentes, intervalo minimo e demanda sustentada. Aumento de orcamento exige proprietario; nenhuma reserva ou contratacao executada. Dependencias: 08.16.14, 08.16.15; medicao e reservas reais e aprovacao persistente pendentes. Aceite tecnico local: limites, rejeicao de entrada invalida, cooldown, orcamento insuficiente e aumento bloqueado.
+
+Regressao direcionada de organizacao, lideranca, capacidade e competencias: 56 aprovados, zero falhas/ignorados apos ajuste do contrato de deficit e capacidade reservada. Sete projetos compilados. 08.16.17, 19 e 21 permanecem parciais; nenhum deploy, migration operacional, SSA ou autorizacao financeira.
+
+Proximo incremento independente: 08.16.18, reforco da regressao de segregacao e menor privilegio na matriz existente. Delegacao dinamica com persistencia e aprovacao, 08.16.20 (transferencia e sincronizacao), 08.16.22 (sucessao e continuidade) e 08.16.23 (homologacao completa SQL/PAPER) ficam na fila complexa, respeitando dependencias. Reavaliar demais lacunas do inventario por baixo esforco e prioridade obrigatoria.
