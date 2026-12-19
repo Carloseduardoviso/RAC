@@ -3,6 +3,18 @@
   "politica": "Mapeamento de caminhos tecnicos; nao comprova aceite nem homologacao.",
   "mapeamentos": [
     {
+      "id": "32.05",
+      "codigo": [
+        "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+        "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+        "tools/RAC.MasterCli/Program.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterDependencyInventoryTests.cs"
+      ],
+      "limites": "Inventario consultivo de metadados NuGet locais dos 11 projetos conhecidos; nao verifica atualidade, hashes reais, vulnerabilidades, licencas, privacidade ou conformidade."
+    },
+    {
       "id": "32.03",
       "codigo": [
         "src/RAC.Application/ProductionRiskGate.cs",

@@ -2,7 +2,7 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | validar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | validar.");
     var values=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     for(int i=1;i<args.Length;i++) {
         if(!args[i].StartsWith("--",StringComparison.Ordinal))
@@ -144,6 +144,11 @@ try {
         case "gerar-master":
             MasterDocumentGenerator.Generate(root, values.ContainsKey("--check"), values.ContainsKey("--write"));
             Console.WriteLine("Gerador C# 44.08: inventario e historico equivalentes ou atualizados, sem alterar homologacao.");
+            break;
+        case "inventario-dependencias":
+            var inventory=MasterDependencyInventory.Inspect(root);
+            Console.WriteLine(JsonSerializer.Serialize(inventory, ImprovementRegistry.JsonOptions));
+            if(!inventory.metadadosLocaisDisponiveis) Environment.ExitCode=2;
             break;
         case "validar":
             var (ids,evidences)=MasterEvidenceValidator.Validate(Get("docs",docs));
