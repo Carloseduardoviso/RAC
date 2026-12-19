@@ -37,6 +37,8 @@ public sealed class MasterGapBacklogTests
                 Assert.Equal("NAO_ESTIMADA",item.estimativa);
                 Assert.Empty(item.possiveisDuplicidades);
             });
+            Assert.All(report.requisitos,item=>
+                Assert.Contains("REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE",item.lacunas));
             Assert.Contains("MAPEAR_CODIGO",report.requisitos[1].lacunas);
             Assert.DoesNotContain("MAPEAR_CODIGO",report.requisitos[0].lacunas);
             Assert.All(report.requisitos,item=>{

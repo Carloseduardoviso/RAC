@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2076.
+Documentos: 186; registros extraidos: 2078.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1349,7 +1349,7 @@ Documentos: 186; registros extraidos: 2076.
 - L195: ## Etapa 43 — Excelência operacional e maturidade
 - L198: - [ ] 43.01 Modelo de maturidade em oito níveis com evidências independentes; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: avaliador local em C# (`MasterMaturityAssessment.cs`), oito níveis e critérios mínimos, relatório `RAC-MASTER-MATURIDADE.json`, teste xUnit e verificação de CI; não atribui maturidade nem substitui homologação humana.
 - L199: - [ ] 43.02 Catálogo interno de estratégias, modelos e ferramentas; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: catálogo técnico somente leitura em C# (`MasterCapabilityCatalog.cs`), nove referências de código, relatório `RAC-MASTER-CATALOGO.json`, testes xUnit e verificação CI; homologação e catalogação completa ainda dependem de revisão.
-- L200: - [ ] 43.03 Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: scorecard documental somente leitura em C# (`MasterValueScorecard.cs`) com oito indicadores e relatório `RAC-MASTER-SCORECARD.json`; medição independente de valor e sustentabilidade continua pendente.
+- L200: - [ ] 43.03 Scorecard de valor, qualidade e sustentabilidade; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: scorecard documental somente leitura em C# (`MasterValueScorecard.cs`) com quatorze indicadores e relatório `RAC-MASTER-SCORECARD.json`; medição independente de valor e sustentabilidade continua pendente.
 - L201: - [ ] 43.04 Auditoria de lacunas, continuidade e aposentadoria de capacidades; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: auditor documental em C# com relatório por 534 IDs em `RAC-MASTER-AUDITORIA.json` e evidência em `ETAPA-43-04-AUDITORIA-RASTREABILIDADE.md`; ainda requer revisão funcional e homologação individual.
 - L202: - [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: revisão somente leitura em C# (`MasterPriorityReview.cs`), relatório `RAC-MASTER-REVISAO-PRIORIDADES.json`, testes xUnit e verificação em CI; benefícios, prioridade e decisões ainda requerem evidências e aprovação humana.
 - L203: - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; sugestões de convergência por etapa para 120 requisitos sem confirmação automática, critérios genéricos de verificação e testes xUnit; dependências por ID, deduplicação, estimativas, responsáveis e homologação ainda aguardam revisão.
@@ -1363,6 +1363,8 @@ Documentos: 186; registros extraidos: 2076.
 - L243: ## Incremento 32.06.02 - referencias declaradas de dependencias - 2026-12-19
 - L248: ## Incremento 32.06.03 - indicadores de lacunas e duplicidade - 2026-12-19
 - L253: ## Incremento 32.06.04 - lacunas de responsaveis e estimativas - 2026-12-19
+- L258: ## Incremento 32.06.05 - visibilidade de dependencias sugeridas - 2026-12-19
+- L263: ## Incremento 32.06.06 - referencias de etapas inexistentes - 2026-12-19
 
 ## [docs/ETAPA-43-01-MATURIDADE.md](../docs/ETAPA-43-01-MATURIDADE.md)
 

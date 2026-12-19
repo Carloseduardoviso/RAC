@@ -44,6 +44,9 @@ public static class MasterGapBacklog
             if(match.Success) descriptions.Add(match.Groups[2].Value,match.Groups[3].Value);
         }
         var etapaHints=ExtractStageHints(repoRoot);
+        // 32.06.06: document invalid stage references without promoting hints to dependencies.
+        var declaredStages=audit.requisitos.Select(x=>x.etapa.ToString("D2"))
+            .ToHashSet(StringComparer.Ordinal);
         // 32.06: only exact normalized descriptions; candidates are never merged or approved.
         var duplicateCandidates=audit.requisitos
             .GroupBy(req=>Regex.Replace(req.descricao.Normalize(NormalizationForm.FormC).Trim(),@"\s+"," "),
@@ -67,6 +70,8 @@ public static class MasterGapBacklog
                     "Convergencia/dependencias citadas no plano diretor; sugestao nao homologada.",false)}
                 : Array.Empty<DependencyHint>();
             var gaps=new List<string>();
+            if(hints.Any(hint=>hint.etapasRelacionadas.Any(stage=>!declaredStages.Contains(stage))))
+                gaps.Add("REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE");
             if(code.Length==0) gaps.Add("MAPEAR_CODIGO");
             if(tests.Length==0) gaps.Add("MAPEAR_TESTES");
             gaps.Add("VALIDAR_COMPORTAMENTO_E_ACEITE");
