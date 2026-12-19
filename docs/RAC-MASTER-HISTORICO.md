@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2066.
+Documentos: 186; registros extraidos: 2067.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1572,6 +1572,7 @@ Documentos: 186; registros extraidos: 2066.
 - L65: ## Incremento 44.10.01 - revisao periodica consultiva - 2026-12-19
 - L70: ## Incremento 44.10.02 - historico declarado de revisao periodica - 2026-12-19
 - L75: ## Incremento 44.10.03 - validacao automatica consultiva no CI - 2026-12-19
+- L80: ## Incremento 44.10.04 - conferencia local de hash de evidencia de revisao - 2026-12-19
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

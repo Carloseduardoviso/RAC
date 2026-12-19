@@ -2,7 +2,7 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | validar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | validar.");
     var values=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     for(int i=1;i<args.Length;i++) {
         if(!args[i].StartsWith("--",StringComparison.Ordinal))
@@ -94,6 +94,16 @@ try {
                 Get("observacoes",Path.Combine(docs,"RAC-MELHORIAS-REVISAO-OBSERVACOES.json")));
             Console.WriteLine(JsonSerializer.Serialize(
                 ImprovementPeriodicReview.Analyze(performance,asOf,lastReview),ImprovementRegistry.JsonOptions));
+            break;
+        case "verificar-revisao-periodica":
+            var evidenceDate = DateOnly.ParseExact(Required("data"), "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture);
+            var history = ImprovementPeriodicReviewHistory.ReadValidated(
+                Get("historico",Path.Combine(docs,"RAC-MELHORIAS-REVISAO-PERIODICA-HISTORICO.json")),evidenceDate);
+            var evidence = ImprovementPeriodicReviewEvidence.Verify(history, evidenceDate,
+                Required("id"), Required("arquivo"));
+            Console.WriteLine(JsonSerializer.Serialize(evidence, ImprovementRegistry.JsonOptions));
+            if (!evidence.hashCorresponde) Environment.ExitCode = 2;
             break;
         case "auditar":
             var auditPath=Get("saida",Path.Combine(docs,"RAC-MASTER-AUDITORIA.json"));

@@ -153,3 +153,8 @@ Implementado avaliador consultivo de revisao periodica 44.10: ciclo mensal, inci
 ## Incremento 44.10.03 - validacao automatica consultiva no CI - 2026-12-19
 
 Script `tools/Testar-RacRevisaoPeriodica.ps1` executa o CLI em modo somente leitura, valida data de referencia, tipos booleanos, revisao humana obrigatoria e ausencia de autorizacoes; historico vazio deve retornar pendencia sem sugerir data ficticia. Integrado ao workflow de build/testes existente com permissao contents: read, sem agenda de implantacao nem operacoes financeiras. Validacao local Release: build MasterCli 0 erros/avisos e script aprovado para 2026-12-19. Regressao anterior 96 testes direcionados aprovados; execucao remota do CI ainda nao confirmada. 44.10 permanece parcial ate revisao humana documentada e verificacao real das evidencias.
+
+
+## Incremento 44.10.04 - conferencia local de hash de evidencia de revisao - 2026-12-19
+
+CLI `verificar-revisao-periodica --data AAAA-MM-DD --historico <arquivo-json> --id REV-PER-000001 --arquivo <documento>` associa declaracao validada a arquivo local indicado explicitamente, le no maximo 1 MiB sem persistir bytes e calcula SHA-256. Retorna HASH_MATCH_ONLY ou HASH_MISMATCH (codigo de saida 2 para divergencia), rejeita arquivos vazios/grandes e ID inexistente. Nao autentica identidade, custodia ou homologacao; todas as flags de autorizacao permanecem false. Regressao MasterImprovement/RacImprovement: 98 testes aprovados, zero falhas/ignorados. CLI ponta a ponta com arquivos sinteticos descartaveis confirmou correspondencia e divergencia. Nenhuma evidencia real cadastrada, deploy, migracao operacional ou operacao financeira; 44.10 parcial pelas pendencias humanas e reais.

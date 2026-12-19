@@ -21,13 +21,17 @@ public static class ImprovementPeriodicReviewHistory
         AllowDuplicateProperties = false
     };
 
-    public static DateOnly? ReadLatest(string path, DateOnly asOf)
+    public static DateOnly? ReadLatest(string path, DateOnly asOf) =>
+        Latest(ReadValidated(path, asOf), asOf);
+
+    public static History ReadValidated(string path, DateOnly asOf)
     {
         using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (stream.Length is < 1 or > 1_048_576)
             throw new InvalidDataException("Tamanho de historico invalido.");
         var history = JsonSerializer.Deserialize<History>(stream, Strict);
-        return Latest(history, asOf);
+        Latest(history, asOf);
+        return history!;
     }
 
     public static DateOnly? Latest(History? history, DateOnly asOf)
