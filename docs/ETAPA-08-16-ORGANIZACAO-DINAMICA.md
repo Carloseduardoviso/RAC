@@ -189,3 +189,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.05 - evidencia distinta na revisao coletiva
 - Politica rejeita reutilizacao de identificador de evidencia entre lideres, inclusive variacoes de caixa e espacos. Testes direcionados aprovados. Nao autentica evidencias nem libera compartilhamento operacional.
+
+## Incremento 08.16.06 - regressao de validade de homologacao
+- Testes direcionados verificam estados invalidos, expiracao malformada e preservacao da data registrada. Sem ativacao de agentes. Treinamento e homologacao de novos agentes permanecem pendentes.
