@@ -203,6 +203,20 @@ public sealed class RacImprovementSqlAuditTests
                 Assert.Equal("TRIAGEM", RacImprovementDashboard.Read(root).propostas.Single().status);
 
                 var requestId = storedTransitions.Requests[0].Id;
+                var preflightPath = "/api/improvements/MEL-000001/evidence-preflight?transitionRequestId=" + requestId;
+                using var preflightResponse = await http.GetAsync(preflightPath, ct);
+                Assert.Equal(HttpStatusCode.OK, preflightResponse.StatusCode);
+                Assert.True(preflightResponse.Headers.CacheControl?.NoStore);
+                var preflight = await preflightResponse.Content.ReadFromJsonAsync<RacImprovementEvidencePreflight.Result>(ct);
+                Assert.NotNull(preflight);
+                Assert.Equal("BLOCKED_ADVISORY_ONLY", preflight.State);
+                Assert.False(preflight.StatusTransitionAuthorized);
+                Assert.False(preflight.FinancialAuthorization);
+                Assert.Contains(preflight.Findings, x => x.Code == "MISSING_OWNER_EVIDENCE");
+                using var extraPreflight = await http.GetAsync(preflightPath + "&approve=true", ct);
+                Assert.Equal(HttpStatusCode.BadRequest, extraPreflight.StatusCode);
+                using var unknownPreflight = await http.GetAsync("/api/improvements/MEL-000001/evidence-preflight?transitionRequestId=" + Guid.NewGuid(), ct);
+                Assert.Equal(HttpStatusCode.NotFound, unknownPreflight.StatusCode);
                 var integrityBytes = Encoding.UTF8.GetBytes("Original synthetic audit source for isolated hash verification.");
                 var integrityHash = Convert.ToHexString(SHA256.HashData(integrityBytes));
                 var attestationPayload = new {

@@ -112,3 +112,7 @@ Implementada conferencia de integridade limitada, na qual um revisor RAC de pape
 ## Evidencias 44.09.10 - 2026-12-19
 
 Preflight consultivo de evidencias implementado em C#: verifica consistencia de pedidos, declaracoes, recibos hash, versoes documentais e independencia funcional, sempre com bloqueio de autorizacao. Rota GET autenticada na API (proxy e painel ainda pendentes), sem gravacao de estado. Build API 0 erros/avisos, 47 testes RacImprovement aprovados e zero falhas. Nao comprova titularidade, assinatura, custodia, nem autoriza migracoes, implantacao ou ordens financeiras; etapa 44.09 permanece parcial.
+
+## Complemento 44.09.10 - 2026-12-19
+
+Preflight consultivo integrado ao proxy e painel, GET restrito, testes HTTP RAC LocalDB, proxy real e Edge isolado aprovados (47 .NET + 2 frontend focados). Validacao tecnica local concluida para este incremento; sem verificacao de titularidade, assinatura/custodia ou transicao autorizada. Etapa 44.09 permanece parcial. Sem operacoes financeiras.

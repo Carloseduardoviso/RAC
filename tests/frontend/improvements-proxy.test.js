@@ -15,7 +15,10 @@ const getPort = async () => {
 };
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const call = async (url, method = "GET", options = {}) =>
-  fetch(url, {method, redirect:"manual", ...options});
+  fetch(url, {method, redirect:"manual", ...options,
+    headers:{...options.headers, Connection:"close"}}).catch(error => {
+    throw new Error(method + " " + url + ": " + error.message, {cause:error});
+  });
 
 test("Web proxy permits only guarded human-opinion endpoints and preserves API permissions", {timeout: 120000}, async () => {
   const seen = [];
@@ -60,8 +63,16 @@ test("Web proxy permits only guarded human-opinion endpoints and preserves API p
     const transitionRequests = base + "/api/improvements/MEL-000001/transition-requests";
     const attestations = base + "/api/improvements/MEL-000001/transition-attestations";
     const integrity = base + "/api/improvements/MEL-000001/evidence-integrity";
+    const preflight = base + "/api/improvements/MEL-000001/evidence-preflight?transitionRequestId=00000000-0000-4000-8000-000000000009";
     const cookie = {Cookie:"RAC.Session=reviewer"};
     const headers = {...cookie,"Content-Type":"application/json","X-RAC-CSRF":"1"};
+    assert.equal((await call(preflight)).status,401);
+    assert.equal((await call(preflight,"GET",{headers:{Cookie:"RAC.Session=operator"}})).status,403);
+    assert.equal((await call(preflight,"GET",{headers:cookie})).status,200);
+    assert.equal(seen.at(-1).url, new URL(preflight).pathname + new URL(preflight).search);
+    assert.equal((await call(preflight,"POST",{headers,body:"{}"})).status,404);
+    assert.equal((await call(preflight+"&approve=true","GET",{headers:cookie})).status,404);
+    assert.equal((await call(preflight+"&transitionRequestId=00000000-0000-4000-8000-000000000009","GET",{headers:cookie})).status,404);
     assert.equal((await call(review)).status,401);
     assert.equal((await call(review,"GET",{headers:{Cookie:"RAC.Session=operator"}})).status,403);
     assert.equal((await call(review,"GET",{headers:cookie})).status,200);

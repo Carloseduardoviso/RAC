@@ -38,3 +38,7 @@ Conferencia server-side SHA-256 de bytes temporarios de arquivos ate 1 MiB imple
 ## Progresso 44.09.10 - 2026-12-19
 
 Preflight de evidencias consultivo na API RAC: detecta inconsistencias e pendencias de declaracoes, recibos SHA-256, papeis e versao da proposta; sempre retorna BLOCKED_ADVISORY_ONLY e autorizacoes false. Tres testes novos aprovados, 47 testes RacImprovement no total, build API sem erros. Nao comprova identidade, custodia ou assinatura, nem executa transicoes. Homologacao Web/HTTP, revisao humana e migracao operacional ainda pendentes. Sem ordens financeiras.
+
+## Complemento 44.09.10 - 2026-12-19
+
+Proxy e painel de preflight consultivo integrados, 47 testes .NET, proxy e Edge isolados aprovados. Incremento consultivo tecnicamente validado; 44.09 continua parcial e todas as autorizacoes permanecem false.

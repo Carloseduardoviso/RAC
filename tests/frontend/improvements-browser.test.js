@@ -49,6 +49,12 @@ test("Web UI requests protected human opinions, displays history and refuses imp
           rejectingOpinions:0,distinctHumanApprovals:opinions.length,
           statusTransitionAuthorized:false,financialAuthorization:false}));
       }
+      if(url.includes("/evidence-preflight?") && req.method==="GET") {
+        return res.end(JSON.stringify({state:"BLOCKED_ADVISORY_ONLY",
+          findings:[{code:"SIGNATURE_UNVERIFIED",description:"Assinatura não verificada <script>unsafe</script>"}],
+          hashMatchOnly:false,ownerAuthorizationVerified:false,independentEvidenceVerified:false,
+          statusTransitionAuthorized:false,financialAuthorization:false}));
+      }
       if(url.endsWith("/evidence-integrity")&&req.method==="GET") {
         return res.end(JSON.stringify({checks:[],truncated:false,
           ownerAuthorizationVerified:false,independentEvidenceVerified:false,
@@ -154,7 +160,8 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(await evalJs('document.getElementById("transition-notice").textContent.includes("não autorizadas")'),true);
     assert.equal(await evalJs('document.getElementById("transition-candidates").textContent.includes("APROVADA")'),true);
     assert.equal(await evalJs('document.getElementById("transition-gates").textContent.includes("proprietário")'),true);
-    assert.equal(await evalJs('document.querySelectorAll("#transition-readiness button").length'),3);
+    assert.equal(await evalJs('document.querySelectorAll("#transition-readiness button").length'),4);
+    assert.equal(await evalJs('document.getElementById("preflight-submit").disabled'),true);
     assert.equal(await evalJs('document.getElementById("request-form").hidden'),false);
     assert.equal(await evalJs('document.querySelector("#review-proposal").textContent.includes("<script>")'),true);
     await evalJs('document.getElementById("review-decision").value="APROVAR";document.getElementById("review-justification").value="curta";document.getElementById("review-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');
@@ -176,6 +183,11 @@ test("Web UI requests protected human opinions, displays history and refuses imp
     assert.equal(pendingTransitions.length,1);
     assert.equal(await evalJs('document.getElementById("request-history").textContent.includes("APROVADA")'),true);
     assert.equal(await evalJs('document.getElementById("attestation-form").hidden'),false);
+    await evalJs('document.getElementById("preflight-request").value="00000000-0000-4000-8000-000000000009";document.getElementById("preflight-submit").click()');
+    await waitFor('document.getElementById("preflight-notice").textContent.includes("Bloqueado")');
+    assert.equal(await evalJs('document.getElementById("preflight-findings").textContent.includes("<script>unsafe</script>")'),true);
+    assert.equal(await evalJs('document.querySelectorAll("#preflight-findings script").length'),0);
+    assert.equal(requests.filter(x=>x.url.includes("/evidence-preflight?")&&x.method==="GET").length,1);
     assert.equal(await evalJs('document.getElementById("integrity-form").hidden'),false);
     assert.equal(await evalJs('document.getElementById("integrity-notice").textContent.includes("não prova titularidade")'),true);
     await evalJs('document.getElementById("integrity-attestation").value="00000000-0000-4000-8000-000000000010";const dt=new DataTransfer();dt.items.add(new File([new Uint8Array(1048577)],"oversized.bin"));document.getElementById("integrity-file").files=dt.files;document.getElementById("integrity-form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))');

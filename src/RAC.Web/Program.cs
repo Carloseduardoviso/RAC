@@ -79,7 +79,16 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
         improvementSegments[3].AsSpan(4).ToArray().All(char.IsAsciiDigit) &&
         (improvementSegments[4] is "review" or "decisions" or "transition-readiness" or "transition-requests" or "transition-attestations" or "evidence-integrity") &&
         !context.Request.QueryString.HasValue;
-    var improvementRead = improvementPath;
+    var evidencePreflight = improvementSegments.Length == 5 &&
+        improvementSegments[1] == "api" && improvementSegments[2] == "improvements" &&
+        improvementSegments[3].Length == 10 && improvementSegments[3].StartsWith("MEL-", StringComparison.Ordinal) &&
+        improvementSegments[3].AsSpan(4).ToArray().All(char.IsAsciiDigit) &&
+        improvementSegments[4] == "evidence-preflight" &&
+        context.Request.Query.Count == 1 &&
+        context.Request.Query["transitionRequestId"].Count == 1 &&
+        Guid.TryParseExact(context.Request.Query["transitionRequestId"][0], "D", out var preflightId) &&
+        preflightId != Guid.Empty;
+    var improvementRead = improvementPath || evidencePreflight;
     var improvementDecision = improvementPath && (improvementSegments[4] is "decisions" or "transition-requests" or "transition-attestations" or "evidence-integrity");
     var scientificRead = path.StartsWith("/api/research/human-scientific-review/", StringComparison.OrdinalIgnoreCase) &&
         Guid.TryParseExact(path["/api/research/human-scientific-review/".Length..], "D", out var reviewId) && reviewId != Guid.Empty;
@@ -120,7 +129,9 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
     if (!permitted) return Results.NotFound();
 
     // These routes are a fixed allowlist, not an unrestricted reverse proxy.
-    var forwardQuery = scientificRead ? context.Request.QueryString.Value : "";
+    var forwardQuery = evidencePreflight
+        ? "?transitionRequestId=" + context.Request.Query["transitionRequestId"][0]
+        : scientificRead ? context.Request.QueryString.Value : "";
     if(scientificRead)
     {
         var evidenceValues=context.Request.Query["evidenceId"];

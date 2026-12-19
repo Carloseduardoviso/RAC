@@ -67,6 +67,12 @@ th{color:#c3d7f4}td{color:#d9e2f2}small{color:#a9b9d0}
 <h4>Histórico de solicitações (não são transições executadas)</h4>
 <p id="request-truncated" class="im-sub"></p>
 <div class="im-scroll"><table><thead><tr><th>Data UTC</th><th>De</th><th>Para (solicitado)</th><th>Perfil</th><th>Justificativa</th></tr></thead><tbody id="request-history"><tr><td colspan="5">Selecione uma proposta.</td></tr></tbody></table></div>
+<h4>Pré-validação consultiva de evidências</h4>
+<p class="im-sub">Consulte os bloqueios de uma solicitação. Nenhuma autorização ou transição é concedida.</p>
+<label>Solicitação pendente<select id="preflight-request" disabled></select></label>
+<button id="preflight-submit" type="button" disabled>Consultar bloqueios</button>
+<p id="preflight-notice" role="status" aria-live="polite">Selecione uma proposta.</p>
+<ul id="preflight-findings"></ul>
 <h4>Declaração documental de proprietário ou evidência independente</h4>
 <p class="im-warn">Documento declarado NÃO VERIFICADO: o RAC não confirma a identidade do proprietário nem a autenticidade do documento nesta etapa. Não se trata de autorização formal ou de homologação.</p>
 <p id="attestation-notice" role="status" aria-live="polite">Selecione uma proposta.</p>

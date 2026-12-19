@@ -103,6 +103,11 @@
     candidates = [];
     currentRequests = [];
     currentAttestations = [];
+    $("preflight-request").replaceChildren();
+    $("preflight-request").disabled = true;
+    $("preflight-submit").disabled = true;
+    $("preflight-notice").textContent = "Consultando solicitações...";
+    $("preflight-findings").replaceChildren();
     $("integrity-attestation").replaceChildren();
     $("integrity-file").value = "";
     resetIntegrity("Consultando comparações de hash...");
@@ -264,6 +269,11 @@
         option.textContent = pending.toStatus + " (" + pending.requestedUtc + ")";
         selectorRequests.appendChild(option);
       }
+      $("preflight-request").replaceChildren(...Array.from(selectorRequests.options, option => option.cloneNode(true)));
+      $("preflight-request").disabled = !currentRequests.length;
+      $("preflight-submit").disabled = !currentRequests.length;
+      $("preflight-notice").textContent = currentRequests.length ?
+        "Selecione uma solicitação para consultar bloqueios." : "Nenhuma solicitação vigente.";
       const evidenceHistory = $("attestation-history");
       evidenceHistory.replaceChildren();
       for (const att of attestations.attestations) {
@@ -494,6 +504,44 @@
     } finally {
       attestationBusy = false;
       $("attestation-submit").disabled = !(currentRequests.length && selected === id);
+    }
+  });
+  $("preflight-request").addEventListener("change", () => {
+    $("preflight-findings").replaceChildren();
+    $("preflight-notice").textContent = "Consulte os bloqueios da solicitação selecionada.";
+  });
+  $("preflight-submit").addEventListener("click", async () => {
+    const id = selected, version = sequence, requestId = $("preflight-request").value;
+    if (!idPattern.test(id || "") || !currentRequests.some(x => x.id === requestId)) return;
+    $("preflight-findings").replaceChildren();
+    $("preflight-notice").textContent = "Consultando bloqueios...";
+    $("preflight-submit").disabled = true;
+    const isCurrent = () => version === sequence && selected === id &&
+      $("preflight-request").value === requestId;
+    try {
+      const response = await fetch("/api/improvements/" + id +
+        "/evidence-preflight?transitionRequestId=" + encodeURIComponent(requestId),
+        {credentials:"same-origin", cache:"no-store"});
+      if (!response.ok) throw Object.assign(new Error("Preflight unavailable"), {status:response.status});
+      const result = await response.json();
+      if (!isCurrent()) return;
+      if (result.state !== "BLOCKED_ADVISORY_ONLY" ||
+          result.ownerAuthorizationVerified !== false || result.independentEvidenceVerified !== false ||
+          result.statusTransitionAuthorized !== false || result.financialAuthorization !== false ||
+          !Array.isArray(result.findings) || !result.findings.length || result.findings.length > 7000 ||
+          !result.findings.every(x => typeof x.code === "string" && x.code.length <= 80 &&
+            typeof x.description === "string" && x.description.length <= 500))
+        throw new Error("Unexpected preflight");
+      for (const finding of result.findings) {
+        const li = document.createElement("li");
+        li.textContent = finding.description;
+        $("preflight-findings").appendChild(li);
+      }
+      $("preflight-notice").textContent = "Bloqueado: diagnóstico consultivo, nenhuma autorização concedida.";
+    } catch (error) {
+      if (isCurrent()) $("preflight-notice").textContent = failMessage(error?.status);
+    } finally {
+      if (version === sequence && selected === id) $("preflight-submit").disabled = !currentRequests.length;
     }
   });
   $("request-form").addEventListener("submit", async event => {

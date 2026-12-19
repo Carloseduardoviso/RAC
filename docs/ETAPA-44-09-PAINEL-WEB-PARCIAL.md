@@ -99,3 +99,9 @@ Nenhuma transacao REAL/TESTNET, instalacao, implantacao, migracao de banco, comm
 - Mesmo quando hashes conferem, o parecer permanece `BLOCKED_ADVISORY_ONLY`: identidade real do proprietario, assinatura, custodia e homologacao de revisao independente continuam nao verificadas. Indicadores de autorizacao de proprietario, revisao, estado e financas permanecem `false`.
 - `RacImprovementEvidencePreflightTests` adiciona tres testes de bloqueio: falta de evidencia, solicitacao desatualizada/recibo orfao e hash correspondente sem aprovacao. Build RAC.Api sem erros ou avisos; regressao direcionada RacImprovement: 47 aprovados, zero falhas, zero ignorados; `git diff --check` sem problemas.
 - Escopo local e parcial: API de preflight ainda requer teste HTTP autenticado e proxy/painel, revisao de consistencia em dados reais, homologacao humana e CI remoto. Nao houve migration operacional, deploy, alteracao de estados ou operacao financeira.
+
+## Complemento 44.09.10 - proxy, painel e homologacao isolada - 2026-12-19
+
+- Proxy GET estrito para `evidence-preflight` com GUID D nao vazio, parametro unico e sem aceitar POST ou DELETE; painel consulta pedido vigente e valida todas as flags false antes de exibir bloqueios como texto.
+- Teste HTTP autenticado LocalDB verifica resposta de bloqueio, no-store, parametro extra e pedido inexistente; teste proxy real verifica 401/403, forwarding exato e rejeicao de metodo/parametros extras. Edge isolado confirma consulta e renderizacao literal de texto potencialmente executavel. Ajuste do teste proxy: conexoes independentes apos 413 para evitar reutilizacao de socket encerrado; nenhuma flexibilizacao do limite.
+- Evidencia local: 47 testes .NET, 1 proxy e 1 navegador, zero falhas. 44.09.10 concluida tecnicamente no escopo consultivo isolado; 44.09 permanece parcial. CI remoto, verificacao de identidade/custodia, revisao humana e implantacao continuam pendentes, sem operacoes financeiras.
