@@ -17,12 +17,7 @@ public static class ImprovementPeriodicReviewEvidence
         var entry = history.revisoes.SingleOrDefault(e => e.id == id)
             ?? throw new InvalidDataException("Declaracao de revisao nao encontrada.");
         using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (stream.Length is < 1 or > 1_048_576)
-            throw new InvalidDataException("Arquivo de evidencia deve ter entre 1 byte e 1 MiB.");
-        var bytes = new byte[(int)stream.Length];
-        stream.ReadExactly(bytes);
-        if (stream.ReadByte() != -1)
-            throw new InvalidDataException("Arquivo mudou durante a leitura.");
+        var bytes = ImprovementBoundedFile.Read(stream);
         var digest = Convert.ToHexString(SHA256.HashData(bytes));
         var match = string.Equals(digest, entry.sha256, StringComparison.Ordinal);
         return new(id, match ? "HASH_MATCH_ONLY" : "HASH_MISMATCH", bytes.Length,

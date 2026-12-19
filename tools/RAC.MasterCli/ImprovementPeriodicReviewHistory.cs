@@ -27,9 +27,15 @@ public static class ImprovementPeriodicReviewHistory
     public static History ReadValidated(string path, DateOnly asOf)
     {
         using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (stream.Length is < 1 or > 1_048_576)
-            throw new InvalidDataException("Tamanho de historico invalido.");
-        var history = JsonSerializer.Deserialize<History>(stream, Strict);
+        return ReadValidated(stream, asOf);
+    }
+
+    // The caller owns the stream. Deserialize only the bounded snapshot.
+    public static History ReadValidated(Stream stream, DateOnly asOf)
+    {
+        ReadOnlySpan<byte> bytes = ImprovementBoundedFile.Read(stream);
+        if (bytes.StartsWith(new byte[] { 0xEF, 0xBB, 0xBF })) bytes = bytes[3..];
+        var history = JsonSerializer.Deserialize<History>(bytes, Strict);
         Latest(history, asOf);
         return history!;
     }

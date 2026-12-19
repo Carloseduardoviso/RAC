@@ -8,12 +8,12 @@
     "checklistMarcado": 2,
     "checklistNaoMarcado": 532,
     "comReferenciasDeCodigo": 0,
-    "comMencoesIdEmCodigo": 2,
+    "comMencoesIdEmCodigo": 1,
     "comDocumentacaoReferenciada": 0,
     "semReferenciasDiretas": 507,
     "revisaoPendente": 534,
     "comprovadosHomologados": 0,
-    "comCodigoETesteMapeados": 25
+    "comCodigoETesteMapeados": 26
   },
   "requisitos": [
     {
@@ -9693,7 +9693,7 @@
       "descricao": "Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.",
       "origem": "ETAPA-44-MELHORIA-CONTINUA.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "MENCAO_CODIGO_REVISAR",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
@@ -9702,14 +9702,49 @@
           "fundamento": "Origem de planejamento; nao prova implementacao."
         },
         {
+          "path": "tests/RAC.Tests/MasterImprovementPeriodicReviewBoundedTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterImprovementPeriodicReviewEvidenceTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterImprovementPeriodicReviewHistoryTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
           "path": "tests/RAC.Tests/MasterImprovementPeriodicReviewTests.cs",
-          "tipo": "MENCAO_ID_EM_CODIGO",
-          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         },
         {
           "path": "tools/RAC.MasterCli/ImprovementPeriodicReview.cs",
-          "tipo": "MENCAO_ID_EM_CODIGO",
-          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tools/RAC.MasterCli/ImprovementPeriodicReviewEvidence.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tools/RAC.MasterCli/ImprovementPeriodicReviewHistory.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tools/Testar-RacRevisaoPeriodica.ps1",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         }
       ],
       "requerRevisaoHumana": true

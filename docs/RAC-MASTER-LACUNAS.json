@@ -4,8 +4,8 @@
   "fonte": "docs/RAC-MASTER-INVENTARIO.md",
   "politica": "Backlog de verificacao; sem deduplicacao confirmada, estimativas inventadas, aceite, aprovacoes ou operacoes financeiras.",
   "total": 534,
-  "comMapeamentoTecnico": 25,
-  "semMapeamentoTecnico": 509,
+  "comMapeamentoTecnico": 26,
+  "semMapeamentoTecnico": 508,
   "requisitos": [
     {
       "id": "08.16.13",
@@ -16080,16 +16080,32 @@
       "dependencias": [],
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
-      "codigo": [],
-      "testes": [],
+      "codigo": [
+        "tools/RAC.MasterCli/ImprovementPeriodicReview.cs",
+        "tools/RAC.MasterCli/ImprovementPeriodicReviewHistory.cs",
+        "tools/RAC.MasterCli/ImprovementPeriodicReviewEvidence.cs",
+        "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+        "tools/Testar-RacRevisaoPeriodica.ps1"
+      ],
+      "testes": [
+        "tests/RAC.Tests/MasterImprovementPeriodicReviewTests.cs",
+        "tests/RAC.Tests/MasterImprovementPeriodicReviewHistoryTests.cs",
+        "tests/RAC.Tests/MasterImprovementPeriodicReviewEvidenceTests.cs",
+        "tests/RAC.Tests/MasterImprovementPeriodicReviewBoundedTests.cs"
+      ],
       "evidencias": [
         "docs/ETAPA-44-MELHORIA-CONTINUA.md",
+        "tests/RAC.Tests/MasterImprovementPeriodicReviewBoundedTests.cs",
+        "tests/RAC.Tests/MasterImprovementPeriodicReviewEvidenceTests.cs",
+        "tests/RAC.Tests/MasterImprovementPeriodicReviewHistoryTests.cs",
         "tests/RAC.Tests/MasterImprovementPeriodicReviewTests.cs",
-        "tools/RAC.MasterCli/ImprovementPeriodicReview.cs"
+        "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+        "tools/RAC.MasterCli/ImprovementPeriodicReview.cs",
+        "tools/RAC.MasterCli/ImprovementPeriodicReviewEvidence.cs",
+        "tools/RAC.MasterCli/ImprovementPeriodicReviewHistory.cs",
+        "tools/Testar-RacRevisaoPeriodica.ps1"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
