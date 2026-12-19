@@ -15,7 +15,8 @@ public static class MasterGapBacklog
         string prioridadeProposta,string responsavel,string[] dependencias,
         string estimativa,string criterioAceite,string[] codigo,string[] testes,
         string[] evidencias,string[] lacunas,string[] possiveisDuplicidades,
-        DependencyHint[] dependenciasSugeridas,string criterioAceiteVerificavel,
+        DependencyHint[] dependenciasSugeridas,string[] referenciasDeEtapasInexistentes,
+        string criterioAceiteVerificavel,
         bool revisaoHumanaObrigatoria,bool aprovado);
     public sealed record BacklogReport(int schemaVersion,string modo,string fonte,
         string politica,int total,int comMapeamentoTecnico,int semMapeamentoTecnico,
@@ -69,8 +70,11 @@ public static class MasterGapBacklog
                 ? new[]{new DependencyHint(req.etapa.ToString("D2"),proposedStages,
                     "Convergencia/dependencias citadas no plano diretor; sugestao nao homologada.",false)}
                 : Array.Empty<DependencyHint>();
+            var invalidStages=hints.SelectMany(hint=>hint.etapasRelacionadas)
+                .Where(stage=>!declaredStages.Contains(stage))
+                .Distinct(StringComparer.Ordinal).OrderBy(stage=>stage,StringComparer.Ordinal).ToArray();
             var gaps=new List<string>();
-            if(hints.Any(hint=>hint.etapasRelacionadas.Any(stage=>!declaredStages.Contains(stage))))
+            if(invalidStages.Length>0)
                 gaps.Add("REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE");
             if(code.Length==0) gaps.Add("MAPEAR_CODIGO");
             if(tests.Length==0) gaps.Add("MAPEAR_TESTES");
@@ -84,7 +88,7 @@ public static class MasterGapBacklog
                 "NAO_ATRIBUIDO",[],"NAO_ESTIMADA",
                 "Verificar criterios do requisito, execucao de testes e aceite humano.",
                 code,tests,evidence,gaps.ToArray(),duplicateCandidates.GetValueOrDefault(req.id)??[],hints,
-                "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
+                invalidStages,"Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
                 true,false));
         }
         if(items.Count!=audit.resumo.total) throw new InvalidDataException("Inventario e auditoria divergentes.");

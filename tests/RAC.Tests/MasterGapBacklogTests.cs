@@ -22,6 +22,7 @@ public sealed class MasterGapBacklogTests
                 "## Etapa 43 - Review\nPrioridade proposta: P6. Converg\u00eancia/depend\u00eancias de refer\u00eancia: "+reference+".\n");
             var item=MasterGapBacklog.Analyze(root).requisitos.Single(x=>x.id=="43.06");
             Assert.Equal(missing,item.lacunas.Contains("REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE"));
+            Assert.Equal(missing ? new[]{reference} : Array.Empty<string>(),item.referenciasDeEtapasInexistentes);
             Assert.Equal(reference,Assert.Single(Assert.Single(item.dependenciasSugeridas).etapasRelacionadas));
             Assert.False(item.dependenciasSugeridas[0].confirmada);
             Assert.Empty(item.dependencias);
@@ -64,7 +65,10 @@ public sealed class MasterGapBacklogTests
                 Assert.Empty(item.possiveisDuplicidades);
             });
             Assert.All(report.requisitos,item=>
-                Assert.Contains("REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE",item.lacunas));
+            {
+                Assert.Contains("REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE",item.lacunas);
+                Assert.Equal(new[]{"08","20","21","22","40","42"},item.referenciasDeEtapasInexistentes);
+            });
             Assert.Contains("MAPEAR_CODIGO",report.requisitos[1].lacunas);
             Assert.DoesNotContain("MAPEAR_CODIGO",report.requisitos[0].lacunas);
             Assert.All(report.requisitos,item=>{

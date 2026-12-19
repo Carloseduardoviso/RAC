@@ -263,3 +263,8 @@ Scorecard documental inclui contagem de requisitos com dependencias sugeridas ai
 ## Incremento 32.06.06 - referencias de etapas inexistentes - 2026-12-19
 
 Backlog indica REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE quando uma sugestao aponta etapa ausente do inventario. Nenhuma dependencia e confirmada ou usada para liberar execucao; referencias permanecem consultivas e sujeitas a revisao humana. Teste sintetico verifica referencia inexistente. Homologacao independente, responsaveis, estimativas e operacoes reais continuam pendentes.
+
+
+## Incremento 32.06.07 - identificacao explicita de referencias inexistentes - 2026-12-19
+
+Backlog documental adiciona referenciasDeEtapasInexistentes em cada requisito, com IDs de etapas ausentes do inventario, ordenados e sem duplicatas. Mantem marcador REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE, sugestoes nao confirmadas, revisao humana obrigatoria e nenhuma dependencia efetiva ou aprovacao. Regressao direcionada: 3 testes aprovados, zero falhas, em net10.0. Responsaveis, estimativas, homologacao independente e aceitacao real permanecem pendentes. Sem deploy, SSA ou operacoes financeiras.
