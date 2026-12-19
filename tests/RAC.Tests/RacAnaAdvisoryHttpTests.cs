@@ -8,11 +8,44 @@ using RAC.Api;
 using RAC.Infrastructure;
 using RAC.Application;
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace RAC.Tests;
 public sealed class RacAnaAdvisoryHttpTests
 {
+    [Fact]
+    public async Task DisabledMarketReviewRequiresAuthorizationAndReturnsServiceUnavailable()
+    {
+        var builder=WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddDbContextFactory<RacDbContext>(o=>o.UseSqlServer("Server=unused;Database=unused"));
+        builder.Services.AddAuthentication("test").AddCookie("test",o=>{
+            o.Events.OnRedirectToLogin=c=>{c.Response.StatusCode=401;return Task.CompletedTask;};
+            o.Events.OnRedirectToAccessDenied=c=>{c.Response.StatusCode=403;return Task.CompletedTask;};
+        });
+        builder.Services.AddAuthorization(o=>o.AddPolicy("RacRiskReviewer",p=>p.RequireRole("RiskReviewer")));
+        await using var app=builder.Build();
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.MapRacAnaAdvisories();
+        await app.StartAsync();
+        using var client=new HttpClient { BaseAddress=new Uri(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single()) };
+        var body=System.Net.Http.Json.JsonContent.Create(new RebecaMarketReviewRequest(Guid.NewGuid(),Guid.NewGuid()));
+        Assert.Equal(HttpStatusCode.Unauthorized,(await client.PostAsync("/api/ana/rebeca/market-review",body)).StatusCode);
+        var options=app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>>().Get("test");
+        string Cookie(string role) {
+            var identity=new System.Security.Claims.ClaimsIdentity(new[]{new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role,role)},"test");
+            var ticket=new Microsoft.AspNetCore.Authentication.AuthenticationTicket(new System.Security.Claims.ClaimsPrincipal(identity),"test");
+            return options.Cookie.Name+"="+options.TicketDataFormat.Protect(ticket);
+        }
+        client.DefaultRequestHeaders.TryAddWithoutValidation("Cookie",Cookie("Viewer"));
+        Assert.Equal(HttpStatusCode.Forbidden,(await client.PostAsJsonAsync("/api/ana/rebeca/market-review",new RebecaMarketReviewRequest(Guid.NewGuid(),Guid.NewGuid()))).StatusCode);
+        client.DefaultRequestHeaders.Remove("Cookie");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("Cookie",Cookie("RiskReviewer"));
+        Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.PostAsJsonAsync("/api/ana/rebeca/market-review",new RebecaMarketReviewRequest(Guid.NewGuid(),Guid.NewGuid()))).StatusCode);
+        await app.StopAsync();
+    }
     [Fact]
     public async Task HistoryEnforcesAuthorizationAndReturnsBoundedReadOnlyEvidence()
     {

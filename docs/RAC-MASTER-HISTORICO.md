@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2063.
+Documentos: 186; registros extraidos: 2064.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -152,6 +152,7 @@ Documentos: 186; registros extraidos: 2063.
 - L1: # Etapa 06 - encerramento da homologacao simulada
 - L5: ## Evidencias
 - L12: ## Limites da homologacao
+- L15: - Endpoint de publicacao depende de servico opcional. Revisao local em 2026-12-19: quando o publicador ou monitor nao esta registrado, requisicao autorizada e valida retorna HTTP 503; acesso anonimo retorna 401 e usuario sem papel retorna 403. Testes HTTP e de registro focados: 13 aprovados. Implantacao e homologacao operacional permanecem pendentes.
 - L18: ## Etapa 07 - selecao dinamica em pesquisa
 
 ## [docs/ETAPA-07-ENCERRAMENTO.md](../docs/ETAPA-07-ENCERRAMENTO.md)

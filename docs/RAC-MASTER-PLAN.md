@@ -130,6 +130,10 @@ Protecao de privilegios SQL dos historicos de melhoria implementada no script de
 
 Laboratorio anti-replay por ID de solicitacao com validacao de assinatura, exclusao mutua e capacidade fail-closed, sem eviction. 52 testes RacImprovement aprovados, 0 falhas/ignorados. Nao protege reinicio ou multiplos processos; registro duravel atomico, revogacao e identidade formal pendentes. 44.09 parcial; sem autorizacao de transicao ou financeira, deploy ou migrations operacionais.
 
+## Revisao inicial das etapas 01 a 07 - 2026-12-19
+
+Revisao documental inicial no HEAD 66fa78d; nao constitui auditoria integral nem homologacao atual. Etapas 01, 04 e 05 ainda exigem reconciliacao dos requisitos historicos com o codigo. Etapa 02.17 permanece aberta para controles e evidencias operacionais descritos na fonte, respeitando o adiamento de copia offsite para simulacao local. Etapa 03 permanece com coordenacao entre processos e homologacao operacional a verificar. Etapa 06: corrigido retorno HTTP quando publicador opcional esta ausente; build sem avisos e 13 testes focados aprovados, sem implantacao. Backlog e operacao seguem pendentes. Etapa 07: pesquisa simulada encerrada tecnicamente segundo fonte historica; validacao independente e homologacao PAPER permanecem pendentes. Nao presumir conclusao global ou autorizacao financeira.
+
 
 ## Incremento 44.09.14 - vigencia e revogacao em laboratorio - 2026-12-19
 

@@ -11,11 +11,14 @@ public static class RacAnaAdvisoryEndpoints
 {
     public static void MapRacAnaAdvisories(this WebApplication app)
     {
-        app.MapPost("/api/ana/rebeca/market-review", async ([FromBody] RebecaMarketReviewRequest request,[FromServices] RebecaMarketAdvisoryPublisher publisher,[FromServices] RacAgentHeartbeatMonitor heartbeat,CancellationToken ct) =>
+        app.MapPost("/api/ana/rebeca/market-review", async ([FromBody] RebecaMarketReviewRequest request,HttpContext context,CancellationToken ct) =>
         {
             if(request is null || request.DanielTaskId==Guid.Empty || request.GabrielTaskId==Guid.Empty ||
                 request.DanielTaskId==request.GabrielTaskId)
                 return Results.BadRequest(new {error="Invalid specialist task pair."});
+            var publisher=context.RequestServices.GetService<RebecaMarketAdvisoryPublisher>();
+            var heartbeat=context.RequestServices.GetService<RacAgentHeartbeatMonitor>();
+            if(publisher is null || heartbeat is null) return Results.StatusCode(503);
             try
             {
                 var result=await RacAgentHeartbeatExecution.RunAsync(heartbeat,"rebeca",()=>publisher.ReviewAndPublishAsync(request.DanielTaskId,request.GabrielTaskId,
