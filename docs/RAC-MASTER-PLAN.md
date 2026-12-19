@@ -189,3 +189,6 @@ Complemento de validacao 32.04.01: auditoria mestre agora aceita referencias .ps
 ## Incremento 32.04.02 - validacao de metadados de backup - 2026-12-19
 
 Preflight de backup valida identificadores e nomes exclusivos (commit 2e1d541, 121 testes direcionados aprovados). Monitor rejeita sidecar SHA-256 com tipo, tamanho ou formato invalido antes da comparacao de hash. Sintaxe PowerShell e regressao de backup: 7 aprovados, zero falhas ou ignorados. Testes especificos do monitor e homologacao operacional ainda pendentes. Sem deploy, SSA ou operacoes financeiras.
+
+### Evidencia incremental 08.16.13 - 2026-12-19
+Teste RacOrganizationHierarchyTests aprovado (1/1): hierarquia inicial sem ciclos, supervisores existentes e raiz Ana. Persistencia dinamica e demais lacunas permanecem em avaliacao.
