@@ -2,7 +2,7 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | auditar | lacunas | revisar | maturidade | catalogo | scorecard | validar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | validar.");
     var values=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     for(int i=1;i<args.Length;i++) {
         if(!args[i].StartsWith("--",StringComparison.Ordinal))
@@ -78,6 +78,18 @@ try {
                 Get("saida",Path.Combine(docs,"RAC-MELHORIAS-EXPERIMENTOS.json")),
                 values.ContainsKey("--check"));
             Console.WriteLine("Experimentos 44.07 validados; nenhuma execucao, homologacao ou ativacao autorizada.");
+            break;
+        case "revisao-periodica":
+            DateOnly ParseReviewDate(string value) => DateOnly.ParseExact(value, "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture);
+            var asOf = ParseReviewDate(Required("data"));
+            DateOnly? lastReview = values.ContainsKey("--ultima-revisao")
+                ? ParseReviewDate(Required("ultima-revisao")) : null;
+            var performance = ImprovementPerformanceReview.Analyze(root,
+                Get("registro",Path.Combine(docs,"RAC-MELHORIAS-REGISTRO.json")),
+                Get("observacoes",Path.Combine(docs,"RAC-MELHORIAS-REVISAO-OBSERVACOES.json")));
+            Console.WriteLine(JsonSerializer.Serialize(
+                ImprovementPeriodicReview.Analyze(performance,asOf,lastReview),ImprovementRegistry.JsonOptions));
             break;
         case "auditar":
             var auditPath=Get("saida",Path.Combine(docs,"RAC-MASTER-AUDITORIA.json"));

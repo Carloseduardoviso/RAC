@@ -60,3 +60,8 @@ Prototipo anti-replay local limitado e sincronizado, bloqueando reutilizacao do 
 ## Incremento 44.09.14 - vigencia e revogacao em laboratorio - 2026-12-19
 
 Politica isolada de vigencia/revogacao da chave fixada, com vinculo de identidade, fingerprint e prazo do pedido; 53 testes RacImprovement aprovados, zero falhas. Snapshot sintetico apenas, sem cadastro real, persistencia ou integracao operacional. Avancar na revisao consultiva 44.10 mantendo gates pendentes de 44.09.
+
+
+## Incremento 44.10.01 - revisao periodica consultiva - 2026-12-19
+
+Implementado `ImprovementPeriodicReview` e comando consultivo `dotnet run --project tools/RAC.MasterCli -- revisao-periodica --data 2026-12-19` (opcional `--ultima-revisao AAAA-MM-DD`, somente se conhecida). A data explicita evita agenda ficticia; sem ultima revisao declarada, o resultado recomenda revisar e nao inventa vencimento. Indica ciclo mensal, incidentes declarados altos/criticos ou sem severidade e ainda abertos ou posteriores a ultima revisao, observacoes antigas (>30 dias) e registros sem revisao. Pauta: prioridades/dependencias, capacidade/custos, beneficios, incidentes/riscos e pendencias. Regra mensal/data de corte e severidades sao configuracao inicial consultiva, sujeita a revisao humana. 93 testes MasterImprovement/RacImprovement aprovados, zero falhas/ignorados, e comando local executado com dados documentais existentes, retornando ULTIMA_REVISAO_NAO_INFORMADA. Sem execucao de agenda, alteracao de prioridades, aprovacao ou deploy; 44.10 parcial ate registro verificavel da revisao, dados reais e processo humano.
