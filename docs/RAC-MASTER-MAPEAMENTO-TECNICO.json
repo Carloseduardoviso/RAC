@@ -3,6 +3,19 @@
   "politica": "Mapeamento de caminhos tecnicos; nao comprova aceite nem homologacao.",
   "mapeamentos": [
     {
+      "id": "32.03",
+      "codigo": [
+        "src/RAC.Application/ProductionRiskGate.cs",
+        "src/RAC.Application/RacSafetyDiagnostics.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/ProductionRiskGateTests.cs",
+        "tests/RAC.Tests/ProductionRiskExtremeValuesTests.cs",
+        "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
+      ],
+      "limites": "Diagnostico de risco isolado, travas de seguranca e bloqueio REAL em fonte; fraude, auditoria inviolavel e homologacao operacional pendentes."
+    },
+    {
       "id": "44.10",
       "codigo": [
         "tools/RAC.MasterCli/ImprovementPeriodicReview.cs",

@@ -97,17 +97,19 @@ public static class ProductionRiskGate
             return "ACCOUNT_VALUES_INVALID";
         if (state.AccountEquityUsdt > limits.MaximumCapitalUsdt)
             return "CAPITAL_CAP_EXCEEDED";
-        if (state.OpenExposureUsdt + orderNotionalUsdt > limits.MaximumCapitalUsdt)
+        if (state.OpenExposureUsdt > limits.MaximumCapitalUsdt - orderNotionalUsdt)
             return "MAX_TOTAL_EXPOSURE";
         if (state.OpenPositions >= limits.MaximumOpenPositions)
             return "MAX_OPEN_POSITIONS";
         if (state.OrdersLastHour >= limits.MaximumOrdersPerHour ||
             state.OrdersToday >= limits.MaximumOrdersPerDay)
             return "ORDER_RATE_LIMIT";
-        if ((state.DailyStartingEquityUsdt - state.AccountEquityUsdt) /
+        if (state.AccountEquityUsdt < state.DailyStartingEquityUsdt &&
+            (state.DailyStartingEquityUsdt - state.AccountEquityUsdt) /
             state.DailyStartingEquityUsdt * 100m >= limits.MaximumDailyLossPercent)
             return "DAILY_LOSS_LOCK";
-        if ((state.PeakEquityUsdt - state.AccountEquityUsdt) /
+        if (state.AccountEquityUsdt < state.PeakEquityUsdt &&
+            (state.PeakEquityUsdt - state.AccountEquityUsdt) /
             state.PeakEquityUsdt * 100m >= limits.MaximumDrawdownPercent)
             return "DRAWDOWN_LOCK";
         return null;
