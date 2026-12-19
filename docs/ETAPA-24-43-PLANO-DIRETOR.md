@@ -248,3 +248,8 @@ Backlog interpreta apenas lista inicial declarada no plano diretor; referencias 
 ## Incremento 32.06.03 - indicadores de lacunas e duplicidade - 2026-12-19
 
 Scorecard consolida contagens documentais de requisitos sem codigo mapeado, sem testes mapeados e com sugestoes de duplicidade. Conta IDs e nao grupos; preserva todos os requisitos e distingue mapeamento de implementacao, testes ou aceite confirmado. Teste sintetico verifica tres indicadores e bloqueio financeiro. Sem responsaveis ou estimativas presumidos, homologacao independente, deploy, SSA ou migrations operacionais.
+
+
+## Incremento 32.06.04 - lacunas de responsaveis e estimativas - 2026-12-19
+
+Scorecard explicita quantidade de requisitos sem responsavel atribuido e sem estimativa, mantendo estados documentais e sem inventar valores. Teste sintetico valida ambos os indicadores e preserva bloqueio financeiro. Atribuicao real, estimativas, aceite independente e homologacao continuam pendentes.

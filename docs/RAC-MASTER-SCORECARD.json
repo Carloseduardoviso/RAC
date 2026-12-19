@@ -47,6 +47,26 @@
       "interpretacao": "Contagem de IDs com candidatos, nao de duplicidades confirmadas nem de grupos; nenhum ID removido."
     },
     {
+      "dominio": "GOVERNANCA",
+      "indicador": "Requisitos sem responsavel atribuido",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 534,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-LACUNAS.json",
+      "interpretacao": "Lacuna de planejamento; nao atribui pessoas ou responsabilidades."
+    },
+    {
+      "dominio": "GOVERNANCA",
+      "indicador": "Requisitos sem estimativa",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 534,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-LACUNAS.json",
+      "interpretacao": "Lacuna de planejamento; nao presume prazo, custo ou capacidade."
+    },
+    {
       "dominio": "QUALIDADE",
       "indicador": "Requisitos com revisao humana pendente",
       "estado": "CONTAGEM_DOCUMENTAL",

@@ -37,10 +37,12 @@ public sealed class MasterValueScorecardTests
             var score=MasterValueScorecard.Analyze(root);
             Assert.Equal(3,score.requisitos);
             Assert.Equal(0,score.requisitosHomologados);
-            Assert.Equal(11,score.indicadores.Length);
+            Assert.Equal(13,score.indicadores.Length);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem codigo mapeado"&&metric.numerador==3&&metric.denominador==3);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem testes mapeados"&&metric.numerador==3&&metric.denominador==3);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos com sugestoes de duplicidade"&&metric.numerador==2&&metric.denominador==3);
+            Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem responsavel atribuido"&&metric.numerador==3&&metric.denominador==3);
+            Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem estimativa"&&metric.numerador==3&&metric.denominador==3);
             Assert.False(score.autorizaOperacoesFinanceiras);
             Assert.Equal("EVIDENCIAS_PENDENTES",score.avaliacaoGeral);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Itens marcados no checklist"&&metric.numerador==1);
