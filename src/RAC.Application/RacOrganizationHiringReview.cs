@@ -11,7 +11,9 @@ public static class RacOrganizationHiringReview
     {
         ArgumentNullException.ThrowIfNull(recommendation);
         var p=recommendation.Proposal;
-        var expected=RacOrganizationFactory.Create(p.Id,p.Name,p.Role,p.Asset);
+        RacOrganizationFactory.Proposal expected;
+        try { expected=RacOrganizationFactory.Create(p.Id,p.Name,p.Role,p.Asset); }
+        catch (ArgumentException) { return new(false,"INVALID_RECOMMENDATION",false); }
         if(p!=expected || !recommendation.RequiresResearchReview || !recommendation.RequiresRiskReview ||
             recommendation.Reason!="CAPACITY_GAP")
             return new(false,"INVALID_RECOMMENDATION",false);

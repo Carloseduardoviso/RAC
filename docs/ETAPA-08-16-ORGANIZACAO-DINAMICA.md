@@ -183,3 +183,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.03 - regressao de capacidade conservadora
 - Dois testes direcionados aprovados: menor capacidade entre relatorios divergentes e exclusao de membros desativados. Sem alteracao operacional. Etapa integral permanece pendente.
+
+## Incremento 08.16.04 - rejeicao segura de competencias invalidas
+- Propostas invalidas retornam INVALID_RECOMMENDATION sem autorizar negociacao. Testes direcionados aprovados. Autenticacao de evidencias e integracao operacional permanecem pendentes.
