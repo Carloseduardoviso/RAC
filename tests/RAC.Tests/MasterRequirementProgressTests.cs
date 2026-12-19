@@ -34,6 +34,9 @@ public sealed class MasterRequirementProgressTests
             });
             Assert.Single(report.requisitos[0].codigoMapeado);
             Assert.Single(report.requisitos[0].testesMapeados);
+            Assert.Equal("CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",report.requisitos[0].maturidadeTecnica);
+            Assert.Equal("SEM_MAPEAMENTO_TECNICO",report.requisitos[1].maturidadeTecnica);
+            Assert.All(report.requisitos,x=>Assert.NotEmpty(x.fundamentoMaturidade));
             Assert.Empty(report.requisitos[1].codigoMapeado);
             Assert.Empty(report.requisitos[1].testesMapeados);
             var output=Path.Combine(root.FullName,"docs","progress.json");

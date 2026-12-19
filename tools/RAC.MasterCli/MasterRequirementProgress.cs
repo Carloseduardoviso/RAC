@@ -9,7 +9,8 @@ public static class MasterRequirementProgress
     public sealed record ProgressItem(string id, int etapa, string checklist,
         string classificacaoDocumental, string[] codigoMapeado, string[] testesMapeados,
         string[] evidenciasDocumentais, string[] lacunas,
-        string estado, bool homologado, bool requerRevisaoHumana);
+        string estado, string maturidadeTecnica, string fundamentoMaturidade,
+        bool homologado, bool requerRevisaoHumana);
 
     public sealed record ProgressReport(int schemaVersion, string modo, string fonte,
         string politica, int totalRequisitos, int checklistMarcado,
@@ -27,11 +28,20 @@ public static class MasterRequirementProgress
         {
             if(!byId.TryGetValue(a.id,out var b))
                 throw new InvalidDataException("Requisito sem backlog: "+a.id);
+            // A maturity hint is never proof that a feature was implemented or tested.
+            string maturity=b.codigo.Length>0 && b.testes.Length>0
+                ? "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS"
+                : b.codigo.Length>0 ? "SOMENTE_CODIGO_MAPEADO"
+                : b.testes.Length>0 ? "SOMENTE_TESTES_MAPEADOS"
+                : "SEM_MAPEAMENTO_TECNICO";
+            string basis=maturity=="SEM_MAPEAMENTO_TECNICO"
+                ? "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao."
+                : "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.";
             return new ProgressItem(a.id,a.etapa,a.checklist,a.classificacao,
                 b.codigo,b.testes,a.evidencias.Select(e=>e.path)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(p=>p,StringComparer.Ordinal).ToArray(),
-                b.lacunas,"VERIFICACAO_PENDENTE",false,true);
+                b.lacunas,"VERIFICACAO_PENDENTE",maturity,basis,false,true);
         }).ToArray();
         if(items.Length!=byId.Count) throw new InvalidDataException("IDs divergentes.");
         return new ProgressReport(1,"SOMENTE_LEITURA",

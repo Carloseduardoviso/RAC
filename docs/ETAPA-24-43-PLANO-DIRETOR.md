@@ -278,3 +278,8 @@ Scorecard de governanca (43.03) passa a exibir contagem documental de requisitos
 ## Incremento 32.06.09 - auditoria consultiva de progresso por requisito - 2026-12-19
 
 Novo MasterRequirementProgress em C# gera RAC-MASTER-PROGRESSO.json com estado de checklist, classificacao documental, arquivos de codigo/testes mapeados, evidencias e lacunas individuais, sem converter mapeamento em aceite ou percentual de implementacao. Universo declarado: requisitos de expansao do inventario; historico 01-09 e outras entregas nao reconciliadas ficam fora do denominador. Teste isolado net10.0 aprovado (1/1), geracao e verificacao --check executadas com 534 requisitos, 2 marcados, 29 com mapeamento tecnico e 0 homologados segundo o auditor conservador. Requer revisao funcional e independente antes de informar percentual global. Sem deploy, SSA, ordens financeiras ou automacao de aprovacoes.
+
+
+## Incremento 32.06.10 - classificacao tecnica conservadora por requisito - 2026-12-19
+
+O relatorio RAC-MASTER-PROGRESSO.json agora explicita maturidadeTecnica e fundamentoMaturidade por ID, distinguindo ausencia de mapeamento, somente codigo, somente testes e codigo com testes mapeados ainda nao verificados. Essas classes sao pistas de rastreabilidade, nao afirmacoes de funcionalidade implementada, teste aprovado por requisito, homologacao, ativacao ou percentual global. Teste direcionado .NET 10 aprovado (1/1), geracao e --check do relatorio aprovados para 534 IDs, sendo 2 itens marcados, 29 com vinculo tecnico e zero homologados pelo criterio estrito. Requer avaliacao independente, responsaveis, estimativas e aceites por requisito. Nenhum deploy, SSA ou operacao financeira autorizada.
