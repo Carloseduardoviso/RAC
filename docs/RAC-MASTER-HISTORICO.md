@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2067.
+Documentos: 186; registros extraidos: 2068.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1354,6 +1354,7 @@ Documentos: 186; registros extraidos: 2067.
 - L202: - [ ] 43.05 Revisão periódica do plano diretor, prioridades e benefícios realizados; mapear requisitos existentes, lacunas e aceite mensurável. Parcial: revisão somente leitura em C# (`MasterPriorityReview.cs`), relatório `RAC-MASTER-REVISAO-PRIORIDADES.json`, testes xUnit e verificação em CI; benefícios, prioridade e decisões ainda requerem evidências e aprovação humana.
 - L203: - [ ] 43.06 Consolidar lacunas não duplicadas, responsáveis, estimativas, dependências, testes e evidências; homologar em ambiente isolado antes de qualquer ativação autorizada. Parcial: backlog técnico em C# (`MasterGapBacklog.cs`) e relatório por 534 IDs (`RAC-MASTER-LACUNAS.json`), sem atribuição ou estimativa fictícia; sugestões de convergência por etapa para 120 requisitos sem confirmação automática, critérios genéricos de verificação e testes xUnit; dependências por ID, deduplicação, estimativas, responsáveis e homologação ainda aguardam revisão.
 - L205: ## Diretrizes transversais
+- L211: ## Incremento 32.02.01 - endurecimento da leitura de segredo SQL - 2026-12-19
 
 ## [docs/ETAPA-43-01-MATURIDADE.md](../docs/ETAPA-43-01-MATURIDADE.md)
 

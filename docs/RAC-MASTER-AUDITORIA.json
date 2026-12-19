@@ -10,10 +10,10 @@
     "comReferenciasDeCodigo": 0,
     "comMencoesIdEmCodigo": 2,
     "comDocumentacaoReferenciada": 0,
-    "semReferenciasDiretas": 517,
+    "semReferenciasDiretas": 516,
     "revisaoPendente": 534,
     "comprovadosHomologados": 0,
-    "comCodigoETesteMapeados": 15
+    "comCodigoETesteMapeados": 16
   },
   "requisitos": [
     {
@@ -7728,7 +7728,7 @@
       "descricao": "Identidade, segredos, zero trust e segregação de ambientes; mapear requisitos existentes, lacunas e aceite mensurável.",
       "origem": "ETAPA-24-43-PLANO-DIRETOR.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "MENCAO_CODIGO_REVISAR",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
@@ -7737,9 +7737,39 @@
           "fundamento": "Origem de planejamento; nao prova implementacao."
         },
         {
+          "path": "src/RAC.Api/Security/RacAgentAuthentication.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "src/RAC.Api/Security/RacAuthentication.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "src/RAC.Api/Security/RacDataProtection.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tests/RAC.Tests/AuthenticationModelTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
           "path": "tests/RAC.Tests/MasterCliMigrationTests.cs",
           "tipo": "MENCAO_ID_EM_CODIGO",
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
+          "path": "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
         },
         {
           "path": "tests/powershell/Triar-RacMelhorias.Tests.ps1",
@@ -9418,13 +9448,23 @@
       "descricao": "Revisão periódica proposta mensal e após incidentes relevantes; reavaliar prioridades, capacidade e benefícios, sem calendário de implantação fictício.",
       "origem": "ETAPA-44-MELHORIA-CONTINUA.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "SEM_EVIDENCIA_DIRETA",
+      "classificacao": "MENCAO_CODIGO_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-44-MELHORIA-CONTINUA.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterImprovementPeriodicReviewTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
+          "path": "tools/RAC.MasterCli/ImprovementPeriodicReview.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
