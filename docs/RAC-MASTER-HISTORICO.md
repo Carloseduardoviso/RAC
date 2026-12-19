@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2070.
+Documentos: 186; registros extraidos: 2071.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1357,6 +1357,7 @@ Documentos: 186; registros extraidos: 2070.
 - L211: ## Incremento 32.02.01 - endurecimento da leitura de segredo SQL - 2026-12-19
 - L216: ## Incremento 32.02.02 - protecao de configuracao de certificados - 2026-12-19
 - L221: ## Incremento 32.02.03 - protecao CSRF por metodo HTTP - 2026-12-19
+- L226: ## Incremento 32.02.04 - autenticacao canonica de agentes RAC - 2026-12-19
 
 ## [docs/ETAPA-43-01-MATURIDADE.md](../docs/ETAPA-43-01-MATURIDADE.md)
 

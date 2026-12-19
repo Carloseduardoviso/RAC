@@ -221,3 +221,8 @@ Prioridade P0; convergencia com identidade RAC e segregacao ja existentes. Depen
 ## Incremento 32.02.03 - protecao CSRF por metodo HTTP - 2026-12-19
 
 `RacAuthentication.UseRacSecurity` exige exatamente um cabecalho X-RAC-CSRF com valor 1 para qualquer metodo diferente de GET, HEAD e OPTIONS, inclusive PUT/PATCH e metodos novos; cabecalho duplicado/ambiguo recusado. Preserva autenticacao e autorizacao e nao cria rota operacional. Teste HTTP em loopback mapeia rotas sinteticas, valida 403 para cabecalho ausente, invalido, repetido ou agregado e verifica que a rota nao foi executada; GET/HEAD/OPTIONS continuam acessiveis no escopo sintetico. Regressao direcionada: 108 aprovados, zero falhas/ignorados. Mapeamento tecnico 32.02 atualizado. Homologacao operacional, privilegios, rotacao e segregacao real continuam pendentes. Sem deploy, migrations operacionais, SSA ou ordens financeiras.
+
+
+## Incremento 32.02.04 - autenticacao canonica de agentes RAC - 2026-12-19
+
+`RacAgentCredentialStore` aceita somente o formato emitido racag1 (83 caracteres, GUID nao vazio em N minusculo e 43 caracteres base64url sem padding, codificacao canonica). `RacAgentAuthenticationHandler` rejeita Authorization repetido/ambiguo. Hash e comparacao em tempo fixo preservados; nenhuma credencial real emitida ou alterada. Testes LocalDB descartaveis confirmam token valido, rotacao, revogacao, agente ativo, rejeicao de padding, espaco e bits finais nao canonicos; teste HTTP isolado rejeita Authorization repetido. Regressao direcionada: 111 aprovados, zero falhas/ignorados. Mapeamento 32.02 atualizado; privilegios operacionais, segregacao real e homologacao independente permanecem pendentes. Sem SSA, deploy, migrations operacionais ou ordens financeiras.

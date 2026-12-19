@@ -98,6 +98,13 @@ public sealed class RacAgentAdminHttpTests
                     Assert.All(issued.Values, c => Assert.DoesNotContain(c.Token, text));
                 }
                 using var agent = new HttpClient { BaseAddress = human.BaseAddress };
+                using (var ambiguous = new HttpRequestMessage(HttpMethod.Get, "/api/agents/me"))
+                {
+                    Assert.True(ambiguous.Headers.TryAddWithoutValidation("Authorization",
+                        new[] { "Bearer " + issued["ana"].Token, "Bearer " + issued["ana"].Token }));
+                    using var rejected = await agent.SendAsync(ambiguous);
+                    Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
+                }
                 foreach (var id in issued.Keys)
                 {
                     agent.DefaultRequestHeaders.Authorization =

@@ -8,13 +8,16 @@
         "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
         "src/RAC.Api/Security/RacAuthentication.cs",
         "src/RAC.Api/Security/RacAgentAuthentication.cs",
-        "src/RAC.Api/Security/RacDataProtection.cs"
+        "src/RAC.Api/Security/RacDataProtection.cs",
+        "src/RAC.Infrastructure/RacAgentCredentialStore.cs"
       ],
       "testes": [
         "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
         "tests/RAC.Tests/AuthenticationModelTests.cs",
         "tests/RAC.Tests/RacDataProtectionTests.cs",
-        "tests/RAC.Tests/RacCsrfHttpTests.cs"
+        "tests/RAC.Tests/RacCsrfHttpTests.cs",
+        "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+        "tests/RAC.Tests/RacAgentAdminHttpTests.cs"
       ],
       "limites": "Protecao de leitura de segredo SQL e modelo de autenticacao testados localmente; zero trust, rotacao, identidade operacional, segregacao de ambientes e homologacao independente ainda pendentes."
     },

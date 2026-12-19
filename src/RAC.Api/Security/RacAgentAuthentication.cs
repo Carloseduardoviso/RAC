@@ -27,7 +27,10 @@ public sealed class RacAgentAuthenticationHandler(
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        var header = Request.Headers.Authorization.ToString();
+        var authorization = Request.Headers.Authorization;
+        if (authorization.Count == 0) return AuthenticateResult.NoResult();
+        if (authorization.Count != 1) return AuthenticateResult.Fail("Ambiguous agent authorization header.");
+        var header = authorization[0] ?? "";
         if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
             return AuthenticateResult.NoResult();
 

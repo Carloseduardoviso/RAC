@@ -12848,22 +12848,28 @@
         "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
         "src/RAC.Api/Security/RacAuthentication.cs",
         "src/RAC.Api/Security/RacAgentAuthentication.cs",
-        "src/RAC.Api/Security/RacDataProtection.cs"
+        "src/RAC.Api/Security/RacDataProtection.cs",
+        "src/RAC.Infrastructure/RacAgentCredentialStore.cs"
       ],
       "testes": [
         "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
         "tests/RAC.Tests/AuthenticationModelTests.cs",
         "tests/RAC.Tests/RacDataProtectionTests.cs",
-        "tests/RAC.Tests/RacCsrfHttpTests.cs"
+        "tests/RAC.Tests/RacCsrfHttpTests.cs",
+        "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+        "tests/RAC.Tests/RacAgentAdminHttpTests.cs"
       ],
       "evidencias": [
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
         "src/RAC.Api/Security/RacAgentAuthentication.cs",
         "src/RAC.Api/Security/RacAuthentication.cs",
         "src/RAC.Api/Security/RacDataProtection.cs",
+        "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
         "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
         "tests/RAC.Tests/AuthenticationModelTests.cs",
         "tests/RAC.Tests/MasterCliMigrationTests.cs",
+        "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
+        "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
         "tests/RAC.Tests/RacCsrfHttpTests.cs",
         "tests/RAC.Tests/RacDataProtectionTests.cs",
         "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",

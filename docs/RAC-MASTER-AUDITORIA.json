@@ -7752,6 +7752,11 @@
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         },
         {
+          "path": "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
           "path": "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
           "tipo": "CODIGO_MAPEADO",
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
@@ -7765,6 +7770,16 @@
           "path": "tests/RAC.Tests/MasterCliMigrationTests.cs",
           "tipo": "MENCAO_ID_EM_CODIGO",
           "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
+          "path": "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
         },
         {
           "path": "tests/RAC.Tests/RacCsrfHttpTests.cs",

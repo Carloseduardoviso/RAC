@@ -50,6 +50,14 @@ public sealed class RacAgentCredentialSqlTests
             var wrong = first.Token[..secretStart] + (first.Token[secretStart] == 'A' ? "B" : "A") + first.Token[(secretStart + 1)..];
             Assert.Null(await store.AuthenticateAsync(wrong, CancellationToken.None));
             Assert.Null(await store.AuthenticateAsync("racag1.invalid.not-a-secret", CancellationToken.None));
+            Assert.Null(await store.AuthenticateAsync(first.Token + "=", CancellationToken.None));
+            Assert.Null(await store.AuthenticateAsync(first.Token.Insert(secretStart + 1, " "), CancellationToken.None));
+            // For 32 bytes the last base64url character has two unused bits; alternate encodings must fail.
+            const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+            var index = alphabet.IndexOf(first.Token[^1]);
+            Assert.Equal(0, index % 4);
+            var nonCanonical = first.Token[..^1] + alphabet[index + 1];
+            Assert.Null(await store.AuthenticateAsync(nonCanonical, CancellationToken.None));
 
             await using (var inspect = new RacDbContext(options))
             {
