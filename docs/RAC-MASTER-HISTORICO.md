@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2046.
+Documentos: 186; registros extraidos: 2050.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1530,6 +1530,9 @@ Documentos: 186; registros extraidos: 2046.
 - L103: ## Complemento 44.09.10 - proxy, painel e homologacao isolada - 2026-12-19
 - L106: - Teste HTTP autenticado LocalDB verifica resposta de bloqueio, no-store, parametro extra e pedido inexistente; teste proxy real verifica 401/403, forwarding exato e rejeicao de metodo/parametros extras. Edge isolado confirma consulta e renderizacao literal de texto potencialmente executavel. Ajuste do teste proxy: conexoes independentes apos 413 para evitar reutilizacao de socket encerrado; nenhuma flexibilizacao do limite.
 - L107: - Evidencia local: 47 testes .NET, 1 proxy e 1 navegador, zero falhas. 44.09.10 concluida tecnicamente no escopo consultivo isolado; 44.09 permanece parcial. CI remoto, verificacao de identidade/custodia, revisao humana e implantacao continuam pendentes, sem operacoes financeiras.
+- L109: ## Incremento 44.09.11 - protocolo de assinatura isolado - 2026-12-19
+- L112: - Ensaio exclusivamente sintetico: chave temporaria, alteracao de campos, chave incorreta, expiracao e formatos invalidos; 48 testes RacImprovement aprovados, zero falhas/ignorados. Mesmo assinatura valida retorna ownerAuthorizationVerified=false, statusTransitionAuthorized=false e financialAuthorization=false. Nao cria chave real, cadastro, endpoint ou persistencia, nao prova identidade real nem impede replay por si so.
+- L113: - Etapa parcial: antes de integrar, o proprietario deve definir cadastro verificavel e procedimento aprovado de custodia da chave publica, revogacao, anti-replay e revisao humana independente. Nao confundir administrador local com proprietario formal. Nenhuma autorizacao, mudanca de estado, migration operacional ou implantacao.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1552,6 +1555,7 @@ Documentos: 186; registros extraidos: 2046.
 - L34: ## Progresso 44.09.09 - 2026-12-18
 - L38: ## Progresso 44.09.10 - 2026-12-19
 - L42: ## Complemento 44.09.10 - 2026-12-19
+- L46: ## Progresso 44.09.11 - 2026-12-19
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

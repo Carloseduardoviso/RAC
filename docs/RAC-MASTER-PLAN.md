@@ -116,3 +116,7 @@ Preflight consultivo de evidencias implementado em C#: verifica consistencia de 
 ## Complemento 44.09.10 - 2026-12-19
 
 Preflight consultivo integrado ao proxy e painel, GET restrito, testes HTTP RAC LocalDB, proxy real e Edge isolado aprovados (47 .NET + 2 frontend focados). Validacao tecnica local concluida para este incremento; sem verificacao de titularidade, assinatura/custodia ou transicao autorizada. Etapa 44.09 permanece parcial. Sem operacoes financeiras.
+
+## Evidencias 44.09.11 - 2026-12-19
+
+Protocolo de assinatura isolado em C# com ECDSA P-256, contexto documental canonico e expiracao, chaves sinteticas e testes negativos. 48 testes RacImprovement aprovados, sem falhas. Cadastro real e chave confiavel, revogacao, anti-replay, custodia e homologacao humana sao gates pendentes; nenhuma transicao ou autorizacao financeira, etapa parcial.

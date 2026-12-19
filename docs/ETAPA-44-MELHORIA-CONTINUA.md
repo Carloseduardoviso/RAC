@@ -42,3 +42,7 @@ Preflight de evidencias consultivo na API RAC: detecta inconsistencias e pendenc
 ## Complemento 44.09.10 - 2026-12-19
 
 Proxy e painel de preflight consultivo integrados, 47 testes .NET, proxy e Edge isolados aprovados. Incremento consultivo tecnicamente validado; 44.09 continua parcial e todas as autorizacoes permanecem false.
+
+## Progresso 44.09.11 - 2026-12-19
+
+Prototipo isolado de assinatura ECDSA P-256 com vinculo ao pedido e evidencia, chave publica fixada e expiracao; 48 testes RacImprovement aprovados. Nao verifica titularidade real e nenhuma autorizacao concedida. Pendente cadastro formal, custodia/revogacao da chave, anti-replay, integracao e revisao independente; 44.09 parcial.
