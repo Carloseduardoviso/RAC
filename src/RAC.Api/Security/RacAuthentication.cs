@@ -94,8 +94,11 @@ public static class RacAuthentication
 
         app.Use(async (context, next) =>
         {
-            if ((HttpMethods.IsPost(context.Request.Method) || HttpMethods.IsDelete(context.Request.Method)) &&
-                !string.Equals(context.Request.Headers[CsrfHeader], "1", StringComparison.Ordinal))
+            var method = context.Request.Method;
+            var safeMethod = HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
+            var csrf = context.Request.Headers[CsrfHeader];
+            // Unknown or newly introduced methods are unsafe by default. Reject repeated/ambiguous headers.
+            if (!safeMethod && (csrf.Count != 1 || !string.Equals(csrf[0], "1", StringComparison.Ordinal)))
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
                 return;
