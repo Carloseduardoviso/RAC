@@ -195,3 +195,6 @@ Teste RacOrganizationHierarchyTests aprovado (1/1): hierarquia inicial sem ciclo
 
 ### Evidencia incremental 08.16.14 - 2026-12-19
 Regressao de demanda: 10 testes aprovados, incluindo capacidade conservadora e exclusao de membros suspensos. Lideranca e custo-beneficio ainda em avaliacao.
+
+### Evidencia incremental 08.16.15 - 2026-12-19
+Regressao de contratacao: 13 testes aprovados, incluindo rejeicao de parecer reutilizado em outra proposta. Homologacao e ativacao de executores permanecem pendentes.
