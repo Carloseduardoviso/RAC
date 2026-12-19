@@ -111,6 +111,12 @@ try {
             var audit=MasterAudit.Analyze(root);
             Console.WriteLine($"Auditoria mestre: {audit.resumo.total} itens; {audit.resumo.checklistMarcado} marcados; {audit.resumo.revisaoPendente} aguardam revisao independente.");
             break;
+        case "progresso":
+            var progressPath=Get("saida",Path.Combine(docs,"RAC-MASTER-PROGRESSO.json"));
+            MasterRequirementProgress.Generate(root,progressPath,values.ContainsKey("--check"));
+            var progress=MasterRequirementProgress.Analyze(root);
+            Console.WriteLine($"Progresso documental: {progress.totalRequisitos} requisitos; {progress.checklistMarcado} marcados; {progress.codigoETestesMapeados} com codigo e testes mapeados; {progress.homologados} homologados; percentual global indisponivel.");
+            break;
         case "lacunas":
             var gapPath=Get("saida",Path.Combine(docs,"RAC-MASTER-LACUNAS.json"));
             MasterGapBacklog.Generate(root,gapPath,values.ContainsKey("--check"));

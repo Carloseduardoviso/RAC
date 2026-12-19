@@ -273,3 +273,8 @@ Backlog documental adiciona referenciasDeEtapasInexistentes em cada requisito, c
 ## Incremento 32.06.08 - indicadores separados de checklist e homologacao - 2026-12-19
 
 Scorecard de governanca (43.03) passa a exibir contagem documental de requisitos nao marcados no inventario e homologados com evidencia independente, alem de marcados. Denominador explicito e limitado aos 534 requisitos de expansao; nao constitui percentual global de implementacao do RAC, pois fases historicas e itens parciais nao foram reconciliados. O auditor permanece conservador, sem conceder homologacao por existencia de codigo ou checkbox. Teste isolado net10.0: 1 aprovado, zero falhas. Sem alteracao de operacoes, deploy, SSA ou autorizacao financeira. Proximas pendencias: responsaveis, estimativas, criterios de aceite e homologacao independente.
+
+
+## Incremento 32.06.09 - auditoria consultiva de progresso por requisito - 2026-12-19
+
+Novo MasterRequirementProgress em C# gera RAC-MASTER-PROGRESSO.json com estado de checklist, classificacao documental, arquivos de codigo/testes mapeados, evidencias e lacunas individuais, sem converter mapeamento em aceite ou percentual de implementacao. Universo declarado: requisitos de expansao do inventario; historico 01-09 e outras entregas nao reconciliadas ficam fora do denominador. Teste isolado net10.0 aprovado (1/1), geracao e verificacao --check executadas com 534 requisitos, 2 marcados, 29 com mapeamento tecnico e 0 homologados segundo o auditor conservador. Requer revisao funcional e independente antes de informar percentual global. Sem deploy, SSA, ordens financeiras ou automacao de aprovacoes.

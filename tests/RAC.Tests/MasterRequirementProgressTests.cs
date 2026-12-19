@@ -1,0 +1,48 @@
+using RAC.MasterCli;
+
+namespace RAC.Tests;
+
+public sealed class MasterRequirementProgressTests
+{
+    [Fact]
+    public void Progress_does_not_turn_checkboxes_or_mappings_into_homologation()
+    {
+        var root=Directory.CreateTempSubdirectory("rac-progress-");
+        try
+        {
+            foreach(var dir in new[]{"docs","tools","tests"}) root.CreateSubdirectory(dir);
+            File.WriteAllLines(Path.Combine(root.FullName,"docs","RAC-MASTER-INVENTARIO.md"),[
+                "- [x] **32.06** Consolidar lacunas ([origem](SOURCE.md))",
+                "- [ ] **43.06** Revisar prioridades ([origem](SOURCE.md))"
+            ]);
+            File.WriteAllText(Path.Combine(root.FullName,"docs","SOURCE.md"),"Plano.");
+            File.WriteAllText(Path.Combine(root.FullName,"tools","Mapped.cs"),"public class Mapped {}");
+            File.WriteAllText(Path.Combine(root.FullName,"tests","MappedTests.cs"),"public class MappedTests {}");
+            File.WriteAllText(Path.Combine(root.FullName,"docs","RAC-MASTER-MAPEAMENTO-TECNICO.json"),
+                "{\"schemaVersion\":1,\"politica\":\"consultivo\",\"mapeamentos\":[{\"id\":\"32.06\",\"codigo\":[\"tools/Mapped.cs\"],\"testes\":[\"tests/MappedTests.cs\"],\"limites\":\"Sem homologacao\"}]}");
+            var report=MasterRequirementProgress.Analyze(root.FullName);
+            Assert.Equal(2,report.totalRequisitos);
+            Assert.Equal(1,report.checklistMarcado);
+            Assert.Equal(1,report.codigoETestesMapeados);
+            Assert.Equal(0,report.homologados);
+            Assert.False(report.percentualGlobalDisponivel);
+            Assert.Equal(["32.06","43.06"],report.requisitos.Select(x=>x.id));
+            Assert.All(report.requisitos,x=>{
+                Assert.True(x.requerRevisaoHumana);
+                Assert.False(x.homologado);
+                Assert.Equal("VERIFICACAO_PENDENTE",x.estado);
+            });
+            Assert.Single(report.requisitos[0].codigoMapeado);
+            Assert.Single(report.requisitos[0].testesMapeados);
+            Assert.Empty(report.requisitos[1].codigoMapeado);
+            Assert.Empty(report.requisitos[1].testesMapeados);
+            var output=Path.Combine(root.FullName,"docs","progress.json");
+            MasterRequirementProgress.Generate(root.FullName,output);
+            MasterRequirementProgress.Generate(root.FullName,output,true);
+            File.AppendAllText(output,"alterado");
+            Assert.Throws<InvalidOperationException>(()=>
+                MasterRequirementProgress.Generate(root.FullName,output,true));
+        }
+        finally {root.Delete(true);}
+    }
+}
