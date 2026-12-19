@@ -51,6 +51,9 @@ jobs:
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- radar --check
       - name: Validate improvement performance review with C#
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- desempenho --check
+      - name: Validate advisory periodic review
+        shell: powershell
+        run: .\tools\Testar-RacRevisaoPeriodica.ps1 -Configuration Release
       - name: Validate improvement experiments with C#
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- experimentos --check
       - name: Validate master audit with C#
