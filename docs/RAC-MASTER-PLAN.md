@@ -198,3 +198,7 @@ Regressao de demanda: 10 testes aprovados, incluindo capacidade conservadora e e
 
 ### Evidencia incremental 08.16.15 - 2026-12-19
 Regressao de contratacao: 13 testes aprovados, incluindo rejeicao de parecer reutilizado em outra proposta. Homologacao e ativacao de executores permanecem pendentes.
+
+### Evidencia incremental 08.16.16 - 2026-12-19
+
+- RacLeadershipPolicy: recomendacoes de promocao, rebaixamento, substituicao e desativacao por competencia, qualidade, risco, custo e conformidade. Protecao dos lideres essenciais. Limiares provisorios sujeitos a aceite humano. Dez testes aprovados; sete projetos compilados. Persistencia, aprovacao e integracao de transicoes permanecem pendentes. Sem autorizacao de trading.
