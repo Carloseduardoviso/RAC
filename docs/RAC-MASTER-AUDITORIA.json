@@ -10,10 +10,10 @@
     "comReferenciasDeCodigo": 0,
     "comMencoesIdEmCodigo": 2,
     "comDocumentacaoReferenciada": 0,
-    "semReferenciasDiretas": 515,
+    "semReferenciasDiretas": 511,
     "revisaoPendente": 534,
     "comprovadosHomologados": 0,
-    "comCodigoETesteMapeados": 17
+    "comCodigoETesteMapeados": 21
   },
   "requisitos": [
     {
@@ -90,13 +90,23 @@
       "descricao": "Criar, fundir e desativar departamentos e equipes conforme demanda; cargos não restritos a catálogo fixo.",
       "origem": "ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "SEM_EVIDENCIA_DIRETA",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "src/RAC.Application/RacDepartmentPolicy.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tests/RAC.Tests/RacDepartmentPolicyTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
         }
       ],
       "requerRevisaoHumana": true
@@ -107,13 +117,33 @@
       "descricao": "Delegar tarefas e permissões mínimas por escopo, com segregação de funções e revisão independente de risco.",
       "origem": "ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "SEM_EVIDENCIA_DIRETA",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "src/RAC.Api/Security/RacAgentCompetencies.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "src/RAC.Api/Security/RacAgentDelegationPreflight.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tests/RAC.Tests/RacAgentCompetenciesTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/RacAgentDelegationPreflightTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
         }
       ],
       "requerRevisaoHumana": true
@@ -124,13 +154,28 @@
       "descricao": "Avaliar desempenho das lideranças, qualidade, custos, resultados ajustados ao risco e conformidade.",
       "origem": "ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "SEM_EVIDENCIA_DIRETA",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "src/RAC.Application/RacLeadershipPerformance.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "src/RAC.Application/RacLeadershipPolicy.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
         }
       ],
       "requerRevisaoHumana": true
@@ -158,13 +203,23 @@
       "descricao": "Aplicar orçamento computacional, limites de capacidade, períodos de avaliação e proteção contra contratações oscilantes; aumentos de orçamento exigem autorização do proprietário.",
       "origem": "ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
       "checklist": "NAO_MARCADO",
-      "classificacao": "SEM_EVIDENCIA_DIRETA",
+      "classificacao": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "fundamento": "Classificacao automatica documental; requer inspecao de codigo, testes e homologacao por requisito.",
       "evidencias": [
         {
           "path": "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "src/RAC.Application/RacOrganizationCapacityPolicy.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tests/RAC.Tests/RacOrganizationCapacityPolicyTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
         }
       ],
       "requerRevisaoHumana": true
@@ -7846,6 +7901,11 @@
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
         },
         {
+          "path": "tests/RAC.Tests/RacBackupMonitorTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
           "path": "tests/RAC.Tests/RacPaperBackupIntegrityTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
@@ -7857,6 +7917,11 @@
         },
         {
           "path": "tools/Backup-RacSql.ps1",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tools/Monitor-RacSqlBackup.ps1",
           "tipo": "CODIGO_MAPEADO",
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         },

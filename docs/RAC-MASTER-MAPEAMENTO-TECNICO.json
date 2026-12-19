@@ -3,6 +3,50 @@
   "politica": "Mapeamento de caminhos tecnicos; nao comprova aceite nem homologacao.",
   "mapeamentos": [
     {
+      "id": "08.16.17",
+      "codigo": [
+        "src/RAC.Application/RacDepartmentPolicy.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacDepartmentPolicyTests.cs"
+      ],
+      "limites": "Politica consultiva; persistencia, autorizacao e sincronizacao pendentes."
+    },
+    {
+      "id": "08.16.18",
+      "codigo": [
+        "src/RAC.Api/Security/RacAgentCompetencies.cs",
+        "src/RAC.Api/Security/RacAgentDelegationPreflight.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacAgentCompetenciesTests.cs",
+        "tests/RAC.Tests/RacAgentDelegationPreflightTests.cs"
+      ],
+      "limites": "Preflight consultivo, sem autenticacao do escopo, aprovacao persistente, concessao de privilegio ou execucao."
+    },
+    {
+      "id": "08.16.19",
+      "codigo": [
+        "src/RAC.Application/RacLeadershipPolicy.cs",
+        "src/RAC.Application/RacLeadershipPerformance.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
+      ],
+      "limites": "Evidencias declaradas, sem calculo independente de retorno ajustado ao risco, persistencia ou transicao."
+    },
+    {
+      "id": "08.16.21",
+      "codigo": [
+        "src/RAC.Application/RacOrganizationCapacityPolicy.cs"
+      ],
+      "testes": [
+        "tests/RAC.Tests/RacOrganizationCapacityPolicyTests.cs"
+      ],
+      "limites": "Politica consultiva, sem medicao real, reservas, contratacao ou aumento efetivo de orcamento."
+    },
+
+    {
       "id": "32.02",
       "codigo": [
         "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
@@ -25,12 +69,14 @@
       "id": "32.04",
       "codigo": [
         "tools/Backup-RacSql.ps1",
+        "tools/Monitor-RacSqlBackup.ps1",
         "tools/RacBackupCrypto.psm1",
         "tools/Test-RacSqlBackupRestore.ps1",
         "tools/Restore-RacBackupRecovery.ps1"
       ],
       "testes": [
         "tests/RAC.Tests/RacSyntheticBackupRestoreTests.cs",
+        "tests/RAC.Tests/RacBackupMonitorTests.cs",
         "tests/RAC.Tests/RacPaperBackupIntegrityTests.cs",
         "tests/RAC.Tests/PaperBackupRecoveryTests.cs"
       ],
