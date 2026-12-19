@@ -186,3 +186,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.04 - rejeicao segura de competencias invalidas
 - Propostas invalidas retornam INVALID_RECOMMENDATION sem autorizar negociacao. Testes direcionados aprovados. Autenticacao de evidencias e integracao operacional permanecem pendentes.
+
+## Incremento 08.16.05 - evidencia distinta na revisao coletiva
+- Politica rejeita reutilizacao de identificador de evidencia entre lideres, inclusive variacoes de caixa e espacos. Testes direcionados aprovados. Nao autentica evidencias nem libera compartilhamento operacional.
