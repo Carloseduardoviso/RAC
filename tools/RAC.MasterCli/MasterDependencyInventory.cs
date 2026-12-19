@@ -11,34 +11,43 @@ public static class MasterDependencyInventory
          "tools/RAC.BinanceSetup", "tools/RAC.MasterCli", "tools/RAC.TestnetSetup"];
 
     public sealed record Package(string nome, string versao, bool direta, bool sha512DeclaradoValido);
-    public sealed record Project(string projeto, string estado, Package[] pacotes);
-    public sealed record Report(string modo, bool metadadosLocaisDisponiveis,
+    public sealed record Project(string projeto, string arquivoProjeto, bool naSolucao, string estado, Package[] pacotes);
+    public sealed record Report(string modo, bool metadadosLocaisDisponiveis, bool coberturaProjetosVerificada,
         bool atualidadeVerificada, bool integridadePacotesVerificada, bool vulnerabilidadesVerificadas,
         bool implantacaoAutorizada, bool operacaoFinanceiraAutorizada, Project[] projetos);
 
     public static Report Inspect(string root)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(root);
-        var rows = Projects.Select(relative =>
+        root = Path.GetFullPath(root);
+        var coverage = MasterProjectCoverage.Discover(root, Projects.Select(x => x + "/" + x[(x.LastIndexOf('/') + 1)..] + ".csproj"));
+        var counts = coverage.Paths.GroupBy(x => x[..x.LastIndexOf('/')], StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+        var rows = coverage.Paths.Select(projectFile =>
         {
-            var name = relative[(relative.LastIndexOf('/') + 1)..];
-            var directory = Path.Combine(root, relative);
-            if (!File.Exists(Path.Combine(directory, name + ".csproj")))
-                return new Project(relative, "PROJETO_AUSENTE", []);
-            var path = Path.Combine(directory, "obj", "project.assets.json");
-            if (!File.Exists(path)) return new Project(relative, "METADADOS_AUSENTES", []);
+            var relative = projectFile[..projectFile.LastIndexOf('/')];
+            var name = Path.GetFileNameWithoutExtension(projectFile);
+            Project Row(string state, Package[] packages) =>
+                new(relative, projectFile, coverage.SolutionPaths.Contains(projectFile), state, packages);
+            var path = relative + "/obj/project.assets.json";
             try
             {
-                using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-                return new Project(relative, "METADADOS_LOCAIS", ReadPackages(name, stream));
+                if (!MasterProjectCoverage.IsSafeFile(root, projectFile))
+                    return Row("PROJETO_AUSENTE", []);
+                if (counts[relative] > 1) return Row("METADADOS_AMBIGUOS", []);
+                if (!MasterProjectCoverage.IsSafeFile(root, path))
+                    return Row("METADADOS_AUSENTES", []);
+                using var stream = File.Open(Path.Combine(root, path), FileMode.Open, FileAccess.Read, FileShare.Read);
+                return Row("METADADOS_LOCAIS", ReadPackages(name, stream));
             }
             catch (Exception error) when (error is IOException or InvalidDataException or JsonException or UnauthorizedAccessException or InvalidOperationException or KeyNotFoundException or FormatException)
             {
-                return new Project(relative, "METADADOS_INVALIDOS", []);
+                return Row("METADADOS_INVALIDOS", []);
             }
         }).ToArray();
         return new("INVENTARIO_NUGET_LOCAL_CONSULTIVO",
-            rows.All(x => x.estado == "METADADOS_LOCAIS"), false, false, false, false, false, rows);
+            coverage.Complete && rows.All(x => x.estado == "METADADOS_LOCAIS"), coverage.Complete,
+            false, false, false, false, false, rows);
     }
 
     public static Package[] ReadPackages(string expectedProject, Stream stream)

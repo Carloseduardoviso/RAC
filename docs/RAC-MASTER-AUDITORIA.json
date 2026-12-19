@@ -8098,6 +8098,11 @@
           "fundamento": "Origem de planejamento; nao prova implementacao."
         },
         {
+          "path": "tests/RAC.Tests/MasterDependencyCoverageTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
           "path": "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
@@ -8109,6 +8114,11 @@
         },
         {
           "path": "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tools/RAC.MasterCli/MasterProjectCoverage.cs",
           "tipo": "CODIGO_MAPEADO",
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         },

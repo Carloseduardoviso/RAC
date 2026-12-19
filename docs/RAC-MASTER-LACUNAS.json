@@ -13090,17 +13090,21 @@
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
       "codigo": [
         "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+        "tools/RAC.MasterCli/MasterProjectCoverage.cs",
         "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
         "tools/RAC.MasterCli/Program.cs"
       ],
       "testes": [
-        "tests/RAC.Tests/MasterDependencyInventoryTests.cs"
+        "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+        "tests/RAC.Tests/MasterDependencyCoverageTests.cs"
       ],
       "evidencias": [
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "tests/RAC.Tests/MasterDependencyCoverageTests.cs",
         "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
         "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
         "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+        "tools/RAC.MasterCli/MasterProjectCoverage.cs",
         "tools/RAC.MasterCli/Program.cs"
       ],
       "lacunas": [
