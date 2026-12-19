@@ -50,3 +50,8 @@ Prototipo isolado de assinatura ECDSA P-256 com vinculo ao pedido e evidencia, c
 ## Progresso 44.09.12 - 2026-12-19
 
 Perfil SQL runtime impede UPDATE/DELETE de quatro historicos de melhorias; validacao LocalDB descartavel confirma SELECT/INSERT permitidos e UPDATE/DELETE/ALTER negados, com teste de idempotencia. Sem aplicacao operacional. Continuar tarefas independentes mantendo pendencias documentadas da 44.09.11.
+
+
+## Incremento 44.09.13 - anti-replay em laboratorio - 2026-12-19
+
+Prototipo anti-replay local limitado e sincronizado, bloqueando reutilizacao do ID da solicitacao sem eviction e recusando excesso de capacidade. Regressao RacImprovement: 52 aprovados, 0 falhas. Sem persistencia ou autorizacao; registro duravel atomico, revogacao e titularidade formal continuam pendentes. 44.09 parcial.

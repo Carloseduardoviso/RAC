@@ -117,3 +117,10 @@ Nenhuma transacao REAL/TESTNET, instalacao, implantacao, migracao de banco, comm
 - `deploy/sql/runtime-role.sql` exige presenca das oito tabelas auditaveis antes de modificar permissoes e acrescenta DENY UPDATE/DELETE nas quatro tabelas de melhorias, preservando SELECT/INSERT. Nao configura login, nao cria identidade operacional nem aplica migrations.
 - `RacImprovementRuntimeRoleTests` aplica o script duas vezes em SQL LocalDB descartavel, cria usuario de laboratorio sem login, e confirma via HAS_PERMS_BY_NAME leitura/insercao permitidas e UPDATE/DELETE/ALTER negados. 1 teste direcionado aprovado em DESKTOP-MI73RHO, zero falhas. A identidade SQL de producao e a aplicacao operacional seguem pendentes. Nenhuma autorizacao financeira.
 - Dependencia de 44.09.11: cadastro e prova formal do proprietario continuam pendentes; nao impedem desenvolvimento independente de protecoes e testes. Guardar bloqueios sem marcar 44.09 como integralmente concluida.
+
+
+## Incremento 44.09.13 - anti-replay em laboratorio - 2026-12-19
+
+- `RacImprovementOwnerReplayLab` valida assinatura sintetica antes de consumir ID de solicitacao em registro local e limitado; bloqueio sincronizado admite uma unica gravacao concorrente. Variantes assinadas com mesmo ID permanecem duplicadas mesmo apos expiracao original; a capacidade esgotada recusa novos registros sem eviction.
+- Regressao direcionada RacImprovement: 52 aprovados, 0 falhas, 0 ignorados (inclui 3 novos testes de invalidade/expiracao, variante e capacidade, concorrencia com 32 tentativas).
+- Prototipo de laboratorio, sem API, persistencia, autorizacao ou integracao de transicao. A protecao desaparece no reinicio e nao abrange processos distintos. Pendente registro duravel atomico, identidade formal, revogacao, custodia e revisao independente. Nenhuma operacao financeira, deploy ou migration operacional.

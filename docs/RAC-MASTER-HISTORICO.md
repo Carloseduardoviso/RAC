@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2054.
+Documentos: 186; registros extraidos: 2058.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1536,6 +1536,9 @@ Documentos: 186; registros extraidos: 2054.
 - L115: ## Incremento 44.09.12 - protecao de privilegios SQL em laboratorio - 2026-12-19
 - L118: - `RacImprovementRuntimeRoleTests` aplica o script duas vezes em SQL LocalDB descartavel, cria usuario de laboratorio sem login, e confirma via HAS_PERMS_BY_NAME leitura/insercao permitidas e UPDATE/DELETE/ALTER negados. 1 teste direcionado aprovado em DESKTOP-MI73RHO, zero falhas. A identidade SQL de producao e a aplicacao operacional seguem pendentes. Nenhuma autorizacao financeira.
 - L119: - Dependencia de 44.09.11: cadastro e prova formal do proprietario continuam pendentes; nao impedem desenvolvimento independente de protecoes e testes. Guardar bloqueios sem marcar 44.09 como integralmente concluida.
+- L122: ## Incremento 44.09.13 - anti-replay em laboratorio - 2026-12-19
+- L125: - Regressao direcionada RacImprovement: 52 aprovados, 0 falhas, 0 ignorados (inclui 3 novos testes de invalidade/expiracao, variante e capacidade, concorrencia com 32 tentativas).
+- L126: - Prototipo de laboratorio, sem API, persistencia, autorizacao ou integracao de transicao. A protecao desaparece no reinicio e nao abrange processos distintos. Pendente registro duravel atomico, identidade formal, revogacao, custodia e revisao independente. Nenhuma operacao financeira, deploy ou migration operacional.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1560,6 +1563,7 @@ Documentos: 186; registros extraidos: 2054.
 - L42: ## Complemento 44.09.10 - 2026-12-19
 - L46: ## Progresso 44.09.11 - 2026-12-19
 - L50: ## Progresso 44.09.12 - 2026-12-19
+- L55: ## Incremento 44.09.13 - anti-replay em laboratorio - 2026-12-19
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

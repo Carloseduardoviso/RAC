@@ -124,3 +124,8 @@ Protocolo de assinatura isolado em C# com ECDSA P-256, contexto documental canon
 ## Evidencias 44.09.12 - 2026-12-19
 
 Protecao de privilegios SQL dos historicos de melhoria implementada no script de provisionamento, testada em LocalDB descartavel (1 aprovado, 0 falhas); identidade e aplicacao em ambiente operacional pendentes. Pendencias de titularidade da 44.09.11 nao impedem o desenvolvimento de tarefas independentes, mas bloqueiam transicoes autorizadas. Sem negociacoes, deploy ou migrations operacionais.
+
+
+## Incremento 44.09.13 - anti-replay em laboratorio - 2026-12-19
+
+Laboratorio anti-replay por ID de solicitacao com validacao de assinatura, exclusao mutua e capacidade fail-closed, sem eviction. 52 testes RacImprovement aprovados, 0 falhas/ignorados. Nao protege reinicio ou multiplos processos; registro duravel atomico, revogacao e identidade formal pendentes. 44.09 parcial; sem autorizacao de transicao ou financeira, deploy ou migrations operacionais.
