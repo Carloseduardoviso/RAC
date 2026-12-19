@@ -143,3 +143,8 @@ Prototipo de politica de vigencia e revogacao para chaves sinteticas, com finger
 ## Incremento 44.10.01 - revisao periodica consultiva - 2026-12-19
 
 Implementado avaliador consultivo de revisao periodica 44.10: ciclo mensal, incidentes relevantes declarados, observacoes desatualizadas e pauta de prioridades/capacidade/beneficios. CLI revisao-periodica com data explicita e ultima revisao opcional; nao cria agenda de implantacao. Regressao direcionada MasterImprovement/RacImprovement: 93 testes aprovados, 0 falhas/ignorados; comando local retornou ULTIMA_REVISAO_NAO_INFORMADA. 44.10 parcial: faltam registro verificavel da revisao, evidencias reais e revisao humana. Sem transicao, deploy, migracao operacional ou autorizacao financeira.
+
+
+## Incremento 44.10.02 - historico declarado de revisao periodica - 2026-12-19
+
+`ImprovementPeriodicReviewHistory` valida historico JSON schema 1 (limite 1 MiB/1.000 revisoes), identificadores REV-PER unicos, data nao futura, declaracao de revisor, referencia documental, SHA-256 declarado e cobertura dos cinco temas da pauta. Rejeita propriedades extras/duplicadas e registros incompletos; deriva a ultima data declarada sem inventar revisoes. CLI `revisao-periodica --data 2026-12-19` usa o historico vazio versionado por padrao; `--historico` alternativo ou `--ultima-revisao` declarada sao mutuamente exclusivos. Regressao MasterImprovement/RacImprovement: 96 aprovados, 0 falhas/ignorados, CLI confirmou ULTIMA_REVISAO_NAO_INFORMADA. Historico somente leitura, sem prova de identidade, custodia ou integridade real de documento, sem homologacao, deploy, migracao operacional ou autorizacao financeira. 44.10 permanece parcial por falta de revisao humana e evidencias reais.

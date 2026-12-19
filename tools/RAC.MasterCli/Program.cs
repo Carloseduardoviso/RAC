@@ -83,8 +83,12 @@ try {
             DateOnly ParseReviewDate(string value) => DateOnly.ParseExact(value, "yyyy-MM-dd",
                 System.Globalization.CultureInfo.InvariantCulture);
             var asOf = ParseReviewDate(Required("data"));
+            if (values.ContainsKey("--ultima-revisao") && values.ContainsKey("--historico"))
+                throw new ArgumentException("Use --ultima-revisao ou --historico, nao ambos.");
             DateOnly? lastReview = values.ContainsKey("--ultima-revisao")
-                ? ParseReviewDate(Required("ultima-revisao")) : null;
+                ? ParseReviewDate(Required("ultima-revisao"))
+                : ImprovementPeriodicReviewHistory.ReadLatest(
+                    Get("historico",Path.Combine(docs,"RAC-MELHORIAS-REVISAO-PERIODICA-HISTORICO.json")),asOf);
             var performance = ImprovementPerformanceReview.Analyze(root,
                 Get("registro",Path.Combine(docs,"RAC-MELHORIAS-REGISTRO.json")),
                 Get("observacoes",Path.Combine(docs,"RAC-MELHORIAS-REVISAO-OBSERVACOES.json")));
