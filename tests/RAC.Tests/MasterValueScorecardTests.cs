@@ -31,12 +31,16 @@ public sealed class MasterValueScorecardTests
             File.WriteAllText(Path.Combine(root,"docs","ORIGEM.md"),"Planejamento.");
             File.WriteAllLines(Path.Combine(root,"docs","RAC-MASTER-INVENTARIO.md"),[
                 "- [x] **43.03** Scorecard de valor ([origem](ORIGEM.md))",
-                "- [ ] **43.04** Auditoria ([origem](ORIGEM.md))"
+                "- [ ] **43.04** Auditoria ([origem](ORIGEM.md))",
+                "- [ ] **43.05** AUDITORIA ([origem](ORIGEM.md))"
             ]);
             var score=MasterValueScorecard.Analyze(root);
-            Assert.Equal(2,score.requisitos);
+            Assert.Equal(3,score.requisitos);
             Assert.Equal(0,score.requisitosHomologados);
-            Assert.Equal(8,score.indicadores.Length);
+            Assert.Equal(11,score.indicadores.Length);
+            Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem codigo mapeado"&&metric.numerador==3&&metric.denominador==3);
+            Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem testes mapeados"&&metric.numerador==3&&metric.denominador==3);
+            Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos com sugestoes de duplicidade"&&metric.numerador==2&&metric.denominador==3);
             Assert.False(score.autorizaOperacoesFinanceiras);
             Assert.Equal("EVIDENCIAS_PENDENTES",score.avaliacaoGeral);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Itens marcados no checklist"&&metric.numerador==1);

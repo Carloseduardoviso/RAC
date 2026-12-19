@@ -13307,17 +13307,21 @@
       "estimativa": "NAO_ESTIMADA",
       "criterioAceite": "Verificar criterios do requisito, execucao de testes e aceite humano.",
       "codigo": [
-        "tools/RAC.MasterCli/MasterGapBacklog.cs"
+        "tools/RAC.MasterCli/MasterGapBacklog.cs",
+        "tools/RAC.MasterCli/MasterValueScorecard.cs"
       ],
       "testes": [
         "tests/RAC.Tests/MasterGapDuplicateCandidatesTests.cs",
-        "tests/RAC.Tests/MasterGapBacklogTests.cs"
+        "tests/RAC.Tests/MasterGapBacklogTests.cs",
+        "tests/RAC.Tests/MasterValueScorecardTests.cs"
       ],
       "evidencias": [
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
         "tests/RAC.Tests/MasterGapBacklogTests.cs",
         "tests/RAC.Tests/MasterGapDuplicateCandidatesTests.cs",
-        "tools/RAC.MasterCli/MasterGapBacklog.cs"
+        "tests/RAC.Tests/MasterValueScorecardTests.cs",
+        "tools/RAC.MasterCli/MasterGapBacklog.cs",
+        "tools/RAC.MasterCli/MasterValueScorecard.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -16093,6 +16097,7 @@
       "evidencias": [
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
         "tests/RAC.Tests/MasterPriorityReviewTests.cs",
+        "tests/RAC.Tests/MasterValueScorecardTests.cs",
         "tools/RAC.MasterCli/MasterPriorityReview.cs",
         "tools/RAC.MasterCli/Program.cs"
       ],

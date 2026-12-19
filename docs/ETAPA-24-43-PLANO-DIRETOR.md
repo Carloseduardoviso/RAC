@@ -243,3 +243,8 @@ Comparacao textual exata apos normalizacao Unicode NFC, espacos e caixa ordinal;
 ## Incremento 32.06.02 - referencias declaradas de dependencias - 2026-12-19
 
 Backlog interpreta apenas lista inicial declarada no plano diretor; referencias de subetapa contribuem para a etapa de origem, sem confundir seus segmentos com outras etapas nem extrair numeros de texto explicativo. Auto-referencia excluida, dependencia continua sugestao nao confirmada. Testes direcionados aprovados; sem alteracao operacional, deploy, SSA ou ordens financeiras.
+
+
+## Incremento 32.06.03 - indicadores de lacunas e duplicidade - 2026-12-19
+
+Scorecard consolida contagens documentais de requisitos sem codigo mapeado, sem testes mapeados e com sugestoes de duplicidade. Conta IDs e nao grupos; preserva todos os requisitos e distingue mapeamento de implementacao, testes ou aceite confirmado. Teste sintetico verifica tres indicadores e bloqueio financeiro. Sem responsaveis ou estimativas presumidos, homologacao independente, deploy, SSA ou migrations operacionais.

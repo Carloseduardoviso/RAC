@@ -18,6 +18,36 @@
     },
     {
       "dominio": "QUALIDADE",
+      "indicador": "Requisitos sem codigo mapeado",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 505,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-LACUNAS.json",
+      "interpretacao": "Ausencia de mapeamento de caminho nao comprova ausencia de implementacao."
+    },
+    {
+      "dominio": "QUALIDADE",
+      "indicador": "Requisitos sem testes mapeados",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 505,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-LACUNAS.json",
+      "interpretacao": "Ausencia de mapeamento nao significa teste inexistente ou reprovado."
+    },
+    {
+      "dominio": "GOVERNANCA",
+      "indicador": "Requisitos com sugestoes de duplicidade",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 22,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-LACUNAS.json",
+      "interpretacao": "Contagem de IDs com candidatos, nao de duplicidades confirmadas nem de grupos; nenhum ID removido."
+    },
+    {
+      "dominio": "QUALIDADE",
       "indicador": "Requisitos com revisao humana pendente",
       "estado": "CONTAGEM_DOCUMENTAL",
       "numerador": 534,

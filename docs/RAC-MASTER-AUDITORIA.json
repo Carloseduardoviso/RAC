@@ -8175,7 +8175,17 @@
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
         },
         {
+          "path": "tests/RAC.Tests/MasterValueScorecardTests.cs",
+          "tipo": "TESTE_MAPEADO",
+          "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
           "path": "tools/RAC.MasterCli/MasterGapBacklog.cs",
+          "tipo": "CODIGO_MAPEADO",
+          "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "tools/RAC.MasterCli/MasterValueScorecard.cs",
           "tipo": "CODIGO_MAPEADO",
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         }
@@ -9358,6 +9368,11 @@
           "path": "tests/RAC.Tests/MasterPriorityReviewTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/MasterValueScorecardTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         },
         {
           "path": "tools/RAC.MasterCli/MasterPriorityReview.cs",
