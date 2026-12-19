@@ -192,3 +192,6 @@ Preflight de backup valida identificadores e nomes exclusivos (commit 2e1d541, 1
 
 ### Evidencia incremental 08.16.13 - 2026-12-19
 Teste RacOrganizationHierarchyTests aprovado (1/1): hierarquia inicial sem ciclos, supervisores existentes e raiz Ana. Persistencia dinamica e demais lacunas permanecem em avaliacao.
+
+### Evidencia incremental 08.16.14 - 2026-12-19
+Regressao de demanda: 10 testes aprovados, incluindo capacidade conservadora e exclusao de membros suspensos. Lideranca e custo-beneficio ainda em avaliacao.
