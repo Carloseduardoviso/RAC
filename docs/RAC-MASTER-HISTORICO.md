@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2078.
+Documentos: 186; registros extraidos: 2080.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1365,6 +1365,8 @@ Documentos: 186; registros extraidos: 2078.
 - L253: ## Incremento 32.06.04 - lacunas de responsaveis e estimativas - 2026-12-19
 - L258: ## Incremento 32.06.05 - visibilidade de dependencias sugeridas - 2026-12-19
 - L263: ## Incremento 32.06.06 - referencias de etapas inexistentes - 2026-12-19
+- L268: ## Incremento 32.06.07 - identificacao explicita de referencias inexistentes - 2026-12-19
+- L273: ## Incremento 32.06.08 - indicadores separados de checklist e homologacao - 2026-12-19
 
 ## [docs/ETAPA-43-01-MATURIDADE.md](../docs/ETAPA-43-01-MATURIDADE.md)
 

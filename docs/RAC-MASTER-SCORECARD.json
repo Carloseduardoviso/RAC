@@ -97,6 +97,26 @@
       "interpretacao": "Marcacao nao equivale a aceite homologado."
     },
     {
+      "dominio": "GOVERNANCA",
+      "indicador": "Requisitos nao marcados no inventario",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 532,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-INVENTARIO.md",
+      "interpretacao": "Pendencia de checklist no universo das expansoes; nao mede percentual de implementacao do RAC completo."
+    },
+    {
+      "dominio": "GOVERNANCA",
+      "indicador": "Requisitos homologados com evidencia independente",
+      "estado": "CONTAGEM_DOCUMENTAL",
+      "numerador": 0,
+      "denominador": 534,
+      "unidade": "requisitos",
+      "fonte": "RAC-MASTER-AUDITORIA.json",
+      "interpretacao": "Homologacao comprovada somente pelo criterio estrito do auditor; nao equivale a sistemas existentes em producao."
+    },
+    {
       "dominio": "VALOR",
       "indicador": "Beneficios realizados comprovados",
       "estado": "SEM_EVIDENCIA_INDEPENDENTE",

@@ -268,3 +268,8 @@ Backlog indica REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE quando uma sugestao apont
 ## Incremento 32.06.07 - identificacao explicita de referencias inexistentes - 2026-12-19
 
 Backlog documental adiciona referenciasDeEtapasInexistentes em cada requisito, com IDs de etapas ausentes do inventario, ordenados e sem duplicatas. Mantem marcador REVISAR_REFERENCIA_DE_ETAPA_INEXISTENTE, sugestoes nao confirmadas, revisao humana obrigatoria e nenhuma dependencia efetiva ou aprovacao. Regressao direcionada: 3 testes aprovados, zero falhas, em net10.0. Responsaveis, estimativas, homologacao independente e aceitacao real permanecem pendentes. Sem deploy, SSA ou operacoes financeiras.
+
+
+## Incremento 32.06.08 - indicadores separados de checklist e homologacao - 2026-12-19
+
+Scorecard de governanca (43.03) passa a exibir contagem documental de requisitos nao marcados no inventario e homologados com evidencia independente, alem de marcados. Denominador explicito e limitado aos 534 requisitos de expansao; nao constitui percentual global de implementacao do RAC, pois fases historicas e itens parciais nao foram reconciliados. O auditor permanece conservador, sem conceder homologacao por existencia de codigo ou checkbox. Teste isolado net10.0: 1 aprovado, zero falhas. Sem alteracao de operacoes, deploy, SSA ou autorizacao financeira. Proximas pendencias: responsaveis, estimativas, criterios de aceite e homologacao independente.

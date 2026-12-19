@@ -37,7 +37,9 @@ public sealed class MasterValueScorecardTests
             var score=MasterValueScorecard.Analyze(root);
             Assert.Equal(3,score.requisitos);
             Assert.Equal(0,score.requisitosHomologados);
-            Assert.Equal(14,score.indicadores.Length);
+            Assert.Equal(16,score.indicadores.Length);
+            Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos nao marcados no inventario"&&metric.numerador==2&&metric.denominador==3);
+            Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos homologados com evidencia independente"&&metric.numerador==0&&metric.denominador==3);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem codigo mapeado"&&metric.numerador==3&&metric.denominador==3);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos sem testes mapeados"&&metric.numerador==3&&metric.denominador==3);
             Assert.Contains(score.indicadores,metric=>metric.indicador=="Requisitos com sugestoes de duplicidade"&&metric.numerador==2&&metric.denominador==3);
