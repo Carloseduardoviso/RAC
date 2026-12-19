@@ -44,6 +44,16 @@ public static class MasterGapBacklog
             if(match.Success) descriptions.Add(match.Groups[2].Value,match.Groups[3].Value);
         }
         var etapaHints=ExtractStageHints(repoRoot);
+        // 32.06: only exact normalized descriptions; candidates are never merged or approved.
+        var duplicateCandidates=audit.requisitos
+            .GroupBy(req=>Regex.Replace(req.descricao.Normalize(NormalizationForm.FormC).Trim(),@"\s+"," "),
+                StringComparer.OrdinalIgnoreCase)
+            .Where(group=>group.Key.Length>0 && group.Count()>1)
+            .SelectMany(group=>{
+                var ids=group.Select(req=>req.id).OrderBy(id=>id,StringComparer.Ordinal).ToArray();
+                return ids.Select(id=>(id,others:ids.Where(other=>other!=id).ToArray()));
+            })
+            .ToDictionary(x=>x.id,x=>x.others,StringComparer.Ordinal);
         var items=new List<BacklogItem>();
         foreach(var req in audit.requisitos)
         {
@@ -68,7 +78,7 @@ public static class MasterGapBacklog
                 req.id,req.descricao,"REVISAO_PENDENTE",priority,
                 "NAO_ATRIBUIDO",[],"NAO_ESTIMADA",
                 "Verificar criterios do requisito, execucao de testes e aceite humano.",
-                code,tests,evidence,gaps.ToArray(),[],hints,
+                code,tests,evidence,gaps.ToArray(),duplicateCandidates.GetValueOrDefault(req.id)??[],hints,
                 "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
                 true,false));
         }

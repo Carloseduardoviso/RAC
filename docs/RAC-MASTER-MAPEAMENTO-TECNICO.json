@@ -3,6 +3,12 @@
   "politica": "Mapeamento de caminhos tecnicos; nao comprova aceite nem homologacao.",
   "mapeamentos": [
     {
+      "id": "32.06",
+      "codigo": ["tools/RAC.MasterCli/MasterGapBacklog.cs"],
+      "testes": ["tests/RAC.Tests/MasterGapDuplicateCandidatesTests.cs", "tests/RAC.Tests/MasterGapBacklogTests.cs"],
+      "limites": "Sugestoes de duplicidade por igualdade textual normalizada; IDs preservados, sem deduplicacao confirmada, responsaveis, estimativas ou homologacao."
+    },
+    {
       "id": "32.05",
       "codigo": [
         "tools/RAC.MasterCli/MasterDependencyInventory.cs",
