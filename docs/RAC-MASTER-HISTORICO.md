@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2082.
+Documentos: 186; registros extraidos: 2083.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -191,6 +191,7 @@ Documentos: 186; registros extraidos: 2082.
 - L10: - Dados maio-outubro já reutilizados são exclusivamente exploratórios. Não chamar nenhum subconjunto desses dados de validação independente.
 - L12: - Separar homologação técnica do sucesso econômico. Coleta independente sem candidatos deve ser segura e não gerar evidências fictícias. Prosseguir com entregas técnicas independentes, inclusive organização dinâmica 08.16, sem declarar congelamento ou validação temporal concluídos.
 - L17: ## 08.08.12 - Encerramento da rodada exploratoria de stop/alvo
+- L28: ## Incremento 08.08.13 - gate de pesquisa sem promocao automatica - 2026-12-19
 
 ## [docs/ETAPA-08-16-05-06-07-MATRIZ-COMPETENCIAS.md](../docs/ETAPA-08-16-05-06-07-MATRIZ-COMPETENCIAS.md)
 

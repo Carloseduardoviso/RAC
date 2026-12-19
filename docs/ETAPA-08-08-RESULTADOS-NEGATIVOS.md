@@ -24,3 +24,7 @@ EXIT_EXPLORATORY_V1, commit 6fc2455, regressao 685/685. Arquivo complete.json em
 | 1.5% / 3% | 72 | 5 | 0 | -0.418814% |
 
 Referencia original: -0.307656%. Comparacao descritiva, nao validacao independente. Nenhum candidato atende retorno positivo, 30 trades e zero meses nao resolvidos. Encerrar esta rodada sem promocao nem congelamento artificial. Proxima entrega tecnica: cadastro persistente 08.16.01; manter coleta e homologacao coletiva na fila. Janela prospectiva e revisao humana continuam bloqueadas pela ausencia de candidato. SQL verificado: Running=0, RiskLocked=1, CashBrl=79.687463510084, TestnetOrders=0. Nenhuma alteracao operacional.
+
+## Incremento 08.08.13 - gate de pesquisa sem promocao automatica - 2026-12-19
+
+RacResearchPromotionGate avalia apenas elegibilidade para revisao de pesquisa, exigindo estudo SHADOW historico disponivel, sem saidas nao resolvidas nem flags operacionais, candidato elegivel, janela prospectiva encerrada, evidencias prospectivas verificadas e parecer humano independente. Qualquer requisito ausente bloqueia, com motivos rastreaveis; mesmo quando todos satisfeitos, TradingAuthorized permanece false. A evidência histórica de maio-outubro 2026 permanece exploratoria, nao valida janela prospectiva nem lucro futuro. Testes direcionados: 4/4 aprovados em .NET 10; sem deploy, Paper, Testnet, ordens reais ou alteracao de risco. Pendem resultados prospectivos independentes reais, candidato elegivel e homologacao separada.
