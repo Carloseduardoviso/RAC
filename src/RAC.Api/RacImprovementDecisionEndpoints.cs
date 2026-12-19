@@ -42,6 +42,15 @@ public static class RacImprovementDecisionEndpoints
         group.MapGet("/transition-requests", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
                 Results.Ok(await store.ReadTransitionRequestsAsync(proposalId, http.User, http.RequestAborted))));
+        group.MapGet("/evidence-preflight", (string proposalId, Guid? transitionRequestId,
+            HttpContext http, RacImprovementDecisionStore store) =>
+            ExecuteAsync(http, proposalId, async () =>
+            {
+                if (transitionRequestId is null || transitionRequestId == Guid.Empty)
+                    return Results.BadRequest();
+                return Results.Ok(await store.ReadEvidencePreflightAsync(repositoryRoot,
+                    proposalId, transitionRequestId.Value, http.User, http.RequestAborted));
+            }, allowPreflightQuery: true));
         group.MapGet("/evidence-integrity", (string proposalId, HttpContext http, RacImprovementDecisionStore store) =>
             ExecuteAsync(http, proposalId, async () =>
                 Results.Ok(await store.ReadEvidenceIntegrityAsync(proposalId, http.User, http.RequestAborted))));
@@ -154,14 +163,20 @@ public static class RacImprovementDecisionEndpoints
         catch (JsonException) { return (default, Results.BadRequest()); }
     }
 
-    private static async Task<IResult> ExecuteAsync(HttpContext http, string proposalId, Func<Task<IResult>> action)
+    private static async Task<IResult> ExecuteAsync(HttpContext http, string proposalId,
+        Func<Task<IResult>> action, bool allowPreflightQuery = false)
     {
         http.Response.Headers.CacheControl = "no-store";
         var identities = http.User.Identities.Where(x => x.IsAuthenticated).ToArray();
         if (identities.Length != 1 || identities[0].AuthenticationType != RacAuthentication.Scheme ||
             !Guid.TryParse(identities[0].FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) || id == Guid.Empty)
             return Results.Unauthorized();
-        if (!ProposalId.IsMatch(proposalId) || http.Request.Query.Count != 0)
+        if (!ProposalId.IsMatch(proposalId) ||
+            (allowPreflightQuery
+                ? http.Request.Query.Count != 1 ||
+                  !http.Request.Query.ContainsKey("transitionRequestId") ||
+                  http.Request.Query["transitionRequestId"].Count != 1
+                : http.Request.Query.Count != 0))
             return Results.BadRequest();
         try { return await action(); }
         catch (UnauthorizedAccessException) { return Results.StatusCode(StatusCodes.Status403Forbidden); }

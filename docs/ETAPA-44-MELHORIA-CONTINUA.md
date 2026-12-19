@@ -34,3 +34,7 @@ Declarações documentais de autorização de proprietário e revisão independe
 ## Progresso 44.09.09 - 2026-12-18
 
 Conferencia server-side SHA-256 de bytes temporarios de arquivos ate 1 MiB implementada com recibos SQL imutaveis e conferente humano de papel distinto do declarante e solicitante. O resultado HASH_MATCH_ONLY prova somente correspondencia dos bytes apresentados com o digest anteriormente declarado, jamais titularidade, custodia ou assinatura. O painel, proxy RAC e API exigem sessao propria e CSRF. Todos os indicadores de autorizacao, transicao e financas seguem false, etapa parcial. Testes locais: 44 .NET e 33 frontend aprovados. Migration nao aplicada em producao.
+
+## Progresso 44.09.10 - 2026-12-19
+
+Preflight de evidencias consultivo na API RAC: detecta inconsistencias e pendencias de declaracoes, recibos SHA-256, papeis e versao da proposta; sempre retorna BLOCKED_ADVISORY_ONLY e autorizacoes false. Tres testes novos aprovados, 47 testes RacImprovement no total, build API sem erros. Nao comprova identidade, custodia ou assinatura, nem executa transicoes. Homologacao Web/HTTP, revisao humana e migracao operacional ainda pendentes. Sem ordens financeiras.

@@ -108,3 +108,7 @@ Incremento de documentação controlada para solicitações de transição: admi
 ## Evidencias 44.09.09 - 2026-12-18
 
 Implementada conferencia de integridade limitada, na qual um revisor RAC de papel independente apresenta arquivo de ate 1 MiB, o servidor calcula SHA-256 e registra comprovante append-only somente quando ele corresponde ao hash declarado. Endpoint GET/POST com CSRF, limite de corpo, registro SQL, proxy de allowlist e formulario/historico Web. O resultado HASH_MATCH_ONLY nao prova propriedade, assinatura ou custodia: ownerAuthorizationVerified, independentEvidenceVerified, statusTransitionAuthorized e financialAuthorization permanecem false. 44.09 parcial ate protocolo de titularidade, verificacao formal, evidencia custodiada, auditoria de privilegios, migracao operacional autorizada e homologacao. Testes isolados: 44 .NET e 33 frontend sem falhas. Sem deploy, execucao financeira ou alteracao de estados.
+
+## Evidencias 44.09.10 - 2026-12-19
+
+Preflight consultivo de evidencias implementado em C#: verifica consistencia de pedidos, declaracoes, recibos hash, versoes documentais e independencia funcional, sempre com bloqueio de autorizacao. Rota GET autenticada na API (proxy e painel ainda pendentes), sem gravacao de estado. Build API 0 erros/avisos, 47 testes RacImprovement aprovados e zero falhas. Nao comprova titularidade, assinatura, custodia, nem autoriza migracoes, implantacao ou ordens financeiras; etapa 44.09 permanece parcial.

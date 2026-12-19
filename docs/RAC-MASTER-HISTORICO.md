@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2037.
+Documentos: 186; registros extraidos: 2042.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1523,6 +1523,10 @@ Documentos: 186; registros extraidos: 2037.
 - L90: - API retorna invariavelmente `ownerAuthorizationVerified=false`, `independentEvidenceVerified=false`, `statusTransitionAuthorized=false` e `financialAuthorization=false`, inclusive apos sucesso na comparacao. GET apresenta historico limitado a 100 recibos e indicador de truncamento. O estado documental nao e alterado.
 - L92: - Testes .NET com SQL LocalDB descartavel verificam hash certo/errado, HTTP 422, CSRF 403, propriedades extras 400, autenticao por cookie RAC, rejeicao de auto-revisao/solicitante, duplicidade 409, imutabilidade SQL 51009 e ausencia de mudanca em TRIAGEM. Testes de navegador Edge e proxy revisam formulario, limites e bloqueios. Regressao total: 44 testes .NET e 33 frontend aprovados, 0 falhas.
 - L93: - Proxima dependencia: cadastro verificavel de proprietario, prova formal de identidade/assinatura, custodia segura e assinatura do arquivo original, homologacao da revisao independente, privilegios SQL de producao, mecanismo atomico de transicao e autorizacao humana especifica. `HASH_MATCH_ONLY` NUNCA constitui autorizacao para transicao, codigo ou negociacao financeira.
+- L95: ## Incremento 44.09.10 - preflight consultivo de evidencias - 2026-12-19
+- L99: - Mesmo quando hashes conferem, o parecer permanece `BLOCKED_ADVISORY_ONLY`: identidade real do proprietario, assinatura, custodia e homologacao de revisao independente continuam nao verificadas. Indicadores de autorizacao de proprietario, revisao, estado e financas permanecem `false`.
+- L100: - `RacImprovementEvidencePreflightTests` adiciona tres testes de bloqueio: falta de evidencia, solicitacao desatualizada/recibo orfao e hash correspondente sem aprovacao. Build RAC.Api sem erros ou avisos; regressao direcionada RacImprovement: 47 aprovados, zero falhas, zero ignorados; `git diff --check` sem problemas.
+- L101: - Escopo local e parcial: API de preflight ainda requer teste HTTP autenticado e proxy/painel, revisao de consistencia em dados reais, homologacao humana e CI remoto. Nao houve migration operacional, deploy, alteracao de estados ou operacao financeira.
 
 ## [docs/ETAPA-44-MELHORIA-CONTINUA.md](../docs/ETAPA-44-MELHORIA-CONTINUA.md)
 
@@ -1543,6 +1547,7 @@ Documentos: 186; registros extraidos: 2037.
 - L26: ## Progresso 44.09.07 - 2026-12-18
 - L30: ## Progresso 44.09.08 - 2026-12-18
 - L34: ## Progresso 44.09.09 - 2026-12-18
+- L38: ## Progresso 44.09.10 - 2026-12-19
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

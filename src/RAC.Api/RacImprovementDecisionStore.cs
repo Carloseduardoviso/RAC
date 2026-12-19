@@ -221,6 +221,34 @@ public sealed class RacImprovementDecisionStore(IDbContextFactory<RacDbContext> 
         return record;
     }
 
+    // Advisory-only evidence preflight; never applies a status transition.
+    public async Task<RacImprovementEvidencePreflight.Result> ReadEvidencePreflightAsync(
+        string repositoryRoot, string proposalId, Guid transitionRequestId,
+        ClaimsPrincipal principal, CancellationToken ct = default)
+    {
+        if (transitionRequestId == Guid.Empty)
+            throw new ArgumentException("Solicitacao invalida.", nameof(transitionRequestId));
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await RequireHumanAsync(db, principal, ct);
+        var pending = await db.ImprovementTransitionRequests.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == transitionRequestId && x.ProposalId == proposalId, ct)
+            ?? throw new KeyNotFoundException("Solicitacao indisponivel.");
+        var proposal = FindProposal(repositoryRoot, proposalId);
+        var attestations = await db.ImprovementTransitionAttestations.AsNoTracking()
+            .Where(x => x.TransitionRequestId == transitionRequestId)
+            .Take(1001).ToArrayAsync(ct);
+        var receipts = await db.ImprovementEvidenceIntegrity.AsNoTracking()
+            .Where(x => x.TransitionRequestId == transitionRequestId)
+            .Take(1001).ToArrayAsync(ct);
+        if (attestations.Length > 1000 || receipts.Length > 1000)
+            throw new DocumentsUnavailableException(new InvalidDataException("Limite da auditoria excedido."));
+        var result = RacImprovementEvidencePreflight.Evaluate(pending, attestations,
+            receipts, Fingerprint(proposal), proposal.status);
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
     public sealed class EvidenceDigestMismatchException : Exception { }
     public sealed record IntegrityPage(RacImprovementEvidenceIntegrityRecord[] Checks,
         bool Truncated, bool OwnerAuthorizationVerified, bool IndependentEvidenceVerified,
