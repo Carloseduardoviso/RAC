@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Infrastructure;
 
@@ -34,7 +34,19 @@ public sealed class OrganizationRegistrySqlTests
             await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>
                 db.Database.ExecuteSqlRawAsync("DELETE FROM rac.OrganizationLifecycle"));
             Assert.Equal(21,await db.OrganizationLifecycle.CountAsync());
-            Assert.Empty(await db.TestnetOrders.ToListAsync());
+            await using var restarted = new RacDbContext(options);
+            var restartMembers = await restarted.OrganizationMembers.AsNoTracking().ToListAsync();
+            Assert.Equal(members.Select(x=>x.Id).OrderBy(x=>x),restartMembers.Select(x=>x.Id).OrderBy(x=>x));
+            var history = await restarted.OrganizationLifecycle.AsNoTracking().ToListAsync();
+            foreach(var member in restartMembers)
+            {
+                var entry = Assert.Single(history,x=>x.MemberId==member.Id);
+                Assert.Equal(member.State,entry.State);
+            }
+            await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>
+                restarted.Database.ExecuteSqlRawAsync("UPDATE rac.OrganizationLifecycle SET Reason = 'ALTERED'"));
+            Assert.Equal(21,await restarted.OrganizationLifecycle.CountAsync());
+            Assert.Empty(await restarted.TestnetOrders.ToListAsync());
         }
         finally
         {

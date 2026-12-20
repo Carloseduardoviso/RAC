@@ -207,3 +207,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.11 - auditoria de provisionamento
 - Reutilizados testes SQL concorrentes e matriz de competencias. Verifica evento persistido e repeticao idempotente por nova instancia sem duplicar historico. Recuperacao integral apos falhas permanece pendente.
+
+## Incremento 08.16.12 - recuperacao isolada do cadastro
+- Verifica identidades e historico por nova instancia SQL, bloqueio de alteracao do historico e regressao de recuperacao de memoria. Reinicio integral, backup/restauracao e ativacao controlada ainda requerem homologacao.
