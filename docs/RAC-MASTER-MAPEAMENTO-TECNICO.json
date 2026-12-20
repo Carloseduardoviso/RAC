@@ -5968,6 +5968,119 @@
                                            "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
                                        ],
                             "limites":  "Replay PAPER e gates de promocao de pesquisa; aprendizado por reforco isolado, avaliacao prospectiva e controle de politica treinada NAO implementados."
+                        },
+                        {
+                            "id":  "13.08",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Experimentos versionados e replay PAPER offline reutilizaveis; algoritmos evolutivos, mutacao genetica e validacao de candidatos em sandbox NAO implementados."
+                        },
+                        {
+                            "id":  "13.09",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Pesquisa historica com walk-forward e limites de parametros; otimizacao bayesiana/Optuna, orcamento de ensaios e controle estatistico de sobreajuste NAO implementados."
+                        },
+                        {
+                            "id":  "13.10",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ResearchMarketRegime.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchMarketRegimeTests.cs"
+                                       ],
+                            "limites":  "Pesquisas de regimes e estresse Spot PAPER existentes; factor investing, dividendos, smart beta e arbitragem estatistica multiclasse NAO integrados."
+                        },
+                        {
+                            "id":  "13.11",
+                            "codigo":  [
+                                           "src/RAC.Application/DanielMarketDiscovery.cs",
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ResearchMarketRegime.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchMarketRegimeTests.cs"
+                                       ],
+                            "limites":  "Classificacao de regime e risco de mercado em pesquisa; rotacao setorial e por classe com calendario, custo real e abstencao calibrada NAO implementada."
+                        },
+                        {
+                            "id":  "13.12",
+                            "codigo":  [
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Infrastructure/ResearchTitleEvidence.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
+                                           "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
+                                       ],
+                            "limites":  "Catalogo de fontes e validacao de licenca/proveniencia de pesquisa; dados alternativos on-chain oficiais, timestamps e qualidade point-in-time NAO implementados."
                         }
                     ]
 }
