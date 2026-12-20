@@ -39,6 +39,13 @@ public static class ResearchAbstentionCheckpointStore
     public static Outcome VerifyAndAdvance(string directory,byte[] key,
         ResearchAbstentionRegistryVersion.Checkpoint externalFloor,
         byte[] input,byte[] report,byte[] envelope,byte[] signature,string sourceId,string trustedEnvelopeSha256,DateTimeOffset now)
+        => VerifyAndAdvanceCoordinated(directory,key,externalFloor,input,report,envelope,signature,sourceId,
+            trustedEnvelopeSha256,now,null,null);
+
+    internal static Outcome VerifyAndAdvanceCoordinated(string directory,byte[] key,
+        ResearchAbstentionRegistryVersion.Checkpoint externalFloor,
+        byte[] input,byte[] report,byte[] envelope,byte[] signature,string sourceId,string trustedEnvelopeSha256,DateTimeOffset now,
+        Action<ResearchAbstentionRegistryVersion.Checkpoint,Outcome>? prepare,Action<Outcome>? complete)
     {
         ValidateKey(key);
         using var guard=Lock(directory);
@@ -46,13 +53,22 @@ public static class ResearchAbstentionCheckpointStore
         var verification=ResearchAbstentionRegistryVersion.Verify(input,report,envelope,signature,sourceId,
             trustedEnvelopeSha256,current,now);
         var next=verification.NextCheckpoint;
-        if(next is not null && next.Version>current.Version)
-        {
-            ValidateCheckpoint(next,now);
-            Write(directory,Encode(next,key),true);
-            current=next;
-        }
-        return new(verification,current);
+        if(next is not null && next.Version>current.Version) ValidateCheckpoint(next,now);
+        else next=current;
+        var outcome=new Outcome(verification,next);
+        prepare?.Invoke(current,outcome);
+        if(next.Version>current.Version) Write(directory,Encode(next,key),true);
+        complete?.Invoke(outcome);
+        return outcome;
+    }
+
+    internal static T WithLockedRead<T>(string directory,byte[] key,
+        ResearchAbstentionRegistryVersion.Checkpoint floor,DateTimeOffset now,
+        Func<ResearchAbstentionRegistryVersion.Checkpoint,T> action)
+    {
+        ValidateKey(key);
+        using var guard=Lock(directory);
+        return action(ReadLocked(directory,key,floor,now));
     }
 
     private static FileStream Lock(string directory)

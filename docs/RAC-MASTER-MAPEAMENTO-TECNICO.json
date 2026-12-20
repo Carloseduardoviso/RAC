@@ -2885,9 +2885,10 @@
                                            "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
-                                           "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs"
+                                           "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
+                                           "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"
                                        ],
-                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 83 testes direcionados aprovados. Provisionamento de chaves/ancoras, recuperacao conjunta, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 87 testes direcionados aprovados, incluindo recuperacao por intencao autenticada e retomada idempotente. Provisionamento de chaves/ancoras, validacao de falhas fisicas, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",

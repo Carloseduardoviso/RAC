@@ -19169,7 +19169,8 @@
         "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
         "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs"
+        "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"
       ],
       "evidencias": [
         "docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md",
@@ -19200,7 +19201,8 @@
         "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
         "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs"
+        "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",

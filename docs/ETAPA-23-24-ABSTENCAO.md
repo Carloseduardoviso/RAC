@@ -127,3 +127,18 @@ gravacao do diario nao formam uma transacao entre arquivos; falha de gravacao
 nao retorna recibo, mas pode deixar checkpoint avancado. Falta reconciliacao
 de falhas, provisionamento/retencao independentes, integracao operacional e
 homologacao. Nenhuma chave real ou operacao financeira.
+
+### Recuperacao da custodia (20/12/2026)
+
+O diario persiste intencao autenticada por HMAC em dominio separado antes
+do avanco do checkpoint. O bloqueio cobre a verificacao, a intencao,
+o checkpoint e a gravacao do diario. Com intencao pendente, novas
+verificacoes e leituras de cabeca sao rejeitadas ate recuperacao explicita.
+A retomada compara o checkpoint autenticado com os estados anterior e
+posterior: registra aborto sem autorizacao ou completa a entrada original,
+sem duplicar entrada ja persistida. Divergencia ou adulteracao bloqueia a
+recuperacao. 87 testes direcionados aprovados, incluindo interrupcoes
+apos intencao, checkpoint e diario e alteracao da intencao autenticada.
+Nao e transacao atomica entre arquivos; falha fisica, provisionamento e
+retencao independente das chaves/ancoras, integracao operacional e aceite
+independente continuam pendentes. Nenhuma operacao financeira autorizada.
