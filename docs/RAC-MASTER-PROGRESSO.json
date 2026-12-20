@@ -5,7 +5,7 @@
   "politica": "Universo exclusivo de requisitos de expansao; mapeamento e checkbox nao comprovam implementacao nem homologacao. Historico fora do denominador. Nenhuma autorizacao operacional.",
   "totalRequisitos": 534,
   "checklistMarcado": 2,
-  "codigoETestesMapeados": 29,
+  "codigoETestesMapeados": 32,
   "homologados": 0,
   "percentualGlobalDisponivel": false,
   "requisitos": [
@@ -238,22 +238,26 @@
       "id": "08.16.20",
       "etapa": 8,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/RacOrganizationTransferPolicy.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/RacOrganizationTransferPolicyTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md"
+        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
+        "src/RAC.Application/RacOrganizationTransferPolicy.cs",
+        "tests/RAC.Tests/RacOrganizationTransferPolicyTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -263,15 +267,31 @@
       "checklist": "NAO_MARCADO",
       "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
       "codigoMapeado": [
-        "src/RAC.Application/RacOrganizationCapacityPolicy.cs"
+        "src/RAC.Application/RacOrganizationCapacityPolicy.cs",
+        "src/RAC.Infrastructure/RacOrganizationCapacityReader.cs",
+        "src/RAC.Infrastructure/RacOrganizationEvaluationPolicyStore.cs",
+        "src/RAC.Infrastructure/RacOrganizationDemandEvaluationStore.cs",
+        "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs",
+        "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs"
       ],
       "testesMapeados": [
-        "tests/RAC.Tests/RacOrganizationCapacityPolicyTests.cs"
+        "tests/RAC.Tests/RacOrganizationCapacityPolicyTests.cs",
+        "tests/RAC.Tests/RacOrganizationCapacityReaderSqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+        "tests/RAC.Tests/RacAgentHomologationHttpTests.cs"
       ],
       "evidenciasDocumentais": [
         "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
         "src/RAC.Application/RacOrganizationCapacityPolicy.cs",
-        "tests/RAC.Tests/RacOrganizationCapacityPolicyTests.cs"
+        "src/RAC.Infrastructure/RacOrganizationCapacityReader.cs",
+        "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs",
+        "src/RAC.Infrastructure/RacOrganizationDemandEvaluationStore.cs",
+        "src/RAC.Infrastructure/RacOrganizationEvaluationPolicyStore.cs",
+        "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs",
+        "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+        "tests/RAC.Tests/RacOrganizationCapacityPolicyTests.cs",
+        "tests/RAC.Tests/RacOrganizationCapacityReaderSqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -288,22 +308,26 @@
       "id": "08.16.22",
       "etapa": 8,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/RacOrganizationSuccessionPolicy.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/RacOrganizationSuccessionPolicyTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md"
+        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
+        "src/RAC.Application/RacOrganizationSuccessionPolicy.cs",
+        "tests/RAC.Tests/RacOrganizationSuccessionPolicyTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -311,22 +335,30 @@
       "id": "08.16.23",
       "etapa": 8,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs",
+        "src/RAC.Infrastructure/RacOrganizationCapacityReader.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs",
+        "tests/RAC.Tests/RacOrganizationCapacityReaderSqlTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md"
+        "docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md",
+        "src/RAC.Infrastructure/RacOrganizationCapacityReader.cs",
+        "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs",
+        "tests/RAC.Tests/RacOrganizationCapacityReaderSqlTests.cs",
+        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },

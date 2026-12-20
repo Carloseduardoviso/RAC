@@ -1,345 +1,391 @@
 {
-  "schemaVersion": 1,
-  "politica": "Mapeamento de caminhos tecnicos; nao comprova aceite nem homologacao.",
-  "mapeamentos": [
-    {
-      "id": "32.06",
-      "codigo": ["tools/RAC.MasterCli/MasterGapBacklog.cs", "tools/RAC.MasterCli/MasterValueScorecard.cs"],
-      "testes": ["tests/RAC.Tests/MasterGapDuplicateCandidatesTests.cs", "tests/RAC.Tests/MasterGapBacklogTests.cs", "tests/RAC.Tests/MasterValueScorecardTests.cs"],
-      "limites": "Sugestoes de duplicidade por igualdade textual normalizada e contagens documentais no scorecard; IDs preservados, sem deduplicacao confirmada, responsaveis, estimativas ou homologacao."
-    },
-    {
-      "id": "32.05",
-      "codigo": [
-        "tools/RAC.MasterCli/MasterDependencyInventory.cs",
-        "tools/RAC.MasterCli/MasterProjectCoverage.cs",
-        "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
-        "tools/RAC.MasterCli/Program.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
-        "tests/RAC.Tests/MasterDependencyCoverageTests.cs"
-      ],
-      "limites": "Inventario consultivo de metadados NuGet locais com descoberta de projetos C# em src/tests/tools e RAC.slnx; nao verifica atualidade, hashes reais, vulnerabilidades, licencas, privacidade ou conformidade."
-    },
-    {
-      "id": "32.03",
-      "codigo": [
-        "src/RAC.Application/ProductionRiskGate.cs",
-        "src/RAC.Application/RacSafetyDiagnostics.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/ProductionRiskGateTests.cs",
-        "tests/RAC.Tests/ProductionRiskExtremeValuesTests.cs",
-        "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
-      ],
-      "limites": "Diagnostico de risco isolado, travas de seguranca e bloqueio REAL em fonte; fraude, auditoria inviolavel e homologacao operacional pendentes."
-    },
-    {
-      "id": "44.10",
-      "codigo": [
-        "tools/RAC.MasterCli/ImprovementPeriodicReview.cs",
-        "tools/RAC.MasterCli/ImprovementPeriodicReviewHistory.cs",
-        "tools/RAC.MasterCli/ImprovementPeriodicReviewEvidence.cs",
-        "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
-        "tools/Testar-RacRevisaoPeriodica.ps1"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterImprovementPeriodicReviewTests.cs",
-        "tests/RAC.Tests/MasterImprovementPeriodicReviewHistoryTests.cs",
-        "tests/RAC.Tests/MasterImprovementPeriodicReviewEvidenceTests.cs",
-        "tests/RAC.Tests/MasterImprovementPeriodicReviewBoundedTests.cs"
-      ],
-      "limites": "Revisao consultiva, historico declarado e hash local; identidade, custodia, evidencias reais e aceite humano pendentes."
-    },
-    {
-      "id": "08.16.13",
-      "codigo": [
-        "src/RAC.Application/RacOrganization.cs",
-        "src/RAC.Application/RacOrganizationHierarchy.cs",
-        "src/RAC.Domain/RacOrganizationMember.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacOrganizationHierarchyTests.cs",
-        "tests/RAC.Tests/RacOrganizationHierarchyValidationTests.cs",
-        "tests/RAC.Tests/OrganizationRegistrySqlTests.cs"
-      ],
-      "limites": "Validador consultivo de grafo e cadastro inicial isolado; validacao integrada a alteracoes persistentes e competencias dinamicas pendentes."
-    },
-    {
-      "id": "08.16.14",
-      "codigo": [
-        "src/RAC.Application/RacOrganizationDemand.cs",
-        "src/RAC.Infrastructure/RacOrganizationDemandReader.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacOrganizationDemandTests.cs",
-        "tests/RAC.Tests/RacOrganizationDemandEvidenceTests.cs",
-        "tests/RAC.Tests/RacOrganizationDemandReaderSqlTests.cs",
-        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
-      ],
-      "limites": "Demanda, capacidade e segregacao de ativos testadas; planejamento de liderancas, custo-beneficio e evidencias operacionais pendentes."
-    },
-    {
-      "id": "08.16.15",
-      "codigo": [
-        "src/RAC.Application/RacOrganizationFactory.cs",
-        "src/RAC.Application/RacOrganizationHiringPolicy.cs",
-        "src/RAC.Application/RacOrganizationHiringReview.cs",
-        "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
-        "tests/RAC.Tests/RacOrganizationHiringReviewTests.cs",
-        "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs",
-        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
-      ],
-      "limites": "Propostas, pareceres declarados e registro pendente isolado; autenticacao dos pareceres, integracao da aprovacao, executores e ativacao pendentes."
-    },
-    {
-      "id": "08.16.16",
-      "codigo": [
-        "src/RAC.Application/RacLeadershipPolicy.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacLeadershipPolicyTests.cs",
-        "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
-      ],
-      "limites": "Criterios consultivos com limiares provisorios e precedencia de risco; transicoes persistentes e aceite independente pendentes."
-    },
-    {
-      "id": "08.16.17",
-      "codigo": [
-        "src/RAC.Application/RacDepartmentPolicy.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacDepartmentPolicyTests.cs"
-      ],
-      "limites": "Politica consultiva; persistencia, autorizacao e sincronizacao pendentes."
-    },
-    {
-      "id": "08.16.18",
-      "codigo": [
-        "src/RAC.Api/Security/RacAgentCompetencies.cs",
-        "src/RAC.Api/Security/RacAgentDelegationPreflight.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacAgentCompetenciesTests.cs",
-        "tests/RAC.Tests/RacAgentDelegationPreflightTests.cs"
-      ],
-      "limites": "Preflight consultivo, sem autenticacao do escopo, aprovacao persistente, concessao de privilegio ou execucao."
-    },
-    {
-      "id": "08.16.19",
-      "codigo": [
-        "src/RAC.Application/RacLeadershipPolicy.cs",
-        "src/RAC.Application/RacLeadershipPerformance.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
-      ],
-      "limites": "Evidencias declaradas, sem calculo independente de retorno ajustado ao risco, persistencia ou transicao."
-    },
-    {
-      "id": "08.16.21",
-      "codigo": [
-        "src/RAC.Application/RacOrganizationCapacityPolicy.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacOrganizationCapacityPolicyTests.cs"
-      ],
-      "limites": "Politica consultiva, sem medicao real, reservas, contratacao ou aumento efetivo de orcamento."
-    },
-
-    {
-      "id": "32.02",
-      "codigo": [
-        "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
-        "src/RAC.Api/Security/RacAuthentication.cs",
-        "src/RAC.Api/Security/RacAgentAuthentication.cs",
-        "src/RAC.Api/Security/RacDataProtection.cs",
-        "src/RAC.Infrastructure/RacAgentCredentialStore.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
-        "tests/RAC.Tests/AuthenticationModelTests.cs",
-        "tests/RAC.Tests/RacDataProtectionTests.cs",
-        "tests/RAC.Tests/RacCsrfHttpTests.cs",
-        "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
-        "tests/RAC.Tests/RacAgentAdminHttpTests.cs"
-      ],
-      "limites": "Protecao de leitura de segredo SQL e modelo de autenticacao testados localmente; zero trust, rotacao, identidade operacional, segregacao de ambientes e homologacao independente ainda pendentes."
-    },
-    {
-      "id": "32.04",
-      "codigo": [
-        "tools/Backup-RacSql.ps1",
-        "tools/Monitor-RacSqlBackup.ps1",
-        "tools/RacBackupCrypto.psm1",
-        "tools/Test-RacSqlBackupRestore.ps1",
-        "tools/Restore-RacBackupRecovery.ps1"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacSyntheticBackupRestoreTests.cs",
-        "tests/RAC.Tests/RacBackupMonitorTests.cs",
-        "tests/RAC.Tests/RacPaperBackupIntegrityTests.cs",
-        "tests/RAC.Tests/PaperBackupRecoveryTests.cs"
-      ],
-      "limites": "Backup, checksum, restore isolado LocalDB e reconciliacao sintetica testados; scripts operacionais, criptografia em ambiente real, RTO/RPO e recuperacao independente permanecem pendentes."
-    },
-    {
-      "id": "43.01",
-      "codigo": [
-        "tools/RAC.MasterCli/MasterMaturityAssessment.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterMaturityAssessmentTests.cs"
-      ],
-      "limites": "Modelo de oito niveis com criterios pendentes; sem certificacao, aceite ou promocao de maturidade."
-    },
-    {
-      "id": "43.02",
-      "codigo": [
-        "tools/RAC.MasterCli/MasterCapabilityCatalog.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterCapabilityCatalogTests.cs"
-      ],
-      "limites": "Catalogo de nove referencias de codigo; nao habilita ferramentas ou estrategias, exige homologacao humana."
-    },
-    {
-      "id": "43.03",
-      "codigo": [
-        "tools/RAC.MasterCli/MasterValueScorecard.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterValueScorecardTests.cs"
-      ],
-      "limites": "Indicadores documentais, sem comprovar resultados financeiros, qualidade funcional ou sustentabilidade medida."
-    },
-    {
-      "id": "43.04",
-      "codigo": [
-        "tools/RAC.MasterCli/MasterAudit.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterAuditTests.cs"
-      ],
-      "limites": "Auditoria documental e de IDs; falta revisao funcional e homologacao de todas as capacidades."
-    },
-    {
-      "id": "43.05",
-      "codigo": [
-        "tools/RAC.MasterCli/MasterPriorityReview.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterPriorityReviewTests.cs"
-      ],
-      "limites": "Revisao tecnica preliminar; beneficios, prioridades, aceite e revisao periodica aguardam evidencia humana."
-    },
-    {
-      "id": "43.06",
-      "codigo": [
-        "tools/RAC.MasterCli/MasterGapBacklog.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterGapBacklogTests.cs"
-      ],
-      "limites": "Backlog documental e rastreabilidade; faltam dependencias, responsaveis, estimativas e aceite revisados."
-    },
-    {
-      "id": "44.01",
-      "codigo": [
-        "tools/RAC.MasterCli/ImprovementRegistry.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterCliMigrationTests.cs"
-      ],
-      "limites": "Cadastro local e concorrencia testados; painel Web e CI remoto nao homologados."
-    },
-    {
-      "id": "44.02",
-      "codigo": [
-        "tools/RAC.MasterCli/ImprovementTriage.cs",
-        "tools/RAC.MasterCli/MasterAudit.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterCliMigrationTests.cs",
-        "tests/RAC.Tests/MasterTechnicalMappingTests.cs"
-      ],
-      "limites": "Triagem heuristica com checklists historicos numerados e caminhos mapeados; cobertura historica integral, reconciliacao semantica e validacao humana pendentes."
-    },
-    {
-      "id": "44.03",
-      "codigo": [
-        "tools/RAC.MasterCli/ImprovementAssessment.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterImprovementAssessmentTests.cs"
-      ],
-      "limites": "Avaliacao documental de oito criterios com pareceres declarados; evidencias reais, verificacao independente e aceite humano pendentes."
-    },
-    {
-      "id": "44.04",
-      "codigo": [
-        "tools/RAC.MasterCli/ImprovementPrioritization.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterImprovementPrioritizationTests.cs"
-      ],
-      "limites": "Ordem consultiva com prioridades declaradas, dependencias por ID e deteccao de ciclos; validacao independente e aprovacao humana pendentes."
-    },
-    {
-      "id": "44.05",
-      "codigo": [
-        "tools/RAC.MasterCli/ImprovementTechnologyRadar.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterImprovementTechnologyRadarTests.cs"
-      ],
-      "limites": "Radar documental com observacoes, validade e custos declarados; coleta periodica e verificacao primaria independentes pendentes, sem instalacao ou aprovacao."
-    },
-    {
-      "id": "44.06",
-      "codigo": [
-        "tools/RAC.MasterCli/ImprovementPerformanceReview.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterImprovementPerformanceReviewTests.cs"
-      ],
-      "limites": "Revisao documental comparativa de observacoes declaradas, incidentes e divida tecnica; telemetria, evidencias reais e aceite independente pendentes."
-    },
-    {
-      "id": "44.07",
-      "codigo": [
-        "tools/RAC.MasterCli/ImprovementExperiments.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterImprovementExperimentTests.cs"
-      ],
-      "limites": "Validacao documental consultiva de plano, reproducao de laboratorio, evidencias PAPER e revisao declarada; execucao real isolada, verificacao independente e homologacao pendentes."
-    },
-    {
-      "id": "44.08",
-      "codigo": [
-        "tools/RAC.MasterCli/MasterDocumentGenerator.cs",
-        "tools/RAC.MasterCli/MasterEvidenceValidator.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/MasterDocumentGeneratorTests.cs",
-        "tests/RAC.Tests/MasterCliMigrationTests.cs"
-      ],
-      "limites": "Gerador C# de inventario e historico equivalente ao PowerShell no check local; fonte legada mantida para rollback e CI remoto ainda sem homologacao."
-    },
-    {
-      "id": "44.09",
-      "codigo": [
-        "src/RAC.Api/RacImprovementDashboard.cs"
-      ],
-      "testes": [
-        "tests/RAC.Tests/RacImprovementDashboardTests.cs"
-      ],
-      "limites": "Consulta Web documental GET com acesso por perfil, sem mudanca de estado ou ativacao; falta homologacao ponta a ponta e trilha de transicoes auditavel."
-    }
-  ]
+    "schemaVersion":  1,
+    "politica":  "Mapeamento de caminhos tecnicos; nao comprova aceite nem homologacao.",
+    "mapeamentos":  [
+                        {
+                            "id":  "32.06",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs",
+                                           "tools/RAC.MasterCli/MasterValueScorecard.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterGapDuplicateCandidatesTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/MasterValueScorecardTests.cs"
+                                       ],
+                            "limites":  "Sugestoes de duplicidade por igualdade textual normalizada e contagens documentais no scorecard; IDs preservados, sem deduplicacao confirmada, responsaveis, estimativas ou homologacao."
+                        },
+                        {
+                            "id":  "32.05",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterProjectCoverage.cs",
+                                           "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+                                           "tools/RAC.MasterCli/Program.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MasterDependencyCoverageTests.cs"
+                                       ],
+                            "limites":  "Inventario consultivo de metadados NuGet locais com descoberta de projetos C# em src/tests/tools e RAC.slnx; nao verifica atualidade, hashes reais, vulnerabilidades, licencas, privacidade ou conformidade."
+                        },
+                        {
+                            "id":  "32.03",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskExtremeValuesTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
+                                       ],
+                            "limites":  "Diagnostico de risco isolado, travas de seguranca e bloqueio REAL em fonte; fraude, auditoria inviolavel e homologacao operacional pendentes."
+                        },
+                        {
+                            "id":  "44.10",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementPeriodicReview.cs",
+                                           "tools/RAC.MasterCli/ImprovementPeriodicReviewHistory.cs",
+                                           "tools/RAC.MasterCli/ImprovementPeriodicReviewEvidence.cs",
+                                           "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+                                           "tools/Testar-RacRevisaoPeriodica.ps1"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterImprovementPeriodicReviewTests.cs",
+                                           "tests/RAC.Tests/MasterImprovementPeriodicReviewHistoryTests.cs",
+                                           "tests/RAC.Tests/MasterImprovementPeriodicReviewEvidenceTests.cs",
+                                           "tests/RAC.Tests/MasterImprovementPeriodicReviewBoundedTests.cs"
+                                       ],
+                            "limites":  "Revisao consultiva, historico declarado e hash local; identidade, custodia, evidencias reais e aceite humano pendentes."
+                        },
+                        {
+                            "id":  "08.16.13",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganization.cs",
+                                           "src/RAC.Application/RacOrganizationHierarchy.cs",
+                                           "src/RAC.Domain/RacOrganizationMember.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationHierarchyTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHierarchyValidationTests.cs",
+                                           "tests/RAC.Tests/OrganizationRegistrySqlTests.cs"
+                                       ],
+                            "limites":  "Validador consultivo de grafo e cadastro inicial isolado; validacao integrada a alteracoes persistentes e competencias dinamicas pendentes."
+                        },
+                        {
+                            "id":  "08.16.14",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationDemand.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationDemandReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationDemandTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationDemandEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationDemandReaderSqlTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
+                                       ],
+                            "limites":  "Demanda, capacidade e segregacao de ativos testadas; planejamento de liderancas, custo-beneficio e evidencias operacionais pendentes."
+                        },
+                        {
+                            "id":  "08.16.15",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationFactory.cs",
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+                                           "src/RAC.Application/RacOrganizationHiringReview.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringReviewTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
+                                       ],
+                            "limites":  "Propostas, pareceres declarados e registro pendente isolado; autenticacao dos pareceres, integracao da aprovacao, executores e ativacao pendentes."
+                        },
+                        {
+                            "id":  "08.16.16",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPolicyTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs"
+                                       ],
+                            "limites":  "Criterios consultivos com limiares provisorios e precedencia de risco; transicoes persistentes e aceite independente pendentes."
+                        },
+                        {
+                            "id":  "08.16.17",
+                            "codigo":  [
+                                           "src/RAC.Application/RacDepartmentPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacDepartmentPolicyTests.cs"
+                                       ],
+                            "limites":  "Politica consultiva; persistencia, autorizacao e sincronizacao pendentes."
+                        },
+                        {
+                            "id":  "08.16.18",
+                            "codigo":  [
+                                           "src/RAC.Api/Security/RacAgentCompetencies.cs",
+                                           "src/RAC.Api/Security/RacAgentDelegationPreflight.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentCompetenciesTests.cs",
+                                           "tests/RAC.Tests/RacAgentDelegationPreflightTests.cs"
+                                       ],
+                            "limites":  "Preflight consultivo, sem autenticacao do escopo, aprovacao persistente, concessao de privilegio ou execucao."
+                        },
+                        {
+                            "id":  "08.16.19",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPolicy.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
+                                       ],
+                            "limites":  "Evidencias declaradas, sem calculo independente de retorno ajustado ao risco, persistencia ou transicao."
+                        },
+                        {
+                            "id":  "08.16.21",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationCapacityPolicy.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationCapacityReader.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationEvaluationPolicyStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationDemandEvaluationStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationCapacityPolicyTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationCapacityReaderSqlTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs"
+                                       ],
+                            "limites":  "Capacidade, reservas, orcamento e politica de avaliacao persistidos; consumo operacional estrito, demanda por papel e homologacao pendentes."
+                        },
+                        {
+                            "id":  "32.02",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
+                                           "src/RAC.Api/Security/RacAuthentication.cs",
+                                           "src/RAC.Api/Security/RacAgentAuthentication.cs",
+                                           "src/RAC.Api/Security/RacDataProtection.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
+                                           "tests/RAC.Tests/AuthenticationModelTests.cs",
+                                           "tests/RAC.Tests/RacDataProtectionTests.cs",
+                                           "tests/RAC.Tests/RacCsrfHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentAdminHttpTests.cs"
+                                       ],
+                            "limites":  "Protecao de leitura de segredo SQL e modelo de autenticacao testados localmente; zero trust, rotacao, identidade operacional, segregacao de ambientes e homologacao independente ainda pendentes."
+                        },
+                        {
+                            "id":  "32.04",
+                            "codigo":  [
+                                           "tools/Backup-RacSql.ps1",
+                                           "tools/Monitor-RacSqlBackup.ps1",
+                                           "tools/RacBackupCrypto.psm1",
+                                           "tools/Test-RacSqlBackupRestore.ps1",
+                                           "tools/Restore-RacBackupRecovery.ps1"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacSyntheticBackupRestoreTests.cs",
+                                           "tests/RAC.Tests/RacBackupMonitorTests.cs",
+                                           "tests/RAC.Tests/RacPaperBackupIntegrityTests.cs",
+                                           "tests/RAC.Tests/PaperBackupRecoveryTests.cs"
+                                       ],
+                            "limites":  "Backup, checksum, restore isolado LocalDB e reconciliacao sintetica testados; scripts operacionais, criptografia em ambiente real, RTO/RPO e recuperacao independente permanecem pendentes."
+                        },
+                        {
+                            "id":  "43.01",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterMaturityAssessment.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterMaturityAssessmentTests.cs"
+                                       ],
+                            "limites":  "Modelo de oito niveis com criterios pendentes; sem certificacao, aceite ou promocao de maturidade."
+                        },
+                        {
+                            "id":  "43.02",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterCapabilityCatalog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterCapabilityCatalogTests.cs"
+                                       ],
+                            "limites":  "Catalogo de nove referencias de codigo; nao habilita ferramentas ou estrategias, exige homologacao humana."
+                        },
+                        {
+                            "id":  "43.03",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterValueScorecard.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterValueScorecardTests.cs"
+                                       ],
+                            "limites":  "Indicadores documentais, sem comprovar resultados financeiros, qualidade funcional ou sustentabilidade medida."
+                        },
+                        {
+                            "id":  "43.04",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterAuditTests.cs"
+                                       ],
+                            "limites":  "Auditoria documental e de IDs; falta revisao funcional e homologacao de todas as capacidades."
+                        },
+                        {
+                            "id":  "43.05",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterPriorityReview.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterPriorityReviewTests.cs"
+                                       ],
+                            "limites":  "Revisao tecnica preliminar; beneficios, prioridades, aceite e revisao periodica aguardam evidencia humana."
+                        },
+                        {
+                            "id":  "43.06",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs"
+                                       ],
+                            "limites":  "Backlog documental e rastreabilidade; faltam dependencias, responsaveis, estimativas e aceite revisados."
+                        },
+                        {
+                            "id":  "44.01",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementRegistry.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterCliMigrationTests.cs"
+                                       ],
+                            "limites":  "Cadastro local e concorrencia testados; painel Web e CI remoto nao homologados."
+                        },
+                        {
+                            "id":  "44.02",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementTriage.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterCliMigrationTests.cs",
+                                           "tests/RAC.Tests/MasterTechnicalMappingTests.cs"
+                                       ],
+                            "limites":  "Triagem heuristica com checklists historicos numerados e caminhos mapeados; cobertura historica integral, reconciliacao semantica e validacao humana pendentes."
+                        },
+                        {
+                            "id":  "44.03",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementAssessment.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterImprovementAssessmentTests.cs"
+                                       ],
+                            "limites":  "Avaliacao documental de oito criterios com pareceres declarados; evidencias reais, verificacao independente e aceite humano pendentes."
+                        },
+                        {
+                            "id":  "44.04",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementPrioritization.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterImprovementPrioritizationTests.cs"
+                                       ],
+                            "limites":  "Ordem consultiva com prioridades declaradas, dependencias por ID e deteccao de ciclos; validacao independente e aprovacao humana pendentes."
+                        },
+                        {
+                            "id":  "44.05",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementTechnologyRadar.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterImprovementTechnologyRadarTests.cs"
+                                       ],
+                            "limites":  "Radar documental com observacoes, validade e custos declarados; coleta periodica e verificacao primaria independentes pendentes, sem instalacao ou aprovacao."
+                        },
+                        {
+                            "id":  "44.06",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementPerformanceReview.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterImprovementPerformanceReviewTests.cs"
+                                       ],
+                            "limites":  "Revisao documental comparativa de observacoes declaradas, incidentes e divida tecnica; telemetria, evidencias reais e aceite independente pendentes."
+                        },
+                        {
+                            "id":  "44.07",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementExperiments.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterImprovementExperimentTests.cs"
+                                       ],
+                            "limites":  "Validacao documental consultiva de plano, reproducao de laboratorio, evidencias PAPER e revisao declarada; execucao real isolada, verificacao independente e homologacao pendentes."
+                        },
+                        {
+                            "id":  "44.08",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterDocumentGenerator.cs",
+                                           "tools/RAC.MasterCli/MasterEvidenceValidator.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDocumentGeneratorTests.cs",
+                                           "tests/RAC.Tests/MasterCliMigrationTests.cs"
+                                       ],
+                            "limites":  "Gerador C# de inventario e historico equivalente ao PowerShell no check local; fonte legada mantida para rollback e CI remoto ainda sem homologacao."
+                        },
+                        {
+                            "id":  "44.09",
+                            "codigo":  [
+                                           "src/RAC.Api/RacImprovementDashboard.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacImprovementDashboardTests.cs"
+                                       ],
+                            "limites":  "Consulta Web documental GET com acesso por perfil, sem mudanca de estado ou ativacao; falta homologacao ponta a ponta e trilha de transicoes auditavel."
+                        },
+                        {
+                            "limites":  "Validacao consultiva de transferencias; persistencia e sincronizacao operacional pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationTransferPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationTransferPolicyTests.cs"
+                                       ],
+                            "id":  "08.16.20"
+                        },
+                        {
+                            "limites":  "Preflight consultivo; transferencia persistente, identidade e homologacao operacional pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationSuccessionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationSuccessionPolicyTests.cs"
+                                       ],
+                            "id":  "08.16.22"
+                        },
+                        {
+                            "limites":  "Regressao parcial SQL e escopo; ciclo completo PAPER, recuperacao e aceite independente pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationCapacityReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationScopeRegressionTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationCapacityReaderSqlTests.cs"
+                                       ],
+                            "id":  "08.16.23"
+                        }
+                    ]
 }
