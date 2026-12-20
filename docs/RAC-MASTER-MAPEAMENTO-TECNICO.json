@@ -561,6 +561,67 @@
                                            "tests/RAC.Tests/ProductionRiskGateTests.cs"
                                        ],
                             "id":  "12.20"
+                        },
+                        {
+                            "limites":  "Memoria coletiva revisada; aprendizado continuo, drift e reproducibilidade integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs"
+                                       ],
+                            "id":  "12.05"
+                        },
+                        {
+                            "limites":  "Distribuicao consultiva por exposicao e qualidade; correlacao, liquidez e otimizacao multiativos pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs",
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs",
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs"
+                                       ],
+                            "id":  "12.11"
+                        },
+                        {
+                            "limites":  "Reconciliacao financeira; auditoria independente integral de modelos, decisoes e historico imutavel pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelIntegrityAudit.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelIntegrityAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs"
+                                       ],
+                            "id":  "12.14"
+                        },
+                        {
+                            "limites":  "Custos hipoteticos de taxa, spread e slippage; impostos, infraestrutura e custos reais incrementais pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs"
+                                       ],
+                            "id":  "12.15"
+                        },
+                        {
+                            "limites":  "Servico e valoracao patrimonial; dashboard Web integral, benchmark, custos e segregacao visual nao verificados.",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "id":  "12.17"
                         }
                     ]
 }
