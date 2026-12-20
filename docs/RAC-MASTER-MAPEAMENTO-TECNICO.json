@@ -793,6 +793,57 @@
                                            "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs"
                                        ],
                             "id":  "11.46"
+                        },
+                        {
+                            "limites":  "Noticias oficiais Fed; inteligencia macro global integrada e modelos locais pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs"
+                                       ],
+                            "id":  "13.14"
+                        },
+                        {
+                            "limites":  "Diagnostico operacional somente leitura; anomalias de modelos e bloqueios integrados pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
+                                       ],
+                            "id":  "13.18"
+                        },
+                        {
+                            "limites":  "Monitoramento operacional somente leitura; alta disponibilidade de IA e degradacao automatica pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSafetyMonitoringService.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacSafetyMonitoringRecoveryTests.cs"
+                                       ],
+                            "id":  "13.20"
+                        },
+                        {
+                            "limites":  "Fila persistente e evidencias de recuperacao PAPER; recuperacao integrada de IA e rollback pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/PaperBackupRecoveryTests.cs"
+                                       ],
+                            "id":  "13.21"
+                        },
+                        {
+                            "limites":  "Triagem consultiva de pesquisa; registro, drift, ativacao e rollback de modelos locais pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacResearchPromotionGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "id":  "13.25"
                         }
                     ]
 }
