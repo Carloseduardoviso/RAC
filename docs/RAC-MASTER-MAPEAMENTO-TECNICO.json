@@ -622,6 +622,61 @@
                                            "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
                                        ],
                             "id":  "12.17"
+                        },
+                        {
+                            "limites":  "Demanda e propostas por competencia; classes e mercados adicionais e homologacao integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationDemand.cs",
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationDemandTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs"
+                                       ],
+                            "id":  "11.06"
+                        },
+                        {
+                            "limites":  "Regimes tecnicos cripto; sessoes, leiloes e calendarios multiativos pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchMarketRegime.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchMarketRegimeTests.cs"
+                                       ],
+                            "id":  "11.08"
+                        },
+                        {
+                            "limites":  "Estimativas Binance Spot e notas manuais; consolidacao multicontas e reconciliacao integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "id":  "11.11"
+                        },
+                        {
+                            "limites":  "Limites de risco Spot consultivos; correlacao e risco multiativos por conta e classe pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs"
+                                       ],
+                            "id":  "11.14"
+                        },
+                        {
+                            "limites":  "Pesquisa historica cripto; eventos corporativos, dados multiativos point-in-time e validacao prospectiva pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "id":  "11.16"
                         }
                     ]
 }
