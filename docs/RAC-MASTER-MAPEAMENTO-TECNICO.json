@@ -1179,6 +1179,53 @@
                                            "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs"
                                        ],
                             "id":  "15.15"
+                        },
+                        {
+                            "limites":  "Registro organizacional e ciclo de homologacao; memoria integrada de competencias e delegacoes pendente.",
+                            "codigo":  [
+                                           "src/RAC.Domain/RacOrganizationMember.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/OrganizationRegistrySqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs"
+                                       ],
+                            "id":  "15.11"
+                        },
+                        {
+                            "limites":  "Contagem de motivos de rejeicao; alertas e reincidencia temporal integrada pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs"
+                                       ],
+                            "id":  "15.18"
+                        },
+                        {
+                            "limites":  "Historico e proveniencia com controle de evidencias repetidas; resumos, retencao e arquivamento pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs"
+                                       ],
+                            "id":  "15.19"
+                        },
+                        {
+                            "limites":  "Persistencia de memoria e revogacao de credenciais de homologacao; desligamento definitivo e retencao integrada pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryRecoverySqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs"
+                                       ],
+                            "id":  "15.28"
                         }
                     ]
 }
