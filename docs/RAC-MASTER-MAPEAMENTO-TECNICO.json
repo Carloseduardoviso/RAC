@@ -4812,6 +4812,42 @@
                                            "tests/RAC.Tests/RacSqlConnectionSecretTests.cs"
                                        ],
                             "limites":  "Web com autenticacao e verificacao documental; PWA, acessibilidade, fluxo do proprietario e homologacao dos endpoints ainda pendentes."
+                        },
+                        {
+                            "id":  "40.06",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/MasterAuditTests.cs"
+                                       ],
+                            "limites":  "Somente rastreabilidade de lacunas no backlog e auditoria documental; sem responsaveis, estimativas, dependencias de dominio, testes de aceite e homologacao funcional confirmada. Nao comprova implementacao integral."
+                        },
+                        {
+                            "id":  "41.06",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/MasterAuditTests.cs"
+                                       ],
+                            "limites":  "Somente rastreabilidade de lacunas no backlog e auditoria documental; sem responsaveis, estimativas, dependencias de dominio, testes de aceite e homologacao funcional confirmada. Nao comprova implementacao integral."
+                        },
+                        {
+                            "id":  "42.06",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/MasterAuditTests.cs"
+                                       ],
+                            "limites":  "Somente rastreabilidade de lacunas no backlog e auditoria documental; sem responsaveis, estimativas, dependencias de dominio, testes de aceite e homologacao funcional confirmada. Nao comprova implementacao integral."
                         }
                     ]
 }
