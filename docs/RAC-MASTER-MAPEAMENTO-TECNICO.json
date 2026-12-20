@@ -2860,15 +2860,18 @@
                                            "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
                                            "src/RAC.Application/ProductionRiskGate.cs",
                                            "src/RAC.Application/RacResearchPromotionGate.cs",
-                                           "src/RAC.Application/ResearchDecisionAbstention.cs"
+                                           "src/RAC.Application/ResearchDecisionAbstention.cs",
+                                           "src/RAC.Application/ResearchAbstentionAudit.cs",
+                                           "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs"
                                        ],
                             "testes":  [
                                            "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
                                            "tests/RAC.Tests/ProductionRiskGateTests.cs",
                                            "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
-                                           "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs"
+                                           "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs",
+                                           "tests/RAC.Tests/ResearchAbstentionAuditTests.cs"
                                        ],
-                            "limites":  "Abstencao integrada ao gate consultivo de pesquisa por calibracao, evidencia e revisao independente; 18 testes direcionados aprovados. Fluxo operacional, persistencia de auditoria e aceite independente pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao no gate consultivo e auditoria offline com SHA-256 de entrada, relatorio JSON sem sobrescrita e 27 testes direcionados aprovados. Verificacao independente de origem, persistencia operacional e aceite humano pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",

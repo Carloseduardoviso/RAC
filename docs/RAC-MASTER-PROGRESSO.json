@@ -17148,13 +17148,16 @@
         "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
-        "src/RAC.Application/ResearchDecisionAbstention.cs"
+        "src/RAC.Application/ResearchDecisionAbstention.cs",
+        "src/RAC.Application/ResearchAbstentionAudit.cs",
+        "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs"
       ],
       "testesMapeados": [
         "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
-        "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs"
+        "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionAuditTests.cs"
       ],
       "evidenciasDocumentais": [
         "docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md",
@@ -17163,10 +17166,13 @@
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
         "src/RAC.Application/ResearchDecisionAbstention.cs",
+        "src/RAC.Application/ResearchAbstentionAudit.cs",
+        "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs",
         "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
-        "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs"
+        "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionAuditTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
