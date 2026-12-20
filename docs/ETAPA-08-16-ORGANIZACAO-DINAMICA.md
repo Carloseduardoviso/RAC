@@ -192,3 +192,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.06 - regressao de validade de homologacao
 - Testes direcionados verificam estados invalidos, expiracao malformada e preservacao da data registrada. Sem ativacao de agentes. Treinamento e homologacao de novos agentes permanecem pendentes.
+
+## Incremento 08.16.07 - validacao de metricas
+- Reutilizada politica RacLeadershipPerformance. Testes de limites rejeitam entregas inconsistentes, custos negativos e orcamento zero. Persistencia de evidencias, demanda e integracao operacional permanecem pendentes.
