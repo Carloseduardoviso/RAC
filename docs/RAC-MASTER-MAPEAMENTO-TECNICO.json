@@ -2703,6 +2703,231 @@
                                            "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
                                        ],
                             "limites":  "Gates consultivos; ativacao supervisionada por modulo e rollback pendentes."
+                        },
+                        {
+                            "id":  "23.01",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs",
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+                                       ],
+                            "limites":  "Stress de liquidez e politicas consultivas de capital; deteccao antecipativa validada de crise pendente."
+                        },
+                        {
+                            "id":  "23.03",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs"
+                                       ],
+                            "limites":  "Gates de risco e estresse PAPER; cobertura prospectiva de contraparte, proventos e regulacao pendente."
+                        },
+                        {
+                            "id":  "23.04",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentIndividualMemoryHttpTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs"
+                                       ],
+                            "limites":  "Compartilhamento e revisao de memoria; agregacao independente de analises divergentes pendente."
+                        },
+                        {
+                            "id":  "23.05",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs"
+                                       ],
+                            "limites":  "Autorizacao de memoria e mensagens de agentes; fluxo departamental completo pendente."
+                        },
+                        {
+                            "id":  "23.06",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Historico, revisao e verificacao de fontes; controle de independencia de pareceres pendente."
+                        },
+                        {
+                            "id":  "23.07",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs",
+                                           "src/RAC.Infrastructure/FinancialRssParser.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs",
+                                           "tests/RAC.Tests/FinancialRssParserTests.cs"
+                                       ],
+                            "limites":  "Noticias oficiais Fed e RSS; macroeconomia global multi-fonte pendente."
+                        },
+                        {
+                            "id":  "23.12",
+                            "codigo":  [
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs",
+                                           "src/RAC.Application/ResearchMarketRegime.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ResearchMarketRegimeTests.cs"
+                                       ],
+                            "limites":  "Diagnosticos operacionais e regimes de mercado; anomalias financeiras validadas e controle de falsos positivos pendentes."
+                        },
+                        {
+                            "id":  "23.16",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacIndividualMemoryReaderSqlTests.cs"
+                                       ],
+                            "limites":  "Memoria episodica e historico de registros; biblioteca temporal integrada ao Brain pendente."
+                        },
+                        {
+                            "id":  "23.17",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+                                       ],
+                            "limites":  "Historico de memoria e registros financeiros PAPER; dados historicos completos point-in-time pendentes."
+                        },
+                        {
+                            "id":  "23.19",
+                            "codigo":  [
+                                           "src/RAC.Application/DanielMarketDiscovery.cs",
+                                           "src/RAC.Application/ResearchMarketRegime.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+                                           "tests/RAC.Tests/ResearchMarketRegimeTests.cs"
+                                       ],
+                            "limites":  "Descoberta Spot e regime de mercado; previsao probabilistica integrada de oportunidades pendente."
+                        },
+                        {
+                            "id":  "23.24",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Gates deterministas e revisao consultiva; confianca calibrada de previsoes e bloqueio integrado pendentes."
+                        },
+                        {
+                            "id":  "23.25",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentIndividualMemoryHttpTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs"
+                                       ],
+                            "limites":  "Compartilhamento e revisao versionada de memoria; intercambio organizacional integral pendente."
+                        },
+                        {
+                            "id":  "23.26",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs"
+                                       ],
+                            "limites":  "Licoes de memoria, revisao e autorizacao; distribuicao interequipe revogavel integrada pendente."
+                        },
+                        {
+                            "id":  "23.27",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs"
+                                       ],
+                            "limites":  "Auditoria financeira e diagnosticos de rentabilidade; benchmarking completo liquido ajustado ao risco pendente."
+                        },
+                        {
+                            "id":  "23.30",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Gates consultivos; ativacao modular humana, monitoramento e rollback pendentes."
                         }
                     ]
 }
