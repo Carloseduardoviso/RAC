@@ -253,3 +253,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - limite transacional opt-in
 - Provisionamento com teto explicito de membros sob bloqueio existente; replay idempotente preservado. Caminho legado sem teto permanece. Limite declarado nao autenticado, reserva de unidades e teste concorrente especifico pendentes.
+
+## Incremento 08.16.21 - concorrencia de capacidade
+- Oito propostas distintas disputam uma vaga em SQL isolado; verifica uma inclusao e historico correspondente. Teto opt-in; reserva de unidades e autorizacao autenticada pendentes.

@@ -34,8 +34,22 @@ public sealed class RacOrganizationCapacityReaderSqlTests
             Assert.Equal(0,result.CandidateCount);
             Assert.False(result.TradingAuthorized);
             Assert.True((await reader.EvaluateAsync(limits,evidence,now,101,default)).OwnerApprovalRequired);
-            Assert.Equal(22,await db.OrganizationMembers.CountAsync());
-            Assert.Equal(22,await db.OrganizationLifecycle.CountAsync());
+            async Task<bool> Attempt(int index)
+            {
+                try
+                {
+                    return await new RacOrganizationProvisioningStore(factory)
+                        .RegisterWithinCapacityAsync("virtual-race-"+index,"Race "+index,"MARKET_DISCOVERY",23,default);
+                }
+                catch(InvalidOperationException ex) when(ex.Message=="Organization capacity exhausted.")
+                {
+                    return false;
+                }
+            }
+            var results=await Task.WhenAll(Enumerable.Range(0,8).Select(Attempt));
+            Assert.Single(results.Where(x=>x));
+            Assert.Equal(23,await db.OrganizationMembers.CountAsync());
+            Assert.Equal(23,await db.OrganizationLifecycle.CountAsync());
             Assert.Empty(await db.TestnetOrders.ToListAsync());
         }
         finally
