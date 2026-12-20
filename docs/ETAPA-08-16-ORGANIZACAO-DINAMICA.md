@@ -198,3 +198,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.08 - limites de escalonamento
 - Testes adicionais de capacidade maxima e demanda ja coberta por agentes pendentes. Politica consultiva existente preservada. Reserva persistente, agentes temporarios e integracao operacional permanecem pendentes.
+
+## Incremento 08.16.09 - politica consultiva de drenagem
+- Bloqueia recomendacao de desativacao com tarefas pendentes, posicoes abertas ou evidencia ausente. Protege lideres fundadores. Integracao SQL, autenticacao da evidencia, reativacao e substituicao permanecem pendentes.
