@@ -21,6 +21,8 @@ public static class RacAgentDelegationPreflight
         ArgumentNullException.ThrowIfNull(proposal);
         if (!IsIdentifier(proposal.TaskId) || !IsIdentifier(proposal.ScopeId))
             return new("INVALID_SCOPE", false);
+        if (proposal.ExpiresAt == DateTimeOffset.MaxValue)
+            return new("SCOPE_EXPIRY_REQUIRED", false);
         if (proposal.ExpiresAt <= now)
             return new("EXPIRED", false);
         if (!Known(proposal.Requester) || !Known(proposal.Recipient) || !Known(proposal.RiskReviewer))

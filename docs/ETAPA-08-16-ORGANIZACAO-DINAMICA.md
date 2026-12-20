@@ -225,3 +225,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.17 - identidade de departamentos
 - Limites de identidade e nome, rejeicao de caracteres de controle e fusao de identidades equivalentes. Persistencia SQL e autorizacao permanecem pendentes.
+
+## Incremento 08.16.18 - expiracao de delegacao
+- Preflight rejeita sentinela de validade ilimitada. Prazo maximo configuravel, autenticacao, persistencia e atribuicao efetiva continuam pendentes.

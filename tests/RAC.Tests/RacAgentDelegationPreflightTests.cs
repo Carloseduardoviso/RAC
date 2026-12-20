@@ -79,4 +79,13 @@ public sealed class RacAgentDelegationPreflightTests
         Assert.Equal("EXPIRED", Evaluate(Sample() with { ExpiresAt = Now.AddSeconds(-1) }, Now).Reason);
         Assert.Equal("INVALID_SCOPE", Evaluate(Sample() with { ScopeId = new string('a', 81) }, Now).Reason);
     }
+    [Fact]
+    public void RejectsUnboundedDelegationExpiry()
+    {
+        var result = Evaluate(Sample() with { ExpiresAt = DateTimeOffset.MaxValue }, Now);
+        Assert.Equal("SCOPE_EXPIRY_REQUIRED", result.Reason);
+        Assert.False(result.CanSubmitForReview);
+        Assert.False(result.GrantsPermission);
+        Assert.False(result.TradingAuthorized);
+    }
 }
