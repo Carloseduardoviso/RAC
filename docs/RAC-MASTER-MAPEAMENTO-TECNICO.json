@@ -419,6 +419,20 @@
                                            "tests/RAC.Tests/RafaelAllocationCapacityTests.cs"
                                        ],
                             "limites":  "Distribuicao consultiva por agente com limites; estrategia, classe, conta e integracao operacional pendentes."
+                        },
+                        {
+                            "id":  "13.05",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacIntegratedMemorySqlTests.cs"
+                                       ],
+                            "limites":  "Memoria SQL individual e coletiva, proveniencia e autorizacao parciais; RAG vetorial, embeddings e retencao integral pendentes."
                         }
                     ]
 }
