@@ -2872,7 +2872,10 @@
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
+                                           "src/RAC.Api/RacResearchCustodyReceiptWorker.cs",
+                                           "src/RAC.Infrastructure/RacResearchCustodyReceiptStore.cs",
                                            "src/RAC.Api/RacResearchCustodyAlertPublisher.cs",
+                                           "src/RAC.Application/RacResearchCustodyReceipt.cs",
                                            "src/RAC.Application/RacResearchCustodyNotice.cs",
                                            "src/RAC.Api/RacResearchCustodyHistory.cs",
                                            "src/RAC.Api/RacResearchCustodyMonitor.cs",
@@ -2892,12 +2895,13 @@
                                            "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
+                                           "tests/RAC.Tests/ResearchAbstentionCustodyReceiptTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyAlertTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyHistoryTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyMonitorTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"
                                        ],
-                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 132 testes direcionados aprovados, incluindo CLI offline, API protegida, Worker, historico consultivo local e entrega idempotente a caixas de Ana/Carlos, desativados por padrao. Provisionamento de chaves/ancoras, validacao de falhas fisicas, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 135 testes direcionados aprovados, incluindo entrega idempotente e recibo de leitura tecnica das caixas de Ana/Carlos, desativados por padrao. Provisionamento de chaves/ancoras, validacao de falhas fisicas, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",

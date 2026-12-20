@@ -18,6 +18,12 @@ public sealed class RacAgentMessageStore(IDbContextFactory<RacDbContext> factory
             if(message.Id!=expected.Id || message.CorrelationId!=expected.CorrelationId)
                 throw new ArgumentException("Invalid custody notice identity.");
         }
+        if(message.Kind==RacMessageKind.CustodyReceipt)
+        {
+            var receipt=System.Text.Json.JsonSerializer.Deserialize<RacResearchCustodyReceipt>(message.Content)!;
+            if(message.Id!=receipt.BuildMessage(message.CreatedUtc).Id)
+                throw new ArgumentException("Invalid custody receipt identity.");
+        }
         return new RacAgentMessageRecord
         {
             Id = message.Id, CorrelationId = message.CorrelationId,
@@ -29,6 +35,7 @@ public sealed class RacAgentMessageStore(IDbContextFactory<RacDbContext> factory
 
     public async Task<bool> SaveAsync(RacAgentMessage message, CancellationToken ct)
     {
+        if(message.Kind==RacMessageKind.CustodyReceipt)throw new ArgumentException("Use source-validated custody receipt store.");
         var row = Validate(message);
         await using var db = await factory.CreateDbContextAsync(ct);
         await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);

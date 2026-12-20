@@ -245,3 +245,26 @@ Entrega significa armazenamento na caixa, nao leitura ou confirmacao humana.
 Cursor/historico locais nao sao autenticados; reconfiguracao e recuperacao
 administrativa dependem de homologacao. Consumo pelos agentes, confirmacao
 de leitura, chaves/ancoras independentes e aceite continuam pendentes.
+
+### Recibo de leitura tecnica das caixas (20/12/2026)
+
+ResearchCustody:ReceiptsEnabled false por padrao, exige cadeia de flags de
+entrega ativa. Worker consulta ate 50 avisos pendentes por caixa (ana/carlos)
+a cada 60 segundos. Leitura tecnica valida aviso original persistido,
+identidade, destinatario e hash do conteudo. Recibo CustodyReceipt tem
+remetente explicito research-custody-reader, destinatario da caixa, ID
+deterministico, correlacao e instante real de processamento. Transacao
+serializavel grava recibo em AgentMessages existente, sem migration.
+Salvamento generico de recibos rejeitado; consulta verifica original e
+recibo associado, rejeita conflito/adulteracao e data futura.
+GET /api/ana/research/custody-receipt/{noticeId} protegido por RacRiskReviewer,
+no-store, PENDING ou TECHNICALLY_READ, sem rotas de escrita. Sempre
+HumanReviewRequired=true, TradingAuthorized=false. Recibo e processamento
+automatico, nao leitura humana nem raciocinio/parecer independente de agente.
+135 testes direcionados aprovados, incluindo SQL LocalDB temporario criado
+e excluido sem migrations, tres recibos unicos, destinatario incorreto,
+reinicio, tentativa de recibo generico e adulteracao detectada na consulta.
+Metadados de autorizacao GET validados; sem homologacao HTTP em producao.
+A fila usa correlacao de recibos existentes; adulteracao direta no banco
+pode exigir auditoria da consulta individual. Revisao humana, tratamento
+independente pelos agentes e homologacao operacional continuam pendentes.
