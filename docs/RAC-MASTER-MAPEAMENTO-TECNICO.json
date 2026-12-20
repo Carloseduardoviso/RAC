@@ -503,6 +503,64 @@
                                            "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs"
                                        ],
                             "id":  "12.19"
+                        },
+                        {
+                            "limites":  "Feed oficial e parsing; cobertura macroeconomica ampla e dados point-in-time pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs",
+                                           "src/RAC.Infrastructure/FinancialRssParser.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs",
+                                           "tests/RAC.Tests/FinancialRssParserTests.cs"
+                                       ],
+                            "id":  "12.08"
+                        },
+                        {
+                            "limites":  "Limites e avaliacao de risco; reserva financeira e integracao operacional integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs"
+                                       ],
+                            "id":  "12.12"
+                        },
+                        {
+                            "limites":  "Diagnostico consultivo e recuperacao PAPER; retreinamento e revalidacao integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs"
+                                       ],
+                            "id":  "12.13"
+                        },
+                        {
+                            "limites":  "Triagem de pesquisa sem autorizacao financeira; ciclo versionado, monitoramento e rollback pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacResearchPromotionGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "id":  "12.16"
+                        },
+                        {
+                            "limites":  "Controles consultivos e bloqueios de risco; ativacao progressiva por conta e estrategia nao homologada.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs"
+                                       ],
+                            "id":  "12.20"
                         }
                     ]
 }
