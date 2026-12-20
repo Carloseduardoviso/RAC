@@ -8299,6 +8299,153 @@
                                            "tests/RAC.Tests/RafaelCapitalDistributionTests.cs"
                                        ],
                             "limites":  "Custos e stress hipoteticos de mercado em PAPER; liquidez executavel por tamanho, slippage, fills, latencia, impacto e SOR NAO integrados."
+                        },
+                        {
+                            "id":  "20.10",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Experimentos reprodutiveis e diagnosticos de risco PAPER existem; inferencia causal institucional sobre juros, noticias, exposicao, execucao e resultados NAO implementada."
+                        },
+                        {
+                            "id":  "20.11",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Infrastructure/ResearchTitleEvidence.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
+                                           "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
+                                       ],
+                            "limites":  "Replay, proveniencia e confiabilidade de fontes existentes; hipoteses causais com controle de confundidores, sensibilidade e validacao point-in-time NAO homologadas."
+                        },
+                        {
+                            "id":  "20.12",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs"
+                                       ],
+                            "limites":  "Identidade e plano de pesquisa por experimento presentes; Strategy DNA permanente com responsavel, status por versao, mercado, ambiente e parametros NAO integrado."
+                        },
+                        {
+                            "id":  "20.13",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Replay de experimento e proveniencia de pesquisa; genealogia genetica, ancestrais imutaveis, dataset, codigo, aprovacoes e rollback NAO implementados."
+                        },
+                        {
+                            "id":  "20.16",
+                            "codigo":  [
+                                           "src/RAC.Api/Security/RacAgentAuthentication.cs",
+                                           "src/RAC.Api/Security/RacAuthentication.cs",
+                                           "src/RAC.Api/Security/RacDataProtection.cs",
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacSqlConnectionSecret.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/AuthenticationModelTests.cs",
+                                           "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+                                           "tests/RAC.Tests/RacCsrfHttpTests.cs",
+                                           "tests/RAC.Tests/RacDataProtectionTests.cs",
+                                           "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Historico e revisao de memoria com controles de acesso; retencao, expiracao, arquivamento e eliminacao seletiva por categoria legal/financeira NAO homologados."
                         }
                     ]
 }
