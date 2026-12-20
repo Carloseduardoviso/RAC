@@ -4440,6 +4440,124 @@
                                            "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
                                        ],
                             "limites":  "Historico de memoria, auditoria de eventos financeiros e conciliacao PAPER; correlacao de incidentes tecnicos e financeiros pendente."
+                        },
+                        {
+                            "id":  "24.06",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterAudit.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterAuditTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs"
+                                       ],
+                            "limites":  "Auditoria de IDs e relatorio documental de lacunas existentes; consolidacao por responsavel, estimativas, aceite e homologacao de IA avancada nao comprovados."
+                        },
+                        {
+                            "id":  "25.06",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/RacAgentIndividualMemoryHttpTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryRecoverySqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+                                           "tests/RAC.Tests/RacIndividualMemoryRecoverySqlTests.cs"
+                                       ],
+                            "limites":  "Historico, recuperacao e backlog tecnico de memoria cognitiva; deduplicacao integral, responsaveis, estimativas e homologacao ausentes."
+                        },
+                        {
+                            "id":  "26.06",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs",
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Saude financeira, auditabilidade PAPER e rastreio documental; cobertura multiclasse, impostos e homologacao financeira ausentes."
+                        },
+                        {
+                            "id":  "27.06",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Api/Services/RacTestnetExecutor.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/MiguelPositionReconciliation.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "src/RAC.Infrastructure/BinanceSpotAccountClient.cs",
+                                           "src/RAC.Infrastructure/TestnetExecutionPolicy.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/BinanceSpotWalletTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/MiguelPositionReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs",
+                                           "tests/RAC.Tests/TestnetExecutorTests.cs",
+                                           "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+                                       ],
+                            "limites":  "Conector Binance Spot e reconciliacao PAPER parcialmente mapeados; acesso as demais corretoras, responsabilidades, testes E2E e homologacao pendentes."
+                        },
+                        {
+                            "id":  "28.06",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ResearchMarketRegime.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchMarketRegimeTests.cs"
+                                       ],
+                            "limites":  "Avaliacao de estrategias e walk-forward PAPER existentes; fatores, smart beta, datasets oficiais e homologacao nao demonstrados."
                         }
                     ]
 }
