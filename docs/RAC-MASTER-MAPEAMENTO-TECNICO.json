@@ -1848,6 +1848,172 @@
                                            "tests/RAC.Tests/ResearchLicenseMetadataTests.cs"
                                        ],
                             "limites":  "Inventario, planejamento de experimentos e metadados de licenca; laboratorio integrado pendente."
+                        },
+                        {
+                            "id":  "19.01",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Metricas de desempenho, competencias e gates consultivos; meta-inteligencia integrada temporal pendente."
+                        },
+                        {
+                            "id":  "19.04",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs"
+                                       ],
+                            "limites":  "Diagnostico de falhas e desempenho; encaminhamento automatizado para treinamento University e Brain pendente."
+                        },
+                        {
+                            "id":  "19.06",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Planejamento, walk-forward e replay; motor genetico e evolucao automatizada isolada pendentes."
+                        },
+                        {
+                            "id":  "19.08",
+                            "codigo":  [
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+                                       ],
+                            "limites":  "Capacidade de alocacao e saude financeira; identificacao integrada de capital ocioso pendente."
+                        },
+                        {
+                            "id":  "19.09",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Valoracao Spot e diagnosticos PAPER de rentabilidade e liquidez; comparacao multiclasse pendente."
+                        },
+                        {
+                            "id":  "19.18",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs"
+                                       ],
+                            "limites":  "Metricas de lideranca e politica de contratacao; inteligencia de talentos integrada pendente."
+                        },
+                        {
+                            "id":  "19.19",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacOrganizationSuccessionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationSuccessionPolicyTests.cs"
+                                       ],
+                            "limites":  "Desempenho de funcoes e sucessao consultiva; mapeamento completo de talentos e carga pendente."
+                        },
+                        {
+                            "id":  "19.20",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs"
+                                       ],
+                            "limites":  "Fila de tarefas, orcamento e proposta de provisionamento; equipe temporaria completa com revogacao pendente."
+                        },
+                        {
+                            "id":  "19.21",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelIntegrityAudit.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs",
+                                           "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Infrastructure/ResearchTitleEvidence.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelIntegrityAuditTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
+                                           "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
+                                       ],
+                            "limites":  "Auditoria de agentes, financeiro e fontes; qualidade integrada multissistema pendente."
+                        },
+                        {
+                            "id":  "19.28",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs"
+                                       ],
+                            "limites":  "Inventario e metadados de licencas e experimentos; radar tecnologico sistematico pendente."
+                        },
+                        {
+                            "id":  "19.30",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Gates consultivos de risco e pesquisa; ativacao controlada por modulo pendente."
                         }
                     ]
 }
