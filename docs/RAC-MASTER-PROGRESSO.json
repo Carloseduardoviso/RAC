@@ -5,7 +5,7 @@
   "politica": "Universo exclusivo de requisitos de expansao; mapeamento e checkbox nao comprovam implementacao nem homologacao. Historico fora do denominador. Nenhuma autorizacao operacional.",
   "totalRequisitos": 534,
   "checklistMarcado": 2,
-  "codigoETestesMapeados": 417,
+  "codigoETestesMapeados": 422,
   "homologados": 0,
   "percentualGlobalDisponivel": false,
   "requisitos": [
@@ -6442,22 +6442,42 @@
       "id": "16.03",
       "etapa": 16,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/RacCollectiveMemoryReview.cs",
+        "src/RAC.Application/RacLeadershipPerformance.cs",
+        "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+        "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+        "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+        "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+        "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md"
+        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md",
+        "src/RAC.Application/RacCollectiveMemoryReview.cs",
+        "src/RAC.Application/RacLeadershipPerformance.cs",
+        "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+        "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+        "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs",
+        "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+        "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+        "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -6577,22 +6597,38 @@
       "id": "16.08",
       "etapa": 16,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/RacLeadershipPerformance.cs",
+        "src/RAC.Application/ResearchFailureDiagnostics.cs",
+        "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+        "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+        "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md"
+        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md",
+        "src/RAC.Application/RacLeadershipPerformance.cs",
+        "src/RAC.Application/ResearchFailureDiagnostics.cs",
+        "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+        "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs",
+        "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+        "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -6753,22 +6789,38 @@
       "id": "16.14",
       "etapa": 16,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/ProductionRiskGate.cs",
+        "src/RAC.Application/RacResearchPromotionGate.cs",
+        "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+        "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+        "tests/RAC.Tests/ProductionRiskGateTests.cs",
+        "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md"
+        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md",
+        "src/RAC.Application/ProductionRiskGate.cs",
+        "src/RAC.Application/RacResearchPromotionGate.cs",
+        "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+        "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+        "tests/RAC.Tests/ProductionRiskGateTests.cs",
+        "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tools/RAC.MasterCli/MasterDependencyInventory.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -6776,22 +6828,56 @@
       "id": "16.15",
       "etapa": 16,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/MiguelFinancialAudit.cs",
+        "src/RAC.Application/RacLeadershipPerformance.cs",
+        "src/RAC.Infrastructure/MiguelAuditReader.cs",
+        "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+        "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+        "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+        "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs",
+        "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+        "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+        "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+        "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+        "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+        "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+        "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+        "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md"
+        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md",
+        "src/RAC.Application/MiguelFinancialAudit.cs",
+        "src/RAC.Application/RacLeadershipPerformance.cs",
+        "src/RAC.Infrastructure/MiguelAuditReader.cs",
+        "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+        "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+        "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+        "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs",
+        "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+        "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+        "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+        "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+        "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+        "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+        "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+        "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+        "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+        "tools/RAC.MasterCli/MasterDependencyInventory.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -6799,22 +6885,30 @@
       "id": "16.16",
       "etapa": 16,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "tools/RAC.MasterCli/MasterAudit.cs",
+        "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/MasterAuditTests.cs",
+        "tests/RAC.Tests/MasterDependencyInventoryTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md"
+        "docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md",
+        "tests/RAC.Tests/MasterAuditTests.cs",
+        "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+        "tools/RAC.MasterCli/MasterAudit.cs",
+        "tools/RAC.MasterCli/MasterDependencyInventory.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
