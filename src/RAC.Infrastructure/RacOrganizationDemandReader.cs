@@ -30,13 +30,12 @@ public sealed class RacOrganizationDemandReader(IDbContextFactory<RacDbContext> 
             .GroupBy(x=>new {x.Specialist,x.Leader})
             .Select(g=>new {g.Key.Specialist,g.Key.Leader,Count=g.Count()})
             .ToListAsync(ct);
-        var members=await db.OrganizationMembers.AsNoTracking()
-            .Select(x=>new RacOrganizationDemand.Member(x.Id,x.Role,x.State,x.Asset))
-            .ToListAsync(ct);
+        var registry=await db.OrganizationMembers.AsNoTracking().ToListAsync(ct);
+        var members=registry.Select(x=>new RacOrganizationDemand.Member(x.Id,x.Role,x.State,x.Asset)).ToList();
         var reports=new List<RacOrganizationDemand.Workload>();
         foreach(var task in tasks)
         {
-            var specialist=RacOrganization.Specialists.SingleOrDefault(x=>x.Id==task.Specialist && x.ReportsTo==task.Leader)
+            var specialist=registry.SingleOrDefault(x=>x.Id==task.Specialist && x.ReportsTo==task.Leader && x.State=="REGISTERED" && RacOrganization.Specialists.Any(y=>y.Role==x.Role))
                 ?? throw new InvalidOperationException("Unknown task routing.");
             reports.Add(new(specialist.Role,null,task.Count,capacityPerSpecialist,"tasks:"+specialist.Id));
         }

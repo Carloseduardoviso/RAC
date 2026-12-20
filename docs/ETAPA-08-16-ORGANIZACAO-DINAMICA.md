@@ -213,3 +213,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.13 - validacao persistente no provisionamento
 - Validador existente aplicado ao grafo SQL com novo membro dentro da transacao de provisionamento. Alteracoes de cargos e supervisores ainda requerem fluxo proprio.
+
+## Incremento 08.16.14 - demanda por cadastro persistente
+- Leitura de tarefas usa identidade, supervisor e estado do cadastro SQL, preservando competencias de especialistas existentes. Agentes pendentes nao recebem roteamento. Custo-beneficio e evidencia persistente ainda pendentes.
