@@ -4341,6 +4341,105 @@
                                            "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
                                        ],
                             "limites":  "Comparacoes de estrategia shadow e valoracao Spot; Portfolio Genetic Lab e comparacao patrimonial com caixa completa pendentes."
+                        },
+                        {
+                            "id":  "42.01",
+                            "codigo":  [
+                                           "src/RAC.Domain/RacOrganizationMember.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterAuditTests.cs",
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/OrganizationRegistrySqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs"
+                                       ],
+                            "limites":  "Registro de agentes, dependencias e Master Plan; Capability Registry unico de funcionalidades, donos e versoes nao homologado."
+                        },
+                        {
+                            "id":  "42.02",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterProjectCoverage.cs",
+                                           "tools/RAC.MasterCli/Program.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyCoverageTests.cs",
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+                                       ],
+                            "limites":  "Proveniencia e inventario de projetos; Data Contract Registry central, validacao de schema e politica de compatibilidade pendentes."
+                        },
+                        {
+                            "id":  "42.03",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs",
+                                           "tools/RAC.MasterCli/MasterProjectCoverage.cs",
+                                           "tools/RAC.MasterCli/Program.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyCoverageTests.cs",
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs"
+                                       ],
+                            "limites":  "Inventario local de dependencias e lacunas; deteccao de ciclos no grafo de runtime, redundancia e simplificacao arquitetural pendentes."
+                        },
+                        {
+                            "id":  "42.04",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Fila persistida de tarefas e orcamento computacional; agendamento por mercado e prioridades com preempcao e limites pendente."
+                        },
+                        {
+                            "id":  "42.05",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Historico de memoria, auditoria de eventos financeiros e conciliacao PAPER; correlacao de incidentes tecnicos e financeiros pendente."
                         }
                     ]
 }
