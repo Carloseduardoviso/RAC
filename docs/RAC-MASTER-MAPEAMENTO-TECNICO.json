@@ -5655,6 +5655,93 @@
                                            "tests/RAC.Tests/TestnetMvp121Tests.cs"
                                        ],
                             "limites":  "Politicas de bloqueio por risco e ambiente existentes; lista permitida de classes/ativos por carteira e capacidades homologadas por instituicao NAO implementadas."
+                        },
+                        {
+                            "id":  "11.38",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperRisk.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRiskDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs"
+                                       ],
+                            "limites":  "Alocacao consultiva e controles de risco PAPER; objetivos, estrategias, horizonte e autonomia por carteira persistida NAO implementados."
+                        },
+                        {
+                            "id":  "11.41",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperRisk.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/TestnetExecutionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRiskDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/TestnetMvp121Tests.cs"
+                                       ],
+                            "limites":  "Gates de pesquisa e bloqueios financeiros existentes; modos de gestao por carteira, perfis e autorizacao de execucao individual NAO homologados."
+                        },
+                        {
+                            "id":  "11.42",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/PaperRisk.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/PaperRiskDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs"
+                                       ],
+                            "limites":  "Propostas de alocacao e gates de capital consultivos; reinvestimento automatico opt-in por carteira, saldo liquidado e reserva NAO implementados."
+                        },
+                        {
+                            "id":  "11.43",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Application/PaperRisk.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/PaperRiskDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs"
+                                       ],
+                            "limites":  "Estimativas PAPER de custo e risco; substituicao autonoma por carteira, margem liquida, fluxo de aprovacao e veto de risco integrado NAO implementados."
+                        },
+                        {
+                            "id":  "11.44",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/MiguelPositionReconciliation.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "src/RAC.Infrastructure/BinanceSpotAccountClient.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/BinanceSpotWalletTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/MiguelPositionReconciliationTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Conciliacao de conta Binance Spot e valoracao consultiva; agregacao multiinstituicao, segregacao de ambientes e dupla contagem NAO implementados."
                         }
                     ]
 }
