@@ -49,6 +49,16 @@ public sealed class RacOrganizationComputeReservationSqlTests
             Assert.False(await recovered.OrganizationMembers.AnyAsync(x=>x.Id=="virtual-atomic-rejected"));
             Assert.False(await recovered.OrganizationLifecycle.AnyAsync(x=>x.MemberId=="virtual-atomic-rejected"));
             Assert.Equal(8L,await recovered.OrganizationComputeReservations.SumAsync(x=>x.Units));
+            async Task<bool> AtomicAttempt(int index)
+            {
+                try { return await new RacOrganizationProvisioningStore(factory).RegisterWithReservationAsync("virtual-atomic-race-"+index,"Atomic race "+index,"AUDIT",100,1,9,default); }
+                catch(InvalidOperationException ex) when(ex.Message=="Compute ceiling exhausted.") { return false; }
+            }
+            var atomicResults=await Task.WhenAll(Enumerable.Range(0,8).Select(AtomicAttempt));
+            Assert.Single(atomicResults,x=>x);
+            Assert.Equal(1,await recovered.OrganizationMembers.CountAsync(x=>x.Id.StartsWith("virtual-atomic-race-")));
+            Assert.Equal(1,await recovered.OrganizationLifecycle.CountAsync(x=>x.MemberId.StartsWith("virtual-atomic-race-")));
+            Assert.Equal(9L,await recovered.OrganizationComputeReservations.SumAsync(x=>x.Units));
             Assert.Empty(await recovered.TestnetOrders.ToListAsync());
         }
         finally

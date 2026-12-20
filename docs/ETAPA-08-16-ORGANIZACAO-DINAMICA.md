@@ -274,3 +274,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - provisionamento atomico opt-in
 - Cadastro, historico e reserva na mesma transacao; rejeicao sem cadastro parcial e replay consistente. Caminhos legados, teto declarado, autorizacao e liberacao pendentes.
+
+## Incremento 08.16.21 - concorrencia atomica
+- Oito provisionamentos disputam uma unidade; verifica cadastro, historico e reserva sem registros parciais. Teto declarado e integracao operacional pendentes.
