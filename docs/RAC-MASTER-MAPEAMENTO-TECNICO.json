@@ -2864,9 +2864,11 @@
                                            "src/RAC.Application/ResearchAbstentionAudit.cs",
                                            "src/RAC.Application/ResearchAbstentionAuditVerification.cs",
                                            "src/RAC.Application/ResearchAbstentionAuditAttestation.cs",
+                                           "src/RAC.Application/ResearchAbstentionTrustedRegistry.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
-                                           "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs"
+                                           "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
+                                           "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs"
                                        ],
                             "testes":  [
                                            "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
@@ -2875,9 +2877,10 @@
                                            "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionAuditTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionAuditVerificationTests.cs",
-                                           "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs"
+                                           "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs",
+                                           "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs"
                                        ],
-                            "limites":  "Abstencao no gate consultivo, auditoria offline, replay e assinatura RSA-PSS contra chave publica fixada externamente. 46 testes direcionados aprovados. Cadastro de chaves confiaveis, cadeia de custodia, integracao operacional e aceite humano pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao no gate consultivo, auditoria offline, replay, assinatura RSA-PSS e cadastro offline de fontes com snapshot pinado, validade e revogacao. 59 testes direcionados aprovados. Gestao operacional de chaves, cadeia de custodia e aceite independente pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",

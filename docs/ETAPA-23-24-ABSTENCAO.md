@@ -62,3 +62,18 @@ Nao gera nem armazena chaves privadas, nao aprova pesquisa ou negociacao.
 46 testes direcionados aprovados e build sem erros/avisos. CLI rejeitou chave invalida.
 Ainda faltam cadastro e revogacao de chaves confiaveis, cadeia de custodia,
 fonte operacional verificada e aceite independente. Nenhuma chave real provisionada.
+
+## Cadastro offline de fontes confiaveis
+Comando: dotnet run --project src/RAC.HistoryResearch -- --verify-registered-forecast-audit input.json report.json registry.json signature.bin source-id independently-trusted-registry-sha256
+Snapshot JSON com Schema RAC_RESEARCH_TRUSTED_REGISTRY_V1, IssuedUtc, ExpiresUtc
+e Keys (SourceId, PublicKeySpkiBase64, ValidFromUtc, ValidUntilUtc, RevokedUtc).
+Hash SHA-256 do snapshot deve ser fixado por canal independente e atualizado
+pela autoridade responsavel. Validade maxima do snapshot: sete dias; 64 chaves.
+Chave revogada nao e aceita nem para relatorio historico. A chave precisa estar
+ativa tanto na avaliacao quanto na verificacao. Identificadores e chaves
+duplicados, dados desconhecidos e snapshots expirados sao rejeitados.
+59 testes direcionados aprovados e build sem erros/avisos; CLI rejeitou
+cadastro malformado. Sem chaves operacionais provisionadas. O hash externo
+nao resolve rollback de snapshots antigos ainda validos; falta distribuicao
+autenticada e atualizacao/revogacao operacional com controle de versoes,
+cadeia de custodia e aceite independente. Nenhum resultado autoriza negociacao.
