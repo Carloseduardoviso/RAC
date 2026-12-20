@@ -3487,6 +3487,80 @@
                                            "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
                                        ],
                             "limites":  "Gates independentes de risco, diagnosticos operacionais e auditoria financeira; Guardian institucional, Red Team sandbox e Blue Team nao homologados."
+                        },
+                        {
+                            "id":  "33.01",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSafetyMonitoringService.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/RacSafetyMonitoringRecoveryTests.cs"
+                                       ],
+                            "limites":  "Orcamento computacional de agentes e monitor de seguranca; inventario integral de infraestrutura, armazenamento e energia pendente."
+                        },
+                        {
+                            "id":  "33.02",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Limites de recursos e orcamento de agentes; escalonamento real de containers e GPU scheduler pendentes."
+                        },
+                        {
+                            "id":  "33.03",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperBackupRecoveryTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryRecoverySqlTests.cs"
+                                       ],
+                            "limites":  "Persistencia local de tarefas e memoria; computacao distribuida e alta disponibilidade operacional pendentes."
+                        },
+                        {
+                            "id":  "33.04",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs",
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRecoveryRehearsalTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
+                                       ],
+                            "limites":  "Diagnosticos de recuperacao e ensaio PAPER isolado; self-healing operacional autorizado e reversivel pendente."
+                        },
+                        {
+                            "id":  "33.05",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSafetyMonitoringService.cs",
+                                           "tools/Backup-RacSql.ps1",
+                                           "tools/Monitor-RacSqlBackup.ps1",
+                                           "tools/RacBackupCrypto.psm1",
+                                           "tools/Restore-RacBackupRecovery.ps1",
+                                           "tools/Test-RacSqlBackupRestore.ps1"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperBackupRecoveryTests.cs",
+                                           "tests/RAC.Tests/RacBackupMonitorTests.cs",
+                                           "tests/RAC.Tests/RacPaperBackupIntegrityTests.cs",
+                                           "tests/RAC.Tests/RacSafetyMonitoringRecoveryTests.cs",
+                                           "tests/RAC.Tests/RacSyntheticBackupRestoreTests.cs"
+                                       ],
+                            "limites":  "Scripts de backup/restore e monitoramento de seguranca; infraestrutura como codigo e observabilidade abrangente pendentes."
                         }
                     ]
 }
