@@ -15,6 +15,9 @@ public sealed class RacOrganizationHiringReader(IDbContextFactory<RacDbContext> 
         if(proposalBudget<0 || proposalBudget>1000) throw new ArgumentOutOfRangeException(nameof(proposalBudget));
         var capacity=await new RacOrganizationCapacityReader(factory)
             .EvaluateAsync(limits,evidence,now,requestedBudget,ct,true);
+        if(capacity.CandidateCount<=0 || proposalBudget==0)
+            return Array.Empty<RacOrganizationHiringPolicy.Recommendation>();
+        // Re-read gaps before planning. This is advisory, not an approval to register.
         return await EvaluateAsync(evaluationId,capacityPerSpecialist,
             Math.Min(proposalBudget,capacity.CandidateCount),ct);
     }

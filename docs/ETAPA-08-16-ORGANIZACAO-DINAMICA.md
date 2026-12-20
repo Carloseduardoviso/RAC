@@ -351,3 +351,9 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 - O intervalo e o numero de observacoes persistidos formam pisos obrigatorios; entradas do chamador so podem endurecer o criterio. O bloqueio e conservador, e preserva os demais gates de capacidade e o cooldown por ultimo provisionamento.
 - Teste SQL LocalDB descartavel verifica ausencia de orçamento, ausencia da politica, bloqueio sem autorizacao, recuperacao de configuracao e regressao de capacidade. Regressao direcionada de 40 testes aprovada, zero falhas.
 - Permanecem pendentes autenticacao operacional de consumidores, revisao independente, evidencia de demanda por papel, garantia atomica no provisionamento de producao e homologacao. Nenhuma operacao REAL ou TESTNET.
+
+## Incremento 08.16.21 - pre-revisao de contratacao bloqueada por politica temporal
+
+- O leitor de contratacao opt-in interrompe o fluxo quando a capacidade estrita retorna zero candidatos ou o orcamento de propostas e zero, sem criar propostas, membros, reservas ou ordens. Propostas permitidas sao recalculadas a partir de lacunas sob bloqueio de leitura, sem equivaler a aprovacao de registro.
+- Teste isolado SQL confirma que ausencia da politica temporal persistida impede recomendacoes, mesmo com orcamento configurado e capacidade declarada. Regressao direcionada: 41 testes aprovados, zero falhas.
+- Revisao de capacidade, aprovacao humana autenticada, revalidacao atomica na persistencia de provisionamento e homologacao operacional continuam pendentes. Nenhuma transacao financeira.

@@ -99,6 +99,9 @@ public sealed class RacOrganizationCapacityReaderSqlTests
                 var blocked=await new RacOrganizationCapacityReader(new Factory(strictUnconfiguredOptions))
                     .EvaluateAsync(limits,evidence,now,100,default,true);
                 Assert.Equal("EVALUATION_POLICY_NOT_CONFIGURED",blocked.Reason);
+                var isolatedHiring=new RacOrganizationHiringReader(new Factory(strictUnconfiguredOptions));
+                Assert.Empty(await isolatedHiring.EvaluateWithinBudgetAsync(
+                    Guid.NewGuid(),1,2,limits,evidence,now,100,default));
                 Assert.Equal(0,blocked.CandidateCount);
                 Assert.False(blocked.TradingAuthorized);
             }
