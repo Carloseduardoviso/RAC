@@ -54,6 +54,11 @@ public sealed class RacOrganizationCapacityReaderSqlTests
                 .RegisterWithinCapacityAsync("virtual-recovery-limit","Recovery limit","MARKET_DISCOVERY",23,default));
             Assert.Equal(23,await db.OrganizationMembers.CountAsync());
             Assert.Equal(23,await db.OrganizationLifecycle.CountAsync());
+            var reservations=new RacOrganizationComputeReservationStore(factory);
+            Assert.True(await reservations.ReserveAsync("virtual-capacity-1",100,100,default));
+            var persisted=await reader.EvaluateAsync(limits with { MaxAgents=100 },evidence,now,100,default);
+            Assert.Equal(0,persisted.CandidateCount);
+            Assert.False(persisted.TradingAuthorized);
             Assert.Empty(await db.TestnetOrders.ToListAsync());
         }
         finally

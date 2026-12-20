@@ -283,3 +283,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - leitura de reservas persistidas
 - Total de unidades reservadas em decimal, sem overflow de bigint na soma; leitura consultiva, nao inclui consumo externo nem autoriza aumento.
+
+## Incremento 08.16.21 - piso persistido da capacidade consultiva
+- Leitura serializavel de membros e reservas; usa maior valor entre consumo declarado e reservas persistidas, sem dupla contagem presumida. Nao substitui medicao externa nem autorizacao do proprietario.

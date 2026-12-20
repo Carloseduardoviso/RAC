@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 
 namespace RAC.Infrastructure;
@@ -13,13 +13,17 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
     {
         ArgumentNullException.ThrowIfNull(evidence);
         await using var db = await factory.CreateDbContextAsync(ct);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var amounts=await db.OrganizationComputeReservations.AsNoTracking().Select(x=>x.Units).ToListAsync(ct);
+        var reserved=amounts.Sum(x=>(decimal)x);
+        if(reserved>long.MaxValue) throw new InvalidOperationException("Persisted reservations exceed representable capacity.");
         var states = await db.OrganizationMembers.AsNoTracking()
             .Select(x => x.State).ToListAsync(ct);
         // Unknown states consume capacity conservatively.
         var pending = states.Count(x => x == "PENDING_HOMOLOGATION");
         var active = states.Count - pending;
         return RacOrganizationCapacityPolicy.Evaluate(limits,
-            evidence with { ActiveAgents = active, PendingAgents = pending },
+            evidence with { ActiveAgents = active, PendingAgents = pending, UsedAndReservedUnits = Math.Max(evidence.UsedAndReservedUnits,(long)reserved) },
             now, requestedBudget);
     }
 }
