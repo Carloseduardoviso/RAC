@@ -22,6 +22,13 @@ public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbCont
         return RegisterCoreAsync(id,name,role,ct,asset,maxMembers,units,ceiling);
     }
 
+    // Persistent ceiling path. Missing configuration denies new reservations.
+    public Task<bool> RegisterWithinPersistedBudgetAsync(string id,string name,string role,int maxMembers,long units,CancellationToken ct,string? asset=null)
+    {
+        if(maxMembers<0 || units<=0) throw new ArgumentException("Invalid capacity limits.");
+        return RegisterCoreAsync(id,name,role,ct,asset,maxMembers,units,null);
+    }
+
     private async Task<bool> RegisterCoreAsync(string id,string name,string role,CancellationToken ct,string? asset,int? maxMembers,long? units,long? ceiling)
     {
         var p=RacOrganizationFactory.Create(id,name,role,asset);
@@ -51,7 +58,9 @@ public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbCont
         RacOrganizationHierarchy.Validate(hierarchy);
         if(units.HasValue)
         {
-            var remaining=ceiling!.Value;
+            var remaining=ceiling ?? (await db.OrganizationComputeBudgets.AsNoTracking()
+                .Where(x=>x.Id==1).Select(x=>(long?)x.ApprovedUnits).SingleOrDefaultAsync(ct)
+                ?? throw new InvalidOperationException("Compute budget not configured."));
             var amounts=await db.OrganizationComputeReservations.Select(x=>x.Units).ToListAsync(ct);
             foreach(var amount in amounts)
             {

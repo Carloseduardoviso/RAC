@@ -298,3 +298,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - integridade do teto persistido
 - SQL isolado verifica ausencia de autorizacao inicial, chave singleton, rejeicao de unidades negativas e persistencia de zero. Aprovacao autenticada ainda pendente.
+
+## Ciclo consolidado 08.16.21
+- Provisionamento opt-in com teto persistido e rejeicao de ausencia de configuracao; bloqueio compartilhado na leitura de capacidade; testes de zero, ausencia, replay e esgotamento. Caminhos legados, aprovacao autenticada, auditoria, medicao externa e homologacao continuam pendentes.
