@@ -3309,6 +3309,83 @@
                                            "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
                                        ],
                             "limites":  "Walk-forward, identidade de experimento e comparacao shadow; controle de multiplos testes e revisao independente completa pendentes."
+                        },
+                        {
+                            "id":  "30.01",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs"
+                                       ],
+                            "limites":  "Provisionamento supervisionado, politica de contratacao e registro de homologacao; treinamento University e certificacao integral pendentes."
+                        },
+                        {
+                            "id":  "30.02",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacOrganizationSuccessionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationSuccessionPolicyTests.cs"
+                                       ],
+                            "limites":  "Metricas de lideranca e sucessao consultiva; promocao, rebaixamento e substituicao com permissao integrada pendentes."
+                        },
+                        {
+                            "id":  "30.03",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+                                           "src/RAC.Domain/RacOrganizationMember.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/OrganizationRegistrySqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs"
+                                       ],
+                            "limites":  "Registro organizacional e fila de tarefas; equipes temporarias e gestao de conflitos completas pendentes."
+                        },
+                        {
+                            "id":  "30.04",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs"
+                                       ],
+                            "limites":  "Indicadores de desempenho e orcamento computacional; planejamento departamental integrado pendente."
+                        },
+                        {
+                            "id":  "30.05",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Domain/RacOrganizationMember.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/OrganizationRegistrySqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
+                                       ],
+                            "limites":  "Registro de agentes, homologacao e credenciais; catalogo unificado de competencias e ferramentas homologadas pendente."
                         }
                     ]
 }
