@@ -3137,6 +3137,41 @@
                                            "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
                                        ],
                             "limites":  "Diagnosticos de rentabilidade e reconciliacao PAPER; tributacao legal e custo de oportunidade completo pendentes."
+                        },
+                        {
+                            "id":  "27.01",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Api/Services/RacTestnetExecutor.cs",
+                                           "src/RAC.Application/MiguelPositionReconciliation.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "src/RAC.Infrastructure/BinanceSpotAccountClient.cs",
+                                           "src/RAC.Infrastructure/TestnetExecutionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/BinanceSpotWalletTests.cs",
+                                           "tests/RAC.Tests/MiguelPositionReconciliationTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs",
+                                           "tests/RAC.Tests/TestnetExecutorTests.cs",
+                                           "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+                                       ],
+                            "limites":  "Cliente Binance Spot, executor Testnet sem permissao de envio e valoracao Spot; Coinbase Kraken Bybit OKX Mercado Bitcoin e multi-corretora pendentes."
+                        },
+                        {
+                            "id":  "27.05",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/MiguelPositionReconciliation.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Infrastructure/BinanceSpotAccountClient.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/BinanceSpotWalletTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/MiguelPositionReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs"
+                                       ],
+                            "limites":  "Leitura Spot e conciliacao PAPER; APIs XP Rico Clear Nubank BTG Inter IB e roteamento liquido multicorretora pendentes."
                         }
                     ]
 }
