@@ -328,3 +328,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - limites temporais conservadores
 - Piso tecnico de um minuto e duas observacoes na leitura estrita; janela maxima de 30 dias e 1000 observacoes. Registro rejeita repeticao imediata mesmo com intervalo declarado menor. Configuracao persistida pelo proprietario permanece pendente.
+
+## Ciclo consolidado 08.16.21 - esquema de politica temporal
+- Politica SQL singleton com limites de intervalo e sequencia, identidade do proprietario e data. Sem configuracao inicial automatica. Servico autorizado, auditoria e consumo da politica ainda pendentes.

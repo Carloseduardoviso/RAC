@@ -21,6 +21,12 @@ public sealed class RacOrganizationCapacityReaderSqlTests
         {
             await using var db=new RacDbContext(options);
             await db.Database.MigrateAsync();
+            Assert.Empty(await db.OrganizationEvaluationPolicies.ToListAsync());
+            db.OrganizationEvaluationPolicies.Add(new RAC.Domain.RacOrganizationEvaluationPolicy
+                {Id=1,IntervalSeconds=60,RequiredGaps=2,OwnerId=Guid.NewGuid(),RecordedUtc=DateTimeOffset.UtcNow});
+            await db.SaveChangesAsync();
+            await using(var policyRecovery=new RacDbContext(options))
+                Assert.Equal(60,(await policyRecovery.OrganizationEvaluationPolicies.SingleAsync()).IntervalSeconds);
             var evaluations=new RacOrganizationDemandEvaluationStore(factory);
             var evaluationId=Guid.NewGuid();
             Assert.True(await evaluations.RecordAsync(evaluationId,1,TimeSpan.FromHours(1),default));

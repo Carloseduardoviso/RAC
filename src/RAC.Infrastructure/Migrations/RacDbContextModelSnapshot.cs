@@ -1551,6 +1551,31 @@ namespace RAC.Infrastructure.Migrations
                     b.ToTable("OrganizationDemandEvaluations", "rac");
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationEvaluationPolicy", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IntervalSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("RequiredGaps")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrganizationEvaluationPolicies", "rac", t =>
+                        {
+                            t.HasCheckConstraint("CK_OrganizationEvaluationPolicies_Valid", "[Id] = 1 AND [IntervalSeconds] BETWEEN 60 AND 2592000 AND [RequiredGaps] BETWEEN 2 AND 1000");
+                        });
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationLifecycle", b =>
                 {
                     b.Property<long>("Id")
