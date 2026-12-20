@@ -43,4 +43,37 @@ public sealed class RacResearchPromotionGateTests
         Assert.Contains("HISTORICAL_STUDY_UNAVAILABLE",result.Reasons);
         Assert.False(result.TradingAuthorized);
     }
+
+    [Theory]
+    [InlineData(false, true, true, false)]
+    [InlineData(true, false, true, false)]
+    [InlineData(true, true, false, false)]
+    [InlineData(true, true, true, true)]
+    public void Forecast_abstention_is_required_in_promotion_review(bool calibration,
+        bool evidenceVerified, bool riskApproved, bool eligible)
+    {
+        var now = new DateTimeOffset(2027, 7, 1, 0, 0, 0, TimeSpan.Zero);
+        var study = new RacShadowSixMonthValidation.Result(true,
+            "SIX_MONTH_WALK_FORWARD_RISK_SHADOW_ONLY",
+            RacShadowSixMonthValidation.RequiredMonths, [], 1, 180, 0, 60,
+            0, 0, 1, 1, false, false, false, [],
+            [new("BTCUSDT", 6, 0, 0, 6, 60, 0, 0.01m, 0.01m, 1m,
+                "REVIEW_REQUIRED_NOT_APPROVED", true)], "Synthetic test only");
+        var rows = Enumerable.Range(0, 40).Select(i =>
+            new ResearchForecastCalibration.Observation(now.AddDays(-50+i),
+                now.AddDays(-49+i), i%2==0 ? 0.9m : 0.1m, i%2==0, true, true)).ToArray();
+        var result = RacResearchPromotionGate.Evaluate(study, IndependentResearchWindow.V2,
+            now, true, true, calibration ? rows : null, 0.5m, evidenceVerified, riskApproved);
+        Assert.Equal(eligible, result.ResearchReviewEligible);
+        Assert.False(result.TradingAuthorized);
+        Assert.Equal(eligible ? "RESEARCH_REVIEW_ONLY" : "RESEARCH_BLOCKED", result.Status);
+        if (!calibration) Assert.Contains("CALIBRATION_NOT_ELIGIBLE", result.Reasons);
+        if (!evidenceVerified) Assert.Contains("INDEPENDENT_EVIDENCE_REQUIRED", result.Reasons);
+        if (!riskApproved) Assert.Contains("INDEPENDENT_RISK_REVIEW_REQUIRED", result.Reasons);
+
+        var legacy = RacResearchPromotionGate.Evaluate(study, IndependentResearchWindow.V2,
+            now, true, true);
+        Assert.False(legacy.ResearchReviewEligible);
+        Assert.Contains("INVALID_PREDECLARED_BASELINE", legacy.Reasons);
+    }
 }

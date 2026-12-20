@@ -12,7 +12,11 @@ public static class RacResearchPromotionGate
     public static Decision Evaluate(RacShadowSixMonthValidation.Result? historical,
         IndependentResearchWindow? prospectiveWindow,
         DateTimeOffset reviewedUtc, bool prospectiveEvidenceVerified,
-        bool independentHumanReviewApproved)
+        bool independentHumanReviewApproved,
+        IReadOnlyList<ResearchForecastCalibration.Observation>? forecastEvidence = null,
+        decimal? predeclaredBaseline = null,
+        bool independentForecastEvidenceVerified = false,
+        bool independentRiskReviewApproved = false)
     {
         var reasons = new List<string>();
         if (historical is null || !historical.Available ||
@@ -41,6 +45,13 @@ public static class RacResearchPromotionGate
             reasons.Add("PROSPECTIVE_EVIDENCE_NOT_VERIFIED");
         if (!independentHumanReviewApproved)
             reasons.Add("INDEPENDENT_REVIEW_MISSING");
+
+        // A historical review alone cannot override the forecast abstention policy.
+        // Missing baseline is invalid, rather than silently choosing one after the fact.
+        var abstention = ResearchDecisionAbstention.Evaluate(forecastEvidence,
+            predeclaredBaseline ?? -1m, reviewedUtc,
+            independentForecastEvidenceVerified, independentRiskReviewApproved);
+        reasons.AddRange(abstention.Reasons);
 
         // This does not change PAPER, Testnet, or production guards.
         bool reviewEligible = reasons.Count == 0;

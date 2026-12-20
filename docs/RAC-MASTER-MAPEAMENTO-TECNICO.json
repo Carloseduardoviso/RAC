@@ -2868,7 +2868,7 @@
                                            "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
                                            "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs"
                                        ],
-                            "limites":  "Politica isolada de abstencao por calibracao, evidencia e revisao independente; testes direcionados aprovados. Integracao ao fluxo decisorio e aceite independente pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao integrada ao gate consultivo de pesquisa por calibracao, evidencia e revisao independente; 18 testes direcionados aprovados. Fluxo operacional, persistencia de auditoria e aceite independente pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",

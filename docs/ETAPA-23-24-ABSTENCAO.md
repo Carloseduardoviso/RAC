@@ -15,3 +15,12 @@ Limites: os indicadores de evidencia e revisao sao fornecidos pelo chamador;
 nao provam autenticidade nem independencia. Integracao ao fluxo decisorio,
 persistencia de auditoria e homologacao independente permanecem pendentes.
 Nenhuma ordem PAPER, Testnet ou REAL foi enviada. O checklist permanece aberto.
+
+## Integracao consultiva
+RacResearchPromotionGate.Evaluate agora exige dados de calibracao, baseline
+predeclarado e revisoes independentes de evidencia e risco. Chamadas sem
+esses dados sao bloqueadas por padrao. Testes com dados sinteticos nao
+representam evidencias operacionais. Validacao direcionada: 18 aprovados,
+0 falhas, 0 ignorados (calibracao, abstencao e gate de pesquisa).
+O gate consultivo ainda nao possui chamador no fluxo operacional;
+persistencia auditavel e homologacao humana pendentes.
