@@ -234,3 +234,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.20 - proposta consultiva de transferencia
 - Reutiliza validacao de hierarquia antes e depois da proposta. Persistencia, autorizacao e sincronizacao permanecem pendentes.
+
+## Incremento 08.16.21 - regressao de limites de orcamento
+- Testes de limite numerico e precedencia de aprovacao do proprietario. Reserva persistente e integracao operacional continuam pendentes.
