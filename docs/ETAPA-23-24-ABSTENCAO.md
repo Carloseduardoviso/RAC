@@ -50,3 +50,15 @@ confirmou replay valido, recusa de relatorio forjado e de entrada alterada.
 Nao autentica origem, instante historico ou aprovacao humana; se ambos os
 arquivos forem substituidos coerentemente, nao comprova cadeia de custodia.
 A integracao operacional e homologacao independente continuam pendentes.
+
+## Atestacao de origem offline
+Comando: dotnet run --project src/RAC.HistoryResearch -- --verify-signed-forecast-audit input.json report.json public-key.der signature.bin independently-trusted-key-sha256
+Chave publica SPKI DER (RSA 2048/3072/4096); assinatura binaria RSA-PSS SHA-256.
+Payload binario: ASCII RAC-FORECAST-ABSTENTION-ATTESTATION-V1 seguido de byte
+zero, SHA-256 dos bytes exatos da entrada e SHA-256 dos bytes exatos do relatorio.
+O fingerprint SHA-256 da chave publica deve ser obtido por canal confiavel
+independente dos arquivos recebidos. A verificacao exige assinatura e replay.
+Nao gera nem armazena chaves privadas, nao aprova pesquisa ou negociacao.
+46 testes direcionados aprovados e build sem erros/avisos. CLI rejeitou chave invalida.
+Ainda faltam cadastro e revogacao de chaves confiaveis, cadeia de custodia,
+fonte operacional verificada e aceite independente. Nenhuma chave real provisionada.
