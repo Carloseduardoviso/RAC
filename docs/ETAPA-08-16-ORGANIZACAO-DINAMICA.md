@@ -219,3 +219,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.15 - rejeicao de proposta ausente
 - Gate consultivo rejeita proposta nula sem excecao nem autorizacao. Autenticacao, persistencia de pareceres e contratacao de lideres permanecem pendentes.
+
+## Incremento 08.16.16 - avaliacao consultiva vinculada ao cadastro
+- Leitor SQL resolve identidade e protecao essencial persistida antes da avaliacao. Evidencia declarada nao autenticada; testes SQL especificos, persistencia das decisoes e integracao operacional pendentes.
