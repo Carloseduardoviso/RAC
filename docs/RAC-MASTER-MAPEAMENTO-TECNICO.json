@@ -735,6 +735,64 @@
                                            "tests/RAC.Tests/MiguelPositionReconciliationTests.cs"
                                        ],
                             "id":  "11.40"
+                        },
+                        {
+                            "limites":  "Triagem Spot por volume, spread e atualidade; universo multiativos e licenciamento integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/DanielMarketDiscovery.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs"
+                                       ],
+                            "id":  "11.20"
+                        },
+                        {
+                            "limites":  "Ranking exploratorio de estrategias cripto; testes diretos do ranking, fundamentos e classes adicionais pendentes.",
+                            "codigo":  [
+                                           "src/RAC.HistoryResearch/ResearchExperimentRankingCli.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "id":  "11.21"
+                        },
+                        {
+                            "limites":  "Revisao consultiva de estrategias; teses patrimoniais por evento e historico integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs"
+                                       ],
+                            "id":  "11.30"
+                        },
+                        {
+                            "limites":  "Limites PAPER e triagem de risco; configuracao individual por carteira, setor e rotatividade pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperRisk.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/PaperRiskDiagnosticsTests.cs"
+                                       ],
+                            "id":  "11.39"
+                        },
+                        {
+                            "limites":  "Propostas e reservas computacionais; contratacao por carteira e homologacao operacional integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs",
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs"
+                                       ],
+                            "id":  "11.46"
                         }
                     ]
 }
