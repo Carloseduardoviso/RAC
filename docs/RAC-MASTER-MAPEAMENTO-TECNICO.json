@@ -1104,6 +1104,81 @@
                                            "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs"
                                        ],
                             "id":  "15.27"
+                        },
+                        {
+                            "limites":  "Inventario local de projetos e dependencias; grafo de codigo, APIs e esquemas por commit pendente.",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterProjectCoverage.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs"
+                                       ],
+                            "id":  "15.03"
+                        },
+                        {
+                            "limites":  "Auditoria de cronograma e referencias; memoria tecnica integrada e runbooks versionados pendentes.",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterAuditTests.cs"
+                                       ],
+                            "id":  "15.05"
+                        },
+                        {
+                            "limites":  "Projecao auditavel PAPER; memoria financeira por conta e ambiente pendente.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs"
+                                       ],
+                            "id":  "15.09"
+                        },
+                        {
+                            "limites":  "Experimentos e pareceres consultivos; memoria estrategica integrada pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "id":  "15.10"
+                        },
+                        {
+                            "limites":  "Agrupamento de motivos de rejeicao de pesquisa; registro central de incidentes e correlacao de logs pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs"
+                                       ],
+                            "id":  "15.12"
+                        },
+                        {
+                            "limites":  "Direcoes consultivas de investigacao; evidencias contrarias, confianca e revisao causal pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs"
+                                       ],
+                            "id":  "15.13"
+                        },
+                        {
+                            "limites":  "Avaliacao historica de consistencia e desempenho; aprendizado prospectivo e controle integral de vies pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.Application/RacShadowSixMonthValidation.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs"
+                                       ],
+                            "id":  "15.15"
                         }
                     ]
 }
