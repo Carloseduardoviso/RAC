@@ -271,3 +271,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - concorrencia de unidades
 - Oito reservas disputam uma unidade restante em SQL isolado; verifica soma persistida. Cadastro e reserva ainda separados, teto declarado e sem autorizacao autenticada.
+
+## Incremento 08.16.21 - provisionamento atomico opt-in
+- Cadastro, historico e reserva na mesma transacao; rejeicao sem cadastro parcial e replay consistente. Caminhos legados, teto declarado, autorizacao e liberacao pendentes.

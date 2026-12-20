@@ -6,16 +6,23 @@ namespace RAC.Infrastructure;
 public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbContext> factory)
 {
     public Task<bool> RegisterAsync(string id,string name,string role,CancellationToken ct,string? asset=null)
-        => RegisterCoreAsync(id,name,role,ct,asset,null);
+        => RegisterCoreAsync(id,name,role,ct,asset,null,null,null);
 
     // Explicit caller-provided ceiling, not an authenticated budget approval.
     public Task<bool> RegisterWithinCapacityAsync(string id,string name,string role,int maxMembers,CancellationToken ct,string? asset=null)
     {
         if(maxMembers<0) throw new ArgumentOutOfRangeException(nameof(maxMembers));
-        return RegisterCoreAsync(id,name,role,ct,asset,maxMembers);
+        return RegisterCoreAsync(id,name,role,ct,asset,maxMembers,null,null);
     }
 
-    private async Task<bool> RegisterCoreAsync(string id,string name,string role,CancellationToken ct,string? asset,int? maxMembers)
+    // Internal opt-in path; ceilings are declared, not authenticated approvals.
+    public Task<bool> RegisterWithReservationAsync(string id,string name,string role,int maxMembers,long units,long ceiling,CancellationToken ct,string? asset=null)
+    {
+        if(maxMembers<0 || units<=0 || ceiling<0) throw new ArgumentException("Invalid capacity limits.");
+        return RegisterCoreAsync(id,name,role,ct,asset,maxMembers,units,ceiling);
+    }
+
+    private async Task<bool> RegisterCoreAsync(string id,string name,string role,CancellationToken ct,string? asset,int? maxMembers,long? units,long? ceiling)
     {
         var p=RacOrganizationFactory.Create(id,name,role,asset);
         await using var db=await factory.CreateDbContextAsync(ct);
@@ -26,6 +33,12 @@ public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbCont
         {
             if(existing.Name!=p.Name||existing.Role!=p.Role||existing.ReportsTo!=p.ReportsTo||existing.Asset!=p.Asset)
                 throw new InvalidOperationException("Conflicting organization identity.");
+            if(units.HasValue)
+            {
+                var reservation=await db.OrganizationComputeReservations.SingleOrDefaultAsync(x=>x.MemberId==p.Id,ct);
+                if(reservation is null || reservation.Units!=units.Value)
+                    throw new InvalidOperationException("Conflicting compute reservation.");
+            }
             return false;
         }
         if(maxMembers.HasValue && await db.OrganizationMembers.CountAsync(ct)>=maxMembers.Value)
@@ -36,7 +49,20 @@ public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbCont
             .Select(x=>new RacOrganization.Agent(x.Id,x.Name,x.Role,x.ReportsTo)).ToListAsync(ct);
         hierarchy.Add(new RacOrganization.Agent(p.Id,p.Name,p.Role,p.ReportsTo));
         RacOrganizationHierarchy.Validate(hierarchy);
+        if(units.HasValue)
+        {
+            var remaining=ceiling!.Value;
+            var amounts=await db.OrganizationComputeReservations.Select(x=>x.Units).ToListAsync(ct);
+            foreach(var amount in amounts)
+            {
+                if(amount>remaining) throw new InvalidOperationException("Compute ceiling exhausted.");
+                remaining-=amount;
+            }
+            if(units.Value>remaining) throw new InvalidOperationException("Compute ceiling exhausted.");
+        }
         var now=DateTimeOffset.UtcNow;
+        if(units.HasValue)
+            db.OrganizationComputeReservations.Add(new RacOrganizationComputeReservation{MemberId=p.Id,Units=units.Value,RecordedUtc=now});
         db.OrganizationMembers.Add(new RacOrganizationMember{Id=p.Id,Name=p.Name,Role=p.Role,
             Asset=p.Asset,ReportsTo=p.ReportsTo,State=p.State,Essential=false,CreatedUtc=now});
         db.OrganizationLifecycle.Add(new RacOrganizationLifecycle{MemberId=p.Id,State=p.State,

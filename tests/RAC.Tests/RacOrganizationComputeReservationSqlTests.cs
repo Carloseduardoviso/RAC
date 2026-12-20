@@ -43,6 +43,12 @@ public sealed class RacOrganizationComputeReservationSqlTests
             Assert.Single(results,x=>x);
             Assert.Equal(3,await recovered.OrganizationComputeReservations.CountAsync());
             Assert.Equal(6L,await recovered.OrganizationComputeReservations.SumAsync(x=>x.Units));
+            Assert.True(await provisioning.RegisterWithReservationAsync("virtual-atomic","Atomic","AUDIT",100,2,8,default));
+            Assert.False(await provisioning.RegisterWithReservationAsync("virtual-atomic","Atomic","AUDIT",100,2,8,default));
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>provisioning.RegisterWithReservationAsync("virtual-atomic-rejected","Rejected","AUDIT",100,1,8,default));
+            Assert.False(await recovered.OrganizationMembers.AnyAsync(x=>x.Id=="virtual-atomic-rejected"));
+            Assert.False(await recovered.OrganizationLifecycle.AnyAsync(x=>x.MemberId=="virtual-atomic-rejected"));
+            Assert.Equal(8L,await recovered.OrganizationComputeReservations.SumAsync(x=>x.Units));
             Assert.Empty(await recovered.TestnetOrders.ToListAsync());
         }
         finally
