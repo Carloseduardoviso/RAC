@@ -201,3 +201,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.09 - politica consultiva de drenagem
 - Bloqueia recomendacao de desativacao com tarefas pendentes, posicoes abertas ou evidencia ausente. Protege lideres fundadores. Integracao SQL, autenticacao da evidencia, reativacao e substituicao permanecem pendentes.
+
+## Incremento 08.16.10 - hierarquia no painel de atividade
+- API administrativa de atividade inclui supervisor e ativo persistidos. Teste HTTP verifica contrato. Sincronizacao visual integral do escritorio permanece pendente.

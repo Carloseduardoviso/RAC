@@ -135,7 +135,7 @@ public static class RacAgentAuthentication
             await using var db = await factory.CreateDbContextAsync(ct);
             var heartbeat = context.RequestServices.GetService<RacAgentHeartbeatMonitor>();
             var members = await db.OrganizationMembers.AsNoTracking().OrderBy(x => x.Id)
-                .Select(x => new { x.Id, x.Name, x.Role, x.State }).ToListAsync(ct);
+                .Select(x => new { x.Id, x.Name, x.Role, x.State, x.ReportsTo, x.Asset }).ToListAsync(ct);
             var agents = new List<object>();
             foreach (var member in members)
             {
@@ -145,7 +145,7 @@ public static class RacAgentAuthentication
                 var lastTaskUtc = await tasks.MaxAsync(x => (DateTimeOffset?)x.UpdatedUtc, ct);
                 var sent = db.AgentMessages.AsNoTracking().Where(x => x.Sender == member.Id);
                 var lastMessageUtc = await sent.MaxAsync(x => (DateTimeOffset?)x.CreatedUtc, ct);
-                agents.Add(new { member.Id, member.Name, member.Role, member.State,
+                agents.Add(new { member.Id, member.Name, member.Role, member.State, member.ReportsTo, member.Asset,
                     heartbeat = heartbeat?.Read(member.Id) ?? new RacAgentHeartbeatMonitor.Snapshot(
                         member.Id, "NOT_OBSERVED", null, null, 0, 0, null, false),
                     taskCounts = counts, lastTaskUtc, lastMessageUtc,

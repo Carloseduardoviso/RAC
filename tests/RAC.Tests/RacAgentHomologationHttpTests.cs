@@ -82,6 +82,8 @@ public sealed class RacAgentHomologationHttpTests
                     Assert.False(payload.GetProperty("tradingAuthorized").GetBoolean());
                     foreach (var member in payload.GetProperty("agents").EnumerateArray())
                     {
+                        Assert.True(member.TryGetProperty("reportsTo", out _));
+                        Assert.True(member.TryGetProperty("asset", out _));
                         Assert.Equal(0, member.GetProperty("messagesSent").GetInt32());
                         Assert.Equal(0, member.GetProperty("taskCounts").GetArrayLength());
                         Assert.False(member.TryGetProperty("credentialId", out _));
