@@ -3470,6 +3470,23 @@
                                            "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
                                        ],
                             "limites":  "Descoberta Spot e diagnostico consultivo de risco; inteligencia empresarial e alerta antecipativo integrado pendentes."
+                        },
+                        {
+                            "id":  "32.01",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskExtremeValuesTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
+                                       ],
+                            "limites":  "Gates independentes de risco, diagnosticos operacionais e auditoria financeira; Guardian institucional, Red Team sandbox e Blue Team nao homologados."
                         }
                     ]
 }
