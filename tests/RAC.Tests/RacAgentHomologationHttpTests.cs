@@ -52,6 +52,8 @@ public sealed class RacAgentHomologationHttpTests
                 using var human = new HttpClient(new HttpClientHandler { UseCookies = true })
                     { BaseAddress = new Uri(app.Urls.Single()) };
                 var activity = "/api/admin/agents/activity";
+                var budget="/api/admin/organization/compute-budget";
+                Assert.Equal(HttpStatusCode.Unauthorized,(await human.GetAsync(budget)).StatusCode);
                 using (var deniedActivity = await human.GetAsync(activity))
                     Assert.Equal(HttpStatusCode.Unauthorized, deniedActivity.StatusCode);
                 var start = "/api/admin/agents/ana/homologation/start";
@@ -70,9 +72,24 @@ public sealed class RacAgentHomologationHttpTests
                     Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
                 using (var deniedActivity = await human.GetAsync(activity))
                     Assert.Equal(HttpStatusCode.Forbidden, deniedActivity.StatusCode);
+                Assert.Equal(HttpStatusCode.Forbidden,(await human.PostAsJsonAsync(budget,new { ApprovedUnits=10L })).StatusCode);
+                Assert.Equal(HttpStatusCode.Forbidden,(await human.GetAsync(budget)).StatusCode);
                 using (var login = await human.PostAsJsonAsync("/api/auth/login",
                     new { UserName = RacRoles.Administrator, Password = password }))
                     Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+                Assert.Equal(HttpStatusCode.OK,(await human.PostAsJsonAsync(budget,new { ApprovedUnits=10L })).StatusCode);
+                Assert.Equal(HttpStatusCode.Conflict,(await human.PostAsJsonAsync(budget,new { ApprovedUnits=20L })).StatusCode);
+                Assert.Equal(HttpStatusCode.BadRequest,(await human.PostAsJsonAsync(budget,new { ApprovedUnits=-1L,ExpectedUnits=10L })).StatusCode);
+                using(var response=await human.GetAsync(budget))
+                {
+                    Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+                    Assert.True(response.Headers.CacheControl?.NoStore);
+                    var payload=await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                    Assert.Equal(10L,payload.GetProperty("approvedUnits").GetInt64());
+                    Assert.False(payload.GetProperty("tradingAuthorized").GetBoolean());
+                }
+                var audit=await db.OrganizationComputeBudgetChanges.AsNoTracking().SingleAsync();
+                Assert.Equal(await db.Users.Where(x=>x.Role==RacRoles.Administrator).Select(x=>x.Id).SingleAsync(),audit.OwnerId);
                 using (var observed = await human.GetAsync(activity))
                 {
                     Assert.Equal(HttpStatusCode.OK, observed.StatusCode);

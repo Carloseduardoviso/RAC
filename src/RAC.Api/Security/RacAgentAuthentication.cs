@@ -63,6 +63,7 @@ public static class RacAgentAuthentication
     public static IServiceCollection AddRacAgentAuthentication(this IServiceCollection services)
     {
         services.AddScoped<RacAgentCredentialStore>();
+        services.AddScoped<RacOrganizationComputeBudgetStore>();
         services.AddScoped<RacAgentHomologationStore>();
         services.AddScoped<RacIndividualMemoryReader>();
         services.AddScoped<RacCollectiveMemoryReader>();
@@ -179,6 +180,29 @@ public static class RacAgentAuthentication
                 }),
                 tradingAuthorized = false
             });
+        }).RequireAuthorization("RacWalletOwner");
+
+        endpoints.MapGet("/api/admin/organization/compute-budget", async (
+            RacOrganizationComputeBudgetStore store, HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl="no-store";
+            return Results.Ok(new { approvedUnits=await store.ReadAsync(ct), tradingAuthorized=false });
+        }).RequireAuthorization("RacWalletOwner");
+
+        endpoints.MapPost("/api/admin/organization/compute-budget", async (
+            ComputeBudgetRequest request, RacOrganizationComputeBudgetStore store, HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl="no-store";
+            if(!Guid.TryParse(context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value,out var ownerId) || ownerId==Guid.Empty)
+                return Results.Unauthorized();
+            if(request.ApprovedUnits is not long units) return Results.BadRequest(new { error="Budget required." });
+            try
+            {
+                var changed=await store.SetAsync(units,request.ExpectedUnits,ownerId,ct);
+                return Results.Ok(new { changed, approvedUnits=units, tradingAuthorized=false });
+            }
+            catch(ArgumentException ex) { return Results.BadRequest(new { error=ex.Message }); }
+            catch(InvalidOperationException ex) { return Results.Conflict(new { error=ex.Message }); }
         }).RequireAuthorization("RacWalletOwner");
 
         endpoints.MapPost("/api/admin/agents/{agentId}/diagnostics", async (
@@ -576,3 +600,5 @@ public static class RacAgentAuthentication
         finally { ReplayGate.Release(); }
     }
 }
+
+public sealed record ComputeBudgetRequest(long? ApprovedUnits, long? ExpectedUnits);

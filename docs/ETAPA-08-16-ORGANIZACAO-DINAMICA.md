@@ -307,3 +307,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - auditoria de teto
 - Historico transacional com identidade declarada, valores anterior e novo, trigger append-only e testes SQL. Autenticacao do proprietario no endpoint e integracao operacional ainda pendentes.
+
+## Ciclo consolidado 08.16.21 - autorizacao HTTP
+- Endpoints de consulta e alteracao de teto computacional exclusivos da politica RacWalletOwner, identidade derivada da sessao autenticada, auditoria SQL e testes HTTP isolados. Integracao operacional, medicao externa e homologacao integral pendentes.
