@@ -1003,6 +1003,107 @@
                                            "tests/RAC.Tests/RacSyntheticBackupRestoreTests.cs"
                                        ],
                             "id":  "14.23"
+                        },
+                        {
+                            "limites":  "Fila SQL persistente; distribuicao, backpressure e limites de hardware pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs"
+                                       ],
+                            "id":  "14.20"
+                        },
+                        {
+                            "limites":  "Parecer consultivo de promocao; ativacao por modulo e conta pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacResearchPromotionGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "id":  "14.25"
+                        },
+                        {
+                            "limites":  "Historico individual de mensagens e tarefas; memoria episodica institucional integrada pendente.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacIndividualMemoryReaderSqlTests.cs"
+                                       ],
+                            "id":  "15.06"
+                        },
+                        {
+                            "limites":  "Consulta individual e registro coletivo; eventos, notificacoes e compartilhamento versionado pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentIndividualMemoryHttpTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs"
+                                       ],
+                            "id":  "15.16"
+                        },
+                        {
+                            "limites":  "Registro e revisao de evidencias; incorporacao operacional de licoes pendente.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs"
+                                       ],
+                            "id":  "15.17"
+                        },
+                        {
+                            "limites":  "Revisao persistente e auditoria; versionamento integral e rollback pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs"
+                                       ],
+                            "id":  "15.20"
+                        },
+                        {
+                            "limites":  "Inspecao de autorizacao fail-closed; criptografia, retencao e defesa contra envenenamento pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs"
+                                       ],
+                            "id":  "15.25"
+                        },
+                        {
+                            "limites":  "Recuperacao de memoria SQL; snapshots de indices, RPO/RTO e restauracao integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacIndividualMemoryRecoverySqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryRecoverySqlTests.cs"
+                                       ],
+                            "id":  "15.26"
+                        },
+                        {
+                            "limites":  "Verificacao de referencias e confiabilidade; contradicoes, expiracao e quarentena pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs"
+                                       ],
+                            "id":  "15.27"
                         }
                     ]
 }
