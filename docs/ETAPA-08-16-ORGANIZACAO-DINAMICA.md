@@ -243,3 +243,7 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.23 - regressao integrada
 - Commit de codigo ed1ad5d: 124 testes direcionados aprovados, zero falhas e ignorados, incluindo cadastro SQL isolado e politicas organizacionais. Sete projetos compilados. Homologacao integral PAPER, ativacao e integracoes persistentes permanecem pendentes.
+
+## Incremento 08.16.21 - leitura consultiva de capacidade SQL
+- Contagem persistente conservadora de membros e pendentes. Custos e demanda declarados; sem reserva transacional. Teste SQL especifico do leitor pendente.
+- Regressao de recuperacao anterior: 12 aprovados, 2 probes ignorados, zero falhas.
