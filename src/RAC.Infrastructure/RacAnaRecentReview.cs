@@ -4,7 +4,7 @@ using RAC.Application;
 namespace RAC.Infrastructure;
 
 // Single read-only query; reject overflow instead of silently dropping risk notices.
-public sealed class RacAnaRecentReview(IDbContextFactory<RacDbContext> factory, IndependentResearchFreezeStore? research=null)
+public sealed class RacAnaRecentReview(IDbContextFactory<RacDbContext> factory, IndependentResearchFreezeStore? research=null,RacAnaCustodyEvidenceReview? custody=null)
 {
     public async Task<RacAnaAdvisoryResult> ReviewAsync(DateTimeOffset now,
         TimeSpan maxAge, CancellationToken ct)
@@ -19,7 +19,7 @@ public sealed class RacAnaRecentReview(IDbContextFactory<RacDbContext> factory, 
                 (x.Sender == "rebeca" || x.Sender == "carlos" || x.Sender == "lucas"))
             .OrderBy(x => x.CreatedUtc).ThenBy(x => x.Id).Take(501).ToListAsync(ct);
         if(rows.Count > 500) throw new InvalidOperationException("Review evidence overflow.");
-        if(rows.Count == 0) return await ReviewResearchAsync(RacAnaAdvisory.Summarize([]),ct);
+        if(rows.Count == 0) return await CompleteAsync(RacAnaAdvisory.Summarize([]),now,maxAge,ct);
         var evidence = rows.Select(x => new RacAgentMessage(x.Id,x.CorrelationId,x.Sender,x.Recipient,
             x.Kind == "Report" ? RacMessageKind.Report : RacMessageKind.RiskNotice,x.Content,x.CreatedUtc));
         var batch=RacAnaEvidenceBatch.Review(rows.Select(x=>x.CorrelationId),evidence,now,maxAge);
@@ -65,10 +65,16 @@ public sealed class RacAnaRecentReview(IDbContextFactory<RacDbContext> factory, 
             findings.Add($"{report.MessageId}:MARKET_PROVENANCE:{(verified?"VERIFIED":"UNVERIFIED")}");
             invalid|=!verified;
         }
-        return await ReviewResearchAsync(result with {Status=invalid?"RISK_REVIEW_REQUIRED":result.Status,
+        return await CompleteAsync(result with {Status=invalid?"RISK_REVIEW_REQUIRED":result.Status,
             Reasons=Array.AsReadOnly(result.Reasons.Concat(findings).Distinct().OrderBy(x=>x,StringComparer.Ordinal).ToArray()),
-            EvidenceIds=Array.AsReadOnly(result.EvidenceIds.Concat(originals).Distinct().OrderBy(x=>x).ToArray())},ct);
+            EvidenceIds=Array.AsReadOnly(result.EvidenceIds.Concat(originals).Distinct().OrderBy(x=>x).ToArray())},now,maxAge,ct);
     }
+    private async Task<RacAnaAdvisoryResult> CompleteAsync(RacAnaAdvisoryResult result,DateTimeOffset now,TimeSpan maxAge,CancellationToken ct)
+    {
+        var reviewed=await ReviewResearchAsync(result,ct);
+        return custody is null?reviewed:await custody.ReviewAsync(reviewed,now,maxAge,ct);
+    }
+
     private async Task<RacAnaAdvisoryResult> ReviewResearchAsync(RacAnaAdvisoryResult result,CancellationToken ct)
     {
         if(research is null)return result;

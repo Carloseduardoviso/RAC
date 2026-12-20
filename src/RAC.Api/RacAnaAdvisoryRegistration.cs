@@ -20,6 +20,26 @@ public static class RacAnaAdvisoryRegistration
             configuration.GetValue<bool>("Specialists:Rebeca:IndividualMemoryEnabled",false)
                 ?new RacIndividualMemoryReader(sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<RacDbContext>>())
                 :null));
+        if(configuration.GetValue<bool>("ResearchCustody:AdvisoryEnabled",false))
+        {
+            bool Enabled()=>configuration.GetValue<bool>("ResearchCustody:AdvisoryEnabled",false) &&
+                configuration.GetValue<bool>("ResearchCustody:StatusEnabled",false) &&
+                configuration.GetValue<bool>("ResearchCustody:MonitorEnabled",false) &&
+                configuration.GetValue<bool>("ResearchCustody:HistoryEnabled",false) &&
+                configuration.GetValue<bool>("ResearchCustody:AlertsEnabled",false) &&
+                configuration.GetValue<bool>("ResearchCustody:ReceiptsEnabled",false);
+            if(!Enabled() || !Guid.TryParse(configuration["ResearchCustody:AlertStreamId"],out var id) || id==Guid.Empty)
+                throw new InvalidOperationException("Custody advisory requires the complete monitoring and delivery chain.");
+            services.AddSingleton(sp=>new RacAnaCustodyEvidenceReview(
+                sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<RacDbContext>>(),id,()=>
+                {
+                    if(!Enabled())return null;
+                    var monitor=sp.GetRequiredService<RacResearchCustodyMonitor>().ReadSnapshot();
+                    var latest=sp.GetRequiredService<RacResearchCustodyHistory>().Read(1).Events.SingleOrDefault();
+                    if(latest is null || monitor.CheckedUtc is not DateTimeOffset checkedUtc || monitor.State!=latest.State)return null;
+                    return new RacAnaCustodyEvidenceReview.Anchor(latest.Sequence,latest.ObservedUtc,latest.State,checkedUtc);
+                }));
+        }
         services.AddSingleton<RacAnaRecentReview>();
         services.AddSingleton<RacAnaAdvisoryStore>();
         if(configuration.GetValue<bool>("Specialists:AnaAdvisory:ReviewRequestsEnabled",false))

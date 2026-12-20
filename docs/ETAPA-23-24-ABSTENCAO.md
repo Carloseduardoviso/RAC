@@ -268,3 +268,26 @@ Metadados de autorizacao GET validados; sem homologacao HTTP em producao.
 A fila usa correlacao de recibos existentes; adulteracao direta no banco
 pode exigir auditoria da consulta individual. Revisao humana, tratamento
 independente pelos agentes e homologacao operacional continuam pendentes.
+
+### Conciliacao dos avisos na avaliacao consultiva de Ana (20/12/2026)
+
+ResearchCustody:AdvisoryEnabled false por padrao; exige AnaAdvisory e
+cadeia Status/Monitor/History/Alerts/Receipts, com AlertStreamId estavel.
+Integra RacAnaRecentReview em ambos os caminhos (inclusive sem outros
+relatorios). Le a amostra atual do monitor e a ultima transicao local;
+consulta serializavel limitada a 256 avisos e 256 recibos da janela mais
+a transicao atual, mesmo quando antiga mas com amostra atual fresca.
+Exige par Ana/Carlos de conteudo identico, fluxo, identidade e sequencia
+validos, recibos tecnicos vinculados e data coerente. Falta, conflito,
+lacuna observavel, falha recente ou estado indisponivel causa
+RISK_REVIEW_REQUIRED, com motivos fixos e IDs de evidencias validadas.
+Recuperacao consistente nao apaga falhas ainda na janela; correspondencia
+tecnica preserva status original sem upgrade e exige revisao humana.
+Sem alteracao financeira, criacao de tarefas por aviso ou aprovacao.
+150 testes direcionados aprovados (suite ampliada de advisory/registro),
+incluindo LocalDB temporario criado/excluido sem migration, entrega parcial,
+recibo ausente/adulterado, amostra desatualizada e recuperacao recente.
+Consulta de janela nao constitui trilha historica integral ou resolucao
+persistente de incidentes; lacunas fora da janela e adulteracao coordenada
+de dados de origem nao sao comprovadas. Tratamento independente, resolucao
+humana auditavel, chaves/ancoras e homologacao continuam pendentes.
