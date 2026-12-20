@@ -433,6 +433,21 @@
                                            "tests/RAC.Tests/RacIntegratedMemorySqlTests.cs"
                                        ],
                             "limites":  "Memoria SQL individual e coletiva, proveniencia e autorizacao parciais; RAG vetorial, embeddings e retencao integral pendentes."
+                        },
+                        {
+                            "id":  "13.06",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
+                                           "src/RAC.Infrastructure/ResearchTitleEvidence.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchTitleEvidenceTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Extracao de mencoes em titulos, metadados de licenca e avaliacao de fontes; cobertura financeira integral, atualizacao e defesa contra injecao de instrucoes pendentes."
                         }
                     ]
 }
