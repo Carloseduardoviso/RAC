@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -37,6 +37,7 @@ namespace RAC.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("IF EXISTS (SELECT 1 FROM [rac].[OrganizationComputeReservations]) THROW 51002, 'Compute reservations must be preserved.', 1;");
             migrationBuilder.DropTable(
                 name: "OrganizationComputeReservations",
                 schema: "rac");
