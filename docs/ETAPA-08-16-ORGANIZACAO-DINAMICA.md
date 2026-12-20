@@ -247,3 +247,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 ## Incremento 08.16.21 - leitura consultiva de capacidade SQL
 - Contagem persistente conservadora de membros e pendentes. Custos e demanda declarados; sem reserva transacional. Teste SQL especifico do leitor pendente.
 - Regressao de recuperacao anterior: 12 aprovados, 2 probes ignorados, zero falhas.
+
+## Incremento 08.16.21 - teste SQL do leitor de capacidade
+- Valida contagem persistente contra contagem declarada, limite de membros, aprovacao de orcamento e ausencia de ordens Testnet. Reserva transacional continua pendente.

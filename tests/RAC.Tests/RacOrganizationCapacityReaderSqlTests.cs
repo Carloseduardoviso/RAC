@@ -1,0 +1,45 @@
+﻿using Microsoft.EntityFrameworkCore;
+using RAC.Application;
+using RAC.Infrastructure;
+
+namespace RAC.Tests;
+
+public sealed class RacOrganizationCapacityReaderSqlTests
+{
+    private sealed class Factory(DbContextOptions<RacDbContext> options):IDbContextFactory<RacDbContext>
+    { public RacDbContext CreateDbContext()=>new(options); }
+
+    [Fact]
+    public async Task PersistentCountsOverrideDeclaredCounts()
+    {
+        if(!OperatingSystem.IsWindows()) return;
+        var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(
+            @"Server=(localdb)\MSSQLLocalDB;Database=RAC_ORG_CAPACITY_"+Guid.NewGuid().ToString("N")+
+            ";Integrated Security=True;TrustServerCertificate=True").Options;
+        var factory=new Factory(options);
+        try
+        {
+            await using var db=new RacDbContext(options);
+            await db.Database.MigrateAsync();
+            var reader=new RacOrganizationCapacityReader(factory);
+            var limits=new RacOrganizationCapacityPolicy.Limits(100,22,TimeSpan.FromMinutes(1),2);
+            var evidence=new RacOrganizationCapacityPolicy.Snapshot(21,1,0,0,5,2,null);
+            var now=DateTimeOffset.UtcNow;
+            Assert.Equal(1,(await reader.EvaluateAsync(limits,evidence,now,100,default)).CandidateCount);
+            var store=new RacOrganizationProvisioningStore(factory);
+            Assert.True(await store.RegisterAsync("virtual-capacity-1","Capacity 1","MARKET_DISCOVERY",default));
+            var result=await reader.EvaluateAsync(limits,evidence,now,100,default);
+            Assert.Equal(0,result.CandidateCount);
+            Assert.False(result.TradingAuthorized);
+            Assert.True((await reader.EvaluateAsync(limits,evidence,now,101,default)).OwnerApprovalRequired);
+            Assert.Equal(22,await db.OrganizationMembers.CountAsync());
+            Assert.Equal(22,await db.OrganizationLifecycle.CountAsync());
+            Assert.Empty(await db.TestnetOrders.ToListAsync());
+        }
+        finally
+        {
+            await using var cleanup=new RacDbContext(options);
+            await cleanup.Database.EnsureDeletedAsync();
+        }
+    }
+}
