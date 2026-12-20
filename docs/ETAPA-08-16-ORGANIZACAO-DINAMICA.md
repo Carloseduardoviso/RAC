@@ -357,3 +357,11 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 - O leitor de contratacao opt-in interrompe o fluxo quando a capacidade estrita retorna zero candidatos ou o orcamento de propostas e zero, sem criar propostas, membros, reservas ou ordens. Propostas permitidas sao recalculadas a partir de lacunas sob bloqueio de leitura, sem equivaler a aprovacao de registro.
 - Teste isolado SQL confirma que ausencia da politica temporal persistida impede recomendacoes, mesmo com orcamento configurado e capacidade declarada. Regressao direcionada: 41 testes aprovados, zero falhas.
 - Revisao de capacidade, aprovacao humana autenticada, revalidacao atomica na persistencia de provisionamento e homologacao operacional continuam pendentes. Nenhuma transacao financeira.
+
+## Incremento 08.16.21 - revalidacao transacional opt-in de propostas
+
+- Criado `RegisterWithinPersistedPolicyAsync` no servico de provisionamento: caminho isolado explicito sob transacao serializavel e bloqueio exclusivo compartilhado com os leitores, sem modificar os metodos legados.
+- Antes de persistir, exige teto computacional e politica temporal do proprietario presentes no SQL, vagas, supervisao, demanda sustentada com observacoes persistidas recentes, lacuna atual da funcao/carteira e disponibilidade de unidades.
+- Cadastro pendente de homologacao, evento de ciclo de vida e reserva de computacao sao escritos na mesma transacao; tentativas concorrentes revalidam os limites e nenhuma ordem REAL/TESTNET e autorizada.
+- LocalDB descartavel confirma negativa sem teto, politica ou demanda e uma unica inclusao dentre seis concorrentes. Regressao direcionada `RacOrganization`: 93 testes aprovados, zero falhas; verificacao do progresso mestre consistente.
+- O metodo nao e exposto na API, nao autentica aprovacao humana e nao deve ser usado operacionalmente. Faltam vinculacao de aprovacao do proprietario, pareceres independentes, revisao de permissao, homologacao e integracao ao fluxo normal.
