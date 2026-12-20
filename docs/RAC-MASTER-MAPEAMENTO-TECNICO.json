@@ -890,6 +890,64 @@
                                            "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs"
                                        ],
                             "id":  "13.19"
+                        },
+                        {
+                            "limites":  "Triagem Spot; fundamentos, eventos e ranking multiativos integrado pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/DanielMarketDiscovery.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs"
+                                       ],
+                            "id":  "14.01"
+                        },
+                        {
+                            "limites":  "Estresse hipotetico de liquidez e noticias Fed; inteligencia sistemica e resposta integrada pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs"
+                                       ],
+                            "id":  "14.02"
+                        },
+                        {
+                            "limites":  "Analise consultiva de caixa e patrimonio; compromissos, liquidacao e reservas multicarteira pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+                                       ],
+                            "id":  "14.04"
+                        },
+                        {
+                            "limites":  "Auditoria de patrimonio, taxas e resultados PAPER; razao integral, proventos e relatorios contabeis pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs"
+                                       ],
+                            "id":  "14.17"
+                        },
+                        {
+                            "limites":  "Conciliacao consultiva PAPER; extratos, moedas, instituicoes e bloqueio integrado pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/MiguelPositionReconciliation.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/MiguelPositionReconciliationTests.cs"
+                                       ],
+                            "id":  "14.18"
                         }
                     ]
 }
