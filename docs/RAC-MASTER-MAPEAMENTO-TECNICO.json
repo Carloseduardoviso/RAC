@@ -4558,6 +4558,121 @@
                                            "tests/RAC.Tests/ResearchMarketRegimeTests.cs"
                                        ],
                             "limites":  "Avaliacao de estrategias e walk-forward PAPER existentes; fatores, smart beta, datasets oficiais e homologacao nao demonstrados."
+                        },
+                        {
+                            "id":  "29.06",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/RacShadowSixMonthValidation.cs",
+                                           "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterAuditTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+                                       ],
+                            "limites":  "Controles de vieses e auditoria cientifica com backlog de lacunas; revisao externa, estimativas, donos e homologacao do laboratorio pendentes."
+                        },
+                        {
+                            "id":  "30.06",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Domain/RacOrganizationMember.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterAuditTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/OrganizationRegistrySqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
+                                       ],
+                            "limites":  "Catalogo de agentes, credenciais e testes de organizacao; contratos de autonomia, aprovacao e homologacao integradas pendentes."
+                        },
+                        {
+                            "id":  "31.06",
+                            "codigo":  [
+                                           "src/RAC.Application/DanielMarketDiscovery.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs",
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+                                       ],
+                            "limites":  "Risco macro e leitura parcial de fontes oficiais; politica de dados economicamente autorizados, monitoração e aceite pendentes."
+                        },
+                        {
+                            "id":  "33.06",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSafetyMonitoringService.cs",
+                                           "tools/Backup-RacSql.ps1",
+                                           "tools/Monitor-RacSqlBackup.ps1",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs",
+                                           "tools/RacBackupCrypto.psm1",
+                                           "tools/Restore-RacBackupRecovery.ps1",
+                                           "tools/Test-RacSqlBackupRestore.ps1"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/PaperBackupRecoveryTests.cs",
+                                           "tests/RAC.Tests/RacBackupMonitorTests.cs",
+                                           "tests/RAC.Tests/RacPaperBackupIntegrityTests.cs",
+                                           "tests/RAC.Tests/RacSafetyMonitoringRecoveryTests.cs",
+                                           "tests/RAC.Tests/RacSyntheticBackupRestoreTests.cs"
+                                       ],
+                            "limites":  "Backups monitorados e testes sinteticos de restauracao; HA, infraestrutura como codigo e homologacao de recuperacao operacional pendentes."
+                        },
+                        {
+                            "id":  "34.06",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs",
+                                           "tools/RAC.MasterCli/MasterProjectCoverage.cs",
+                                           "tools/RAC.MasterCli/Program.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyCoverageTests.cs",
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Inventario de dependencias e revisao de falhas; CI/CD abrangente, cobertura de segurança, integracao de executor e homologacao pendentes."
                         }
                     ]
 }
