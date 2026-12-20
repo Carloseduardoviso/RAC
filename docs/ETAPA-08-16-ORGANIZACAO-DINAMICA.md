@@ -319,3 +319,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - intervalo persistido
 - Avaliacao com teto persistido recupera ultima proposta de provisionamento do historico SQL e impede omissao do intervalo pelo solicitante. Teste com novo contexto. Avaliacoes consecutivas persistidas e imposicao transacional no cadastro ainda pendentes.
+
+## Ciclo consolidado 08.16.21 - registro de avaliacoes
+- Registro SQL de observacoes de demanda derivadas do cadastro, identificador unico, intervalo minimo e exclusao mutua. Testes isolados de repeticao e recuperacao. Politica de intervalo declarada pelo chamador; consumo de sequencia e integracao operacional pendentes.

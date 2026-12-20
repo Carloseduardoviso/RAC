@@ -66,6 +66,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacCollectiveMemoryRecord> CollectiveMemory => Set<RacCollectiveMemoryRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationComputeReservation> OrganizationComputeReservations => Set<RacOrganizationComputeReservation>();
+    public DbSet<RacOrganizationDemandEvaluation> OrganizationDemandEvaluations => Set<RacOrganizationDemandEvaluation>();
     public DbSet<RacOrganizationComputeBudgetChange> OrganizationComputeBudgetChanges => Set<RacOrganizationComputeBudgetChange>();
     public DbSet<RacOrganizationComputeBudget> OrganizationComputeBudgets => Set<RacOrganizationComputeBudget>();
     public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
@@ -241,6 +242,11 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.HasOne<ResearchQuantitativeExecutionRecord>().WithMany().HasForeignKey(x=>x.ExecutionId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x=>x.KnowledgeId).IsUnique().HasFilter("[KnowledgeId] IS NOT NULL");
             e.HasIndex(x=>x.ExecutionId).IsUnique().HasFilter("[ExecutionId] IS NOT NULL");
+        });
+        model.Entity<RacOrganizationDemandEvaluation>(e=>{
+            e.ToTable("OrganizationDemandEvaluations");
+            e.HasKey(x=>x.Id);
+            e.HasIndex(x=>x.RecordedUtc).IsUnique();
         });
         model.Entity<RacOrganizationComputeBudgetChange>(e=>{
             e.ToTable("OrganizationComputeBudgetChanges",t=>{
