@@ -17153,10 +17153,12 @@
         "src/RAC.Application/ResearchAbstentionAuditVerification.cs",
         "src/RAC.Application/ResearchAbstentionAuditAttestation.cs",
         "src/RAC.Application/ResearchAbstentionTrustedRegistry.cs",
+        "src/RAC.Application/ResearchAbstentionRegistryVersion.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
-        "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs"
+        "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
+        "src/RAC.HistoryResearch/ResearchAbstentionRegistryVersionCli.cs"
       ],
       "testesMapeados": [
         "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
@@ -17166,7 +17168,8 @@
         "tests/RAC.Tests/ResearchAbstentionAuditTests.cs",
         "tests/RAC.Tests/ResearchAbstentionAuditVerificationTests.cs",
         "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs"
+        "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs"
       ],
       "evidenciasDocumentais": [
         "docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md",
@@ -17179,10 +17182,12 @@
         "src/RAC.Application/ResearchAbstentionAuditVerification.cs",
         "src/RAC.Application/ResearchAbstentionAuditAttestation.cs",
         "src/RAC.Application/ResearchAbstentionTrustedRegistry.cs",
+        "src/RAC.Application/ResearchAbstentionRegistryVersion.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
+        "src/RAC.HistoryResearch/ResearchAbstentionRegistryVersionCli.cs",
         "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
@@ -17190,7 +17195,8 @@
         "tests/RAC.Tests/ResearchAbstentionAuditTests.cs",
         "tests/RAC.Tests/ResearchAbstentionAuditVerificationTests.cs",
         "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs"
+        "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",

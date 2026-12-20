@@ -2865,10 +2865,12 @@
                                            "src/RAC.Application/ResearchAbstentionAuditVerification.cs",
                                            "src/RAC.Application/ResearchAbstentionAuditAttestation.cs",
                                            "src/RAC.Application/ResearchAbstentionTrustedRegistry.cs",
+                                           "src/RAC.Application/ResearchAbstentionRegistryVersion.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
-                                           "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs"
+                                           "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
+                                           "src/RAC.HistoryResearch/ResearchAbstentionRegistryVersionCli.cs"
                                        ],
                             "testes":  [
                                            "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
@@ -2878,9 +2880,10 @@
                                            "tests/RAC.Tests/ResearchAbstentionAuditTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionAuditVerificationTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs",
-                                           "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs"
+                                           "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
+                                           "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs"
                                        ],
-                            "limites":  "Abstencao no gate consultivo, auditoria offline, replay, assinatura RSA-PSS e cadastro offline de fontes com snapshot pinado, validade e revogacao. 59 testes direcionados aprovados. Gestao operacional de chaves, cadeia de custodia e aceite independente pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao consultiva, auditoria offline, replay, assinatura RSA-PSS, registro pinado e controle de versoes por checkpoint externo. 70 testes direcionados aprovados. Persistencia protegida de checkpoint, cadeia de custodia, gestao operacional e aceite independente pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",

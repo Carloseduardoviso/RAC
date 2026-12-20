@@ -77,3 +77,18 @@ cadastro malformado. Sem chaves operacionais provisionadas. O hash externo
 nao resolve rollback de snapshots antigos ainda validos; falta distribuicao
 autenticada e atualizacao/revogacao operacional com controle de versoes,
 cadeia de custodia e aceite independente. Nenhum resultado autoriza negociacao.
+
+## Controle de versao do cadastro
+Comando: dotnet run --project src/RAC.HistoryResearch -- --verify-versioned-forecast-audit input.json report.json envelope.json signature.bin source-id trusted-envelope-sha256 checkpoint-version checkpoint-sha256 checkpoint-issued-utc
+Envelope JSON: Schema RAC_RESEARCH_REGISTRY_ENVELOPE_V1, Version (inteiro positivo),
+PreviousEnvelopeSha256 e RegistryBase64 (bytes exatos do snapshot).
+Exige hash externo do envelope e checkpoint previamente confiavel; nao permite
+bootstrap implicito. Aceita a mesma versao somente se o hash e instante coincidirem,
+ou a sucessora imediata com hash do predecessor e emissao crescente.
+Retorna proposta de NextCheckpoint se a estrutura do registro foi validada, mesmo
+se a assinatura da evidencia falhar; isso permite registrar nova revogacao sem
+autorizar a evidencia. Codigo 0 exige assinatura e replay validos.
+70 testes direcionados aprovados, build sem avisos/erros e CLI rejeitou rollback.
+Nao ha persistencia automatica do checkpoint, protecao da ancora contra alteracao,
+distribuicao operacional de chaves ou cadeia de custodia persistente. O bloqueio
+depende de checkpoint e hash atuais obtidos de fonte independente.
