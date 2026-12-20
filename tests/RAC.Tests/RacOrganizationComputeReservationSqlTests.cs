@@ -1,9 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
 using RAC.Infrastructure;
 namespace RAC.Tests;
 public sealed class RacOrganizationComputeReservationSqlTests
 {
+    private sealed class Factory(DbContextOptions<RacDbContext> options):IDbContextFactory<RacDbContext>
+    { public RacDbContext CreateDbContext()=>new(options); }
+
     [Fact]
     public async Task ReservationConstraintsAndPersistence()
     {
@@ -21,6 +24,15 @@ public sealed class RacOrganizationComputeReservationSqlTests
             Assert.Equal(3L,(await recovered.OrganizationComputeReservations.SingleAsync()).Units);
             await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>recovered.Database.ExecuteSqlRawAsync("UPDATE [rac].[OrganizationComputeReservations] SET [Units]=0"));
             await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>recovered.Database.ExecuteSqlRawAsync("INSERT INTO [rac].[OrganizationComputeReservations] ([MemberId],[Units],[RecordedUtc]) VALUES ('missing-agent',1,SYSDATETIMEOFFSET())"));
+            var factory=new Factory(options);
+            var provisioning=new RacOrganizationProvisioningStore(factory);
+            Assert.True(await provisioning.RegisterAsync("virtual-compute-a","Compute A","AUDIT",default));
+            Assert.True(await provisioning.RegisterAsync("virtual-compute-b","Compute B","AUDIT",default));
+            var store=new RacOrganizationComputeReservationStore(factory);
+            Assert.True(await store.ReserveAsync("virtual-compute-a",2,5,default));
+            Assert.False(await store.ReserveAsync("virtual-compute-a",2,5,default));
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>store.ReserveAsync("virtual-compute-b",1,5,default));
+            Assert.Equal(2,await recovered.OrganizationComputeReservations.CountAsync());
             Assert.Empty(await recovered.TestnetOrders.ToListAsync());
         }
         finally

@@ -265,3 +265,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - integridade das reservas
 - Reversao da migracao recusa tabela com reservas; teste SQL isolado verifica persistencia, unidades positivas e FK. Teste especifico de reversao e servico transacional pendentes.
+
+## Incremento 08.16.21 - servico interno de reserva
+- Reserva por agente pendente sob bloqueio SQL compartilhado, teto declarado e soma conservadora sem overflow; replay idempotente. Nao contabiliza consumo externo, teto nao autenticado, provisionamento atomico e liberacao pendentes.
