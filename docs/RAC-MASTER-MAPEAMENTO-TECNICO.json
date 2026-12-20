@@ -1226,6 +1226,103 @@
                                            "tests/RAC.Tests/RacAgentHomologationHttpTests.cs"
                                        ],
                             "id":  "15.28"
+                        },
+                        {
+                            "limites":  "Estresse historico de liquidez e custos; simulacao probabilistica integrada pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs"
+                                       ],
+                            "id":  "16.01"
+                        },
+                        {
+                            "limites":  "Comparacao historica isolada de duas variantes; alternativas de abstencao e controle integral de vies pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs"
+                                       ],
+                            "id":  "16.02"
+                        },
+                        {
+                            "limites":  "Homologacao temporaria de lideres; curriculo e treinamento sandbox pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs"
+                                       ],
+                            "id":  "16.04"
+                        },
+                        {
+                            "limites":  "Leases de homologacao e avaliacao consultiva; certificacao pratica independente pendente.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
+                                       ],
+                            "id":  "16.06"
+                        },
+                        {
+                            "limites":  "Inventario local de dependencias; SBOM, vulnerabilidades e atualizacao supervisionada pendentes.",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs"
+                                       ],
+                            "id":  "16.17"
+                        },
+                        {
+                            "limites":  "Diagnosticos e avaliacao consultiva de recuperacao; orquestracao de crises e runbooks integrados pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
+                                       ],
+                            "id":  "16.19"
+                        },
+                        {
+                            "limites":  "Avaliacao de evidencias declaradas; benchmarks por funcao e revisao autenticada pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs"
+                                       ],
+                            "id":  "16.21"
+                        },
+                        {
+                            "limites":  "Fila persistente com ciclo de tarefas; contratos versionados e rede integrada pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs"
+                                       ],
+                            "id":  "16.22"
+                        },
+                        {
+                            "limites":  "Experimentos historicos reproduziveis e comparacao isolada; homologacao prospectiva e controle integral de vies pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs"
+                                       ],
+                            "id":  "16.26"
                         }
                     ]
 }
