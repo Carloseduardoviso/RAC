@@ -8446,6 +8446,201 @@
                                            "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
                                        ],
                             "limites":  "Historico e revisao de memoria com controles de acesso; retencao, expiracao, arquivamento e eliminacao seletiva por categoria legal/financeira NAO homologados."
+                        },
+                        {
+                            "id":  "20.18",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs"
+                                       ],
+                            "limites":  "Gates de pesquisa e identidade de experimentos existem; editor visual Web de workflows com contratos, simulacao, revisao e publicacao controlada NAO implementado."
+                        },
+                        {
+                            "id":  "20.19",
+                            "codigo":  [
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRecoveryRehearsalTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Fila SQL e ensaio de recuperacao PAPER existentes; orquestrador duravel de compensacoes, idempotencia E2E, aprovacao e interrupcao NAO homologado."
+                        },
+                        {
+                            "id":  "20.22",
+                            "codigo":  [
+                                           "src/RAC.Api/Security/RacAgentAuthentication.cs",
+                                           "src/RAC.Api/Security/RacAuthentication.cs",
+                                           "src/RAC.Api/Security/RacDataProtection.cs",
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacSqlConnectionSecret.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/AuthenticationModelTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRehearsalTests.cs",
+                                           "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+                                           "tests/RAC.Tests/RacCsrfHttpTests.cs",
+                                           "tests/RAC.Tests/RacDataProtectionTests.cs",
+                                           "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Seguranca, persistencia de tarefas e recuperacao PAPER basicas; plataforma privada modular de API/Web/workers, IA e observabilidade NAO implantada."
+                        },
+                        {
+                            "id":  "20.23",
+                            "codigo":  [
+                                           "src/RAC.Api/Security/RacAgentAuthentication.cs",
+                                           "src/RAC.Api/Security/RacAuthentication.cs",
+                                           "src/RAC.Api/Security/RacDataProtection.cs",
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/AuthenticationModelTests.cs",
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRehearsalTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+                                           "tests/RAC.Tests/RacCsrfHttpTests.cs",
+                                           "tests/RAC.Tests/RacDataProtectionTests.cs",
+                                           "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Credenciais RAC, auditoria de dependencias e ensaio de recuperacao PAPER; distribuicao de servicos, infraestrutura como codigo, disponibilidade e segmentacao de rede NAO homologadas."
+                        },
+                        {
+                            "id":  "20.26",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Estimativas de desempenho e custos PAPER e estresse de liquidez existem; painel metodologico completo com CAGR, Sharpe, Sortino, alpha, risco de ruina e incerteza NAO homologado."
+                        },
+                        {
+                            "id":  "20.27",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterAuditTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Gates consultivos de risco e auditoria do cronograma existentes; RAC Maturity Engine 1 a 8, criterios verificaveis e aceite independente NAO implementados."
+                        },
+                        {
+                            "id":  "20.29",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRehearsalTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Ensaios PAPER de recuperacao, comparacao de estrategias e controle de risco existentes; homologacao integrada de workflows, crises, infraestrutura, microestrutura e seguranca NAO executada."
                         }
                     ]
 }
