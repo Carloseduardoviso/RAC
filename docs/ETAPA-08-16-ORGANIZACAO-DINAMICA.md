@@ -365,3 +365,11 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 - Cadastro pendente de homologacao, evento de ciclo de vida e reserva de computacao sao escritos na mesma transacao; tentativas concorrentes revalidam os limites e nenhuma ordem REAL/TESTNET e autorizada.
 - LocalDB descartavel confirma negativa sem teto, politica ou demanda e uma unica inclusao dentre seis concorrentes. Regressao direcionada `RacOrganization`: 93 testes aprovados, zero falhas; verificacao do progresso mestre consistente.
 - O metodo nao e exposto na API, nao autentica aprovacao humana e nao deve ser usado operacionalmente. Faltam vinculacao de aprovacao do proprietario, pareceres independentes, revisao de permissao, homologacao e integracao ao fluxo normal.
+
+## Incremento 08.16.21 - preflight de autorizacoes humanas declaradas
+
+- Criado `RacOrganizationHumanApprovalPreflight` na camada Application para exigir, de forma consultiva, declaracao de proprietario vinculada ao ID da proposta e pareceres tecnico e de risco independentes.
+- Rejeita declaracoes vazias, identidades ausentes, propostas divergentes, pareceres negativos e reuso de referencias de evidencia entre proprietario e revisores.
+- Mesmo com todas as declaracoes consistentes, o resultado e `UNVERIFIED_DECLARATIONS_REVIEW_REQUIRED`, com `RegistrationAuthorized=false` e `TradingAuthorized=false`. Nenhuma declaracao se transforma em aprovacao autenticada.
+- Nove testes de preflight e revisao direcionados e 96 testes organizacionais de regressao aprovados, sem falhas; progresso mestre conferido. Sem alteracao de schema, API, banco operacional ou executor.
+- Faltam verificacao de identidade e custodia das evidencias, registro SQL de autorizacoes independentes, integracao com preflight transacional, homologacao humana e rollout. O cadastro protegido isolado nao foi automaticamente habilitado.
