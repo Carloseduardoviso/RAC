@@ -58,12 +58,14 @@ public static class RacAgentAuthentication
 
     public sealed record IssueRequest(int LifetimeDays = 30);
     public sealed record HomologationRequest(int Minutes = 5);
+    public sealed record EvaluationPolicyRequest(int? IntervalSeconds, int? RequiredGaps, DateTimeOffset? ExpectedRecordedUtc);
     public sealed record AgentDiagnosticRequest(string Token);
 
     public static IServiceCollection AddRacAgentAuthentication(this IServiceCollection services)
     {
         services.AddScoped<RacAgentCredentialStore>();
         services.AddScoped<RacOrganizationComputeBudgetStore>();
+        services.AddScoped<RacOrganizationEvaluationPolicyStore>();
         services.AddScoped<RacAgentHomologationStore>();
         services.AddScoped<RacIndividualMemoryReader>();
         services.AddScoped<RacCollectiveMemoryReader>();
@@ -205,6 +207,48 @@ public static class RacAgentAuthentication
             catch(InvalidOperationException ex) { return Results.Conflict(new { error=ex.Message }); }
         }).RequireAuthorization("RacWalletOwner");
 
+        // Owner-only temporal evaluation policy. Does not initiate hiring or trading.
+        endpoints.MapGet("/api/admin/organization/evaluation-policy", async (
+            RacOrganizationEvaluationPolicyStore store, HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            var policy = await store.ReadAsync(ct);
+            return Results.Ok(new
+            {
+                configured = policy is not null,
+                intervalSeconds = policy?.IntervalSeconds,
+                requiredGaps = policy?.RequiredGaps,
+                recordedUtc = (DateTimeOffset?)policy?.RecordedUtc,
+                tradingAuthorized = false
+            });
+        }).RequireAuthorization("RacWalletOwner");
+
+        endpoints.MapPost("/api/admin/organization/evaluation-policy", async (
+            EvaluationPolicyRequest request, RacOrganizationEvaluationPolicyStore store,
+            HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            if (!Guid.TryParse(context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var ownerId)
+                || ownerId == Guid.Empty)
+                return Results.Unauthorized();
+            if (request.IntervalSeconds is not int seconds || request.RequiredGaps is not int gaps)
+                return Results.BadRequest(new { error = "Evaluation interval and gap count are required." });
+            try
+            {
+                var changed = await store.SetAsync(seconds, gaps, request.ExpectedRecordedUtc, ownerId, ct);
+                var policy = await store.ReadAsync(ct);
+                return Results.Ok(new
+                {
+                    changed,
+                    intervalSeconds = policy?.IntervalSeconds,
+                    requiredGaps = policy?.RequiredGaps,
+                    recordedUtc = (DateTimeOffset?)policy?.RecordedUtc,
+                    tradingAuthorized = false
+                });
+            }
+            catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+            catch (InvalidOperationException ex) { return Results.Conflict(new { error = ex.Message }); }
+        }).RequireAuthorization("RacWalletOwner");
         endpoints.MapPost("/api/admin/agents/{agentId}/diagnostics", async (
             string agentId, AgentDiagnosticRequest request, RacAgentCredentialStore credentials,
             RacIndividualMemoryReader memory, HttpContext context, CancellationToken ct) =>

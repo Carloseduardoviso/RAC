@@ -33,7 +33,7 @@ app.UseStaticFiles();
 
 var getRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
-    "/api/improvements/dashboard", "/api/admin/agents", "/api/admin/agents/activity", "/api/agents/me/permissions", "/api/research/human-scientific-queue", "/api/ana/advisories", "/api/health", "/api/state", "/api/history", "/api/auth/me",
+    "/api/improvements/dashboard", "/api/admin/agents", "/api/admin/agents/activity", "/api/admin/organization/evaluation-policy", "/api/agents/me/permissions", "/api/research/human-scientific-queue", "/api/ana/advisories", "/api/health", "/api/state", "/api/history", "/api/auth/me",
     "/api/research/shadow-dashboard", "/api/research/three-month-dashboard",
     "/api/research/overfit-screen", "/api/research/six-month-validation",
     "/api/research/frozen-decisions", "/api/research/robustness",
@@ -47,7 +47,7 @@ var postRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     "/api/ana/rebeca/market-review", "/api/paper/recovery-decision", "/api/auth/login", "/api/auth/logout", "/api/risk/review", "/api/risk/policies",
     "/api/control/start", "/api/control/pause", "/api/control/step", "/api/control/reset",
     "/api/portfolio/snapshot", "/api/portfolio/plan", "/api/portfolio/cashflows",
-    "/api/portfolio/activity/import", "/api/paper/start", "/api/paper/pause",
+    "/api/portfolio/activity/import", "/api/admin/organization/evaluation-policy", "/api/paper/start", "/api/paper/pause",
     "/api/testnet/execution/start", "/api/testnet/execution/pause", "/api/testnet/execution/emergency"
 };
 

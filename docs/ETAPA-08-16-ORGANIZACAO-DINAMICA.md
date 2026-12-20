@@ -337,3 +337,10 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - auditoria de politica temporal
 - Historico SQL append-only de alteracoes, identidade e valores anteriores/novos na mesma transacao. Teste de exclusao rejeitada. Endpoint autenticado e consumo operacional pendentes.
+
+## Ciclo consolidado 08.16.21 - API de politica temporal autenticada
+- Endpoints GET/POST `/api/admin/organization/evaluation-policy` com sessao RAC `RacWalletOwner`; GET e POST respondem com `tradingAuthorized=false`.
+- POST exige CSRF, limites de 60 a 2592000 segundos e 2 a 1000 lacunas, identidade de proprietario derivada da sessao, versao `ExpectedRecordedUtc` para compare-and-set, trilha de alteracoes SQL append-only e sem mutacao quando os valores nao mudam.
+- Proxy RAC.Web atualizado na allowlist exata; nao habilita criacao de agentes, ordens financeiras ou mudancas automaticas de limites.
+- Teste HTTP/SQL com LocalDB descartavel verifica 401 anonimo, 403 para operador e revisor, CSRF, validacao de parametros, criacao, idempotencia, conflito por versao antiga, auditoria e ausencia de ordens.
+- Permanecem pendentes consumo da politica temporal pelo leitor estrito e fluxo de contratacao, homologacao funcional integrada e qualquer implantacao operacional.
