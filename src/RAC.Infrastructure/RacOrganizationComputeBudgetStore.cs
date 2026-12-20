@@ -1,0 +1,37 @@
+﻿using Microsoft.EntityFrameworkCore;
+using RAC.Domain;
+namespace RAC.Infrastructure;
+
+// Compute only. The caller must authenticate the owner; no trading authority.
+public sealed class RacOrganizationComputeBudgetStore(IDbContextFactory<RacDbContext> factory)
+{
+    public async Task<long?> ReadAsync(CancellationToken ct)
+    {
+        await using var db=await factory.CreateDbContextAsync(ct);
+        return await db.OrganizationComputeBudgets.AsNoTracking().Where(x=>x.Id==1)
+            .Select(x=>(long?)x.ApprovedUnits).SingleOrDefaultAsync(ct);
+    }
+
+    public async Task<bool> SetAsync(long units,long? expected,CancellationToken ct)
+    {
+        if(units<0 || expected<0) throw new ArgumentException("Invalid compute budget.");
+        await using var db=await factory.CreateDbContextAsync(ct);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        await db.Database.ExecuteSqlRawAsync("DECLARE @r int; EXEC @r = sp_getapplock @Resource = 'RAC_ORGANIZATION_PROVISIONING', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000; IF @r < 0 THROW 51001, 'Provisioning lock unavailable', 1;",ct);
+        var budget=await db.OrganizationComputeBudgets.SingleOrDefaultAsync(x=>x.Id==1,ct);
+        if(budget?.ApprovedUnits!=expected) throw new InvalidOperationException("Compute budget changed.");
+        var amounts=await db.OrganizationComputeReservations.Select(x=>x.Units).ToListAsync(ct);
+        if(amounts.Sum(x=>(decimal)x)>units) throw new InvalidOperationException("Budget below existing reservations.");
+        if(budget?.ApprovedUnits==units) return false;
+        if(budget is null)
+            db.OrganizationComputeBudgets.Add(new RacOrganizationComputeBudget{Id=1,ApprovedUnits=units,RecordedUtc=DateTimeOffset.UtcNow});
+        else
+        {
+            budget.ApprovedUnits=units;
+            budget.RecordedUtc=DateTimeOffset.UtcNow;
+        }
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return true;
+    }
+}

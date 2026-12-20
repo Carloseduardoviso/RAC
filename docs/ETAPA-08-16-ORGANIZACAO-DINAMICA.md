@@ -301,3 +301,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21
 - Provisionamento opt-in com teto persistido e rejeicao de ausencia de configuracao; bloqueio compartilhado na leitura de capacidade; testes de zero, ausencia, replay e esgotamento. Caminhos legados, aprovacao autenticada, auditoria, medicao externa e homologacao continuam pendentes.
+
+## Ciclo consolidado 08.16.21 - servico de teto
+- Leitura e alteracao interna transacional com compare-and-set, bloqueio comum e protecao das reservas existentes; testes de concorrencia, replay e reducao invalida. Sem endpoint operacional; autenticacao do proprietario e auditoria append-only ainda pendentes.
