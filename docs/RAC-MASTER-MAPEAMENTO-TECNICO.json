@@ -6692,6 +6692,44 @@
                                            "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs"
                                        ],
                             "limites":  "Contagem de falhas, historico de memoria e auditoria documental; dashboard Brain com cobertura intelectual e indicadores reais de consultas/qualidade NAO implementado."
+                        },
+                        {
+                            "id":  "15.29",
+                            "codigo":  [
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs",
+                                           "tools/RAC.MasterCli/MasterAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterAuditTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryRecoverySqlTests.cs",
+                                           "tests/RAC.Tests/RacIndividualMemoryRecoverySqlTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Testes isolados de recuperacao de memoria, autorizacao e origem de fontes; homologacao E2E de Graphify/RAG, prompt injection, latencia, seguranca e custo zero NAO executada."
+                        },
+                        {
+                            "id":  "15.30",
+                            "codigo":  [
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryRecoverySqlTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Parecer consultivo de promocao, controles de credencial e acesso a memoria existem; ativacao Brain modular, monitoramento e rollback autenticados NAO integrados ou homologados."
                         }
                     ]
 }
