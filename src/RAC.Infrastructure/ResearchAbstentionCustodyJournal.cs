@@ -43,6 +43,32 @@ public static class ResearchAbstentionCustodyJournal
         return ReadLocked(directory,journalKey,externalHead).Head;
     }
 
+    public sealed record ConsistentState(Head Head,ResearchAbstentionRegistryVersion.Checkpoint Checkpoint)
+    {
+        public bool TradingAuthorized=>false;
+    }
+
+    // Read-only evidence inspection under the same lock order as the coordinated writer.
+    public static ConsistentState ReadConsistentState(string journalDirectory,byte[] journalKey,Head externalHead,
+        string checkpointDirectory,byte[] checkpointKey,ResearchAbstentionRegistryVersion.Checkpoint checkpointFloor,DateTimeOffset now)
+    {
+        ValidateKey(journalKey);
+        if(checkpointKey is null || CryptographicOperations.FixedTimeEquals(journalKey,checkpointKey))
+            throw new ArgumentException("Dedicated independent journal key required.");
+        using var guard=Lock(journalDirectory);
+        RequireNoPending(journalDirectory);
+        var state=ReadLocked(journalDirectory,journalKey,externalHead);
+        return ResearchAbstentionCheckpointStore.WithLockedRead(checkpointDirectory,checkpointKey,checkpointFloor,now,current=>
+        {
+            long expectedVersion=state.LastEntry?.CheckpointVersion ?? checkpointFloor.Version;
+            string expectedHash=state.LastEntry?.CheckpointSha256 ?? checkpointFloor.EnvelopeSha256;
+            if(current.Version!=expectedVersion || !string.Equals(current.EnvelopeSha256,expectedHash,StringComparison.OrdinalIgnoreCase) ||
+                (state.LastUtc is DateTimeOffset last && last>now))
+                throw new InvalidDataException("Journal and checkpoint do not match.");
+            return new ConsistentState(state.Head,current);
+        });
+    }
+
     public static Receipt VerifyAndRecord(string journalDirectory,byte[] journalKey,Head externalHead,
         string checkpointDirectory,byte[] checkpointKey,ResearchAbstentionRegistryVersion.Checkpoint checkpointFloor,
         byte[] input,byte[] report,byte[] envelope,byte[] signature,string sourceId,string trustedEnvelopeSha256,DateTimeOffset now)
@@ -179,7 +205,7 @@ public static class ResearchAbstentionCustodyJournal
         return intent;
     }
 
-    private static (Head Head,byte[] Bytes,DateTimeOffset? LastUtc) ReadLocked(string directory,byte[] key,Head floor)
+    private static (Head Head,byte[] Bytes,DateTimeOffset? LastUtc,Entry? LastEntry) ReadLocked(string directory,byte[] key,Head floor)
     {
         if(floor is null || floor.Count<0 || floor.Count>MaximumEntries || !ValidHash(floor.Sha256) ||
             (floor.Count==0 && floor.Sha256!=Genesis.Sha256))throw new InvalidDataException("Invalid external head.");
@@ -187,7 +213,7 @@ public static class ResearchAbstentionCustodyJournal
         if(stream.Length>MaximumJournalBytes)throw new InvalidDataException("Journal too large.");
         byte[] bytes=new byte[(int)stream.Length];stream.ReadExactly(bytes);
         if(stream.ReadByte()!=-1 || (bytes.Length>0 && bytes[^1]!=10))throw new InvalidDataException("Incomplete journal.");
-        var head=Genesis;DateTimeOffset? last=null;bool floorSeen=floor.Count==0;
+        var head=Genesis;DateTimeOffset? last=null;Entry? lastEntry=null;bool floorSeen=floor.Count==0;
         int start=0;
         for(int i=0;i<bytes.Length;i++)
         {
@@ -205,11 +231,11 @@ public static class ResearchAbstentionCustodyJournal
                 entry.Sequence!=head.Count+1 || entry.PreviousSha256!=head.Sha256 ||
                 entry.RecordedUtc.Offset!=TimeSpan.Zero || (last is not null && entry.RecordedUtc<last.Value))
                 throw new InvalidDataException("Journal chain invalid.");
-            head=new(entry.Sequence,Hash(line));last=entry.RecordedUtc;
+            head=new(entry.Sequence,Hash(line));last=entry.RecordedUtc;lastEntry=entry;
             if(head.Count==floor.Count)floorSeen=string.Equals(head.Sha256,floor.Sha256,StringComparison.OrdinalIgnoreCase);
         }
         if(!floorSeen)throw new InvalidDataException("Journal rollback or external head mismatch.");
-        return(head,bytes,last);
+        return(head,bytes,last,lastEntry);
     }
 
     private static string Hash(byte[] data)=>Convert.ToHexString(SHA256.HashData(data));

@@ -161,3 +161,25 @@ invalidos, 3 falha ou evidencia rejeitada (pode ter recibo registrado).
 codigo 2 sem argumentos. Testes de recuperacao e registro assinado usaram
 chaves sinteticas em diretorios temporarios. Nao houve provisionamento real,
 integracao ao Worker/API, homologacao de falha fisica ou aceite independente.
+
+### Consulta protegida de consistencia da custodia (20/12/2026)
+
+GET /api/ana/research/custody-status exige RacRiskReviewer, no-store, sem
+parametros de caminhos ou chaves no pedido. ResearchCustody:StatusEnabled
+false por padrao. Configuracao do servidor: JournalDirectory,
+CheckpointDirectory, JournalKeyFile, CheckpointKeyFile (caminhos absolutos),
+HeadCount, HeadSha256, CheckpointVersion, CheckpointSha256 e
+CheckpointIssuedUtc (UTC, formato O), com ancoras independentes.
+A leitura conjunta usa as mesmas travas do escritor e compara a cabeca
+autenticada do diario com a versao/hash do checkpoint atual. Sem registros,
+nao comprova chave do diario (EMPTY_UNVERIFIED). Intencao pendente,
+conflito, chave incorreta ou configuracao ausente retornam indisponibilidade
+sem detalhes sensiveis. 200 apenas CONSISTENT; demais 503, sempre
+TradingAuthorized=false. Nao recupera, registra ou envia ordens; arquivos
+de trava podem ser criados, mas evidencias nao sao alteradas.
+103 testes direcionados aprovados, incluindo HTTP local (401/403/200/405/503),
+diario vazio, chaves incorretas, interrupcoes e perda de intencao simulada.
+Ainda pendentes: chaves/ancoras reais independentes, fluxo Worker de
+monitoramento, integracao operacional, resiliencia fisica e homologacao.
+A consistencia local nao prova origem independente ou rollback acima de
+ancoras desatualizadas.

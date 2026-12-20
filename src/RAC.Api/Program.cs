@@ -273,6 +273,7 @@ if (lucasEnabled)
 }
 
 RAC.Api.RacAnaAdvisoryRegistration.AddRacAnaAdvisory(builder.Services,builder.Configuration);
+RAC.Api.RacResearchCustodyStatusRegistration.AddRacResearchCustodyStatus(builder.Services,builder.Configuration);
 
 var app = builder.Build();
 app.UseRacSecurity();
@@ -280,6 +281,7 @@ app.MapRacAuthentication();
 app.MapRacAgentAuthentication();
 app.MapProductionRiskPolicyEndpoints();
 RAC.Api.RacAnaAdvisoryEndpoints.MapRacAnaAdvisories(app);
+RAC.Api.RacResearchCustodyStatusRegistration.MapRacResearchCustodyStatus(app);
 var improvementRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", ".."));
 RAC.Api.RacImprovementDashboard.MapRacImprovements(app, improvementRoot);
 app.MapRacImprovementDecisions(improvementRoot);

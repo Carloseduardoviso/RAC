@@ -1,3 +1,12 @@
+using RAC.Api;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Security.Claims;
 using RAC.Application;
 using RAC.Infrastructure;
 using System.Security.Cryptography;
@@ -170,5 +179,137 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
         using var output=new StringWriter();using var error=new StringWriter();
         Assert.Equal(3,ResearchAbstentionCustodyCli.Run(args,output,error,Now));
         Assert.Empty(output.ToString());
+    }
+
+    private IConfiguration CustodyConfiguration(bool enabled=true)
+    {
+        var args=CliArgs("--forecast-custody-recover");
+        return new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>
+        {
+            ["ResearchCustody:StatusEnabled"]=enabled.ToString(),
+            ["ResearchCustody:JournalDirectory"]=dir,
+            ["ResearchCustody:CheckpointDirectory"]=dir,
+            ["ResearchCustody:JournalKeyFile"]=args[2],
+            ["ResearchCustody:CheckpointKeyFile"]=args[4],
+            ["ResearchCustody:HeadCount"]="0",
+            ["ResearchCustody:HeadSha256"]=args[6],
+            ["ResearchCustody:CheckpointVersion"]="1",
+            ["ResearchCustody:CheckpointSha256"]=args[8],
+            ["ResearchCustody:CheckpointIssuedUtc"]=args[9]
+        }).Build();
+    }
+
+    private sealed class FixedClock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow()=>Now.AddSeconds(2);
+    }
+
+    [Fact]
+    public void Status_reads_consistent_state_without_changing_evidence()
+    {
+        Interrupt("AFTER_CHECKPOINT");
+        Assert.NotNull(Recover());
+        var config=CustodyConfiguration();
+        var journal=File.ReadAllBytes(Path.Combine(dir,"custody.jsonl"));
+        var checkpoint=File.ReadAllBytes(Path.Combine(dir,"checkpoint.bin"));
+        var result=new RacResearchCustodyStatus(config,new FixedClock()).Read();
+        Assert.Equal("CONSISTENT",result.State);
+        Assert.Equal(1,result.JournalCount);
+        Assert.Equal(2,result.CheckpointVersion);
+        Assert.False(result.TradingAuthorized);
+        Assert.Equal(journal,File.ReadAllBytes(Path.Combine(dir,"custody.jsonl")));
+        Assert.Equal(checkpoint,File.ReadAllBytes(Path.Combine(dir,"checkpoint.bin")));
+    }
+
+    [Theory]
+    [InlineData("AFTER_INTENT",false)]
+    [InlineData("AFTER_CHECKPOINT",false)]
+    [InlineData("AFTER_JOURNAL",false)]
+    [InlineData("AFTER_CHECKPOINT",true)]
+    public void Status_blocks_pending_or_mismatched_state(string stage,bool removeIntent)
+    {
+        Interrupt(stage);
+        var pending=Path.Combine(dir,"custody.pending");
+        if(removeIntent)File.Delete(pending); // simulate lost intent in isolated test
+        var result=new RacResearchCustodyStatus(CustodyConfiguration(),new FixedClock()).Read();
+        Assert.Equal("UNAVAILABLE",result.State);
+        Assert.Null(result.JournalCount);
+        Assert.False(result.TradingAuthorized);
+        Assert.Equal(!removeIntent,File.Exists(pending));
+    }
+
+    [Fact]
+    public void Status_hides_state_if_disabled_or_wrong_key()
+    {
+        var config=CustodyConfiguration(false);
+        Assert.Equal("DISABLED",new RacResearchCustodyStatus(config,new FixedClock()).Read().State);
+        var services=new ServiceCollection();
+        services.AddRacResearchCustodyStatus(config);
+        Assert.DoesNotContain(services,d=>d.ServiceType==typeof(RacResearchCustodyStatus));
+        config["ResearchCustody:StatusEnabled"]="true";
+        File.WriteAllBytes(config["ResearchCustody:JournalKeyFile"]!,RandomNumberGenerator.GetBytes(32));
+        // An empty journal cannot authenticate a journal key; use a non-empty journal.
+        Interrupt("AFTER_JOURNAL");
+        Assert.NotNull(Recover());
+        var status=new RacResearchCustodyStatus(config,new FixedClock()).Read();
+        Assert.Equal("UNAVAILABLE",status.State);
+        Assert.Null(status.JournalHeadSha256);
+    }
+
+    [Fact]
+    public async Task Status_http_requires_reviewer_and_is_get_only()
+    {
+        Interrupt("AFTER_CHECKPOINT");
+        Assert.NotNull(Recover());
+        var builder=WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        var config=CustodyConfiguration();
+        builder.Services.AddSingleton(new RacResearchCustodyStatus(config,new FixedClock()));
+        builder.Services.AddAuthentication("test").AddCookie("test",o=>{
+            o.Events.OnRedirectToLogin=c=>{c.Response.StatusCode=401;return Task.CompletedTask;};
+            o.Events.OnRedirectToAccessDenied=c=>{c.Response.StatusCode=403;return Task.CompletedTask;};
+        });
+        builder.Services.AddAuthorization(o=>o.AddPolicy("RacRiskReviewer",p=>p.RequireRole("RiskReviewer")));
+        await using var app=builder.Build();
+        app.UseAuthentication();app.UseAuthorization();
+        app.MapRacResearchCustodyStatus();
+        await app.StartAsync();
+        try
+        {
+            using var client=new HttpClient{BaseAddress=new Uri(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single())};
+            const string url="/api/ana/research/custody-status";
+            Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync(url)).StatusCode);
+            var options=app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>>().Get("test");
+            string Cookie(string role)
+            {
+                var identity=new ClaimsIdentity([new Claim(ClaimTypes.Role,role)],"test");
+                var ticket=new Microsoft.AspNetCore.Authentication.AuthenticationTicket(new ClaimsPrincipal(identity),"test");
+                return options.Cookie.Name+"="+options.TicketDataFormat.Protect(ticket);
+            }
+            client.DefaultRequestHeaders.TryAddWithoutValidation("Cookie",Cookie("Viewer"));
+            Assert.Equal(HttpStatusCode.Forbidden,(await client.GetAsync(url)).StatusCode);
+            client.DefaultRequestHeaders.Remove("Cookie");
+            client.DefaultRequestHeaders.TryAddWithoutValidation("Cookie",Cookie("RiskReviewer"));
+            using var response=await client.GetAsync(url);
+            Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+            Assert.True(response.Headers.CacheControl?.NoStore);
+            using var doc=JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.Equal("CONSISTENT",doc.RootElement.GetProperty("state").GetString());
+            Assert.False(doc.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+            Assert.Equal(HttpStatusCode.MethodNotAllowed,(await client.PostAsync(url,null)).StatusCode);
+            config["ResearchCustody:StatusEnabled"]="false";
+            Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.GetAsync(url)).StatusCode);
+        }
+        finally {await app.StopAsync();}
+    }
+
+    [Fact]
+    public void Empty_journal_is_not_reported_as_authenticated()
+    {
+        var config=CustodyConfiguration();
+        var result=new RacResearchCustodyStatus(config,new FixedClock()).Read();
+        Assert.Equal("EMPTY_UNVERIFIED",result.State);
+        Assert.Null(result.JournalCount);
+        Assert.False(result.TradingAuthorized);
     }
 }
