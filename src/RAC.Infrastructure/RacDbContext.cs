@@ -66,6 +66,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacCollectiveMemoryRecord> CollectiveMemory => Set<RacCollectiveMemoryRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationComputeReservation> OrganizationComputeReservations => Set<RacOrganizationComputeReservation>();
+    public DbSet<RacOrganizationComputeBudget> OrganizationComputeBudgets => Set<RacOrganizationComputeBudget>();
     public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
     public DbSet<RacAgentCredential> AgentCredentials => Set<RacAgentCredential>();
     private void GuardResearchFreezes()
@@ -239,6 +240,14 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.HasOne<ResearchQuantitativeExecutionRecord>().WithMany().HasForeignKey(x=>x.ExecutionId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x=>x.KnowledgeId).IsUnique().HasFilter("[KnowledgeId] IS NOT NULL");
             e.HasIndex(x=>x.ExecutionId).IsUnique().HasFilter("[ExecutionId] IS NOT NULL");
+        });
+        model.Entity<RacOrganizationComputeBudget>(e=>{
+            e.ToTable("OrganizationComputeBudgets",t=>{
+                t.HasCheckConstraint("CK_OrganizationComputeBudgets_Id","[Id] = 1");
+                t.HasCheckConstraint("CK_OrganizationComputeBudgets_Units","[ApprovedUnits] >= 0");
+            });
+            e.HasKey(x=>x.Id);
+            e.Property(x=>x.Id).ValueGeneratedNever();
         });
         model.Entity<RacOrganizationComputeReservation>(e=>{
             e.ToTable("OrganizationComputeReservations",t=>t.HasCheckConstraint("CK_OrganizationComputeReservations_Units","[Units] > 0"));

@@ -292,3 +292,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - reversao protegida
 - Teste isolado tenta reverter migracao com reservas e verifica preservacao do total apos rejeicao.
+
+## Incremento 08.16.21 - estrutura de teto persistido
+- Tabela singleton com unidades nao negativas, sem valor inicial nem autorizacao implicita. Servico de aprovacao autenticada, auditoria e enforcement pendentes.

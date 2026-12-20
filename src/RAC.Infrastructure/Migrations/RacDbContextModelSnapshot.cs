@@ -1460,6 +1460,27 @@ namespace RAC.Infrastructure.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationComputeBudget", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ApprovedUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrganizationComputeBudgets", "rac", t =>
+                        {
+                            t.HasCheckConstraint("CK_OrganizationComputeBudgets_Id", "[Id] = 1");
+
+                            t.HasCheckConstraint("CK_OrganizationComputeBudgets_Units", "[ApprovedUnits] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationComputeReservation", b =>
                 {
                     b.Property<string>("MemberId")
