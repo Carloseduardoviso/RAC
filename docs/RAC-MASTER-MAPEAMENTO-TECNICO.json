@@ -7048,6 +7048,108 @@
                                            "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
                                        ],
                             "limites":  "Auditoria de lucros PAPER, valoracao Spot e validacao temporal comparativa; benchmark multiativos por risco/moeda/horizonte e retorno liquido versionado NAO implementado."
+                        },
+                        {
+                            "id":  "17.16",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs"
+                                       ],
+                            "limites":  "Estimativa PAPER de spread e liquidez com stress hipotetico; profundidade, probabilidade de preenchimento, impacto e SOR executavel multi-corretora NAO implementados."
+                        },
+                        {
+                            "id":  "17.17",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacTestnetExecutor.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Infrastructure/TestnetExecutionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/TestnetExecutorTests.cs",
+                                           "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+                                       ],
+                            "limites":  "Auditoria financeira PAPER e testes de executor Testnet isolados; metricas reais historicas por corretora, rejeicoes, fills e disponibilidade por mercado NAO integradas."
+                        },
+                        {
+                            "id":  "17.18",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacTestnetExecutor.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/TestnetExecutionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/TestnetExecutorTests.cs",
+                                           "tests/RAC.Tests/TestnetMvp121Tests.cs",
+                                           "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+                                       ],
+                            "limites":  "Reconciliacao PAPER, custos hipoteticos e gates de risco existentes; otimizacao SOR com idempotencia financeira, fallback seguro e multissaldo NAO homologada."
+                        },
+                        {
+                            "id":  "17.25",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperBackupRecoveryTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs"
+                                       ],
+                            "limites":  "Teto computacional, metrica de agentes e fila SQL existentes; inferencia local com cache, batching, concorrencia e telemetria GPU/energia/latencia NAO integrada."
+                        },
+                        {
+                            "id":  "17.27",
+                            "codigo":  [
+                                           "src/RAC.Api/Security/RacAgentAuthentication.cs",
+                                           "src/RAC.Api/Security/RacAuthentication.cs",
+                                           "src/RAC.Api/Security/RacDataProtection.cs",
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs",
+                                           "src/RAC.Infrastructure/RacSqlConnectionSecret.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/AuthenticationModelTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacCsrfHttpTests.cs",
+                                           "tests/RAC.Tests/RacDataProtectionTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacSqlConnectionSecretTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Servicos web autenticados e valoracao Spot; PWA instalavel, cache seguro, experiencia mobile integrada e acessibilidade NAO homologados."
                         }
                     ]
 }
