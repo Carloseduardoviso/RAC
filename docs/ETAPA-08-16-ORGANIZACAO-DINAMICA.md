@@ -237,3 +237,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - regressao de limites de orcamento
 - Testes de limite numerico e precedencia de aprovacao do proprietario. Reserva persistente e integracao operacional continuam pendentes.
+
+## Incremento 08.16.22 - preflight consultivo de sucessao
+- Reutiliza drenagem, protege fundadores e exige evidencias declaradas de memoria e homologacao. Autenticacao, transferencia persistente e homologacao operacional pendentes.
