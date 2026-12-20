@@ -4022,6 +4022,124 @@
                                            "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
                                        ],
                             "limites":  "Revisao consultiva e evidencias de performance; feedback humano versionado com fluxo de politica imutavel e homologacao pendentes."
+                        },
+                        {
+                            "id":  "39.01",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/MiguelPositionReconciliation.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "src/RAC.Infrastructure/BinanceSpotAccountClient.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/BinanceSpotWalletTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/MiguelPositionReconciliationTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "UI RAC Web e endpoints de portfolio Spot e Binance existentes; painel executivo patrimonial multiclasse e corretoras amplas pendentes."
+                        },
+                        {
+                            "id":  "39.02",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs",
+                                           "src/RAC.Infrastructure/RacIndividualMemoryReader.cs",
+                                           "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentIndividualMemoryHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs"
+                                       ],
+                            "limites":  "Interface administrativa de agentes e fontes de Brain, organizacao e desempenho; University integrada e painel completo pendentes."
+                        },
+                        {
+                            "id":  "39.03",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterProjectCoverage.cs",
+                                           "tools/RAC.MasterCli/Program.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyCoverageTests.cs",
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Interface de revisao cientifica e melhoria, experimentos e Master Plan documental; competicao e projetos web integrados pendentes."
+                        },
+                        {
+                            "id":  "39.04",
+                            "codigo":  [
+                                           "src/RAC.Api/Security/RacAgentAuthentication.cs",
+                                           "src/RAC.Api/Security/RacAuthentication.cs",
+                                           "src/RAC.Api/Security/RacDataProtection.cs",
+                                           "src/RAC.Api/Services/RacSafetyMonitoringService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacSqlConnectionSecret.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/AuthenticationModelTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacCsrfHttpTests.cs",
+                                           "tests/RAC.Tests/RacDataProtectionTests.cs",
+                                           "tests/RAC.Tests/RacSafetyMonitoringRecoveryTests.cs",
+                                           "tests/RAC.Tests/RacSqlConnectionSecretTests.cs"
+                                       ],
+                            "limites":  "UI de seguranca e risco, proxy limitado e diagnosticos; infraestrutura, modelos, alertas e relatorios integrados pendentes."
+                        },
+                        {
+                            "id":  "39.05",
+                            "codigo":  [
+                                           "src/RAC.Api/Security/RacAgentAuthentication.cs",
+                                           "src/RAC.Api/Security/RacAuthentication.cs",
+                                           "src/RAC.Api/Security/RacDataProtection.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs",
+                                           "src/RAC.Infrastructure/RacSqlConnectionSecret.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/AuthenticationModelTests.cs",
+                                           "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacCsrfHttpTests.cs",
+                                           "tests/RAC.Tests/RacDataProtectionTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacSqlConnectionSecretTests.cs"
+                                       ],
+                            "limites":  "RAC Web responsivo e interfaces autenticadas com papeis; PWA instalavel acessivel e assistente completo do proprietario pendentes."
                         }
                     ]
 }
