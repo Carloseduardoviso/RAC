@@ -25,6 +25,11 @@ public sealed class RacOrganizationProvisioningSqlTests
             await using var read=new RacDbContext(options);
             Assert.Equal(22,await read.OrganizationMembers.CountAsync());
             Assert.Equal(22,await read.OrganizationLifecycle.CountAsync());
+            var history=await read.OrganizationLifecycle.SingleAsync(x=>x.MemberId=="virtual-audit-1");
+            Assert.Equal("VIRTUAL_PROVISIONING_PROPOSAL",history.Reason);
+            Assert.Equal("PENDING_HOMOLOGATION",history.State);
+            Assert.False(await new RacOrganizationProvisioningStore(new Factory(options)).RegisterAsync("virtual-audit-1","Audit 1","AUDIT",default));
+            Assert.Equal(22,await read.OrganizationLifecycle.CountAsync());
             var member=await read.OrganizationMembers.SingleAsync(x=>x.Id=="virtual-audit-1");
             Assert.Equal("PENDING_HOMOLOGATION",member.State);
             Assert.Equal("carlos",member.ReportsTo);

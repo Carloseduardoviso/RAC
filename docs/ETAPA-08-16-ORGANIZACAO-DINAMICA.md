@@ -204,3 +204,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.10 - hierarquia no painel de atividade
 - API administrativa de atividade inclui supervisor e ativo persistidos. Teste HTTP verifica contrato. Sincronizacao visual integral do escritorio permanece pendente.
+
+## Incremento 08.16.11 - auditoria de provisionamento
+- Reutilizados testes SQL concorrentes e matriz de competencias. Verifica evento persistido e repeticao idempotente por nova instancia sem duplicar historico. Recuperacao integral apos falhas permanece pendente.
