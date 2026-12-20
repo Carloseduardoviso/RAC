@@ -240,3 +240,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.22 - preflight consultivo de sucessao
 - Reutiliza drenagem, protege fundadores e exige evidencias declaradas de memoria e homologacao. Autenticacao, transferencia persistente e homologacao operacional pendentes.
+
+## Incremento 08.16.23 - regressao integrada
+- Commit de codigo ed1ad5d: 124 testes direcionados aprovados, zero falhas e ignorados, incluindo cadastro SQL isolado e politicas organizacionais. Sete projetos compilados. Homologacao integral PAPER, ativacao e integracoes persistentes permanecem pendentes.
