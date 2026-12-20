@@ -5461,6 +5461,93 @@
                                            "tests/RAC.Tests/RafaelCapitalDistributionTests.cs"
                                        ],
                             "limites":  "Distribuicao consultiva e diagnostico de custos PAPER; comparacao total de alternativas multiativos versus manter/caixa NAO implementada."
+                        },
+                        {
+                            "id":  "11.25",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs"
+                                       ],
+                            "limites":  "Custos hipoteticos PAPER, limites de risco e conciliacao consultiva; substituicao automatica de ativos multiativos, saldo liquidado e execucao parcial NAO implementadas."
+                        },
+                        {
+                            "id":  "11.27",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperRisk.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRiskDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs"
+                                       ],
+                            "limites":  "Alocacao consultiva e controle de risco PAPER; rebalanceamento automatico por conta, teto de rotatividade, tolerancias e autorizacoes NAO integrados."
+                        },
+                        {
+                            "id":  "11.28",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Infrastructure/ResearchTitleEvidence.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
+                                           "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
+                                       ],
+                            "limites":  "Verificacao de fontes e memoria de evidencias em pesquisa; monitoramento oficial de proventos, ex-data e sustentabilidade de emissor NAO implementado."
+                        },
+                        {
+                            "id":  "11.29",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.HistoryResearch/ResearchExperimentRankingCli.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+                                       ],
+                            "limites":  "Ranking e revisao de pesquisa cripto; modelos de valor justo, subavaliacao e armadilhas de valor B3 NAO implementados."
+                        },
+                        {
+                            "id":  "11.31",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Valoracao Spot e hipotese de custos PAPER; dashboard Web de oportunidades, justificativas e parametrizacao multiativos NAO integrado."
                         }
                     ]
 }
