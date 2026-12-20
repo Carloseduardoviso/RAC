@@ -6,6 +6,19 @@ namespace RAC.Infrastructure;
 // Pre-review recommendations only. Persistence requires a separate approved workflow.
 public sealed class RacOrganizationHiringReader(IDbContextFactory<RacDbContext> factory)
 {
+    // Advisory only: capacity evidence remains caller supplied.
+    public async Task<IReadOnlyList<RacOrganizationHiringPolicy.Recommendation>> EvaluateWithinBudgetAsync(
+        Guid evaluationId,int capacityPerSpecialist,int proposalBudget,
+        RacOrganizationCapacityPolicy.Limits limits,RacOrganizationCapacityPolicy.Snapshot evidence,
+        DateTimeOffset now,long requestedBudget,CancellationToken ct)
+    {
+        if(proposalBudget<0 || proposalBudget>1000) throw new ArgumentOutOfRangeException(nameof(proposalBudget));
+        var capacity=await new RacOrganizationCapacityReader(factory)
+            .EvaluateAsync(limits,evidence,now,requestedBudget,ct,true);
+        return await EvaluateAsync(evaluationId,capacityPerSpecialist,
+            Math.Min(proposalBudget,capacity.CandidateCount),ct);
+    }
+
     public async Task<IReadOnlyList<RacOrganizationHiringPolicy.Recommendation>> EvaluateAsync(
         Guid evaluationId,int capacityPerSpecialist,int proposalBudget,CancellationToken ct)
     {

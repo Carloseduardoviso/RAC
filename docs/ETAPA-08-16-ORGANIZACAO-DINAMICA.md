@@ -313,3 +313,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - avaliacao com teto persistido
 - Leitor consultivo opt-in exige teto persistido e aplica menor limite entre configuracao e aprovacao; testes de ausencia e excesso. Integracao do fluxo de contratacao, evidencia temporal persistida e homologacao operacional pendentes.
+
+## Ciclo consolidado 08.16.21 - pre-revisao de contratacao
+- Caminho consultivo opt-in limita propostas pela avaliacao de capacidade e teto persistido; testes de teto ausente e insuficiente. Leituras em transacoes distintas nao autorizam cadastro; evidencia temporal persistida e integracao operacional pendentes.
