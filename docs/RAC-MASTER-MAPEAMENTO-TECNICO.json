@@ -386,6 +386,39 @@
                                            "tests/RAC.Tests/RacOrganizationCapacityReaderSqlTests.cs"
                                        ],
                             "id":  "08.16.23"
+                        },
+                        {
+                            "id":  "12.01",
+                            "codigo":  [
+                                           "src/RAC.Application/RafaelCapitalGrowth.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RafaelCapitalGrowthTests.cs"
+                                       ],
+                            "limites":  "Analise e reconciliacao consultivas; consolidacao de oportunidades, custos e auditoria operacional integral pendentes."
+                        },
+                        {
+                            "id":  "12.02",
+                            "codigo":  [
+                                           "src/RAC.Application/RafaelCapitalGrowth.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RafaelCapitalGrowthTests.cs"
+                                       ],
+                            "limites":  "Teto consultivo sobre lucro realizado; opt-in persistido, proventos, reserva e simulacoes compostas pendentes."
+                        },
+                        {
+                            "id":  "12.03",
+                            "codigo":  [
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs",
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionInvariantTests.cs",
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs"
+                                       ],
+                            "limites":  "Distribuicao consultiva por agente com limites; estrategia, classe, conta e integracao operacional pendentes."
                         }
                     ]
 }
