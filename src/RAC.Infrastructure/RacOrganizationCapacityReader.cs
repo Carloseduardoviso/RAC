@@ -12,6 +12,7 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
         DateTimeOffset now, long requestedBudget, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(evidence);
+        if(evidence.UsedAndReservedUnits<0) throw new ArgumentException("Invalid declared compute usage.");
         await using var db = await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
         var amounts=await db.OrganizationComputeReservations.AsNoTracking().Select(x=>x.Units).ToListAsync(ct);

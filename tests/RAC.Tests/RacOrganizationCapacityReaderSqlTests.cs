@@ -59,6 +59,7 @@ public sealed class RacOrganizationCapacityReaderSqlTests
             var persisted=await reader.EvaluateAsync(limits with { MaxAgents=100 },evidence,now,100,default);
             Assert.Equal(0,persisted.CandidateCount);
             Assert.False(persisted.TradingAuthorized);
+            await Assert.ThrowsAsync<ArgumentException>(()=>reader.EvaluateAsync(limits,evidence with { UsedAndReservedUnits=-1 },now,100,default));
             Assert.Empty(await db.TestnetOrders.ToListAsync());
         }
         finally

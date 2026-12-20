@@ -286,3 +286,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - piso persistido da capacidade consultiva
 - Leitura serializavel de membros e reservas; usa maior valor entre consumo declarado e reservas persistidas, sem dupla contagem presumida. Nao substitui medicao externa nem autorizacao do proprietario.
+
+## Incremento 08.16.21 - validacao do consumo declarado
+- Rejeita consumo negativo antes de combinar com reservas persistidas, evitando mascarar evidencia invalida.
