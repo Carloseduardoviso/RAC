@@ -948,6 +948,61 @@
                                            "tests/RAC.Tests/MiguelPositionReconciliationTests.cs"
                                        ],
                             "id":  "14.18"
+                        },
+                        {
+                            "limites":  "Metadados de licenca e experimentos isolados; monitoramento cientifico integrado e reproducao de literatura pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "id":  "14.12"
+                        },
+                        {
+                            "limites":  "Validacao de RSS e identidade de execucao; linhagem integral, quarentena e contratos pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/FinancialRssParser.cs",
+                                           "src/RAC.Application/ResearchExperimentExecutionIdentity.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/FinancialRssParserTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs"
+                                       ],
+                            "id":  "14.19"
+                        },
+                        {
+                            "limites":  "Ensaio de recuperacao SQL isolado; recuperacao automatica de servicos e rollback integrado pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRecoveryRehearsalTests.cs"
+                                       ],
+                            "id":  "14.21"
+                        },
+                        {
+                            "limites":  "Credenciais de agentes com hash e expiracao; segmentacao, runtime e defesa contra injecao pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs"
+                                       ],
+                            "id":  "14.22"
+                        },
+                        {
+                            "limites":  "Ensaios isolados de backup e recuperacao PAPER; RPO/RTO, criptografia e contingencia integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperBackupRecoveryTests.cs",
+                                           "tests/RAC.Tests/RacSyntheticBackupRestoreTests.cs"
+                                       ],
+                            "id":  "14.23"
                         }
                     ]
 }
