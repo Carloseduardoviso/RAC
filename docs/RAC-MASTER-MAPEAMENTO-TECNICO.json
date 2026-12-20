@@ -1401,6 +1401,141 @@
                                            "tests/RAC.Tests/ProductionRiskGateTests.cs"
                                        ],
                             "id":  "16.30"
+                        },
+                        {
+                            "limites":  "Auditoria financeira PAPER; auditoria independente integrada de decisoes e permissoes pendente.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs"
+                                       ],
+                            "id":  "16.10"
+                        },
+                        {
+                            "limites":  "Avaliacao consultiva de lideranca; dashboard integrado por estrategia e departamento pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs"
+                                       ],
+                            "id":  "16.20"
+                        },
+                        {
+                            "limites":  "Controles deterministicos de risco e diagnostico; Guardian independente nao comprovado.",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskExtremeValuesTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
+                                       ],
+                            "id":  "16.09"
+                        },
+                        {
+                            "limites":  "Recuperacao PAPER isolada; segregacao completa de todos os ambientes pendente.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRecoveryRehearsalTests.cs"
+                                       ],
+                            "id":  "16.27"
+                        },
+                        {
+                            "limites":  "Noticias oficiais e RSS; cobertura macroeconomica completa e revisoes pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs",
+                                           "src/RAC.Infrastructure/FinancialRssParser.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs",
+                                           "tests/RAC.Tests/FinancialRssParserTests.cs"
+                                       ],
+                            "id":  "17.02"
+                        },
+                        {
+                            "limites":  "Comparacao shadow e validacao temporal; competicao permanente integrada pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/RacShadowSixMonthValidation.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs"
+                                       ],
+                            "id":  "17.07"
+                        },
+                        {
+                            "limites":  "Auditoria e reconciliacao PAPER; atribuicao multifatorial completa pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs"
+                                       ],
+                            "id":  "17.11"
+                        },
+                        {
+                            "limites":  "Comparacao contrafactual PAPER; isolamento permanente de capital virtual pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs"
+                                       ],
+                            "id":  "17.14"
+                        },
+                        {
+                            "limites":  "Stress hipotetico de liquidez; calibracao integral de latencia e fills pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs"
+                                       ],
+                            "id":  "17.15"
+                        },
+                        {
+                            "limites":  "Diagnostico operacional; Immune System integrado nao comprovado.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
+                                       ],
+                            "id":  "17.19"
+                        },
+                        {
+                            "limites":  "Replay de experimentos; replay integrado de incidentes com relogio simulado pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "id":  "17.23"
+                        },
+                        {
+                            "limites":  "Orcamento computacional persistido; controle de recursos e suspensao automatica pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs"
+                                       ],
+                            "id":  "17.26"
                         }
                     ]
 }
