@@ -2014,6 +2014,193 @@
                                            "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
                                        ],
                             "limites":  "Gates consultivos de risco e pesquisa; ativacao controlada por modulo pendente."
+                        },
+                        {
+                            "id":  "20.02",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs"
+                                       ],
+                            "limites":  "Mensagens e tarefas SQL persistentes; outbox, entrega distribuida, dead-letter e ordenacao completa pendentes."
+                        },
+                        {
+                            "id":  "20.04",
+                            "codigo":  [
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+                                       ],
+                            "limites":  "Distribuicao consultiva de capital e saude financeira; capital liquidado e alocacao multi-carteira pendentes."
+                        },
+                        {
+                            "id":  "20.05",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs"
+                                       ],
+                            "limites":  "Risco, estresse e capacidade de distribuicao; otimizacao global com correlacao e incerteza pendente."
+                        },
+                        {
+                            "id":  "20.06",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Alocacao consultiva e valoracao Spot; distribuicao virtual controlada entre carteiras pendente."
+                        },
+                        {
+                            "id":  "20.14",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs"
+                                       ],
+                            "limites":  "Historico e revisao versionada de memoria; camadas e ciclo de vida completo pendentes."
+                        },
+                        {
+                            "id":  "20.15",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryHistoryReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryProvenanceReader.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryDistinctEvidenceTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryStoreSqlTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Revisao de memoria, historico e verificacao de fontes; consolidacao sistemica completa pendente."
+                        },
+                        {
+                            "id":  "20.17",
+                            "codigo":  [
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Fila de tarefas e parecer consultivo; workflow integral versionado e autorizacoes pendentes."
+                        },
+                        {
+                            "id":  "20.20",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
+                                       ],
+                            "limites":  "Estresse de liquidez e avaliacao de recuperacao; laboratorio de crise multiativo integrado pendente."
+                        },
+                        {
+                            "id":  "20.21",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRecoveryRehearsalTests.cs"
+                                       ],
+                            "limites":  "Ensaio de recuperacao PAPER e isolamento de laboratorios; crises combinadas integradas pendentes."
+                        },
+                        {
+                            "id":  "20.24",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Orcamento computacional e controles de capacidade; escalonamento automatico de recursos pendente."
+                        },
+                        {
+                            "id":  "20.25",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Auditoria financeira PAPER e valoracao Spot; painel executivo reconciliado por multiplas dimensoes pendente."
+                        },
+                        {
+                            "id":  "20.28",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Homologacao de agentes e gates consultivos; certificacao de maturidade organizacional completa pendente."
+                        },
+                        {
+                            "id":  "20.30",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Gates consultivos; ativacao por modulo com autorizacao e rollback pendentes."
                         }
                     ]
 }
