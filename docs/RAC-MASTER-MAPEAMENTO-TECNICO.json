@@ -844,6 +844,52 @@
                                            "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
                                        ],
                             "id":  "13.25"
+                        },
+                        {
+                            "limites":  "Simulacao historica isolada de posicoes e custos; gemeo digital integrado, liquidacao e eventos pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs"
+                                       ],
+                            "id":  "13.15"
+                        },
+                        {
+                            "limites":  "Comparacao historica de estrategias; carteiras concorrentes persistentes e validacao prospectiva pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/RacShadowSixMonthValidation.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs"
+                                       ],
+                            "id":  "13.16"
+                        },
+                        {
+                            "limites":  "Identidade versionada e motivos de revisao; explicabilidade de modelos locais e incerteza pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+                                       ],
+                            "id":  "13.17"
+                        },
+                        {
+                            "limites":  "Orcamento computacional persistente; medicao de energia, latencia, hardware e custo de IA pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs"
+                                       ],
+                            "id":  "13.19"
                         }
                     ]
 }
