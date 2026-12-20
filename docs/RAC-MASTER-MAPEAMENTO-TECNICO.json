@@ -5095,6 +5095,87 @@
                                            "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
                                        ],
                             "limites":  "Somente fila SQL de tarefas de agentes e proveniencia de memoria; outbox transacional, streaming e feature store NAO implementados nem homologados."
+                        },
+                        {
+                            "id":  "10.21",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacTestnetExecutor.cs",
+                                           "src/RAC.Application/PaperRisk.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/TestnetExecutionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRiskDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/TestnetExecutorTests.cs",
+                                           "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+                                       ],
+                            "limites":  "Gates consultivos de ativacao e interface Testnet restrita; painel Web para configurar SOR multi-conta e somente adaptadores homologados NAO implementado."
+                        },
+                        {
+                            "id":  "10.22",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs"
+                                       ],
+                            "limites":  "Modelo hipotetico de taxas, spread, slippage e liquidez PAPER; comparador de cotacoes executaveis por corretora, profundidade, FX e saldo NAO implementado."
+                        },
+                        {
+                            "id":  "10.23",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacTestnetExecutor.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/TestnetExecutionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/TestnetExecutorTests.cs",
+                                           "tests/RAC.Tests/TestnetMvp121Tests.cs",
+                                           "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+                                       ],
+                            "limites":  "Executor Binance Testnet bloqueado e reconciliacao PAPER existentes; revalidacao atomica multi-corretora, idempotencia de SOR e envio seguro NAO implementados."
+                        },
+                        {
+                            "id":  "10.24",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/DanielMarketDiscovery.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Valoracao Spot, triagem de volume e estimativa de custo PAPER; painel Web de comparacao de corretoras, historico auditavel e justificação de rejeicao NAO implementados."
+                        },
+                        {
+                            "id":  "10.25",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacTestnetExecutor.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/TestnetExecutionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/TestnetExecutorTests.cs",
+                                           "tests/RAC.Tests/TestnetMvp121Tests.cs",
+                                           "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+                                       ],
+                            "limites":  "Testes de politica Testnet e estresse de liquidez em PAPER, sem SOR; homologacao de compra/venda, empate, saldo, dados vencidos, concorrencia e falhas multi-corretora PENDENTE."
                         }
                     ]
 }
