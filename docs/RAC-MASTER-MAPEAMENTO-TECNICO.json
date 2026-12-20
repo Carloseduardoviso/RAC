@@ -3561,6 +3561,88 @@
                                            "tests/RAC.Tests/RacSyntheticBackupRestoreTests.cs"
                                        ],
                             "limites":  "Scripts de backup/restore e monitoramento de seguranca; infraestrutura como codigo e observabilidade abrangente pendentes."
+                        },
+                        {
+                            "id":  "34.01",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterProjectCoverage.cs",
+                                           "tools/RAC.MasterCli/Program.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyCoverageTests.cs",
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs"
+                                       ],
+                            "limites":  "Inventario documental de dependencias, projetos e cobertura; analise arquitetural semantica automatizada pendente."
+                        },
+                        {
+                            "id":  "34.02",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Fila persistida de tarefas e gates de promocao; geracao supervisionada de codigo, branches e executor isolado integrados pendentes."
+                        },
+                        {
+                            "id":  "34.03",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterProjectCoverage.cs",
+                                           "tools/RAC.MasterCli/Program.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyCoverageTests.cs",
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs"
+                                       ],
+                            "limites":  "Inventario NuGet local e metadata de licencas; SonarQube, SBOM real com hashes e analise de vulnerabilidades nao validados."
+                        },
+                        {
+                            "id":  "34.04",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/PaperRecoveryRehearsal.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperRecoveryRehearsalTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+                                       ],
+                            "limites":  "Aprovacao de agentes, gates de producao e ensaio de recuperacao PAPER; PR/MR de codigo, versoes e rollback de deploy pendentes."
+                        },
+                        {
+                            "id":  "34.05",
+                            "codigo":  [
+                                           "src/RAC.Application/RacCollectiveMemoryReview.cs",
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryReviewStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
+                                       ],
+                            "limites":  "Registro de erros e revisao de memoria com proveniencia; integracao de incidentes tecnicos ao Brain pendente."
                         }
                     ]
 }
