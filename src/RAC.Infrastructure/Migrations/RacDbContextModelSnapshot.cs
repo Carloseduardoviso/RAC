@@ -1612,6 +1612,70 @@ namespace RAC.Infrastructure.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationHumanApprovalRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("DeclaredApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("DeclaredRole")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("EvidenceReference")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ProposalId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("ProposalSha256")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("SubmittedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubmittedById");
+
+                    b.HasIndex("ProposalId", "RecordedUtc");
+
+                    b.HasIndex("ProposalId", "DeclaredRole", "SubmittedById")
+                        .IsUnique();
+
+                    b.ToTable("OrganizationHumanApprovals", "rac", t =>
+                        {
+                            t.HasTrigger("TR_OrganizationHumanApprovals_AppendOnly");
+
+                            t.HasCheckConstraint("CK_OrganizationHumanApprovals_Evidence", "LEN(LTRIM(RTRIM([EvidenceReference]))) > 0");
+
+                            t.HasCheckConstraint("CK_OrganizationHumanApprovals_Proposal", "[ProposalId] LIKE 'virtual-%'");
+
+                            t.HasCheckConstraint("CK_OrganizationHumanApprovals_Role", "[DeclaredRole] IN ('OWNER','RESEARCH','RISK')");
+
+                            t.HasCheckConstraint("CK_OrganizationHumanApprovals_Status", "[VerificationStatus] = 'DECLARED_UNVERIFIED'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationLifecycle", b =>
                 {
                     b.Property<long>("Id")
@@ -2767,6 +2831,15 @@ namespace RAC.Infrastructure.Migrations
                     b.HasOne("RAC.Domain.RacOrganizationMember", null)
                         .WithMany()
                         .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacOrganizationHumanApprovalRecord", b =>
+                {
+                    b.HasOne("RAC.Domain.RacUser", null)
+                        .WithMany()
+                        .HasForeignKey("SubmittedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

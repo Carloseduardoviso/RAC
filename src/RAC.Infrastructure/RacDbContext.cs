@@ -64,6 +64,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacIndependentReviewerDeclarationRecord> IndependentReviewerDeclarations => Set<RacIndependentReviewerDeclarationRecord>();
     public DbSet<RacScientificAssessmentRecord> ScientificAssessments => Set<RacScientificAssessmentRecord>();
     public DbSet<RacCollectiveMemoryRecord> CollectiveMemory => Set<RacCollectiveMemoryRecord>();
+    public DbSet<RacOrganizationHumanApprovalRecord> OrganizationHumanApprovals => Set<RacOrganizationHumanApprovalRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationComputeReservation> OrganizationComputeReservations => Set<RacOrganizationComputeReservation>();
     public DbSet<RacOrganizationEvaluationPolicyChange> OrganizationEvaluationPolicyChanges => Set<RacOrganizationEvaluationPolicyChange>();
@@ -81,6 +82,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         GuardResearchFreezes();
+        if(ChangeTracker.Entries<RacOrganizationHumanApprovalRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Organization human approval declarations are append-only.");
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionAttestationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement attestations are append-only.");
@@ -94,6 +96,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,CancellationToken cancellationToken=default)
     {
         GuardResearchFreezes();
+        if(ChangeTracker.Entries<RacOrganizationHumanApprovalRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Organization human approval declarations are append-only.");
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionAttestationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement attestations are append-only.");
@@ -245,7 +248,24 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.HasIndex(x=>x.KnowledgeId).IsUnique().HasFilter("[KnowledgeId] IS NOT NULL");
             e.HasIndex(x=>x.ExecutionId).IsUnique().HasFilter("[ExecutionId] IS NOT NULL");
         });
-        model.Entity<RacOrganizationEvaluationPolicyChange>(e=>{
+        model.Entity<RacOrganizationHumanApprovalRecord>(e=>{
+            e.ToTable("OrganizationHumanApprovals",t=>{
+                t.HasTrigger("TR_OrganizationHumanApprovals_AppendOnly");
+                t.HasCheckConstraint("CK_OrganizationHumanApprovals_Role","[DeclaredRole] IN ('OWNER','RESEARCH','RISK')");
+                t.HasCheckConstraint("CK_OrganizationHumanApprovals_Status","[VerificationStatus] = 'DECLARED_UNVERIFIED'");
+                t.HasCheckConstraint("CK_OrganizationHumanApprovals_Proposal","[ProposalId] LIKE 'virtual-%'");
+                t.HasCheckConstraint("CK_OrganizationHumanApprovals_Evidence","LEN(LTRIM(RTRIM([EvidenceReference]))) > 0");
+            });
+            e.HasKey(x=>x.Id);
+            e.Property(x=>x.ProposalId).HasMaxLength(80).IsRequired();
+            e.Property(x=>x.ProposalSha256).HasColumnType("char(64)").IsRequired();
+            e.Property(x=>x.DeclaredRole).HasMaxLength(16).IsRequired();
+            e.Property(x=>x.EvidenceReference).HasMaxLength(128).IsRequired();
+            e.Property(x=>x.VerificationStatus).HasMaxLength(32).IsRequired();
+            e.HasIndex(x=>new {x.ProposalId,x.DeclaredRole,x.SubmittedById}).IsUnique();
+            e.HasIndex(x=>new {x.ProposalId,x.RecordedUtc});
+            e.HasOne<RacUser>().WithMany().HasForeignKey(x=>x.SubmittedById).OnDelete(DeleteBehavior.Restrict);
+        });        model.Entity<RacOrganizationEvaluationPolicyChange>(e=>{
             e.ToTable("OrganizationEvaluationPolicyChanges",t=>{
                 t.HasTrigger("TR_OrganizationEvaluationPolicyChanges_AppendOnly");
                 t.HasCheckConstraint("CK_OrganizationEvaluationPolicyChanges_Valid","[IntervalSeconds] BETWEEN 60 AND 2592000 AND [RequiredGaps] BETWEEN 2 AND 1000");

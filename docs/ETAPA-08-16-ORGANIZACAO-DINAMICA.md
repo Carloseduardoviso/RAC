@@ -373,3 +373,12 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 - Mesmo com todas as declaracoes consistentes, o resultado e `UNVERIFIED_DECLARATIONS_REVIEW_REQUIRED`, com `RegistrationAuthorized=false` e `TradingAuthorized=false`. Nenhuma declaracao se transforma em aprovacao autenticada.
 - Nove testes de preflight e revisao direcionados e 96 testes organizacionais de regressao aprovados, sem falhas; progresso mestre conferido. Sem alteracao de schema, API, banco operacional ou executor.
 - Faltam verificacao de identidade e custodia das evidencias, registro SQL de autorizacoes independentes, integracao com preflight transacional, homologacao humana e rollout. O cadastro protegido isolado nao foi automaticamente habilitado.
+
+## Incremento 08.16.21 - trilha persistente de declaracoes humanas
+
+- Adicionada entidade `RacOrganizationHumanApprovalRecord`, migracao EF `OrganizationHumanApprovalDeclarations` e `RacOrganizationHumanApprovalStore` para registrar declaracoes ligadas a proposta virtual (SHA-256 canonico), conta RAC autenticada, papel declarado, evidencia e horario.
+- O registro verifica sessao autenticada, ID GUID, usuario habilitado no banco, nome e papel atuais, restricao de papel OWNER/RESEARCH/RISK, referencias de evidencia distintas e imutabilidade de identidade e conteudo da proposta.
+- Integridade append-only via regras no EF, gatilho SQL para UPDATE/DELETE e rollback de migracao negado se existirem registros; índices impedem repeticao por proposta, papel e conta.
+- Apenas `DECLARED_UNVERIFIED` pode ser persistido. Recibos retornam `RegistrationAuthorized=false` e `TradingAuthorized=false`. Nenhum endpoint foi adicionado e nenhuma ordem ou agente foi ativado.
+- Teste LocalDB descartavel cobre tres contas distintas, declaracoes auditaveis, negacao de ator sem sessao/papel, tentativas duplicadas e bloqueio de UPDATE/DELETE. Regressao organizacional: 97 testes aprovados, nenhuma falha; progresso mestre consistente.
+- Pendente: vinculo transacional a aprovacao humana verificada e ao provisionamento, identidade e custodia das evidencias externas, autenticacao de papeis de pesquisador independentes, homologacao e liberacao operacional.
