@@ -268,3 +268,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - servico interno de reserva
 - Reserva por agente pendente sob bloqueio SQL compartilhado, teto declarado e soma conservadora sem overflow; replay idempotente. Nao contabiliza consumo externo, teto nao autenticado, provisionamento atomico e liberacao pendentes.
+
+## Incremento 08.16.21 - concorrencia de unidades
+- Oito reservas disputam uma unidade restante em SQL isolado; verifica soma persistida. Cadastro e reserva ainda separados, teto declarado e sem autorizacao autenticada.

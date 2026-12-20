@@ -32,7 +32,17 @@ public sealed class RacOrganizationComputeReservationSqlTests
             Assert.True(await store.ReserveAsync("virtual-compute-a",2,5,default));
             Assert.False(await store.ReserveAsync("virtual-compute-a",2,5,default));
             await Assert.ThrowsAsync<InvalidOperationException>(()=>store.ReserveAsync("virtual-compute-b",1,5,default));
-            Assert.Equal(2,await recovered.OrganizationComputeReservations.CountAsync());
+            async Task<bool> Attempt(int index)
+            {
+                var id="virtual-compute-race-"+index;
+                await provisioning.RegisterAsync(id,"Compute race "+index,"AUDIT",default);
+                try { return await new RacOrganizationComputeReservationStore(factory).ReserveAsync(id,1,6,default); }
+                catch(InvalidOperationException ex) when(ex.Message=="Compute ceiling exhausted.") { return false; }
+            }
+            var results=await Task.WhenAll(Enumerable.Range(0,8).Select(Attempt));
+            Assert.Single(results,x=>x);
+            Assert.Equal(3,await recovered.OrganizationComputeReservations.CountAsync());
+            Assert.Equal(6L,await recovered.OrganizationComputeReservations.SumAsync(x=>x.Units));
             Assert.Empty(await recovered.TestnetOrders.ToListAsync());
         }
         finally
