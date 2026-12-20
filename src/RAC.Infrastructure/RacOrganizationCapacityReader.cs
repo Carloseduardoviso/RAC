@@ -27,6 +27,22 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
                 .MaxAsync(x=>(DateTimeOffset?)x.RecordedUtc,ct);
             if(lastProvisioning.HasValue && (!evidence.LastChange.HasValue || lastProvisioning.Value>evidence.LastChange.Value))
                 evidence=evidence with { LastChange=lastProvisioning };
+            // Only recent, sufficiently spaced observations count toward sustained demand.
+            var observations=await db.OrganizationDemandEvaluations.AsNoTracking()
+                .OrderByDescending(x=>x.RecordedUtc).Take(Math.Clamp(limits.RequiredConsecutiveGaps,2,1000)).ToListAsync(ct);
+            var consecutive=0;
+            DateTimeOffset? previous=null;
+            foreach(var observation in observations)
+            {
+                if(!observation.HasGap || observation.RecordedUtc>now ||
+                    (lastProvisioning.HasValue && observation.RecordedUtc<=lastProvisioning.Value)) break;
+                var elapsed=(previous ?? now)-observation.RecordedUtc;
+                if(elapsed>limits.MinimumInterval+limits.MinimumInterval ||
+                    (previous.HasValue && elapsed<limits.MinimumInterval)) break;
+                consecutive++;
+                previous=observation.RecordedUtc;
+            }
+            evidence=evidence with { ConsecutiveGaps=consecutive };
         }
         var amounts=await db.OrganizationComputeReservations.AsNoTracking().Select(x=>x.Units).ToListAsync(ct);
         var reserved=amounts.Sum(x=>(decimal)x);

@@ -55,6 +55,10 @@ public sealed class RacOrganizationCapacityReaderSqlTests
             Assert.Equal("COOLDOWN",cooldown.Reason);
             Assert.Equal(0,cooldown.CandidateCount);
             Assert.False(cooldown.TradingAuthorized);
+            var unsupported=await recoveredReader.EvaluateAsync(limits with { MaxAgents=100 },
+                evidence with { ConsecutiveGaps=100 },DateTimeOffset.UtcNow.AddMinutes(3),100,default,true);
+            Assert.Equal(0,unsupported.CandidateCount);
+            Assert.False(unsupported.TradingAuthorized);
             await Assert.ThrowsAsync<InvalidOperationException>(()=>store.RegisterWithinCapacityAsync("virtual-capacity-2","Capacity 2","MARKET_DISCOVERY",22,default));
             var result=await reader.EvaluateAsync(limits,evidence,now,100,default);
             Assert.Equal(0,result.CandidateCount);

@@ -322,3 +322,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - registro de avaliacoes
 - Registro SQL de observacoes de demanda derivadas do cadastro, identificador unico, intervalo minimo e exclusao mutua. Testes isolados de repeticao e recuperacao. Politica de intervalo declarada pelo chamador; consumo de sequencia e integracao operacional pendentes.
+
+## Ciclo consolidado 08.16.21 - sequencia persistida
+- Leitura estrita substitui contagem declarada por observacoes SQL recentes, consecutivas, espacadas e posteriores ao ultimo provisionamento. Janela conservadora de duas vezes o intervalo e limite de 1000 observacoes. Demanda por papel e configuracao persistida do intervalo ainda pendentes.
