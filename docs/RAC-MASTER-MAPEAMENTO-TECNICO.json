@@ -3061,6 +3061,82 @@
                                            "tests/RAC.Tests/RacIndividualMemoryRecoverySqlTests.cs"
                                        ],
                             "limites":  "Compartilhamento, revisao e recuperacao isolada; destilacao governada de conhecimento pendente."
+                        },
+                        {
+                            "id":  "26.01",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Distribuicao consultiva e valoracao de capital Spot; rotacao e reinvestimento automaticos somente com autorizacao e conciliacao ainda pendentes."
+                        },
+                        {
+                            "id":  "26.02",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+                                       ],
+                            "limites":  "Gates de risco e estresse PAPER; reservas e liquidez por carteira na arquitetura integral pendentes."
+                        },
+                        {
+                            "id":  "26.03",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/RacSafetyDiagnostics.cs",
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+                                       ],
+                            "limites":  "Saude financeira e analise de recuperacao PAPER; metas e cenarios patrimoniais completos pendentes."
+                        },
+                        {
+                            "id":  "26.04",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Diagnosticos de rentabilidade e reconciliacao PAPER; tributacao legal e custo de oportunidade completo pendentes."
                         }
                     ]
 }
