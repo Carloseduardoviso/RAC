@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
 namespace RAC.Infrastructure;
 
@@ -8,6 +8,7 @@ public sealed class RacOrganizationDemandEvaluationStore(IDbContextFactory<RacDb
     {
         if(id==Guid.Empty || capacityPerSpecialist<=0 || minimumInterval<=TimeSpan.Zero)
             throw new ArgumentException("Invalid evaluation parameters.");
+        if(minimumInterval<TimeSpan.FromMinutes(1)) minimumInterval=TimeSpan.FromMinutes(1);
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
         await db.Database.ExecuteSqlRawAsync("DECLARE @r int; EXEC @r = sp_getapplock @Resource = 'RAC_ORGANIZATION_PROVISIONING', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000; IF @r < 0 THROW 51001, 'Provisioning lock unavailable', 1;",ct);

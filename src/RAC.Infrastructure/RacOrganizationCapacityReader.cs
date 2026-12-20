@@ -27,6 +27,13 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
                 .MaxAsync(x=>(DateTimeOffset?)x.RecordedUtc,ct);
             if(lastProvisioning.HasValue && (!evidence.LastChange.HasValue || lastProvisioning.Value>evidence.LastChange.Value))
                 evidence=evidence with { LastChange=lastProvisioning };
+            // Conservative minimums for strict planning; caller may only tighten them.
+            limits=limits with {
+                MinimumInterval=limits.MinimumInterval<TimeSpan.FromMinutes(1)?TimeSpan.FromMinutes(1):limits.MinimumInterval,
+                RequiredConsecutiveGaps=Math.Max(2,limits.RequiredConsecutiveGaps)
+            };
+            if(limits.MinimumInterval>TimeSpan.FromDays(30) || limits.RequiredConsecutiveGaps>1000)
+                throw new ArgumentException("Unsupported evaluation window.");
             // Only recent, sufficiently spaced observations count toward sustained demand.
             var observations=await db.OrganizationDemandEvaluations.AsNoTracking()
                 .OrderByDescending(x=>x.RecordedUtc).Take(Math.Clamp(limits.RequiredConsecutiveGaps,2,1000)).ToListAsync(ct);
