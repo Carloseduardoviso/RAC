@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Infrastructure;
 
@@ -27,7 +27,9 @@ public sealed class RacOrganizationCapacityReaderSqlTests
             var now=DateTimeOffset.UtcNow;
             Assert.Equal(1,(await reader.EvaluateAsync(limits,evidence,now,100,default)).CandidateCount);
             var store=new RacOrganizationProvisioningStore(factory);
-            Assert.True(await store.RegisterAsync("virtual-capacity-1","Capacity 1","MARKET_DISCOVERY",default));
+            Assert.True(await store.RegisterWithinCapacityAsync("virtual-capacity-1","Capacity 1","MARKET_DISCOVERY",22,default));
+            Assert.False(await store.RegisterWithinCapacityAsync("virtual-capacity-1","Capacity 1","MARKET_DISCOVERY",22,default));
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>store.RegisterWithinCapacityAsync("virtual-capacity-2","Capacity 2","MARKET_DISCOVERY",22,default));
             var result=await reader.EvaluateAsync(limits,evidence,now,100,default);
             Assert.Equal(0,result.CandidateCount);
             Assert.False(result.TradingAuthorized);

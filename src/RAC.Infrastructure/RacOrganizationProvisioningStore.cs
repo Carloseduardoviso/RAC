@@ -5,7 +5,17 @@ namespace RAC.Infrastructure;
 
 public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbContext> factory)
 {
-    public async Task<bool> RegisterAsync(string id,string name,string role,CancellationToken ct,string? asset=null)
+    public Task<bool> RegisterAsync(string id,string name,string role,CancellationToken ct,string? asset=null)
+        => RegisterCoreAsync(id,name,role,ct,asset,null);
+
+    // Explicit caller-provided ceiling, not an authenticated budget approval.
+    public Task<bool> RegisterWithinCapacityAsync(string id,string name,string role,int maxMembers,CancellationToken ct,string? asset=null)
+    {
+        if(maxMembers<0) throw new ArgumentOutOfRangeException(nameof(maxMembers));
+        return RegisterCoreAsync(id,name,role,ct,asset,maxMembers);
+    }
+
+    private async Task<bool> RegisterCoreAsync(string id,string name,string role,CancellationToken ct,string? asset,int? maxMembers)
     {
         var p=RacOrganizationFactory.Create(id,name,role,asset);
         await using var db=await factory.CreateDbContextAsync(ct);
@@ -18,6 +28,8 @@ public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbCont
                 throw new InvalidOperationException("Conflicting organization identity.");
             return false;
         }
+        if(maxMembers.HasValue && await db.OrganizationMembers.CountAsync(ct)>=maxMembers.Value)
+            throw new InvalidOperationException("Organization capacity exhausted.");
         if(!await db.OrganizationMembers.AnyAsync(x=>x.Id==p.ReportsTo&&x.State=="REGISTERED",ct))
             throw new InvalidOperationException("Supervisor unavailable.");
         var hierarchy=await db.OrganizationMembers.AsNoTracking()

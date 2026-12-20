@@ -250,3 +250,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - teste SQL do leitor de capacidade
 - Valida contagem persistente contra contagem declarada, limite de membros, aprovacao de orcamento e ausencia de ordens Testnet. Reserva transacional continua pendente.
+
+## Incremento 08.16.21 - limite transacional opt-in
+- Provisionamento com teto explicito de membros sob bloqueio existente; replay idempotente preservado. Caminho legado sem teto permanece. Limite declarado nao autenticado, reserva de unidades e teste concorrente especifico pendentes.
