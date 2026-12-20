@@ -331,3 +331,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - esquema de politica temporal
 - Politica SQL singleton com limites de intervalo e sequencia, identidade do proprietario e data. Sem configuracao inicial automatica. Servico autorizado, auditoria e consumo da politica ainda pendentes.
+
+## Ciclo consolidado 08.16.21 - servico de politica temporal
+- Servico interno transacional com bloqueio compartilhado de provisionamento, controle otimista, validacao, idempotencia e recuperacao. Autenticacao do proprietario no endpoint, historico imutavel e consumo da politica pendentes.
