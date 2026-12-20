@@ -289,3 +289,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - validacao do consumo declarado
 - Rejeita consumo negativo antes de combinar com reservas persistidas, evitando mascarar evidencia invalida.
+
+## Incremento 08.16.21 - reversao protegida
+- Teste isolado tenta reverter migracao com reservas e verifica preservacao do total apos rejeicao.

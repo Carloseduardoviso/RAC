@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
 using RAC.Infrastructure;
@@ -70,6 +71,13 @@ public sealed class RacOrganizationComputeReservationSqlTests
             Assert.False(await restarted.OrganizationMembers.AnyAsync(x=>x.Id=="virtual-restart-rejected"));
             Assert.Equal(9L,await restarted.OrganizationComputeReservations.SumAsync(x=>x.Units));
             Assert.Equal(9m,await new RacOrganizationComputeReservationStore(new Factory(options)).ReadReservedUnitsAsync(default));
+            var migrationService=recovered.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>();
+            var migrations=recovered.Database.GetMigrations().ToArray();
+            var index=Array.FindIndex(migrations,x=>x.EndsWith("_OrganizationComputeReservations",StringComparison.Ordinal));
+            Assert.True(index>0);
+            await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>migrationService.MigrateAsync(migrations[index-1]));
+            await using var afterRollback=new RacDbContext(options);
+            Assert.Equal(9L,await afterRollback.OrganizationComputeReservations.SumAsync(x=>x.Units));
             Assert.Empty(await recovered.TestnetOrders.ToListAsync());
         }
         finally
