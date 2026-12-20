@@ -334,3 +334,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - servico de politica temporal
 - Servico interno transacional com bloqueio compartilhado de provisionamento, controle otimista, validacao, idempotencia e recuperacao. Autenticacao do proprietario no endpoint, historico imutavel e consumo da politica pendentes.
+
+## Ciclo consolidado 08.16.21 - auditoria de politica temporal
+- Historico SQL append-only de alteracoes, identidade e valores anteriores/novos na mesma transacao. Teste de exclusao rejeitada. Endpoint autenticado e consumo operacional pendentes.

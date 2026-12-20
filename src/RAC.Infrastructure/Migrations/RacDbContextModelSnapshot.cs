@@ -1576,6 +1576,42 @@ namespace RAC.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationEvaluationPolicyChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("IntervalSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("PreviousGaps")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PreviousSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("RequiredGaps")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrganizationEvaluationPolicyChanges", "rac", t =>
+                        {
+                            t.HasTrigger("TR_OrganizationEvaluationPolicyChanges_AppendOnly");
+
+                            t.HasCheckConstraint("CK_OrganizationEvaluationPolicyChanges_Valid", "[IntervalSeconds] BETWEEN 60 AND 2592000 AND [RequiredGaps] BETWEEN 2 AND 1000");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationLifecycle", b =>
                 {
                     b.Property<long>("Id")

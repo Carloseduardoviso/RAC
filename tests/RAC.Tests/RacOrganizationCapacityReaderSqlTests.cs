@@ -38,6 +38,11 @@ public sealed class RacOrganizationCapacityReaderSqlTests
             Assert.False(await policies.SetAsync(120,3,current.RecordedUtc,owner,default));
             await Assert.ThrowsAsync<InvalidOperationException>(()=>policies.SetAsync(60,2,previous.RecordedUtc,owner,default));
             await Assert.ThrowsAsync<ArgumentException>(()=>policies.SetAsync(1,2,current.RecordedUtc,owner,default));
+            var audit=await db.OrganizationEvaluationPolicyChanges.AsNoTracking().SingleAsync();
+            Assert.Equal(owner,audit.OwnerId);
+            Assert.Equal(60,audit.PreviousSeconds);
+            Assert.Equal(120,audit.IntervalSeconds);
+            await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>db.Database.ExecuteSqlRawAsync("DELETE FROM [rac].[OrganizationEvaluationPolicyChanges]"));
             var evaluations=new RacOrganizationDemandEvaluationStore(factory);
             var evaluationId=Guid.NewGuid();
             Assert.True(await evaluations.RecordAsync(evaluationId,1,TimeSpan.FromHours(1),default));

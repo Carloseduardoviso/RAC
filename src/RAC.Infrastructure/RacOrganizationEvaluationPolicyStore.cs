@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
 namespace RAC.Infrastructure;
 
@@ -20,6 +20,8 @@ public sealed class RacOrganizationEvaluationPolicyStore(IDbContextFactory<RacDb
         var policy=await db.OrganizationEvaluationPolicies.SingleOrDefaultAsync(x=>x.Id==1,ct);
         if(policy?.RecordedUtc!=expected) throw new InvalidOperationException("Evaluation policy changed.");
         if(policy?.IntervalSeconds==seconds && policy.RequiredGaps==gaps) return false;
+        var previousSeconds=policy?.IntervalSeconds;
+        var previousGaps=policy?.RequiredGaps;
         if(policy is null)
         {
             policy=new RacOrganizationEvaluationPolicy{Id=1};
@@ -30,6 +32,10 @@ public sealed class RacOrganizationEvaluationPolicyStore(IDbContextFactory<RacDb
         policy.OwnerId=ownerId;
         var now=DateTimeOffset.UtcNow;
         policy.RecordedUtc=expected.HasValue && now<=expected.Value?expected.Value.AddTicks(1):now;
+        db.OrganizationEvaluationPolicyChanges.Add(new RacOrganizationEvaluationPolicyChange{
+            Id=Guid.NewGuid(),OwnerId=ownerId,PreviousSeconds=previousSeconds,PreviousGaps=previousGaps,
+            IntervalSeconds=seconds,RequiredGaps=gaps,RecordedUtc=policy.RecordedUtc
+        });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return true;
