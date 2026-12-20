@@ -5845,7 +5845,8 @@
                                            "src/RAC.Application/ProductionRiskGate.cs",
                                            "src/RAC.Application/RacResearchPromotionGate.cs",
                                            "src/RAC.Application/ResearchExperimentPlan.cs",
-                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ResearchForecastCalibration.cs"
                                        ],
                             "testes":  [
                                            "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
@@ -5855,9 +5856,10 @@
                                            "tests/RAC.Tests/ProductionRiskGateTests.cs",
                                            "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
                                            "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
-                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchForecastCalibrationTests.cs"
                                        ],
-                            "limites":  "Walk-forward e gates deterministas de pesquisa PAPER permitem avaliar baselines; previsoes probabilisticas calibradas, intervalos e bloqueio por degradacao medido NAO implementados."
+                            "limites":  "Avaliador implementado para previsoes binarias em amostra externa: Brier, baseline predeclarado e erro de calibracao em 5 faixas, com testes isolados. Nao produz previsoes, nao comprova isolamento independente da amostra, nem autoriza ordens; modelos probabilisticos e aceite prospectivo pendentes."
                         },
                         {
                             "id":  "12.10",
@@ -9608,6 +9610,7 @@
                                            "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
                                            "src/RAC.Application/ProductionRiskGate.cs",
                                            "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ResearchForecastCalibration.cs",
                                            "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
                                            "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
                                            "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
@@ -9619,11 +9622,12 @@
                                            "tests/RAC.Tests/ProductionRiskGateTests.cs",
                                            "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
                                            "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ResearchForecastCalibrationTests.cs",
                                            "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
                                            "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
                                            "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
                                        ],
-                            "limites":  "Verificacao de fontes de pesquisa e gate de risco consultivo; Confidence Engine com pontuacoes empiricamente calibradas por tarefa, incerteza e rejeicao NAO implementado."
+                            "limites":  "Avaliador de calibracao de previsoes binarias e verificacao de fontes permitem diagnostico de pesquisa. Confidence Engine completo por tarefa, independente da veracidade dos flags, com calibracao externa e abstencao integrada pendente; nenhuma autorizacao financeira."
                         },
                         {
                             "id":  "23.23",
@@ -9636,6 +9640,7 @@
                                            "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
                                            "src/RAC.Application/ResearchExperimentPlan.cs",
                                            "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ResearchForecastCalibration.cs",
                                            "src/RAC.Application/ResearchLeadershipReview.cs",
                                            "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
                                            "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
@@ -9653,12 +9658,13 @@
                                            "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
                                            "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
                                            "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchForecastCalibrationTests.cs",
                                            "tests/RAC.Tests/ResearchLeadershipReviewTests.cs",
                                            "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
                                            "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
                                            "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
                                        ],
-                            "limites":  "Walk-forward e proveniencia de fontes permitem verificacao parcial; calibracao formal fora da amostra, independencia, latencia e regressao por classe NAO homologadas."
+                            "limites":  "Avaliador binario deterministico com amostra minima, cronologia, flags de fonte/holdout, Brier versus baseline e erro de calibracao testado. Flags e baseline sao declarados pelo chamador; verificacao independente de splits, ausencia de vazamento e homologacao prospectiva pendentes. Somente revisao de pesquisa."
                         },
                         {
                             "id":  "23.28",

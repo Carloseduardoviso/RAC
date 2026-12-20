@@ -2802,7 +2802,8 @@
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
         "src/RAC.Application/ResearchExperimentPlan.cs",
-        "src/RAC.Application/ResearchExperimentReplay.cs"
+        "src/RAC.Application/ResearchExperimentReplay.cs",
+        "src/RAC.Application/ResearchForecastCalibration.cs"
       ],
       "testesMapeados": [
         "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
@@ -2812,7 +2813,8 @@
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
         "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
-        "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+        "tests/RAC.Tests/ResearchForecastCalibrationTests.cs"
       ],
       "evidenciasDocumentais": [
         "docs/ETAPA-12-CRESCIMENTO-CAPITAL.md",
@@ -2824,6 +2826,7 @@
         "src/RAC.Application/RacResearchPromotionGate.cs",
         "src/RAC.Application/ResearchExperimentPlan.cs",
         "src/RAC.Application/ResearchExperimentReplay.cs",
+        "src/RAC.Application/ResearchForecastCalibration.cs",
         "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
         "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
         "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
@@ -2831,7 +2834,8 @@
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
         "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
-        "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+        "tests/RAC.Tests/ResearchForecastCalibrationTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -17006,6 +17010,7 @@
         "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
+        "src/RAC.Application/ResearchForecastCalibration.cs",
         "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
         "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
         "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
@@ -17017,6 +17022,7 @@
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/ResearchForecastCalibrationTests.cs",
         "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
         "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
         "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
@@ -17026,6 +17032,7 @@
         "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
+        "src/RAC.Application/ResearchForecastCalibration.cs",
         "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
         "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
         "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
@@ -17035,6 +17042,7 @@
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/ResearchForecastCalibrationTests.cs",
         "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
         "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
         "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
@@ -17064,6 +17072,7 @@
         "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
         "src/RAC.Application/ResearchExperimentPlan.cs",
         "src/RAC.Application/ResearchExperimentReplay.cs",
+        "src/RAC.Application/ResearchForecastCalibration.cs",
         "src/RAC.Application/ResearchLeadershipReview.cs",
         "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
         "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
@@ -17081,6 +17090,7 @@
         "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
         "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
         "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+        "tests/RAC.Tests/ResearchForecastCalibrationTests.cs",
         "tests/RAC.Tests/ResearchLeadershipReviewTests.cs",
         "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
         "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
@@ -17096,6 +17106,7 @@
         "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
         "src/RAC.Application/ResearchExperimentPlan.cs",
         "src/RAC.Application/ResearchExperimentReplay.cs",
+        "src/RAC.Application/ResearchForecastCalibration.cs",
         "src/RAC.Application/ResearchLeadershipReview.cs",
         "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
         "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
@@ -17111,6 +17122,7 @@
         "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
         "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
         "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+        "tests/RAC.Tests/ResearchForecastCalibrationTests.cs",
         "tests/RAC.Tests/ResearchLeadershipReviewTests.cs",
         "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
         "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
