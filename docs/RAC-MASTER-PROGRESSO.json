@@ -5,7 +5,7 @@
   "politica": "Universo exclusivo de requisitos de expansao; mapeamento e checkbox nao comprovam implementacao nem homologacao. Historico fora do denominador. Nenhuma autorizacao operacional.",
   "totalRequisitos": 534,
   "checklistMarcado": 2,
-  "codigoETestesMapeados": 57,
+  "codigoETestesMapeados": 62,
   "homologados": 0,
   "percentualGlobalDisponivel": false,
   "requisitos": [
@@ -879,22 +879,30 @@
       "id": "11.17",
       "etapa": 11,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Api/Services/RacTestnetExecutor.cs",
+        "src/RAC.Infrastructure/TestnetExecutionPolicy.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/TestnetExecutorTests.cs",
+        "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-11-MULTIATIVOS.md"
+        "docs/ETAPA-11-MULTIATIVOS.md",
+        "src/RAC.Api/Services/RacTestnetExecutor.cs",
+        "src/RAC.Infrastructure/TestnetExecutionPolicy.cs",
+        "tests/RAC.Tests/TestnetExecutorTests.cs",
+        "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -902,22 +910,30 @@
       "id": "11.18",
       "etapa": 11,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Infrastructure/TestnetExecutionPolicy.cs",
+        "src/RAC.Application/RacResearchPromotionGate.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/TestnetMvp121Tests.cs",
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-11-MULTIATIVOS.md"
+        "docs/ETAPA-11-MULTIATIVOS.md",
+        "src/RAC.Application/RacResearchPromotionGate.cs",
+        "src/RAC.Infrastructure/TestnetExecutionPolicy.cs",
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/TestnetMvp121Tests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -1086,22 +1102,26 @@
       "id": "11.26",
       "etapa": 11,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/PaperProfitabilityDiagnostics.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-11-MULTIATIVOS.md"
+        "docs/ETAPA-11-MULTIATIVOS.md",
+        "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+        "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -1224,22 +1244,30 @@
       "id": "11.32",
       "etapa": 11,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/ResearchFailureDiagnostics.cs",
+        "src/RAC.Application/ResearchExperimentReplay.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs",
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-11-MULTIATIVOS.md"
+        "docs/ETAPA-11-MULTIATIVOS.md",
+        "src/RAC.Application/ResearchExperimentReplay.cs",
+        "src/RAC.Application/ResearchFailureDiagnostics.cs",
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+        "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -1408,22 +1436,30 @@
       "id": "11.40",
       "etapa": 11,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Infrastructure/BinanceSpotAccountClient.cs",
+        "src/RAC.Application/MiguelPositionReconciliation.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/BinanceSpotWalletTests.cs",
+        "tests/RAC.Tests/MiguelPositionReconciliationTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-11-MULTIATIVOS.md"
+        "docs/ETAPA-11-MULTIATIVOS.md",
+        "src/RAC.Application/MiguelPositionReconciliation.cs",
+        "src/RAC.Infrastructure/BinanceSpotAccountClient.cs",
+        "tests/RAC.Tests/BinanceSpotWalletTests.cs",
+        "tests/RAC.Tests/MiguelPositionReconciliationTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
