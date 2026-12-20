@@ -47,7 +47,11 @@ public sealed class RacOrganizationCapacityReaderSqlTests
                 }
             }
             var results=await Task.WhenAll(Enumerable.Range(0,8).Select(Attempt));
-            Assert.Single(results.Where(x=>x));
+            Assert.Single(results,x=>x);
+            await using var recovered=new RacDbContext(options);
+            Assert.Equal(23,await recovered.OrganizationMembers.CountAsync());
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>new RacOrganizationProvisioningStore(factory)
+                .RegisterWithinCapacityAsync("virtual-recovery-limit","Recovery limit","MARKET_DISCOVERY",23,default));
             Assert.Equal(23,await db.OrganizationMembers.CountAsync());
             Assert.Equal(23,await db.OrganizationLifecycle.CountAsync());
             Assert.Empty(await db.TestnetOrders.ToListAsync());
