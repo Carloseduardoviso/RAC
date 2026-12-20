@@ -3386,6 +3386,90 @@
                                            "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
                                        ],
                             "limites":  "Registro de agentes, homologacao e credenciais; catalogo unificado de competencias e ferramentas homologadas pendente."
+                        },
+                        {
+                            "id":  "31.01",
+                            "codigo":  [
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs",
+                                           "src/RAC.Infrastructure/FinancialRssParser.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs",
+                                           "tests/RAC.Tests/FinancialRssParserTests.cs"
+                                       ],
+                            "limites":  "Noticias oficiais Fed e RSS; cobertura economica Brasil/mundo, juros e inflacao integradas pendentes."
+                        },
+                        {
+                            "id":  "31.02",
+                            "codigo":  [
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs",
+                                           "src/RAC.Infrastructure/FinancialRssParser.cs",
+                                           "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Infrastructure/ResearchTitleEvidence.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs",
+                                           "tests/RAC.Tests/FinancialRssParserTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
+                                           "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
+                                       ],
+                            "limites":  "Noticias oficiais e metadados de fontes; serie de emprego e calendario macroeconomico amplo pendentes."
+                        },
+                        {
+                            "id":  "31.03",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/ResearchMarketRegime.cs",
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/ResearchMarketRegimeTests.cs"
+                                       ],
+                            "limites":  "Estresse de liquidez PAPER e regimes; inteligencia de commodities, moedas e liquidez global ainda pendente."
+                        },
+                        {
+                            "id":  "31.04",
+                            "codigo":  [
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Infrastructure/ResearchTitleEvidence.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
+                                           "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
+                                       ],
+                            "limites":  "Confiabilidade e verificacao de fontes; avaliacao geopolítica e regulatoria estruturada pendente."
+                        },
+                        {
+                            "id":  "31.05",
+                            "codigo":  [
+                                           "src/RAC.Application/DanielMarketDiscovery.cs",
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RafaelCapitalAnalysis.cs",
+                                           "src/RAC.Application/RafaelFinancialHealth.cs",
+                                           "src/RAC.Infrastructure/FederalReserveNewsClient.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+                                           "tests/RAC.Tests/FederalReserveNewsClientTests.cs",
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
+                                           "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+                                       ],
+                            "limites":  "Descoberta Spot e diagnostico consultivo de risco; inteligencia empresarial e alerta antecipativo integrado pendentes."
                         }
                     ]
 }
