@@ -284,6 +284,7 @@ app.MapProductionRiskPolicyEndpoints();
 RAC.Api.RacAnaAdvisoryEndpoints.MapRacAnaAdvisories(app);
 RAC.Api.RacResearchCustodyStatusRegistration.MapRacResearchCustodyStatus(app);
 RAC.Api.RacResearchCustodyMonitorRegistration.MapRacResearchCustodyMonitor(app);
+RAC.Api.RacResearchCustodyHistoryEndpoints.MapRacResearchCustodyHistory(app);
 var improvementRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", ".."));
 RAC.Api.RacImprovementDashboard.MapRacImprovements(app, improvementRoot);
 app.MapRacImprovementDecisions(improvementRoot);

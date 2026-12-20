@@ -201,3 +201,24 @@ falhas e recuperacao explicita, expiracao da amostra, opt-in e HTTP local.
 Snapshot e alertas de logs nao sao persistentes; entrega de alertas a agentes,
 provisionamento independente, integracao operacional, falha fisica e aceite
 independente permanecem pendentes. Nenhuma ativacao em producao.
+
+### Historico operacional do monitor (20/12/2026)
+
+ResearchCustody:HistoryEnabled false por padrao, opcao de inicializacao
+do processo, exige MonitorEnabled e StatusEnabled. HistoryDirectory deve
+ser caminho absoluto de diretorio local previamente existente e protegido
+por ACL; nao e criado automaticamente. O Worker registra transicoes
+normalizadas das amostras ativas, sem caminhos, chaves ou excecoes; o
+estado repetido e deduplicado inclusive apos reinicio. Historico local
+JSON canonico, 256 eventos retidos, 64 KiB, sequencia monotona, contador
+de descartes, trava exclusiva e gravacao temporaria com flush/substituicao.
+Arquivo invalido nao e sobrescrito. Falha de historico impede estado
+CONSISTENT no monitor (HISTORY_UNAVAILABLE); nova amostra tenta gravar.
+GET /api/ana/research/custody-history?limit=20 (1-100), RacRiskReviewer,
+no-store, eventos recentes, retidos e descartados, TradingAuthorized=false.
+116 testes direcionados aprovados, incluindo reinicio, retencao, corrupcao,
+regressao de data, retry, opt-in e HTTP local. Historico nao e trilha
+autenticada/imutavel, arquivo ausente inicia novo historico sem prova de
+continuidade, nao registra todos os ciclos ou lifecycle desativado/parado.
+Sem provisionamento real, garantia de falha fisica ou entrega de alertas
+aos agentes; integracao operacional e aceite independente pendentes.

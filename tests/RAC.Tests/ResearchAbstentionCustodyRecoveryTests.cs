@@ -270,6 +270,10 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
             Microsoft.Extensions.Logging.Abstractions.NullLogger<RacResearchCustodyMonitor>.Instance,TimeSpan.FromSeconds(60));
         monitor.Poll();
         builder.Services.AddSingleton(monitor);
+        var history=new RacResearchCustodyHistory(dir);
+        history.Record("UNAVAILABLE",Now);
+        history.Record("CONSISTENT",Now.AddSeconds(1));
+        builder.Services.AddSingleton(history);
         builder.Services.AddAuthentication("test").AddCookie("test",o=>{
             o.Events.OnRedirectToLogin=c=>{c.Response.StatusCode=401;return Task.CompletedTask;};
             o.Events.OnRedirectToAccessDenied=c=>{c.Response.StatusCode=403;return Task.CompletedTask;};
@@ -279,12 +283,15 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
         app.UseAuthentication();app.UseAuthorization();
         app.MapRacResearchCustodyStatus();
         app.MapRacResearchCustodyMonitor();
+        app.MapRacResearchCustodyHistory();
         await app.StartAsync();
         try
         {
             using var client=new HttpClient{BaseAddress=new Uri(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single())};
             const string url="/api/ana/research/custody-status";
             const string monitorUrl="/api/ana/research/custody-monitor";
+            const string historyUrl="/api/ana/research/custody-history";
+            Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync(historyUrl)).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync(monitorUrl)).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync(url)).StatusCode);
             var options=app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>>().Get("test");
@@ -297,6 +304,7 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
             client.DefaultRequestHeaders.TryAddWithoutValidation("Cookie",Cookie("Viewer"));
             Assert.Equal(HttpStatusCode.Forbidden,(await client.GetAsync(url)).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden,(await client.GetAsync(monitorUrl)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden,(await client.GetAsync(historyUrl)).StatusCode);
             client.DefaultRequestHeaders.Remove("Cookie");
             client.DefaultRequestHeaders.TryAddWithoutValidation("Cookie",Cookie("RiskReviewer"));
             using var response=await client.GetAsync(url);
@@ -312,6 +320,14 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
             using var monitorJson=JsonDocument.Parse(await monitorResponse.Content.ReadAsStringAsync());
             Assert.False(monitorJson.RootElement.GetProperty("tradingAuthorized").GetBoolean());
             Assert.Equal(HttpStatusCode.MethodNotAllowed,(await client.PostAsync(monitorUrl,null)).StatusCode);
+            using var historyResponse=await client.GetAsync(historyUrl+"?limit=1");
+            Assert.Equal(HttpStatusCode.OK,historyResponse.StatusCode);
+            Assert.True(historyResponse.Headers.CacheControl?.NoStore);
+            using var historyJson=JsonDocument.Parse(await historyResponse.Content.ReadAsStringAsync());
+            Assert.False(historyJson.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+            Assert.Single(historyJson.RootElement.GetProperty("events").EnumerateArray());
+            Assert.Equal(HttpStatusCode.BadRequest,(await client.GetAsync(historyUrl+"?limit=101")).StatusCode);
+            Assert.Equal(HttpStatusCode.MethodNotAllowed,(await client.PostAsync(historyUrl,null)).StatusCode);
             config["ResearchCustody:StatusEnabled"]="false";
             Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.GetAsync(url)).StatusCode);
             Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.GetAsync(monitorUrl)).StatusCode);
