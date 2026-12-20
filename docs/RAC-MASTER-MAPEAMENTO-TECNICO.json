@@ -1323,6 +1323,84 @@
                                            "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs"
                                        ],
                             "id":  "16.26"
+                        },
+                        {
+                            "limites":  "Selecao organizacional por demanda; formacao especializada pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs"
+                                       ],
+                            "id":  "16.05"
+                        },
+                        {
+                            "limites":  "Recomendacoes consultivas de desempenho; carreira e autorizacao integrada pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacLeadershipPerformance.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
+                                       ],
+                            "id":  "16.07"
+                        },
+                        {
+                            "limites":  "Identidade e planejamento de experimentos; deteccao abrangente de fraude e vies pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs"
+                                       ],
+                            "id":  "16.11"
+                        },
+                        {
+                            "limites":  "Inventario e backlog documental; integracao Brain e Graphify pendente.",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs",
+                                           "tools/RAC.MasterCli/MasterGapBacklog.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/MasterGapBacklogTests.cs"
+                                       ],
+                            "id":  "16.12"
+                        },
+                        {
+                            "limites":  "Inventario local de dependencias; analise continua isolada por commit pendente.",
+                            "codigo":  [
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs"
+                                       ],
+                            "id":  "16.13"
+                        },
+                        {
+                            "limites":  "Triagem Spot e planejamento de experimentos; laboratorio integrado pendente.",
+                            "codigo":  [
+                                           "src/RAC.Application/DanielMarketDiscovery.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs"
+                                       ],
+                            "id":  "16.25"
+                        },
+                        {
+                            "limites":  "Portoes consultivos de pesquisa e risco; ativacao modular autorizada e rollback pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs"
+                                       ],
+                            "id":  "16.30"
                         }
                     ]
 }
