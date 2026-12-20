@@ -11,6 +11,7 @@ public static class RacOrganizationHiringReview
     {
         ArgumentNullException.ThrowIfNull(recommendation);
         var p=recommendation.Proposal;
+        if(p is null) return new(false,"INVALID_RECOMMENDATION",false);
         RacOrganizationFactory.Proposal expected;
         try { expected=RacOrganizationFactory.Create(p.Id,p.Name,p.Role,p.Asset); }
         catch (ArgumentException) { return new(false,"INVALID_RECOMMENDATION",false); }

@@ -1,4 +1,4 @@
-﻿using RAC.Application;
+using RAC.Application;
 using Xunit;
 
 public sealed class RacOrganizationHiringEvidenceTests
@@ -17,4 +17,14 @@ public sealed class RacOrganizationHiringEvidenceTests
         Assert.False(decision.EligibleForRegistration);
         Assert.False(decision.TradingAuthorized);
     }
-}
+    [Fact]
+    public void MissingProposalFailsClosed()
+    {
+        var recommendation = Assert.Single(RacOrganizationHiringPolicy.Plan(
+            [new RacOrganizationDemand.Gap("AUDIT", null, 2, 1, 1)], Guid.NewGuid(), 1));
+        var decision = RacOrganizationHiringReview.Evaluate(recommendation with { Proposal = null! }, null, null);
+        Assert.False(decision.EligibleForRegistration);
+        Assert.False(decision.TradingAuthorized);
+        Assert.Equal("INVALID_RECOMMENDATION", decision.Reason);
+    }
+    }

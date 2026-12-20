@@ -216,3 +216,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.14 - demanda por cadastro persistente
 - Leitura de tarefas usa identidade, supervisor e estado do cadastro SQL, preservando competencias de especialistas existentes. Agentes pendentes nao recebem roteamento. Custo-beneficio e evidencia persistente ainda pendentes.
+
+## Incremento 08.16.15 - rejeicao de proposta ausente
+- Gate consultivo rejeita proposta nula sem excecao nem autorizacao. Autenticacao, persistencia de pareceres e contratacao de lideres permanecem pendentes.
