@@ -295,3 +295,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - estrutura de teto persistido
 - Tabela singleton com unidades nao negativas, sem valor inicial nem autorizacao implicita. Servico de aprovacao autenticada, auditoria e enforcement pendentes.
+
+## Incremento 08.16.21 - integridade do teto persistido
+- SQL isolado verifica ausencia de autorizacao inicial, chave singleton, rejeicao de unidades negativas e persistencia de zero. Aprovacao autenticada ainda pendente.
