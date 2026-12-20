@@ -5,7 +5,7 @@
   "politica": "Universo exclusivo de requisitos de expansao; mapeamento e checkbox nao comprovam implementacao nem homologacao. Historico fora do denominador. Nenhuma autorizacao operacional.",
   "totalRequisitos": 534,
   "checklistMarcado": 2,
-  "codigoETestesMapeados": 246,
+  "codigoETestesMapeados": 251,
   "homologados": 0,
   "percentualGlobalDisponivel": false,
   "requisitos": [
@@ -12342,22 +12342,38 @@
       "id": "29.01",
       "etapa": 29,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
+        "src/RAC.Application/ResearchExperimentPlan.cs",
+        "src/RAC.Application/ResearchExperimentReplay.cs",
+        "src/RAC.Application/ResearchLeadershipReview.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
+        "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+        "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-24-43-PLANO-DIRETOR.md"
+        "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
+        "src/RAC.Application/ResearchExperimentPlan.cs",
+        "src/RAC.Application/ResearchExperimentReplay.cs",
+        "src/RAC.Application/ResearchLeadershipReview.cs",
+        "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
+        "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+        "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -12365,22 +12381,46 @@
       "id": "29.02",
       "etapa": 29,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/DanielMarketDiscovery.cs",
+        "src/RAC.Application/PaperStrategyShadowComparison.cs",
+        "src/RAC.Application/RacResearchPromotionGate.cs",
+        "src/RAC.Application/RacShadowSixMonthValidation.cs",
+        "src/RAC.Application/ResearchExperimentPlan.cs",
+        "src/RAC.Application/ResearchExperimentReplay.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+        "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs",
+        "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-24-43-PLANO-DIRETOR.md"
+        "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "src/RAC.Application/DanielMarketDiscovery.cs",
+        "src/RAC.Application/PaperStrategyShadowComparison.cs",
+        "src/RAC.Application/RacResearchPromotionGate.cs",
+        "src/RAC.Application/RacShadowSixMonthValidation.cs",
+        "src/RAC.Application/ResearchExperimentPlan.cs",
+        "src/RAC.Application/ResearchExperimentReplay.cs",
+        "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+        "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs",
+        "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -12388,22 +12428,46 @@
       "id": "29.03",
       "etapa": 29,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+        "src/RAC.Application/PaperStrategyShadowComparison.cs",
+        "src/RAC.Application/PaperStrategyWalkForward.cs",
+        "src/RAC.Application/RacResearchPromotionGate.cs",
+        "src/RAC.Application/ResearchExperimentPlan.cs",
+        "src/RAC.Application/ResearchExperimentReplay.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+        "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+        "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-24-43-PLANO-DIRETOR.md"
+        "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+        "src/RAC.Application/PaperStrategyShadowComparison.cs",
+        "src/RAC.Application/PaperStrategyWalkForward.cs",
+        "src/RAC.Application/RacResearchPromotionGate.cs",
+        "src/RAC.Application/ResearchExperimentPlan.cs",
+        "src/RAC.Application/ResearchExperimentReplay.cs",
+        "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+        "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+        "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+        "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -12411,22 +12475,30 @@
       "id": "29.04",
       "etapa": 29,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/PaperLiquidityStressAudit.cs",
+        "src/RAC.Application/PaperStrategyShadowComparison.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+        "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-24-43-PLANO-DIRETOR.md"
+        "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "src/RAC.Application/PaperLiquidityStressAudit.cs",
+        "src/RAC.Application/PaperStrategyShadowComparison.cs",
+        "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+        "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },
@@ -12434,22 +12506,46 @@
       "id": "29.05",
       "etapa": 29,
       "checklist": "NAO_MARCADO",
-      "classificacaoDocumental": "SEM_EVIDENCIA_DIRETA",
-      "codigoMapeado": [],
-      "testesMapeados": [],
+      "classificacaoDocumental": "CODIGO_E_TESTE_MAPEADOS_REVISAR",
+      "codigoMapeado": [
+        "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+        "src/RAC.Application/PaperStrategyShadowComparison.cs",
+        "src/RAC.Application/PaperStrategyWalkForward.cs",
+        "src/RAC.Application/RacShadowSixMonthValidation.cs",
+        "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
+        "src/RAC.Application/ResearchLeadershipReview.cs"
+      ],
+      "testesMapeados": [
+        "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+        "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+        "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+        "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs",
+        "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
+        "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+      ],
       "evidenciasDocumentais": [
-        "docs/ETAPA-24-43-PLANO-DIRETOR.md"
+        "docs/ETAPA-24-43-PLANO-DIRETOR.md",
+        "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+        "src/RAC.Application/PaperStrategyShadowComparison.cs",
+        "src/RAC.Application/PaperStrategyWalkForward.cs",
+        "src/RAC.Application/RacShadowSixMonthValidation.cs",
+        "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
+        "src/RAC.Application/ResearchLeadershipReview.cs",
+        "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+        "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+        "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+        "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs",
+        "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
+        "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
       ],
       "lacunas": [
-        "MAPEAR_CODIGO",
-        "MAPEAR_TESTES",
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
         "REVISAR_DEPENDENCIAS_E_ESTIMATIVA",
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
-      "estado": "SEM_MAPEAMENTO_TECNICO",
-      "maturidadeTecnica": "SEM_MAPEAMENTO_TECNICO",
-      "fundamentoMaturidade": "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao.",
+      "estado": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "maturidadeTecnica": "CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",
+      "fundamentoMaturidade": "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.",
       "homologado": false,
       "requerRevisaoHumana": true
     },

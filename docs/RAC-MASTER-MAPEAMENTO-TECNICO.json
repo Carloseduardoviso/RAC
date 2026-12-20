@@ -3221,6 +3221,94 @@
                                            "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
                                        ],
                             "limites":  "Comparacoes shadow e ranking de pesquisa; arbitragem estatistica, ensembles e adaptacao supervisionada integrados pendentes."
+                        },
+                        {
+                            "id":  "29.01",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+                                       ],
+                            "limites":  "Planos, identidade e replay de experimentos existentes; laboratorio integrado com registro de evidencias completas pendente."
+                        },
+                        {
+                            "id":  "29.02",
+                            "codigo":  [
+                                           "src/RAC.Application/DanielMarketDiscovery.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/RacShadowSixMonthValidation.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Descoberta Spot, estrategia em pesquisa e comparacao PAPER shadow; Strategy Composer e torneio continuo pendentes."
+                        },
+                        {
+                            "id":  "29.03",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "limites":  "Pesquisa versionada e walk-forward; motor genetico, ancestralidade e genealogia imutavel pendentes."
+                        },
+                        {
+                            "id":  "29.04",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs"
+                                       ],
+                            "limites":  "Contrafactuais e cenarios de estresse PAPER; inferencia causal, Bayes e Monte Carlo integrados pendentes."
+                        },
+                        {
+                            "id":  "29.05",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyShadowComparison.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs",
+                                           "src/RAC.Application/RacShadowSixMonthValidation.cs",
+                                           "src/RAC.Application/ResearchExperimentExecutionIdentity.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
+                                           "tests/RAC.Tests/RacShadowSixMonthValidationTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentExecutionIdentityTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+                                       ],
+                            "limites":  "Walk-forward, identidade de experimento e comparacao shadow; controle de multiplos testes e revisao independente completa pendentes."
                         }
                     ]
 }
