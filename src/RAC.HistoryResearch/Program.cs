@@ -6,6 +6,7 @@ using RAC.Application;
 using RAC.Domain;
 
 // Manual invocation only. No API registration, worker, trading state or secrets.
+if (args.Length > 0 && args[0] == "--verify-forecast-abstention-audit") return await ResearchAbstentionAuditVerifyCli.RunAsync(args);
 if (args.Length > 0 && args[0] == "--forecast-abstention-audit") return await ResearchAbstentionAuditCli.RunAsync(args);
 if(args.Length==1 && args[0]=="--gabriel-historical") return await GabrielHistoricalCli.RunAsync();
 if(args.Length>0 && args[0]=="--research-catalog-evolution") return await ResearchCatalogEvolutionCli.RunAsync(args);

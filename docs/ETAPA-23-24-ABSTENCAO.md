@@ -38,3 +38,15 @@ Testes: 27 aprovados, 0 falhas; build do CLI sem avisos/erros. Smoke test isolad
 confirmou persistencia do relatorio, hash, recusa de sobrescrita e de autorizacao
 forjada. O hash nao autentica a fonte nem torna o arquivo imutavel. Ainda falta
 integracao com fonte verificada, registro operacional e homologacao independente.
+
+## Verificacao offline por replay
+Comando manual: dotnet run --project src/RAC.HistoryResearch -- --verify-forecast-abstention-audit input.json report.json
+Recalcula a auditoria no instante UTC do relatorio e compara toda a estrutura
+JSON, sem aceitar campos duplicados, data futura, hash divergente ou flags
+de autorizacao adulteradas. Limite do relatorio: 64 KiB. Codigo 0 significa
+consistencia offline, nao autenticacao. Codigo 3 indica falha. Nao altera arquivos.
+37 testes direcionados aprovados, build do CLI sem erros/avisos; smoke test
+confirmou replay valido, recusa de relatorio forjado e de entrada alterada.
+Nao autentica origem, instante historico ou aprovacao humana; se ambos os
+arquivos forem substituidos coerentemente, nao comprova cadeia de custodia.
+A integracao operacional e homologacao independente continuam pendentes.
