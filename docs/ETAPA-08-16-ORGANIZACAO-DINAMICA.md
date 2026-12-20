@@ -222,3 +222,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.16 - avaliacao consultiva vinculada ao cadastro
 - Leitor SQL resolve identidade e protecao essencial persistida antes da avaliacao. Evidencia declarada nao autenticada; testes SQL especificos, persistencia das decisoes e integracao operacional pendentes.
+
+## Incremento 08.16.17 - identidade de departamentos
+- Limites de identidade e nome, rejeicao de caracteres de controle e fusao de identidades equivalentes. Persistencia SQL e autorizacao permanecem pendentes.
