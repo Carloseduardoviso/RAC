@@ -3913,6 +3913,115 @@
                                            "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
                                        ],
                             "limites":  "Diagnosticos de seguranca, stress PAPER e baselines de pesquisa; Early Warning preditivo com medicao de falsos positivos pendente."
+                        },
+                        {
+                            "id":  "38.01",
+                            "codigo":  [
+                                           "src/RAC.Api/Security/RacAgentAuthentication.cs",
+                                           "src/RAC.Api/Security/RacAuthentication.cs",
+                                           "src/RAC.Api/Security/RacDataProtection.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacSqlConnectionSecret.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/AuthenticationModelTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacCsrfHttpTests.cs",
+                                           "tests/RAC.Tests/RacDataProtectionTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/RacSqlConnectionSecretTests.cs"
+                                       ],
+                            "limites":  "Politicas de contratacao, gates consultivos e identidade de agentes; Constitution, etica institucional e niveis de autonomia integrados pendentes."
+                        },
+                        {
+                            "id":  "38.02",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+                                       ],
+                            "limites":  "Metadados de lideranca, parecer e revisao de risco; Parliament, Board e contestacao independente formalizados pendentes."
+                        },
+                        {
+                            "id":  "38.03",
+                            "codigo":  [
+                                           "src/RAC.Application/RacOrganizationHiringPolicy.cs",
+                                           "src/RAC.Infrastructure/RacAgentTaskStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationComputeBudgetStore.cs",
+                                           "src/RAC.Infrastructure/RacOrganizationProvisioningStore.cs",
+                                           "tools/RAC.MasterCli/MasterDependencyInventory.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
+                                           "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
+                                           "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs"
+                                       ],
+                            "limites":  "Fila persistida de tarefas, governanca organizacional e inventario de dependencias; Mission Control e Project Manager completos pendentes."
+                        },
+                        {
+                            "id":  "38.04",
+                            "codigo":  [
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Infrastructure/MiguelAuditReader.cs",
+                                           "src/RAC.Infrastructure/RacAgentCredentialStore.cs",
+                                           "src/RAC.Infrastructure/RacAgentHomologationStore.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemoryAuthorizationInspection.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
+                                           "tests/RAC.Tests/RacAgentHomologationHttpTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
+                                           "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs"
+                                       ],
+                            "limites":  "Auditoria financeira, homologacao de agentes e autorizacao de credenciais; Compliance de decisoes e centro de aprovacoes unificado pendentes."
+                        },
+                        {
+                            "id":  "38.05",
+                            "codigo":  [
+                                           "src/RAC.Application/ProductionRiskGate.cs",
+                                           "src/RAC.Application/RacLeadershipPerformance.cs",
+                                           "src/RAC.Application/RacResearchPromotionGate.cs",
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ProductionRiskGateTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",
+                                           "tests/RAC.Tests/RacLeadershipPerformanceTests.cs",
+                                           "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
+                                       ],
+                            "limites":  "Revisao consultiva e evidencias de performance; feedback humano versionado com fluxo de politica imutavel e homologacao pendentes."
                         }
                     ]
 }
