@@ -277,3 +277,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - concorrencia atomica
 - Oito provisionamentos disputam uma unidade; verifica cadastro, historico e reserva sem registros parciais. Teto declarado e integracao operacional pendentes.
+
+## Incremento 08.16.21 - recuperacao e replay de reservas
+- Novo contexto e servico preservam teto, rejeitam replay divergente e cadastro legado sem reserva. Reinicio de processo completo e autorizacao persistente pendentes.
