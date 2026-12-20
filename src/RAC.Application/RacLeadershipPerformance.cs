@@ -1,4 +1,4 @@
-﻿namespace RAC.Application;
+namespace RAC.Application;
 
 /// <summary>Evaluates declared evidence for a period; does not authenticate or execute decisions.</summary>
 public static class RacLeadershipPerformance
@@ -15,7 +15,8 @@ public static class RacLeadershipPerformance
         ArgumentNullException.ThrowIfNull(observation);
         ArgumentException.ThrowIfNullOrWhiteSpace(observation.MemberId);
         ArgumentException.ThrowIfNullOrWhiteSpace(observation.EvidenceId);
-        if (observation.EvidenceId.Length > 128 || observation.EvidenceId.Any(char.IsControl) ||
+        if (observation.EvidenceId != observation.EvidenceId.Trim() || observation.MemberId != observation.MemberId.Trim() ||
+            observation.EvidenceId.Length > 128 || observation.EvidenceId.Any(char.IsControl) ||
             observation.MemberId.Length > 80 || observation.MemberId.Any(char.IsControl) ||
             observation.Start > observation.End || observation.End > asOf ||
             observation.ReviewedDeliveries <= 0 || observation.AcceptedDeliveries < 0 ||

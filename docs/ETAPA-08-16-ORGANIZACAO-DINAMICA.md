@@ -228,3 +228,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.18 - expiracao de delegacao
 - Preflight rejeita sentinela de validade ilimitada. Prazo maximo configuravel, autenticacao, persistencia e atribuicao efetiva continuam pendentes.
+
+## Incremento 08.16.19 - identidade canonica da evidencia
+- Rejeita espacos externos nos identificadores de membro e evidencia. Autenticacao, calculo de retorno ajustado ao risco e historico persistente continuam pendentes.
