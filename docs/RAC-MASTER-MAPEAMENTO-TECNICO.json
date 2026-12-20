@@ -448,6 +448,61 @@
                                            "tests/RAC.Tests/ResearchSourceReliabilityTests.cs"
                                        ],
                             "limites":  "Extracao de mencoes em titulos, metadados de licenca e avaliacao de fontes; cobertura financeira integral, atualizacao e defesa contra injecao de instrucoes pendentes."
+                        },
+                        {
+                            "limites":  "Experimentos deterministas offline; laboratorio continuo, isolamento operacional e versionamento integral pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchExperimentPlan.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "id":  "12.04"
+                        },
+                        {
+                            "limites":  "Ranking exploratorio por retorno liquido, custos, amostra e drawdown; testes diretos do ranking, Sharpe, Sortino e champion/challenger pendentes.",
+                            "codigo":  [
+                                           "src/RAC.HistoryResearch/ResearchExperimentRankingCli.cs",
+                                           "src/RAC.Application/ResearchExperimentReplay.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchExperimentReplayTests.cs"
+                                       ],
+                            "id":  "12.06"
+                        },
+                        {
+                            "limites":  "Classificacao direcional e ATR; liquidez, incerteza e abstencao pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchMarketRegime.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/ResearchMarketRegimeTests.cs"
+                                       ],
+                            "id":  "12.07"
+                        },
+                        {
+                            "limites":  "Proxy offline de liquidez, custos e preenchimento parcial; crises correlacionadas, falhas operacionais e perdas prolongadas pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs"
+                                       ],
+                            "id":  "12.18"
+                        },
+                        {
+                            "limites":  "Validacao cronologica offline; homologacao integrada prospectiva PAPER, concorrencia e recuperacao pendentes.",
+                            "codigo":  [
+                                           "src/RAC.Application/MonthlyWalkForwardResearch.cs",
+                                           "src/RAC.Application/PaperStrategyWalkForward.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MonthlyWalkForwardResearchTests.cs",
+                                           "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs"
+                                       ],
+                            "id":  "12.19"
                         }
                     ]
 }
