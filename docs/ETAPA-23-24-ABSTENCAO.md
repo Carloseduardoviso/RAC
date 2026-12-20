@@ -183,3 +183,21 @@ Ainda pendentes: chaves/ancoras reais independentes, fluxo Worker de
 monitoramento, integracao operacional, resiliencia fisica e homologacao.
 A consistencia local nao prova origem independente ou rollback acima de
 ancoras desatualizadas.
+
+### Worker consultivo de custodia (20/12/2026)
+
+ResearchCustody:MonitorEnabled false por padrao; exige StatusEnabled=true
+para registro explicito. MonitorIntervalSeconds 60 (limites 10-300).
+Executa verificacoes sequenciais com TimeProvider/PeriodicTimer e publica
+estado em memoria por GET /api/ana/research/custody-monitor, RacRiskReviewer,
+no-store. 200 apenas CONSISTENT recente; 503 para indisponivel, vazio,
+desativado, sem observacao, parado ou desatualizado. Contador de falhas
+consecutivas saturado e logs de transicao por codigo fixo, sem segredos,
+caminhos ou mensagens de excecao. Resultado invalida apos idade superior
+a dois intervalos, regressao do relogio ou desativacao observada, exigindo
+nova amostra. Nenhuma recuperacao automatica, alteracao de risco ou ordem.
+109 testes direcionados aprovados, incluindo ciclo repetido, encerramento,
+falhas e recuperacao explicita, expiracao da amostra, opt-in e HTTP local.
+Snapshot e alertas de logs nao sao persistentes; entrega de alertas a agentes,
+provisionamento independente, integracao operacional, falha fisica e aceite
+independente permanecem pendentes. Nenhuma ativacao em producao.

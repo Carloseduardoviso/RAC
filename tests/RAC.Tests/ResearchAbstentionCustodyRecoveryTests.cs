@@ -265,6 +265,11 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         var config=CustodyConfiguration();
         builder.Services.AddSingleton(new RacResearchCustodyStatus(config,new FixedClock()));
+        var monitor=new RacResearchCustodyMonitor(new RacResearchCustodyStatus(config,new FixedClock()).Read,
+            ()=>config["ResearchCustody:StatusEnabled"]=="True",new FixedClock(),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<RacResearchCustodyMonitor>.Instance,TimeSpan.FromSeconds(60));
+        monitor.Poll();
+        builder.Services.AddSingleton(monitor);
         builder.Services.AddAuthentication("test").AddCookie("test",o=>{
             o.Events.OnRedirectToLogin=c=>{c.Response.StatusCode=401;return Task.CompletedTask;};
             o.Events.OnRedirectToAccessDenied=c=>{c.Response.StatusCode=403;return Task.CompletedTask;};
@@ -273,11 +278,14 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
         await using var app=builder.Build();
         app.UseAuthentication();app.UseAuthorization();
         app.MapRacResearchCustodyStatus();
+        app.MapRacResearchCustodyMonitor();
         await app.StartAsync();
         try
         {
             using var client=new HttpClient{BaseAddress=new Uri(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single())};
             const string url="/api/ana/research/custody-status";
+            const string monitorUrl="/api/ana/research/custody-monitor";
+            Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync(monitorUrl)).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync(url)).StatusCode);
             var options=app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>>().Get("test");
             string Cookie(string role)
@@ -288,6 +296,7 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
             }
             client.DefaultRequestHeaders.TryAddWithoutValidation("Cookie",Cookie("Viewer"));
             Assert.Equal(HttpStatusCode.Forbidden,(await client.GetAsync(url)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden,(await client.GetAsync(monitorUrl)).StatusCode);
             client.DefaultRequestHeaders.Remove("Cookie");
             client.DefaultRequestHeaders.TryAddWithoutValidation("Cookie",Cookie("RiskReviewer"));
             using var response=await client.GetAsync(url);
@@ -297,8 +306,15 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
             Assert.Equal("CONSISTENT",doc.RootElement.GetProperty("state").GetString());
             Assert.False(doc.RootElement.GetProperty("tradingAuthorized").GetBoolean());
             Assert.Equal(HttpStatusCode.MethodNotAllowed,(await client.PostAsync(url,null)).StatusCode);
+            using var monitorResponse=await client.GetAsync(monitorUrl);
+            Assert.Equal(HttpStatusCode.OK,monitorResponse.StatusCode);
+            Assert.True(monitorResponse.Headers.CacheControl?.NoStore);
+            using var monitorJson=JsonDocument.Parse(await monitorResponse.Content.ReadAsStringAsync());
+            Assert.False(monitorJson.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+            Assert.Equal(HttpStatusCode.MethodNotAllowed,(await client.PostAsync(monitorUrl,null)).StatusCode);
             config["ResearchCustody:StatusEnabled"]="false";
             Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.GetAsync(url)).StatusCode);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.GetAsync(monitorUrl)).StatusCode);
         }
         finally {await app.StopAsync();}
     }
@@ -311,5 +327,22 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
         Assert.Equal("EMPTY_UNVERIFIED",result.State);
         Assert.Null(result.JournalCount);
         Assert.False(result.TradingAuthorized);
+    }
+
+    [Fact]
+    public void Monitor_detects_real_pending_intent_then_manual_recovery()
+    {
+        Interrupt("AFTER_CHECKPOINT");
+        var config=CustodyConfiguration();
+        var status=new RacResearchCustodyStatus(config,new FixedClock());
+        var monitor=new RacResearchCustodyMonitor(status.Read,()=>true,new FixedClock(),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<RacResearchCustodyMonitor>.Instance,TimeSpan.FromSeconds(60));
+        monitor.Poll();
+        Assert.Equal("UNAVAILABLE",monitor.ReadSnapshot().State);
+        Assert.True(File.Exists(Path.Combine(dir,"custody.pending")));
+        Assert.NotNull(Recover());
+        monitor.Poll();
+        Assert.Equal("CONSISTENT",monitor.ReadSnapshot().State);
+        Assert.False(monitor.ReadSnapshot().TradingAuthorized);
     }
 }

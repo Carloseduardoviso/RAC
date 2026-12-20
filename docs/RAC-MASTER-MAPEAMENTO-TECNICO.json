@@ -2872,6 +2872,7 @@
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
+                                           "src/RAC.Api/RacResearchCustodyMonitor.cs",
                                            "src/RAC.Api/RacResearchCustodyStatus.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionCustodyCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionRegistryVersionCli.cs"
@@ -2888,9 +2889,10 @@
                                            "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
+                                           "tests/RAC.Tests/ResearchAbstentionCustodyMonitorTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"
                                        ],
-                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 103 testes direcionados aprovados, incluindo CLI offline e consulta API protegida de consistencia, desativada por padrao. Provisionamento de chaves/ancoras, validacao de falhas fisicas, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 109 testes direcionados aprovados, incluindo CLI offline, consulta API protegida e Worker de monitoramento consultivo, desativados por padrao. Provisionamento de chaves/ancoras, validacao de falhas fisicas, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",
