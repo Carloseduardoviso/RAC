@@ -280,3 +280,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - recuperacao e replay de reservas
 - Novo contexto e servico preservam teto, rejeitam replay divergente e cadastro legado sem reserva. Reinicio de processo completo e autorizacao persistente pendentes.
+
+## Incremento 08.16.21 - leitura de reservas persistidas
+- Total de unidades reservadas em decimal, sem overflow de bigint na soma; leitura consultiva, nao inclui consumo externo nem autoriza aumento.

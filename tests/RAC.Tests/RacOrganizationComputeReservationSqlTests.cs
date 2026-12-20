@@ -61,6 +61,7 @@ public sealed class RacOrganizationComputeReservationSqlTests
             Assert.Equal(9L,await recovered.OrganizationComputeReservations.SumAsync(x=>x.Units));
             await using var restarted=new RacDbContext(options);
             Assert.Equal(9L,await restarted.OrganizationComputeReservations.SumAsync(x=>x.Units));
+            Assert.Equal(9m,await new RacOrganizationComputeReservationStore(new Factory(options)).ReadReservedUnitsAsync(default));
             var restartedStore=new RacOrganizationProvisioningStore(new Factory(options));
             Assert.False(await restartedStore.RegisterWithReservationAsync("virtual-atomic","Atomic","AUDIT",100,2,9,default));
             await Assert.ThrowsAsync<InvalidOperationException>(()=>restartedStore.RegisterWithReservationAsync("virtual-atomic","Atomic","AUDIT",100,3,9,default));
@@ -68,6 +69,7 @@ public sealed class RacOrganizationComputeReservationSqlTests
             await Assert.ThrowsAsync<InvalidOperationException>(()=>restartedStore.RegisterWithReservationAsync("virtual-restart-rejected","Rejected","AUDIT",100,1,9,default));
             Assert.False(await restarted.OrganizationMembers.AnyAsync(x=>x.Id=="virtual-restart-rejected"));
             Assert.Equal(9L,await restarted.OrganizationComputeReservations.SumAsync(x=>x.Units));
+            Assert.Equal(9m,await new RacOrganizationComputeReservationStore(new Factory(options)).ReadReservedUnitsAsync(default));
             Assert.Empty(await recovered.TestnetOrders.ToListAsync());
         }
         finally

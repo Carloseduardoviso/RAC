@@ -1,10 +1,18 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
 namespace RAC.Infrastructure;
 
 // Internal compute-only reservation. The ceiling is caller supplied, not authenticated.
 public sealed class RacOrganizationComputeReservationStore(IDbContextFactory<RacDbContext> factory)
 {
+    // Read-only persisted reservation total; excludes unmetered compute usage.
+    public async Task<decimal> ReadReservedUnitsAsync(CancellationToken ct)
+    {
+        await using var db=await factory.CreateDbContextAsync(ct);
+        var amounts=await db.OrganizationComputeReservations.AsNoTracking().Select(x=>x.Units).ToListAsync(ct);
+        return amounts.Sum(x=>(decimal)x);
+    }
+
     public async Task<bool> ReserveAsync(string memberId,long units,long ceiling,CancellationToken ct)
     {
         if(string.IsNullOrWhiteSpace(memberId)||units<=0||ceiling<0)
