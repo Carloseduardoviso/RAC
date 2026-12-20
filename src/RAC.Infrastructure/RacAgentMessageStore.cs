@@ -11,6 +11,13 @@ public sealed class RacAgentMessageStore(IDbContextFactory<RacDbContext> factory
         if (message.Id == Guid.Empty) throw new ArgumentException("Missing message ID.");
         RacAgentCommunication.Create(message.Sender, message.Recipient, message.Kind,
             message.Content, message.CorrelationId, message.CreatedUtc);
+        if(message.Kind==RacMessageKind.CustodyNotice)
+        {
+            var notice=System.Text.Json.JsonSerializer.Deserialize<RacResearchCustodyNotice>(message.Content)!;
+            var expected=notice.BuildMessage(message.Recipient);
+            if(message.Id!=expected.Id || message.CorrelationId!=expected.CorrelationId)
+                throw new ArgumentException("Invalid custody notice identity.");
+        }
         return new RacAgentMessageRecord
         {
             Id = message.Id, CorrelationId = message.CorrelationId,

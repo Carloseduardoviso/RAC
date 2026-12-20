@@ -17160,6 +17160,8 @@
         "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
+        "src/RAC.Api/RacResearchCustodyAlertPublisher.cs",
+        "src/RAC.Application/RacResearchCustodyNotice.cs",
         "src/RAC.Api/RacResearchCustodyHistory.cs",
         "src/RAC.Api/RacResearchCustodyMonitor.cs",
         "src/RAC.Api/RacResearchCustodyStatus.cs",
@@ -17178,6 +17180,7 @@
         "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionCustodyAlertTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyHistoryTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyMonitorTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"
@@ -17200,6 +17203,8 @@
         "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
+        "src/RAC.Api/RacResearchCustodyAlertPublisher.cs",
+        "src/RAC.Application/RacResearchCustodyNotice.cs",
         "src/RAC.Api/RacResearchCustodyHistory.cs",
         "src/RAC.Api/RacResearchCustodyMonitor.cs",
         "src/RAC.Api/RacResearchCustodyStatus.cs",
@@ -17216,6 +17221,7 @@
         "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionCustodyAlertTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyHistoryTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyMonitorTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"

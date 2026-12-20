@@ -275,6 +275,7 @@ if (lucasEnabled)
 RAC.Api.RacAnaAdvisoryRegistration.AddRacAnaAdvisory(builder.Services,builder.Configuration);
 RAC.Api.RacResearchCustodyStatusRegistration.AddRacResearchCustodyStatus(builder.Services,builder.Configuration);
 RAC.Api.RacResearchCustodyMonitorRegistration.AddRacResearchCustodyMonitor(builder.Services,builder.Configuration);
+RAC.Api.RacResearchCustodyAlertRegistration.AddRacResearchCustodyAlerts(builder.Services,builder.Configuration);
 
 var app = builder.Build();
 app.UseRacSecurity();

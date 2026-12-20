@@ -1,6 +1,6 @@
-﻿namespace RAC.Application;
+namespace RAC.Application;
 
-public enum RacMessageKind { TaskRequest, Report, RiskNotice }
+public enum RacMessageKind { TaskRequest, Report, RiskNotice, CustodyNotice }
 
 public sealed record RacAgentMessage(Guid Id, Guid CorrelationId, string Sender, string Recipient,
     RacMessageKind Kind, string Content, DateTimeOffset CreatedUtc);
@@ -10,6 +10,14 @@ public static class RacAgentCommunication
     public static RacAgentMessage Create(string sender, string recipient, RacMessageKind kind,
         string content, Guid correlationId, DateTimeOffset createdUtc)
     {
+        // Narrow system-only route; the monitor does not impersonate an organizational agent.
+        if(kind==RacMessageKind.CustodyNotice)
+        {
+            if(sender!="research-custody-monitor" || recipient is not ("ana" or "carlos") ||
+                correlationId==Guid.Empty || !RacResearchCustodyNotice.Valid(content,createdUtc))
+                throw new ArgumentException("Invalid custody notice.");
+            return new(Guid.NewGuid(),correlationId,sender,recipient,kind,content,createdUtc.ToUniversalTime());
+        }
         var from = RacOrganization.All.SingleOrDefault(x => x.Id == sender);
         var to = RacOrganization.All.SingleOrDefault(x => x.Id == recipient);
         if (from is null || to is null || sender == recipient)

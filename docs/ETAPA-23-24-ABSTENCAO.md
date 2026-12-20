@@ -222,3 +222,26 @@ autenticada/imutavel, arquivo ausente inicia novo historico sem prova de
 continuidade, nao registra todos os ciclos ou lifecycle desativado/parado.
 Sem provisionamento real, garantia de falha fisica ou entrega de alertas
 aos agentes; integracao operacional e aceite independente pendentes.
+
+### Entrega consultiva de avisos aos agentes (20/12/2026)
+
+ResearchCustody:AlertsEnabled false por padrao, exige StatusEnabled,
+MonitorEnabled, HistoryEnabled, HistoryDirectory absoluto e AlertStreamId
+GUID estavel provisionado pelo operador. Worker de entrega sequencial a cada
+60 segundos; mensagens CustodyNotice com remetente de sistema
+research-custody-monitor, destinatarios permitidos apenas ana e carlos,
+TradingAuthorized=false, HumanReviewRequired=true. Nao impersona agentes,
+nao constitui parecer financeiro, nao cria tarefas nem altera risco.
+Identidades e correlacao derivadas de conteudo canonico e fluxo; persistencia
+em AgentMessages existente sem migration. Cursor local travado e gravado
+apos salvar em ambas as caixas. Retry apos entrega parcial utiliza IDs
+deterministicos; lacuna de retencao, fluxo divergente ou ancora ausente
+bloqueiam entrega em vez de ignorar eventos. Estado DISABLED nao gera aviso.
+132 testes direcionados aprovados, incluindo comunicacao existente, rejeicao
+de rota/identidade, retry parcial, cancelamento, lacunas, e SQL LocalDB
+temporario criado via EnsureCreated e removido apos teste, com exatamente
+duas mensagens sem duplicata e zero tarefas. Nao tocou banco operacional.
+Entrega significa armazenamento na caixa, nao leitura ou confirmacao humana.
+Cursor/historico locais nao sao autenticados; reconfiguracao e recuperacao
+administrativa dependem de homologacao. Consumo pelos agentes, confirmacao
+de leitura, chaves/ancoras independentes e aceite continuam pendentes.

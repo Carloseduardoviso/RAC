@@ -20,6 +20,7 @@ public sealed class RacAnaInboxReview(RacAgentMessageStore messages)
                 "Report" => RacMessageKind.Report,
                 "RiskNotice" => RacMessageKind.RiskNotice,
                 "TaskRequest" => RacMessageKind.TaskRequest,
+                "CustodyNotice" => RacMessageKind.CustodyNotice,
                 _ => throw new InvalidOperationException("Unknown stored message kind.")
             }, row.Content, row.CreatedUtc));
         return RacAnaReportReview.Review(correlationId, evidence, now, maxAge);

@@ -52,6 +52,14 @@ public sealed class RacResearchCustodyHistory
         return new(doc.Dropped,doc.Events.Length,doc.Events.Reverse().Take(limit).ToArray());
     }
 
+    // Internal full bounded batch; no silent truncation for delivery.
+    internal Page ReadForDelivery()
+    {
+        using var guard=Lock();
+        var doc=ReadLocked();
+        return new(doc.Dropped,doc.Events.Length,doc.Events);
+    }
+
     private Document ReadLocked()
     {
         byte[] bytes;
