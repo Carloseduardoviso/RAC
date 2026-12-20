@@ -41,7 +41,7 @@ public static class MasterRequirementProgress
                 b.codigo,b.testes,a.evidencias.Select(e=>e.path)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(p=>p,StringComparer.Ordinal).ToArray(),
-                b.lacunas,"VERIFICACAO_PENDENTE",maturity,basis,false,true);
+                b.lacunas,maturity,maturity,basis,false,true);
         }).ToArray();
         if(items.Length!=byId.Count) throw new InvalidDataException("IDs divergentes.");
         return new ProgressReport(1,"SOMENTE_LEITURA",

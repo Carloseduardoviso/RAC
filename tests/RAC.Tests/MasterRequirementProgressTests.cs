@@ -30,7 +30,7 @@ public sealed class MasterRequirementProgressTests
             Assert.All(report.requisitos,x=>{
                 Assert.True(x.requerRevisaoHumana);
                 Assert.False(x.homologado);
-                Assert.Equal("VERIFICACAO_PENDENTE",x.estado);
+                Assert.Equal(x.maturidadeTecnica,x.estado);
             });
             Assert.Single(report.requisitos[0].codigoMapeado);
             Assert.Single(report.requisitos[0].testesMapeados);
