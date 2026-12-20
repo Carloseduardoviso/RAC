@@ -142,3 +142,22 @@ apos intencao, checkpoint e diario e alteracao da intencao autenticada.
 Nao e transacao atomica entre arquivos; falha fisica, provisionamento e
 retencao independente das chaves/ancoras, integracao operacional e aceite
 independente continuam pendentes. Nenhuma operacao financeira autorizada.
+
+### CLI offline de custodia (20/12/2026)
+
+Comandos manuais no RAC.HistoryResearch:
+- --forecast-custody-recover journal-dir journal-key-file checkpoint-dir checkpoint-key-file head-count head-sha256 checkpoint-version checkpoint-sha256 checkpoint-issued-utc
+- --forecast-custody-record (mesmos argumentos) input.json report.json envelope.json signature.bin source-id trusted-envelope-sha256
+
+Exige diario e checkpoint previamente inicializados, chaves HMAC binarias
+independentes de 32 bytes provisionadas fora do repositorio, arquivos com
+acesso restrito e ancoras retidas por canal independente. Data no formato O
+(UTC). Candidatos e chaves nao sao fontes de confianca por si. Nao inicializa
+nem recupera automaticamente ao registrar. Chaves nao sao exibidas; buffers
+sao zerados ao finalizar. Saida JSON sempre TradingAuthorized=false.
+Codigo 0 indica recuperacao/no-op ou verificacao consistente, 2 argumentos
+invalidos, 3 falha ou evidencia rejeitada (pode ter recibo registrado).
+95 testes direcionados aprovados; smoke test do despacho CLI confirmou
+codigo 2 sem argumentos. Testes de recuperacao e registro assinado usaram
+chaves sinteticas em diretorios temporarios. Nao houve provisionamento real,
+integracao ao Worker/API, homologacao de falha fisica ou aceite independente.

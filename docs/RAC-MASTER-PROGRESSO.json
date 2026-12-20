@@ -17160,6 +17160,7 @@
         "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
+        "src/RAC.HistoryResearch/ResearchAbstentionCustodyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionRegistryVersionCli.cs"
       ],
       "testesMapeados": [
@@ -17194,6 +17195,7 @@
         "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
+        "src/RAC.HistoryResearch/ResearchAbstentionCustodyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionRegistryVersionCli.cs",
         "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
