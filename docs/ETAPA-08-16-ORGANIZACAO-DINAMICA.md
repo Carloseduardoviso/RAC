@@ -344,3 +344,10 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 - Proxy RAC.Web atualizado na allowlist exata; nao habilita criacao de agentes, ordens financeiras ou mudancas automaticas de limites.
 - Teste HTTP/SQL com LocalDB descartavel verifica 401 anonimo, 403 para operador e revisor, CSRF, validacao de parametros, criacao, idempotencia, conflito por versao antiga, auditoria e ausencia de ordens.
 - Permanecem pendentes consumo da politica temporal pelo leitor estrito e fluxo de contratacao, homologacao funcional integrada e qualquer implantacao operacional.
+
+## Incremento 08.16.21 - consumo da politica temporal persistida pelo leitor estrito
+
+- O leitor opt-in de capacidade com orçamento persistido passa a exigir a politica de avaliacao temporal configurada pelo proprietario; se ausente, retorna EVALUATION_POLICY_NOT_CONFIGURED sem candidatos, alteracoes de membros ou autorizacao financeira.
+- O intervalo e o numero de observacoes persistidos formam pisos obrigatorios; entradas do chamador so podem endurecer o criterio. O bloqueio e conservador, e preserva os demais gates de capacidade e o cooldown por ultimo provisionamento.
+- Teste SQL LocalDB descartavel verifica ausencia de orçamento, ausencia da politica, bloqueio sem autorizacao, recuperacao de configuracao e regressao de capacidade. Regressao direcionada de 40 testes aprovada, zero falhas.
+- Permanecem pendentes autenticacao operacional de consumidores, revisao independente, evidencia de demanda por papel, garantia atomica no provisionamento de producao e homologacao. Nenhuma operacao REAL ou TESTNET.

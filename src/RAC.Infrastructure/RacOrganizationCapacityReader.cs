@@ -27,6 +27,16 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
                 .MaxAsync(x=>(DateTimeOffset?)x.RecordedUtc,ct);
             if(lastProvisioning.HasValue && (!evidence.LastChange.HasValue || lastProvisioning.Value>evidence.LastChange.Value))
                 evidence=evidence with { LastChange=lastProvisioning };
+            // Owner-authenticated persistent policy is mandatory for strict planning.
+            // Caller inputs may tighten, never relax, the approved evaluation cadence.
+            var temporal=await db.OrganizationEvaluationPolicies.AsNoTracking()
+                .SingleOrDefaultAsync(x=>x.Id==1,ct);
+            if(temporal is null) return new(0,"EVALUATION_POLICY_NOT_CONFIGURED",true,false);
+            limits=limits with {
+                MinimumInterval=limits.MinimumInterval>TimeSpan.FromSeconds(temporal.IntervalSeconds)
+                    ?limits.MinimumInterval:TimeSpan.FromSeconds(temporal.IntervalSeconds),
+                RequiredConsecutiveGaps=Math.Max(limits.RequiredConsecutiveGaps,temporal.RequiredGaps)
+            };
             // Conservative minimums for strict planning; caller may only tighten them.
             limits=limits with {
                 MinimumInterval=limits.MinimumInterval<TimeSpan.FromMinutes(1)?TimeSpan.FromMinutes(1):limits.MinimumInterval,

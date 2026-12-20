@@ -78,6 +78,41 @@ public sealed class RacOrganizationCapacityReaderSqlTests
             Assert.Equal("COOLDOWN",cooldown.Reason);
             Assert.Equal(0,cooldown.CandidateCount);
             Assert.False(cooldown.TradingAuthorized);
+            // A persisted owner policy overrides less strict caller-provided limits.
+            var strictUnconfiguredOptions=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(
+                @"Server=(localdb)\MSSQLLocalDB;Database=RAC_ORG_POLICY_MISSING_"+
+                Guid.NewGuid().ToString("N")+";Integrated Security=True;TrustServerCertificate=True").Options;
+            try
+            {
+                await using(var isolated=new RacDbContext(strictUnconfiguredOptions))
+                    await isolated.Database.MigrateAsync();
+                var unconfigured=await new RacOrganizationCapacityReader(new Factory(strictUnconfiguredOptions))
+                    .EvaluateAsync(limits,evidence,now,100,default,true);
+                Assert.Equal("BUDGET_NOT_CONFIGURED",unconfigured.Reason);
+
+                await using(var isolated=new RacDbContext(strictUnconfiguredOptions))
+                {
+                    isolated.OrganizationComputeBudgets.Add(new RAC.Domain.RacOrganizationComputeBudget
+                        {Id=1,ApprovedUnits=100,RecordedUtc=DateTimeOffset.UtcNow});
+                    await isolated.SaveChangesAsync();
+                }
+                var blocked=await new RacOrganizationCapacityReader(new Factory(strictUnconfiguredOptions))
+                    .EvaluateAsync(limits,evidence,now,100,default,true);
+                Assert.Equal("EVALUATION_POLICY_NOT_CONFIGURED",blocked.Reason);
+                Assert.Equal(0,blocked.CandidateCount);
+                Assert.False(blocked.TradingAuthorized);
+            }
+            finally
+            {
+                await using var isolated=new RacDbContext(strictUnconfiguredOptions);
+                await isolated.Database.EnsureDeletedAsync();
+            }
+            var strictTemporal=await recoveredReader.EvaluateAsync(
+                limits with {MinimumInterval=TimeSpan.FromMinutes(1),RequiredConsecutiveGaps=2},
+                evidence with {LastChange=null},DateTimeOffset.UtcNow,100,default,true);
+            Assert.Equal(0,strictTemporal.CandidateCount);
+            Assert.False(strictTemporal.TradingAuthorized);
+            Assert.Equal("COOLDOWN",strictTemporal.Reason);
             var unsupported=await recoveredReader.EvaluateAsync(limits with { MaxAgents=100 },
                 evidence with { ConsecutiveGaps=100 },DateTimeOffset.UtcNow.AddMinutes(3),100,default,true);
             Assert.Equal(0,unsupported.CandidateCount);
