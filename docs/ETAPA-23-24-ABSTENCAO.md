@@ -109,3 +109,21 @@ Nao protege contra restauracao de estado autenticado acima de piso externo
 desatualizado, nem contra comprometimento da chave ou do sistema de arquivos.
 Integracao operacional, retencao de ancora independente e trilha de custodia
 ainda pendentes. Nenhuma autorizacao financeira.
+
+## Diario local de custodia das evidencias
+ResearchAbstentionCustodyJournal (Infrastructure) inicializa explicitamente
+sem sobrescrita, verifica o diario sob trava exclusiva e integra a validacao
+do checkpoint. Registra hash SHA-256 de entrada, relatorio, envelope e
+assinatura, fonte, resultado, motivo, instante UTC e checkpoint persistido.
+Cada frame canonico autenticado por HMAC-SHA256 referencia o hash do frame
+anterior. A verificacao exige ancora externa retida, rejeita truncamento abaixo
+dessa ancora, adulteracao, chave incorreta e regressao do relogio.
+Limites: 4096 registros, 8 MiB, chave dedicada separada da do checkpoint;
+grava por arquivo temporario e substituicao. 83 testes direcionados aprovados,
+incluindo registro de evidencia valida/rejeitada e deteccao de adulteracao.
+A trilha nao e imutavel perante comprometimento da chave/arquivo, nem detecta
+rollback acima de ancora externa desatualizada. O avanco de checkpoint e a
+gravacao do diario nao formam uma transacao entre arquivos; falha de gravacao
+nao retorna recibo, mas pode deixar checkpoint avancado. Falta reconciliacao
+de falhas, provisionamento/retencao independentes, integracao operacional e
+homologacao. Nenhuma chave real ou operacao financeira.

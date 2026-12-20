@@ -19151,6 +19151,7 @@
         "src/RAC.Application/ResearchAbstentionTrustedRegistry.cs",
         "src/RAC.Application/ResearchAbstentionRegistryVersion.cs",
         "src/RAC.Infrastructure/ResearchAbstentionCheckpointStore.cs",
+        "src/RAC.Infrastructure/ResearchAbstentionCustodyJournal.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
@@ -19167,7 +19168,8 @@
         "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs",
         "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
         "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs"
+        "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs"
       ],
       "evidencias": [
         "docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md",
@@ -19182,6 +19184,7 @@
         "src/RAC.Application/ResearchAbstentionTrustedRegistry.cs",
         "src/RAC.Application/ResearchAbstentionRegistryVersion.cs",
         "src/RAC.Infrastructure/ResearchAbstentionCheckpointStore.cs",
+        "src/RAC.Infrastructure/ResearchAbstentionCustodyJournal.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
@@ -19196,7 +19199,8 @@
         "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs",
         "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
         "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs"
+        "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",

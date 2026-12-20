@@ -2867,6 +2867,7 @@
                                            "src/RAC.Application/ResearchAbstentionTrustedRegistry.cs",
                                            "src/RAC.Application/ResearchAbstentionRegistryVersion.cs",
                                            "src/RAC.Infrastructure/ResearchAbstentionCheckpointStore.cs",
+                                           "src/RAC.Infrastructure/ResearchAbstentionCustodyJournal.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
                                            "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
@@ -2883,9 +2884,10 @@
                                            "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
-                                           "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs"
+                                           "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
+                                           "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs"
                                        ],
-                            "limites":  "Abstencao consultiva, auditoria offline, assinatura, registro versionado e checkpoint local autenticado com HMAC, trava de concorrencia e limite externo. 77 testes direcionados aprovados. Provisionamento de chave/ancora, integracao operacional, cadeia de custodia e aceite independente pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 83 testes direcionados aprovados. Provisionamento de chaves/ancoras, recuperacao conjunta, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",
