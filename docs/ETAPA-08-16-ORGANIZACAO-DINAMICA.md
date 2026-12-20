@@ -210,3 +210,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.12 - recuperacao isolada do cadastro
 - Verifica identidades e historico por nova instancia SQL, bloqueio de alteracao do historico e regressao de recuperacao de memoria. Reinicio integral, backup/restauracao e ativacao controlada ainda requerem homologacao.
+
+## Incremento 08.16.13 - validacao persistente no provisionamento
+- Validador existente aplicado ao grafo SQL com novo membro dentro da transacao de provisionamento. Alteracoes de cargos e supervisores ainda requerem fluxo proprio.

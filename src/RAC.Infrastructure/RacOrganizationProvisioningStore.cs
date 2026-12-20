@@ -20,6 +20,10 @@ public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbCont
         }
         if(!await db.OrganizationMembers.AnyAsync(x=>x.Id==p.ReportsTo&&x.State=="REGISTERED",ct))
             throw new InvalidOperationException("Supervisor unavailable.");
+        var hierarchy=await db.OrganizationMembers.AsNoTracking()
+            .Select(x=>new RacOrganization.Agent(x.Id,x.Name,x.Role,x.ReportsTo)).ToListAsync(ct);
+        hierarchy.Add(new RacOrganization.Agent(p.Id,p.Name,p.Role,p.ReportsTo));
+        RacOrganizationHierarchy.Validate(hierarchy);
         var now=DateTimeOffset.UtcNow;
         db.OrganizationMembers.Add(new RacOrganizationMember{Id=p.Id,Name=p.Name,Role=p.Role,
             Asset=p.Asset,ReportsTo=p.ReportsTo,State=p.State,Essential=false,CreatedUtc=now});
