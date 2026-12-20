@@ -5363,6 +5363,104 @@
                                            "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
                                        ],
                             "limites":  "Auditoria financeira PAPER e proveniencia historica; eventos societarios B3, custo medio por classe, tributacao vigente e relatórios fiscais NAO implementados."
+                        },
+                        {
+                            "id":  "11.15",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs"
+                                       ],
+                            "limites":  "Servicos Spot e valoracao de patrimonio existem; painel Web multiativos por corretora, dividendos, riscos e ambientes isolados NAO integrado."
+                        },
+                        {
+                            "id":  "11.19",
+                            "codigo":  [
+                                           "src/RAC.Api/Services/RacSpotPortfolioService.cs",
+                                           "src/RAC.Api/Services/RacTestnetExecutor.cs",
+                                           "src/RAC.Application/DanielMarketDiscovery.cs",
+                                           "src/RAC.Application/MiguelFinancialAudit.cs",
+                                           "src/RAC.Application/MiguelMovementReconciliation.cs",
+                                           "src/RAC.Application/MiguelPositionReconciliation.cs",
+                                           "src/RAC.Domain/SpotPortfolio.cs",
+                                           "src/RAC.Infrastructure/BinanceSpotAccountClient.cs",
+                                           "src/RAC.Infrastructure/TestnetExecutionPolicy.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/BinanceSpotWalletTests.cs",
+                                           "tests/RAC.Tests/DanielMarketDiscoveryTests.cs",
+                                           "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
+                                           "tests/RAC.Tests/MiguelMovementReconciliationTests.cs",
+                                           "tests/RAC.Tests/MiguelPositionReconciliationTests.cs",
+                                           "tests/RAC.Tests/SpotPortfolioValuationTests.cs",
+                                           "tests/RAC.Tests/TestnetExecutorTests.cs",
+                                           "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+                                       ],
+                            "limites":  "Triagem Binance Spot e modelos de portfolio reutilizaveis; ETFs, BDRs, FIAGRO, FI-INFRA e universo B3 com fontes licenciadas NAO integrados."
+                        },
+                        {
+                            "id":  "11.22",
+                            "codigo":  [
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Infrastructure/ResearchTitleEvidence.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
+                                           "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
+                                       ],
+                            "limites":  "Analise consultiva de capacidade de alocacao e fontes de pesquisa; precificacao justa por classe, intervalo de incerteza e sensibilidade NAO homologados."
+                        },
+                        {
+                            "id":  "11.23",
+                            "codigo":  [
+                                           "src/RAC.Application/ResearchFailureDiagnostics.cs",
+                                           "src/RAC.Application/ResearchLeadershipReview.cs",
+                                           "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
+                                           "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
+                                           "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
+                                           "src/RAC.Infrastructure/ResearchLicenseMetadata.cs",
+                                           "src/RAC.Infrastructure/ResearchTitleEvidence.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/RacCollectiveMemoryLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchFailureDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/ResearchLeadershipReviewTests.cs",
+                                           "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
+                                           "tests/RAC.Tests/ResearchSourceReliabilityTests.cs",
+                                           "tests/RAC.Tests/ResearchTitleEvidenceTests.cs"
+                                       ],
+                            "limites":  "Revisao de evidencias e diagnostico de falhas de pesquisa; deterioracao de fundamentos, credito e governanca de emissores NAO medida."
+                        },
+                        {
+                            "id":  "11.24",
+                            "codigo":  [
+                                           "src/RAC.Application/PaperLiquidityStressAudit.cs",
+                                           "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
+                                           "src/RAC.Application/RafaelAllocationCapacity.cs",
+                                           "src/RAC.Application/RafaelCapitalDistribution.cs"
+                                       ],
+                            "testes":  [
+                                           "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
+                                           "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+                                           "tests/RAC.Tests/RafaelAllocationCapacityTests.cs",
+                                           "tests/RAC.Tests/RafaelCapitalDistributionTests.cs"
+                                       ],
+                            "limites":  "Distribuicao consultiva e diagnostico de custos PAPER; comparacao total de alternativas multiativos versus manter/caixa NAO implementada."
                         }
                     ]
 }
