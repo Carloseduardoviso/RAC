@@ -259,3 +259,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Incremento 08.16.21 - recuperacao do teto de membros
 - Novo contexto e nova instancia verificam contagem persistida e rejeicao de nova proposta no teto; corrige xUnit2031. Nao equivale a reinicio integral nem reserva de unidades.
+
+## Incremento 08.16.21 - estrutura SQL de reservas computacionais
+- Entidade por membro, unidades positivas e FK restritiva; migracao gerada e regressao SQL isolada. Escrita transacional, autorizacao, liberacao e integracao operacional pendentes.

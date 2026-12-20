@@ -1460,6 +1460,26 @@ namespace RAC.Infrastructure.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationComputeReservation", b =>
+                {
+                    b.Property<string>("MemberId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("Units")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("MemberId");
+
+                    b.ToTable("OrganizationComputeReservations", "rac", t =>
+                        {
+                            t.HasCheckConstraint("CK_OrganizationComputeReservations_Units", "[Units] > 0");
+                        });
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationLifecycle", b =>
                 {
                     b.Property<long>("Id")
@@ -2606,6 +2626,15 @@ namespace RAC.Infrastructure.Migrations
                     b.HasOne("RAC.Domain.RacOrganizationMember", null)
                         .WithMany()
                         .HasForeignKey("SubmittedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacOrganizationComputeReservation", b =>
+                {
+                    b.HasOne("RAC.Domain.RacOrganizationMember", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
