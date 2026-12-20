@@ -92,3 +92,20 @@ autorizar a evidencia. Codigo 0 exige assinatura e replay validos.
 Nao ha persistencia automatica do checkpoint, protecao da ancora contra alteracao,
 distribuicao operacional de chaves ou cadeia de custodia persistente. O bloqueio
 depende de checkpoint e hash atuais obtidos de fonte independente.
+
+## Persistencia local autenticada de checkpoint
+ResearchAbstentionCheckpointStore (Infrastructure) oferece inicializacao
+explicita sem sobrescrita, leitura autenticada e verificacao/avanco sob trava
+exclusiva entre escritores cooperativos. Formato binario: versao, SHA-256
+do envelope, ticks UTC e HMAC-SHA256 com separador de dominio. Exige chave
+dedicada de 32 bytes provisionada externamente, pasta local dedicada e
+checkpoint minimo externo; nao cria chave nem pasta operacional.
+Grava arquivo temporario com flush e move para o destino. Testes em pastas
+temporarias confirmaram recusa de sobrescrita, adulteracao, chave incorreta,
+rollback abaixo do piso externo e acesso concorrente, e avanco de versao
+verificada mesmo quando assinatura da evidencia falha. 77 testes aprovados.
+Limites: o componente nao configura ACL nem integra armazenamento de segredos.
+Nao protege contra restauracao de estado autenticado acima de piso externo
+desatualizado, nem contra comprometimento da chave ou do sistema de arquivos.
+Integracao operacional, retencao de ancora independente e trilha de custodia
+ainda pendentes. Nenhuma autorizacao financeira.
