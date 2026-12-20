@@ -1481,6 +1481,36 @@ namespace RAC.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationComputeBudgetChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("ApprovedUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long?>("PreviousUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrganizationComputeBudgetChanges", "rac", t =>
+                        {
+                            t.HasTrigger("TR_OrganizationComputeBudgetChanges_AppendOnly");
+
+                            t.HasCheckConstraint("CK_OrganizationComputeBudgetChanges_Units", "[ApprovedUnits] >= 0 AND ([PreviousUnits] IS NULL OR [PreviousUnits] >= 0)");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationComputeReservation", b =>
                 {
                     b.Property<string>("MemberId")

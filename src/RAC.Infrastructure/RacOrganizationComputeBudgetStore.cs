@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
 namespace RAC.Infrastructure;
 
@@ -12,9 +12,9 @@ public sealed class RacOrganizationComputeBudgetStore(IDbContextFactory<RacDbCon
             .Select(x=>(long?)x.ApprovedUnits).SingleOrDefaultAsync(ct);
     }
 
-    public async Task<bool> SetAsync(long units,long? expected,CancellationToken ct)
+    public async Task<bool> SetAsync(long units,long? expected,Guid ownerId,CancellationToken ct)
     {
-        if(units<0 || expected<0) throw new ArgumentException("Invalid compute budget.");
+        if(units<0 || expected<0 || ownerId==Guid.Empty) throw new ArgumentException("Invalid compute budget.");
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
         await db.Database.ExecuteSqlRawAsync("DECLARE @r int; EXEC @r = sp_getapplock @Resource = 'RAC_ORGANIZATION_PROVISIONING', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000; IF @r < 0 THROW 51001, 'Provisioning lock unavailable', 1;",ct);
@@ -30,6 +30,8 @@ public sealed class RacOrganizationComputeBudgetStore(IDbContextFactory<RacDbCon
             budget.ApprovedUnits=units;
             budget.RecordedUtc=DateTimeOffset.UtcNow;
         }
+        db.OrganizationComputeBudgetChanges.Add(new RacOrganizationComputeBudgetChange{
+            Id=Guid.NewGuid(),OwnerId=ownerId,PreviousUnits=expected,ApprovedUnits=units,RecordedUtc=DateTimeOffset.UtcNow});
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return true;

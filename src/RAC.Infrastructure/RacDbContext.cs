@@ -66,6 +66,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacCollectiveMemoryRecord> CollectiveMemory => Set<RacCollectiveMemoryRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationComputeReservation> OrganizationComputeReservations => Set<RacOrganizationComputeReservation>();
+    public DbSet<RacOrganizationComputeBudgetChange> OrganizationComputeBudgetChanges => Set<RacOrganizationComputeBudgetChange>();
     public DbSet<RacOrganizationComputeBudget> OrganizationComputeBudgets => Set<RacOrganizationComputeBudget>();
     public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
     public DbSet<RacAgentCredential> AgentCredentials => Set<RacAgentCredential>();
@@ -240,6 +241,13 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.HasOne<ResearchQuantitativeExecutionRecord>().WithMany().HasForeignKey(x=>x.ExecutionId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x=>x.KnowledgeId).IsUnique().HasFilter("[KnowledgeId] IS NOT NULL");
             e.HasIndex(x=>x.ExecutionId).IsUnique().HasFilter("[ExecutionId] IS NOT NULL");
+        });
+        model.Entity<RacOrganizationComputeBudgetChange>(e=>{
+            e.ToTable("OrganizationComputeBudgetChanges",t=>{
+                t.HasTrigger("TR_OrganizationComputeBudgetChanges_AppendOnly");
+                t.HasCheckConstraint("CK_OrganizationComputeBudgetChanges_Units","[ApprovedUnits] >= 0 AND ([PreviousUnits] IS NULL OR [PreviousUnits] >= 0)");
+            });
+            e.HasKey(x=>x.Id);
         });
         model.Entity<RacOrganizationComputeBudget>(e=>{
             e.ToTable("OrganizationComputeBudgets",t=>{

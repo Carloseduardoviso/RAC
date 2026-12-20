@@ -28,25 +28,30 @@ public sealed class RacOrganizationComputeBudgetSqlTests
             await using var recovered=new RacDbContext(options);
             Assert.Equal(0L,(await recovered.OrganizationComputeBudgets.SingleAsync()).ApprovedUnits);
             await Assert.ThrowsAsync<InvalidOperationException>(()=>store.RegisterWithinPersistedBudgetAsync("virtual-budget-a","Budget A","AUDIT",100,1,default));
+            var ownerId=Guid.NewGuid();
             var budgets=new RacOrganizationComputeBudgetStore(new Factory(options));
             Assert.Equal(0L,await budgets.ReadAsync(default));
-            Assert.True(await budgets.SetAsync(1,0,default));
-            Assert.False(await budgets.SetAsync(1,1,default));
-            await Assert.ThrowsAsync<InvalidOperationException>(()=>budgets.SetAsync(2,0,default));
+            Assert.True(await budgets.SetAsync(1,0,ownerId,default));
+            Assert.False(await budgets.SetAsync(1,1,ownerId,default));
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>budgets.SetAsync(2,0,ownerId,default));
             Assert.Equal(1L,await budgets.ReadAsync(default));
             Assert.True(await store.RegisterWithinPersistedBudgetAsync("virtual-budget-a","Budget A","AUDIT",100,1,default));
             Assert.False(await store.RegisterWithinPersistedBudgetAsync("virtual-budget-a","Budget A","AUDIT",100,1,default));
             await Assert.ThrowsAsync<InvalidOperationException>(()=>store.RegisterWithinPersistedBudgetAsync("virtual-budget-b","Budget B","AUDIT",100,1,default));
             Assert.False(await recovered.OrganizationMembers.AnyAsync(x=>x.Id=="virtual-budget-b"));
             Assert.Equal(1L,await recovered.OrganizationComputeReservations.SumAsync(x=>x.Units));
-            await Assert.ThrowsAsync<InvalidOperationException>(()=>budgets.SetAsync(0,1,default));
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>budgets.SetAsync(0,1,ownerId,default));
             async Task<bool> Change(int units)
             {
-                try { return await new RacOrganizationComputeBudgetStore(new Factory(options)).SetAsync(units,1,default); }
+                try { return await new RacOrganizationComputeBudgetStore(new Factory(options)).SetAsync(units,1,ownerId,default); }
                 catch(InvalidOperationException ex) when(ex.Message=="Compute budget changed.") { return false; }
             }
             Assert.Single(await Task.WhenAll(Enumerable.Range(2,8).Select(Change)),x=>x);
             Assert.InRange((await budgets.ReadAsync(default))!.Value,2L,9L);
+            var changes=await recovered.OrganizationComputeBudgetChanges.AsNoTracking().ToListAsync();
+            Assert.Equal(2,changes.Count);
+            Assert.All(changes,x=>Assert.Equal(ownerId,x.OwnerId));
+            await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>recovered.Database.ExecuteSqlRawAsync("DELETE FROM [rac].[OrganizationComputeBudgetChanges]"));
             Assert.Empty(await recovered.TestnetOrders.ToListAsync());
         }
         finally

@@ -304,3 +304,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - servico de teto
 - Leitura e alteracao interna transacional com compare-and-set, bloqueio comum e protecao das reservas existentes; testes de concorrencia, replay e reducao invalida. Sem endpoint operacional; autenticacao do proprietario e auditoria append-only ainda pendentes.
+
+## Ciclo consolidado 08.16.21 - auditoria de teto
+- Historico transacional com identidade declarada, valores anterior e novo, trigger append-only e testes SQL. Autenticacao do proprietario no endpoint e integracao operacional ainda pendentes.
