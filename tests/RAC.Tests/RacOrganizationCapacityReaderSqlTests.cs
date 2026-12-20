@@ -41,6 +41,13 @@ public sealed class RacOrganizationCapacityReaderSqlTests
             var store=new RacOrganizationProvisioningStore(factory);
             Assert.True(await store.RegisterWithinCapacityAsync("virtual-capacity-1","Capacity 1","MARKET_DISCOVERY",22,default));
             Assert.False(await store.RegisterWithinCapacityAsync("virtual-capacity-1","Capacity 1","MARKET_DISCOVERY",22,default));
+            Assert.True(await budgets.SetAsync(100,5,Guid.NewGuid(),default));
+            var recoveredReader=new RacOrganizationCapacityReader(new Factory(options));
+            var cooldown=await recoveredReader.EvaluateAsync(limits with { MaxAgents=100, MinimumInterval=TimeSpan.FromHours(1) },
+                evidence with { LastChange=null },DateTimeOffset.UtcNow,100,default,true);
+            Assert.Equal("COOLDOWN",cooldown.Reason);
+            Assert.Equal(0,cooldown.CandidateCount);
+            Assert.False(cooldown.TradingAuthorized);
             await Assert.ThrowsAsync<InvalidOperationException>(()=>store.RegisterWithinCapacityAsync("virtual-capacity-2","Capacity 2","MARKET_DISCOVERY",22,default));
             var result=await reader.EvaluateAsync(limits,evidence,now,100,default);
             Assert.Equal(0,result.CandidateCount);

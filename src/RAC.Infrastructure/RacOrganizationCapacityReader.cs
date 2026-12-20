@@ -22,6 +22,11 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
                 .Select(x=>(long?)x.ApprovedUnits).SingleOrDefaultAsync(ct);
             if(approved is null) return new(0,"BUDGET_NOT_CONFIGURED",true,false);
             limits=limits with { ApprovedUnits=Math.Min(limits.ApprovedUnits,approved.Value) };
+            var lastProvisioning=await db.OrganizationLifecycle.AsNoTracking()
+                .Where(x=>x.Reason=="VIRTUAL_PROVISIONING_PROPOSAL")
+                .MaxAsync(x=>(DateTimeOffset?)x.RecordedUtc,ct);
+            if(lastProvisioning.HasValue && (!evidence.LastChange.HasValue || lastProvisioning.Value>evidence.LastChange.Value))
+                evidence=evidence with { LastChange=lastProvisioning };
         }
         var amounts=await db.OrganizationComputeReservations.AsNoTracking().Select(x=>x.Units).ToListAsync(ct);
         var reserved=amounts.Sum(x=>(decimal)x);

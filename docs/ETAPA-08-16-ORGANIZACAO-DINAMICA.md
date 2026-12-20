@@ -316,3 +316,6 @@ Restrições: proprietário permanece autoridade máxima. Nenhum líder pode ele
 
 ## Ciclo consolidado 08.16.21 - pre-revisao de contratacao
 - Caminho consultivo opt-in limita propostas pela avaliacao de capacidade e teto persistido; testes de teto ausente e insuficiente. Leituras em transacoes distintas nao autorizam cadastro; evidencia temporal persistida e integracao operacional pendentes.
+
+## Ciclo consolidado 08.16.21 - intervalo persistido
+- Avaliacao com teto persistido recupera ultima proposta de provisionamento do historico SQL e impede omissao do intervalo pelo solicitante. Teste com novo contexto. Avaliacoes consecutivas persistidas e imposicao transacional no cadastro ainda pendentes.
