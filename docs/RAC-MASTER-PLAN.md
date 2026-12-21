@@ -245,3 +245,6 @@ MasterProjectCoverage cruza projetos historicos, RAC.slnx e descoberta recursiva
 
 ## Metodo de desenvolvimento por subetapa completa
 - Auditar requisitos e reutilizar codigo; agrupar implementacao, executar regressao consolidada, corrigir falhas, registrar evidencias e publicar em main. Nao marcar aceite sem comprovacao. Priorizar fechamento de subetapas iniciadas. Manter gates e autorizacoes independentes.
+
+## Revisao tecnica da etapa 01 - 2026-12-21
+Evidencias: [Fundacao](ETAPA-01-FUNDACAO-REVISAO.md), baseline b2dbf055, 10 projetos compilados e 28 testes selecionados aprovados. Docker Compose principal validado estaticamente e SQL LocalDB descartavel aprovado. Estado parcial: reconciliacao historica, regressao completa e aceite independente pendentes. Sem autorizacao financeira.

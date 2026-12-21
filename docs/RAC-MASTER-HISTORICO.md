@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 188; registros extraidos: 2228.
+Documentos: 215; registros extraidos: 3050.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -40,6 +40,14 @@ Documentos: 188; registros extraidos: 2228.
 - L9: 4. Use the key persistence and encryption overlays together. Validate API health, anonymous rejection, login and session persistence after recreation.
 - L10: 5. Verify all active key files are encrypted without printing their contents. Verify protected backup and certificate recovery.
 - L11: 6. If validation fails, restore the previous image and original ring with the previous configuration. Keep real and Testnet orders disabled.
+
+## [docs/ETAPA-01-FUNDACAO-REVISAO.md](../docs/ETAPA-01-FUNDACAO-REVISAO.md)
+
+- L1: # Etapa 01 - Revisao tecnica da fundacao
+- L8: - SQL LocalDB: banco descartavel, persistencia e auditoria de risco aprovadas.
+- L9: - 28 testes selecionados aprovados, zero falhas e ignorados.
+- L11: ## Evidencias TRX
+- L16: ## Limites
 
 ## [docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md](../docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md)
 
@@ -1324,6 +1332,30 @@ Documentos: 188; registros extraidos: 2228.
 - L249: ### Recibo de leitura tecnica das caixas (20/12/2026)
 - L272: ### Conciliacao dos avisos na avaliacao consultiva de Ana (20/12/2026)
 - L295: ### 21/12/2026 - Inventario historico de incidentes de custodia
+- L319: ### 21/12/2026 - Resolucao humana auditavel de incidentes
+- L343: ### 21/12/2026 - Homologacao HTTP integrada e isolada
+- L363: ### 21/12/2026 - Verificacao criptografica de snapshot de custodia
+- L388: ### 21/12/2026 - Manifesto de confianca offline e gerenciamento de chaves publicas
+- L416: ### 21/12/2026 - Exportacao canonica autorizada de snapshot
+- L440: ### 21/12/2026 - Ensaio ponta a ponta de custodia API e CLI externa
+- L471: ### 21/12/2026 - Recuperacao sem marcador de intencao
+- L478: ### Validacao integrada - 21/12/2026
+- L481: - Filtro derivado dos 24 arquivos de testes mapeados no requisito 23.24.
+- L482: - Resultado: 160/160 aprovados, zero falhas e zero ignorados; TEST_EXIT=0.
+- L484: - Evidencia tecnica automatizada, sem aceite independente ou homologacao definitiva.
+
+## [docs/ETAPA-23-24-ROTEIRO-HOMOLOGACAO.md](../docs/ETAPA-23-24-ROTEIRO-HOMOLOGACAO.md)
+
+- L1: # Etapa 23.24 - Roteiro de homologacao independente
+- L5: ## Precondicoes
+- L6: - Nomear autoridade independente, custodiante e operador de laboratorio distintos.
+- L12: ## Matriz de aceite
+- L23: ## Registro obrigatorio por caso
+- L28: ## Limites
+- L34: ## Evidencia automatizada - 21/12/2026
+- L38: ## H07 - regressao de restauracao (21/12/2026)
+- L41: ## H06 - preparacao do ensaio fisico
+- L44: ## Regressao integrada apos H07 - 21/12/2026
 
 ## [docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md](../docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md)
 
@@ -2743,6 +2775,877 @@ Documentos: 188; registros extraidos: 2228.
 - L45: - [ ] Concluir a revisão de segurança e definir quem opera, quem revisa o risco e quem autoriza a retomada. Prever credenciais segregadas e protegidas, permissões restritas a Spot, sem margem, alavancagem ou saques, e restrição de acesso por IP.
 - L46: - [ ] Registrar a aprovação humana explícita da mudança de modo e os responsáveis pelo monitoramento e pela interrupção da operação. Até essa aprovação, a produção permanece desativada.
 - L48: ## Referências no repositório
+
+## [docs/RAC-AUDITORIA-532-PENDENTES.md](../docs/RAC-AUDITORIA-532-PENDENTES.md)
+
+- L1: # Auditoria conservadora dos 532 requisitos pendentes
+- L5: ## Politica
+- L6: - Todos os IDs permanecem sujeitos a verificacao funcional e aceite independente; caminho tecnico nao equivale a teste aprovado.
+- L7: - Documento de triagem, sem aprovacao, homologacao, alteracao de checklist ou autorizacao financeira.
+- L8: - Requisitos 44.01 e 44.08 estao marcados no checklist, mas permanecem sem homologacao confirmada.
+- L10: ## Estatisticas
+- L12: - Checklists pendentes: 532.
+- L14: - Homologados pelo auditor conservador: 0.
+- L18: - Requisitos com arquivos de codigo/testes identicos a outros IDs: 185.
+- L20: ## Distribuicao por etapa
+- L60: ## Lote prioritario 08.16.13-23
+- L61: - 08.16.13: PARCIAL; validacao deterministica de grafo, 2.000 cargos adicionais, ciclos, orfaos, identidade e veto independente; persistencia de mudancas de hierarquia e aceite operacional pendentes.
+- L62: - 08.16.14: PARCIAL; politica e leitura de demanda organizacional existentes; validacao de fontes, oportunidades e integracao operacional pendentes.
+- L63: - 08.16.15: PARCIAL; preflight de contratacao e pareceres; origem autenticada, aprovacoes e executor homologado pendentes.
+- L64: - 08.16.16: PARCIAL; politica consultiva de lideranca; transicoes persistentes e revisao independente pendentes.
+- L65: - 08.16.17: PARCIAL; politica de departamentos; sincronizacao e persistencia operacional pendentes.
+- L66: - 08.16.18: PARCIAL; preflight de delegacao por escopo e menor privilegio; autenticacao, aprovacao e concessao limitada pendentes.
+- L67: - 08.16.19: PARCIAL; indicadores consultivos de desempenho; evidencia autenticada e medidas de retorno ajustado ao risco pendentes.
+- L68: - 08.16.20: PARCIAL; RacOrganizationTransferPolicy.Propose valida grafo sugerido sem persistir transferencias, alterar permissoes ou sincronizar interfaces; integracao e homologacao pendentes.
+- L69: - 08.16.21: PARCIAL; controles de orcamento computacional e capacidade mapeados; homologacao integrada e autorizacao do proprietario pendentes.
+- L70: - 08.16.22: PARCIAL; RacOrganizationSuccessionPolicy.Evaluate valida sucessor distinto, drenagem e evidencias declaradas de memoria/homologacao; retorna apenas elegibilidade consultiva, sem transferencia persistida, reinicio ou ativacao.
+- L71: - 08.16.23: PENDENTE DE HOMOLOGACAO; ciclo integral em SQL/PAPER, concorrencia, recuperacao e aceite independente nao comprovados.
+- L73: ## Testes executados nesta sessao
+- L75: - Resultado: 29 aprovados, 0 falhas, 0 ignorados; execucao direcionada .NET 10; nao representa homologacao dos 11 requisitos.
+- L77: ## Testes adicionais da auditoria - 2026-12-21
+- L78: - Regressao dirigida: RacOrganizationTransferPolicyTests, RacOrganizationSuccessionPolicyTests, RacDepartmentPolicyTests, RacLeadershipPerformanceTests e RacLeadershipPolicyTests.
+- L79: - Resultado: 24 aprovados, 0 falhas, 0 ignorados (net10.0, --no-restore). Testes isolados de politicas consultivas; nao comprovam implantacao, persistencia de transicoes nem aceite de negocio.
+- L81: - 08.16.20 e 08.16.22 reclassificados de A VERIFICAR para PARCIAL em triagem; checklists, dependencias e homologacao inalterados.
+- L83: ## Auditoria SQL isolada complementar - 2026-12-21
+- L86: - Resultado observado nesta sessao: 5 testes aprovados, zero falhas, zero ignorados; 14 s de testes.
+- L87: - Evidencia adicional para 08.16.14, 08.16.15, 08.16.21 e 08.16.23: exercicios isolados de leitura de demanda/capacidade, registro de propostas, guarda transacional e declaracoes humanas persistidas.
+- L88: - Limite: o ensaio dirigido nao comprova ciclo SQL/PAPER fim a fim, autenticidade independente de todos os pareceres, homologacao operacional, implantacao ou autorizacao financeira.
+- L89: - Permanecem PARCIAIS 08.16.14, 08.16.15 e 08.16.21; 08.16.23 permanece PENDENTE DE HOMOLOGACAO. Nenhum checklist foi marcado.
+- L91: ## Auditoria da origem de aprovacao humana - 2026-12-21
+- L92: - Escopo: 08.16.15, aprovacao declarada do proprietario, de pesquisa e de risco, vinculada a proposta de contratacao virtual.
+- L96: - Recibos do armazenamento permanecem DECLARED_UNVERIFIED, RegistrationAuthorized=false e TradingAuthorized=false; verificacao independente da origem de cada declaracao e liberacao operacional nao identificadas nesses componentes.
+- L98: - Regressao executada: RacOrganizationHumanApprovalPreflightTests, RacOrganizationHumanApprovalStoreSqlTests, RacOrganizationHiringReviewTests e RacOrganizationHiringEvidenceTests; .NET 10, --no-restore.
+- L99: - Resultado: 12 testes aprovados, zero falhas, zero ignorados; evidencia de preflight, persistencia das declaracoes e rejeicoes, nao de homologacao de ponta a ponta.
+- L100: - Estado do requisito 08.16.15: PARCIAL. Proxima verificacao: integracao autenticada entre declaracoes verificadas, decisao independente e provisionamento, em SQL/PAPER isolado, sem ativar negociacao. Nenhum checklist alterado.
+- L102: ## Auditoria cruzada de aprovacao e provisionamento - 2026-12-21
+- L103: - Requisito: 08.16.15, ainda PARCIAL. Verificacao exclusivamente no codigo da branch main, sem mutacao de contas ou liberacao financeira.
+- L108: - Risco funcional: caminho isolado de registro de proposta e trilha de declaracoes independentes nao constituem aprovacao humana efetivada, mesmo se ambos os testes unitarios forem aprovados.
+- L109: - Regressao isolada: RacOrganizationGuardedProvisioningSqlTests, RacOrganizationHumanApprovalStoreSqlTests e RacOrganizationHumanApprovalPreflightTests; .NET 10 --no-restore. Resultado: 5 testes aprovados, 0 falhas, 0 ignorados.
+- L110: - Pendencia de aceite: autenticar e verificar origem de evidencias por papeis independentes, revalidar vinculacao de proposta e decidir bloqueio em transacao antes de qualquer provisionamento autorizado. A implantacao desse fluxo nao foi efetuada nesta auditoria.
+- L113: ## Proxima sequencia
+- L114: 1. Auditar 08.16.13 a 08.16.23 por criterio de aceite e evidencias especificas, sem aprovar por inferencia.
+- L115: 2. Conferir integracoes, persistencia, autorizacao e dependencias pendentes.
+- L116: 3. Expandir revisao para demais IDs P0 e P1, mantendo gates de risco.
+- L117: 4. Atualizar progresso e checklists apenas com comprovacao individual e aceite apropriado.
+- L119: ## Lista integral de pendencias por etapa
+- L120: ### Etapa 8
+- L121: - 08.16.13 | Lote 08.16: vide classificacao acima | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L122: - 08.16.14 | Lote 08.16: vide classificacao acima | codigo=2, testes=4, revisao humana obrigatoria; nao homologado.
+- L123: - 08.16.15 | Lote 08.16: vide classificacao acima | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L124: - 08.16.16 | Lote 08.16: vide classificacao acima | codigo=1, testes=2, revisao humana obrigatoria; nao homologado.
+- L125: - 08.16.17 | Lote 08.16: vide classificacao acima | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L126: - 08.16.18 | Lote 08.16: vide classificacao acima | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L127: - 08.16.19 | Lote 08.16: vide classificacao acima | codigo=2, testes=1, revisao humana obrigatoria; nao homologado.
+- L128: - 08.16.20 | Lote 08.16: vide classificacao acima | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L129: - 08.16.21 | Lote 08.16: vide classificacao acima | codigo=6, testes=4, revisao humana obrigatoria; nao homologado.
+- L130: - 08.16.22 | Lote 08.16: vide classificacao acima | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L131: - 08.16.23 | Lote 08.16: vide classificacao acima | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L133: ### Etapa 10
+- L134: - 10.21 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L135: - 10.22 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L136: - 10.23 | Revisao funcional individual pendente | codigo=5, testes=6, revisao humana obrigatoria; nao homologado.
+- L137: - 10.24 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L138: - 10.25 | Revisao funcional individual pendente | codigo=4, testes=5, revisao humana obrigatoria; nao homologado.
+- L140: ### Etapa 11
+- L141: - 11.01 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L142: - 11.02 | Revisao funcional individual pendente | codigo=9, testes=8, revisao humana obrigatoria; nao homologado.
+- L143: - 11.03 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L144: - 11.04 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L145: - 11.05 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L146: - 11.06 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L147: - 11.07 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L148: - 11.08 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L149: - 11.09 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L150: - 11.10 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L151: - 11.11 | Revisao funcional individual pendente | codigo=2, testes=1, revisao humana obrigatoria; nao homologado.
+- L152: - 11.12 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L153: - 11.13 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L154: - 11.14 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L155: - 11.15 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L156: - 11.16 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L157: - 11.17 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L158: - 11.18 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L159: - 11.19 | Revisao funcional individual pendente | codigo=9, testes=8, revisao humana obrigatoria; nao homologado.
+- L160: - 11.20 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L161: - 11.21 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L162: - 11.22 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L163: - 11.23 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L164: - 11.24 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L165: - 11.25 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L166: - 11.26 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L167: - 11.27 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L168: - 11.28 | Revisao funcional individual pendente | codigo=11, testes=9, revisao humana obrigatoria; nao homologado.
+- L169: - 11.29 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L170: - 11.30 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L171: - 11.31 | Revisao funcional individual pendente | codigo=3, testes=2, revisao humana obrigatoria; nao homologado.
+- L172: - 11.32 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L173: - 11.33 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L174: - 11.34 | Revisao funcional individual pendente | codigo=7, testes=8, revisao humana obrigatoria; nao homologado.
+- L175: - 11.35 | Revisao funcional individual pendente | codigo=10, testes=8, revisao humana obrigatoria; nao homologado.
+- L176: - 11.36 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L177: - 11.37 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L178: - 11.38 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L179: - 11.39 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L180: - 11.40 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L181: - 11.41 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L182: - 11.42 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L183: - 11.43 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L184: - 11.44 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L185: - 11.45 | Revisao funcional individual pendente | codigo=10, testes=9, revisao humana obrigatoria; nao homologado.
+- L186: - 11.46 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L187: - 11.47 | Revisao funcional individual pendente | codigo=12, testes=13, revisao humana obrigatoria; nao homologado.
+- L188: - 11.48 | Revisao funcional individual pendente | codigo=11, testes=13, revisao humana obrigatoria; nao homologado.
+- L190: ### Etapa 12
+- L191: - 12.01 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L192: - 12.02 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L193: - 12.03 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L194: - 12.04 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L195: - 12.05 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L196: - 12.06 | Revisao funcional individual pendente | codigo=2, testes=1, revisao humana obrigatoria; nao homologado.
+- L197: - 12.07 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L198: - 12.08 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L199: - 12.09 | Revisao funcional individual pendente | codigo=9, testes=9, revisao humana obrigatoria; nao homologado.
+- L200: - 12.10 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L201: - 12.11 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L202: - 12.12 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L203: - 12.13 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L204: - 12.14 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L205: - 12.15 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L206: - 12.16 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L207: - 12.17 | Revisao funcional individual pendente | codigo=2, testes=1, revisao humana obrigatoria; nao homologado.
+- L208: - 12.18 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L209: - 12.19 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L210: - 12.20 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L212: ### Etapa 13
+- L213: - 13.01 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L214: - 13.02 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L215: - 13.03 | Revisao funcional individual pendente | codigo=4, testes=5, revisao humana obrigatoria; nao homologado.
+- L216: - 13.04 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L217: - 13.05 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L218: - 13.06 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L219: - 13.07 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L220: - 13.08 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L221: - 13.09 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L222: - 13.10 | Revisao funcional individual pendente | codigo=9, testes=9, revisao humana obrigatoria; nao homologado.
+- L223: - 13.11 | Revisao funcional individual pendente | codigo=9, testes=9, revisao humana obrigatoria; nao homologado.
+- L224: - 13.12 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L225: - 13.13 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L226: - 13.14 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L227: - 13.15 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L228: - 13.16 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L229: - 13.17 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L230: - 13.18 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L231: - 13.19 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L232: - 13.20 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L233: - 13.21 | Revisao funcional individual pendente | codigo=1, testes=2, revisao humana obrigatoria; nao homologado.
+- L234: - 13.22 | Revisao funcional individual pendente | codigo=3, testes=4, revisao humana obrigatoria; nao homologado.
+- L235: - 13.23 | Revisao funcional individual pendente | codigo=11, testes=11, revisao humana obrigatoria; nao homologado.
+- L236: - 13.24 | Revisao funcional individual pendente | codigo=10, testes=10, revisao humana obrigatoria; nao homologado.
+- L237: - 13.25 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L239: ### Etapa 14
+- L240: - 14.01 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L241: - 14.02 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L242: - 14.03 | Revisao funcional individual pendente | codigo=10, testes=9, revisao humana obrigatoria; nao homologado.
+- L243: - 14.04 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L244: - 14.05 | Revisao funcional individual pendente | codigo=10, testes=9, revisao humana obrigatoria; nao homologado.
+- L245: - 14.06 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L246: - 14.07 | Revisao funcional individual pendente | codigo=13, testes=12, revisao humana obrigatoria; nao homologado.
+- L247: - 14.08 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L248: - 14.09 | Revisao funcional individual pendente | codigo=11, testes=10, revisao humana obrigatoria; nao homologado.
+- L249: - 14.10 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L250: - 14.11 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L251: - 14.12 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L252: - 14.13 | Revisao funcional individual pendente | codigo=6, testes=4, revisao humana obrigatoria; nao homologado.
+- L253: - 14.14 | Revisao funcional individual pendente | codigo=11, testes=9, revisao humana obrigatoria; nao homologado.
+- L254: - 14.15 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L255: - 14.16 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L256: - 14.17 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L257: - 14.18 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L258: - 14.19 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L259: - 14.20 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L260: - 14.21 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L261: - 14.22 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L262: - 14.23 | Revisao funcional individual pendente | codigo=1, testes=2, revisao humana obrigatoria; nao homologado.
+- L263: - 14.24 | Revisao funcional individual pendente | codigo=10, testes=10, revisao humana obrigatoria; nao homologado.
+- L264: - 14.25 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L266: ### Etapa 15
+- L267: - 15.01 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L268: - 15.02 | Revisao funcional individual pendente | codigo=7, testes=5, revisao humana obrigatoria; nao homologado.
+- L269: - 15.03 | Revisao funcional individual pendente | codigo=2, testes=1, revisao humana obrigatoria; nao homologado.
+- L270: - 15.04 | Revisao funcional individual pendente | codigo=7, testes=5, revisao humana obrigatoria; nao homologado.
+- L271: - 15.05 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L272: - 15.06 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L273: - 15.07 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L274: - 15.08 | Revisao funcional individual pendente | codigo=4, testes=5, revisao humana obrigatoria; nao homologado.
+- L275: - 15.09 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L276: - 15.10 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L277: - 15.11 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L278: - 15.12 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L279: - 15.13 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L280: - 15.14 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L281: - 15.15 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L282: - 15.16 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L283: - 15.17 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L284: - 15.18 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L285: - 15.19 | Revisao funcional individual pendente | codigo=3, testes=2, revisao humana obrigatoria; nao homologado.
+- L286: - 15.20 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L287: - 15.21 | Revisao funcional individual pendente | codigo=6, testes=4, revisao humana obrigatoria; nao homologado.
+- L288: - 15.22 | Revisao funcional individual pendente | codigo=13, testes=13, revisao humana obrigatoria; nao homologado.
+- L289: - 15.23 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L290: - 15.24 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L291: - 15.25 | Revisao funcional individual pendente | codigo=1, testes=2, revisao humana obrigatoria; nao homologado.
+- L292: - 15.26 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L293: - 15.27 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L294: - 15.28 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L295: - 15.29 | Revisao funcional individual pendente | codigo=6, testes=7, revisao humana obrigatoria; nao homologado.
+- L296: - 15.30 | Revisao funcional individual pendente | codigo=4, testes=5, revisao humana obrigatoria; nao homologado.
+- L298: ### Etapa 16
+- L299: - 16.01 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L300: - 16.02 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L301: - 16.03 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L302: - 16.04 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L303: - 16.05 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L304: - 16.06 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L305: - 16.07 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L306: - 16.08 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L307: - 16.09 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L308: - 16.10 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L309: - 16.11 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L310: - 16.12 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L311: - 16.13 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L312: - 16.14 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L313: - 16.15 | Revisao funcional individual pendente | codigo=8, testes=9, revisao humana obrigatoria; nao homologado.
+- L314: - 16.16 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L315: - 16.17 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L316: - 16.18 | Revisao funcional individual pendente | codigo=8, testes=9, revisao humana obrigatoria; nao homologado.
+- L317: - 16.19 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L318: - 16.20 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L319: - 16.21 | Revisao funcional individual pendente | codigo=1, testes=2, revisao humana obrigatoria; nao homologado.
+- L320: - 16.22 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L321: - 16.23 | Revisao funcional individual pendente | codigo=8, testes=9, revisao humana obrigatoria; nao homologado.
+- L322: - 16.24 | Revisao funcional individual pendente | codigo=9, testes=10, revisao humana obrigatoria; nao homologado.
+- L323: - 16.25 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L324: - 16.26 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L325: - 16.27 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L326: - 16.28 | Revisao funcional individual pendente | codigo=11, testes=13, revisao humana obrigatoria; nao homologado.
+- L327: - 16.29 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L328: - 16.30 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L330: ### Etapa 17
+- L331: - 17.01 | Revisao funcional individual pendente | codigo=12, testes=10, revisao humana obrigatoria; nao homologado.
+- L332: - 17.02 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L333: - 17.03 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L334: - 17.04 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L335: - 17.05 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L336: - 17.06 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L337: - 17.07 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L338: - 17.08 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L339: - 17.09 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L340: - 17.10 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L341: - 17.11 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L342: - 17.12 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L343: - 17.13 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L344: - 17.14 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L345: - 17.15 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L346: - 17.16 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L347: - 17.17 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L348: - 17.18 | Revisao funcional individual pendente | codigo=8, testes=9, revisao humana obrigatoria; nao homologado.
+- L349: - 17.19 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L350: - 17.20 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L351: - 17.21 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L352: - 17.22 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L353: - 17.23 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L354: - 17.24 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L355: - 17.25 | Revisao funcional individual pendente | codigo=3, testes=5, revisao humana obrigatoria; nao homologado.
+- L356: - 17.26 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L357: - 17.27 | Revisao funcional individual pendente | codigo=12, testes=13, revisao humana obrigatoria; nao homologado.
+- L358: - 17.28 | Revisao funcional individual pendente | codigo=10, testes=11, revisao humana obrigatoria; nao homologado.
+- L359: - 17.29 | Revisao funcional individual pendente | codigo=9, testes=11, revisao humana obrigatoria; nao homologado.
+- L360: - 17.30 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L362: ### Etapa 18
+- L363: - 18.01 | Revisao funcional individual pendente | codigo=10, testes=10, revisao humana obrigatoria; nao homologado.
+- L364: - 18.02 | Revisao funcional individual pendente | codigo=11, testes=11, revisao humana obrigatoria; nao homologado.
+- L365: - 18.03 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L366: - 18.04 | Revisao funcional individual pendente | codigo=10, testes=9, revisao humana obrigatoria; nao homologado.
+- L367: - 18.05 | Revisao funcional individual pendente | codigo=9, testes=8, revisao humana obrigatoria; nao homologado.
+- L368: - 18.06 | Revisao funcional individual pendente | codigo=6, testes=7, revisao humana obrigatoria; nao homologado.
+- L369: - 18.07 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L370: - 18.08 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L371: - 18.09 | Revisao funcional individual pendente | codigo=7, testes=8, revisao humana obrigatoria; nao homologado.
+- L372: - 18.10 | Revisao funcional individual pendente | codigo=12, testes=14, revisao humana obrigatoria; nao homologado.
+- L373: - 18.11 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L374: - 18.12 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L375: - 18.13 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L376: - 18.14 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L377: - 18.15 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L378: - 18.16 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L379: - 18.17 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L380: - 18.18 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L381: - 18.19 | Revisao funcional individual pendente | codigo=14, testes=12, revisao humana obrigatoria; nao homologado.
+- L382: - 18.20 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L383: - 18.21 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L384: - 18.22 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L385: - 18.23 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L386: - 18.24 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L387: - 18.25 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L388: - 18.26 | Revisao funcional individual pendente | codigo=8, testes=10, revisao humana obrigatoria; nao homologado.
+- L389: - 18.27 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L390: - 18.28 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L391: - 18.29 | Revisao funcional individual pendente | codigo=13, testes=14, revisao humana obrigatoria; nao homologado.
+- L392: - 18.30 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L394: ### Etapa 19
+- L395: - 19.01 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L396: - 19.02 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L397: - 19.03 | Revisao funcional individual pendente | codigo=6, testes=7, revisao humana obrigatoria; nao homologado.
+- L398: - 19.04 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L399: - 19.05 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L400: - 19.06 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L401: - 19.07 | Revisao funcional individual pendente | codigo=13, testes=12, revisao humana obrigatoria; nao homologado.
+- L402: - 19.08 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L403: - 19.09 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L404: - 19.10 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L405: - 19.11 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L406: - 19.12 | Revisao funcional individual pendente | codigo=9, testes=9, revisao humana obrigatoria; nao homologado.
+- L407: - 19.13 | Revisao funcional individual pendente | codigo=7, testes=5, revisao humana obrigatoria; nao homologado.
+- L408: - 19.14 | Revisao funcional individual pendente | codigo=15, testes=13, revisao humana obrigatoria; nao homologado.
+- L409: - 19.15 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L410: - 19.16 | Revisao funcional individual pendente | codigo=10, testes=10, revisao humana obrigatoria; nao homologado.
+- L411: - 19.17 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L412: - 19.18 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L413: - 19.19 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L414: - 19.20 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L415: - 19.21 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L416: - 19.22 | Revisao funcional individual pendente | codigo=13, testes=13, revisao humana obrigatoria; nao homologado.
+- L417: - 19.23 | Revisao funcional individual pendente | codigo=12, testes=11, revisao humana obrigatoria; nao homologado.
+- L418: - 19.24 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L419: - 19.25 | Revisao funcional individual pendente | codigo=13, testes=11, revisao humana obrigatoria; nao homologado.
+- L420: - 19.26 | Revisao funcional individual pendente | codigo=15, testes=16, revisao humana obrigatoria; nao homologado.
+- L421: - 19.27 | Revisao funcional individual pendente | codigo=18, testes=18, revisao humana obrigatoria; nao homologado.
+- L422: - 19.28 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L423: - 19.29 | Revisao funcional individual pendente | codigo=17, testes=18, revisao humana obrigatoria; nao homologado.
+- L424: - 19.30 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L426: ### Etapa 20
+- L427: - 20.01 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L428: - 20.02 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L429: - 20.03 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L430: - 20.04 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L431: - 20.05 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L432: - 20.06 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L433: - 20.07 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L434: - 20.08 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L435: - 20.09 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L436: - 20.10 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L437: - 20.11 | Revisao funcional individual pendente | codigo=14, testes=13, revisao humana obrigatoria; nao homologado.
+- L438: - 20.12 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L439: - 20.13 | Revisao funcional individual pendente | codigo=13, testes=13, revisao humana obrigatoria; nao homologado.
+- L440: - 20.14 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L441: - 20.15 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L442: - 20.16 | Revisao funcional individual pendente | codigo=12, testes=12, revisao humana obrigatoria; nao homologado.
+- L443: - 20.17 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L444: - 20.18 | Revisao funcional individual pendente | codigo=9, testes=9, revisao humana obrigatoria; nao homologado.
+- L445: - 20.19 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L446: - 20.20 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L447: - 20.21 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L448: - 20.22 | Revisao funcional individual pendente | codigo=14, testes=14, revisao humana obrigatoria; nao homologado.
+- L449: - 20.23 | Revisao funcional individual pendente | codigo=20, testes=20, revisao humana obrigatoria; nao homologado.
+- L450: - 20.24 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L451: - 20.25 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L452: - 20.26 | Revisao funcional individual pendente | codigo=10, testes=9, revisao humana obrigatoria; nao homologado.
+- L453: - 20.27 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L454: - 20.28 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L455: - 20.29 | Revisao funcional individual pendente | codigo=9, testes=9, revisao humana obrigatoria; nao homologado.
+- L456: - 20.30 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L458: ### Etapa 21
+- L459: - 21.01 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L460: - 21.02 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L461: - 21.03 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L462: - 21.04 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L463: - 21.05 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L464: - 21.06 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L465: - 21.07 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L466: - 21.08 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L467: - 21.09 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L468: - 21.10 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L469: - 21.11 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L470: - 21.12 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L471: - 21.13 | Revisao funcional individual pendente | codigo=9, testes=7, revisao humana obrigatoria; nao homologado.
+- L472: - 21.14 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L473: - 21.15 | Revisao funcional individual pendente | codigo=11, testes=10, revisao humana obrigatoria; nao homologado.
+- L474: - 21.16 | Revisao funcional individual pendente | codigo=10, testes=9, revisao humana obrigatoria; nao homologado.
+- L475: - 21.17 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L476: - 21.18 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L477: - 21.19 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L478: - 21.20 | Revisao funcional individual pendente | codigo=13, testes=14, revisao humana obrigatoria; nao homologado.
+- L479: - 21.21 | Revisao funcional individual pendente | codigo=11, testes=9, revisao humana obrigatoria; nao homologado.
+- L480: - 21.22 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L481: - 21.23 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L482: - 21.24 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L483: - 21.25 | Revisao funcional individual pendente | codigo=3, testes=5, revisao humana obrigatoria; nao homologado.
+- L484: - 21.26 | Revisao funcional individual pendente | codigo=10, testes=8, revisao humana obrigatoria; nao homologado.
+- L485: - 21.27 | Revisao funcional individual pendente | codigo=13, testes=11, revisao humana obrigatoria; nao homologado.
+- L486: - 21.28 | Revisao funcional individual pendente | codigo=10, testes=12, revisao humana obrigatoria; nao homologado.
+- L487: - 21.29 | Revisao funcional individual pendente | codigo=12, testes=13, revisao humana obrigatoria; nao homologado.
+- L488: - 21.30 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L490: ### Etapa 22
+- L491: - 22.01 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L492: - 22.02 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L493: - 22.03 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L494: - 22.04 | Revisao funcional individual pendente | codigo=10, testes=10, revisao humana obrigatoria; nao homologado.
+- L495: - 22.05 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L496: - 22.06 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L497: - 22.07 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L498: - 22.08 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L499: - 22.09 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L500: - 22.10 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L501: - 22.11 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L502: - 22.12 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L503: - 22.13 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L504: - 22.14 | Revisao funcional individual pendente | codigo=3, testes=2, revisao humana obrigatoria; nao homologado.
+- L505: - 22.15 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L506: - 22.16 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L507: - 22.17 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L508: - 22.18 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L509: - 22.19 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L510: - 22.20 | Revisao funcional individual pendente | codigo=10, testes=11, revisao humana obrigatoria; nao homologado.
+- L511: - 22.21 | Revisao funcional individual pendente | codigo=8, testes=10, revisao humana obrigatoria; nao homologado.
+- L512: - 22.22 | Revisao funcional individual pendente | codigo=9, testes=11, revisao humana obrigatoria; nao homologado.
+- L513: - 22.23 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L514: - 22.24 | Revisao funcional individual pendente | codigo=10, testes=11, revisao humana obrigatoria; nao homologado.
+- L515: - 22.25 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L516: - 22.26 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L517: - 22.27 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L518: - 22.28 | Revisao funcional individual pendente | codigo=14, testes=16, revisao humana obrigatoria; nao homologado.
+- L519: - 22.29 | Revisao funcional individual pendente | codigo=12, testes=12, revisao humana obrigatoria; nao homologado.
+- L520: - 22.30 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L522: ### Etapa 23
+- L523: - 23.01 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L524: - 23.02 | Revisao funcional individual pendente | codigo=12, testes=12, revisao humana obrigatoria; nao homologado.
+- L525: - 23.03 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L526: - 23.04 | Revisao funcional individual pendente | codigo=3, testes=4, revisao humana obrigatoria; nao homologado.
+- L527: - 23.05 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L528: - 23.06 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L529: - 23.07 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L530: - 23.08 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L531: - 23.09 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L532: - 23.10 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L533: - 23.11 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L534: - 23.12 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L535: - 23.13 | Revisao funcional individual pendente | codigo=9, testes=8, revisao humana obrigatoria; nao homologado.
+- L536: - 23.14 | Revisao funcional individual pendente | codigo=9, testes=7, revisao humana obrigatoria; nao homologado.
+- L537: - 23.15 | Revisao funcional individual pendente | codigo=17, testes=15, revisao humana obrigatoria; nao homologado.
+- L538: - 23.16 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L539: - 23.17 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L540: - 23.18 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L541: - 23.19 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L542: - 23.20 | Revisao funcional individual pendente | codigo=14, testes=14, revisao humana obrigatoria; nao homologado.
+- L543: - 23.21 | Revisao funcional individual pendente | codigo=15, testes=15, revisao humana obrigatoria; nao homologado.
+- L544: - 23.22 | Revisao funcional individual pendente | codigo=9, testes=8, revisao humana obrigatoria; nao homologado.
+- L545: - 23.23 | Revisao funcional individual pendente | codigo=15, testes=14, revisao humana obrigatoria; nao homologado.
+- L546: - 23.24 | Revisao funcional individual pendente | codigo=29, testes=19, revisao humana obrigatoria; nao homologado.
+- L547: - 23.25 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L548: - 23.26 | Revisao funcional individual pendente | codigo=4, testes=5, revisao humana obrigatoria; nao homologado.
+- L549: - 23.27 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L550: - 23.28 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L551: - 23.29 | Revisao funcional individual pendente | codigo=9, testes=9, revisao humana obrigatoria; nao homologado.
+- L552: - 23.30 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L554: ### Etapa 24
+- L555: - 24.01 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L556: - 24.02 | Revisao funcional individual pendente | codigo=9, testes=8, revisao humana obrigatoria; nao homologado.
+- L557: - 24.03 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L558: - 24.04 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L559: - 24.05 | Revisao funcional individual pendente | codigo=9, testes=8, revisao humana obrigatoria; nao homologado.
+- L560: - 24.06 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L562: ### Etapa 25
+- L563: - 25.01 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L564: - 25.02 | Revisao funcional individual pendente | codigo=6, testes=7, revisao humana obrigatoria; nao homologado.
+- L565: - 25.03 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L566: - 25.04 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L567: - 25.05 | Revisao funcional individual pendente | codigo=4, testes=6, revisao humana obrigatoria; nao homologado.
+- L568: - 25.06 | Revisao funcional individual pendente | codigo=7, testes=9, revisao humana obrigatoria; nao homologado.
+- L570: ### Etapa 26
+- L571: - 26.01 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L572: - 26.02 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L573: - 26.03 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L574: - 26.04 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L575: - 26.05 | Revisao funcional individual pendente | codigo=9, testes=8, revisao humana obrigatoria; nao homologado.
+- L576: - 26.06 | Revisao funcional individual pendente | codigo=11, testes=10, revisao humana obrigatoria; nao homologado.
+- L578: ### Etapa 27
+- L579: - 27.01 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L580: - 27.02 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L581: - 27.03 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L582: - 27.04 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L583: - 27.05 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L584: - 27.06 | Revisao funcional individual pendente | codigo=9, testes=8, revisao humana obrigatoria; nao homologado.
+- L586: ### Etapa 28
+- L587: - 28.01 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L588: - 28.02 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L589: - 28.03 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L590: - 28.04 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L591: - 28.05 | Revisao funcional individual pendente | codigo=4, testes=3, revisao humana obrigatoria; nao homologado.
+- L592: - 28.06 | Revisao funcional individual pendente | codigo=10, testes=10, revisao humana obrigatoria; nao homologado.
+- L594: ### Etapa 29
+- L595: - 29.01 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L596: - 29.02 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L597: - 29.03 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L598: - 29.04 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L599: - 29.05 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L600: - 29.06 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L602: ### Etapa 30
+- L603: - 30.01 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L604: - 30.02 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L605: - 30.03 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L606: - 30.04 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L607: - 30.05 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L608: - 30.06 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L610: ### Etapa 31
+- L611: - 31.01 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L612: - 31.02 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L613: - 31.03 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L614: - 31.04 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L615: - 31.05 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L616: - 31.06 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L618: ### Etapa 32
+- L619: - 32.01 | Revisao funcional individual pendente | codigo=4, testes=5, revisao humana obrigatoria; nao homologado.
+- L620: - 32.02 | Revisao funcional individual pendente | codigo=5, testes=6, revisao humana obrigatoria; nao homologado.
+- L621: - 32.03 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L622: - 32.04 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L623: - 32.05 | Revisao funcional individual pendente | codigo=4, testes=2, revisao humana obrigatoria; nao homologado.
+- L624: - 32.06 | Revisao funcional individual pendente | codigo=2, testes=3, revisao humana obrigatoria; nao homologado.
+- L626: ### Etapa 33
+- L627: - 33.01 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L628: - 33.02 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L629: - 33.03 | Revisao funcional individual pendente | codigo=3, testes=4, revisao humana obrigatoria; nao homologado.
+- L630: - 33.04 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L631: - 33.05 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L632: - 33.06 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L634: ### Etapa 34
+- L635: - 34.01 | Revisao funcional individual pendente | codigo=4, testes=2, revisao humana obrigatoria; nao homologado.
+- L636: - 34.02 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L637: - 34.03 | Revisao funcional individual pendente | codigo=6, testes=4, revisao humana obrigatoria; nao homologado.
+- L638: - 34.04 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L639: - 34.05 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L640: - 34.06 | Revisao funcional individual pendente | codigo=10, testes=8, revisao humana obrigatoria; nao homologado.
+- L642: ### Etapa 35
+- L643: - 35.01 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L644: - 35.02 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L645: - 35.03 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L646: - 35.04 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L647: - 35.05 | Revisao funcional individual pendente | codigo=13, testes=14, revisao humana obrigatoria; nao homologado.
+- L648: - 35.06 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L650: ### Etapa 36
+- L651: - 36.01 | Revisao funcional individual pendente | codigo=8, testes=6, revisao humana obrigatoria; nao homologado.
+- L652: - 36.02 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L653: - 36.03 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L654: - 36.04 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L655: - 36.05 | Revisao funcional individual pendente | codigo=11, testes=9, revisao humana obrigatoria; nao homologado.
+- L656: - 36.06 | Revisao funcional individual pendente | codigo=13, testes=11, revisao humana obrigatoria; nao homologado.
+- L658: ### Etapa 37
+- L659: - 37.01 | Revisao funcional individual pendente | codigo=3, testes=3, revisao humana obrigatoria; nao homologado.
+- L660: - 37.02 | Revisao funcional individual pendente | codigo=7, testes=7, revisao humana obrigatoria; nao homologado.
+- L661: - 37.03 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L662: - 37.04 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L663: - 37.05 | Revisao funcional individual pendente | codigo=11, testes=10, revisao humana obrigatoria; nao homologado.
+- L664: - 37.06 | Revisao funcional individual pendente | codigo=13, testes=12, revisao humana obrigatoria; nao homologado.
+- L666: ### Etapa 38
+- L667: - 38.01 | Revisao funcional individual pendente | codigo=8, testes=9, revisao humana obrigatoria; nao homologado.
+- L668: - 38.02 | Revisao funcional individual pendente | codigo=8, testes=9, revisao humana obrigatoria; nao homologado.
+- L669: - 38.03 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L670: - 38.04 | Revisao funcional individual pendente | codigo=6, testes=7, revisao humana obrigatoria; nao homologado.
+- L671: - 38.05 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L672: - 38.06 | Revisao funcional individual pendente | codigo=8, testes=8, revisao humana obrigatoria; nao homologado.
+- L674: ### Etapa 39
+- L675: - 39.01 | Revisao funcional individual pendente | codigo=6, testes=5, revisao humana obrigatoria; nao homologado.
+- L676: - 39.02 | Revisao funcional individual pendente | codigo=10, testes=10, revisao humana obrigatoria; nao homologado.
+- L677: - 39.03 | Revisao funcional individual pendente | codigo=7, testes=5, revisao humana obrigatoria; nao homologado.
+- L678: - 39.04 | Revisao funcional individual pendente | codigo=8, testes=9, revisao humana obrigatoria; nao homologado.
+- L679: - 39.05 | Revisao funcional individual pendente | codigo=8, testes=10, revisao humana obrigatoria; nao homologado.
+- L680: - 39.06 | Revisao funcional individual pendente | codigo=10, testes=12, revisao humana obrigatoria; nao homologado.
+- L682: ### Etapa 40
+- L683: - 40.01 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L684: - 40.02 | Revisao funcional individual pendente | codigo=7, testes=6, revisao humana obrigatoria; nao homologado.
+- L685: - 40.03 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L686: - 40.04 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L687: - 40.05 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L688: - 40.06 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L690: ### Etapa 41
+- L691: - 41.01 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L692: - 41.02 | Revisao funcional individual pendente | codigo=10, testes=9, revisao humana obrigatoria; nao homologado.
+- L693: - 41.03 | Revisao funcional individual pendente | codigo=8, testes=7, revisao humana obrigatoria; nao homologado.
+- L694: - 41.04 | Revisao funcional individual pendente | codigo=6, testes=6, revisao humana obrigatoria; nao homologado.
+- L695: - 41.05 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+- L696: - 41.06 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L698: ### Etapa 42
+- L699: - 42.01 | Revisao funcional individual pendente | codigo=5, testes=5, revisao humana obrigatoria; nao homologado.
+- L700: - 42.02 | Revisao funcional individual pendente | codigo=11, testes=8, revisao humana obrigatoria; nao homologado.
+- L701: - 42.03 | Revisao funcional individual pendente | codigo=5, testes=3, revisao humana obrigatoria; nao homologado.
+- L702: - 42.04 | Revisao funcional individual pendente | codigo=4, testes=4, revisao humana obrigatoria; nao homologado.
+- L703: - 42.05 | Revisao funcional individual pendente | codigo=8, testes=6, revisao humana obrigatoria; nao homologado.
+- L704: - 42.06 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L706: ### Etapa 43
+- L707: - 43.01 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L708: - 43.02 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L709: - 43.03 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L710: - 43.04 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L711: - 43.05 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L712: - 43.06 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L714: ### Etapa 44
+- L715: - 44.02 | Revisao funcional individual pendente | codigo=2, testes=2, revisao humana obrigatoria; nao homologado.
+- L716: - 44.03 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L717: - 44.04 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L718: - 44.05 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L719: - 44.06 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L720: - 44.07 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L721: - 44.09 | Revisao funcional individual pendente | codigo=1, testes=1, revisao humana obrigatoria; nao homologado.
+- L722: - 44.10 | Revisao funcional individual pendente | codigo=5, testes=4, revisao humana obrigatoria; nao homologado.
+
+## [docs/RAC-AUDITORIA-ETAPA-08-INVENTARIO-HISTORICO.md](../docs/RAC-AUDITORIA-ETAPA-08-INVENTARIO-HISTORICO.md)
+
+- L1: # Inventario documental da etapa 08
+- L12: ## Evidencias por ID
+- L13: ### 08.16.01
+- L14: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:7 - [ ] 08.16.01 Cadastro persistente SQL, identidade estável, migração idempotente dos 21 agentes e histórico de estados.
+- L15: ### 08.16.02
+- L16: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:8 - [ ] 08.16.02 Fábrica de agentes baseada em competências e executores homologados, sem execução arbitrária de código.
+- L17: ### 08.16.03
+- L18: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:9 - [ ] 08.16.03 Detecção de lacunas, demanda, oportunidades e sobrecarga; deduplicação de funções e ativos.
+- L19: ### 08.16.04
+- L20: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:10 - [ ] 08.16.04 Fluxo automático de contratação virtual pela Ana, com avaliação de Rebeca e Carlos conforme a função.
+- L21: ### 08.16.05
+- L22: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:11 - [ ] 08.16.05 Memória individual e coletiva, proveniência e continuidade após reinício.
+- L23: ### 08.16.06
+- L24: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:12 - [ ] 08.16.06 Treinamento e homologação em pesquisa/PAPER antes da ativação; competências novas sem executor homologado ficam pendentes.
+- L25: ### 08.16.07
+- L26: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:13 - [ ] 08.16.07 Métricas de desempenho, qualidade, demanda, custos e critérios auditáveis de promoção/substituição.
+- L27: ### 08.16.08
+- L28: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:14 - [ ] 08.16.08 Agentes temporários, escalonamento automático de equipe, orçamento computacional, limites configuráveis e proteção contra oscilações.
+- L29: ### 08.16.09
+- L30: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:15 - [ ] 08.16.09 Desativação, drenagem de tarefas, reativação e substituição; nunca abandonar posição aberta ou apagar histórico.
+- L31: ### 08.16.10
+- L32: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:16 - [ ] 08.16.10 Escritório virtual sincronizado com cadastro, hierarquia e estado real dos agentes.
+- L33: ### 08.16.11
+- L34: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:17 - [ ] 08.16.11 Permissões mínimas, trilha de auditoria, controle de concorrência, idempotência e recuperação após falhas.
+- L35: ### 08.16.12
+- L36: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:18 - [ ] 08.16.12 Testes isolados SQL, concorrência, reinício, integração coletiva, regressão, backup/restauração e ativação controlada.
+- L37: ### 08.16.13
+- L38: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:170 - [ ] 08.16.13 Hierarquia persistente e dinâmica, cargos e competências configuráveis, sem ciclos ou limites fixos de funções.
+- L39: ### 08.16.14
+- L40: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:171 - [ ] 08.16.14 Detectar lacunas de liderança, sobrecarga, demanda e custo-benefício com evidências auditáveis.
+- L41: ### 08.16.15
+- L42: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:172 - [ ] 08.16.15 Contratar virtualmente novos líderes via fábrica e executores homologados; deduplicar, autenticar, testar e ativar sob política autorizada.
+- L43: ### 08.16.16
+- L44: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:173 - [ ] 08.16.16 Promover, rebaixar, substituir e desativar líderes com critérios de competência, qualidade, risco e custo, não apenas lucro.
+- L45: ### 08.16.17
+- L46: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:174 - [ ] 08.16.17 Criar, fundir e desativar departamentos e equipes conforme demanda; cargos não restritos a catálogo fixo.
+- L47: ### 08.16.18
+- L48: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:175 - [ ] 08.16.18 Delegar tarefas e permissões mínimas por escopo, com segregação de funções e revisão independente de risco.
+- L49: ### 08.16.19
+- L50: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:176 - [ ] 08.16.19 Avaliar desempenho das lideranças, qualidade, custos, resultados ajustados ao risco e conformidade.
+- L51: ### 08.16.20
+- L52: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:177 - [ ] 08.16.20 Reestruturar equipes, transferir agentes e sincronizar organograma, painel administrativo e escritório virtual.
+- L53: ### 08.16.21
+- L54: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:178 - [ ] 08.16.21 Aplicar orçamento computacional, limites de capacidade, períodos de avaliação e proteção contra contratações oscilantes; aumentos de orçamento exigem autorização do proprietário.
+- L55: ### 08.16.22
+- L56: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:179 - [ ] 08.16.22 Garantir sucessão segura, drenagem de tarefas, continuidade, memória e histórico; preservar funções essenciais de coordenação e veto independente de risco.
+- L57: ### 08.16.23
+- L58: - docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md:180 - [ ] 08.16.23 Homologar ciclo completo em SQL isolado e PAPER: contratação, promoção, delegação, concorrência, reinício, auditoria, reversão e regressão; aprovação antes da ativação.
+
+## [docs/RAC-AUDITORIA-ETAPA-08-PENDENCIAS.md](../docs/RAC-AUDITORIA-ETAPA-08-PENDENCIAS.md)
+
+- L1: # Auditoria consolidada - etapa 08: pendencias de expansao
+- L9: ## Evidencias individuais
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-13.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-13.md)
+
+- L1: # Auditoria funcional 08.16.13
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-14.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-14.md)
+
+- L1: # Auditoria funcional 08.16.14
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-15.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-15.md)
+
+- L1: # Auditoria funcional 08.16.15
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-16.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-16.md)
+
+- L1: # Auditoria funcional 08.16.16
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-17.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-17.md)
+
+- L1: # Auditoria funcional 08.16.17
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-18.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-18.md)
+
+- L1: # Auditoria funcional 08.16.18
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-19.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-19.md)
+
+- L1: # Auditoria funcional 08.16.19
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-20.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-20.md)
+
+- L1: # Auditoria funcional 08.16.20
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-21.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-21.md)
+
+- L1: # Auditoria funcional 08.16.21
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-22.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-22.md)
+
+- L1: # Auditoria funcional 08.16.22
+
+## [docs/RAC-AUDITORIA-FUNCIONAL-08-16-23.md](../docs/RAC-AUDITORIA-FUNCIONAL-08-16-23.md)
+
+- L1: # Auditoria funcional 08.16.23
+
+## [docs/RAC-AUDITORIA-LOTE-001-50.md](../docs/RAC-AUDITORIA-LOTE-001-50.md)
+
+- L1: # RAC - Auditoria em lotes: primeiro grupo de 50 requisitos
+- L6: ## Criterios de classificacao
+- L8: - Comprovação tecnica individual: nao confirmada no lote, exceto inspeções e testes direcionados registrados no relatorio RAC-AUDITORIA-532-PENDENTES.md.
+- L9: - Codigo e teste mapeados: indício de rastreabilidade, nao resultado aprovado.
+- L13: ## Matriz de triagem
+- L68: ## Evidencias e lacunas coletivas
+- L70: - 08.16.13-23: lote com revisoes dirigidas anteriores, testes de politicas e SQL isolado; faltam provas de comportamento ponta a ponta, homologacao independente e vinculo de aprovacoes ao provisionamento.
+- L71: - 10.21-25: SOR exige confirmar comportamento em PAPER, dados executaveis, idempotencia, bloqueios de risco e fallback; arquivos mapeados nao comprovam ativacao segura.
+- L72: - 11.01-34: componentes multiativos/B3, dados licenciados, simulacao e risco precisam de verificacao individual, sem presumir API de negociacao ou dados licenciados.
+- L75: ## Proximos lotes
+- L78: - Priorizar requisitos com teste dirigido e baixa dependencia apos inspecao independente do codigo; validacoes consultivas nao liberam execucao.
+
+## [docs/RAC-AUDITORIA-LOTE-002-50.md](../docs/RAC-AUDITORIA-LOTE-002-50.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 002 (requisitos 51-100)
+- L6: ## Criterios e limites
+- L8: - Arquivos de codigo e testes mapeados sao indícios de rastreabilidade e nao demonstram comportamento, teste aprovado ou homologacao.
+- L10: - Dependencias, escopo financeiro, fontes externas e seguranca requerem revisao e homologacao independente.
+- L12: ## Matriz de triagem
+- L67: ## Lacunas por bloco
+- L69: - 11.35-11.48: verificar cadastro persistente de carteiras, segregaçao de saldos, autorizacoes por instituicao, importacao e reconciliação; simulacao e recuperacao independentes pendentes de verificacao.
+- L70: - 12.01-12.20: verificar risco, custo liquido, desenho dos experimentos, dados point-in-time, multiplos testes e autorizacao humana; algoritmos mapeados nao provam seguranca de capital.
+- L71: - 13.01-13.16: verificar disponibilidade Ollama local, licencas, roteamento entre modelos, isolamento e defesa contra injeção, sem permitir execucao arbitraria.
+- L74: ## Resultado documental
+- L76: - 50 IDs distintos presentes, sem aceite novo e com revisao humana pendente.
+- L77: - Regras de priorizacao de implementacao permanecem dependentes de inspecao e testes isolados.
+
+## [docs/RAC-AUDITORIA-LOTE-003-50.md](../docs/RAC-AUDITORIA-LOTE-003-50.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 003 (requisitos 101-150)
+- L6: ## Criterios de verificacao
+- L8: - Mapeamentos de codigo e testes nao comprovam execucao, resultado, escopo implementado nem homologacao.
+- L13: ## Matriz documental
+- L68: ## Pendencias estruturais
+- L70: - Etapa 13 (9 IDs): demonstrar execucao local de modelos, qualidade, latencia, seguranca de dados, ausencia de custos externos e homologacao isolada.
+- L71: - Etapa 14 (25 IDs): confrontar APIs e fontes autorizadas, risco sistemico, liquidez, reconciliacao, simulacoes e veto independente antes de ativar qualquer modulo.
+- L72: - Etapa 15 (16 IDs): comprovar fonte da verdade, indexacao de codigo sem segredos, Graphify/licenca, RAG com proveniencia e permissionamento, retencao e testes offline.
+- L73: - Nenhum item deste lote foi homologado por esta triagem. Os testes mapeados ainda requerem execucao e atribuicao individual de criterio de aceite.
+- L75: ## Sequencia posterior
+- L77: - Lote 004 inicia no proximo ID pendente apos 15.16, sem repetir os primeiros 150.
+- L78: - A auditoria funcional individual deve ocorrer por criterio de aceite, independentemente da triagem documental.
+
+## [docs/RAC-AUDITORIA-LOTE-004-50.md](../docs/RAC-AUDITORIA-LOTE-004-50.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 004 (requisitos 151-200)
+- L6: ## Politica e limites
+- L8: - Caminhos de codigo e testes mapeados sao indicios de rastreabilidade, nao prova de aceite, implantacao ou execucao.
+- L9: - Compartilhamento de mapeamento nao implica duplicacao funcional nem dependencia aprovada.
+- L12: ## Matriz de triagem
+- L67: ## Lacunas do grupo
+- L70: - Etapa 16 (30 IDs): validar formacao, certificacao, Guardian, auditoria de risco, integracoes CI/seguranca e isolamento; testes por requisito e homologacao PAPER permanecem para verificacao independente.
+- L72: - Nenhum requisito foi homologado nesta triagem documental, e nenhum checklist foi marcado.
+- L74: ## Sequencia seguinte
+- L76: - O lote 005 parte do proximo ID pendente apos 17.06.
+- L77: - Verificacao funcional individual exigira inspecao de comportamento, execucao de testes direcionados e criterios de aceite objetivos.
+
+## [docs/RAC-AUDITORIA-LOTE-005-50.md](../docs/RAC-AUDITORIA-LOTE-005-50.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 005 (requisitos 201-250)
+- L6: ## Regras de triagem
+- L8: - Arquivos de codigo e testes mapeados sao indicadores de rastreabilidade, nao prova de comportamento correto ou conclusao funcional.
+- L13: ## Matriz documental
+- L68: ## Lacunas coletivas
+- L70: - Etapa 17 (24 IDs): atribuição de desempenho, simulacao Shadow, replay de incidentes, fontes e PWA requerem testes funcionais, simulacao e isolamento comprovados.
+- L71: - Etapa 18 (26 IDs): previsoes probabilisticas, conselho, governanca e planejamento financeiro exigem criterios de aceite, risco independente e dados verificaveis.
+- L73: - Nenhum requisito desta triagem recebe status de homologado; checklist permanece inalterado.
+- L75: ## Proximas verificacoes
+- L77: - Lote 006 inicia no ID imediatamente posterior ao 18.26, de acordo com a ordem do inventario.
+- L78: - Auditoria funcional exige comportamento, evidencia temporal e teste dirigido por ID; a matriz e apenas triagem documental.
+
+## [docs/RAC-AUDITORIA-LOTE-006-50.md](../docs/RAC-AUDITORIA-LOTE-006-50.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 006 (requisitos 251-300)
+- L6: ## Politica e limites
+- L8: - Caminhos de codigo/testes identificados comprovam apenas rastreabilidade documental; nao demonstram execucao, conclusao ou aceite.
+- L10: - Prioridades do backlog nao aprovam operacoes nem substituem revisao independente.
+- L13: ## Matriz documental
+- L68: ## Lacunas coletivas
+- L70: - Etapa 18 (4 IDs): validar permissao granular, laboratorio digital, gates de homologacao PAPER e ativacao autorizada.
+- L71: - Etapa 19 (30 IDs): verificar autoavaliacao independente, experimentos, dados autorizados, modelos locais, rastreabilidade, gestao de qualidade e consentimentos.
+- L72: - Etapa 20 (16 IDs): verificar mensageria, segregacao de capital, microestrutura, testes de causalidade, genealogia de estrategias e ciclo de vida da memoria.
+- L73: - Requisitos de homologacao e ativacao continuam sujeitos a evidencias individuais e veto de risco, sem inferir aceite.
+- L75: ## Sequencia seguinte
+- L77: - O lote 007 comeca no proximo ID pendente depois de 20.16, seguindo a ordem do inventario.
+- L78: - A auditoria funcional individual precisa demonstrar comportamento, resultados de testes e criterios de aceite por ID.
+
+## [docs/RAC-AUDITORIA-LOTE-007-50.md](../docs/RAC-AUDITORIA-LOTE-007-50.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 007 (requisitos 301-350)
+- L6: ## Politica e limites
+- L8: - Codigo e testes mapeados demonstram rastreabilidade documental, nao conclusao tecnica ou aceite.
+- L9: - Mapeamentos compartilhados sao pistas para revisao independente, nao duplicidade comprovada.
+- L13: ## Matriz documental
+- L68: ## Lacunas coletivas
+- L70: - Etapa 20 (14 IDs): exigir comprovacao dos fluxos versionados, orquestracao duravel, recuperacao, isolamento do laboratorio financeiro, eficiencia e homologacao PAPER.
+- L73: - A necessidade de revisao funcional por requisito permanece. Esta triagem nao atesta implementacao integral, testes aprovados, homologacao ou autorizacao financeira.
+- L75: ## Sequencia seguinte
+- L77: - Lote 008 inicia no proximo ID pendente apos 22.06 na ordem do inventario.
+- L78: - A auditoria funcional individual exige criterio de aceite, inspecao de codigo e testes dirigidos por ID.
+
+## [docs/RAC-AUDITORIA-LOTE-008-50.md](../docs/RAC-AUDITORIA-LOTE-008-50.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 008 (requisitos 351-400)
+- L6: ## Politica e limites
+- L8: - Arquivos de codigo e testes mapeados demonstram rastreabilidade documental, nao implementacao funcional comprovada.
+- L13: ## Matriz documental
+- L68: ## Lacunas coletivas
+- L70: - Etapa 22 (24 IDs): verificar gerencia de projetos, responsabilidade de agentes, fronteiras entre laboratorio e producao, gates de release, seguranca e homologacao PAPER com evidencias por item.
+- L71: - Etapa 23 (26 IDs): verificar fontes autorizadas, rastreabilidade temporal, agregacao independente, calibracao probabilistica, regras de abstencao e isolamento de estrategias experimentais.
+- L72: - Mapeamentos de codigo e testes mais extensos, como 23.24, requerem decomposicao por criterio de aceite; quantidade de arquivos nao equivale a qualidade ou conclusao.
+- L73: - Nenhum requisito do lote recebe status homologado, e os checklists permanecem inalterados.
+- L75: ## Sequencia seguinte
+- L77: - Lote 009 inicia no proximo ID pendente apos 23.26 na ordem do inventario.
+- L78: - Auditoria funcional individual deve executar testes especificos e comprovar criterios de aceite por ID.
+
+## [docs/RAC-AUDITORIA-LOTE-009-50.md](../docs/RAC-AUDITORIA-LOTE-009-50.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 009 (requisitos 401-450)
+- L6: ## Politica de classificacao
+- L8: - Arquivos de codigo e testes mapeados demonstram apenas rastreabilidade; nao comprovam testes aprovados, comportamento, implantacao ou aceite.
+- L9: - Requisitos de consolidacao e gates de homologacao continuam pendentes ate validacao de criterios por ID.
+- L13: ## Matriz documental
+- L68: ## Lacunas coletivas
+- L70: - Etapa 23 (4 IDs): exigir benchmarks comparaveis, evidencias de calibracao e homologacao PAPER independente.
+- L72: - Etapas 26-27 (12 IDs): verificar calculo de capital liquidado, controle de risco, adaptadores homologados, direitos de dados e isolamento financeiro.
+- L78: ## Sequencia seguinte
+- L80: - Lote 010 inicia no proximo ID pendente depois de 31.04, na ordem do inventario.
+- L81: - A auditoria funcional individual exige inspecao de codigo, testes direcionados e criterios de aceite por ID.
+
+## [docs/RAC-AUDITORIA-LOTE-010-50.md](../docs/RAC-AUDITORIA-LOTE-010-50.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 010 (requisitos 451-500)
+- L6: ## Criterios e limites
+- L8: - Codigo e testes mapeados demonstram rastreabilidade documental, nao implementacao comprovada.
+- L9: - Requisitos de consolidacao (terminacao .06) exigem responsaveis, dependencias, testes e evidencias individualizados.
+- L13: ## Matriz documental
+- L68: ## Lacunas coletivas
+- L70: - Etapa 31 (2 IDs): conferir fontes oficiais, atualizacao e homologacao das verificacoes.
+- L72: - Etapas 35-37 (18 IDs): verificar dados financeiros reconciliados, consentimento, origem e linhagem, testes point-in-time e calibracao estatistica.
+- L74: - Itens de consolidacao e homologacao (.06) permanecem pendentes ate evidencias e revisao independente por requisito.
+- L76: ## Sequencia seguinte
+- L78: - O lote 011 inicia no primeiro ID pendente apos 39.06, na ordem do inventario.
+- L79: - A auditoria funcional individual exigira inspeção de codigo, testes dirigidos e aceite verificavel.
+
+## [docs/RAC-AUDITORIA-LOTE-011-32.md](../docs/RAC-AUDITORIA-LOTE-011-32.md)
+
+- L1: # RAC - Auditoria em lotes: grupo 011 (501-532)
 
 ## [docs/RAC-STATUS-DESENVOLVIMENTO.md](../docs/RAC-STATUS-DESENVOLVIMENTO.md)
 
