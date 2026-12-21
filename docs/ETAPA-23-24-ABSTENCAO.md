@@ -384,3 +384,31 @@ distribuicao independentes do ultimo hash; nao prova o estado anterior ao
 primeiro checkpoint ou se fonte, chaves e ancoras forem comprometidas.
 IndependentAcceptance=false, TradingAuthorized=false sempre. Aceite humano
 independente, provisionamento externo e homologacao operacional pendentes.
+
+### 21/12/2026 - Manifesto de confianca offline e gerenciamento de chaves publicas
+
+Manifesto versionado por fluxo, emitido por autoridade RSA-PSS distinta
+do assinante de snapshot, com SPKI canonico e SHA-256 fixado, vigencia UTC
+de ate 30 dias, estado ACTIVE/REVOKED, checkpoint de evidencia e chave
+publica vinculados. Exige pin da raiz, versao e hash exato do manifesto
+mais recente obtidos de fonte independente; rejeita rollback, substituicao,
+expiracao, revogacao e uso da mesma chave para as duas funcoes.
+Rotacao ocorre por novo manifesto assinado externamente, nao por troca
+automatica de chave; revogacao depende de distribuicao do novo pin externo.
+CLI manual, sem acesso a banco ou rede: --custody-trust-payload manifest.json
+e --custody-snapshot-payload snapshot.json retornam payload Base64 e SHA-256
+para assinatura externa. --verify-custody-trust manifest.json root.der
+root-signature.bin signed.json current.json snapshot-signature.bin stream-guid
+trusted-version trusted-root-sha256 trusted-manifest-sha256 maximum-age-minutes
+verifica manifesto e snapshot, retorna 0 apenas se todos os checks passarem,
+2 para uso invalido e 3 para rejeicao. Entradas JSON canonicas sem BOM,
+duplicatas ou campos desconhecidos; limites de tamanho e leitura somente.
+164 testes direcionados aprovados, zero falhas, incluindo rotacao,
+revogacao, rollback, substituicao de raiz, separacao de chaves, CLI,
+arquivos temporarios e dispatch do executavel. Chaves RSA efemeras somente
+nos testes. Nenhuma chave privada lida ou gravada pela CLI.
+Nao constitui provisionamento operacional, assinatura por autoridade real,
+captura confiavel via CLI, distribuicao segura ou aceite independente;
+esses procedimentos exigem ambiente externo e autorizacao separada.
+IndependentAcceptance=false, TradingAuthorized=false; sem operacoes
+financeiras, migrations ou deploy. Homologacao operacional pendente.

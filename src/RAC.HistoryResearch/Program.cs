@@ -6,6 +6,7 @@ using RAC.Application;
 using RAC.Domain;
 
 // Manual invocation only. No API registration, worker, trading state or secrets.
+if (args.Length > 0 && args[0] is "--custody-trust-payload" or "--custody-snapshot-payload" or "--verify-custody-trust") return await ResearchCustodyTrustCli.RunAsync(args,Console.Out,Console.Error,DateTimeOffset.UtcNow);
 if (args.Length > 0 && args[0] is "--forecast-custody-record" or "--forecast-custody-recover") return ResearchAbstentionCustodyCli.Run(args,Console.Out,Console.Error,DateTimeOffset.UtcNow);
 if (args.Length > 0 && args[0] == "--verify-versioned-forecast-audit") return await ResearchAbstentionRegistryVersionCli.RunAsync(args);
 if (args.Length > 0 && args[0] == "--verify-registered-forecast-audit") return await ResearchAbstentionRegistryCli.RunAsync(args);
