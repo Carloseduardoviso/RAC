@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3102.
+Documentos: 215; registros extraidos: 3107.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -188,6 +188,11 @@ Documentos: 215; registros extraidos: 3102.
 - L280: - Script EF idempotente inicial gerado a partir da ultima migration aplicada (processo 28964); compilacao aprovada, 11 CREATE TABLE, sem comandos destrutivos na triagem. SHA-256 C0541F41A1D1819ADF83278A2AF1BCEF65EF54A3F3A52E06F1C0B5FAE9D36007.
 - L282: - Corrigidas sete migrations para executar o DDL de trigger em batch dinamico EXEC(N...), preservando nomes, tabelas, eventos e mensagens append-only. Novo script EF idempotente gerado com build aprovado (26836), SHA-256 1398730E8EA6E6E1475FDAFA6AFA4C4182725E8A4AA380319AD5E719D0A6E1BB.
 - L283: - Segundo ensaio (9084 exit 0): restauracao com CHECKSUM; execucao do script duas vezes no banco temporario; 11 migrations novas, 65 tabelas (antes 54), sete triggers habilitados, perfil rac_runtime aplicado e usuario de teste sem login; SELECT schema e historico EF permitido, UPDATE ImprovementDecisions e CREATE TABLE negados. DBCC CHECKDB aprovado, contagens Orders 4->4 e TestnetOrders 0->0, banco temporario removido (DB_ID NULL).
+- L286: ## Cutover controlado SQL TLS e confianca na API - 2026-12-21
+- L287: - Operador autorizou explicitamente provisionar identidade SQL, TLS e reiniciar somente SQL/API com backup e rollback, SEM migrations operacionais nem ordens financeiras. Declarou que conseguiu fazer login normalmente apos a migracao anterior das chaves; persistencia autenticada depois das recriacoes posteriores ainda nao homologada.
+- L289: - Backup imediatamente anterior ao TLS: RAC-RAC_Isolated-20261221-182312-3d7da463e37a49f8952c0e453e41fbb6.bak.enc (41017408 bytes, SHA-256 EC372B161BDE29EDA5DC0C64815D9D640AFA9AA5AD308346964163F12496D8BC), VERIFYONLY aprovado, retencao 3650 dias apenas nessa execucao. Restore drill da mesma copia: CHECKSUM, CHECKDB, 54 tabelas, Orders 4, TestnetOrders 0, temporario removido (DB_ID NULL), processo 14476 exit 0.
+- L292: - Primeiro cutover da API com TrustServerCertificate=False (processo 28636) retornou healthy, mas foi detectado durante verificacao complementar que Compose herdado do SQL omitiu overlays especificos da API: a imagem era rac-isolated-api de digest diferente e o volume DP criptografado nao estava montado. NAO considerar esse estado homologado. Corrigido no processo 10844 usando a lista COMPLETA de overlays da API original mais dp-activated, sql-tls-proposed e api-verified-sql-tls: imagem rac-isolated-api:validated-30d8e9a, digest sha256:1ab07043a5b8a32ca3f9fbfcc6d68ac71be38583821fc1550b77ce7b8aa6ddc7, volume DP rac-isolated_api-dpkeys-encrypted-37640362ecf8 restaurado, SSL_CERT_FILE e TrustServerCertificate=False ativos, redes e matriz de pesquisa preservadas, SQL nao recriado, oito outros containers preservados.
+- L295: - PENDENCIAS: no RAC_Isolated persistem 11 migrations historicas necessarias para quatro tabelas append-only e para a identidade rac_runtime; por proibicao expressa de migrations operacionais, nenhuma foi aplicada. A API ainda usa sa (agora via TLS com CA validada) e nao habilitou Rac:Sql:RequireProtectedRuntime; identidade dedicada so pode ser provisionada apos mudanca de schema autorizada. Tambem pendentes teste autenticado de sessao apos nova recreacao, evidencias de alertas externos, execucao natural do scheduler, renovacao/custodia independente do certificado, RPO/RTO e aceite formal. Nao marcar Etapa 02 como concluida nem declarar prontidao para dinheiro real.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
