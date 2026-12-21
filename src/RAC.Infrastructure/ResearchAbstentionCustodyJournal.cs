@@ -130,7 +130,20 @@ public static class ResearchAbstentionCustodyJournal
             throw new ArgumentException("Dedicated independent journal key required.");
         using var guard=Lock(journalDirectory);
         var state=ReadLocked(journalDirectory,journalKey,externalHead);
-        if(!File.Exists(PendingPath(journalDirectory))) return null;
+        if(!File.Exists(PendingPath(journalDirectory)))
+        {
+            // A lost intent is not evidence that recovery is complete. Reconcile both durable files
+            // even when no pending marker exists, under the normal journal/checkpoint lock order.
+            return ResearchAbstentionCheckpointStore.WithLockedRead<Receipt?>(checkpointDirectory,checkpointKey,checkpointFloor,now,current=>
+            {
+                var expectedVersion=state.LastEntry?.CheckpointVersion ?? checkpointFloor.Version;
+                var expectedHash=state.LastEntry?.CheckpointSha256 ?? checkpointFloor.EnvelopeSha256;
+                if(current.Version!=expectedVersion || !string.Equals(current.EnvelopeSha256,expectedHash,StringComparison.OrdinalIgnoreCase) ||
+                    (state.LastUtc is DateTimeOffset last && last>now))
+                    throw new InvalidDataException("Journal and checkpoint do not match; manual recovery required.");
+                return null;
+            });
+        }
         var intent=ReadPending(journalDirectory,journalKey);
         return ResearchAbstentionCheckpointStore.WithLockedRead(checkpointDirectory,checkpointKey,checkpointFloor,now,current=>
         {

@@ -181,6 +181,17 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
         Assert.Empty(output.ToString());
     }
 
+    [Fact]
+    public void Recovery_rejects_lost_intent_after_checkpoint_without_mutating_evidence()
+    {
+        Interrupt("AFTER_CHECKPOINT");
+        File.Delete(Path.Combine(dir,"custody.pending"));
+        var checkpoint=File.ReadAllBytes(Path.Combine(dir,"checkpoint.bin"));
+        Assert.Throws<InvalidDataException>(()=>Recover());
+        Assert.Equal(checkpoint,File.ReadAllBytes(Path.Combine(dir,"checkpoint.bin")));
+        Assert.False(File.Exists(Path.Combine(dir,"custody.pending")));
+    }
+
     private IConfiguration CustodyConfiguration(bool enabled=true)
     {
         var args=CliArgs("--forecast-custody-recover");
