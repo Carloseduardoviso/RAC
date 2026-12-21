@@ -37,6 +37,22 @@ public static class MasterRequirementProgress
             string basis=maturity=="SEM_MAPEAMENTO_TECNICO"
                 ? "Nao ha caminhos tecnicos mapeados; verificar historico e codigo antes de concluir ausencia de implementacao."
                 : "Caminhos declarados e validados no mapeamento, sem execucao de testes por requisito nem aceite independente.";
+            // Historical execution evidence is not proof of current behavior or acceptance.
+            if(a.id=="23.24" && b.codigo.Length>0 && b.testes.Length==24)
+            {
+                var evidence=Path.Combine(root,"docs","ETAPA-23-24-ABSTENCAO.md");
+                if(File.Exists(evidence))
+                {
+                    using var stream=File.OpenRead(evidence);
+                    var note=Encoding.UTF8.GetString(ImprovementBoundedFile.Read(stream));
+                    if(note.Contains("8a6f356bbe2d47711a7fb8b30c367cb7084b19d5",StringComparison.Ordinal) &&
+                       note.Contains("160/160 aprovados, zero falhas e zero ignorados; TEST_EXIT=0.",StringComparison.Ordinal))
+                    {
+                        maturity="EVIDENCIA_HISTORICA_DE_TESTES_EXECUTADOS";
+                        basis="Registro documental: 160 testes aprovados na revisao 8a6f356; nao comprova revisao atual nem aceite independente.";
+                    }
+                }
+            }
             return new ProgressItem(a.id,a.etapa,a.checklist,a.classificacao,
                 b.codigo,b.testes,a.evidencias.Select(e=>e.path)
                     .Distinct(StringComparer.OrdinalIgnoreCase)

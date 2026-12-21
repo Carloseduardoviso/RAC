@@ -5,6 +5,37 @@ namespace RAC.Tests;
 public sealed class MasterRequirementProgressTests
 {
     [Fact]
+    public void Historical_execution_evidence_never_grants_homologation()
+    {
+        var root=Directory.CreateTempSubdirectory("rac-progress-history-");
+        try
+        {
+            foreach(var dir in new[]{"docs","tools","tests"}) root.CreateSubdirectory(dir);
+            string P(string path)=>Path.Combine(root.FullName,path);
+            File.WriteAllText(P("docs/RAC-MASTER-INVENTARIO.md"),"- [ ] **23.24** Abstencao ([origem](SOURCE.md))");
+            File.WriteAllText(P("docs/SOURCE.md"),"Plano.");
+            File.WriteAllText(P("tools/Mapped.cs"),"public class Mapped {}");
+            var paths=Enumerable.Range(1,24).Select(i=>$"tests/Mapped{i}Tests.cs").ToArray();
+            foreach(var path in paths) File.WriteAllText(P(path),"public class MappedTests {}");
+            File.WriteAllText(P("docs/RAC-MASTER-MAPEAMENTO-TECNICO.json"),
+                System.Text.Json.JsonSerializer.Serialize(new {schemaVersion=1,politica="consultivo",
+                    mapeamentos=new[]{new {id="23.24",codigo=new[]{"tools/Mapped.cs"},testes=paths,limites="Sem homologacao"}}}));
+            var evidence=P("docs/ETAPA-23-24-ABSTENCAO.md");
+            Assert.Equal("CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",MasterRequirementProgress.Analyze(root.FullName).requisitos.Single().estado);
+            File.WriteAllText(evidence,"8a6f356bbe2d47711a7fb8b30c367cb7084b19d5\n160/160 aprovados, zero falhas e zero ignorados; TEST_EXIT=0.");
+            var report=MasterRequirementProgress.Analyze(root.FullName);
+            var item=Assert.Single(report.requisitos);
+            Assert.Equal("EVIDENCIA_HISTORICA_DE_TESTES_EXECUTADOS",item.estado);
+            Assert.False(item.homologado);
+            Assert.True(item.requerRevisaoHumana);
+            Assert.Equal(0,report.homologados);
+            File.WriteAllText(evidence,"TEST_EXIT=1");
+            Assert.Equal("CODIGO_E_TESTES_MAPEADOS_NAO_VERIFICADOS",MasterRequirementProgress.Analyze(root.FullName).requisitos.Single().estado);
+        }
+        finally {root.Delete(true);}
+    }
+
+    [Fact]
     public void Progress_does_not_turn_checkboxes_or_mappings_into_homologation()
     {
         var root=Directory.CreateTempSubdirectory("rac-progress-");
