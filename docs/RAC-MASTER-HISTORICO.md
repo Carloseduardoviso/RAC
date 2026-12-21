@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3079.
+Documentos: 215; registros extraidos: 3082.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -165,6 +165,9 @@ Documentos: 215; registros extraidos: 3079.
 - L239: ## Preflight de permissoes efetivas SQL - 2026-12-21
 - L241: - Ensaio integrado LocalDB descartavel e testes de segredo: 14 aprovados, zero falhas/ignorados (processo 26160), TRX SHA-256 084E218653F083773FB475D918942376BE136DE8B0952E5872109DDDC4C33EA6. Aceitou identidade restrita, rejeitou administrador e identidade com db_ddladmin. Configuracao legada fica inalterada enquanto modo protegido estiver desativado.
 - L242: - Verificacao cobre o perfil conhecido, nao e auditoria exaustiva de todas as permissoes de servidor, esquemas ou objetos. Ainda requer login dedicado real, TLS confiavel e teste integrado de startup com arquivo protegido no container. Nao houve mudanca operacional, nenhuma migration no banco em uso ou ordem financeira.
+- L244: ## Ensaio SQL TLS com CA confiavel e login dedicado - 2026-12-21
+- L245: - Teste em SQL Server 2022 Docker descartavel com rede interna sem portas publicadas e sem volumes operacionais. Certificados e login exclusivamente sinteticos. OpenSSL validou cadeia e hostname. sqlcmd ODBC 18 conectou com Encrypt habilitado e sem TrustServerCertificate; consulta SELECT pelo login sintetico de acesso restrito aprovada; cliente sem CA confiavel rejeitado por erro de certificado/SSL.
+- L248: - Resultado comprova conexao TLS pelo cliente sqlcmd e login sintetico, nao a conexao SqlClient da API com certificado/login operacionais ou o perfil completo rac_runtime pela rede. Provisionamento real, cadeia CA na imagem da API, validacao operacional de sessao e cutover autorizado continuam pendentes. Nenhuma ordem financeira ou migration operacional executada.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
