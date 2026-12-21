@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3076.
+Documentos: 215; registros extraidos: 3079.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -162,6 +162,9 @@ Documentos: 215; registros extraidos: 3076.
 - L234: - Ensaio real LocalDB descartavel (processo 30488): 1 teste de integracao aprovado, zero falhas/ignorados, TRX SHA-256 4AF4CC0DA12102287A4E9A2C8564EDDA5B316B9873E03EEA02FBD8EA406545ED. Aplicacao idempotente do script, EXECUTE AS USER de identidade sem login, EF GetAppliedMigrations/GetPendingMigrations e leitura de checkpoint aprovados.
 - L236: - Migrations ocorreram apenas no banco descartavel LocalDB criado pelo teste e removido no finally. Perfil SQL operacional, usuario/login dedicado, cadeia TLS e permissao de segredo nao alterados. Ensaio nao comprova conexao de rede com o login dedicado nem cold start completo da API.
 - L237: - Gate 02.17 segue aberto; antes do cutover aplicar perfil por administrador autorizado no banco explicitamente selecionado, validar identidade real e acesso TLS, depois smoke test da API sem migrations operacionais.
+- L239: ## Preflight de permissoes efetivas SQL - 2026-12-21
+- L241: - Ensaio integrado LocalDB descartavel e testes de segredo: 14 aprovados, zero falhas/ignorados (processo 26160), TRX SHA-256 084E218653F083773FB475D918942376BE136DE8B0952E5872109DDDC4C33EA6. Aceitou identidade restrita, rejeitou administrador e identidade com db_ddladmin. Configuracao legada fica inalterada enquanto modo protegido estiver desativado.
+- L242: - Verificacao cobre o perfil conhecido, nao e auditoria exaustiva de todas as permissoes de servidor, esquemas ou objetos. Ainda requer login dedicado real, TLS confiavel e teste integrado de startup com arquivo protegido no container. Nao houve mudanca operacional, nenhuma migration no banco em uso ou ordem financeira.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 

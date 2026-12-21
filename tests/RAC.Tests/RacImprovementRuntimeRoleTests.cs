@@ -30,12 +30,15 @@ public sealed class RacImprovementRuntimeRoleTests
             command.CommandText = script;
             await command.ExecuteNonQueryAsync(ct);
             await command.ExecuteNonQueryAsync(ct); // idempotent
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                RacSqlRuntimePermissionProbe.ValidateOpenConnectionAsync(sql, ct));
             command.CommandText = "CREATE USER rac_role_probe WITHOUT LOGIN; ALTER ROLE rac_runtime ADD MEMBER rac_role_probe;";
             await command.ExecuteNonQueryAsync(ct);
             command.CommandText = "EXECUTE AS USER = 'rac_role_probe';";
             await command.ExecuteNonQueryAsync(ct);
             try
             {
+                await RacSqlRuntimePermissionProbe.ValidateOpenConnectionAsync(sql, ct);
                 // Execute the same EF migration-history check used by the runtime API.
                 var restrictedOptions = new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(sql).Options;
                 await using (var restricted = new RacDbContext(restrictedOptions))
@@ -78,6 +81,20 @@ public sealed class RacImprovementRuntimeRoleTests
             finally
             {
                 command.Parameters.Clear();
+                command.CommandText = "REVERT;";
+                await command.ExecuteNonQueryAsync(CancellationToken.None);
+            }
+
+            // A known overprivileged identity must fail even if it also belongs to rac_runtime.
+            command.CommandText = "ALTER ROLE db_ddladmin ADD MEMBER rac_role_probe; EXECUTE AS USER = 'rac_role_probe';";
+            await command.ExecuteNonQueryAsync(ct);
+            try
+            {
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    RacSqlRuntimePermissionProbe.ValidateOpenConnectionAsync(sql, ct));
+            }
+            finally
+            {
                 command.CommandText = "REVERT;";
                 await command.ExecuteNonQueryAsync(CancellationToken.None);
             }

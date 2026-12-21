@@ -10,12 +10,16 @@ using RAC.Domain;
 using RAC.Application;
 
 var builder = WebApplication.CreateBuilder(args);
-var racConnection = builder.Configuration.GetValue<bool>("Rac:Sql:RequireProtectedRuntime")
+var requireProtectedSql = builder.Configuration.GetValue<bool>("Rac:Sql:RequireProtectedRuntime");
+var racConnection = requireProtectedSql
     ? RacSqlConnectionSecret.ReadProtectedRuntime()
     : RacSqlConnectionSecret.Read()
     ?? builder.Configuration.GetConnectionString("RAC");
 if (string.IsNullOrWhiteSpace(racConnection))
     throw new InvalidOperationException("RAC requer conexÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o SQL Server configurada; execuÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o bloqueada.");
+
+if (requireProtectedSql)
+    await RacSqlRuntimePermissionProbe.ValidateAsync(racConnection);
 
 builder.Services.AddDbContextFactory<RacDbContext>(options => options.UseSqlServer(racConnection));
 builder.Services.AddRacAuthentication(builder.Environment.IsDevelopment());
