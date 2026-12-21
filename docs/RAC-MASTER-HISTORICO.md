@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3050.
+Documentos: 215; registros extraidos: 3055.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -48,6 +48,11 @@ Documentos: 215; registros extraidos: 3050.
 - L9: - 28 testes selecionados aprovados, zero falhas e ignorados.
 - L11: ## Evidencias TRX
 - L16: ## Limites
+- L19: ## Encerramento do checklist tecnico de revisao
+- L20: - Regressao Release: 1352 testes, 1346 aprovados, 6 ignorados, zero falhas; exit 0; 4m33s.
+- L22: - foundation-simulator.trx: 15 aprovados, zero falhas; SHA256 3D9071AC4A5E84FD2EEAEF3E5E1D600C6D1685CA1433414BABFA07725542C2B7
+- L23: - Frontend: 33 testes, 31 aprovados, 2 ignorados, zero falhas; exit 0.
+- L25: - Checklist tecnico de revisao concluido (14/14). Escopo historico original numerado nao recuperado; aceite independente, testes ignorados e homologacao integral permanecem abertos. Sem operacoes reais.
 
 ## [docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md](../docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md)
 

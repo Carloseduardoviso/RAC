@@ -248,3 +248,6 @@ MasterProjectCoverage cruza projetos historicos, RAC.slnx e descoberta recursiva
 
 ## Revisao tecnica da etapa 01 - 2026-12-21
 Evidencias: [Fundacao](ETAPA-01-FUNDACAO-REVISAO.md), baseline b2dbf055, 10 projetos compilados e 28 testes selecionados aprovados. Docker Compose principal validado estaticamente e SQL LocalDB descartavel aprovado. Estado parcial: reconciliacao historica, regressao completa e aceite independente pendentes. Sem autorizacao financeira.
+
+## Encerramento tecnico da revisao da etapa 01 - 2026-12-21
+Checklist de revisao tecnica 14/14 concluido: regressao 1346 aprovados, 6 ignorados, zero falhas; frontend 31 aprovados, 2 ignorados, zero falhas. Evidencias em [ETAPA-01-FUNDACAO-REVISAO.md](ETAPA-01-FUNDACAO-REVISAO.md). Homologacao integral e aceite independente pendentes; escopo historico original nao recuperado.
