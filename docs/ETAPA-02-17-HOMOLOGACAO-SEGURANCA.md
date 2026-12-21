@@ -207,3 +207,9 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 - Backup agendado: 36892736 bytes, SHA-256 8CD7765F01A48C119F14416233DC1F30EE4ECD00D1FA8A6A72EB8884439F60EB; monitor confirmou HMAC e descriptografia AES.
 - Onze backups antigos e respectivos hashes preservados localmente antes da retomada da retencao de 14 dias.
 - Pendencias: causa historica das falhas nao comprovada, execucao no horario natural ainda nao observada, dependencia de sessao interativa e Docker Desktop, backup externo e homologacao integral. Nenhuma ordem financeira executada.
+
+## Ensaio de migracao e rollback DataProtection - 2026-12-21
+- Testes isolados RacDataProtectionTests: 6 aprovados, zero falhas ou ignorados, processo 10268, exit 0. TRX SHA-256 2DF65AF2397DF36333A6428036531EF496556BEDE7587153F715DA962079E527.
+- Novo teste comprova que o overlay nao altera a chave legada; um ring novo criptografado rejeita a sessao antiga, preserva a nova sessao entre provedores e permite rollback com o ring original (que rejeita a nova sessao). Certificados e dados exclusivamente sinteticos.
+- API operacional healthy, projeto rac-isolated com overlay de persistencia de chaves; overlay de criptografia nao ativo. A validacao operacional de sessao, armazenamento protegido do certificado e cutover autorizado ainda pendentes. Nenhuma recriacao, mudanca de chaves operacionais ou operacao financeira foi realizada.
+- Etapa 02.17 permanece aberta; a evidencia suplementar nao substitui homologacao operacional.

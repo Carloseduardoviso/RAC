@@ -123,6 +123,65 @@ public sealed class RacDataProtectionTests
     }
 
     [Fact]
+    public void Fresh_encrypted_ring_invalidates_old_session_and_preserves_rollback()
+    {
+        var dir = Directory.CreateTempSubdirectory("rac-dp-migration-");
+        try
+        {
+            using var rsa = RSA.Create(2048);
+            var request = new CertificateRequest("CN=RAC synthetic migration", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            using var cert = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddDays(1));
+            var path = Path.Combine(dir.FullName, "synthetic.pfx");
+            File.WriteAllBytes(path, cert.Export(X509ContentType.Pfx));
+            var oldRing = dir.CreateSubdirectory("old");
+            var newRing = dir.CreateSubdirectory("new");
+            ServiceProvider Build(DirectoryInfo ring, bool encrypt)
+            {
+                var services = new ServiceCollection();
+                services.AddLogging();
+                services.AddDataProtection().PersistKeysToFileSystem(ring).SetApplicationName("RAC migration test");
+                if (encrypt)
+                {
+                    var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>
+                    {
+                        ["Rac:DataProtection:RequireEncryption"] = "true",
+                        ["Rac:DataProtection:CertificatePath"] = path
+                    }).Build();
+                    RacDataProtection.Configure(services, config);
+                }
+                return services.BuildServiceProvider();
+            }
+            string oldSession;
+            using (var legacy = Build(oldRing, false))
+                oldSession = legacy.GetRequiredService<IDataProtectionProvider>().CreateProtector("session").Protect("old session");
+            var oldFile = Assert.Single(oldRing.GetFiles("key-*.xml"));
+            var originalHash = SHA256.HashData(File.ReadAllBytes(oldFile.FullName));
+            Assert.DoesNotContain("encryptedSecret", File.ReadAllText(oldFile.FullName));
+            using (var overlay = Build(oldRing, true))
+                Assert.Equal("old session", overlay.GetRequiredService<IDataProtectionProvider>().CreateProtector("session").Unprotect(oldSession));
+            Assert.Equal(originalHash, SHA256.HashData(File.ReadAllBytes(oldFile.FullName)));
+            string newSession;
+            using (var fresh = Build(newRing, true))
+            {
+                var protector = fresh.GetRequiredService<IDataProtectionProvider>().CreateProtector("session");
+                newSession = protector.Protect("new session");
+                Assert.ThrowsAny<CryptographicException>(() => protector.Unprotect(oldSession));
+            }
+            Assert.All(newRing.GetFiles("key-*.xml"), file => Assert.Contains("encryptedSecret", File.ReadAllText(file.FullName)));
+            using (var restarted = Build(newRing, true))
+                Assert.Equal("new session", restarted.GetRequiredService<IDataProtectionProvider>().CreateProtector("session").Unprotect(newSession));
+            using (var rollback = Build(oldRing, false))
+            {
+                var protector = rollback.GetRequiredService<IDataProtectionProvider>().CreateProtector("session");
+                Assert.Equal("old session", protector.Unprotect(oldSession));
+                Assert.ThrowsAny<CryptographicException>(() => protector.Unprotect(newSession));
+            }
+            Assert.Equal(originalHash, SHA256.HashData(File.ReadAllBytes(oldFile.FullName)));
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public void Encrypted_keys_survive_provider_restart()
     {
         var dir = Directory.CreateTempSubdirectory("rac-dp-test-");

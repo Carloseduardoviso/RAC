@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3059.
+Documentos: 215; registros extraidos: 3064.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -145,6 +145,11 @@ Documentos: 215; registros extraidos: 3059.
 - L204: - Backup manual criptografado: 36421696 bytes, SHA-256 DC2AA09870FBB482E812497A5B733A7797AC96D546C1E96B61D3F2894F06D37F; RESTORE VERIFYONLY aprovado.
 - L205: - Restauracao isolada: 54 tabelas, 24834 paginas, DBCC CHECKDB aprovado, banco temporario removido.
 - L209: - Pendencias: causa historica das falhas nao comprovada, execucao no horario natural ainda nao observada, dependencia de sessao interativa e Docker Desktop, backup externo e homologacao integral. Nenhuma ordem financeira executada.
+- L211: ## Ensaio de migracao e rollback DataProtection - 2026-12-21
+- L212: - Testes isolados RacDataProtectionTests: 6 aprovados, zero falhas ou ignorados, processo 10268, exit 0. TRX SHA-256 2DF65AF2397DF36333A6428036531EF496556BEDE7587153F715DA962079E527.
+- L213: - Novo teste comprova que o overlay nao altera a chave legada; um ring novo criptografado rejeita a sessao antiga, preserva a nova sessao entre provedores e permite rollback com o ring original (que rejeita a nova sessao). Certificados e dados exclusivamente sinteticos.
+- L214: - API operacional healthy, projeto rac-isolated com overlay de persistencia de chaves; overlay de criptografia nao ativo. A validacao operacional de sessao, armazenamento protegido do certificado e cutover autorizado ainda pendentes. Nenhuma recriacao, mudanca de chaves operacionais ou operacao financeira foi realizada.
+- L215: - Etapa 02.17 permanece aberta; a evidencia suplementar nao substitui homologacao operacional.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
