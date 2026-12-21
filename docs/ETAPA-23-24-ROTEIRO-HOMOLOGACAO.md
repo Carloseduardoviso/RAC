@@ -37,3 +37,6 @@ Revisao afdced7c12735fe28630be3560e5d211c4abf96e: 127/127 testes aprovados, zero
 
 ## H07 - regressao de restauracao (21/12/2026)
 Teste Restored_custody_backup_requires_external_floor_and_preserves_head: 1/1 aprovado, TEST_EXIT=0, 27,65 s totais, base 11c86705. Copia de arquivos sinteticos, preservacao do head e checkpoint, rejeicao de backup antigo por ancora externa e ausencia de autorizacao financeira. Nao equivale a restauracao integral nem aceite independente.
+
+## H06 - preparacao do ensaio fisico
+Estado: NAO EXECUTADO. Usar equipamento descartavel autorizado, sem conexao a corretora ou servicos compartilhados. Registrar revisao, tipo de armazenamento, politica de cache, backup e ancora externa antes do ensaio. Definir limites RTO/RPO com o custodiante antes da interrupcao. Apos religamento, medir tempo ate leitura autenticada ou bloqueio seguro; comparar checkpoint e head com ancora externa, preservar evidencias e registrar perdas. Qualquer divergencia impede aceite. A simulacao de excecao dos testes H04/H05 nao comprova durabilidade fisica. Nao interromper DESKTOP-MI73RHO.
