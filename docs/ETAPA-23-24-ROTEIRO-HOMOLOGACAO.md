@@ -34,3 +34,6 @@ neste roteiro. Homologado=false ate decisao independente documentada.
 ## Evidencia automatizada - 21/12/2026
 
 Revisao afdced7c12735fe28630be3560e5d211c4abf96e: 127/127 testes aprovados, zero falhas e ignorados, TEST_EXIT=0. Oito projetos compilados em worktree isolada; 50,88 s totais. Relatorio local acceptance-2324.trx, SHA256: B989007527D2B86D9A6E97422542687F78F9F76099F771AC4C848A30F19B0507. Filtro ResearchAbstention ou ResearchCustody. Evidencia de regressao, nao execucao formal dos casos H01-H07 nem aceite independente.
+
+## H07 - regressao de restauracao (21/12/2026)
+Teste Restored_custody_backup_requires_external_floor_and_preserves_head: 1/1 aprovado, TEST_EXIT=0, 27,65 s totais, base 11c86705. Copia de arquivos sinteticos, preservacao do head e checkpoint, rejeicao de backup antigo por ancora externa e ausencia de autorizacao financeira. Nao equivale a restauracao integral nem aceite independente.
