@@ -13,12 +13,18 @@ function Write-MonitorLog([string]$Level,[string]$Message) {
 }
 try {
     $task = Get-ScheduledTask -TaskName $BackupTaskName -ErrorAction Stop
+    if ([string]$task.State -eq 'Disabled') { throw 'Backup task is disabled' }
     $info = Get-ScheduledTaskInfo -TaskName $BackupTaskName -ErrorAction Stop
     if ($info.LastTaskResult -ne 0) { throw "Backup task result is $($info.LastTaskResult)" }
+    $now = [DateTime]::UtcNow
+    $lastRun = $info.LastRunTime.ToUniversalTime()
+    if ($lastRun -gt $now.AddMinutes(5)) { throw 'Backup task last run is in the future' }
+    if ($lastRun -lt $now.AddHours(-$MaxBackupAgeHours)) { throw 'Backup task last run is stale' }
     $latest = Get-ChildItem -LiteralPath $BackupDirectory -Filter 'RAC-RAC_Isolated-*.bak.enc' -File |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $latest) { throw 'No RAC SQL backup file found' }
-    if ($latest.LastWriteTime -lt (Get-Date).AddHours(-$MaxBackupAgeHours)) { throw "Latest backup is older than $MaxBackupAgeHours hours: $($latest.Name)" }
+    if ($latest.LastWriteTimeUtc -gt $now.AddMinutes(5)) { throw 'Latest backup timestamp is in the future' }
+    if ($latest.LastWriteTimeUtc -lt $now.AddHours(-$MaxBackupAgeHours)) { throw "Latest backup is older than $MaxBackupAgeHours hours: $($latest.Name)" }
     if ($latest.Length -le 0) { throw "Backup file is empty: $($latest.Name)" }
     $hashFile = "$($latest.FullName).sha256"
     if (-not (Test-Path -LiteralPath $hashFile)) { throw "SHA-256 sidecar missing: $hashFile" }

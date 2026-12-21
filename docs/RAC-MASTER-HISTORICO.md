@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3064.
+Documentos: 215; registros extraidos: 3068.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -150,6 +150,10 @@ Documentos: 215; registros extraidos: 3064.
 - L213: - Novo teste comprova que o overlay nao altera a chave legada; um ring novo criptografado rejeita a sessao antiga, preserva a nova sessao entre provedores e permite rollback com o ring original (que rejeita a nova sessao). Certificados e dados exclusivamente sinteticos.
 - L214: - API operacional healthy, projeto rac-isolated com overlay de persistencia de chaves; overlay de criptografia nao ativo. A validacao operacional de sessao, armazenamento protegido do certificado e cutover autorizado ainda pendentes. Nenhuma recriacao, mudanca de chaves operacionais ou operacao financeira foi realizada.
 - L215: - Etapa 02.17 permanece aberta; a evidencia suplementar nao substitui homologacao operacional.
+- L217: ## Monitoramento de backup e medicao de recuperacao - 2026-12-21
+- L219: - Testes isolados (processo 32668): 13 aprovados, zero falhas ou ignorados, TRX SHA-256 4EE482F8857912E94F84A6C84BC008D1A693DC81FDD2D737950CF2355BF07524. Seis cenarios novos; scheduler e criptografia simulados nos testes negativos.
+- L221: - Restauracao temporaria do mesmo backup: 25154 paginas, 54 tabelas, DBCC CHECKDB aprovado, TestnetOrders=0, banco temporario removido (DB_ID NULL). Duracao medida de toda a rotina local 4,177 s, incluindo verificacao, restauracao e limpeza; SQL RESTORE 0,777 s. Idade do arquivo no inicio 5,761 h (proxy de idade do backup, nao RPO garantido). Data/hora UTC 2026-12-21T20:23:00Z.
+- L222: - Alvos propostos, ainda nao homologados: RPO 24h para backup diario e RTO 60 min para restauracao completa da simulacao local. O limite de alerta de 30h e tolerancia operacional, nao uma garantia de RPO. Ensaio no mesmo host nao mede recuperacao apos perda do host, nem tempo de recuperacao do servico inteiro. Confirmacao de objetivos, teste integrado com checkpoint, bloqueios, autenticacao e recuperacao de servicos, execucao natural do scheduler, alertas externos e demais gates permanecem abertos.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 

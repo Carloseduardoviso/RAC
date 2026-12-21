@@ -16,6 +16,12 @@ public sealed class RacBackupMonitorTests
     // All task and crypto calls are replaced in the child PowerShell process.
     // Real SHA256 comparison and the real monitor control flow are exercised.
     [Theory]
+    [InlineData("disabled", "Backup task is disabled")]
+    [InlineData("failed-task", "Backup task result is 1")]
+    [InlineData("stale-task", "Backup task last run is stale")]
+    [InlineData("future-task", "Backup task last run is in the future")]
+    [InlineData("future-backup", "Latest backup timestamp is in the future")]
+    [InlineData("stale-backup", "Latest backup is older than")]
     [InlineData("missing", "SHA-256 sidecar missing")]
     [InlineData("directory", "Invalid SHA-256 sidecar size or type")]
     [InlineData("oversized", "Invalid SHA-256 sidecar size or type")]
@@ -32,6 +38,8 @@ public sealed class RacBackupMonitorTests
         {
             var backup = Path.Combine(directory, "RAC-RAC_Isolated-synthetic.bak.enc");
             await File.WriteAllTextAsync(backup, "Synthetic ciphertext, not a real backup");
+            if (scenario == "future-backup") File.SetLastWriteTimeUtc(backup, DateTime.UtcNow.AddHours(1));
+            if (scenario == "stale-backup") File.SetLastWriteTimeUtc(backup, DateTime.UtcNow.AddHours(-31));
             var sidecar = backup + ".sha256";
             switch (scenario)
             {
@@ -50,10 +58,24 @@ public sealed class RacBackupMonitorTests
                 CreateNoWindow = true
             };
             start.Environment["RAC_MONITOR_TEST_SCRIPT"] = Script();
+            start.Environment["RAC_MONITOR_TEST_SCENARIO"] = scenario;
             start.Environment["RAC_MONITOR_TEST_DIRECTORY"] = directory;
             foreach (var arg in new[] { "-NoProfile", "-NonInteractive", "-Command", """
-                function Get-ScheduledTask { param($TaskName) [pscustomobject]@{ Name = 'synthetic' } }
-                function Get-ScheduledTaskInfo { param($TaskName) [pscustomobject]@{ LastTaskResult = 0 } }
+                function Get-ScheduledTask {
+                    param($TaskName)
+                    $state = if ($env:RAC_MONITOR_TEST_SCENARIO -eq 'disabled') { 'Disabled' } else { 'Ready' }
+                    [pscustomobject]@{ Name = 'synthetic'; State = $state }
+                }
+                function Get-ScheduledTaskInfo {
+                    param($TaskName)
+                    $result = if ($env:RAC_MONITOR_TEST_SCENARIO -eq 'failed-task') { 1 } else { 0 }
+                    $last = switch ($env:RAC_MONITOR_TEST_SCENARIO) {
+                        'stale-task' { (Get-Date).AddHours(-31) }
+                        'future-task' { (Get-Date).AddHours(1) }
+                        default { Get-Date }
+                    }
+                    [pscustomobject]@{ LastTaskResult = $result; LastRunTime = $last }
+                }
                 function Import-Module { param($Name, [switch]$Force) throw 'SYNTHETIC_CRYPTO_GATE' }
                 & $env:RAC_MONITOR_TEST_SCRIPT -BackupDirectory $env:RAC_MONITOR_TEST_DIRECTORY -BackupTaskName 'RAC-SYNTHETIC-ONLY'
                 exit $LASTEXITCODE
