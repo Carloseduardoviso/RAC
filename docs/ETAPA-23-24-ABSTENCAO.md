@@ -474,3 +474,11 @@ Commit e78d30c: reconcilia journal e checkpoint sob lock mesmo sem
 marcador pendente. Divergencia bloqueia recuperacao manualmente; teste
 de regressao preserva checkpoint. 22 testes direcionados aprovados,
 zero falhas, em worktree isolada. Homologacao externa permanece pendente.
+
+### Validacao integrada - 21/12/2026
+
+- Referencia: 8a6f356bbe2d47711a7fb8b30c367cb7084b19d5.
+- Filtro derivado dos 24 arquivos de testes mapeados no requisito 23.24.
+- Resultado: 160/160 aprovados, zero falhas e zero ignorados; TEST_EXIT=0.
+- Oito projetos compilados em worktree isolada; duracao total 47,29 s.
+- Evidencia tecnica automatizada, sem aceite independente ou homologacao definitiva.
