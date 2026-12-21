@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3089.
+Documentos: 215; registros extraidos: 3094.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -175,6 +175,11 @@ Documentos: 215; registros extraidos: 3089.
 - L257: - tools/Test-RacSecretAcl.ps1 -Path <arquivo> inspeciona somente metadados de ACL do arquivo e da pasta imediata; exige DACL protegida, proprietario aprovado, sem ACE Allow para SIDs fora do usuario atual, SYSTEM e Administradores locais, e rejeita reparse points no caminho. Nao le nem altera o conteudo ou ACL.
 - L258: - Ensaio Windows sintetico real tools/Test-RacSecretAclSynthetic.ps1 -Execute (processo 3908, exit 0, log SHA-256 2E02840F9827182804307A677A1C1717CE5AEAF04FF05808AFDA9DC022D673F0): cinco cenarios aprovados (heranca rejeitada; ACL restrita aceita; Everyone no arquivo rejeitado; Everyone na pasta rejeitado; ACL sintetica restaurada aceita). Artefatos sinteticos removidos.
 - L259: - O verificador e conservador e nao comprova acessos efetivos completos, permissao de todos os ancestrais, acesso Docker/UID nem privilegios de outros usuarios. Arquivo compose.env operacional nao localizado nos caminhos RAC consultados; ACL operacional e armazenamento protegido continuam pendentes. Nenhum segredo existente foi aberto, alterado ou transferido.
+- L261: ## Cutover autorizado de DataProtection criptografado - 2026-12-21
+- L263: - Identificado compose.env em %LOCALAPPDATA%/RAC-Isolated; ACL protegida mas CodexSandboxUsers ainda possui ReadAndExecute; nenhum conteudo exibido ou ACL alterada. Nova pasta separada dp-protected-37640362ecf8 com ACL restrita ao usuario atual; PFX e senha de arquivo validados por Test-RacSecretAcl, legiveis pelo UID 1654 somente nos mounts dedicados readonly. Certificado RSA 3072, validade 365 dias, renovacao operacional ainda pendente.
+- L264: - Backup da chave original (1 XML) protegido com DPAPI CurrentUser, recuperado e comparado por SHA-256 sem exibir segredo. Volume original rac-isolated_api-dpkeys preservado, sem alteracao. Primeira preparacao falhou por quoting da expressao shell (processo 25604), artefatos removidos; preparacao repetida aprovada processo 15860 exit 0.
+- L265: - Teste offline com certificado efetivo e fonte RacDataProtection da revisao da imagem em uso: primeira compilacao isolada falhou por implicit usings do SDK (23628); segunda aprovada (2220, exit 0), chave XML cifrada e recuperacao entre dois processos, UID 1654, volume descartavel removido. Nenhuma chave operacional exibida.
+- L268: - Pendentes: login autenticado e persistencia da sessao real apos recriacao; renovacao/escrow independente do certificado e recuperacao em outro host (offsite deferido); corrigir ACL de compose.env; demais gates 02.17. Nao homologar producao. Nenhuma migration operacional nem ordem executada.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
