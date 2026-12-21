@@ -99,6 +99,17 @@ Data: 2026-12-21. Fonte: RAC-MASTER-PROGRESSO.json, RAC-MASTER-LACUNAS.json, inv
 - Resultado: 12 testes aprovados, zero falhas, zero ignorados; evidencia de preflight, persistencia das declaracoes e rejeicoes, nao de homologacao de ponta a ponta.
 - Estado do requisito 08.16.15: PARCIAL. Proxima verificacao: integracao autenticada entre declaracoes verificadas, decisao independente e provisionamento, em SQL/PAPER isolado, sem ativar negociacao. Nenhum checklist alterado.
 
+## Auditoria cruzada de aprovacao e provisionamento - 2026-12-21
+- Requisito: 08.16.15, ainda PARCIAL. Verificacao exclusivamente no codigo da branch main, sem mutacao de contas ou liberacao financeira.
+- RacOrganizationHumanApprovalStore.RecordAsync persiste declaracoes com usuario RAC autenticado, papel conferido, hash canonico da proposta, transacao serializavel e status DECLARED_UNVERIFIED; retorna RegistrationAuthorized=false e TradingAuthorized=false.
+- RacOrganizationHumanApprovalPreflight.Evaluate limita-se a ReadyForIndependentVerification e retorna RegistrationAuthorized=false e TradingAuthorized=false.
+- RacOrganizationProvisioningStore.RegisterWithinPersistedPolicyAsync verifica budget, politica temporal, demanda, supervisor, capacidade e limites SQL, mas nao aceita principal autenticado, recibos de declaracoes nem consulta OrganizationHumanApprovals neste metodo.
+- Busca dirigida em src/RAC.Api, src/RAC.Application e src/RAC.Infrastructure nao identificou chamada efetiva ao preflight/armazenamento humano conectada ao provisionamento protegido; isto evidencia falta de ligacao no caminho inspecionado, nao prova inexistencia de integracoes externas.
+- Risco funcional: caminho isolado de registro de proposta e trilha de declaracoes independentes nao constituem aprovacao humana efetivada, mesmo se ambos os testes unitarios forem aprovados.
+- Regressao isolada: RacOrganizationGuardedProvisioningSqlTests, RacOrganizationHumanApprovalStoreSqlTests e RacOrganizationHumanApprovalPreflightTests; .NET 10 --no-restore. Resultado: 5 testes aprovados, 0 falhas, 0 ignorados.
+- Pendencia de aceite: autenticar e verificar origem de evidencias por papeis independentes, revalidar vinculacao de proposta e decidir bloqueio em transacao antes de qualquer provisionamento autorizado. A implantacao desse fluxo nao foi efetuada nesta auditoria.
+- Nenhum checklist, autorizacao de negociacao real, configuracao de seguranca ou banco operacional alterado.
+
 ## Proxima sequencia
 1. Auditar 08.16.13 a 08.16.23 por criterio de aceite e evidencias especificas, sem aprovar por inferencia.
 2. Conferir integracoes, persistencia, autorizacao e dependencias pendentes.
