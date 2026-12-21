@@ -1,4 +1,4 @@
-﻿# RAC - Etapa 23.24: abstencao de decisoes de pesquisa
+# RAC - Etapa 23.24: abstencao de decisoes de pesquisa
 
 Implementacao parcial: src/RAC.Application/ResearchDecisionAbstention.cs.
 Testes: tests/RAC.Tests/ResearchDecisionAbstentionTests.cs.
@@ -467,3 +467,10 @@ chaves de producao, habilitar endpoint ou assinar evidencias operacionais
 sem autorizacao e responsabilidades definidas. A evidencia independente
 deve registrar autoridade, escopo, checkpoint, instante, resultado e
 decisionamento humano; assinatura tecnica nao equivale a esse aceite.
+
+### 21/12/2026 - Recuperacao sem marcador de intencao
+
+Commit e78d30c: reconcilia journal e checkpoint sob lock mesmo sem
+marcador pendente. Divergencia bloqueia recuperacao manualmente; teste
+de regressao preserva checkpoint. 22 testes direcionados aprovados,
+zero falhas, em worktree isolada. Homologacao externa permanece pendente.
