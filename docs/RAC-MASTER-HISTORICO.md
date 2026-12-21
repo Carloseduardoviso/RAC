@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3055.
+Documentos: 215; registros extraidos: 3059.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -141,6 +141,10 @@ Documentos: 215; registros extraidos: 3055.
 - L194: - Modulo aceita destino de restauracao opcional sem sobrescrita. Rotina de ensaio ainda nao empacotada em script dedicado. Offsite deferido; producao nao homologada.
 - L198: ## Persistencia de chaves no host 080001325ADPLAN - 2026-12-03
 - L201: - Sessao autenticada apos recriacao e criptografia em repouso ainda pendentes. Nenhuma senha registrada no repositorio.
+- L203: ## Revalidacao de backup e recuperacao - 2026-12-21
+- L204: - Backup manual criptografado: 36421696 bytes, SHA-256 DC2AA09870FBB482E812497A5B733A7797AC96D546C1E96B61D3F2894F06D37F; RESTORE VERIFYONLY aprovado.
+- L205: - Restauracao isolada: 54 tabelas, 24834 paginas, DBCC CHECKDB aprovado, banco temporario removido.
+- L209: - Pendencias: causa historica das falhas nao comprovada, execucao no horario natural ainda nao observada, dependencia de sessao interativa e Docker Desktop, backup externo e homologacao integral. Nenhuma ordem financeira executada.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 

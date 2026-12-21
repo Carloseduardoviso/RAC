@@ -251,3 +251,6 @@ Evidencias: [Fundacao](ETAPA-01-FUNDACAO-REVISAO.md), baseline b2dbf055, 10 proj
 
 ## Encerramento tecnico da revisao da etapa 01 - 2026-12-21
 Checklist de revisao tecnica 14/14 concluido: regressao 1346 aprovados, 6 ignorados, zero falhas; frontend 31 aprovados, 2 ignorados, zero falhas. Evidencias em [ETAPA-01-FUNDACAO-REVISAO.md](ETAPA-01-FUNDACAO-REVISAO.md). Homologacao integral e aceite independente pendentes; escopo historico original nao recuperado.
+
+## Revalidacao da etapa 02.17 - 2026-12-21
+Backup local, restauracao isolada e tarefas agendadas aprovados em execucao controlada. Homologacao integral permanece aberta. Evidencias: [ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md](ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md).

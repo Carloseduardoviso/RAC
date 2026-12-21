@@ -199,3 +199,11 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 - Chave original migrada para volume externo rac-isolated_api-dpkeys; UID/GID 1654, diretorio 700, arquivo 600. SHA256 identico antes/depois.
 - API recriada isoladamente com overlays de chaves e rede egress existente; nove containers online, API HTTP 200, simulacao local, ordens reais e Testnet desabilitadas.
 - Sessao autenticada apos recriacao e criptografia em repouso ainda pendentes. Nenhuma senha registrada no repositorio.
+
+## Revalidacao de backup e recuperacao - 2026-12-21
+- Backup manual criptografado: 36421696 bytes, SHA-256 DC2AA09870FBB482E812497A5B733A7797AC96D546C1E96B61D3F2894F06D37F; RESTORE VERIFYONLY aprovado.
+- Restauracao isolada: 54 tabelas, 24834 paginas, DBCC CHECKDB aprovado, banco temporario removido.
+- Tarefas RAC-SQL-Backup-Daily e RAC-SQL-Backup-Monitor reativadas; execucoes iniciadas manualmente pelo agendador as 10:37, ambas com retorno 0.
+- Backup agendado: 36892736 bytes, SHA-256 8CD7765F01A48C119F14416233DC1F30EE4ECD00D1FA8A6A72EB8884439F60EB; monitor confirmou HMAC e descriptografia AES.
+- Onze backups antigos e respectivos hashes preservados localmente antes da retomada da retencao de 14 dias.
+- Pendencias: causa historica das falhas nao comprovada, execucao no horario natural ainda nao observada, dependencia de sessao interativa e Docker Desktop, backup externo e homologacao integral. Nenhuma ordem financeira executada.
