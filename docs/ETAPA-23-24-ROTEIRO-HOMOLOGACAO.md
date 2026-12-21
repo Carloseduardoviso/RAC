@@ -40,3 +40,6 @@ Teste Restored_custody_backup_requires_external_floor_and_preserves_head: 1/1 ap
 
 ## H06 - preparacao do ensaio fisico
 Estado: NAO EXECUTADO. Usar equipamento descartavel autorizado, sem conexao a corretora ou servicos compartilhados. Registrar revisao, tipo de armazenamento, politica de cache, backup e ancora externa antes do ensaio. Definir limites RTO/RPO com o custodiante antes da interrupcao. Apos religamento, medir tempo ate leitura autenticada ou bloqueio seguro; comparar checkpoint e head com ancora externa, preservar evidencias e registrar perdas. Qualquer divergencia impede aceite. A simulacao de excecao dos testes H04/H05 nao comprova durabilidade fisica. Nao interromper DESKTOP-MI73RHO.
+
+## Regressao integrada apos H07 - 21/12/2026
+Revisao d6ac4633cd3ec23f83b8858e56f43ba9aa3283e7: 128/128 aprovados, zero falhas e ignorados, TEST_EXIT=0, 37,24 s. TRX SHA256: 127568F9151D5ACC82AF2E80E7718166C2D8412DB1184F14020C132D526167DB. Seis de sete cenarios possuem evidencias automatizadas relacionadas; H06 fisico e aceite independente permanecem pendentes. Nenhuma autorizacao financeira.
