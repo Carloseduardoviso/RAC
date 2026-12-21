@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3082.
+Documentos: 215; registros extraidos: 3085.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -168,6 +168,9 @@ Documentos: 215; registros extraidos: 3082.
 - L244: ## Ensaio SQL TLS com CA confiavel e login dedicado - 2026-12-21
 - L245: - Teste em SQL Server 2022 Docker descartavel com rede interna sem portas publicadas e sem volumes operacionais. Certificados e login exclusivamente sinteticos. OpenSSL validou cadeia e hostname. sqlcmd ODBC 18 conectou com Encrypt habilitado e sem TrustServerCertificate; consulta SELECT pelo login sintetico de acesso restrito aprovada; cliente sem CA confiavel rejeitado por erro de certificado/SSL.
 - L248: - Resultado comprova conexao TLS pelo cliente sqlcmd e login sintetico, nao a conexao SqlClient da API com certificado/login operacionais ou o perfil completo rac_runtime pela rede. Provisionamento real, cadeia CA na imagem da API, validacao operacional de sessao e cutover autorizado continuam pendentes. Nenhuma ordem financeira ou migration operacional executada.
+- L250: ## Ensaio de rede SQL via codigo .NET da API - 2026-12-21
+- L251: - Ampliado tools/Test-RacSqlTlsIsolation.ps1 com utilitario RAC.SqlTlsProbe, que chama exatamente RacSqlConnectionSecret.ReadProtectedRuntime e RacSqlRuntimePermissionProbe.ValidateAsync sem iniciar workers. Compilacao Release aprovada; cliente Linux em rede Docker interna.
+- L252: - SQL Server 2022 descartavel, certificado/CA e identidade exclusivamente sinteticos, objetos minimos para o perfil real deploy/sql/runtime-role.sql. Resultado positivo SqlClient com arquivo de segredo, TLS confiavel e rac_runtime; negativo sem CA; negativo com db_ddladmin adicional. Teste anterior sqlcmd tambem aprovado.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 

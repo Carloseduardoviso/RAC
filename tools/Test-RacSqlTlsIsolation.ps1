@@ -6,6 +6,7 @@ if ($env:COMPUTERNAME -ne 'DESKTOP-MI73RHO') {throw 'Host incorreto'}
 $id=[guid]::NewGuid().ToString('N').Substring(0,12)
 $net="rac-tls-drill-$id"; $server="$net-sql"; $client="$net-client"; $wrong="$net-wrong"
 $dir=Join-Path $env:TEMP $net
+$dotnetClient="$net-dotnet"; $dotnetWrong="$net-dotnet-wrong"
 $img='mcr.microsoft.com/mssql/server:2022-latest'
 $openssl='C:\Program Files\Git\usr\bin\openssl.exe'
 $ca=Join-Path $dir 'ca.crt';$caKey=Join-Path $dir 'ca.key';$crt=Join-Path $dir 'server.crt';$key=Join-Path $dir 'server.key';$csr=Join-Path $dir 'server.csr';$ext=Join-Path $dir 'extensions.txt';$conf=Join-Path $dir 'mssql.conf'
@@ -13,10 +14,14 @@ $priorSa=[Environment]::GetEnvironmentVariable('MSSQL_SA_PASSWORD','Process')
 $priorSqlcmd=[Environment]::GetEnvironmentVariable('SQLCMDPASSWORD','Process')
 $env:MSSQL_SA_PASSWORD='Aa1!'+[guid]::NewGuid().ToString('N')
 $runtime='Bb2!'+[guid]::NewGuid().ToString('N')
-$createdNet=$false;$createdServer=$false;$createdClient=$false;$createdWrong=$false
+$createdNet=$false;$createdServer=$false;$createdClient=$false;$createdWrong=$false;$createdDotnet=$false;$createdDotnetWrong=$false
 function Check([string]$label){if($LASTEXITCODE -ne 0){throw "$label failed (exit $LASTEXITCODE)"}}
 try {
  New-Item -ItemType Directory -Path $dir -ErrorAction Stop | Out-Null
+ $publish=Join-Path $dir 'publish'
+ $probeProject=Join-Path $PSScriptRoot 'RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj'
+ dotnet publish $probeProject -c Release -o $publish --nologo
+ Check 'RAC SqlClient probe build'
  & $openssl req -x509 -newkey rsa:2048 -nodes -keyout $caKey -out $ca -days 1 -subj '/CN=RAC Synthetic TLS CA' -addext 'basicConstraints=critical,CA:TRUE' 2>$null
  Check 'Synthetic CA'
  & $openssl req -newkey rsa:2048 -nodes -keyout $key -out $csr -subj '/CN=rac-sql-tls-drill' 2>$null
@@ -60,7 +65,45 @@ exec /opt/mssql-tools18/bin/sqlcmd -S rac-sql-tls-drill -U rac_tls_probe -N -b -
  $exit=docker inspect --format '{{.State.ExitCode}}' $wrong
  if($exit -eq '0' -or ($failure -join ' ') -notmatch 'certificate|SSL Provider'){throw 'Untrusted TLS rejection not proven'}
  Write-Output 'UNTRUSTED_CA_REJECTED'
+ # Create only synthetic schema objects required by the real permission probe.
+ $env:SQLCMDPASSWORD=$env:MSSQL_SA_PASSWORD
+ $schemaSql="CREATE SCHEMA rac AUTHORIZATION dbo;"
+ docker exec -e SQLCMDPASSWORD $server /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d RAC_TlsDrill -Q $schemaSql | Out-Null; Check 'Synthetic RAC schema'
+ $tables=@('ImprovementDecisions','ImprovementTransitionRequests','ImprovementTransitionAttestations','ImprovementEvidenceIntegrity','IndependentResearchFreezes','IndependentResearchEvidence','OrganizationLifecycle','CollectiveMemoryReviews')
+ $schemaSql=($tables | ForEach-Object {"CREATE TABLE rac.[$_] (Id int NOT NULL);"}) -join ' '
+ $schemaSql+=' CREATE TABLE dbo.__EFMigrationsHistory (MigrationId nvarchar(150) NOT NULL);'
+ docker exec -e SQLCMDPASSWORD $server /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d RAC_TlsDrill -Q $schemaSql | Out-Null; Check 'Synthetic RAC tables'
+ $role=Join-Path (Split-Path $PSScriptRoot -Parent) 'deploy/sql/runtime-role.sql'
+ docker cp $role "${server}:/tmp/runtime-role.sql" | Out-Null; Check 'Runtime role staging'
+ docker exec -e SQLCMDPASSWORD $server /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d RAC_TlsDrill -i /tmp/runtime-role.sql | Out-Null; Check 'Runtime role apply'
+ docker exec -e SQLCMDPASSWORD $server /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d RAC_TlsDrill -Q 'ALTER ROLE rac_runtime ADD MEMBER rac_tls_probe;' | Out-Null; Check 'Synthetic role membership'
+ $connectionFile=Join-Path $dir 'synthetic-connection.txt'
+ Set-Content -LiteralPath $connectionFile -Encoding Ascii -ErrorAction Stop -Value "Server=rac-sql-tls-drill;Database=RAC_TlsDrill;User ID=rac_tls_probe;Password=$runtime;Encrypt=True;TrustServerCertificate=False;Connect Timeout=5"
+ $sdk='mcr.microsoft.com/dotnet/sdk:10.0'
+ $dotnetBoot='cp /tmp/rac-ca.crt /usr/local/share/ca-certificates/rac-ca.crt && update-ca-certificates >/dev/null && exec dotnet /tmp/probe/RAC.SqlTlsProbe.dll'
+ docker create --pull never --name $dotnetClient --network $net --user 0 -e RAC_SQLSERVER_CONNECTION_FILE=/tmp/synthetic-connection.txt --entrypoint /bin/sh $sdk -c $dotnetBoot | Out-Null; Check 'RAC trusted client create';$createdDotnet=$true
+ docker cp $ca "${dotnetClient}:/tmp/rac-ca.crt" | Out-Null; Check 'RAC CA staging'
+ docker cp $publish "${dotnetClient}:/tmp/probe" | Out-Null; Check 'RAC publish staging'
+ docker cp $connectionFile "${dotnetClient}:/tmp/synthetic-connection.txt" | Out-Null; Check 'RAC synthetic file staging'
+ $result=docker start -a $dotnetClient 2>&1
+ $exit=docker inspect --format '{{.State.ExitCode}}' $dotnetClient
+ if($exit -ne '0' -or ($result -join ' ') -notmatch 'RAC_SQLCLIENT_PROTECTED_RUNTIME_OK'){throw 'RAC protected runtime TLS verification failed'}
+ Write-Output 'RAC_SQLCLIENT_PROTECTED_RUNTIME_OK'
+ docker create --pull never --name $dotnetWrong --network $net -e RAC_SQLSERVER_CONNECTION_FILE=/tmp/synthetic-connection.txt --entrypoint dotnet $sdk /tmp/probe/RAC.SqlTlsProbe.dll | Out-Null; Check 'RAC untrusted client create';$createdDotnetWrong=$true
+ docker cp $publish "${dotnetWrong}:/tmp/probe" | Out-Null; Check 'RAC negative publish staging'
+ docker cp $connectionFile "${dotnetWrong}:/tmp/synthetic-connection.txt" | Out-Null; Check 'RAC negative file staging'
+ $result=docker start -a $dotnetWrong 2>&1
+ $exit=docker inspect --format '{{.State.ExitCode}}' $dotnetWrong
+ if($exit -ne '1' -or ($result -join ' ') -notmatch 'RAC_SQLCLIENT_CONNECTION_REJECTED'){throw 'RAC untrusted CA rejection failed'}
+ Write-Output 'RAC_SQLCLIENT_UNTRUSTED_CA_REJECTED'
+ docker exec -e SQLCMDPASSWORD $server /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d RAC_TlsDrill -Q 'ALTER ROLE db_ddladmin ADD MEMBER rac_tls_probe;' | Out-Null; Check 'Synthetic excess privilege'
+ $result=docker start -a $dotnetClient 2>&1
+ $exit=docker inspect --format '{{.State.ExitCode}}' $dotnetClient
+ if($exit -ne '1' -or ($result -join ' ') -notmatch 'RAC_SQLCLIENT_PERMISSION_REJECTED'){throw 'RAC excessive permission rejection failed'}
+ Write-Output 'RAC_SQLCLIENT_EXCESS_PRIVILEGE_REJECTED'
 } finally {
+ if($createdDotnetWrong){docker rm -f $dotnetWrong | Out-Null}
+ if($createdDotnet){docker rm -f $dotnetClient | Out-Null}
  if($createdWrong){docker rm -f $wrong | Out-Null}
  if($createdClient){docker rm -f $client | Out-Null}
  if($createdServer){docker rm -fv $server | Out-Null}
