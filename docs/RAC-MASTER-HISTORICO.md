@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3068.
+Documentos: 215; registros extraidos: 3072.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -154,6 +154,10 @@ Documentos: 215; registros extraidos: 3068.
 - L219: - Testes isolados (processo 32668): 13 aprovados, zero falhas ou ignorados, TRX SHA-256 4EE482F8857912E94F84A6C84BC008D1A693DC81FDD2D737950CF2355BF07524. Seis cenarios novos; scheduler e criptografia simulados nos testes negativos.
 - L221: - Restauracao temporaria do mesmo backup: 25154 paginas, 54 tabelas, DBCC CHECKDB aprovado, TestnetOrders=0, banco temporario removido (DB_ID NULL). Duracao medida de toda a rotina local 4,177 s, incluindo verificacao, restauracao e limpeza; SQL RESTORE 0,777 s. Idade do arquivo no inicio 5,761 h (proxy de idade do backup, nao RPO garantido). Data/hora UTC 2026-12-21T20:23:00Z.
 - L222: - Alvos propostos, ainda nao homologados: RPO 24h para backup diario e RTO 60 min para restauracao completa da simulacao local. O limite de alerta de 30h e tolerancia operacional, nao uma garantia de RPO. Ensaio no mesmo host nao mede recuperacao apos perda do host, nem tempo de recuperacao do servico inteiro. Confirmacao de objetivos, teste integrado com checkpoint, bloqueios, autenticacao e recuperacao de servicos, execucao natural do scheduler, alertas externos e demais gates permanecem abertos.
+- L225: ## Gate opcional de identidade SQL e TLS - 2026-12-21
+- L227: - Testes isolados RacSqlConnectionSecretTests: 13 aprovados, zero falhas ou ignorados, processo 11032, TRX SHA-256 FF14D3F4E1B577A808A90E0585B8523A69E274ED55DDDC50A38B4DC0F36C79A6. Casos sinteticos positivos e negativos; nenhuma conexao SQL aberta pelos novos testes.
+- L229: - Configuracao nao comprova permissao efetiva do login, confianca real da cadeia TLS ou acessibilidade do arquivo protegido pelo UID da API. Antes de ativar, provisionar identidade least-privilege e CA confiavel, conferir leitura do historico EF de migracoes (a API consulta GetPendingMigrations), executar smoke test e aprovar cutover. Nao conceder DDL ao runtime. ACL local e provisionamento administrativo ainda pendentes.
+- L230: - Nenhum segredo operacional lido ou substituido, nenhum container recriado, nenhuma migration executada. Etapa 02.17 permanece aberta.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 

@@ -6,6 +6,39 @@ public static class RacSqlConnectionSecret
 
     public static string? Read() => Read(Environment.GetEnvironmentVariable);
 
+    // Explicit runtime gate; design-time migrations and legacy local simulation remain separate.
+    public static string ReadProtectedRuntime() => ReadProtectedRuntime(Environment.GetEnvironmentVariable);
+
+    public static string ReadProtectedRuntime(Func<string, string?> readVariable)
+    {
+        ArgumentNullException.ThrowIfNull(readVariable);
+        var path = readVariable("RAC_SQLSERVER_CONNECTION_FILE");
+        if (string.IsNullOrWhiteSpace(path))
+            throw new InvalidOperationException("Protected SQL runtime requires a secret file.");
+
+        var value = Read(name => name == "RAC_SQLSERVER_CONNECTION_FILE" ? path : null)!;
+        Microsoft.Data.SqlClient.SqlConnectionStringBuilder connection;
+        try { connection = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(value); }
+        catch (ArgumentException)
+        {
+            throw new InvalidOperationException("Protected SQL runtime connection is invalid.");
+        }
+
+        if (connection.IntegratedSecurity || string.IsNullOrWhiteSpace(connection.UserID) ||
+            string.Equals(connection.UserID.Trim(), "sa", StringComparison.OrdinalIgnoreCase) ||
+            string.IsNullOrWhiteSpace(connection.Password))
+            throw new InvalidOperationException("Protected SQL runtime requires a dedicated SQL identity.");
+
+        if (connection.Encrypt == Microsoft.Data.SqlClient.SqlConnectionEncryptOption.Optional ||
+            connection.TrustServerCertificate)
+            throw new InvalidOperationException("Protected SQL runtime requires validated TLS.");
+
+        if (connection.PersistSecurityInfo)
+            throw new InvalidOperationException("Protected SQL runtime cannot persist security information.");
+
+        return value;
+    }
+
     // Keep precedence deterministic and allow tests without changing process credentials.
     public static string? Read(Func<string, string?> readVariable)
     {
