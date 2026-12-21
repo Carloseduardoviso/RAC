@@ -80,6 +80,14 @@ Data: 2026-12-21. Fonte: RAC-MASTER-PROGRESSO.json, RAC-MASTER-LACUNAS.json, inv
 - Evidencia inspecionada: src/RAC.Application/RacOrganizationTransferPolicy.cs e src/RAC.Application/RacOrganizationSuccessionPolicy.cs; ambas negam efetivacao automatica.
 - 08.16.20 e 08.16.22 reclassificados de A VERIFICAR para PARCIAL em triagem; checklists, dependencias e homologacao inalterados.
 
+## Auditoria SQL isolada complementar - 2026-12-21
+- Escopo: RacOrganizationGuardedProvisioningSqlTests, RacOrganizationProvisioningSqlTests, RacOrganizationCapacityReaderSqlTests, RacOrganizationHumanApprovalStoreSqlTests e RacOrganizationDemandReaderSqlTests.
+- Execucao: dotnet test tests/RAC.Tests/RAC.Tests.csproj --no-restore com filtro dessas cinco classes, .NET 10.
+- Resultado observado nesta sessao: 5 testes aprovados, zero falhas, zero ignorados; 14 s de testes.
+- Evidencia adicional para 08.16.14, 08.16.15, 08.16.21 e 08.16.23: exercicios isolados de leitura de demanda/capacidade, registro de propostas, guarda transacional e declaracoes humanas persistidas.
+- Limite: o ensaio dirigido nao comprova ciclo SQL/PAPER fim a fim, autenticidade independente de todos os pareceres, homologacao operacional, implantacao ou autorizacao financeira.
+- Permanecem PARCIAIS 08.16.14, 08.16.15 e 08.16.21; 08.16.23 permanece PENDENTE DE HOMOLOGACAO. Nenhum checklist foi marcado.
+
 ## Proxima sequencia
 1. Auditar 08.16.13 a 08.16.23 por criterio de aceite e evidencias especificas, sem aprovar por inferencia.
 2. Conferir integracoes, persistencia, autorizacao e dependencias pendentes.
