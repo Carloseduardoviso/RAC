@@ -436,3 +436,34 @@ CLI e leitura isolada LocalDB. Recurso nao habilitado em producao.
 A exportacao nao comprova autoridade independente, transporte externo,
 distribuicao de chaves ou validacao operacional. Provisionamento efetivo,
 aceite independente e homologacao operacional permanecem pendentes.
+
+### 21/12/2026 - Ensaio ponta a ponta de custodia API e CLI externa
+
+Teste ResearchAbstentionCustodyEndToEndTests: Kestrel local em porta
+efemera, LocalDB exclusivo, login nativo RAC, aviso de falha e recuperacao,
+recibos Ana/Carlos, POST de resolucao humana com CSRF e digest atual.
+Exportacao autenticada dos arquivos signed.json e current.json.
+Executavel RAC.HistoryResearch em processos separados, com comandos
+--custody-snapshot-payload, --custody-trust-payload e --verify-custody-trust.
+Payloads gerados pela CLI e assinados em memoria no harness de teste com
+duas chaves RSA efemeras distintas, fora da DI da API e do processo CLI.
+Somente seis arquivos publicos temporarios (manifesto, chave publica raiz,
+duas assinaturas e dois snapshots); sem arquivos de chave privada.
+Pin da raiz e hash/versao do manifesto entregues ao verificador pelo
+harness, em vez de confiar nos headers HTTP. Captura atual com mesmo digest
+retorna exit 0: manifesto, assinatura e snapshot verificados, sem aceite
+independente ou autorizacao financeira. Exclusao coordenada de ultima
+transicao e resolucao no LocalDB de teste deixa cadeia restante MATCHED;
+novo snapshot exportado difere da ancora e a CLI retorna exit 3 com
+CUSTODY_SNAPSHOT_CHANGED. Nenhuma tarefa ou ordem Testnet criada.
+168 testes direcionados aprovados, zero falhas; banco e arquivos de teste
+removidos. Ensaio integrado isolado, nao aceite humano por autoridade
+independente real. Flags operacionais mantidas desativadas.
+
+Proxima homologacao depende de autoridade e custodiante externos nomeados,
+ambiente segregado para chaves privadas, distribuicao segura de pins/versao,
+politica de validade/rotacao/revogacao e teste de falha fisica. Nao criar
+chaves de producao, habilitar endpoint ou assinar evidencias operacionais
+sem autorizacao e responsabilidades definidas. A evidencia independente
+deve registrar autoridade, escopo, checkpoint, instante, resultado e
+decisionamento humano; assinatura tecnica nao equivale a esse aceite.

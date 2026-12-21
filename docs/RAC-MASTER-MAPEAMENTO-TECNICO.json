@@ -2904,6 +2904,7 @@
                                            "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
+                                           "tests/RAC.Tests/ResearchAbstentionCustodyEndToEndTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodySnapshotExportTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyTrustManifestTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodySnapshotTests.cs",
@@ -2917,7 +2918,7 @@
                                            "tests/RAC.Tests/ResearchAbstentionCustodyMonitorTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"
                                        ],
-                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 167 testes direcionados aprovados, incluindo entrega idempotente, recibo tecnico, conciliacao consultiva, inventario historico, resolucao humana, HTTP isolado, snapshot criptografico, manifesto de confianca versionado e exportacao canonica autorizada para verificacao offline. Sem ativacao operacional; aceite independente pendente. Provisionamento efetivo de chaves/ancoras externas, validacao de falhas fisicas, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 168 testes direcionados aprovados, incluindo entrega idempotente, recibo tecnico, conciliacao consultiva, inventario historico, resolucao humana, HTTP isolado, manifesto versionado, exportacao canonica e ensaio ponta a ponta API/assinatura externa/CLI real com deteccao de supressao coordenada. Sem ativacao operacional; aceite independente pendente. Provisionamento efetivo de chaves/ancoras externas, validacao de falhas fisicas, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",
