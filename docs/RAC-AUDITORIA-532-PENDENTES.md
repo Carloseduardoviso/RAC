@@ -65,14 +65,20 @@ Data: 2026-12-21. Fonte: RAC-MASTER-PROGRESSO.json, RAC-MASTER-LACUNAS.json, inv
 - 08.16.17: PARCIAL; politica de departamentos; sincronizacao e persistencia operacional pendentes.
 - 08.16.18: PARCIAL; preflight de delegacao por escopo e menor privilegio; autenticacao, aprovacao e concessao limitada pendentes.
 - 08.16.19: PARCIAL; indicadores consultivos de desempenho; evidencia autenticada e medidas de retorno ajustado ao risco pendentes.
-- 08.16.20: A VERIFICAR; politica de transferencia mapeada, sem comprovacao nesta sessao de sincronizacao completa.
+- 08.16.20: PARCIAL; RacOrganizationTransferPolicy.Propose valida grafo sugerido sem persistir transferencias, alterar permissoes ou sincronizar interfaces; integracao e homologacao pendentes.
 - 08.16.21: PARCIAL; controles de orcamento computacional e capacidade mapeados; homologacao integrada e autorizacao do proprietario pendentes.
-- 08.16.22: A VERIFICAR; politica de sucessao mapeada, continuidade/reinicio nao comprovados nesta sessao.
+- 08.16.22: PARCIAL; RacOrganizationSuccessionPolicy.Evaluate valida sucessor distinto, drenagem e evidencias declaradas de memoria/homologacao; retorna apenas elegibilidade consultiva, sem transferencia persistida, reinicio ou ativacao.
 - 08.16.23: PENDENTE DE HOMOLOGACAO; ciclo integral em SQL/PAPER, concorrencia, recuperacao e aceite independente nao comprovados.
 
 ## Testes executados nesta sessao
 - Comando: dotnet test tests/RAC.Tests/RAC.Tests.csproj --no-restore --filter FullyQualifiedName~RacOrganizationHierarchyValidationTests|FullyQualifiedName~RacOrganizationDemandConservativeTests|FullyQualifiedName~RacAgentDelegationPreflightTests|FullyQualifiedName~MasterSharedMappingReviewTests --verbosity quiet
 - Resultado: 29 aprovados, 0 falhas, 0 ignorados; execucao direcionada .NET 10; nao representa homologacao dos 11 requisitos.
+
+## Testes adicionais da auditoria - 2026-12-21
+- Regressao dirigida: RacOrganizationTransferPolicyTests, RacOrganizationSuccessionPolicyTests, RacDepartmentPolicyTests, RacLeadershipPerformanceTests e RacLeadershipPolicyTests.
+- Resultado: 24 aprovados, 0 falhas, 0 ignorados (net10.0, --no-restore). Testes isolados de politicas consultivas; nao comprovam implantacao, persistencia de transicoes nem aceite de negocio.
+- Evidencia inspecionada: src/RAC.Application/RacOrganizationTransferPolicy.cs e src/RAC.Application/RacOrganizationSuccessionPolicy.cs; ambas negam efetivacao automatica.
+- 08.16.20 e 08.16.22 reclassificados de A VERIFICAR para PARCIAL em triagem; checklists, dependencias e homologacao inalterados.
 
 ## Proxima sequencia
 1. Auditar 08.16.13 a 08.16.23 por criterio de aceite e evidencias especificas, sem aprovar por inferencia.
