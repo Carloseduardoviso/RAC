@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 186; registros extraidos: 2083.
+Documentos: 188; registros extraidos: 2228.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -617,6 +617,125 @@ Documentos: 186; registros extraidos: 2083.
 - L178: - [ ] 08.16.21 Aplicar orçamento computacional, limites de capacidade, períodos de avaliação e proteção contra contratações oscilantes; aumentos de orçamento exigem autorização do proprietário.
 - L179: - [ ] 08.16.22 Garantir sucessão segura, drenagem de tarefas, continuidade, memória e histórico; preservar funções essenciais de coordenação e veto independente de risco.
 - L180: - [ ] 08.16.23 Homologar ciclo completo em SQL isolado e PAPER: contratação, promoção, delegação, concorrência, reinício, auditoria, reversão e regressão; aprovação antes da ativação.
+- L184: ## Incremento 08.16.03 - regressao de capacidade conservadora
+- L185: - Dois testes direcionados aprovados: menor capacidade entre relatorios divergentes e exclusao de membros desativados. Sem alteracao operacional. Etapa integral permanece pendente.
+- L187: ## Incremento 08.16.04 - rejeicao segura de competencias invalidas
+- L188: - Propostas invalidas retornam INVALID_RECOMMENDATION sem autorizar negociacao. Testes direcionados aprovados. Autenticacao de evidencias e integracao operacional permanecem pendentes.
+- L190: ## Incremento 08.16.05 - evidencia distinta na revisao coletiva
+- L191: - Politica rejeita reutilizacao de identificador de evidencia entre lideres, inclusive variacoes de caixa e espacos. Testes direcionados aprovados. Nao autentica evidencias nem libera compartilhamento operacional.
+- L193: ## Incremento 08.16.06 - regressao de validade de homologacao
+- L194: - Testes direcionados verificam estados invalidos, expiracao malformada e preservacao da data registrada. Sem ativacao de agentes. Treinamento e homologacao de novos agentes permanecem pendentes.
+- L196: ## Incremento 08.16.07 - validacao de metricas
+- L197: - Reutilizada politica RacLeadershipPerformance. Testes de limites rejeitam entregas inconsistentes, custos negativos e orcamento zero. Persistencia de evidencias, demanda e integracao operacional permanecem pendentes.
+- L199: ## Incremento 08.16.08 - limites de escalonamento
+- L200: - Testes adicionais de capacidade maxima e demanda ja coberta por agentes pendentes. Politica consultiva existente preservada. Reserva persistente, agentes temporarios e integracao operacional permanecem pendentes.
+- L202: ## Incremento 08.16.09 - politica consultiva de drenagem
+- L203: - Bloqueia recomendacao de desativacao com tarefas pendentes, posicoes abertas ou evidencia ausente. Protege lideres fundadores. Integracao SQL, autenticacao da evidencia, reativacao e substituicao permanecem pendentes.
+- L205: ## Incremento 08.16.10 - hierarquia no painel de atividade
+- L206: - API administrativa de atividade inclui supervisor e ativo persistidos. Teste HTTP verifica contrato. Sincronizacao visual integral do escritorio permanece pendente.
+- L208: ## Incremento 08.16.11 - auditoria de provisionamento
+- L209: - Reutilizados testes SQL concorrentes e matriz de competencias. Verifica evento persistido e repeticao idempotente por nova instancia sem duplicar historico. Recuperacao integral apos falhas permanece pendente.
+- L211: ## Incremento 08.16.12 - recuperacao isolada do cadastro
+- L212: - Verifica identidades e historico por nova instancia SQL, bloqueio de alteracao do historico e regressao de recuperacao de memoria. Reinicio integral, backup/restauracao e ativacao controlada ainda requerem homologacao.
+- L214: ## Incremento 08.16.13 - validacao persistente no provisionamento
+- L217: ## Incremento 08.16.14 - demanda por cadastro persistente
+- L218: - Leitura de tarefas usa identidade, supervisor e estado do cadastro SQL, preservando competencias de especialistas existentes. Agentes pendentes nao recebem roteamento. Custo-beneficio e evidencia persistente ainda pendentes.
+- L220: ## Incremento 08.16.15 - rejeicao de proposta ausente
+- L221: - Gate consultivo rejeita proposta nula sem excecao nem autorizacao. Autenticacao, persistencia de pareceres e contratacao de lideres permanecem pendentes.
+- L223: ## Incremento 08.16.16 - avaliacao consultiva vinculada ao cadastro
+- L224: - Leitor SQL resolve identidade e protecao essencial persistida antes da avaliacao. Evidencia declarada nao autenticada; testes SQL especificos, persistencia das decisoes e integracao operacional pendentes.
+- L226: ## Incremento 08.16.17 - identidade de departamentos
+- L227: - Limites de identidade e nome, rejeicao de caracteres de controle e fusao de identidades equivalentes. Persistencia SQL e autorizacao permanecem pendentes.
+- L229: ## Incremento 08.16.18 - expiracao de delegacao
+- L230: - Preflight rejeita sentinela de validade ilimitada. Prazo maximo configuravel, autenticacao, persistencia e atribuicao efetiva continuam pendentes.
+- L232: ## Incremento 08.16.19 - identidade canonica da evidencia
+- L233: - Rejeita espacos externos nos identificadores de membro e evidencia. Autenticacao, calculo de retorno ajustado ao risco e historico persistente continuam pendentes.
+- L235: ## Incremento 08.16.20 - proposta consultiva de transferencia
+- L236: - Reutiliza validacao de hierarquia antes e depois da proposta. Persistencia, autorizacao e sincronizacao permanecem pendentes.
+- L238: ## Incremento 08.16.21 - regressao de limites de orcamento
+- L239: - Testes de limite numerico e precedencia de aprovacao do proprietario. Reserva persistente e integracao operacional continuam pendentes.
+- L241: ## Incremento 08.16.22 - preflight consultivo de sucessao
+- L242: - Reutiliza drenagem, protege fundadores e exige evidencias declaradas de memoria e homologacao. Autenticacao, transferencia persistente e homologacao operacional pendentes.
+- L244: ## Incremento 08.16.23 - regressao integrada
+- L245: - Commit de codigo ed1ad5d: 124 testes direcionados aprovados, zero falhas e ignorados, incluindo cadastro SQL isolado e politicas organizacionais. Sete projetos compilados. Homologacao integral PAPER, ativacao e integracoes persistentes permanecem pendentes.
+- L247: ## Incremento 08.16.21 - leitura consultiva de capacidade SQL
+- L248: - Contagem persistente conservadora de membros e pendentes. Custos e demanda declarados; sem reserva transacional. Teste SQL especifico do leitor pendente.
+- L249: - Regressao de recuperacao anterior: 12 aprovados, 2 probes ignorados, zero falhas.
+- L251: ## Incremento 08.16.21 - teste SQL do leitor de capacidade
+- L252: - Valida contagem persistente contra contagem declarada, limite de membros, aprovacao de orcamento e ausencia de ordens Testnet. Reserva transacional continua pendente.
+- L254: ## Incremento 08.16.21 - limite transacional opt-in
+- L255: - Provisionamento com teto explicito de membros sob bloqueio existente; replay idempotente preservado. Caminho legado sem teto permanece. Limite declarado nao autenticado, reserva de unidades e teste concorrente especifico pendentes.
+- L257: ## Incremento 08.16.21 - concorrencia de capacidade
+- L258: - Oito propostas distintas disputam uma vaga em SQL isolado; verifica uma inclusao e historico correspondente. Teto opt-in; reserva de unidades e autorizacao autenticada pendentes.
+- L260: ## Incremento 08.16.21 - recuperacao do teto de membros
+- L263: ## Incremento 08.16.21 - estrutura SQL de reservas computacionais
+- L264: - Entidade por membro, unidades positivas e FK restritiva; migracao gerada e regressao SQL isolada. Escrita transacional, autorizacao, liberacao e integracao operacional pendentes.
+- L266: ## Incremento 08.16.21 - integridade das reservas
+- L267: - Reversao da migracao recusa tabela com reservas; teste SQL isolado verifica persistencia, unidades positivas e FK. Teste especifico de reversao e servico transacional pendentes.
+- L269: ## Incremento 08.16.21 - servico interno de reserva
+- L270: - Reserva por agente pendente sob bloqueio SQL compartilhado, teto declarado e soma conservadora sem overflow; replay idempotente. Nao contabiliza consumo externo, teto nao autenticado, provisionamento atomico e liberacao pendentes.
+- L272: ## Incremento 08.16.21 - concorrencia de unidades
+- L275: ## Incremento 08.16.21 - provisionamento atomico opt-in
+- L276: - Cadastro, historico e reserva na mesma transacao; rejeicao sem cadastro parcial e replay consistente. Caminhos legados, teto declarado, autorizacao e liberacao pendentes.
+- L278: ## Incremento 08.16.21 - concorrencia atomica
+- L279: - Oito provisionamentos disputam uma unidade; verifica cadastro, historico e reserva sem registros parciais. Teto declarado e integracao operacional pendentes.
+- L281: ## Incremento 08.16.21 - recuperacao e replay de reservas
+- L282: - Novo contexto e servico preservam teto, rejeitam replay divergente e cadastro legado sem reserva. Reinicio de processo completo e autorizacao persistente pendentes.
+- L284: ## Incremento 08.16.21 - leitura de reservas persistidas
+- L287: ## Incremento 08.16.21 - piso persistido da capacidade consultiva
+- L290: ## Incremento 08.16.21 - validacao do consumo declarado
+- L293: ## Incremento 08.16.21 - reversao protegida
+- L294: - Teste isolado tenta reverter migracao com reservas e verifica preservacao do total apos rejeicao.
+- L296: ## Incremento 08.16.21 - estrutura de teto persistido
+- L297: - Tabela singleton com unidades nao negativas, sem valor inicial nem autorizacao implicita. Servico de aprovacao autenticada, auditoria e enforcement pendentes.
+- L299: ## Incremento 08.16.21 - integridade do teto persistido
+- L300: - SQL isolado verifica ausencia de autorizacao inicial, chave singleton, rejeicao de unidades negativas e persistencia de zero. Aprovacao autenticada ainda pendente.
+- L302: ## Ciclo consolidado 08.16.21
+- L303: - Provisionamento opt-in com teto persistido e rejeicao de ausencia de configuracao; bloqueio compartilhado na leitura de capacidade; testes de zero, ausencia, replay e esgotamento. Caminhos legados, aprovacao autenticada, auditoria, medicao externa e homologacao continuam pendentes.
+- L305: ## Ciclo consolidado 08.16.21 - servico de teto
+- L306: - Leitura e alteracao interna transacional com compare-and-set, bloqueio comum e protecao das reservas existentes; testes de concorrencia, replay e reducao invalida. Sem endpoint operacional; autenticacao do proprietario e auditoria append-only ainda pendentes.
+- L308: ## Ciclo consolidado 08.16.21 - auditoria de teto
+- L309: - Historico transacional com identidade declarada, valores anterior e novo, trigger append-only e testes SQL. Autenticacao do proprietario no endpoint e integracao operacional ainda pendentes.
+- L311: ## Ciclo consolidado 08.16.21 - autorizacao HTTP
+- L312: - Endpoints de consulta e alteracao de teto computacional exclusivos da politica RacWalletOwner, identidade derivada da sessao autenticada, auditoria SQL e testes HTTP isolados. Integracao operacional, medicao externa e homologacao integral pendentes.
+- L314: ## Ciclo consolidado 08.16.21 - avaliacao com teto persistido
+- L315: - Leitor consultivo opt-in exige teto persistido e aplica menor limite entre configuracao e aprovacao; testes de ausencia e excesso. Integracao do fluxo de contratacao, evidencia temporal persistida e homologacao operacional pendentes.
+- L317: ## Ciclo consolidado 08.16.21 - pre-revisao de contratacao
+- L318: - Caminho consultivo opt-in limita propostas pela avaliacao de capacidade e teto persistido; testes de teto ausente e insuficiente. Leituras em transacoes distintas nao autorizam cadastro; evidencia temporal persistida e integracao operacional pendentes.
+- L320: ## Ciclo consolidado 08.16.21 - intervalo persistido
+- L321: - Avaliacao com teto persistido recupera ultima proposta de provisionamento do historico SQL e impede omissao do intervalo pelo solicitante. Teste com novo contexto. Avaliacoes consecutivas persistidas e imposicao transacional no cadastro ainda pendentes.
+- L323: ## Ciclo consolidado 08.16.21 - registro de avaliacoes
+- L324: - Registro SQL de observacoes de demanda derivadas do cadastro, identificador unico, intervalo minimo e exclusao mutua. Testes isolados de repeticao e recuperacao. Politica de intervalo declarada pelo chamador; consumo de sequencia e integracao operacional pendentes.
+- L326: ## Ciclo consolidado 08.16.21 - sequencia persistida
+- L327: - Leitura estrita substitui contagem declarada por observacoes SQL recentes, consecutivas, espacadas e posteriores ao ultimo provisionamento. Janela conservadora de duas vezes o intervalo e limite de 1000 observacoes. Demanda por papel e configuracao persistida do intervalo ainda pendentes.
+- L329: ## Ciclo consolidado 08.16.21 - limites temporais conservadores
+- L330: - Piso tecnico de um minuto e duas observacoes na leitura estrita; janela maxima de 30 dias e 1000 observacoes. Registro rejeita repeticao imediata mesmo com intervalo declarado menor. Configuracao persistida pelo proprietario permanece pendente.
+- L332: ## Ciclo consolidado 08.16.21 - esquema de politica temporal
+- L333: - Politica SQL singleton com limites de intervalo e sequencia, identidade do proprietario e data. Sem configuracao inicial automatica. Servico autorizado, auditoria e consumo da politica ainda pendentes.
+- L335: ## Ciclo consolidado 08.16.21 - servico de politica temporal
+- L336: - Servico interno transacional com bloqueio compartilhado de provisionamento, controle otimista, validacao, idempotencia e recuperacao. Autenticacao do proprietario no endpoint, historico imutavel e consumo da politica pendentes.
+- L338: ## Ciclo consolidado 08.16.21 - auditoria de politica temporal
+- L339: - Historico SQL append-only de alteracoes, identidade e valores anteriores/novos na mesma transacao. Teste de exclusao rejeitada. Endpoint autenticado e consumo operacional pendentes.
+- L341: ## Ciclo consolidado 08.16.21 - API de politica temporal autenticada
+- L345: - Teste HTTP/SQL com LocalDB descartavel verifica 401 anonimo, 403 para operador e revisor, CSRF, validacao de parametros, criacao, idempotencia, conflito por versao antiga, auditoria e ausencia de ordens.
+- L346: - Permanecem pendentes consumo da politica temporal pelo leitor estrito e fluxo de contratacao, homologacao funcional integrada e qualquer implantacao operacional.
+- L348: ## Incremento 08.16.21 - consumo da politica temporal persistida pelo leitor estrito
+- L352: - Teste SQL LocalDB descartavel verifica ausencia de orçamento, ausencia da politica, bloqueio sem autorizacao, recuperacao de configuracao e regressao de capacidade. Regressao direcionada de 40 testes aprovada, zero falhas.
+- L353: - Permanecem pendentes autenticacao operacional de consumidores, revisao independente, evidencia de demanda por papel, garantia atomica no provisionamento de producao e homologacao. Nenhuma operacao REAL ou TESTNET.
+- L355: ## Incremento 08.16.21 - pre-revisao de contratacao bloqueada por politica temporal
+- L358: - Teste isolado SQL confirma que ausencia da politica temporal persistida impede recomendacoes, mesmo com orcamento configurado e capacidade declarada. Regressao direcionada: 41 testes aprovados, zero falhas.
+- L359: - Revisao de capacidade, aprovacao humana autenticada, revalidacao atomica na persistencia de provisionamento e homologacao operacional continuam pendentes. Nenhuma transacao financeira.
+- L361: ## Incremento 08.16.21 - revalidacao transacional opt-in de propostas
+- L365: - Cadastro pendente de homologacao, evento de ciclo de vida e reserva de computacao sao escritos na mesma transacao; tentativas concorrentes revalidam os limites e nenhuma ordem REAL/TESTNET e autorizada.
+- L366: - LocalDB descartavel confirma negativa sem teto, politica ou demanda e uma unica inclusao dentre seis concorrentes. Regressao direcionada `RacOrganization`: 93 testes aprovados, zero falhas; verificacao do progresso mestre consistente.
+- L367: - O metodo nao e exposto na API, nao autentica aprovacao humana e nao deve ser usado operacionalmente. Faltam vinculacao de aprovacao do proprietario, pareceres independentes, revisao de permissao, homologacao e integracao ao fluxo normal.
+- L369: ## Incremento 08.16.21 - preflight de autorizacoes humanas declaradas
+- L371: - Criado `RacOrganizationHumanApprovalPreflight` na camada Application para exigir, de forma consultiva, declaracao de proprietario vinculada ao ID da proposta e pareceres tecnico e de risco independentes.
+- L374: - Nove testes de preflight e revisao direcionados e 96 testes organizacionais de regressao aprovados, sem falhas; progresso mestre conferido. Sem alteracao de schema, API, banco operacional ou executor.
+- L375: - Faltam verificacao de identidade e custodia das evidencias, registro SQL de autorizacoes independentes, integracao com preflight transacional, homologacao humana e rollout. O cadastro protegido isolado nao foi automaticamente habilitado.
+- L377: ## Incremento 08.16.21 - trilha persistente de declaracoes humanas
+- L383: - Teste LocalDB descartavel cobre tres contas distintas, declaracoes auditaveis, negacao de ator sem sessao/papel, tentativas duplicadas e bloqueio de UPDATE/DELETE. Regressao organizacional: 97 testes aprovados, nenhuma falha; progresso mestre consistente.
+- L384: - Pendente: vinculo transacional a aprovacao humana verificada e ao provisionamento, identidade e custodia das evidencias externas, autenticacao de papeis de pesquisador independentes, homologacao e liberacao operacional.
 
 ## [docs/ETAPA-08-16-PAINEL-ADMIN-AGENTES.md](../docs/ETAPA-08-16-PAINEL-ADMIN-AGENTES.md)
 
@@ -1175,6 +1294,37 @@ Documentos: 186; registros extraidos: 2083.
 - L36: ## Tecnologias candidatas
 - L39: ## Restrições e aceite
 
+## [docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md](../docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md)
+
+- L1: # RAC — Validação isolada de previsões probabilísticas (12.09 / 23.22 / 23.23)
+- L6: ## O que foi implementado
+- L13: ## Limites e aceite pendente
+- L14: - O baseline deve ser fixado **antes** de observar os resultados de teste. A implementação não consegue provar esse compromisso nem a independência do split; os flags fornecidos não substituem auditoria externa.
+- L15: - Brier, cinco faixas e 30 amostras são diagnósticos iniciais, não garantias estatísticas. Falta estimar intervalos, controlar deriva, classes/múltiplas hipóteses, validação prospectiva independente e amostras mais extensas.
+- L16: - Não há um modelo preditivo treinado, nem autorização de PAPER, Binance Testnet ou REAL. Revisão humana e homologação em ambiente isolado continuam obrigatórias.
+- L17: - Executar `dotnet test tests/RAC.Tests --filter FullyQualifiedName~ResearchForecastCalibrationTests` para reproduzir os testes.
+
+## [docs/ETAPA-23-24-ABSTENCAO.md](../docs/ETAPA-23-24-ABSTENCAO.md)
+
+- L1: # RAC - Etapa 23.24: abstencao de decisoes de pesquisa
+- L19: ## Integracao consultiva
+- L28: ## Auditoria offline executavel
+- L42: ## Verificacao offline por replay
+- L54: ## Atestacao de origem offline
+- L66: ## Cadastro offline de fontes confiaveis
+- L81: ## Controle de versao do cadastro
+- L96: ## Persistencia local autenticada de checkpoint
+- L113: ## Diario local de custodia das evidencias
+- L131: ### Recuperacao da custodia (20/12/2026)
+- L146: ### CLI offline de custodia (20/12/2026)
+- L165: ### Consulta protegida de consistencia da custodia (20/12/2026)
+- L187: ### Worker consultivo de custodia (20/12/2026)
+- L205: ### Historico operacional do monitor (20/12/2026)
+- L226: ### Entrega consultiva de avisos aos agentes (20/12/2026)
+- L249: ### Recibo de leitura tecnica das caixas (20/12/2026)
+- L272: ### Conciliacao dos avisos na avaliacao consultiva de Ana (20/12/2026)
+- L295: ### 21/12/2026 - Inventario historico de incidentes de custodia
+
 ## [docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md](../docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md)
 
 - L1: # Etapa 23 — Inteligência Antecipativa, Conhecimento Coletivo e Vantagem Competitiva
@@ -1369,7 +1519,8 @@ Documentos: 186; registros extraidos: 2083.
 - L268: ## Incremento 32.06.07 - identificacao explicita de referencias inexistentes - 2026-12-19
 - L273: ## Incremento 32.06.08 - indicadores separados de checklist e homologacao - 2026-12-19
 - L278: ## Incremento 32.06.09 - auditoria consultiva de progresso por requisito - 2026-12-19
-- L283: ## Incremento 32.06.10 - classificacao tecnica conservadora por requisito - 2026-12-19
+- L283: ## Incremento 32.06.11 - grupos com mesmo mapeamento tecnico - 2026-12-21
+- L287: ## Incremento 32.06.10 - classificacao tecnica conservadora por requisito - 2026-12-19
 
 ## [docs/ETAPA-43-01-MATURIDADE.md](../docs/ETAPA-43-01-MATURIDADE.md)
 

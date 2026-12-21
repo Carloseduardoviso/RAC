@@ -15,6 +15,7 @@ public static class MasterGapBacklog
         string prioridadeProposta,string responsavel,string[] dependencias,
         string estimativa,string criterioAceite,string[] codigo,string[] testes,
         string[] evidencias,string[] lacunas,string[] possiveisDuplicidades,
+        string[] requisitosComMesmoMapeamento,
         DependencyHint[] dependenciasSugeridas,string[] referenciasDeEtapasInexistentes,
         string criterioAceiteVerificavel,
         bool revisaoHumanaObrigatoria,bool aprovado);
@@ -38,6 +39,17 @@ public static class MasterGapBacklog
                     map.GetProperty("testes").EnumerateArray().Select(x=>x.GetString()??"").ToArray()));
             }
         }
+        // Same source/test paths are review hints, not evidence of functional duplication.
+        static string MappingKey(string[] code,string[] tests) =>
+            string.Join("\u001f",code.OrderBy(x=>x,StringComparer.Ordinal)) + "\u001e" +
+            string.Join("\u001f",tests.OrderBy(x=>x,StringComparer.Ordinal));
+        var sharedMappings=mapping.Where(x=>x.Value.code.Length>0 && x.Value.tests.Length>0)
+            .GroupBy(x=>MappingKey(x.Value.code,x.Value.tests),StringComparer.Ordinal)
+            .Where(group=>group.Count()>1)
+            .SelectMany(group=>{
+                var ids=group.Select(x=>x.Key).OrderBy(id=>id,StringComparer.Ordinal).ToArray();
+                return ids.Select(id=>(id,others:ids.Where(other=>other!=id).ToArray()));
+            }).ToDictionary(x=>x.id,x=>x.others,StringComparer.Ordinal);
         var descriptions=new Dictionary<string,string>(StringComparer.Ordinal);
         foreach(string line in File.ReadLines(Path.Combine(repoRoot,"docs","RAC-MASTER-INVENTARIO.md")))
         {
@@ -87,7 +99,8 @@ public static class MasterGapBacklog
                 req.id,req.descricao,"REVISAO_PENDENTE",priority,
                 "NAO_ATRIBUIDO",[],"NAO_ESTIMADA",
                 "Verificar criterios do requisito, execucao de testes e aceite humano.",
-                code,tests,evidence,gaps.ToArray(),duplicateCandidates.GetValueOrDefault(req.id)??[],hints,
+                code,tests,evidence,gaps.ToArray(),duplicateCandidates.GetValueOrDefault(req.id)??[],
+                sharedMappings.GetValueOrDefault(req.id)??[],hints,
                 invalidStages,"Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
                 true,false));
         }

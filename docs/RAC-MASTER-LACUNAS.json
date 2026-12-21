@@ -41,6 +41,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -81,6 +82,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -125,6 +127,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -159,6 +162,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -191,6 +195,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -227,6 +232,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -261,6 +267,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -293,6 +300,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -341,6 +349,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -373,6 +382,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -409,6 +419,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -457,6 +468,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -493,6 +505,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.15",
+        "17.16"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -543,6 +559,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -585,6 +602,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -631,6 +649,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -673,6 +692,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -735,6 +755,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.19"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -779,6 +802,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -819,6 +843,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.05",
+        "11.29"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -859,6 +887,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.04",
+        "11.29"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -895,6 +927,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -949,6 +982,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.23"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -981,6 +1017,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.07"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1039,6 +1078,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.13"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1083,6 +1125,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1117,6 +1160,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.17"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1169,6 +1215,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1227,6 +1274,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.09"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1259,6 +1309,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1301,6 +1352,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.12",
+        "20.25",
+        "21.14"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1337,6 +1393,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1373,6 +1430,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1409,6 +1467,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1471,6 +1530,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.02"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1503,6 +1565,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.01",
+        "18.22"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1539,6 +1605,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1593,6 +1660,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1647,6 +1715,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.07"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1691,6 +1762,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1735,6 +1807,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1767,6 +1840,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1811,6 +1885,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.38"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1879,6 +1956,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.14",
+        "21.21",
+        "36.05"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1919,6 +2001,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.04",
+        "11.05"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1955,6 +2041,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -1993,6 +2080,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2029,6 +2117,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2085,6 +2174,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2143,6 +2233,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2207,6 +2298,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.26"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2259,6 +2353,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2303,6 +2398,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.41"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2347,6 +2445,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.27"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2383,6 +2484,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2419,6 +2521,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2463,6 +2566,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.37"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2511,6 +2617,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2559,6 +2666,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2609,6 +2717,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "39.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2675,6 +2786,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2711,6 +2823,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2789,6 +2902,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2865,6 +2979,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2897,6 +3012,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.02"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2929,6 +3047,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -2967,6 +3088,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3003,6 +3125,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.23"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3039,6 +3164,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "15.17"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3073,6 +3201,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3105,6 +3234,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.08"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3141,6 +3273,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.02",
+        "23.07",
+        "31.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3205,6 +3342,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3249,6 +3387,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3285,6 +3424,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.09"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3321,6 +3463,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3357,6 +3500,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3397,6 +3541,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3433,6 +3578,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "10.22",
+        "17.16"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3465,6 +3614,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.25",
+        "14.25"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3499,6 +3652,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.11"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3531,6 +3687,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.01",
+        "17.15"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3567,6 +3727,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3603,6 +3764,17 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.30",
+        "17.30",
+        "18.30",
+        "19.30",
+        "20.30",
+        "21.22",
+        "21.30",
+        "22.30",
+        "23.30"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3652,6 +3824,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3688,6 +3861,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.17"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3734,6 +3910,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3792,6 +3969,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3832,6 +4010,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3874,6 +4053,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3934,6 +4114,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.09",
+        "37.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -3986,6 +4170,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "29.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4046,6 +4233,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.07",
+        "37.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4110,6 +4301,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "19.12"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4174,6 +4368,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4220,6 +4415,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.18",
+        "31.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4270,6 +4469,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4302,6 +4502,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4338,6 +4539,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.26"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4374,6 +4578,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.07",
+        "21.07"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4410,6 +4618,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4442,6 +4651,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.19"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4474,6 +4686,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.26"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4506,6 +4721,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4540,6 +4756,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4582,6 +4799,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4654,6 +4872,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4722,6 +4941,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4754,6 +4974,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.16",
+        "14.25"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4786,6 +5010,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.20",
+        "18.22"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4822,6 +5050,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4888,6 +5117,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.05",
+        "21.16"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4924,6 +5157,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -4990,6 +5224,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.03",
+        "21.16"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5040,6 +5278,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "18.14",
+        "26.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5118,6 +5360,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5178,6 +5421,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.17"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5248,6 +5494,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.15"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5302,6 +5551,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.11",
+        "27.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5356,6 +5609,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.10",
+        "27.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5392,6 +5649,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5440,6 +5698,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "34.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5508,6 +5769,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.28",
+        "21.21",
+        "36.05"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5560,6 +5826,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5618,6 +5885,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "18.18",
+        "27.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5654,6 +5925,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.11"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5690,6 +5964,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5726,6 +6001,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5758,6 +6034,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.22",
+        "20.02"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5790,6 +6070,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.27",
+        "20.21"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5822,6 +6106,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5856,6 +6141,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5924,6 +6210,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -5956,6 +6243,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.16",
+        "13.25"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6006,6 +6297,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6058,6 +6350,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6092,6 +6385,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6144,6 +6438,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6176,6 +6471,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "43.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6208,6 +6506,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6258,6 +6557,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6304,6 +6604,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6336,6 +6637,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6372,6 +6674,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6408,6 +6711,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6440,6 +6744,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "15.13",
+        "15.18"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6472,6 +6780,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "15.12",
+        "15.18"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6512,6 +6824,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6548,6 +6861,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6584,6 +6898,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6620,6 +6935,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.05"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6652,6 +6970,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "15.12",
+        "15.13"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6690,6 +7012,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6726,6 +7049,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6774,6 +7098,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6854,6 +7179,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6912,6 +7238,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6958,6 +7285,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -6992,6 +7320,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7028,6 +7357,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7064,6 +7394,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7100,6 +7431,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7154,6 +7486,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7200,6 +7533,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7232,6 +7566,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.18",
+        "17.15"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7264,6 +7602,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.14"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7312,6 +7653,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7344,6 +7686,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7376,6 +7719,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7412,6 +7756,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7444,6 +7789,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7488,6 +7834,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7526,6 +7873,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "32.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7562,6 +7912,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7598,6 +7949,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7634,6 +7986,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "22.08"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7666,6 +8021,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.17"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7710,6 +8068,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7772,6 +8131,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7808,6 +8168,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7840,6 +8201,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.13"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7902,6 +8266,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7938,6 +8303,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -7974,6 +8340,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "22.03",
+        "22.17"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8008,6 +8378,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8040,6 +8411,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.20",
+        "20.02"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8102,6 +8477,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8168,6 +8544,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8204,6 +8581,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8240,6 +8618,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.15"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8272,6 +8653,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.21",
+        "20.21"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8348,6 +8733,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8400,6 +8786,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8436,6 +8823,17 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.20",
+        "17.30",
+        "18.30",
+        "19.30",
+        "20.30",
+        "21.22",
+        "21.30",
+        "22.30",
+        "23.30"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8508,6 +8906,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8544,6 +8943,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.08",
+        "23.07",
+        "31.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8598,6 +9002,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "23.08",
+        "23.09"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8638,6 +9046,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8678,6 +9087,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8726,6 +9136,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8762,6 +9173,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.16",
+        "21.07"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8802,6 +9217,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8838,6 +9256,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.11"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8880,6 +9301,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.06"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8916,6 +9340,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.17"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -8958,6 +9385,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.15",
+        "20.25",
+        "21.14"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9008,6 +9440,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9040,6 +9473,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.02"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9072,6 +9508,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.18",
+        "16.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9108,6 +9548,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "10.22",
+        "12.15"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9152,6 +9596,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9214,6 +9659,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9246,6 +9692,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.18"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9286,6 +9735,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.24",
+        "22.23",
+        "33.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9326,6 +9780,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9372,6 +9827,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9408,6 +9864,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9446,6 +9905,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9490,6 +9950,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9522,6 +9983,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.19"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9600,6 +10064,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9670,6 +10135,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9738,6 +10204,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9774,6 +10241,17 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.20",
+        "16.30",
+        "18.30",
+        "19.30",
+        "20.30",
+        "21.22",
+        "21.30",
+        "22.30",
+        "23.30"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9842,6 +10320,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9914,6 +10393,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -9950,6 +10430,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10016,6 +10497,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10078,6 +10560,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10132,6 +10615,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10188,6 +10672,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10240,6 +10725,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10298,6 +10784,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10378,6 +10865,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10422,6 +10910,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10462,6 +10951,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10516,6 +11006,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10566,6 +11057,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.06",
+        "26.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10622,6 +11117,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10666,6 +11162,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "35.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10712,6 +11211,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10770,6 +11270,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.16",
+        "27.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10850,6 +11354,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10894,6 +11399,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10934,6 +11440,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "23.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -10966,6 +11475,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.20",
+        "14.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11024,6 +11537,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11084,6 +11598,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11128,6 +11643,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "19.20"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11192,6 +11710,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11230,6 +11749,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11274,6 +11794,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "19.28",
+        "22.12"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11356,6 +11880,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11394,6 +11919,17 @@
       "possiveisDuplicidades": [
         "19.30",
         "21.30"
+      ],
+      "requisitosComMesmoMapeamento": [
+        "12.20",
+        "16.30",
+        "17.30",
+        "19.30",
+        "20.30",
+        "21.22",
+        "21.30",
+        "22.30",
+        "23.30"
       ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
@@ -11435,6 +11971,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11491,6 +12028,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11545,6 +12083,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11583,6 +12122,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11635,6 +12175,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11683,6 +12224,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11761,6 +12303,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11805,6 +12348,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.04",
+        "35.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11847,6 +12394,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11905,6 +12453,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "41.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -11951,6 +12502,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12015,6 +12567,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.10"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12067,6 +12622,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12151,6 +12707,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12207,6 +12764,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12275,6 +12833,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12323,6 +12882,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12359,6 +12919,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12397,6 +12958,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "30.02"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12441,6 +13005,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "18.25"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12495,6 +13062,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12575,6 +13143,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12649,6 +13218,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12705,6 +13275,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12781,6 +13352,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12871,6 +13443,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -12971,6 +13544,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13015,6 +13589,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "18.28",
+        "22.12"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13113,6 +13691,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13151,6 +13730,17 @@
       "possiveisDuplicidades": [
         "18.30",
         "21.30"
+      ],
+      "requisitosComMesmoMapeamento": [
+        "12.20",
+        "16.30",
+        "17.30",
+        "18.30",
+        "20.30",
+        "21.22",
+        "21.30",
+        "22.30",
+        "23.30"
       ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
@@ -13212,6 +13802,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13244,6 +13837,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.20",
+        "16.22"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13304,6 +13901,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13348,6 +13948,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "19.08",
+        "35.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13396,6 +14000,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.07",
+        "20.08",
+        "22.26"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13438,6 +14047,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.10"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13486,6 +14098,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.05",
+        "20.08",
+        "22.26"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13534,6 +14151,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.05",
+        "20.07",
+        "22.26"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13586,6 +14208,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13646,6 +14269,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13728,6 +14352,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13784,6 +14409,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13864,6 +14490,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13906,6 +14533,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -13958,6 +14586,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14034,6 +14663,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14070,6 +14700,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.02"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14134,6 +14767,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14174,6 +14808,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14214,6 +14849,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14246,6 +14882,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.21",
+        "16.27"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14330,6 +14970,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14438,6 +15079,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14478,6 +15120,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "24.04",
+        "33.02"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14520,6 +15166,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.15",
+        "17.12",
+        "21.14"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14586,6 +15237,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14634,6 +15286,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14678,6 +15331,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14742,6 +15396,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14778,6 +15433,17 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.20",
+        "16.30",
+        "17.30",
+        "18.30",
+        "19.30",
+        "21.22",
+        "21.30",
+        "22.30",
+        "23.30"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14818,6 +15484,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14862,6 +15529,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "40.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14902,6 +15572,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.08"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14946,6 +15619,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "24.03",
+        "29.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -14994,6 +15671,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15046,6 +15724,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15082,6 +15761,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.16",
+        "17.07"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15124,6 +15807,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "28.05"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15170,6 +15856,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15228,6 +15915,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15278,6 +15966,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.19"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15322,6 +16013,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15382,6 +16074,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15424,6 +16117,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.15",
+        "17.12",
+        "20.25"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15494,6 +16192,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.09"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15560,6 +16261,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.03",
+        "14.05"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15620,6 +16325,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.08"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15666,6 +16374,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.12",
+        "31.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15716,6 +16428,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.11"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15798,6 +16513,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15866,6 +16582,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.28",
+        "14.14",
+        "36.05"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15902,6 +16623,17 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.20",
+        "16.30",
+        "17.30",
+        "18.30",
+        "19.30",
+        "20.30",
+        "21.30",
+        "22.30",
+        "23.30"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15958,6 +16690,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -15998,6 +16731,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.20",
+        "22.23",
+        "33.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16042,6 +16780,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16106,6 +16845,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.35"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16182,6 +16924,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16254,6 +16997,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16332,6 +17076,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16370,6 +17115,17 @@
       "possiveisDuplicidades": [
         "18.30",
         "19.30"
+      ],
+      "requisitosComMesmoMapeamento": [
+        "12.20",
+        "16.30",
+        "17.30",
+        "18.30",
+        "19.30",
+        "20.30",
+        "21.22",
+        "22.30",
+        "23.30"
       ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
@@ -16411,6 +17167,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "22.18"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16451,6 +17210,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16487,6 +17247,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.20",
+        "22.17"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16555,6 +17319,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16599,6 +17364,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16639,6 +17405,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16675,6 +17442,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16711,6 +17479,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.12"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16759,6 +17530,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16813,6 +17585,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16855,6 +17628,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16899,6 +17673,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "18.28",
+        "19.28"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16939,6 +17717,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -16977,6 +17756,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17029,6 +17809,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17069,6 +17850,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "30.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17105,6 +17889,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.20",
+        "22.03"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17145,6 +17933,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "22.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17189,6 +17980,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "30.05"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17259,6 +18053,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17323,6 +18118,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17391,6 +18187,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17431,6 +18228,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.20",
+        "21.24",
+        "33.04"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17501,6 +18303,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17549,6 +18352,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17597,6 +18401,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.05",
+        "20.07",
+        "20.08"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17641,6 +18450,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17729,6 +18539,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17805,6 +18616,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17841,6 +18653,17 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.20",
+        "16.30",
+        "17.30",
+        "18.30",
+        "19.30",
+        "20.30",
+        "21.22",
+        "21.30",
+        "23.30"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17893,6 +18716,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -17969,6 +18793,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18009,6 +18834,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "18.21"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18051,6 +18879,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18089,6 +18918,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18135,6 +18965,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18171,6 +19002,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.08",
+        "17.02",
+        "31.01"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18225,6 +19061,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.03",
+        "23.09"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18279,6 +19119,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.03",
+        "23.08"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18327,6 +19171,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18367,6 +19212,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18403,6 +19249,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18465,6 +19312,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18525,6 +19373,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18617,6 +19466,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18661,6 +19511,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18711,6 +19562,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18769,6 +19621,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18805,6 +19658,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18889,6 +19743,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -18977,6 +19832,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19039,6 +19895,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19125,6 +19982,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19192,53 +20050,52 @@
       ],
       "evidencias": [
         "docs/ETAPA-23-INTELIGENCIA-ANTECIPATIVA.md",
-        "docs/ETAPA-23-24-ABSTENCAO.md",
+        "src/RAC.Api/RacResearchCustodyAlertPublisher.cs",
+        "src/RAC.Api/RacResearchCustodyHistory.cs",
+        "src/RAC.Api/RacResearchCustodyIncidentRegistration.cs",
+        "src/RAC.Api/RacResearchCustodyMonitor.cs",
+        "src/RAC.Api/RacResearchCustodyReceiptWorker.cs",
+        "src/RAC.Api/RacResearchCustodyStatus.cs",
         "src/RAC.Application/PaperRecoveryRiskAssessment.cs",
         "src/RAC.Application/ProductionRiskGate.cs",
+        "src/RAC.Application/RacResearchCustodyNotice.cs",
+        "src/RAC.Application/RacResearchCustodyReceipt.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
-        "src/RAC.Application/ResearchDecisionAbstention.cs",
         "src/RAC.Application/ResearchAbstentionAudit.cs",
-        "src/RAC.Application/ResearchAbstentionAuditVerification.cs",
         "src/RAC.Application/ResearchAbstentionAuditAttestation.cs",
-        "src/RAC.Application/ResearchAbstentionTrustedRegistry.cs",
+        "src/RAC.Application/ResearchAbstentionAuditVerification.cs",
         "src/RAC.Application/ResearchAbstentionRegistryVersion.cs",
-        "src/RAC.Infrastructure/ResearchAbstentionCheckpointStore.cs",
-        "src/RAC.Infrastructure/ResearchAbstentionCustodyJournal.cs",
+        "src/RAC.Application/ResearchAbstentionTrustedRegistry.cs",
+        "src/RAC.Application/ResearchDecisionAbstention.cs",
+        "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionAuditVerifyCli.cs",
-        "src/RAC.HistoryResearch/ResearchAbstentionAuditAttestCli.cs",
-        "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
-        "src/RAC.Infrastructure/RacResearchCustodyIncidentInventory.cs",
-        "src/RAC.Api/RacResearchCustodyIncidentRegistration.cs",
-        "src/RAC.Infrastructure/RacAnaCustodyEvidenceReview.cs",
-        "src/RAC.Api/RacResearchCustodyReceiptWorker.cs",
-        "src/RAC.Infrastructure/RacResearchCustodyReceiptStore.cs",
-        "src/RAC.Api/RacResearchCustodyAlertPublisher.cs",
-        "src/RAC.Application/RacResearchCustodyReceipt.cs",
-        "src/RAC.Application/RacResearchCustodyNotice.cs",
-        "src/RAC.Api/RacResearchCustodyHistory.cs",
-        "src/RAC.Api/RacResearchCustodyMonitor.cs",
-        "src/RAC.Api/RacResearchCustodyStatus.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionCustodyCli.cs",
+        "src/RAC.HistoryResearch/ResearchAbstentionRegistryCli.cs",
         "src/RAC.HistoryResearch/ResearchAbstentionRegistryVersionCli.cs",
+        "src/RAC.Infrastructure/RacAnaCustodyEvidenceReview.cs",
+        "src/RAC.Infrastructure/RacResearchCustodyIncidentInventory.cs",
+        "src/RAC.Infrastructure/RacResearchCustodyReceiptStore.cs",
+        "src/RAC.Infrastructure/ResearchAbstentionCheckpointStore.cs",
+        "src/RAC.Infrastructure/ResearchAbstentionCustodyJournal.cs",
         "tests/RAC.Tests/PaperRecoveryRiskAssessmentTests.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
-        "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs",
         "tests/RAC.Tests/ResearchAbstentionAuditTests.cs",
         "tests/RAC.Tests/ResearchAbstentionAuditVerificationTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionAuditAttestationTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionCustodyIncidentTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyAdvisoryTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionCustodyReceiptTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyAlertTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyHistoryTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionCustodyIncidentTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
         "tests/RAC.Tests/ResearchAbstentionCustodyMonitorTests.cs",
-        "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"
+        "tests/RAC.Tests/ResearchAbstentionCustodyReceiptTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
+        "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
+        "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -19246,6 +20103,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19290,6 +20148,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19336,6 +20195,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19380,6 +20240,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19434,6 +20295,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19498,6 +20360,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19534,6 +20397,17 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.20",
+        "16.30",
+        "17.30",
+        "18.30",
+        "19.30",
+        "20.30",
+        "21.22",
+        "21.30",
+        "22.30"
+      ],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -19578,6 +20452,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "24",
@@ -19651,6 +20526,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "24.05"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "24",
@@ -19706,6 +20584,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.04",
+        "29.01"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "24",
@@ -19757,6 +20639,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.24",
+        "33.02"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "24",
@@ -19830,6 +20716,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "24.02"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "24",
@@ -19896,6 +20785,11 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [
+        "40.06",
+        "41.06",
+        "42.06"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "24",
@@ -19949,6 +20843,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "25",
@@ -20014,6 +20909,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "25",
@@ -20071,6 +20967,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "25",
@@ -20126,6 +21023,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "25",
@@ -20185,6 +21083,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "25",
@@ -20275,6 +21174,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "25",
@@ -20336,6 +21236,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.06",
+        "18.14"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "26",
@@ -20397,6 +21301,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "26",
@@ -20462,6 +21367,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "26",
@@ -20525,6 +21431,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "26",
@@ -20600,6 +21507,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "26",
@@ -20702,6 +21610,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "26",
@@ -20765,6 +21674,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "27",
@@ -20834,6 +21744,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "27",
@@ -20903,6 +21814,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.16",
+        "18.18"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "27",
@@ -20968,6 +21883,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.10",
+        "14.11"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "27",
@@ -21023,6 +21942,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "27",
@@ -21115,6 +22035,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "27",
@@ -21174,6 +22095,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "28",
@@ -21243,6 +22165,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "28",
@@ -21316,6 +22239,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "28",
@@ -21373,6 +22297,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "28",
@@ -21428,6 +22353,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.08"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "28",
@@ -21528,6 +22456,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "28",
@@ -21585,6 +22514,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.04",
+        "24.03"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "29",
@@ -21651,6 +22584,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "29",
@@ -21717,6 +22651,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.08"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "29",
@@ -21767,6 +22704,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "29",
@@ -21833,6 +22771,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "29",
@@ -21926,6 +22865,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "29",
@@ -21980,6 +22920,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "30",
@@ -22030,6 +22971,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "19.19"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "30",
@@ -22094,6 +23038,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "30",
@@ -22146,6 +23091,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "22.16"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "30",
@@ -22202,6 +23150,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "22.19"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "30",
@@ -22285,6 +23236,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "30",
@@ -22333,6 +23285,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "12.08",
+        "17.02",
+        "23.07"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "31",
@@ -22395,6 +23352,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "31",
@@ -22447,6 +23405,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "31",
@@ -22505,6 +23464,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.12",
+        "21.18"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "31",
@@ -22573,6 +23536,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "31",
@@ -22664,6 +23628,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "31",
@@ -22711,6 +23676,7 @@
         "src/RAC.Application/RacSafetyDiagnostics.cs",
         "src/RAC.Infrastructure/MiguelAuditReader.cs",
         "tests/RAC.Tests/MasterGapDuplicateCandidatesTests.cs",
+        "tests/RAC.Tests/MasterSharedMappingReviewTests.cs",
         "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
         "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
         "tests/RAC.Tests/ProductionRiskExtremeValuesTests.cs",
@@ -22723,6 +23689,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "32",
@@ -22776,6 +23743,7 @@
         "src/RAC.Infrastructure/RacSqlConnectionSecret.cs",
         "tests/RAC.Tests/AuthenticationModelTests.cs",
         "tests/RAC.Tests/MasterCliMigrationTests.cs",
+        "tests/RAC.Tests/MasterSharedMappingReviewTests.cs",
         "tests/RAC.Tests/RacAgentAdminHttpTests.cs",
         "tests/RAC.Tests/RacAgentCredentialSqlTests.cs",
         "tests/RAC.Tests/RacCsrfHttpTests.cs",
@@ -22789,6 +23757,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "32",
@@ -22832,6 +23801,7 @@
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacSafetyDiagnostics.cs",
         "tests/RAC.Tests/MasterGapDuplicateCandidatesTests.cs",
+        "tests/RAC.Tests/MasterSharedMappingReviewTests.cs",
         "tests/RAC.Tests/ProductionRiskExtremeValuesTests.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs"
@@ -22842,6 +23812,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "16.09"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "32",
@@ -22904,6 +23877,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "32",
@@ -22959,6 +23933,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "34.01"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "32",
@@ -23031,6 +24008,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "32",
@@ -23081,6 +24059,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "33",
@@ -23133,6 +24112,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "20.24",
+        "24.04"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "33",
@@ -23187,6 +24170,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "33",
@@ -23239,6 +24223,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "17.20",
+        "21.24",
+        "22.23"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "33",
@@ -23301,6 +24290,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "33",
@@ -23386,6 +24376,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "33",
@@ -23438,6 +24429,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "32.05"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "34",
@@ -23489,6 +24483,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "34",
@@ -23548,6 +24543,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "14.13"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "34",
@@ -23607,6 +24605,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "34",
@@ -23666,6 +24665,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "34",
@@ -23760,6 +24760,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "34",
@@ -23817,6 +24818,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "35",
@@ -23881,6 +24883,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "35",
@@ -23937,6 +24940,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "19.08",
+        "20.04"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "35",
@@ -23993,6 +25000,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "18.16"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "35",
@@ -24087,6 +25097,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "35",
@@ -24170,6 +25181,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "35",
@@ -24238,6 +25250,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "36",
@@ -24308,6 +25321,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "36",
@@ -24374,6 +25388,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "36",
@@ -24446,6 +25461,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "36",
@@ -24526,6 +25542,11 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.28",
+        "14.14",
+        "21.21"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "36",
@@ -24633,6 +25654,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "36",
@@ -24685,6 +25707,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "37",
@@ -24752,6 +25775,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "37",
@@ -24811,6 +25835,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "37",
@@ -24882,6 +25907,10 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "13.07",
+        "13.09"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "37",
@@ -24963,6 +25992,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "37",
@@ -25071,6 +26101,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "37",
@@ -25144,6 +26175,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "38",
@@ -25217,6 +26249,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "38",
@@ -25276,6 +26309,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "38",
@@ -25341,6 +26375,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "38",
@@ -25404,6 +26439,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "38",
@@ -25494,6 +26530,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "38",
@@ -25555,6 +26592,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "11.44"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "39",
@@ -25636,6 +26676,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "39",
@@ -25701,6 +26742,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "39",
@@ -25776,6 +26818,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "39",
@@ -25853,6 +26896,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "39",
@@ -25957,6 +27001,7 @@
         "41.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "39",
@@ -26014,6 +27059,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "21.02"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "40",
@@ -26080,6 +27128,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "40",
@@ -26140,6 +27189,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "40",
@@ -26196,6 +27246,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "40",
@@ -26260,6 +27311,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "40",
@@ -26324,6 +27376,11 @@
         "37.06",
         "38.06",
         "39.06",
+        "41.06",
+        "42.06"
+      ],
+      "requisitosComMesmoMapeamento": [
+        "24.06",
         "41.06",
         "42.06"
       ],
@@ -26397,6 +27454,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "19.10"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "41",
@@ -26477,6 +27537,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "41",
@@ -26549,6 +27610,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "41",
@@ -26615,6 +27677,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "41",
@@ -26675,6 +27738,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "41",
@@ -26744,6 +27808,11 @@
         "40.06",
         "42.06"
       ],
+      "requisitosComMesmoMapeamento": [
+        "24.06",
+        "40.06",
+        "42.06"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "41",
@@ -26806,6 +27875,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "42",
@@ -26884,6 +27954,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "42",
@@ -26940,6 +28011,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "42",
@@ -26996,6 +28068,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "42",
@@ -27064,6 +28137,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "42",
@@ -27131,6 +28205,11 @@
         "40.06",
         "41.06"
       ],
+      "requisitosComMesmoMapeamento": [
+        "24.06",
+        "40.06",
+        "41.06"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "42",
@@ -27176,6 +28255,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "43",
@@ -27223,6 +28303,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "43",
@@ -27269,6 +28350,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "43",
@@ -27316,6 +28398,9 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [
+        "15.05"
+      ],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "43",
@@ -27363,6 +28448,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "43",
@@ -27411,6 +28497,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [
         {
           "etapaOrigem": "43",
@@ -27461,6 +28548,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -27500,6 +28588,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -27534,6 +28623,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -27567,6 +28657,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -27600,6 +28691,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -27633,6 +28725,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -27666,6 +28759,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -27704,6 +28798,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -27740,6 +28835,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
@@ -27786,6 +28882,7 @@
         "HOMOLOGAR_EM_AMBIENTE_ISOLADO"
       ],
       "possiveisDuplicidades": [],
+      "requisitosComMesmoMapeamento": [],
       "dependenciasSugeridas": [],
       "referenciasDeEtapasInexistentes": [],
       "criterioAceiteVerificavel": "Verificar em ambiente isolado: codigo e testes ligados ao ID, logs e aceite independente.",
