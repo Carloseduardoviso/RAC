@@ -78,6 +78,26 @@ public sealed class ResearchAbstentionCustodyRecoveryTests : IDisposable
         Assert.True(File.Exists(path));
     }
 
+    [Fact]
+    public void Restored_custody_backup_requires_external_floor_and_preserves_head()
+    {
+        var backup=Path.Combine(dir,"backup");
+        Directory.CreateDirectory(backup);
+        foreach(var file in Directory.GetFiles(dir))
+            File.Copy(file,Path.Combine(backup,Path.GetFileName(file)));
+        Interrupt("AFTER_JOURNAL");
+        var receipt=Assert.IsType<ResearchAbstentionCustodyJournal.Receipt>(Recover());
+        var floor=ResearchAbstentionCheckpointStore.Read(dir,checkpointKey,Anchor,Now);
+        var restored=Path.Combine(dir,"restored");
+        Directory.CreateDirectory(restored);
+        foreach(var file in Directory.GetFiles(dir))
+            File.Copy(file,Path.Combine(restored,Path.GetFileName(file)));
+        Assert.Equal(receipt.Head,ResearchAbstentionCustodyJournal.ReadHead(restored,journalKey,receipt.Head));
+        Assert.Equal(floor,ResearchAbstentionCheckpointStore.Read(restored,checkpointKey,floor,Now));
+        Assert.Throws<InvalidDataException>(()=>ResearchAbstentionCheckpointStore.Read(backup,checkpointKey,floor,Now));
+        Assert.False(receipt.TradingAuthorized);
+    }
+
     private string[] CliArgs(string command)
     {
         var j=Path.Combine(dir,"journal.key");
