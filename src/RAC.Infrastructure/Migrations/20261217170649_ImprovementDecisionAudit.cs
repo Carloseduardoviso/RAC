@@ -47,14 +47,14 @@ namespace RAC.Infrastructure.Migrations
                 columns: new[] { "ProposalId", "RecordedUtc" });
 
             migrationBuilder.Sql("""
-                CREATE TRIGGER rac.TR_ImprovementDecisions_AppendOnly
+                EXEC(N'CREATE TRIGGER rac.TR_ImprovementDecisions_AppendOnly
                 ON rac.ImprovementDecisions
                 INSTEAD OF UPDATE, DELETE
                 AS
                 BEGIN
                     SET NOCOUNT ON;
-                    THROW 51006, 'Improvement decisions are append-only.', 1;
-                END;
+                    THROW 51006, ''Improvement decisions are append-only.'', 1;
+                END;');
                 """);
         }
 

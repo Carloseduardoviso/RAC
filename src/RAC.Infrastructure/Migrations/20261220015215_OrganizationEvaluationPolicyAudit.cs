@@ -29,7 +29,7 @@ namespace RAC.Infrastructure.Migrations
                     table.PrimaryKey("PK_OrganizationEvaluationPolicyChanges", x => x.Id);
                     table.CheckConstraint("CK_OrganizationEvaluationPolicyChanges_Valid", "[IntervalSeconds] BETWEEN 60 AND 2592000 AND [RequiredGaps] BETWEEN 2 AND 1000");
                 });
-            migrationBuilder.Sql("CREATE TRIGGER [rac].[TR_OrganizationEvaluationPolicyChanges_AppendOnly] ON [rac].[OrganizationEvaluationPolicyChanges] AFTER UPDATE, DELETE AS BEGIN THROW 51004, 'Evaluation policy audit is append-only', 1; END;");
+            migrationBuilder.Sql("EXEC(N'CREATE TRIGGER [rac].[TR_OrganizationEvaluationPolicyChanges_AppendOnly] ON [rac].[OrganizationEvaluationPolicyChanges] AFTER UPDATE, DELETE AS BEGIN THROW 51004, ''Evaluation policy audit is append-only'', 1; END;');");
         }
 
         /// <inheritdoc />

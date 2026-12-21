@@ -42,7 +42,7 @@ namespace RAC.Infrastructure.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            migrationBuilder.Sql("CREATE TRIGGER [rac].[TR_OrganizationHumanApprovals_AppendOnly] ON [rac].[OrganizationHumanApprovals] AFTER UPDATE, DELETE AS BEGIN THROW 51011, 'Organization human approval declarations are append-only', 1; END;");
+            migrationBuilder.Sql("EXEC(N'CREATE TRIGGER [rac].[TR_OrganizationHumanApprovals_AppendOnly] ON [rac].[OrganizationHumanApprovals] AFTER UPDATE, DELETE AS BEGIN THROW 51011, ''Organization human approval declarations are append-only'', 1; END;');");
             migrationBuilder.CreateIndex(
                 name: "IX_OrganizationHumanApprovals_ProposalId_DeclaredRole_SubmittedById",
                 schema: "rac",

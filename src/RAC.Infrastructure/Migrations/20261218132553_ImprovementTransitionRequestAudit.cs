@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -48,14 +48,14 @@ namespace RAC.Infrastructure.Migrations
                 columns: new[] { "ProposalId", "RequestedUtc" });
 
             migrationBuilder.Sql("""
-                CREATE TRIGGER rac.TR_ImprovementTransitionRequests_AppendOnly
+                EXEC(N'CREATE TRIGGER rac.TR_ImprovementTransitionRequests_AppendOnly
                 ON rac.ImprovementTransitionRequests
                 INSTEAD OF UPDATE, DELETE
                 AS
                 BEGIN
                     SET NOCOUNT ON;
-                    THROW 51007, 'Improvement transition requests are append-only.', 1;
-                END;
+                    THROW 51007, ''Improvement transition requests are append-only.'', 1;
+                END;');
                 """);
         }
 

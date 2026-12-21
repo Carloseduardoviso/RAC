@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3094.
+Documentos: 215; registros extraidos: 3102.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -180,6 +180,14 @@ Documentos: 215; registros extraidos: 3094.
 - L264: - Backup da chave original (1 XML) protegido com DPAPI CurrentUser, recuperado e comparado por SHA-256 sem exibir segredo. Volume original rac-isolated_api-dpkeys preservado, sem alteracao. Primeira preparacao falhou por quoting da expressao shell (processo 25604), artefatos removidos; preparacao repetida aprovada processo 15860 exit 0.
 - L265: - Teste offline com certificado efetivo e fonte RacDataProtection da revisao da imagem em uso: primeira compilacao isolada falhou por implicit usings do SDK (23628); segunda aprovada (2220, exit 0), chave XML cifrada e recuperacao entre dois processos, UID 1654, volume descartavel removido. Nenhuma chave operacional exibida.
 - L268: - Pendentes: login autenticado e persistencia da sessao real apos recriacao; renovacao/escrow independente do certificado e recuperacao em outro host (offsite deferido); corrigir ACL de compose.env; demais gates 02.17. Nao homologar producao. Nenhuma migration operacional nem ordem executada.
+- L270: ## Confirmacao de login, backup pre-cutover e bloqueio de schema SQL - 2026-12-21
+- L272: - Backup pre-cutover RAC-RAC_Isolated-20261221-180359-bb770827ae70465a8ccc31d8edcdc265.bak.enc, 40812608 bytes, SHA-256 365BB4E54BF54B4DCAA8052E803D8FEC787A71B77C3B924E4A9D5E243A7CC3AD; restauracao em banco temporario, 27770 paginas, 54 tabelas, CHECKDB aprovado, TestnetOrders=0, limpeza confirmada, 4,681 s (processo 22812). Nao mede recuperacao completa da API.
+- L274: - Material TLS operacional preparado, cadeia validada, chave privada em volume dedicado e copia protegida DPAPI; ACL do arquivo de conexao aprovado. Pasta sql-protected-e0fbbdc80724 e volume rac-isolated_sql-tls-e0fbbdc80724 mantidos INATIVOS. O arquivo de conexao contem credencial ainda nao provisionada e nao pode ser ativado.
+- L277: - SQL e API continuam ativos com a configuracao anterior (API ainda usa identidade administrativa e TrustServerCertificate=True). Nao houve reinicio, ativacao TLS/login ou migration operacional. Nao houve operacao financeira. Etapa 02.17 permanece aberta.
+- L279: ## Ensaio de compatibilidade das 11 migrations pendentes - 2026-12-21
+- L280: - Script EF idempotente inicial gerado a partir da ultima migration aplicada (processo 28964); compilacao aprovada, 11 CREATE TABLE, sem comandos destrutivos na triagem. SHA-256 C0541F41A1D1819ADF83278A2AF1BCEF65EF54A3F3A52E06F1C0B5FAE9D36007.
+- L282: - Corrigidas sete migrations para executar o DDL de trigger em batch dinamico EXEC(N...), preservando nomes, tabelas, eventos e mensagens append-only. Novo script EF idempotente gerado com build aprovado (26836), SHA-256 1398730E8EA6E6E1475FDAFA6AFA4C4182725E8A4AA380319AD5E719D0A6E1BB.
+- L283: - Segundo ensaio (9084 exit 0): restauracao com CHECKSUM; execucao do script duas vezes no banco temporario; 11 migrations novas, 65 tabelas (antes 54), sete triggers habilitados, perfil rac_runtime aplicado e usuario de teste sem login; SELECT schema e historico EF permitido, UPDATE ImprovementDecisions e CREATE TABLE negados. DBCC CHECKDB aprovado, contagens Orders 4->4 e TestnetOrders 0->0, banco temporario removido (DB_ID NULL).
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 

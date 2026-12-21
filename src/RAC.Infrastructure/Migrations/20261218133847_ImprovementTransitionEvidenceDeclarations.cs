@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -59,14 +59,14 @@ namespace RAC.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.Sql("""
-                CREATE TRIGGER rac.TR_ImprovementTransitionAttestations_AppendOnly
+                EXEC(N'CREATE TRIGGER rac.TR_ImprovementTransitionAttestations_AppendOnly
                 ON rac.ImprovementTransitionAttestations
                 INSTEAD OF UPDATE, DELETE
                 AS
                 BEGIN
                     SET NOCOUNT ON;
-                    THROW 51008, 'Improvement transition attestations are append-only.', 1;
-                END;
+                    THROW 51008, ''Improvement transition attestations are append-only.'', 1;
+                END;');
                 """);
         }
 

@@ -27,7 +27,7 @@ namespace RAC.Infrastructure.Migrations
                     table.PrimaryKey("PK_OrganizationComputeBudgetChanges", x => x.Id);
                     table.CheckConstraint("CK_OrganizationComputeBudgetChanges_Units", "[ApprovedUnits] >= 0 AND ([PreviousUnits] IS NULL OR [PreviousUnits] >= 0)");
                 });
-            migrationBuilder.Sql("CREATE TRIGGER [rac].[TR_OrganizationComputeBudgetChanges_AppendOnly] ON [rac].[OrganizationComputeBudgetChanges] AFTER UPDATE, DELETE AS THROW 51003, 'Compute budget audit is append-only.', 1;");
+            migrationBuilder.Sql("EXEC(N'CREATE TRIGGER [rac].[TR_OrganizationComputeBudgetChanges_AppendOnly] ON [rac].[OrganizationComputeBudgetChanges] AFTER UPDATE, DELETE AS THROW 51003, ''Compute budget audit is append-only.'', 1;');");
         }
 
         /// <inheritdoc />

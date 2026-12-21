@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -58,14 +58,14 @@ namespace RAC.Infrastructure.Migrations
                 columns: new[] { "ProposalId", "CheckedUtc" });
 
             migrationBuilder.Sql("""
-                CREATE TRIGGER rac.TR_ImprovementEvidenceIntegrity_AppendOnly
+                EXEC(N'CREATE TRIGGER rac.TR_ImprovementEvidenceIntegrity_AppendOnly
                 ON rac.ImprovementEvidenceIntegrity
                 INSTEAD OF UPDATE, DELETE
                 AS
                 BEGIN
                     SET NOCOUNT ON;
-                    THROW 51009, 'Improvement file integrity receipts are append-only.', 1;
-                END;
+                    THROW 51009, ''Improvement file integrity receipts are append-only.'', 1;
+                END;');
                 """);
         }
 
