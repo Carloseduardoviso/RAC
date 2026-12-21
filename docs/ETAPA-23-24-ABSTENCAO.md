@@ -315,3 +315,27 @@ Inventario derivado, nao um registro independente de resolucao: nao comprova
 integridade contra adulteracao coordenada da origem, recibos orfaos sem
 aviso, ou exclusao conjunta de eventos finais. Resolucao humana auditavel,
 homologacao operacional e aceite independente continuam pendentes.
+
+### 21/12/2026 - Resolucao humana auditavel de incidentes
+
+Opt-in separado ResearchCustody:ResolutionsEnabled=false, dependente de
+toda a cadeia de custodia. POST /api/ana/research/custody-incidents/{correlationId}/resolution
+usa a sessao RAC e politica RacHumanScientificReviewer, protecao CSRF
+global, identificador do usuario autenticado e validacao no banco de usuario
+ativo com papel Administrator/RiskReviewer, nao membro agente. Justificativa
+obrigatoria e digest vinculado ao incidente e recuperacao posterior completos,
+com avisos e recibos validos; somente a recuperacao mais recente elegivel
+permite nova resolucao. A transacao serializavel revalida o digest e grava
+registro de auditoria tipado em AgentMessages sem alteracao de schema.
+Reenvio identico retorna a decisao anterior; conflito rejeitado. Inventario
+separa abertas e resolvidas; adulteracao detectavel reabre em falha fechada.
+Desativar o recurso restaura o inventario conservador sem fechamento.
+TradingAuthorized=false e IndependentValidation=false. Nenhuma ordem,
+tarefa de agentes ou migration operacional. A conciliacao de Ana continua
+a exigir revisao humana e a verificar o monitor atual independentemente.
+154 testes direcionados aprovados em worktree isolada, incluindo LocalDB
+temporario e validacao de papel, recuperacao, digest, repeticao e adulteracao.
+Nao ha prova criptografica independente contra reescrita coordenada do banco;
+a decisao certifica revisao humana registrada, nao correcao fisica nem
+validacao independente. Homologacao HTTP ponta a ponta, revisao independente
+e operacional continuam pendentes.
