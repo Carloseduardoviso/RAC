@@ -12,6 +12,8 @@ public static class RacResearchCustodyIncidentRegistration
     public static IServiceCollection AddRacResearchCustodyIncidents(this IServiceCollection services,IConfiguration config)
     {
         var resolve=config.GetValue<bool>("ResearchCustody:ResolutionsEnabled",false);
+        var export=config.GetValue<bool>("ResearchCustody:SnapshotExportEnabled",false);
+        if(export && !resolve)throw new InvalidOperationException("Snapshot export requires custody resolutions.");
         if(!config.GetValue<bool>("ResearchCustody:IncidentsEnabled",false))
         {
             if(resolve)throw new InvalidOperationException("Resolutions require custody incidents.");
@@ -24,11 +26,13 @@ public static class RacResearchCustodyIncidentRegistration
             throw new InvalidOperationException("Custody incidents require the complete advisory chain.");
         services.AddSingleton(sp=>new RacResearchCustodyIncidentInventory(sp.GetRequiredService<IDbContextFactory<RacDbContext>>(),id,resolve));
         if(resolve)services.AddSingleton<RacResearchCustodyResolutionStore>();
+        if(export)services.AddSingleton(sp=>new RacResearchCustodySnapshotExport(new RacResearchCustodySnapshotReader(sp.GetRequiredService<IDbContextFactory<RacDbContext>>()),id));
         return services;
     }
 
     public static void MapRacResearchCustodyIncidents(this WebApplication app)
     {
+        app.MapRacResearchCustodySnapshotExport();
         app.MapGet("/api/ana/research/custody-incidents",async (int? limit,HttpContext context,CancellationToken ct)=>
         {
             context.Response.Headers.CacheControl="no-store";

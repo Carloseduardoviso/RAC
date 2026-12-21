@@ -412,3 +412,27 @@ captura confiavel via CLI, distribuicao segura ou aceite independente;
 esses procedimentos exigem ambiente externo e autorizacao separada.
 IndependentAcceptance=false, TradingAuthorized=false; sem operacoes
 financeiras, migrations ou deploy. Homologacao operacional pendente.
+
+### 21/12/2026 - Exportacao canonica autorizada de snapshot
+
+GET /api/ana/research/custody-snapshot, autenticao nativa RAC com politica
+RacHumanScientificReviewer, uma identidade de sessao e papel humano.
+Usuario ativo e nao identificado como agente revalidado no banco na mesma
+transacao serializavel de leitura que captura o manifesto. Escopo pelo
+AlertStreamId configurado, nao fornecido pelo cliente. Opt-in separado
+ResearchCustody:SnapshotExportEnabled=false e exige cadeia de resolucoes.
+HTTP 401/403 para acesso indevido, 503 quando desabilitado/indisponivel,
+409 se evidencia ausente/incompleta, 200 com anexo JSON canonico sem BOM
+somente para inventario MATCHED. Sem cache, sem ranges e nosniff.
+Exporta apenas digest das linhas, escopo, timestamp UTC, integridade e
+contagens; sem conteudo dos registros, justificativas, identidades dos
+revisores ou chaves. X-RAC-Checkpoint-SHA256 e fingerprint informativo,
+nao ancora confiavel; pin deve vir da autoridade externa. Nenhuma assinatura,
+upload, ordem, tarefa ou alteracao do banco por GET. O arquivo gerado
+e aceito diretamente por --custody-snapshot-payload.
+167 testes direcionados aprovados, zero falhas, incluindo 3 novos cenarios
+de opt-in, autorizacao, exportacao canonica, revogacao de sessao, adulteracao,
+CLI e leitura isolada LocalDB. Recurso nao habilitado em producao.
+A exportacao nao comprova autoridade independente, transporte externo,
+distribuicao de chaves ou validacao operacional. Provisionamento efetivo,
+aceite independente e homologacao operacional permanecem pendentes.

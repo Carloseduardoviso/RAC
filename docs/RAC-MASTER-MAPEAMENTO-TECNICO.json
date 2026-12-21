@@ -2875,6 +2875,7 @@
                                            "src/RAC.Application/ResearchCustodyTrustManifest.cs",
                                            "src/RAC.HistoryResearch/ResearchCustodyTrustCli.cs",
                                            "src/RAC.Application/ResearchCustodySnapshotAttestation.cs",
+                                           "src/RAC.Api/RacResearchCustodySnapshotExport.cs",
                                            "src/RAC.Infrastructure/RacResearchCustodySnapshotReader.cs",
                                            "src/RAC.Infrastructure/RacResearchCustodyResolutionStore.cs",
                                            "src/RAC.Infrastructure/RacResearchCustodyIncidentInventory.cs",
@@ -2903,6 +2904,7 @@
                                            "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCheckpointStoreTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyJournalTests.cs",
+                                           "tests/RAC.Tests/ResearchAbstentionCustodySnapshotExportTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyTrustManifestTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodySnapshotTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyHttpTests.cs",
@@ -2915,7 +2917,7 @@
                                            "tests/RAC.Tests/ResearchAbstentionCustodyMonitorTests.cs",
                                            "tests/RAC.Tests/ResearchAbstentionCustodyRecoveryTests.cs"
                                        ],
-                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 164 testes direcionados aprovados, incluindo entrega idempotente, recibo tecnico, conciliacao consultiva, inventario historico, resolucao humana, HTTP isolado, snapshot criptografico e manifesto de confianca offline versionado com rotacao/revogacao. Sem registro operacional; aceite independente pendente. Provisionamento efetivo de chaves/ancoras externas, validacao de falhas fisicas, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
+                            "limites":  "Abstencao consultiva, registro versionado, checkpoint autenticado e diario local encadeado de custodia com HMAC e ancora externa. 167 testes direcionados aprovados, incluindo entrega idempotente, recibo tecnico, conciliacao consultiva, inventario historico, resolucao humana, HTTP isolado, snapshot criptografico, manifesto de confianca versionado e exportacao canonica autorizada para verificacao offline. Sem ativacao operacional; aceite independente pendente. Provisionamento efetivo de chaves/ancoras externas, validacao de falhas fisicas, integracao operacional e aceite independente pendentes; sem autorizacao financeira."
                         },
                         {
                             "id":  "23.25",

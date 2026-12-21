@@ -13,9 +13,26 @@ public sealed class RacResearchCustodySnapshotReader(IDbContextFactory<RacDbCont
     public async Task<ResearchCustodySnapshotAttestation.Snapshot> CaptureAsync(Guid streamId,DateTimeOffset now,CancellationToken ct)
     {
         if(streamId==Guid.Empty || now.Offset!=TimeSpan.Zero)throw new ArgumentException("Invalid snapshot scope.");
-        const int limit=ResearchCustodySnapshotAttestation.MaxRowsPerKind;
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        return await CaptureWithinAsync(db,streamId,now,ct);
+    }
+
+    public async Task<ResearchCustodySnapshotAttestation.Snapshot> CaptureForHumanAsync(Guid streamId,Guid reviewerId,DateTimeOffset now,CancellationToken ct)
+    {
+        if(streamId==Guid.Empty || reviewerId==Guid.Empty || now.Offset!=TimeSpan.Zero)throw new ArgumentException("Invalid snapshot scope.");
+        await using var db=await factory.CreateDbContextAsync(ct);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var user=await db.Users.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==reviewerId,ct);
+        var humanId=reviewerId.ToString("D");
+        if(user is null || !user.Enabled || user.Role is not (RacRoles.Administrator or RacRoles.RiskReviewer) ||
+            await db.OrganizationMembers.AnyAsync(x=>x.Id==humanId,ct))throw new UnauthorizedAccessException();
+        return await CaptureWithinAsync(db,streamId,now,ct);
+    }
+
+    private async Task<ResearchCustodySnapshotAttestation.Snapshot> CaptureWithinAsync(RacDbContext db,Guid streamId,DateTimeOffset now,CancellationToken ct)
+    {
+        const int limit=ResearchCustodySnapshotAttestation.MaxRowsPerKind;
         var rows=await db.AgentMessages.AsNoTracking().Where(x=>
             x.Kind=="CustodyNotice" || x.Kind=="CustodyReceipt" || x.Kind=="CustodyResolution" ||
             x.Sender=="research-custody-monitor" || x.Sender=="research-custody-reader" ||
