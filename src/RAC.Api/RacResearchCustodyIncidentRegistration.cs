@@ -1,5 +1,6 @@
 using RAC.Infrastructure;
 using System.Security.Claims;
+using RAC.Api.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace RAC.Api;
@@ -39,7 +40,7 @@ public static class RacResearchCustodyIncidentRegistration
             {
                 var result=await inventory.ReadAsync(DateTimeOffset.UtcNow,ct);
                 return Results.Ok(new{result.Integrity,result.ValidTransitions,OpenCount=result.OpenIncidents.Length,
-                    Truncated=result.OpenIncidents.Length>count,Incidents=result.OpenIncidents.Take(count).ToArray(),ResolvedCount=result.ResolvedIncidents.Length,Resolutions=result.ResolvedIncidents.Take(count).ToArray(),TradingAuthorized=false});
+                    Truncated=result.OpenIncidents.Length>count,Incidents=result.OpenIncidents.Take(count).ToArray(),ResolvedCount=result.ResolvedIncidents.Length,ResolutionsTruncated=result.ResolvedIncidents.Length>count,Resolutions=result.ResolvedIncidents.Take(count).ToArray(),TradingAuthorized=false});
             }
             catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
             catch(Exception){return Results.Json(new{State="UNAVAILABLE",TradingAuthorized=false},statusCode:503);}
@@ -48,8 +49,13 @@ public static class RacResearchCustodyIncidentRegistration
             (Guid correlationId,RacCustodyResolutionRequest request,HttpContext context,CancellationToken ct)=>
         {
             context.Response.Headers.CacheControl="no-store";
-            if(context.User.Identity?.IsAuthenticated!=true || !Guid.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier),out var reviewer))
+            var identities=context.User.Identities.Where(i=>i.IsAuthenticated).ToArray();
+            if(identities.Length!=1 || identities[0].AuthenticationType!=RacAuthentication.Scheme ||
+                !Guid.TryParse(identities[0].FindFirst(ClaimTypes.NameIdentifier)?.Value,out var reviewer) ||
+                identities[0].FindFirst(ClaimTypes.Role)?.Value is not ("Administrator" or "RiskReviewer"))
                 return Results.StatusCode(403);
+            var csrf=context.Request.Headers[RacAuthentication.CsrfHeader];
+            if(csrf.Count!=1 || csrf[0]!="1")return Results.StatusCode(403);
             var store=context.RequestServices.GetService<RacResearchCustodyResolutionStore>();
             if(store is null)return Results.Json(new{State="DISABLED",TradingAuthorized=false},statusCode:503);
             try{return Results.Ok(await store.ResolveAsync(correlationId,request.EvidenceDigest,request.Justification,reviewer,DateTimeOffset.UtcNow,ct));}

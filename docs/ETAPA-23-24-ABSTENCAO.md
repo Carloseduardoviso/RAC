@@ -339,3 +339,23 @@ Nao ha prova criptografica independente contra reescrita coordenada do banco;
 a decisao certifica revisao humana registrada, nao correcao fisica nem
 validacao independente. Homologacao HTTP ponta a ponta, revisao independente
 e operacional continuam pendentes.
+
+### 21/12/2026 - Homologacao HTTP integrada e isolada
+
+Servidor Kestrel em loopback com porta efemera, banco LocalDB exclusivo
+temporario, middleware de seguranca e login nativos RAC, sem SSA ou
+autenticacao simulada. Testes com recurso desativado e habilitado:
+401 anonimo e sessao revogada, 403 perfil Viewer e CSRF ausente/duplicado,
+400 limite/justificativa invalida, 503 desativado, 409 digest incorreto
+ou decisao conflitante, 200 decisao vinculada ao revisor e reenvio identico.
+Leitura no-store, contagem de abertas/resolvidas, indicador separado de
+truncamento das resolucoes e reabertura conservadora apos adulteracao.
+POST exige identidade unica da sessao nativa RAC e CSRF valido tambem
+no manipulador. Confirmada ausencia de tarefas e ordens Testnet no
+cenario integrado, e nenhum registro de auditoria no cenario desativado.
+159 testes direcionados aprovados, zero falhas, incluindo os dois
+cenarios HTTP e regressao dos endpoints consultivos de Ana.
+Validacao de componentes e HTTP local, nao homologacao da aplicacao
+operacional inteira nem garantia de integridade independente do banco.
+Flags permanecem desabilitadas por padrao; aceite independente,
+provisionamento de chaves/ancoras e homologacao operacional pendentes.
