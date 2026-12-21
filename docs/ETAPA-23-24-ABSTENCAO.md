@@ -291,3 +291,27 @@ Consulta de janela nao constitui trilha historica integral ou resolucao
 persistente de incidentes; lacunas fora da janela e adulteracao coordenada
 de dados de origem nao sao comprovadas. Tratamento independente, resolucao
 humana auditavel, chaves/ancoras e homologacao continuam pendentes.
+
+### 21/12/2026 - Inventario historico de incidentes de custodia
+
+Leitura SQL serializavel, somente consulta, derivada dos avisos e recibos
+duraveis de AgentMessages sem corte temporal; sem nova tabela ou migration.
+O inventario verifica identidade deterministica, par de destinatarios,
+sequencias e recibos vinculados; falhas observadas continuam abertas para
+revisao humana apos recuperacao e fora da janela da conciliacao de Ana.
+Entrega ou recibo tecnicamente incompleto gera incidente enquanto pendente;
+lacunas, conflitos e adulteracoes detectaveis sinalizam integridade incompleta.
+Ausencia de registros sinaliza NO_EVIDENCE. Limite de 1024 avisos e 1024
+recibos vinculados, com falha fechada se excedido. Incidentes historicos
+sinalizam RISK_REVIEW_REQUIRED com IDs das evidencias validadas.
+GET /api/ana/research/custody-incidents, politica RacRiskReviewer, no-store,
+limite 1-100, contagem total e indicador de truncamento; indisponibilidade
+ou recurso desativado retorna 503. ResearchCustody:IncidentsEnabled=false
+por padrao e exige cadeia consultiva completa. TradingAuthorized=false.
+152 testes direcionados aprovados, zero falhas, incluindo LocalDB exclusivo
+temporario, persistencia apos recuperacao, adulteracao, lacuna e opt-in.
+Sem criacao de tarefas, operacoes financeiras ou migracoes operacionais.
+Inventario derivado, nao um registro independente de resolucao: nao comprova
+integridade contra adulteracao coordenada da origem, recibos orfaos sem
+aviso, ou exclusao conjunta de eventos finais. Resolucao humana auditavel,
+homologacao operacional e aceite independente continuam pendentes.

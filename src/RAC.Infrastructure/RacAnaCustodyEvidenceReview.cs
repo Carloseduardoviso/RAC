@@ -7,7 +7,7 @@ namespace RAC.Infrastructure;
 
 // Consultative reconciliation only. No trust promotion, independent review or execution authority.
 public sealed class RacAnaCustodyEvidenceReview(IDbContextFactory<RacDbContext> factory,Guid streamId,
-    Func<RacAnaCustodyEvidenceReview.Anchor?> readAnchor)
+    Func<RacAnaCustodyEvidenceReview.Anchor?> readAnchor,RacResearchCustodyIncidentInventory? incidents=null)
 {
     public sealed record Anchor(long Sequence,DateTimeOffset ObservedUtc,string State,DateTimeOffset CheckedUtc);
     private const int MaxNotices=256;
@@ -28,6 +28,18 @@ public sealed class RacAnaCustodyEvidenceReview(IDbContextFactory<RacDbContext> 
         };
         try
         {
+            if(incidents is not null)
+            {
+                var inventory=await incidents.ReadAsync(now,ct);
+                if(inventory.Integrity!="MATCHED")Finding("HISTORICAL_INTEGRITY_INCOMPLETE");
+                if(inventory.OpenIncidents.Length>0)
+                {
+                    Finding("OPEN_HISTORICAL_INCIDENTS");
+                    findings.Add("CUSTODY:OPEN_INCIDENT_COUNT:"+inventory.OpenIncidents.Length);
+                    foreach(var item in inventory.OpenIncidents)
+                        foreach(var id in item.EvidenceIds)evidence.Add(id);
+                }
+            }
             var anchor=readAnchor();
             if(anchor is null || anchor.Sequence<1 || anchor.ObservedUtc.Offset!=TimeSpan.Zero ||
                 anchor.CheckedUtc>now || anchor.CheckedUtc<now-maxAge || anchor.ObservedUtc>anchor.CheckedUtc ||

@@ -277,6 +277,7 @@ RAC.Api.RacResearchCustodyStatusRegistration.AddRacResearchCustodyStatus(builder
 RAC.Api.RacResearchCustodyMonitorRegistration.AddRacResearchCustodyMonitor(builder.Services,builder.Configuration);
 RAC.Api.RacResearchCustodyAlertRegistration.AddRacResearchCustodyAlerts(builder.Services,builder.Configuration);
 RAC.Api.RacResearchCustodyReceiptRegistration.AddRacResearchCustodyReceipts(builder.Services,builder.Configuration);
+RAC.Api.RacResearchCustodyIncidentRegistration.AddRacResearchCustodyIncidents(builder.Services,builder.Configuration);
 
 var app = builder.Build();
 app.UseRacSecurity();
@@ -288,6 +289,7 @@ RAC.Api.RacResearchCustodyStatusRegistration.MapRacResearchCustodyStatus(app);
 RAC.Api.RacResearchCustodyMonitorRegistration.MapRacResearchCustodyMonitor(app);
 RAC.Api.RacResearchCustodyHistoryEndpoints.MapRacResearchCustodyHistory(app);
 RAC.Api.RacResearchCustodyReceiptRegistration.MapRacResearchCustodyReceipts(app);
+RAC.Api.RacResearchCustodyIncidentRegistration.MapRacResearchCustodyIncidents(app);
 var improvementRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", ".."));
 RAC.Api.RacImprovementDashboard.MapRacImprovements(app, improvementRoot);
 app.MapRacImprovementDecisions(improvementRoot);

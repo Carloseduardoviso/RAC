@@ -38,7 +38,7 @@ public static class RacAnaAdvisoryRegistration
                     var latest=sp.GetRequiredService<RacResearchCustodyHistory>().Read(1).Events.SingleOrDefault();
                     if(latest is null || monitor.CheckedUtc is not DateTimeOffset checkedUtc || monitor.State!=latest.State)return null;
                     return new RacAnaCustodyEvidenceReview.Anchor(latest.Sequence,latest.ObservedUtc,latest.State,checkedUtc);
-                }));
+                },sp.GetService<RacResearchCustodyIncidentInventory>()));
         }
         services.AddSingleton<RacAnaRecentReview>();
         services.AddSingleton<RacAnaAdvisoryStore>();
