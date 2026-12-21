@@ -88,6 +88,17 @@ Data: 2026-12-21. Fonte: RAC-MASTER-PROGRESSO.json, RAC-MASTER-LACUNAS.json, inv
 - Limite: o ensaio dirigido nao comprova ciclo SQL/PAPER fim a fim, autenticidade independente de todos os pareceres, homologacao operacional, implantacao ou autorizacao financeira.
 - Permanecem PARCIAIS 08.16.14, 08.16.15 e 08.16.21; 08.16.23 permanece PENDENTE DE HOMOLOGACAO. Nenhum checklist foi marcado.
 
+## Auditoria da origem de aprovacao humana - 2026-12-21
+- Escopo: 08.16.15, aprovacao declarada do proprietario, de pesquisa e de risco, vinculada a proposta de contratacao virtual.
+- Codigo inspecionado: src/RAC.Application/RacOrganizationHumanApprovalPreflight.cs e src/RAC.Infrastructure/RacOrganizationHumanApprovalStore.cs.
+- O preflight exige proposta correspondente e identificadores de evidencia distintos; retorna UNVERIFIED_DECLARATIONS_REVIEW_REQUIRED e RegistrationAuthorized=false, TradingAuthorized=false.
+- O armazenamento exige usuario RAC autenticado e ativo, papel permitido, proposta canonica e resumo SHA-256; gravacao serializavel em SQL, rejeita segundo registro do mesmo ator e referencia de evidencia repetida.
+- Recibos do armazenamento permanecem DECLARED_UNVERIFIED, RegistrationAuthorized=false e TradingAuthorized=false; verificacao independente da origem de cada declaracao e liberacao operacional nao identificadas nesses componentes.
+- Busca dirigida em src/RAC.Api e src/RAC.Infrastructure encontrou a classe de armazenamento e o caminho separado RegisterWithinPersistedPolicyAsync; nao comprovou encadeamento destes pareceres ao ato de provisionar.
+- Regressao executada: RacOrganizationHumanApprovalPreflightTests, RacOrganizationHumanApprovalStoreSqlTests, RacOrganizationHiringReviewTests e RacOrganizationHiringEvidenceTests; .NET 10, --no-restore.
+- Resultado: 12 testes aprovados, zero falhas, zero ignorados; evidencia de preflight, persistencia das declaracoes e rejeicoes, nao de homologacao de ponta a ponta.
+- Estado do requisito 08.16.15: PARCIAL. Proxima verificacao: integracao autenticada entre declaracoes verificadas, decisao independente e provisionamento, em SQL/PAPER isolado, sem ativar negociacao. Nenhum checklist alterado.
+
 ## Proxima sequencia
 1. Auditar 08.16.13 a 08.16.23 por criterio de aceite e evidencias especificas, sem aprovar por inferencia.
 2. Conferir integracoes, persistencia, autorizacao e dependencias pendentes.
