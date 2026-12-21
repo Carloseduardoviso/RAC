@@ -359,3 +359,28 @@ Validacao de componentes e HTTP local, nao homologacao da aplicacao
 operacional inteira nem garantia de integridade independente do banco.
 Flags permanecem desabilitadas por padrao; aceite independente,
 provisionamento de chaves/ancoras e homologacao operacional pendentes.
+
+### 21/12/2026 - Verificacao criptografica de snapshot de custodia
+
+Captura SQL serializavel, somente leitura, sem nova tabela. SHA-256 de
+todos os campos das linhas de custodia (todos os fluxos) em ordem canonica
+por ID, com conciliacao semantica do fluxo solicitado, contagens, deteccao
+de rotas invalidas, correlacoes orfas e limites de 1024 por tipo.
+Manifesto com identidade de fluxo e instante UTC, assinado externamente
+com RSA-PSS SHA-256 (2048/3072/4096 bits), dominio versionado e verificacao
+em tempo constante do pin da chave publica SPKI e hash do checkpoint
+esperado. Ultimo checkpoint deve vir de fonte confiavel externa; assinatura
+antiga mesmo valida nao substitui o hash esperado. Escopo, validade temporal
+(maximo sete dias, leitura atual ate cinco minutos) e igualdade integral das
+evidencias e contagens exigidos. Integridade incompleta nao valida.
+A exclusao coordenada de transicao final e resolucao, mesmo mantendo
+sequencia restante consistente, altera manifesto e e detectada.
+161 testes direcionados aprovados, zero falhas, incluindo RSA efemera,
+pin errado, checkpoint antigo, assinatura alterada, escopo/tempo, supressao
+coordenada de registros em LocalDB exclusivo, e correlacao orfa.
+Sem material de chave privada operacional, CLI, endpoint, worker ou
+provisionamento. O mecanismo depende de captura confiavel, assinatura e
+distribuicao independentes do ultimo hash; nao prova o estado anterior ao
+primeiro checkpoint ou se fonte, chaves e ancoras forem comprometidas.
+IndependentAcceptance=false, TradingAuthorized=false sempre. Aceite humano
+independente, provisionamento externo e homologacao operacional pendentes.
