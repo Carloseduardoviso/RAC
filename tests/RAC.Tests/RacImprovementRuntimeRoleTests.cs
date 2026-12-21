@@ -36,8 +36,30 @@ public sealed class RacImprovementRuntimeRoleTests
             await command.ExecuteNonQueryAsync(ct);
             try
             {
+                // Execute the same EF migration-history check used by the runtime API.
+                var restrictedOptions = new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(sql).Options;
+                await using (var restricted = new RacDbContext(restrictedOptions))
+                {
+                    Assert.NotEmpty(await restricted.Database.GetAppliedMigrationsAsync(ct));
+                    Assert.Empty(await restricted.Database.GetPendingMigrationsAsync(ct));
+                    Assert.Equal(0, await restricted.SimulationCheckpoints.CountAsync(ct));
+                }
+
+                command.CommandText = "SELECT HAS_PERMS_BY_NAME('dbo.__EFMigrationsHistory','OBJECT','SELECT'), " +
+                    "HAS_PERMS_BY_NAME('dbo.__EFMigrationsHistory','OBJECT','INSERT'), " +
+                    "HAS_PERMS_BY_NAME('dbo.__EFMigrationsHistory','OBJECT','UPDATE'), " +
+                    "HAS_PERMS_BY_NAME('dbo.__EFMigrationsHistory','OBJECT','DELETE'), " +
+                    "HAS_PERMS_BY_NAME('dbo.__EFMigrationsHistory','OBJECT','ALTER'), " +
+                    "HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CREATE TABLE'), " +
+                    "HAS_PERMS_BY_NAME('rac','SCHEMA','ALTER');";
+                await using (var permissions = await command.ExecuteReaderAsync(ct))
+                {
+                    Assert.True(await permissions.ReadAsync(ct));
+                    Assert.Equal(1, permissions.GetInt32(0));
+                    for (var i = 1; i <= 6; i++) Assert.Equal(0, permissions.GetInt32(i));
+                }
                 foreach (var table in new[] { "ImprovementDecisions", "ImprovementTransitionRequests",
-                    "ImprovementTransitionAttestations", "ImprovementEvidenceIntegrity" })
+                    "ImprovementTransitionAttestations", "ImprovementEvidenceIntegrity", "IndependentResearchFreezes", "IndependentResearchEvidence", "OrganizationLifecycle", "CollectiveMemoryReviews" })
                 {
                     command.CommandText = "SELECT HAS_PERMS_BY_NAME(@table,'OBJECT','SELECT'), " +
                         "HAS_PERMS_BY_NAME(@table,'OBJECT','INSERT'), HAS_PERMS_BY_NAME(@table,'OBJECT','UPDATE'), " +

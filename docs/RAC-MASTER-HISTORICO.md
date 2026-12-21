@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3072.
+Documentos: 215; registros extraidos: 3076.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -158,6 +158,10 @@ Documentos: 215; registros extraidos: 3072.
 - L227: - Testes isolados RacSqlConnectionSecretTests: 13 aprovados, zero falhas ou ignorados, processo 11032, TRX SHA-256 FF14D3F4E1B577A808A90E0585B8523A69E274ED55DDDC50A38B4DC0F36C79A6. Casos sinteticos positivos e negativos; nenhuma conexao SQL aberta pelos novos testes.
 - L229: - Configuracao nao comprova permissao efetiva do login, confianca real da cadeia TLS ou acessibilidade do arquivo protegido pelo UID da API. Antes de ativar, provisionar identidade least-privilege e CA confiavel, conferir leitura do historico EF de migracoes (a API consulta GetPendingMigrations), executar smoke test e aprovar cutover. Nao conceder DDL ao runtime. ACL local e provisionamento administrativo ainda pendentes.
 - L230: - Nenhum segredo operacional lido ou substituido, nenhum container recriado, nenhuma migration executada. Etapa 02.17 permanece aberta.
+- L232: ## Perfil SQL restrito e inicializacao EF - 2026-12-21
+- L234: - Ensaio real LocalDB descartavel (processo 30488): 1 teste de integracao aprovado, zero falhas/ignorados, TRX SHA-256 4AF4CC0DA12102287A4E9A2C8564EDDA5B316B9873E03EEA02FBD8EA406545ED. Aplicacao idempotente do script, EXECUTE AS USER de identidade sem login, EF GetAppliedMigrations/GetPendingMigrations e leitura de checkpoint aprovados.
+- L236: - Migrations ocorreram apenas no banco descartavel LocalDB criado pelo teste e removido no finally. Perfil SQL operacional, usuario/login dedicado, cadeia TLS e permissao de segredo nao alterados. Ensaio nao comprova conexao de rede com o login dedicado nem cold start completo da API.
+- L237: - Gate 02.17 segue aberto; antes do cutover aplicar perfil por administrador autorizado no banco explicitamente selecionado, validar identidade real e acesso TLS, depois smoke test da API sem migrations operacionais.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
