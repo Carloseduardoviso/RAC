@@ -3,20 +3,29 @@
 <title>RAC — Segurança operacional</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
-body{max-width:1050px;margin:auto;padding:24px}
+*{box-sizing:border-box}body{max-width:1050px;margin:auto;padding:clamp(12px,4vw,24px)}
 a{color:#8dccff}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.panel{background:#1d293a;border:1px solid #36465c;border-radius:12px;padding:18px;margin:16px 0}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.metric{padding:14px;background:#111e2d;border-radius:8px}.metric strong{display:block;font-size:1.3rem;margin-top:6px}
-button{background:#2276b7;color:white;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
-table{width:100%;border-collapse:collapse}th,td{padding:10px;text-align:left;border-bottom:1px solid #40506a}
+header>div,nav,main{min-width:0;max-width:100%;overflow-wrap:anywhere}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding-block:6px}
+.skip-link{position:absolute;z-index:2;left:12px;top:12px;padding:12px 16px;background:#101827;border-radius:8px;transform:translateY(calc(-100% - 24px))}
+.skip-link:focus{transform:none}
+a:focus-visible,button:focus-visible,main:focus-visible,#alerts-region:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.panel{min-width:0;background:#1d293a;border:1px solid #36465c;border-radius:12px;padding:clamp(12px,3vw,18px);margin:16px 0;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.metric{min-width:0;padding:14px;background:#111e2d;border-radius:8px;overflow-wrap:anywhere}.metric strong{display:block;font-size:1.3rem;margin-top:6px}
+button{background:#195f96;color:white;border:0;border-radius:8px;padding:10px 16px;min-height:44px;max-width:100%;cursor:pointer}
+#alerts-region{max-width:100%;overflow-x:auto}
+table{width:100%;min-width:32rem;table-layout:fixed;border-collapse:collapse}
+caption{text-align:left;padding:10px;color:#dce8f7}
+th,td{padding:10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #40506a}
+th:nth-child(1){width:25%}th:nth-child(2){width:23%}
 .warning{color:#ffd18b}.critical{color:#ffa4a4}.ok{color:#9be6b0}
 small{color:#adbdcb}
-</style></head><body>
+</style></head><body><a class="skip-link" href="#main-content">Ir para o conte&uacute;do principal</a>
 <header><div><h1>RAC — Segurança operacional</h1><small>MVP 1.5.14 • Somente leitura • Nenhuma ordem é enviada</small></div>
-<nav><a href="/paper-risk-review.html">Dossiê de risco PAPER</a> · <a href="/">Voltar ao RAC</a></nav></header>
+<nav aria-label="Navega&ccedil;&atilde;o de seguran&ccedil;a"><a href="/paper-risk-review.html">Dossiê de risco PAPER</a> · <a href="/">Voltar ao RAC</a></nav></header><main id="main-content" tabindex="-1">
 <div class="panel"><button id="refresh" type="button">Atualizar diagnóstico</button>
-<p id="notice" role="status">Entre no RAC com perfil Administrator ou RiskReviewer para consultar.</p>
+<p id="notice" role="status" aria-atomic="true">Entre no RAC com perfil Administrator ou RiskReviewer para consultar.</p>
 </div>
 <section class="panel" aria-label="Indicadores de segurança">
 <div class="metrics">
@@ -27,8 +36,8 @@ small{color:#adbdcb}
 <div class="metric">Revisões pendentes<strong id="pending">—</strong></div>
 <div class="metric">Incidentes<strong id="incidents">—</strong></div>
 </div></section>
-<section class="panel"><h2>Diagnósticos e alertas</h2>
-<div style="overflow-x:auto"><table><thead><tr><th>Código</th><th>Gravidade</th><th>Descrição</th></tr></thead>
+<section class="panel"><h2 id="alerts-title">Diagnósticos e alertas</h2>
+<div id="alerts-region" role="region" aria-labelledby="alerts-title" tabindex="0"><table><caption>Ocorr&ecirc;ncias do diagn&oacute;stico de seguran&ccedil;a</caption><thead><tr><th scope="col">Código</th><th scope="col">Gravidade</th><th scope="col">Descrição</th></tr></thead>
 <tbody id="alerts"><tr><td colspan="3">Aguardando consulta autenticada.</td></tr></tbody></table></div></section>
 <p><small>Os alertas são diagnósticos sob demanda, não notificações automáticas. Um painel saudável não autoriza negociações reais ou Testnet.</small></p>
-<script src="/risk-security.js" defer></script></body></html>
+</main><script src="/risk-security.js" defer></script></body></html>
