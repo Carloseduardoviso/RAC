@@ -2,9 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
 
 namespace RAC.Infrastructure;
 
@@ -43,29 +40,22 @@ public sealed class RacOrganizationTrainingAssessmentStore(IDbContextFactory<Rac
         if(member is null||member.Id!=memberId)throw new InvalidOperationException("Unknown member.");
         var plan=RacOrganizationTrainingPolicy.Create(member.Id,member.Role);
         var now=clock.GetUtcNow();
-        var assessment=RacOrganizationTrainingPolicy.Assess(plan,observations,now);
-        if(assessment.Status is "INVALID_PLAN" or "INVALID_EVIDENCE" or "EXECUTOR_HOMOLOGATION_REQUIRED")
-            throw new InvalidOperationException("Training declaration cannot be assessed.");
-        var canonical=observations.OrderBy(x=>x.ModuleId,StringComparer.Ordinal).Select(x=>x with
-            {EvidenceSha256=x.EvidenceSha256.ToUpperInvariant(),ObservedUtc=x.ObservedUtc.ToUniversalTime()}).ToArray();
-        var bytes=JsonSerializer.SerializeToUtf8Bytes(new {Schema="RAC_TRAINING_DECLARATION_V1",MemberId=member.Id,
-            Role=member.Role,plan.PlanId,SubmittedById=actor,Observations=canonical,assessment.Status,
-            assessment.PassedModules,assessment.MissingModules});
-        var hash=Convert.ToHexString(SHA256.HashData(bytes));
-        var json=Encoding.UTF8.GetString(bytes);
+        var canonical=RacOrganizationTrainingDeclarationIntegrity.Create(plan,actor,observations,now);
+        var hash=canonical.AssessmentSha256;
+        var json=canonical.EvidenceJson;
         var existing=await db.OrganizationTrainingAssessments.AsNoTracking().SingleOrDefaultAsync(x=>x.AssessmentSha256==hash,ct);
         if(existing is not null)
         {
-            if(existing.EvidenceJson!=json||existing.AssessmentStatus!=assessment.Status||existing.SubmittedById!=actor)
+            if(existing.EvidenceJson!=json||existing.AssessmentStatus!=canonical.AssessmentStatus||existing.SubmittedById!=actor)
                 throw new InvalidOperationException("Training evidence conflict.");
             await tx.CommitAsync(ct);
-            return new(hash,false,assessment.Status);
+            return new(hash,false,canonical.AssessmentStatus);
         }
         db.OrganizationTrainingAssessments.Add(new RacOrganizationTrainingAssessmentRecord{
             AssessmentSha256=hash,MemberId=member.Id,PlanId=plan.PlanId,SubmittedById=actor,
-            AssessmentStatus=assessment.Status,VerificationStatus="DECLARED_UNVERIFIED",EvidenceJson=json,RecordedUtc=now});
+            AssessmentStatus=canonical.AssessmentStatus,VerificationStatus="DECLARED_UNVERIFIED",EvidenceJson=json,RecordedUtc=now});
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return new(hash,true,assessment.Status);
+        return new(hash,true,canonical.AssessmentStatus);
     }
 }

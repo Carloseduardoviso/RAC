@@ -42,7 +42,7 @@ public sealed class RacOrganizationSuccessionReader(IDbContextFactory<RacDbConte
         var successorDrain=await RacOrganizationDrainReader.ReadWithinTransactionAsync(db,successorId,ct);
 
         // Counts and latest timestamps are metadata, not proof that a backup or
-        // successor memory handoff was verified. No message/evidence body read.
+        // successor memory handoff was verified. No message or collective memory body read.
         var tasks=db.AgentTasks.AsNoTracking().Where(x=>x.Leader==outgoingId||x.Specialist==outgoingId);
         var messages=db.AgentMessages.AsNoTracking().Where(x=>x.Sender==outgoingId||x.Recipient==outgoingId);
         var collective=db.CollectiveMemory.AsNoTracking().Where(x=>x.RegisteredBy==outgoingId);
@@ -57,8 +57,22 @@ public sealed class RacOrganizationSuccessionReader(IDbContextFactory<RacDbConte
         var declarations=db.OrganizationTrainingAssessments.AsNoTracking()
             .Where(x=>x.MemberId==successor.Id&&x.PlanId==plan.PlanId);
         var count=await declarations.LongCountAsync(ct);
-        var latest=await declarations.OrderByDescending(x=>x.RecordedUtc).ThenBy(x=>x.AssessmentSha256)
-            .Select(x=>new{x.AssessmentSha256,x.AssessmentStatus,x.VerificationStatus,x.RecordedUtc}).FirstOrDefaultAsync(ct);
+        // Limit the training declaration envelope before materializing it. DATALENGTH
+        // counts trailing whitespace too; no message or memory content is read.
+        var latestRows=await declarations.OrderByDescending(x=>x.RecordedUtc).ThenBy(x=>x.AssessmentSha256)
+            .Take(2).Select(x=>new RacOrganizationTrainingAssessmentRecord {
+                AssessmentSha256=x.AssessmentSha256,MemberId=x.MemberId,PlanId=x.PlanId,
+                SubmittedById=x.SubmittedById,AssessmentStatus=x.AssessmentStatus,
+                VerificationStatus=x.VerificationStatus,RecordedUtc=x.RecordedUtc,
+                EvidenceJson=EF.Functions.DataLength(x.EvidenceJson)<=RacOrganizationTrainingDeclarationIntegrity.MaxJsonChars*2
+                    ?x.EvidenceJson:""
+            }).ToListAsync(ct);
+        var latest=latestRows.FirstOrDefault();
+        var ambiguous=latestRows.Count==2&&latestRows[0].RecordedUtc==latestRows[1].RecordedUtc;
+        string? latestStatus=null;
+        if(ambiguous)latestStatus="AMBIGUOUS_DECLARATION";
+        else if(latest is not null)
+            latestStatus=RacOrganizationTrainingDeclarationIntegrity.Inspect(plan,latest,DateTimeOffset.UtcNow).AssessmentStatus;
 
         var reassignment=new List<Reassignment>();
         string reason;
@@ -74,6 +88,8 @@ public sealed class RacOrganizationSuccessionReader(IDbContextFactory<RacDbConte
             successor.State is not ("REGISTERED" or "ACTIVE"))reason="SUCCESSOR_STATE_NOT_ELIGIBLE";
         else if(successorDrain.PendingTasks>0||successorDrain.OpenPositions is null or >0)
             reason="SUCCESSOR_CAPACITY_EVIDENCE_REQUIRED";
+        else if(latestStatus is "INVALID_DECLARATION" or "AMBIGUOUS_DECLARATION")
+            reason="SUCCESSOR_TRAINING_EVIDENCE_INVALID";
         else
         {
             var proposed=graph.Select(x=>x.ReportsTo==outgoingId?x with{ReportsTo=successorId}:x).ToArray();
@@ -91,13 +107,15 @@ public sealed class RacOrganizationSuccessionReader(IDbContextFactory<RacDbConte
         }
 
         var digest=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {
-            Schema="RAC_SUCCESSION_METADATA_V1",Reason=reason,Outgoing=outgoingDrain,Successor=successorDrain,
+            Schema="RAC_SUCCESSION_METADATA_V2",Reason=reason,Outgoing=outgoingDrain,Successor=successorDrain,
             Hierarchy=members.OrderBy(x=>x.Id,StringComparer.Ordinal).Select(x=>new{x.Id,x.Role,x.Asset,x.ReportsTo,x.State,x.Essential,x.Version}),
-            History=history,SuccessorPlanId=plan.PlanId,TrainingDeclarationCount=count,LatestTrainingDeclaration=latest,
+            History=history,SuccessorPlanId=plan.PlanId,TrainingDeclarationCount=count,
+            LatestTrainingDeclarationStatus=latestStatus,
+            LatestTrainingDeclarations=latestRows.Select(x=>new{x.AssessmentSha256,x.AssessmentStatus,x.VerificationStatus,x.RecordedUtc}),
             ProposedReassignments=reassignment
         })));
         await tx.CommitAsync(ct);
-        return new(reason,outgoingDrain,successorDrain,history,plan.PlanId,count,latest?.AssessmentStatus,
+        return new(reason,outgoingDrain,successorDrain,history,plan.PlanId,count,latestStatus,
             reassignment.AsReadOnly(),digest);
     }
 
