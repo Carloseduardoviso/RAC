@@ -27,7 +27,17 @@ $check='grep -q encryptedSecret /home/app/.aspnet/DataProtection-Keys/key-*.xml'
 docker exec rac-isolated-api-1 sh -c $check | Out-Null
 Assert ($LASTEXITCODE -eq 0) 'DataProtection key encryption not verified'
 $trust=@($api.Config.Env|Where-Object {$_ -like 'RAC_SQLSERVER_CONNECTION=*'})
-Assert ($trust.Count -eq 1 -and $trust[0] -match 'TrustServerCertificate=False') 'API SQL trusted-certificate enforcement missing'
+Assert ($trust.Count -eq 0 -or ($trust.Count -eq 1 -and $trust[0] -eq 'RAC_SQLSERVER_CONNECTION=')) 'Legacy SQL connection remains configured'
+Assert ($api.Config.Env -contains 'Rac__Sql__RequireProtectedRuntime=true') 'Protected SQL runtime gate missing'
+Assert ($api.Config.Env -contains 'RAC_SQLSERVER_CONNECTION_FILE=/run/secrets/rac_sql_runtime') 'SQL secret file configuration missing'
+$runtime=@($api.Mounts|Where-Object Destination -eq '/run/secrets/rac_sql_runtime')
+Assert ($runtime.Count -eq 1 -and !$runtime[0].RW -and $runtime[0].Type -eq 'bind') 'SQL runtime secret mount invalid'
+$runtimePath=$runtime[0].Source
+if ($runtimePath -match '^/run/desktop/mnt/host/([a-zA-Z])/(.+)$') {
+ $runtimePath=$Matches[1]+':\'+$Matches[2].Replace('/','\')
+}
+$runtimeAcl=& (Join-Path $PSScriptRoot 'Test-RacSecretAcl.ps1') -Path $runtimePath
+Assert ($runtimeAcl -contains 'RAC_SECRET_ACL_OK') 'SQL runtime secret ACL failed'
 $ca=@($api.Mounts|Where-Object Destination -eq '/run/secrets/rac_sql_trust_bundle.crt')
 Assert ($ca.Count -eq 1 -and !$ca[0].RW) 'API SQL trust bundle mount invalid'
 $tls=@($sql.Mounts|Where-Object Destination -eq '/var/opt/mssql/tls')
