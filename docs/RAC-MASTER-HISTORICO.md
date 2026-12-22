@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 253; registros extraidos: 3420.
+Documentos: 267; registros extraidos: 3506.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -224,6 +224,18 @@ Documentos: 253; registros extraidos: 3420.
 - L329: ## Rejeicao de adulteracao criptografica - 2026-12-22
 - L330: - Processo 35196, exit 0, 61.96s: REJECTED_header, REJECTED_kdf, REJECTED_truncated, REJECTED_cipher, REJECTED_tag, SYNTHETIC_TAMPER_CLEANUP_OK. Cinco casos negativos aprovados, sem criacao de chave de destino ou alteracao operacional.
 
+## [docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md](../docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md)
+
+- L1: # Etapa 02.17 - Perfil SQL runtime v2 para evidencias append-only
+- L5: ## Inventario e controle
+- L9: - AgentMessages e a 20a tabela protegida: ledger misto com mensagens, recibos e decisoes de custodia. Auditoria de todas as referencias versionadas em src, tools e deploy encontrou leitura/INSERT, sem UPDATE, DELETE, purge ou retention runtime; remocoes observadas apenas em testes admin descartaveis. E excecao explicita sem trigger, nao se afirma protecao por trigger. Qualquer expurgo/retencao futura deve ter procedimento de administracao/retencao e revisao de integridade separado, sem credenciais em mensagens. Protecao contra mutacao nao prova autenticidade das insercoes.
+- L10: - ResearchApprovalUses existe apenas em testes LocalDB com guard de ambiente/transacao; nao e tabela de migration runtime.
+- L17: ## Evidencias intermediarias
+- L22: - Ensaio 34608: 16/17, 1 falha, exit 1. Todo fluxo real de cadastro/eventos, negativas de DML/DDL, drift e esquema parcial passou. Afirmacao de catalogo sobre linha DENY redundante no historico EF falhou. Matriz SQLCMD 34540 confirmou que SQL Server armazena a excecao de coluna quando difere do objeto: DENY objeto+coluna produz somente minor_id=0, GRANT coluna cria minor_id=1, DENY coluna remove a excecao. Teste corrigido para conferir ausencia de GRANT/WITH GRANT OPTION por coluna e permissao efetiva durante drift/reaplicacao, sem relaxar nenhuma regra.
+- L24: ## Verificacao final
+- L26: - Reteste serial Release -m:2, processo 29820, stage02-runtime-profile-v2-retest-20261222.log: **17/17 aprovados, 0 falhas, 0 ignorados, exit 0, 46,7175 s**. Build dos projetos dependentes concluido. Teste novo de cobertura efetiva [24 s], schema parcial [2 s], role/EF history anterior [8 s], metadata broker [8 s], e 13 testes de configuracao/segredo.
+- L31: ## Limites e implantacao
+
 ## [docs/ETAPA-02-17-RECUPERACAO-CHECKPOINT-ISOLADA.md](../docs/ETAPA-02-17-RECUPERACAO-CHECKPOINT-ISOLADA.md)
 
 - L1: # Etapa 02.17 - Ensaio isolado de objetivos de recuperacao por checkpoint
@@ -234,6 +246,18 @@ Documentos: 253; registros extraidos: 3420.
 - L12: ## Evidencia reproduzida
 - L15: - GREEN Release, dotnet test -m:2, processos 13040 e log stage02-objectives-green-20261222.log: 24 aprovados, 0 falhas, 0 ignorados; 47,3292 s suite, exit 0. Inclui 13 casos unitarios de limites e falhas de integridade/seguranca, teste novo SQL e dez regressoes de recuperacao existentes.
 - L19: ## Limites e pendencias
+
+## [docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md](../docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md)
+
+- L1: # Etapa 02.17 - Ensaio TLS isolado, perfil runtime v2, renovacao e rollback
+- L5: ## Isolamento e controles do ensaio
+- L12: ## Evidencia
+- L14: - Teste de guard por AST/mock Docker: 13 casos aprovados, exit 0. Parser PowerShell 0 erros, falta de -Execute bloqueia antes do Docker. Tentativas sob CPU 82%, 86% e 92% abortadas antes de criar recursos.
+- L15: - Primeira janela exclusiva: build offline aprovado, mas Windows PowerShell removeu aspas do template Go de label. Fail-closed reteve rede do proprio ensaio, sem containers. Remocao da rede exclusivamente pelo ID, label GUID, nome, internal e 0 membros confirmados; reteve 0 redes, 0 containers e nenhuma pasta. Corrigido parsing por JSON dos labels.
+- L16: - Ensaio final real, PID 10996, 75,18 s, DRILL_EXIT=0. Guards CPU 7% e 22%, RAM livre 11797700 e 11964972 KiB. Build Release do probe e projetos referenciados aprovado.
+- L20: - Rollback para CA A/leaf A, restart descartavel, CA B rejeitada e CA A novamente aprovada pelo gate v2. RAC_SQLCLIENT_CERTIFICATE_ROLLBACK_OK. Ambos os certificados verificados previamente por OpenSSL para o hostname sintetico.
+- L21: - DISPOSABLE_CLEANUP_COMPLETED, TLS_DRILL_OK, verificacao independente por label GUID 9dfdf527b4034b5a870b059c1ff98def: redes 0, containers 0, volumes com label 0, pasta temporaria ausente. As imagens nao declaram volumes e todos os containers tiveram mounts vazios antes de iniciar. Nenhum residuo atribuivel identificado. Aviso benigno de rehash do bundle de CA, sem falha dos clientes.
+- L23: ## Escopo de aceite
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -258,6 +282,17 @@ Documentos: 253; registros extraidos: 3420.
 - L26: - 03.16 - Monitoramento efetivo no ambiente local isolado: Prometheus e Blackbox ativos, dois alvos publicos coletados a cada 30s, 60 amostras brutas por alvo em 30 minutos, 120/120 respostas HTTP 200, sem lacunas maiores que 30,004 s. Media ping 0,571s; media consulta publica 1,497s; pico 2,802s. Regra de latencia esteve pending em uma consulta e retornou inactive depois; tres regras Binance saudaveis. Promtool aprovou dez regras; Alertmanager respondeu HTTP 200 no endpoint de prontidao (nenhuma notificacao externa disparada).
 - L27: - Novo verificador tools/Test-RacStage03Monitoring.ps1 consulta somente as APIs locais Prometheus/Alertmanager, confirma janela de amostras, gaps, status e saude das regras. Execucao positiva exit 0 (RAC_STAGE03_MONITORING_OK); negativa com porta local indisponivel exit 2; sintaxe aprovada.
 - L28: - Checklist tecnico da simulacao: 16/16. A Etapa 03 fica tecnicamente encerrada no ambiente local. Nao confundir carga sintetica com carga sustentada real de producao, nem declarar coordenacao global de IP entre multiplas instancias, garantia de disponibilidade ou homologacao financeira. O limite e process-local; integracoes distribuidas exigem futura coordenacao compartilhada, caso sejam autorizadas. Sem deployment, ordens, migrations operacionais ou alteracao dos limites.
+
+## [docs/ETAPA-04-16-17-CAPTURA-ISOLADA.md](../docs/ETAPA-04-16-17-CAPTURA-ISOLADA.md)
+
+- L1: # Etapa 04.16/04.17 - Captura declarativa desde execucao PAPER isolada
+- L5: ## Contrato da captura
+- L9: - Verify recalcula manifesto e cada frame a partir das entradas/snapshots originais, compara versao/hash e configuracao observados, exige todos os frames completos e identifica modificacoes. Retorno CAPTURE_CONSISTENT_REVIEW_REQUIRED ou CAPTURE_CONSISTENT_RISK_BLOCKED e apenas consultivo. Homologated, OrderPlacementEnabled e IndependentEvidenceAuthenticated sempre false.
+- L10: - O contrato e somente memoria, sem schema novo, storage paralelo, endpoint ou worker. Um hash nao constitui assinatura independente, prova de instante confiavel ou equivalencia com o motor de pesquisa; captura atomica persistida e custodia desde o commit ainda requerem desenho separado. O comportamento atual dos servicos PAPER e monitor nao foi alterado.
+- L12: ## Ensaio de execucao real do codigo, dados exclusivamente sinteticos
+- L20: ## Evidencias
+- L23: - GREEN inicial: RAC-Stage04-CAPTURE-GREEN.log, exit 0, 18/18, incluindo o ensaio acima e regressoes de PnL, lineage e prontidao.
+- L25: - GREEN final: RAC-Stage04-CAPTURE-FINAL.log, exit 0, 19/19 aprovados (2 casos novos e 17 regressoes; zero falhas/ignorados), Release -m:2. Nenhuma suite geral concorrente.
 
 ## [docs/ETAPA-04-16-17-LINHAGEM-PAPER.md](../docs/ETAPA-04-16-17-LINHAGEM-PAPER.md)
 
@@ -697,6 +732,14 @@ Documentos: 253; registros extraidos: 3420.
 - L1: # Etapa 08.16.09/08.16.22 - Evidencia de drenagem SQL e protecao de posicoes
 - L6: - SQL descartavel: protege Carlos; Daniel com tarefa pendente bloqueado, tarefa concluida permite apenas revisao; market-btc sem conta bloqueado, posicao BTCUSDT detectada e bloqueia drenagem/transferencia; nenhuma ordem enviada, estado e posicao preservados.
 - L7: - RED classe inexistente; primeiro teste 15/16 falhou por mapeamento de ativo, corrigido. GREEN 16/16 Homologation, exit 0 (10,96 s), inclui politicas de sucessao e transferencias departamentais. Logs stage08-drain-red-20261222.log, stage08-drain-green-20261222.log, stage08-drain-retest-20261222.log.
+
+## [docs/ETAPA-08-16-23-CICLO-INTEGRADO-ISOLADO.md](../docs/ETAPA-08-16-23-CICLO-INTEGRADO-ISOLADO.md)
+
+- L1: # Etapa 08.16.23 - ciclo organizacional integrado em laboratorio isolado
+- L11: ## Evidencia
+- L13: - RED Release: teste integrado escrito antes do leitor, CS0246 por RacOrganizationLifecycleReviewReader ausente, DOTNET_EXIT=1. Build inicialmente adiado por CPU 100%; retomado apos duas leituras abaixo de 85%.
+- L14: - GREEN Release: 1/1 teste integrado SQL serial aprovado, 0 falhas/ignorados, exit 0 (24,30s; caso SQL 16s). Sete dependentes e projeto de testes compilados. Proposta CURRENT_PROPOSAL_ONLY -> STALE_DEMAND, pendente separado com 13 casos simulados sem treino real, declaracao negativa retida, preflight negado, tarefa recuperada e finalizada com falha, dreno/posicao/founder bloqueiam alteracoes, rollback negado. Estado final: 22 membros, 1 proposta custodiada, 1 declaracao negativa, 1 posicao PAPER inicializada como fixture, nenhum membro da proposta de lideranca, credencial nova de candidatos, reserva ou ordem. Banco descartado pelo finally.
+- L15: - Logs stage08-lifecycle-integration-red-20261222.log e stage08-lifecycle-integration-green-20261222.log. Regressao integral consolidada pendente. Entrega de integracao consultiva e teste de ciclo isolado, nao marcar 08.16.23 ou etapa 08 integralmente homologada.
 
 ## [docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md](../docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md)
 
@@ -1152,6 +1195,13 @@ Documentos: 253; registros extraidos: 3420.
 - L17: - SQL novo teste [30 s]: ISOLATED_ANA_CAPITAL_CYCLE_OK cycles=3 virtual_minutes=0,1,2 window_minutes=15 duplicate_rows=0 advisories=2 expired_rafael_rejected=true future_carlos_excluded=true financial_state_unchanged=true. Banco exclusivo removido no finally.
 - L19: ## Limites de homologacao
 
+## [docs/ETAPA-10-CADASTRO-API-TECNICO.md](../docs/ETAPA-10-CADASTRO-API-TECNICO.md)
+
+- L1: # Etapa 10.02/10.03 - API administrativa de metadados
+- L5: ## Contrato
+- L10: - GET /api/admin/broker-accounts/providers: catalogo limitado ao adapter registrado Binance PAPER, capacidades declaradas e registradas, sem prometer homologacao.
+- L19: ## Evidencia
+
 ## [docs/ETAPA-10-CADASTRO-SQL-TECNICO.md](../docs/ETAPA-10-CADASTRO-SQL-TECNICO.md)
 
 - L1: # Etapa 10.02 - Persistencia SQL de metadados (incremento parcial)
@@ -1172,6 +1222,17 @@ Documentos: 253; registros extraidos: 3420.
 - L6: - BrokerProviderDeclaration descreve capacidades planejadas por provedor/ambiente. BrokerAccountDirectoryPolicy exige declarar explicitamente cada ambiente e rejeita duplicidade, flags desconhecidas e adaptador que nao corresponda a uma declaracao. BrokerProviderView distingue DeclaredCapabilities de RegisteredCapabilities, derivado do BrokerPublicMarketRegistry existente. Registro de adaptador nao comprova homologacao: OperationallyVerified e TradingAuthorized permanecem falsos.
 - L12: ## Requisitos para persistencia SQL e Web
 - L20: ## Evidencia
+
+## [docs/ETAPA-10-CADASTRO-WEB-TECNICO.md](../docs/ETAPA-10-CADASTRO-WEB-TECNICO.md)
+
+- L1: # Etapa 10.03 - Tela administrativa de metadados
+- L5: ## Fluxo
+- L8: - Exibe capacidade declarada versus adaptador registrado; explicita ausencia de homologacao/operação. Criacao oferece apenas ambiente PAPER com capacidade publica registrada, sempre cadastro Disabled, sem informar GUID/proprietario/estado na criacao.
+- L13: ## Proxy Web
+- L19: ## Evidencia local
+- L22: - GREEN final Node: 8/8 aprovados, zero falhas/skips (3 novos testes DOM, 1 novo proxy real com backend fake isolado, 4 regressoes cientificas existentes, incluindo Edge). Verificou nome malicioso inserido como texto, payload exato, CSRF, CAS, estados e erros fail closed; proxy verificou 401/403/409, cookie unico, cabecalho de owner nao encaminhado, URL percent-encoded/%2F, GUID/path/metodo/query invalido, CSRF ausente/ambiguo, JSON/16KiB e ausencia de chamadas proibidas.
+- L23: - Build Web Release -m:2: zero avisos e zero erros. Regressao final C# Release -m:2: 34 aprovados, zero falhas/skips, exit 0.
+- L24: - O teste HTTP existente foi ampliado para iniciar o executavel Web real exclusivamente em loopback, com backend explicitamente apontado para API fixture RacAuthentication e SQL LocalDB descartavel. Serviu broker-admin.html, login real Operator/admin, anonimo 401, Operator 403, query/PUT outro path bloqueados, CSRF ausente 403, POST/PUT legitimos e stale 409. Conferiu eventos SQL corretos, isolamento das contas, zero TestnetOrders e zero chamadas do provider. Processos e banco descartavel removidos em finally.
 
 ## [docs/ETAPA-10-COFRE-TECNICO.md](../docs/ETAPA-10-COFRE-TECNICO.md)
 
@@ -1239,6 +1300,21 @@ Documentos: 253; registros extraidos: 3420.
 - L73: - [ ] 10.24 Painel Web de comparação por ativo e quantidade, preço bruto, custo líquido, liquidez, taxas, horário, conta selecionada e justificativa de seleção/rejeição; histórico auditável e alertas. Se nenhuma opção elegível, não operar.
 - L74: - [ ] 10.25 Homologar SOR em PAPER e sandbox/testnet quando disponível: compra, venda, empate, saldo insuficiente, taxas, cotação vencida, falhas, preenchimento parcial, concorrência, isolamento e regressão. Exigir autorização separada antes de REAL; ativação 10.14 depende destes critérios quando SOR estiver no escopo.
 - L76: - [ ] AC06: cadastrar e habilitar várias contas pela Web sem alterar código para provedores suportados; demonstrar seleção automática pelo melhor resultado líquido executável, inclusive quando o menor preço anunciado não é o menor custo. Demonstrar bloqueio seguro quando nenhuma conta é elegível. Comparar somente ambientes compatíveis; nunca encaminhar ordem PAPER/TESTNET para REAL.
+
+## [docs/ETAPA-11-INVENTARIO-TECNICO.md](../docs/ETAPA-11-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 11 - Inventario tecnico multiativos e carteiras
+- L56: ## Criterios de aceite (AC textuais da fonte)
+- L58: - Configuracao Web sem editar codigo, multiplas carteiras independentes e comparacao/substituicao justificavel: pendentes em 11.03/15/31/34–47.
+- L60: - Somente leitura/manual quando nao houver API de ordens, cofres, nunca expor segredos/logs/git, sem scraping login/MFA: BrokerAccountScope/DirectoryPolicy/Vault candidatos, homologacao pendente.
+- L61: - Nao autorizar ordens, saque, transferencia, margem, alavancagem, venda descoberta, inscricao/compra ou contratacao paga. Homologar 11.17/33/48 antes de ativacao 11.18 com aprovacao separada. Catalogo declarativo e testes nao satisfazem esses gates.
+- L63: ## Incremento 11.01/11.19 - Contrato declarativo de instrumento e catalogo point-in-time
+- L65: - RacInstrumentIdentity identifica mercado, ticker, classe, moeda de cotacao e base (cripto). BINANCE_SPOT admite pares cripto declarados cuja grafia combina base e moeda; B3 admite classes brasileiras declaradas em BRL. Acoes/FIIs/cripto sao escopo inicial; ETF/BDR/FIAGRO/FI-INFRA ficam como metadados da expansao 11.19, sem elegibilidade/ativacao. Nenhum ticker, lote, precisao, dia de liquidacao ou sessao oficial foi inferido; fixtures sao ficticias. Nao confundir mercado com corretora/conta: BrokerAccountScope (10) permanece identidade separada. RacMarketSymbols e adaptadores permanecem inalterados; LegacyCryptoReferenceCompatible apenas informa compatibilidade de ticker ja existente, nao amplia universo ou permissao.
+- L68: - Todos os registros e snapshot mantem TradingAuthorized=false; OperationallyVerified=false em cada instrumento. Nenhuma carteira/ordem/risco ou persistencia criada; fontes oficiais e calendario efetivo, mapeamento por conta, migracao incremental e API/Web permanecem pendentes. Preservar restricoes de escopo 11.01/19, 11.17/33/48 e autorizacao humana separada.
+- L70: ## Evidencias de desenvolvimento e verificacao
+- L73: - GREEN aguardou novamente CPU abaixo de 80% em duas leituras consecutivas; amostras que liberaram 68/45. Build e testes Release aprovados: 47/47, 8 novos +39 regressoes de BrokerPublicMarket, SpotPortfolioValuation, RacTreasuryPlanning e RacFxCashExposurePlanning; zero falhas/ignorados, exit 0, tempo de testes 7,83s. Log stage11-instrument-green-20261222.log.
+- L74: - Fixtures comprovam isolamento por identidade, revisoes sem sobreposicao, exclusao de dados indisponiveis no passado sem alterar digest, ausencias/staleness explicitas, deduplicacao, rejeicao de fonte/tempo/precisao/quantidade invalidos e classes candidatas sem permissoes. Dados sinteticos, nenhum provedor B3/conta/ticker real consultado ou aprovado.
+- L75: - Sem suite integral nesta frente por coordenacao de CPU, persistencia/adaptadores/AC integrados pendentes. Nenhum deploy, push, operacao, cobranca, segredo ou alteracao de risco. 11.01/11.19 permanecem parciais.
 
 ## [docs/ETAPA-11-MULTIATIVOS.md](../docs/ETAPA-11-MULTIATIVOS.md)
 
@@ -1321,6 +1397,23 @@ Documentos: 253; registros extraidos: 3420.
 - L25: - [ ] 12.19 Homologação integrada: walk-forward, dados point-in-time, vieses de antecipação/sobrevivência, múltiplos testes, validação prospectiva PAPER, concorrência, reconciliação, backup, recuperação e regressão.
 - L26: - [ ] 12.20 Ativação progressiva por estratégia e conta somente após critérios objetivos previamente definidos, revisão independente e autorização humana separada; monitoramento e reversão segura.
 - L28: ## Organização e critérios de aceite
+
+## [docs/ETAPA-12-INVENTARIO-TECNICO.md](../docs/ETAPA-12-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 12 - Inventario tecnico e primeiro incremento de crescimento de capital
+- L28: ## Incremento 12.01/02/12
+- L38: ## Evidencia
+- L41: - Primeira compilacao GREEN revelou CS7036 na fixture por argumento moeda ausente em RacTreasuryCommitment; fixture corrigida para BRL. CPU guard 80% adiou retomada; nova execucao iniciou a 52%, sem alterar codigo de producao.
+- L42: - GREEN final RAC-Stage12-GREEN2.log: Release -m:2, 19/19 aprovados (5 novos e 14 regressoes existentes, incluindo LocalDB descartavel), zero falhas/ignorados, exit 0. Nenhuma suite geral concorrente. Integracao futura deve limitar e validar entradas/projecoes antes de expor a API.
+
+## [docs/ETAPA-13-GATEWAY-LOCAL-ISOLADO.md](../docs/ETAPA-13-GATEWAY-LOCAL-ISOLADO.md)
+
+- L1: # Etapa 13 - Gateway de inferencia local (primeira entrega isolada)
+- L5: ## Inventario e decisao
+- L9: ## Controles implementados
+- L12: - Allowlist privada copiada da configuracao, ate 16 nomes e tags explicitos, digest SHA-256 hexadecimal de 64 caracteres. Rejeita tags cloud, modelo nao listado, modelo ausente, digest divergente, metadados remotos declarados e resultados sem identidade e conclusao validas. O digest e a origem sao informados pelo servidor local; nao constituem atestado criptografico do servidor nem garantia contra troca concorrente de modelo.
+- L16: ## Evidencia reproduzivel
+- L22: ## Pendencias reais
 
 ## [docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md](../docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md)
 
@@ -1406,6 +1499,15 @@ Documentos: 253; registros extraidos: 3420.
 - L43: - Exemplo isolado: BRL 1.000 liquidados - 300 reservados - 200 comprometidos = 500 de margem de planejamento, sem netting com USD 100. Conflito/repeticao divergente, saldo discrepante, evidencia vencida, moeda desconhecida e compromisso superior ao saldo bloqueiam margem. Meses janeiro/fevereiro 2027, 1.000 iniciais + 2 aportes planejados de 100, cenario neutro 1.200; stress -10% mensal, custo 1% mensal e inflacao 2% mensal resulta 982,981 nominal, real inferior e deficit positivo. Valores inteiramente ficticios para teste, nao recomendacao.
 - L44: - Nenhum checklist concluido integralmente; API/Web, custodia SQL e homologacao independente pendentes. Suite global nao executada nesta frente para evitar concorrencia de recursos; regressao consolidada pendente apos integracao. Nenhum push, deploy, mudanca operacional, dado privado ou transacao.
 
+## [docs/ETAPA-15-INVENTARIO-TECNICO.md](../docs/ETAPA-15-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 15 - inventario tecnico e incremento isolado RAC Brain
+- L40: ## Evidencia de teste
+- L42: - RED Release: quatro testes escritos antes da implementacao; CS0246 por RacBrainScope/RacBrainNodeClaim/RacBrainRelationClaim/RacBrainEnvelope inexistentes, DOTNET_EXIT=1. Aguardou dois momentos CPU <80% antes de iniciar, sem build durante saturacao.
+- L43: - GREEN Release: 18 testes aprovados, zero falhas/ignorados, DOTNET_EXIT=0 (7,84s), inclui quatro novos e regressoes RacCollectiveEvidenceClassification, RacCollectiveMemoryReview, RacCollectiveMemoryAuthorizationInspection e RacOrganizationHierarchy. Log stage15-brain-graph-red-20261222.log / stage15-brain-graph-green-20261222.log.
+- L44: - Fixtures inteiramente sinteticas: relacao DECLARED_FACT e INFERENCE preservadas, duplicatas exatas idempotentes e digest independente de ordenacao; envelope de outro agente/departamento mesmo adulterado nao altera SHA/status/saida do escopo visivel; endpoint oculto nao aparece; expiracao, digest alterado, colisao de fonte, tipos conflitantes e relacao incompatível omitem declaracoes/arestas, sem conceder autoridade. ID com texto livre e escopo OWNER recusados. Limites 10.000 envelopes, 1.000 claims por tipo/envelope e 100.000 claims do escopo. Nenhum documento privado coletado.
+- L45: - Entrega isolada parcial 15.01/04/16/19/25/27. Adaptador Graphify, origem realmente verificada, integracao SQL/Git, persistencia/retencao, autenticacao e ACL operacional, UI/RAG e homologacao integrada continuam pendentes. Sem trigger/worker/API, schema, install, segredo, ordem, deploy ou push. Suite global aguardando consolidacao, nao declarar etapa 15 integral.
+
 ## [docs/ETAPA-15-RAC-BRAIN.md](../docs/ETAPA-15-RAC-BRAIN.md)
 
 - L1: # Etapa 15 — RAC Brain: Cérebro Central, Memória Institucional e Aprendizado Contínuo
@@ -1478,6 +1580,13 @@ Documentos: 253; registros extraidos: 3420.
 - L35: - [ ] 16.29 Homologação integrada PAPER: treinamento, certificação, auditoria, cenários, pesquisa, segurança, CI, comunicação, isolamento, falhas, restauração e regressão; comprovar ausência de cobrança externa de IA.
 - L36: - [ ] 16.30 Ativação controlada por módulo com critérios objetivos, revisão independente, autorização humana, monitoramento e rollback; nenhuma autorização de negociação REAL/TESTNET concedida por este registro.
 - L38: ## Dependências e critérios de aceite
+
+## [docs/ETAPA-16-INVENTARIO-TECNICO.md](../docs/ETAPA-16-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 16 - inventario de evolucao organizacional
+- L38: ## Incremento 16.06/08 - avaliacao consultiva de competencia e reciclagem
+- L43: - RED Release: restore cache local aprovado; CS0246 RacCompetencyCertification ausente, exit 1. GREEN Release: 24 aprovados, zero falhas/ignorados, exit 0, 5,64 s; oito novos testes e regressoes de TrainingPolicy, TrainingExercise e LeadershipPolicy. Guard CPU <80% e RAM >=5 GB antes de iniciar; inicio GREEN apos duas amostras 43/60%.
+- L44: - Testes cobrem declaracoes completas, simulacao nao qualificada, falhas em criterios, versao de politica, validade, autorevisao/referencia incorreta/revisao ausente, pre-declaracao e cronologia, revogacao, rejeicao e hash deterministico. Integração autentica e revogacao real pendentes. Nao houve execucao de agente, concessao de permissao, ordens ou mudancas operacionais.
 
 ## [docs/ETAPA-17-24-COLETA-RECURSOS.md](../docs/ETAPA-17-24-COLETA-RECURSOS.md)
 
@@ -1576,6 +1685,13 @@ Documentos: 253; registros extraidos: 3420.
 - L35: - [ ] 18.30 Ativação controlada por módulo, critérios objetivos, revisão independente, autorização humana, monitoramento e rollback.
 - L37: ## Tecnologias candidatas
 - L40: ## Dependências e restrições
+
+## [docs/ETAPA-18-INVENTARIO-TECNICO.md](../docs/ETAPA-18-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 18 - inventario de governanca e autonomia
+- L38: ## Incremento 18.06-08 e 18.11-12 - deliberacao documental
+- L42: - RED Release: restore somente cache local exit 0, CS0246 RacParliamentDeliberation ausente, exit 1. GREEN Release: 22 aprovados, zero falhas/ignorados, exit 0, 5,09 s; oito novos testes e regressoes de hierarquia, screening, consenso e revisoes existentes. Guard respeitado antes dos dois builds (RED 73%/22%, GREEN 65%/50%, RAM >10 GB).
+- L44: - Escopo: somente politica pura de avaliacao de declaracoes, sem integraçao com registro autenticado de identidades ou permissoes. Risco de Carlos preservado no grafo declarado, mas sua identidade/voto nao autenticados. Nao existe veredicto vinculante nem caminho de execucao. Falta persistencia de atas, aprovacao do proprietario, verificacao do documento/politica real, identidade, delegacao e escalonamento operacional; 18.06-08 e 18.11-12 continuam parciais.
 
 ## [docs/ETAPA-19-INTELIGENCIA-ADAPTATIVA.md](../docs/ETAPA-19-INTELIGENCIA-ADAPTATIVA.md)
 
@@ -2037,6 +2153,18 @@ Documentos: 253; registros extraidos: 3420.
 - L278: ## Incremento 32.06.09 - auditoria consultiva de progresso por requisito - 2026-12-19
 - L283: ## Incremento 32.06.11 - grupos com mesmo mapeamento tecnico - 2026-12-21
 - L287: ## Incremento 32.06.10 - classificacao tecnica conservadora por requisito - 2026-12-19
+
+## [docs/ETAPA-32-INVENTARIO-COFRES-TECNICO.md](../docs/ETAPA-32-INVENTARIO-COFRES-TECNICO.md)
+
+- L1: # Etapa 32 - Inventario de seguranca e hardening dos cofres legados
+- L14: ## Lacuna P0 32.02 - legados DPAPI
+- L22: ## Implementacao e evidencias
+
+## [docs/ETAPA-38-INVENTARIO-TECNICO.md](../docs/ETAPA-38-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 38 - Governanca corporativa: inventario e escopo independente
+- L16: ## Incremento 38.05/38.04 - trilha consultiva de declaracoes de feedback
+- L24: ## Evidencia
 
 ## [docs/ETAPA-43-01-MATURIDADE.md](../docs/ETAPA-43-01-MATURIDADE.md)
 
