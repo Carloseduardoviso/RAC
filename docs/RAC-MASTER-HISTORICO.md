@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 217; registros extraidos: 3144.
+Documentos: 218; registros extraidos: 3154.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -200,6 +200,10 @@ Documentos: 217; registros extraidos: 3144.
 - L302: - Permanecem pendentes sessao autenticada apos cutover, alertas externos, execucao natural do scheduler, renovacao/custodia de certificados, RPO/RTO e aceite formal. Copia offsite deferida para simulacao local. Nao encerrar 02.17 integralmente nem habilitar ordens reais.
 - L304: ## Backup agendado e recuperacao - 2026-12-22
 - L305: - Execucao manual pelo Agendador Windows: RAC-SQL-Backup-Daily e RAC-SQL-Backup-Monitor, processo 26980, ambos LastTaskResult=0. Restore drill 24016 aprovado, 65 tabelas, Orders=4, TestnetOrders=0, banco temporario removido.
+- L308: ## Ensaio de renovacao TLS - 2026-12-22
+- L309: - Processo 32500: certificado SQL operacional valido ate 21/12/2027, cadeia e hostname sql aprovados, validade superior a 30 dias.
+- L310: - Processo 27124: emissao de dois certificados sinteticos distintos pela mesma CA sintetica, verificacao de cadeia e hostname, validade minima de 30 dias e limpeza do diretorio temporario aprovadas. SYNTHETIC_RENEWAL_OK e SYNTHETIC_CLEANUP_OK.
+- L311: - Ensaio criptografico apenas; troca operacional, teste de reconexao e rollback e custodia independente permanecem pendentes. Nenhum certificado operacional alterado.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -254,6 +258,15 @@ Documentos: 217; registros extraidos: 3144.
 - L13: - Novo TestnetStage05Readiness separa desenvolvimento mock, homologacao efetiva, testes sustentados externos e aprovacao independente. O endpoint autenticado existente de status inclui o diagnostico somente leitura; configuracao, credenciais e PAPER saudavel nunca concedem autorizacao. Trava TestnetExecutionPolicy.SubmissionExplicitlyAllowed permanece false.
 - L14: - Novo teste em LocalDB descartavel executa 60 ciclos do executor, com simulacao de flags legadas Enabled=true a cada 10 ciclos, reinicio intermedio e tentativa de habilitacao rejeitada. Confirma desarme, zero chamadas de rede, zero ordens REAL/Testnet, fill e conta PAPER preservados. Validacao de bloqueio sustentado, nao homologacao de transacoes externas.
 - L16: - 05.14 (ordens efetivas no ambiente Testnet), 05.15 (testes sustentados externos Testnet) e 05.16 (aprovacao final) continuam separados e aguardam autorizacao especifica e evidencia efetiva. Nao liberar a trava nem inferir homologacao a partir de mocks.
+
+## [docs/ETAPA-06-DESENVOLVIMENTO.md](../docs/ETAPA-06-DESENVOLVIMENTO.md)
+
+- L1: # Etapa 06 - desenvolvimento tecnico e orquestracao simulada
+- L31: ## Verificacao atual
+- L33: - Release: 44 testes aprovados, zero falhas, exit 0; 39,45 s de testes em Windows, com SQL LocalDB descartavel e entradas sinteticas.
+- L35: - Filtro direcionado (classes, sem testes Live): SamuelBookDepthTests, SamuelDepthParserTests, SamuelLiquidityAnalysisTests, SamuelLiquidityCapacityTests, SamuelLiquidityReportTests, SamuelRoundTripTests, MiguelFinancialAuditTests, MiguelIntegrityAuditTests, MiguelMovementReconciliationTests, MiguelPositionReconciliationTests, RacAgentCommunicationTests, RacSpecialistSchedulePlanTests, RacAnaAdvisoryTests, RebecaMarketAdvisoryTests, CarlosFinancialConsolidationTests, DanielMarketDiscoveryTests, GabrielQuantitativeResearchTests, RafaelCapitalAnalysisTests, LucasConnectivityAnalysisTests, SamuelTaskExecutorSqlTests, MiguelTaskExecutorSqlTests, MiguelIntegratedHomologationTests, RacSpecialistDispatcherSqlTests, RacAnaCollectiveCycleSqlTests, RacAgentTaskSqlIntegrationTests, RacAgentMessageSqlIntegrationTests, RacAnaMemoryAwareAdvisoryCycleSqlTests.
+- L37: - Sem ativacao de workers operacionais, envio de ordens, chamadas externas, deploy ou migrations operacionais. As migrations utilizadas pelos testes sao exclusivamente em bancos LocalDB de nome aleatorio.
+- L39: ## Resultado
 
 ## [docs/ETAPA-06-ENCERRAMENTO.md](../docs/ETAPA-06-ENCERRAMENTO.md)
 
