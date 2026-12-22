@@ -55,15 +55,33 @@ public sealed class RacLocalAdvisoryService
             maxAge <= TimeSpan.Zero || maxAge > TimeSpan.FromDays(1))
             throw new ArgumentException("Invalid local advisory evidence boundary.");
         var ids = taskIds.Distinct().ToHashSet();
-        // Read only the declared, current, Ana-addressed evidence needed by the deterministic
-        // review. Exact duplicates are idempotent; no raw source data crosses to the model.
-        var scoped = messages.Where(m => ids.Contains(m.CorrelationId) && m.Recipient == "ana" &&
-            (m.Sender is "rebeca" or "carlos" or "lucas") &&
-            (m.Kind is RacMessageKind.Report or RacMessageKind.RiskNotice) &&
-            m.Id != Guid.Empty && m.CreatedUtc <= frozen && frozen - m.CreatedUtc <= maxAge &&
-            !string.IsNullOrWhiteSpace(m.Content) && m.Content.Length <= 4096)
-            .Select(x => x with { CreatedUtc = x.CreatedUtc.ToUniversalTime() }).Distinct().ToArray();
+        // Scope by authorized route and time FIRST, independently of payload validity.
+        // Otherwise a malformed current risk notice or conflicting report could disappear
+        // beside an apparently complete valid batch and permit inference.
+        var relevant = messages.Where(m => ids.Contains(m.CorrelationId) && m.Recipient == "ana" &&
+            ((m.Kind == RacMessageKind.Report && (m.Sender is "rebeca" or "carlos" or "lucas")) ||
+             (m.Kind == RacMessageKind.RiskNotice && m.Sender == "carlos")) &&
+            m.CreatedUtc <= frozen && frozen - m.CreatedUtc <= maxAge).ToArray();
 
+        if (relevant.Any(m => !ValidCurrentEvidence(m)))
+        {
+            // Fail closed without ever sending a prompt. A current explicit Carlos risk
+            // notice retains precedence even if malformed; a separate valid risk signal
+            // also survives this rejection. The hash binds the diagnostic, not a full
+            // advisory/evidence manifest, and contains no malformed payload or IDs.
+            var validSubset = relevant.Where(ValidCurrentEvidence)
+                .Select(x => x with { CreatedUtc = x.CreatedUtc.ToUniversalTime() }).Distinct().ToArray();
+            var riskRequired = relevant.Any(m => m.Kind == RacMessageKind.RiskNotice && m.Sender == "carlos") ||
+                RacAnaAdvisory.Summarize(RacAnaEvidenceBatch.Review(ids, validSubset, frozen, maxAge)).Status ==
+                "RISK_REVIEW_REQUIRED";
+            var blocked = new RacAnaAdvisoryResult(riskRequired ? "RISK_REVIEW_REQUIRED" : "INCOMPLETE_REVIEW",
+                ["MALFORMED_CURRENT_EVIDENCE"], []);
+            return new("MALFORMED_CURRENT_EVIDENCE", blocked.Status, RacAnaAdvisoryFingerprint.Compute(blocked),
+                [], null, null);
+        }
+
+        // Exact duplicates are idempotent; no raw source data crosses to the model.
+        var scoped = relevant.Select(x => x with { CreatedUtc = x.CreatedUtc.ToUniversalTime() }).Distinct().ToArray();
         var reviews = RacAnaEvidenceBatch.Review(ids, scoped, frozen, maxAge);
         var advisory = RacAnaAdvisory.Summarize(reviews);
         var advisoryHash = RacAnaAdvisoryFingerprint.Compute(advisory);
@@ -124,6 +142,9 @@ public sealed class RacLocalAdvisoryService
             completion.PromptTokens.Value, completion.OutputTokens.Value);
         return new("LOCAL_REVIEW_CHECKLIST", advisory.Status, advisoryHash, checklist, receipt, completion.Status);
     }
+
+    private static bool ValidCurrentEvidence(RacAgentMessage message) =>
+        message.Id != Guid.Empty && !string.IsNullOrWhiteSpace(message.Content) && message.Content.Length <= 4096;
 
     private static bool StructuredHumanReview(RacAnaReportReviewResult review)
     {

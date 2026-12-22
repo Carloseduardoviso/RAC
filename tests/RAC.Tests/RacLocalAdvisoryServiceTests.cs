@@ -132,6 +132,98 @@ public sealed class RacLocalAdvisoryServiceTests
         }
     }
 
+    [Theory]
+    [InlineData("empty-id")]
+    [InlineData("empty-content")]
+    [InlineData("oversized-content")]
+    public async Task MalformedCurrentRiskNoticeCannotBeDiscardedBesideCompleteReports(string variant)
+    {
+        var notice = Message("carlos", Envelope("CARLOS_FINANCIAL_V1", "RISK_LOCKED"), RacMessageKind.RiskNotice);
+        notice = variant switch
+        {
+            "empty-id" => notice with { Id = Guid.Empty },
+            "empty-content" => notice with { Content = " " },
+            _ => notice with { Content = new string('x', 4097) }
+        };
+        await using var fake = new FakeServer(_ => Tags,
+            request => GatewayResponse(Checklist(HashFromRequest(request))));
+        using var gateway = Gateway(fake.Endpoint);
+        var result = await Service(gateway).ReviewAsync([TaskId], [.. Complete(), notice], TimeSpan.FromMinutes(5));
+        Assert.Equal("MALFORMED_CURRENT_EVIDENCE", result.Status);
+        Assert.Equal("RISK_REVIEW_REQUIRED", result.DeterministicStatus);
+        Assert.Empty(result.ReviewFocus);
+        Assert.Null(result.Receipt);
+        Assert.False(result.TradingAuthorized);
+        Assert.Empty(fake.Requests);
+        Assert.False(fake.HasPendingConnection);
+    }
+
+    [Theory]
+    [InlineData("empty-id")]
+    [InlineData("empty-content")]
+    [InlineData("oversized-content")]
+    public async Task MalformedCurrentReportCannotBeDiscardedBesideCompleteReports(string variant)
+    {
+        var extraReport = Message("rebeca", Envelope("REBECA_MARKET_V1", "CRITICAL_REVIEW"));
+        extraReport = variant switch
+        {
+            "empty-id" => extraReport with { Id = Guid.Empty },
+            "empty-content" => extraReport with { Content = "" },
+            _ => extraReport with { Content = new string('x', 4097) }
+        };
+        await using var fake = new FakeServer(_ => Tags,
+            request => GatewayResponse(Checklist(HashFromRequest(request))));
+        using var gateway = Gateway(fake.Endpoint);
+        var result = await Service(gateway).ReviewAsync([TaskId], [.. Complete(), extraReport], TimeSpan.FromMinutes(5));
+        Assert.Equal("MALFORMED_CURRENT_EVIDENCE", result.Status);
+        Assert.Equal("INCOMPLETE_REVIEW", result.DeterministicStatus);
+        Assert.Empty(result.ReviewFocus);
+        Assert.Null(result.Receipt);
+        Assert.Empty(fake.Requests);
+        Assert.False(fake.HasPendingConnection);
+    }
+
+    [Fact]
+    public async Task MalformedReportCannotMaskAnotherCurrentDeterministicRiskSignal()
+    {
+        var risk = Complete().Select(x => x.Sender == "rebeca" ?
+            x with { Content = Envelope("REBECA_MARKET_V1", "CRITICAL_REVIEW") } : x).ToArray();
+        var malformed = Message("lucas", "");
+        await using var fake = new FakeServer(_ => Tags,
+            request => GatewayResponse(Checklist(HashFromRequest(request))));
+        using var gateway = Gateway(fake.Endpoint);
+        var result = await Service(gateway).ReviewAsync([TaskId], [.. risk, malformed], TimeSpan.FromMinutes(5));
+        Assert.Equal("MALFORMED_CURRENT_EVIDENCE", result.Status);
+        Assert.Equal("RISK_REVIEW_REQUIRED", result.DeterministicStatus);
+        Assert.Null(result.Receipt);
+        Assert.Empty(fake.Requests);
+        Assert.False(fake.HasPendingConnection);
+    }
+    [Fact]
+    public async Task InvalidOutOfScopeNoticesDoNotAffectCurrentDeclaredAdvisory()
+    {
+        var malformed = Message("carlos", "", RacMessageKind.RiskNotice) with { Id = Guid.Empty };
+        var baseline = Complete();
+        RacAgentMessage[] augmented =
+        [
+            .. baseline,
+            malformed with { CorrelationId = Guid.NewGuid() },
+            malformed with { CreatedUtc = Now.AddSeconds(1) },
+            malformed with { CreatedUtc = Now.AddMinutes(-10) },
+            malformed with { Recipient = "rebeca" },
+            malformed with { Sender = "samuel" }
+        ];
+        await using var fake = new FakeServer(_ => Tags,
+            request => GatewayResponse(Checklist(HashFromRequest(request))));
+        using var gateway = Gateway(fake.Endpoint);
+        var result = await Service(gateway).ReviewAsync([TaskId], augmented, TimeSpan.FromMinutes(5));
+        var expected = RacAnaAdvisoryFingerprint.Compute(RacAnaAdvisory.Summarize(
+            RacAnaEvidenceBatch.Review([TaskId], baseline, Now, TimeSpan.FromMinutes(5))));
+        Assert.Equal("LOCAL_REVIEW_CHECKLIST", result.Status);
+        Assert.Equal("HUMAN_REVIEW_REQUIRED", result.DeterministicStatus);
+        Assert.Equal(expected, result.AdvisorySha256);
+        Assert.Equal(2, fake.Requests.Count);
+    }
     [Fact]
     public async Task UnstructuredOrAmbiguousReportCannotUseLocalInference()
     {
