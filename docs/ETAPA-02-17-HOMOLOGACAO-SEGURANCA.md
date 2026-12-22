@@ -313,3 +313,7 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 ## Reconexao e rollback TLS isolados - 2026-12-22
 - Processo 24808, exit 0, 52.27s: RENEWED_SQL_RECONNECT_OK, SQL_CERT_ROLLBACK_OK, RAC_SQLCLIENT_UNTRUSTED_CA_REJECTED, RAC_SQLCLIENT_EXCESS_PRIVILEGE_REJECTED, DISPOSABLE_CLEANUP_COMPLETED e TLS_DRILL_OK.
 - Ensaio em SQL descartavel com CA sintetica e cliente RAC real. Troca operacional e custodia independente nao comprovadas. Nenhuma ordem real.
+
+## Medicao local de recuperacao - 2026-12-22
+- Processo 4300, exit 0: backup criptografado de 09:37, idade do arquivo 1.088 h, restauracao com verificacao e limpeza 6.402 s, SQL RESTORE 2.107 s, 65 tabelas, Orders=4, TestnetOrders=0, DB_ID temporario NULL. RESTORE_DRILL_OK. Nove containers ativos, API/SQL/Web saudaveis.
+- Valores abaixo dos alvos propostos de 24 h e 60 min apenas para idade do arquivo e rotina local de restore. Nao comprovam RPO efetivo por checkpoint, RTO integral de servicos, perda do host ou aceite humano. Gate permanece aberto.
