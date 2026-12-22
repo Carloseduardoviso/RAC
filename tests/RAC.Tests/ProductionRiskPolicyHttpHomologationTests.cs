@@ -173,7 +173,8 @@ public sealed class ProductionRiskPolicyHttpHomologationTests
             Assert.False(dossier.GetProperty("testnetOrdersEnabled").GetBoolean());
             Assert.Equal(HttpStatusCode.OK,
                 (await admin.Client.GetAsync(baseUrl + "/api/paper/risk-review")).StatusCode);
-            Assert.Equal(throughWeb ? HttpStatusCode.NotFound : HttpStatusCode.MethodNotAllowed,
+            // API fallback denies a method with no explicit route policy; Web blocks it at the proxy.
+            Assert.Equal(throughWeb ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden,
                 (await admin.Post("/api/paper/risk-review",
                     new { approve = true, justification = "Should not exist" })).StatusCode);
 

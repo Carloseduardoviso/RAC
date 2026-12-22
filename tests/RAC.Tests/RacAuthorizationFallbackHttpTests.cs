@@ -38,9 +38,9 @@ public sealed class RacAuthorizationFallbackHttpTests
             using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
                 { BaseAddress = new Uri(app.Urls.Single()) };
 
-            async Task<HttpStatusCode> Send(string path, string? role = null)
+            async Task<HttpStatusCode> Send(string path, string? role = null, HttpMethod? method = null)
             {
-                using var request = new HttpRequestMessage(HttpMethod.Get, path);
+                using var request = new HttpRequestMessage(method ?? HttpMethod.Get, path);
                 if (role is not null)
                 {
                     var identity = new ClaimsIdentity(
@@ -64,6 +64,8 @@ public sealed class RacAuthorizationFallbackHttpTests
             Assert.Equal(HttpStatusCode.Forbidden, await Send("/synthetic/admin", RacRoles.Viewer));
             Assert.Equal(HttpStatusCode.OK, await Send("/synthetic/admin", RacRoles.Administrator));
             Assert.Equal(HttpStatusCode.NotFound, await Send("/synthetic/not-found"));
+            Assert.Equal(HttpStatusCode.Unauthorized, await Send("/synthetic/admin", method: HttpMethod.Post));
+            Assert.Equal(HttpStatusCode.Forbidden, await Send("/synthetic/admin", RacRoles.Administrator, HttpMethod.Post));
         }
         finally { await app.StopAsync(); }
     }

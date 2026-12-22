@@ -445,7 +445,8 @@ public sealed class RacImprovementSqlAuditTests
                 Assert.False(afterGates.FinancialAuthorization);
                 using var prohibitedTransition = await http.PostAsJsonAsync(readinessPath,
                     new { toStatus = "APROVADA" }, ct);
-                Assert.Equal(HttpStatusCode.MethodNotAllowed, prohibitedTransition.StatusCode);
+                // The API authorization fallback denies unclassified method-routing endpoints.
+                Assert.Equal(HttpStatusCode.Forbidden, prohibitedTransition.StatusCode);
                 using var badId = await http.GetAsync("/api/improvements/INVALID/review", ct);
                 Assert.Equal(HttpStatusCode.BadRequest, badId.StatusCode);
 
