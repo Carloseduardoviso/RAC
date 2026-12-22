@@ -59,9 +59,21 @@ public sealed class RacStrategyService(IDbContextFactory<RacDbContext> factory)
                 FeesBrl = g.Sum(x => x.FeeBrl)
             }).ToDictionaryAsync(x => x.Symbol, ct);
         var account = await db.PaperAccounts.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, ct);
-        var openPositions = await db.PaperPositions.AsNoTracking()
-            .Select(x => new { x.Symbol, x.Quantity, x.EntryPriceBrl, x.LastPriceBrl,
-                x.StopPriceBrl, x.EntryFeeBrl }).ToListAsync(ct);
+        var openPositions = await db.PaperPositions.AsNoTracking().ToListAsync(ct);
+        // Complete bounded ledger; never treat a truncated prefix, absent realized
+        // PnL, or an unmatched exit as a positive return.
+        var ledgerFills = await db.PaperFills.AsNoTracking()
+            .OrderBy(x => x.Id).Take(PaperLedgerAssessment.MaxFills + 1).ToListAsync(ct);
+        var paperNetProfitability = PaperLedgerAssessment.Evaluate(ledgerFills, openPositions);
+        var observationCutoff = observed - PaperStage04Readiness.ObservationWindow;
+        var monitorHistory = await db.PaperMonitorSamples.AsNoTracking()
+            .Where(x => x.RecordedUtc >= observationCutoff && x.RecordedUtc <= observed)
+            .OrderBy(x => x.RecordedUtc).ThenBy(x => x.Id)
+            .Take(PaperStage04Readiness.MaxObservationSamples + 1).ToListAsync(ct);
+        // No authenticated independent strategy approval is established by this
+        // read-only endpoint; it must not invent one from paper PnL or sample continuity.
+        var stage04Readiness = PaperStage04Readiness.Evaluate(paperNetProfitability,
+            monitorHistory, observed);
         var exits = await db.PaperFills.AsNoTracking()
             .Where(x => x.Side == "SELL")
             .GroupBy(x => x.Reason)
@@ -107,6 +119,7 @@ public sealed class RacStrategyService(IDbContextFactory<RacDbContext> factory)
             strategyVersion = RacStrategyEvaluator.Version,
             observedUtc = observed, orderPlacementEnabled = false,
             simulationModified = false, count = results.Count,
+            paperNetProfitability, stage04Readiness,
             riskReview = new {
                 running = account?.Running ?? false,
                 riskLocked = account?.RiskLocked ?? false,

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 216; registros extraidos: 3124.
+Documentos: 216; registros extraidos: 3133.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -198,6 +198,8 @@ Documentos: 216; registros extraidos: 3124.
 - L299: - Perfil rac_runtime aplicado (7084), login rac_api_runtime provisionado (23628); teste de permissoes corrigido (31776): membro runtime, sem sysadmin, sem UPDATE de auditoria ou CREATE TABLE. Probe SqlClient operacional 6732 exit 0 com TLS confiavel e arquivo protegido.
 - L301: - ACL dos dois arquivos runtime aprovada (33232). Verificador operacional atualizado para segredo readonly e conversao de caminho Docker Desktop para Windows; reteste 17328 exit 0, RAC_STAGE02_OPERATIONAL_SECURITY_OK, flags financeiras false. Preservar tambem o overlay local compose.runtime.yaml na lista completa de overlays da API; nao versionar segredos locais.
 - L302: - Permanecem pendentes sessao autenticada apos cutover, alertas externos, execucao natural do scheduler, renovacao/custodia de certificados, RPO/RTO e aceite formal. Copia offsite deferida para simulacao local. Nao encerrar 02.17 integralmente nem habilitar ordens reais.
+- L304: ## Backup agendado e recuperacao - 2026-12-22
+- L305: - Execucao manual pelo Agendador Windows: RAC-SQL-Backup-Daily e RAC-SQL-Backup-Monitor, processo 26980, ambos LastTaskResult=0. Restore drill 24016 aprovado, 65 tabelas, Orders=4, TestnetOrders=0, banco temporario removido.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -231,6 +233,13 @@ Documentos: 216; registros extraidos: 3124.
 - L9: - Protecao: alvo opcional recusado se submissao Testnet for autorizada em codigo ou estado Testnet estiver habilitado. Nenhuma alteracao no executor, parametros de risco ou flags de operacao. Nenhuma migration exigida. Nao habilitar o alvo em ambiente operacional sem aprovacao e depois de homologacao de estrategia.
 - L10: - Testes: isolamento LocalDB com preco sintetico, alvo desativado preserva posicao, alvo habilitado realiza fill SELL exclusivamente virtual, caixa e PnL reconciliados, nenhum registro de ordem REAL/Testnet. Regressao Release: 73 aprovados, zero falhas, incluindo cinco testes novos e as suites PAPER/Testnet simuladas. Foi reproduzida e corrigida reentrada no mesmo ciclo (1 falha anterior).
 - L11: - Situacao: 04.08 implementada e testada tecnicamente. Etapa 04 permanece parcial (14/17 atividades do checklist tecnico historico). Ainda faltam 04.15 avaliacao de rentabilidade liquida independente, 04.16 homologacao de estrategias e 04.17 operacao PAPER sustentada com estrategias homologadas. Resultados sinteticos nao comprovam lucro futuro.
+- L13: ## 04.15 - Avaliacao da rentabilidade liquida - implementacao tecnica
+- L17: - 04.15 implementada e testada tecnicamente. Regressoes SQL em LocalDB descartavel comprovam conciliacao, ausencia de mutacao e nenhuma ordem.
+- L19: ## 04.16 e 04.17 - suporte tecnico de homologacao, sem aprovacao ficticia
+- L20: - PaperStage04Readiness exige PnL conciliado positivo e gate existente de revisao de pesquisa independente, mas mesmo ambos presentes nao permitem homologacao automatica nem substituem rastreabilidade de estrategia por versao.
+- L22: - O relatorio diferencia estado de estrategia e continuidade, manteve Homologated e OrderPlacementEnabled false e nao autoriza ativacao. O inventario historico de 08.08 tem 10368 linhas revisadas sem candidato elegivel (retorno positivo, amostra minima e saidas resolvidas); MVP-1.6.1 registrou zero trades fechados na janela. Nao ha evidencia nova para contrariar esses resultados ou homologar estrategia rentavel.
+- L23: - Regressao final Release: 95/95 aprovados, incluindo conciliacao, casos negativos, endpoints de diagnostico, gates e testes PAPER/Testnet simulados. Build Release verificado com zero avisos e erros.
+- L24: - Situacao: as 15 atividades de implementacao tecnica (04.01-04.15) estao atendidas no escopo local; 04.16 e 04.17 possuem suporte tecnico verificavel, mas permanecem pendentes de evidencias reais de estrategia homologada e operacao PAPER sustentada com essa estrategia. Checklist integral 15/17; nao anunciar 17/17 homologado. Nenhum alvo ativado, ordem enviada, deploy ou migration operacional.
 
 ## [docs/ETAPA-06-ENCERRAMENTO.md](../docs/ETAPA-06-ENCERRAMENTO.md)
 
