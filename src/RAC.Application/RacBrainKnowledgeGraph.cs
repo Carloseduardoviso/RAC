@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace RAC.Application;
@@ -35,7 +35,7 @@ public static class RacBrainKnowledgeGraph
     {
         ArgumentNullException.ThrowIfNull(bundle);
         if(!ValidScope(bundle.Scope)||!ValidId(bundle.SourceId)||!ValidId(bundle.OriginReference)||
-            bundle.OriginType is not ("COMMIT" or "MEMORY" or "EVENT" or "RESEARCH")||
+            bundle.OriginType is not ("COMMIT" or "MEMORY" or "EVENT" or "RESEARCH" or "REGISTRY")||
             !ValidDigest(bundle.OriginSha256)||bundle.ObservedUtc==default||
             bundle.ExpiresUtc<=bundle.ObservedUtc||bundle.ExpiresUtc-bundle.ObservedUtc>TimeSpan.FromDays(366)||
             bundle.Nodes is null||bundle.Relations is null||bundle.Nodes.Count>MaxClaimsPerBundle||
