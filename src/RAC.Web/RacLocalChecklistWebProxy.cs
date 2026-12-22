@@ -11,6 +11,9 @@ internal static class RacLocalChecklistWebProxy
     private const string Mode = "SYNTHETIC_PAPER";
     private const int MaximumRequestBytes = 256;
     private const int MaximumResponseBytes = 16 * 1024;
+    // The API gateway has a fixed ten-second inference deadline. Allow a small
+    // transport budget without resetting the clock for request or response streaming.
+    private static readonly TimeSpan TotalDeadline = TimeSpan.FromSeconds(15);
     private static readonly string[] Flags =
     [
         "executionAuthorized", "tradingAuthorized", "promptActivationAuthorized",
@@ -44,7 +47,7 @@ internal static class RacLocalChecklistWebProxy
         IConfiguration configuration, bool enabledAtStartup)
     {
         context.Response.Headers.CacheControl = "no-store";
-        var ct = context.RequestAborted;
+        var clientAborted = context.RequestAborted;
         if (context.Request.Path.Value != Path || context.Request.QueryString.HasValue ||
             !string.Equals(context.Features.Get<IHttpRequestFeature>()?.RawTarget, Path, StringComparison.Ordinal))
             return Results.NotFound();
@@ -65,11 +68,16 @@ internal static class RacLocalChecklistWebProxy
         if (!context.Request.HasJsonContentType())
             return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
 
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(clientAborted);
+        budget.CancelAfter(TotalDeadline);
+        var ct = budget.Token;
+
         string? scenario;
         var input = new byte[MaximumRequestBytes + 1];
         try
         {
             var count = await ReadBoundedAsync(context.Request.Body, input, ct);
+            ct.ThrowIfCancellationRequested();
             if (count > MaximumRequestBytes) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
             using var doc = JsonDocument.Parse(input.AsMemory(0, count), new JsonDocumentOptions { MaxDepth = 4 });
             var root = doc.RootElement;
@@ -78,8 +86,12 @@ internal static class RacLocalChecklistWebProxy
                 return Results.BadRequest();
         }
         catch (JsonException) { return Results.BadRequest(); }
+        catch (OperationCanceledException) when (!clientAborted.IsCancellationRequested && budget.IsCancellationRequested)
+        { return Results.StatusCode(StatusCodes.Status408RequestTimeout); }
         finally { Array.Clear(input); }
 
+        clientAborted.ThrowIfCancellationRequested();
+        if (budget.IsCancellationRequested) return Results.StatusCode(StatusCodes.Status408RequestTimeout);
         if (!Enabled(configuration)) return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         using var request = new HttpRequestMessage(HttpMethod.Post, Path);
         request.Headers.TryAddWithoutValidation("Cookie", "RAC.Session=" + session);
@@ -90,6 +102,7 @@ internal static class RacLocalChecklistWebProxy
         {
             using var response = await factory.CreateClient("RAC.Api")
                 .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            ct.ThrowIfCancellationRequested();
             var status = (int)response.StatusCode;
             // Never pass through redirects, cookies, arbitrary error bodies or headers.
             if (status != StatusCodes.Status200OK)
@@ -103,6 +116,7 @@ internal static class RacLocalChecklistWebProxy
             {
                 await using var stream = await response.Content.ReadAsStreamAsync(ct);
                 var count = await ReadBoundedAsync(stream, bytes, ct);
+                ct.ThrowIfCancellationRequested();
                 if (count > MaximumResponseBytes)
                     return Results.StatusCode(StatusCodes.Status502BadGateway);
                 using var doc = JsonDocument.Parse(bytes.AsMemory(0, count), new JsonDocumentOptions { MaxDepth = 16 });
@@ -111,9 +125,9 @@ internal static class RacLocalChecklistWebProxy
             catch (JsonException) { return Results.StatusCode(StatusCodes.Status502BadGateway); }
             finally { Array.Clear(bytes); }
         }
-        catch (HttpRequestException) { return Results.StatusCode(StatusCodes.Status503ServiceUnavailable); }
-        catch (IOException) { return Results.StatusCode(StatusCodes.Status503ServiceUnavailable); }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        catch (HttpRequestException) when (!clientAborted.IsCancellationRequested) { return Results.StatusCode(StatusCodes.Status503ServiceUnavailable); }
+        catch (IOException) when (!clientAborted.IsCancellationRequested) { return Results.StatusCode(StatusCodes.Status503ServiceUnavailable); }
+        catch (OperationCanceledException) when (!clientAborted.IsCancellationRequested)
         { return Results.StatusCode(StatusCodes.Status503ServiceUnavailable); }
     }
 

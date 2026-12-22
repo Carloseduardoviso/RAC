@@ -1,4 +1,4 @@
-﻿const {test}=require('node:test');
+const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
@@ -47,11 +47,24 @@ function call(base,target,method='GET',headers={},body){
 async function webFixture(enabled){
  const calls=[];
  let mode='valid';
+ let slowClosed=0;
  const backend=http.createServer(async(req,res)=>{
   let body='';for await(const part of req)body+=part;
   calls.push({url:req.url,method:req.method,headers:req.headers,body});
   const status=!req.headers.cookie?401:req.headers.cookie!=='RAC.Session=owner-fixture'?403:200;
   if(status!==200){res.writeHead(status,{'Content-Type':'application/json'});res.end('{"error":"PRIVATE_AUTH_TEXT"}');return}
+  if(mode==='slow-response'){
+   res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':'fixture-cookie=spoof'});
+   res.write('{"private":"PRIVATE_SLOW_BODY');
+   const timer=setTimeout(()=>res.end('"}'),19000);
+   res.once('close',()=>{clearTimeout(timer);slowClosed++});
+   return;
+  }
+  if(mode==='slow-headers'){
+   const timer=setTimeout(()=>{res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(upstream()))},19000);
+   res.once('close',()=>{clearTimeout(timer);slowClosed++});
+   return;
+  }
   if(mode==='redirect'){res.writeHead(302,{Location:'/api/should-not-follow'});res.end();return}
   if(mode==='unavailable'){res.writeHead(503,{'Content-Type':'application/json'});res.end('{"error":"PRIVATE_SERVER_DETAIL"}');return}
   if(mode==='non-json'){res.writeHead(200,{'Content-Type':'text/html'});res.end('<b>PRIVATE_PAYLOAD</b>');return}
@@ -84,7 +97,7 @@ async function webFixture(enabled){
    await new Promise(r=>setTimeout(r,150))}
   assert.ok(ready,'Web fixture startup');
  }catch(error){await close();throw error}
- return {base,calls,setMode:value=>{mode=value},close};
+ return {base,calls,setMode:value=>{mode=value},slowClosed:()=>slowClosed,close};
 }
 const owner={'Cookie':'RAC.Session=owner-fixture; other=ignored','X-RAC-CSRF':'1',
  'Content-Type':'application/json','Authorization':'Bearer spoof','X-Owner-Id':'spoof'};
@@ -261,4 +274,81 @@ test('browser session loss and unavailable response clear results; no hidden inf
  f.setIdentity({role:'Operator',canViewWallet:false});f.confirm();await f.submit();
  assert.equal(f.get('localChecklistPanel').hidden,true);
  assert.equal(f.calls.filter(x=>x.url===route).length,previous);
+});
+
+test('deadline spans response body after fast headers, suppresses partial payload and releases backend', {timeout:30000}, async()=>{
+ const f=await webFixture('true');
+ try{
+  f.setMode('slow-response');
+  const started=Date.now();
+  const response=await call(f.base,route,'POST',owner,goodBody);
+  const elapsed=Date.now()-started;
+  assert.equal(response.status,503);
+  assert.ok(elapsed>=13000&&elapsed<18000,'elapsed ms: '+elapsed);
+  assert.equal(response.headers['cache-control'],'no-store');
+  assert.equal(response.headers['set-cookie'],undefined);
+  assert.doesNotMatch(response.body,/PRIVATE_/);
+  assert.equal(f.calls.length,1);
+  for(let i=0;i<50&&f.slowClosed()===0;i++)await new Promise(r=>setTimeout(r,50));
+  assert.equal(f.slowClosed(),1,'timed out backend connection closed');
+  f.setMode('valid');
+  assert.equal((await call(f.base,route,'POST',owner,goodBody)).status,200);
+ }finally{await f.close()}
+});
+test('one fixed deadline also covers waiting for backend headers; incomplete upload is never forwarded', {timeout:30000}, async()=>{
+ const f=await webFixture('true');
+ try{
+  const incomplete=new Promise((resolve,reject)=>{
+   const url=new URL(f.base);
+   const req=http.request({hostname:url.hostname,port:url.port,path:route,method:'POST',
+    headers:{...owner,'Content-Length':String(Buffer.byteLength(goodBody)),Connection:'close'}},res=>{
+     res.resume();res.on('end',()=>resolve(res.statusCode));
+    });
+   req.on('error',err=>err.code==='ECONNRESET'?resolve('connection-reset'):reject(err));
+   req.write(goodBody.slice(0,1));
+   const timer=setTimeout(()=>req.destroy(new Error('upload exceeded test bound')),18000);
+   req.once('close',()=>clearTimeout(timer));
+  });
+  f.setMode('slow-headers');
+  const started=Date.now();
+  const response=await new Promise((resolve,reject)=>{
+   const url=new URL(f.base);
+   const req=http.request({hostname:url.hostname,port:url.port,path:route,method:'POST',
+    headers:{...owner,'Content-Length':String(Buffer.byteLength(goodBody)),Connection:'close'}},res=>{
+     res.resume();res.on('end',()=>resolve({status:res.statusCode,headers:res.headers}));
+    });
+   req.on('error',reject);
+   req.write(goodBody.slice(0,1));
+   const timer=setTimeout(()=>req.end(goodBody.slice(1)),3000);
+   req.once('close',()=>clearTimeout(timer));
+  });
+  const elapsed=Date.now()-started;
+  assert.equal(response.status,503);
+  assert.ok(elapsed>=13000&&elapsed<17000,'one shared deadline elapsed ms: '+elapsed);
+  assert.equal(response.headers['cache-control'],'no-store');
+  const uploadOutcome=await incomplete;
+  assert.ok(uploadOutcome===408||uploadOutcome==='connection-reset','upload outcome '+uploadOutcome);
+  assert.equal(f.calls.length,1,'incomplete body must never be sent upstream');
+  for(let i=0;i<50&&f.slowClosed()===0;i++)await new Promise(r=>setTimeout(r,50));
+  assert.equal(f.slowClosed(),1,'timed out backend headers connection closed');
+ }finally{await f.close()}
+});
+test('client abort cancels backend stream without manufacturing a response', {timeout:10000}, async()=>{
+ const f=await webFixture('true');
+ let req;
+ try{
+  f.setMode('slow-response');
+  const url=new URL(f.base);
+  let responseSeen=false;
+  req=http.request({hostname:url.hostname,port:url.port,path:route,method:'POST',
+   headers:{...owner,Connection:'close'}},res=>{responseSeen=true;res.resume()});
+  req.on('error',()=>{});
+  req.end(goodBody);
+  for(let i=0;i<100&&f.calls.length===0;i++)await new Promise(r=>setTimeout(r,30));
+  assert.equal(f.calls.length,1,'only our synthetic upstream request');
+  req.destroy();
+  for(let i=0;i<100&&f.slowClosed()===0;i++)await new Promise(r=>setTimeout(r,30));
+  assert.equal(f.slowClosed(),1,'upstream cancellation propagated promptly');
+  assert.equal(responseSeen,false,'client abort is not a completed response');
+ }finally{req?.destroy();await f.close()}
 });
