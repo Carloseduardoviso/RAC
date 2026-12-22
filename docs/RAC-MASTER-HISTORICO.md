@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 232; registros extraidos: 3262.
+Documentos: 233; registros extraidos: 3267.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -633,6 +633,14 @@ Documentos: 232; registros extraidos: 3262.
 - L6: - Teste HTTP real em loopback, SQL descartavel, credenciais temporarias emitidas somente no teste e nao registradas em logs; endpoint exclusivo do teste. Rejeita anonimo, identidade diferente, escopo inexistente, prazo alem do lease e risco revogado; preflight consistente permite apenas submissao a revisao independente, GrantsPermission=false e TradingAuthorized=false. Tarefa permanece pendente, zero ordens.
 - L7: - RED classe inexistente; GREEN 32/32 Homologation, exit 0 (16,08 s). Inclui matriz de competencias, preflight, autenticacao, revogacao e homologacao de agentes. Logs stage08-delegation-red-20261222.log e stage08-delegation-green-20261222.log.
 - L8: - Entrega tecnica parcial: autenticacao e vinculo SQL comprovados. Persistencia de parecer independente, atribuicao efetiva com revalidacao e revogacao em runtime, ampliacao autorizada de competencias e homologacao operacional ainda pendentes. Sem deploy, migration operacional, ordem ou mudanca de risco.
+
+## [docs/ETAPA-08-16-19-DESEMPENHO-LIDERANCA.md](../docs/ETAPA-08-16-19-DESEMPENHO-LIDERANCA.md)
+
+- L1: # Etapa 08.16.19 - Evidencia de desempenho da lideranca
+- L4: - Evidencia SHA256 vincula a janela, identidade, funcao, estado, subordinados, tarefas, tentativas e metadados dos relatorios. Relatorio corresponde a tarefa concluida, remetente/destinatario e data coerentes; nao le o conteudo. Nao trata estado atual como historico de eventos nem conclusao como aprovacao de qualidade. AcceptedDeliveries e ActualComputeCost continuam nulos sem fontes independentes.
+- L5: - LocalDB descartavel: 5 tarefas atribuidas na janela, 2 concluidas, uma com relatorio, uma falha, 2 abertas; outras liderancas e datas excluidas. Reproducao do hash, mudanca ao adicionar tarefa, agente sem subordinados e rota inconsistente rejeitados; nenhuma ordem ou mudanca de cadastro. Promocao e trading sempre false.
+- L6: - RED: teste funcional antes da implementacao, metodo ausente. GREEN Homologation 24/24, exit 0 (31,55 s), inclui testes de lideranca, demanda, arquivo SQL e desempenho. Logs stage08-leadership-performance-red-20261222.log e stage08-leadership-performance-green-20261222.log.
+- L7: - Pendencias: historico de eventos, custodia autentica dos indicadores, revisao independente de qualidade, custos medidos e resultado ajustado ao risco, integracao operacional e aceite. O leitor existente de observacao declarada permanece consultivo. Nao declarar homologacao total, nenhuma migration operacional/ordem/ativacao.
 
 ## [docs/ETAPA-08-16-22-DRENAGEM-SQL.md](../docs/ETAPA-08-16-22-DRENAGEM-SQL.md)
 
