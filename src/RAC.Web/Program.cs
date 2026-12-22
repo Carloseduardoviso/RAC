@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Http.Features;
 
@@ -164,12 +165,52 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
         !context.Request.Headers.ContainsKey("Transfer-Encoding") &&
         string.Equals(context.Features.Get<IHttpRequestFeature>()?.RawTarget, paperCapitalPath, StringComparison.Ordinal);
 
+    // Global instrument archive: exact read-only path and canonical replay coordinates.
+    // API independently authorizes the administrator; no caller identity is forwarded.
+    const string instrumentHistoryPath = "/api/admin/instrument-catalog/history";
+    if (path.Equals(instrumentHistoryPath, StringComparison.OrdinalIgnoreCase))
+        context.Response.Headers.CacheControl = "no-store";
+    string? instrumentHistoryQuery = null;
+    var instrumentRawTarget = context.Features.Get<IHttpRequestFeature>()?.RawTarget;
+    if (path == instrumentHistoryPath && context.Request.ContentLength is null or 0 &&
+        !context.Request.Headers.ContainsKey("Transfer-Encoding"))
+    {
+        if (!context.Request.QueryString.HasValue &&
+            string.Equals(instrumentRawTarget, instrumentHistoryPath, StringComparison.Ordinal))
+            instrumentHistoryQuery = "";
+        else if (context.Request.QueryString.Value is { Length: > 1 and <= 160 } &&
+            context.Request.Query.Count == 2 &&
+            context.Request.Query.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(["asOf", "watermark"]) &&
+            context.Request.Query["asOf"].Count == 1 && context.Request.Query["watermark"].Count == 1)
+        {
+            var rawDate = context.Request.Query["asOf"][0];
+            var rawWatermark = context.Request.Query["watermark"][0];
+            const string secondsFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
+            const string precisionFormat = "yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'";
+            var now = DateTimeOffset.UtcNow;
+            if (DateTimeOffset.TryParseExact(rawDate, [secondsFormat, precisionFormat], CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var asOf) &&
+                (rawDate == asOf.ToString(secondsFormat,CultureInfo.InvariantCulture) ||
+                    rawDate == asOf.ToString(precisionFormat,CultureInfo.InvariantCulture)) &&
+                asOf <= now && asOf >= now.AddDays(-365) &&
+                long.TryParse(rawWatermark, NumberStyles.None, CultureInfo.InvariantCulture, out var watermark) &&
+                watermark is >= 0 and <= 9007199254740991L &&
+                rawWatermark == watermark.ToString(CultureInfo.InvariantCulture))
+            {
+                var canonical = "?asOf=" + rawDate + "&watermark=" + rawWatermark;
+                if (string.Equals(instrumentRawTarget, instrumentHistoryPath + canonical, StringComparison.Ordinal))
+                    instrumentHistoryQuery = canonical;
+            }
+        }
+    }
+    var instrumentHistory = instrumentHistoryQuery is not null;
+
     // Stateless patrimonial simulation: exact path, never a real wallet or order route.
     var patrimonialSimulation = brokerPathIsLiteral && path == "/api/admin/patrimonial-simulation";
     if (patrimonialSimulation) context.Response.Headers.CacheControl = "no-store";
 
     var permitted = HttpMethods.IsGet(context.Request.Method)
-        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus || successionPreview || paperCapitalReview
+        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus || successionPreview || paperCapitalReview || instrumentHistory
         : HttpMethods.IsPost(context.Request.Method)
             ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision || brokerRoot || patrimonialSimulation
             : HttpMethods.IsPut(context.Request.Method) ? brokerItem
@@ -180,6 +221,7 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
     var forwardQuery = evidencePreflight
         ? "?transitionRequestId=" + context.Request.Query["transitionRequestId"][0]
         : successionPreview ? successionQuery
+        : instrumentHistory ? instrumentHistoryQuery!
         : scientificRead ? context.Request.QueryString.Value : "";
     if(scientificRead)
     {
@@ -238,12 +280,57 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
         request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
     }
 
-    using var response = await factory.CreateClient(
+    HttpResponseMessage upstream;
+    try
+    {
+        upstream = await factory.CreateClient(
             path.Equals("/api/strategy/extended-history", StringComparison.OrdinalIgnoreCase)
                 ? "RAC.Api.ExtendedResearch" : "RAC.Api")
         .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, context.RequestAborted);
-    var body = await response.Content.ReadAsByteArrayAsync(context.RequestAborted);
-    if (response.Headers.TryGetValues("Set-Cookie", out var setCookies))
+    }
+    catch (Exception ex) when (instrumentHistory && !context.RequestAborted.IsCancellationRequested &&
+        ex is HttpRequestException or IOException or OperationCanceledException)
+    {
+        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+    }
+    using var response = upstream;
+    byte[] body;
+    if (instrumentHistory)
+    {
+        // The archive API caps rows; the proxy also caps response bytes, so an
+        // oversized or broken upstream cannot leak a partial catalog to the UI.
+        const int maximumResponse = 2 * 1024 * 1024;
+        string? mediaType = response.Content.Headers.ContentType?.MediaType;
+        if ((response.IsSuccessStatusCode || mediaType is not null) &&
+            !string.Equals(mediaType, "application/json", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(mediaType, "application/problem+json", StringComparison.OrdinalIgnoreCase))
+            return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        if (response.Content.Headers.ContentLength > maximumResponse)
+            return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        try
+        {
+            await using var input = await response.Content.ReadAsStreamAsync(context.RequestAborted);
+            using var output = new MemoryStream();
+            var buffer = new byte[16 * 1024];
+            while (true)
+            {
+                var count = await input.ReadAsync(buffer.AsMemory(0, Math.Min(buffer.Length,
+                    maximumResponse + 1 - (int)output.Length)), context.RequestAborted);
+                if (count == 0) break;
+                if (output.Length + count > maximumResponse)
+                    return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+                await output.WriteAsync(buffer.AsMemory(0, count), context.RequestAborted);
+            }
+            body = output.ToArray();
+        }
+        catch (Exception ex) when (!context.RequestAborted.IsCancellationRequested &&
+            ex is HttpRequestException or IOException or OperationCanceledException)
+        {
+            return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+    }
+    else body = await response.Content.ReadAsByteArrayAsync(context.RequestAborted);
+    if (!instrumentHistory && response.Headers.TryGetValues("Set-Cookie", out var setCookies))
         foreach (var cookie in setCookies) context.Response.Headers.Append("Set-Cookie", cookie);
     context.Response.Headers.CacheControl = "no-store";
     context.Response.StatusCode = (int)response.StatusCode;

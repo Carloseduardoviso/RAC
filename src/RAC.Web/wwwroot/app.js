@@ -415,6 +415,7 @@ function showSession(session) {
   }
   document.body.classList.toggle('authenticated', authenticated);
   if ($('paperCapitalReviewLink')) $('paperCapitalReviewLink').hidden = !authenticated || session?.role !== 'Administrator' || session?.canViewWallet !== true;
+  if ($('instrumentCatalogHistoryLink')) $('instrumentCatalogHistoryLink').hidden = !authenticated || session?.role !== 'Administrator' || session?.canViewWallet !== true;
   $('authLoading').hidden = true;
   $('authPanel').hidden = authenticated;
   $('sessionPanel').hidden = !authenticated;

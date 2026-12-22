@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC - Catálogo histórico</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:clamp(12px,4vw,24px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header>*{min-width:0;overflow-wrap:anywhere}a{color:#9dd5ff}a,button{min-height:44px;display:inline-flex;align-items:center}
+a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip-link{position:absolute;z-index:2;left:12px;top:12px;padding:10px 14px;background:#101827;transform:translateY(calc(-100% - 24px))}
+.skip-link:focus{transform:none}
+.panel{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;overflow-wrap:anywhere}
+button,input{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;color:#edf2f8;font:inherit;min-height:44px}
+button{background:#195f96;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+input{width:100%;background:#111e2d;min-width:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+.controls label{display:block;margin-bottom:6px}.controls>div{min-width:0}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+dl>div{min-width:0;background:#111e2d;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
+.cards{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.cards>li{min-width:0;border:1px solid #40506a;border-radius:10px;padding:14px;overflow-wrap:anywhere}
+.cards h3{margin-top:0}.cards dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr))}
+[hidden]{display:none!important}
+</style></head>
+<body><a class="skip-link" href="#main-content">Ir para o conteúdo principal</a>
+<header><div><h1>Catálogo histórico de instrumentos</h1><p>Metadados declarados, não homologados. Somente leitura.</p></div>
+<a href="/">Voltar ao RAC</a></header>
+<main id="main-content" tabindex="-1">
+<section class="panel" aria-labelledby="query-title">
+<h2 id="query-title">Consultar arquivo histórico</h2>
+<p>Restrito ao administrador. Não representa titularidade, saldo, cotação executável ou autorização de negociação.</p>
+<button id="latest" type="button">Consultar último snapshot</button>
+<h3>Reproduzir consulta histórica</h3>
+<p id="history-help">Informe data UTC em formato AAAA-MM-DDThh:mm:ssZ (ou sete casas fracionárias) de até 365 dias e watermark inteiro seguro. Os valores do último snapshot são preenchidos automaticamente.</p>
+<div class="controls">
+<div><label for="historyAsOf">Data UTC</label><input id="historyAsOf" type="text" maxlength="28" autocomplete="off" spellcheck="false" aria-describedby="history-help"></div>
+<div><label for="watermark">Watermark do arquivo</label><input id="watermark" type="text" inputmode="numeric" maxlength="16" autocomplete="off" aria-describedby="history-help"></div>
+<div><button id="history" type="button">Consultar histórico</button></div>
+</div>
+<p id="notice" role="status" aria-atomic="true">Verificando sessão...</p>
+</section>
+<section class="panel" id="summary" aria-labelledby="summary-title" hidden>
+<h2 id="summary-title">Snapshot de metadados</h2>
+<dl><div><dt>Data UTC</dt><dd id="snapshotAsOf">—</dd></div>
+<div><dt>Watermark</dt><dd id="snapshotWatermark">—</dd></div>
+<div><dt>Digest do snapshot</dt><dd id="snapshotDigest">—</dd></div>
+<div><dt>Instrumentos exibíveis</dt><dd id="instrumentCount">—</dd></div></dl>
+<h3>Motivos e limitações</h3><ul id="findingsList"></ul>
+<h3>Instrumentos disponíveis no snapshot</h3><ol class="cards" id="instrumentList"></ol>
+<p>Nenhum instrumento deste catálogo concede autorização de negociação.</p>
+</section>
+</main><script src="/instrument-catalog-history.js" defer></script></body></html>
