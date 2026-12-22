@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 249; registros extraidos: 3385.
+Documentos: 253; registros extraidos: 3420.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -258,6 +258,17 @@ Documentos: 249; registros extraidos: 3385.
 - L26: - 03.16 - Monitoramento efetivo no ambiente local isolado: Prometheus e Blackbox ativos, dois alvos publicos coletados a cada 30s, 60 amostras brutas por alvo em 30 minutos, 120/120 respostas HTTP 200, sem lacunas maiores que 30,004 s. Media ping 0,571s; media consulta publica 1,497s; pico 2,802s. Regra de latencia esteve pending em uma consulta e retornou inactive depois; tres regras Binance saudaveis. Promtool aprovou dez regras; Alertmanager respondeu HTTP 200 no endpoint de prontidao (nenhuma notificacao externa disparada).
 - L27: - Novo verificador tools/Test-RacStage03Monitoring.ps1 consulta somente as APIs locais Prometheus/Alertmanager, confirma janela de amostras, gaps, status e saude das regras. Execucao positiva exit 0 (RAC_STAGE03_MONITORING_OK); negativa com porta local indisponivel exit 2; sintaxe aprovada.
 - L28: - Checklist tecnico da simulacao: 16/16. A Etapa 03 fica tecnicamente encerrada no ambiente local. Nao confundir carga sintetica com carga sustentada real de producao, nem declarar coordenacao global de IP entre multiplas instancias, garantia de disponibilidade ou homologacao financeira. O limite e process-local; integracoes distribuidas exigem futura coordenacao compartilhada, caso sejam autorizadas. Sem deployment, ordens, migrations operacionais ou alteracao dos limites.
+
+## [docs/ETAPA-04-16-17-LINHAGEM-PAPER.md](../docs/ETAPA-04-16-17-LINHAGEM-PAPER.md)
+
+- L1: # Etapa 04.16/04.17 - Vinculo declarativo de estrategia, revisao e PAPER
+- L5: ## Lacuna e incremento
+- L14: - Mesmo se os dados sinteticamente consistentes corresponderem, o resultado e DECLARED_LINEAGE_MATCHED_REVIEW_REQUIRED, com Homologated, OrderPlacementEnabled e IndependentEvidenceAuthenticated sempre false. Nao concede alocacao, ordem, desbloqueio, operacao PAPER ou promocao.
+- L16: ## Limites importantes
+- L20: ## Evidencia de desenvolvimento
+- L23: - GREEN inicial: RAC-Stage04-GREEN.log, exit 0, 22 aprovados. GREEN final: RAC-Stage04-FINAL.log, exit 0, 24/24 aprovados (7 novos + 17 existentes, zero falhas/ignorados), incluindo teste SQL LocalDB descartavel preexistente; Release, -m:2, sem suite geral concorrente.
+- L24: - O teste de janela usa datas futuras **sinteticas** em fixture, nao evidencias prospectivas executadas. O caso de 3 trades por custo testa rejeicao mesmo com coorte/parecer recalculados; nao afirma reproduzir ou substituir o estudo acelerado ja documentado no projeto.
+- L26: - Status preservado: 15/17 tecnicamente atendidas; 04.16/04.17 continuam pendentes de uma estrategia realmente qualificada, evidencia autenticada e ligada a versao desde a captura, PAPER sustentado e revisao formal independente. O incremento nao significa homologacao concluida.
 
 ## [docs/ETAPA-04-DESENVOLVIMENTO.md](../docs/ETAPA-04-DESENVOLVIMENTO.md)
 
@@ -611,6 +622,14 @@ Documentos: 249; registros extraidos: 3385.
 
 ## [docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md](../docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md)
 
+
+## [docs/ETAPA-08-16-06-EXERCICIOS-ISOLADOS.md](../docs/ETAPA-08-16-06-EXERCICIOS-ISOLADOS.md)
+
+- L1: # Etapa 08.16.06 - exercicios de politicas em simulacao isolada
+- L12: ## Evidencia de teste
+- L14: - RED inicial CS0103 (runner inexistente, exit 1); GREEN inicial Release 41/41, exit 0. Segundo RED real: falta de campo State explicito no JSON de input, teste falhou com KeyNotFoundException, 1/1 falha, exit 1. Ajustados inputs integrais (snapshot null e success=true), mais caso objetivo REPEATED_RECOVERY (segunda tentativa rejeitada); corpus final 13 casos em 4 modulos comuns.
+- L15: - GREEN final Release: 42/42 aprovados, 0 falhas/ignorados, exit 0 (7,77 s). Quatro testes do runner comprovam todos os casos correspondem ao esperado, entradas JSON explicitas, repeticao, verificacao integral, resultado adulterado e rehash rejeitados, plano divergente/invalido rejeitado, modulos especificos NOT_VERIFIED e nenhum treino/ativacao/autoridade inferidos. Regressoes TrainingPolicy, AgentCommunication, TaskLifecycle, CollectiveMemoryReview, CollectiveEvidenceClassification, ProductionRiskGate e PaperRiskDiagnostics. Logs stage08-training-exercise-red-20261222.log, stage08-training-exercise-green-20261222.log, stage08-training-exercise-input-red-20261222.log e stage08-training-exercise-final-green-20261222.log.
+- L16: - Entrega tecnica de exercicio isolado e reproducao; treinamento executado pelo agente, modulos especializados/replay real, origem autenticada, custodia de resultado real e avaliacao independente continuam pendentes. Sem schema/DbContext/Program, migracao operacional, deploy, push, ordem ou alteracao de risco. Nao declarar 08.16.06 integralmente concluida.
 
 ## [docs/ETAPA-08-16-06-TREINAMENTO.md](../docs/ETAPA-08-16-06-TREINAMENTO.md)
 
@@ -1133,6 +1152,19 @@ Documentos: 249; registros extraidos: 3385.
 - L17: - SQL novo teste [30 s]: ISOLATED_ANA_CAPITAL_CYCLE_OK cycles=3 virtual_minutes=0,1,2 window_minutes=15 duplicate_rows=0 advisories=2 expired_rafael_rejected=true future_carlos_excluded=true financial_state_unchanged=true. Banco exclusivo removido no finally.
 - L19: ## Limites de homologacao
 
+## [docs/ETAPA-10-CADASTRO-SQL-TECNICO.md](../docs/ETAPA-10-CADASTRO-SQL-TECNICO.md)
+
+- L1: # Etapa 10.02 - Persistencia SQL de metadados (incremento parcial)
+- L5: ## Schema aditivo de codigo
+- L14: ## Contrato interno
+- L18: ## Limites de autorizacao e operacionalizacao
+- L24: ## Evidencias locais
+- L26: - RED inicial CS0246/CS1061: store e DbSets inexistentes apos escrever teste. Build Infrastructure Release: 0 avisos/0 erros.
+- L27: - Migration aditiva gerada com model snapshot: 169 linhas acrescentadas, nenhuma removida, DbContext: 11 linhas acrescentadas, nenhuma removida. EF migrations has-pending-model-changes (design-only LocalDB, CONNECTION_FILE removido) exit 0: sem alteracoes pendentes.
+- L28: - GREEN final Release -m:2: 32 testes selecionados aprovados, 0 falhas, 0 ignorados, exit 0 (1 teste SQL integrado e 31 regressoes Stage10). Banco LocalDB descartavel migrado e removido em finally.
+- L30: - O teste de concorrencia, stale rowversion, no-op e separacao owner/ambiente preservou quantidades de conta/evento esperadas. Trigger registra CREATE/UPDATE atomicamente na mesma instrucao; criacao invalida nao deixou cadastro nem auditoria.
+- L31: - Usuario WITHOUT LOGIN criado exclusivamente no LocalDB de teste: GRANT INSERT cadastro e DENY INSERT/UPDATE/DELETE evento. INSERT legitimo no cadastro gerou auditoria via ownership chaining; INSERT direto forjado foi rejeitado SQL 229, apenas um evento legitimo permaneceu. REVERT e limpeza do banco no teste. Nenhum perfil runtime operacional foi modificado; aplicar a futura regra de privilegios somente em autorizacao separada.
+
 ## [docs/ETAPA-10-CADASTRO-TECNICO.md](../docs/ETAPA-10-CADASTRO-TECNICO.md)
 
 - L1: # Etapa 10.02/10.03 - Contrato de cadastro multiconta (incremento parcial)
@@ -1320,6 +1352,17 @@ Documentos: 249; registros extraidos: 3385.
 - L30: - [ ] 13.24 Homologação integrada: comparar modelos locais e algoritmos determinísticos, qualidade, latência, concorrência, indisponibilidade, consumo, isolamento, segurança e regressão; demonstrar operação sem APIs externas de IA e sem cobranças por tokens. Usar bibliotecas locais gratuitas conforme licença (PyTorch, scikit-learn, XGBoost, LightGBM, MLflow, Optuna, Stable-Baselines3 e Qdrant quando justificadas).
 - L31: - [ ] 13.25 Ativação progressiva de modelos homologados, substituição controlada, monitoramento de drift, rollback e aprovação humana; nenhuma autorização de ordens REAL/TESTNET concedida.
 - L33: ## Critérios de aceite
+
+## [docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md](../docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md)
+
+- L1: # Etapa 14.11 - Exposicao cambial de caixa liquidado (incremento isolado)
+- L9: - O resultado explicita AsOfUtc, MaxEvidenceAge e os choques de cada cenario. SHA256 canonico vincula tesouraria, moeda de relatorio, AsOf/maxAge, cotacoes, suas fontes/horarios/digests, custos e cenarios ordenados. Declaracoes idempotentes; digest nao e assinatura ou prova independente de origem. TradingAuthorized, TransferAuthorized e CurrencyExchangeAuthorized sempre false; sem API, persistencia ou permissao.
+- L10: - Remanescentes: exposicao de outros ativos/passivos e por carteira, extratos oficiais/adaptadores, cotacoes independentes licenciadas point-in-time, custo de spread/fees/impostos conciliado, Web e persistencia, salvaguardas operacionais e homologacao independente. Checklists originais (25) preservados. Nenhuma consulta a taxa real, operacao, cambio, recomendacao financeira, deploy, push, migracao operacional ou alteracao de risco.
+- L12: ## Evidencias de teste em 22/12
+- L14: - RED inicial CS0246 (contratos inexistentes), exit 1, stage14-fx-red-20261222.log. GREEN inicial Release 25/25 (10 novos +15 regressao tesouraria/metas/Spot/capacidade), exit 0, stage14-fx-green-20261222.log.
+- L15: - RED comportamental de revisao: 10/11, um teste falhou porque Quote ainda expunha payload de cotacao com disponibilidade futura apesar de total nulo. stage14-fx-lookahead-red-20261222.log. Novo RED de contrato de auditoria CS1061 (AsOfUtc, MaxEvidenceAge, NativeAccounts, Shocks ausentes), stage14-fx-audit-red-20261222.log. A primeira tentativa de correcao apresentou CS1729 por construtor incompleto; ajuste e reteste final sem esse erro.
+- L16: - GREEN final Release com -m:2: 27/27, 12 novos +15 regressao, zero falhas/ignorados, DOTNET_EXIT=0, 13,63s de teste; build das dependencias aprovado. Log stage14-fx-final-retest-20261222.log. Rejeita vazamento de taxa futura/vencida, preserva contas nativas e choques de cenario, valida custo/duplicata/conflito/frescor/ausencia.
+- L18: - Suite integral nao iniciada nesta frente pela coordenacao de CPU; regressao consolidada e homologacao independente pendentes. Nenhuma mudanca operacional e original 14.11 mantido parcial.
 
 ## [docs/ETAPA-14-INTELIGENCIA-PATRIMONIAL.md](../docs/ETAPA-14-INTELIGENCIA-PATRIMONIAL.md)
 
@@ -1726,6 +1769,10 @@ Documentos: 249; registros extraidos: 3385.
 - L47: - GREEN Release: 27 testes aprovados, zero falhas e zero ignorados, DOTNET_EXIT=0 (12,56 s). Inclui 4 novos testes, regressoes MasterRequirementProgress, MasterAudit, MasterImprovementPeriodicReviewEvidence, RacImprovementTransitionPolicy e RacTaskLifecycle.
 - L48: - Exemplo ficticio: grafo A(2h)->B(3h)/C(5h)->D(1h); caminho critico A,C,D e 8h estimadas; prazo de 6h excedido. Evidencia declarada dos dois criterios A libera somente disponibilidade consultiva B/C, D continua bloqueada. Rejeicao A bloqueia B apesar de evidencia completa declarada B. Ciclo D->A, dependencia externa desconhecida e requisito ausente negam plano. Self-review, criterio duplicado/desconhecido e horario futuro negam relatorio de entregas. Ordem de entrada nao altera digest; nenhum resultado autoriza Git, status, homologacao ou execucao.
 - L49: - Logs stage22-project-red-20261222.log e stage22-project-green-20261222.log no diretorio local RAC-Viso-Audit. Suite integral nao executada por concorrencia das frentes; regressao consolidada pendente. Nenhum acesso externo, alteracao schema, API/worker ativado, mudanca operacional, deploy, push ou operacao financeira. 22.04-06/08 incrementos tecnicos parciais; pendentes integracao, identificacao/custodia e aceite independente.
+- L51: ## Integracao documental somente leitura (22.06)
+- L58: - GREEN Release: 19 aprovados, zero falhas/ignorados, exit 0, 9,68 s; dez novos casos e regressoes de MasterAudit, MasterRequirementProgress e planejamento.
+- L59: - Fixture gerada pelo MasterRequirementProgress real: aceita dois IDs correspondentes, checklist marcado nao concede aceite, ID desconhecido produz INVALID_PLAN. Rejeita edicao desacompanhada do inventario, identidade/checklist alterados, homologacao/revisao forjadas, chaves e IDs duplicados. Mudanca de bytes muda binding. Teste do par real no checkout reproduzido sem mutacao de nenhum dos documentos.
+- L60: - 22.06 permanece parcial: falta custodia assinada, atualidade do mapeamento, reconhecimento autenticado do consumidor e integracao operacional autorizada. Nenhum commit/push automatico, execucao de tarefas ou homologacao.
 
 ## [docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md](../docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md)
 
