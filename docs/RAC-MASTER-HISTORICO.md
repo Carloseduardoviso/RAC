@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 240; registros extraidos: 3321.
+Documentos: 245; registros extraidos: 3360.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -53,6 +53,15 @@ Documentos: 240; registros extraidos: 3321.
 - L22: - foundation-simulator.trx: 15 aprovados, zero falhas; SHA256 3D9071AC4A5E84FD2EEAEF3E5E1D600C6D1685CA1433414BABFA07725542C2B7
 - L23: - Frontend: 33 testes, 31 aprovados, 2 ignorados, zero falhas; exit 0.
 - L25: - Checklist tecnico de revisao concluido (14/14). Escopo historico original numerado nao recuperado; aceite independente, testes ignorados e homologacao integral permanecem abertos. Sem operacoes reais.
+
+## [docs/ETAPA-02-17-ENTREGA-ALERTA-SINTETICA.md](../docs/ETAPA-02-17-ENTREGA-ALERTA-SINTETICA.md)
+
+- L1: # Etapa 02.17 - Ensaio isolado de entrega de alerta
+- L7: - tools/Test-RacAlertmanagerDeliverySynthetic.ps1 exige -Execute explicitamente, verifica as evidencias retornadas e impede sucesso quando qualquer gate falha. Runner verifica rede interna, ausencia de portas e volumes persistentes, e so remove containers/rede com label de sua execucao; arquivos temporarios deletados e ausencia dos recursos confirmada. Resultado OperationalHomologation sempre false.
+- L9: ## Evidencias
+- L11: - RED inicial: stage02-alert-delivery-red-20261222.log, runner inexistente, exit 1. Primeira integracao encontrou incompatibilidade do quoting do printf no PowerShell Windows nativo (JSON primitivo n); reproduzida em container sem rede, corrigida com echo. Reteste 3136, exit 0, dois webhooks.
+- L14: - GREEN final: stage02-alert-storage-green-20261222.log, processo 21512, 41,91 s, exit 0. SYNTHETIC_ALERT_DELIVERY_OK: Scope SYNTHETIC_INTERNAL_ONLY; FiringDelivered=true; ResolvedDelivered=true; UnrelatedAlertDiscarded=true; CleanupVerified=true; WebhookCount=2; OperationalHomologation=false.
+- L18: ## Limites
 
 ## [docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md](../docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md)
 
@@ -1575,6 +1584,17 @@ Documentos: 240; registros extraidos: 3321.
 - L37: ## Tecnologias candidatas
 - L40: ## Prioridades e dependências
 
+## [docs/ETAPA-20-INVENTARIO-TECNICO.md](../docs/ETAPA-20-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 20 - Inventario tecnico e contrato de evento versionado
+- L38: ## Incremento 20.02/20.03
+- L46: ## Evidencias locais 2026-12-22
+- L48: - Restauracao de pacotes a partir do cache NuGet local, exit 0. Baseline Release: 12/12 testes de comunicacao, contrato store e lifecycle, exit 0 (stage20-event-baseline-20261222.log).
+- L49: - RED inicial: CS0246 (classe ausente), exit 1 (stage20-event-red-20261222.log). GREEN inicial: 19/19, 7 novos +12 regressao, exit 0 (stage20-event-green-20261222.log).
+- L50: - Revisao detectou perda de integridade potencial por substituicao de UTF-16 malformado em JSON. RED autentico: 8/9, 1 falha esperada (string malformada aceita sem excecao); vetor independente v1 aprovado. Correcao usa UTF8 estrito antes de hashing; caracteres suplementares validos permanecem aceitos.
+- L51: - GREEN final Release: 21/21, 9 novos +12 regressao, zero falhas/ignorados, exit 0, tempo de testes 7,33s; build projetos dependentes aprovado. Logs stage20-event-hardening-red-20261222.log e stage20-event-hardening-green-20261222.log. Vetor independente: ID f5b90e42-8475-904e-bea1-e1d29b199032 e digest 15FFBFC66795FA22B9D4EC17CDC0855E1F69E77FE163D0255ECB08ADD9A3D727.
+- L52: - Suite integral nao iniciada por coordenacao de CPU com outras frentes; regressao global e integracao real pendentes. O checklist original de 30 IDs permanece sem alteracao. Nenhuma ordem, ativacao, deploy, push, migration ou acesso a banco/servico operacional.
+
 ## [docs/ETAPA-21-INTELIGENCIA-COMPETITIVA.md](../docs/ETAPA-21-INTELIGENCIA-COMPETITIVA.md)
 
 - L1: # Etapa 21 — Inteligência Competitiva, Experimentação Científica e Sustentabilidade Financeira
@@ -1612,6 +1632,20 @@ Documentos: 240; registros extraidos: 3321.
 - L37: ## Tecnologias candidatas
 - L40: ## Dependências e restrições
 
+## [docs/ETAPA-21-INVENTARIO-TECNICO.md](../docs/ETAPA-21-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 21 - Inventario tecnico de 30 entregas, base ec95c9f
+- L38: ## Incremento independente 21.04-21.05
+- L42: - Manifesto canonico da familia completa (1 a 240 hipoteses), com configuracoes baseline/stress do catalogo existente, texto predeclarado, hashes de freeze, manifesto historico, janela, data e regra de teste. Hash deterministico; alteracao da familia, criterios ou texto exige outra identidade.
+- L44: - O teste primario descritivo de sinais sobre o custo pessimista utiliza o ajuste Bonferroni por TODAS as hipoteses predeclaradas. Reutiliza o gate independente para metricas, amostra, custos e risco; nao reduz familia a vencedores.
+- L46: - O hash nao e carimbo temporal confiavel. Origem do manifesto, replay independente dos arquivos, registro anterior imutavel em Brain, independencia dos meses, vieses, benchmark, testes de integracao e homologacao permanecem bloqueantes. Sem novo endpoint, banco, worker, IA externa, ordem ou instalacao.
+- L50: ## Evidencia de testes locais
+- L52: - RED inicial: CS0246 pela ausencia da classe proposta, testes escritos antes do codigo.
+- L53: - GREEN inicial: 31/31 testes selecionados, incluindo 5 novos.
+- L54: - RED adicional: um teste comprovou aceitacao indevida de dois hashes de arquivo conflitantes, apesar de cada registro ter digest individual valido.
+- L55: - GREEN final Release, -m:2: 32 aprovados, zero falhas, zero skips, DOTNET_EXIT=0; seis casos novos e 26 testes de regressao de gates, freeze, arquivo, overfit e manifesto existentes.
+- L56: - Build dos projetos dependentes concluido sem warnings novos. Dados exclusivamente sinteticos, nenhuma consulta externa, replay operacional, ordem, IA externa ou mudanca de schema.
+
 ## [docs/ETAPA-22-INTELIGENCIA-CORPORATIVA.md](../docs/ETAPA-22-INTELIGENCIA-CORPORATIVA.md)
 
 - L1: # Etapa 22 — Inteligência Corporativa, Autogestão e Evolução Contínua
@@ -1647,6 +1681,16 @@ Documentos: 240; registros extraidos: 3321.
 - L34: - [ ] 22.30 Ativação progressiva supervisionada por módulo, aprovação explícita, monitoramento e rollback (P0 gate; 22.29).
 - L36: ## Tecnologias candidatas
 - L39: ## Restrições e aceite
+
+## [docs/ETAPA-22-INVENTARIO-TECNICO.md](../docs/ETAPA-22-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 22 - inventario tecnico e incremento isolado
+- L38: ## Contrato tecnico de planejamento
+- L44: ## Evidencia do incremento
+- L46: - RED Release: 4 testes escritos antes da implementacao; CS0246 por contratos RacProjectDeliveryItem/RacProjectAcceptanceEvidence ausentes, exit 1. Os projetos dependentes compilaram.
+- L47: - GREEN Release: 27 testes aprovados, zero falhas e zero ignorados, DOTNET_EXIT=0 (12,56 s). Inclui 4 novos testes, regressoes MasterRequirementProgress, MasterAudit, MasterImprovementPeriodicReviewEvidence, RacImprovementTransitionPolicy e RacTaskLifecycle.
+- L48: - Exemplo ficticio: grafo A(2h)->B(3h)/C(5h)->D(1h); caminho critico A,C,D e 8h estimadas; prazo de 6h excedido. Evidencia declarada dos dois criterios A libera somente disponibilidade consultiva B/C, D continua bloqueada. Rejeicao A bloqueia B apesar de evidencia completa declarada B. Ciclo D->A, dependencia externa desconhecida e requisito ausente negam plano. Self-review, criterio duplicado/desconhecido e horario futuro negam relatorio de entregas. Ordem de entrada nao altera digest; nenhum resultado autoriza Git, status, homologacao ou execucao.
+- L49: - Logs stage22-project-red-20261222.log e stage22-project-green-20261222.log no diretorio local RAC-Viso-Audit. Suite integral nao executada por concorrencia das frentes; regressao consolidada pendente. Nenhum acesso externo, alteracao schema, API/worker ativado, mudanca operacional, deploy, push ou operacao financeira. 22.04-06/08 incrementos tecnicos parciais; pendentes integracao, identificacao/custodia e aceite independente.
 
 ## [docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md](../docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md)
 
@@ -1738,6 +1782,16 @@ Documentos: 240; registros extraidos: 3321.
 - L34: - [ ] 23.30 Ativação progressiva supervisionada por módulo, autorização explícita, monitoramento e rollback (P0 gate; 23.29).
 - L36: ## Tecnologias candidatas
 - L39: ## Restrições e aceite
+
+## [docs/ETAPA-23-INVENTARIO-TECNICO.md](../docs/ETAPA-23-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 23 - inventario tecnico e inteligencia coletiva consultiva
+- L38: ## Incremento 23.04-06
+- L42: ## Evidencias de teste (22/12/2026)
+- L44: - RED Release: CS0246 RacCollectiveIntelligence inexistente, exit 1; projetos dependentes compilaram.
+- L45: - GREEN Release: 26 aprovados, zero falhas/ignorados, exit 0, 7,98 s; sete testes novos e regressoes de classificacao coletiva, consenso, memoria, calibracao e abstencao.
+- L46: - Testes demonstram duplicatas, aliases transitivos, divergencia inclusive na mesma fonte, departamentos declarados, hash deterministico, dados futuros/obsoletos, origem sem integridade relatada, claim divergente e opiniao incerta. Nao houve fonte externa, nenhuma autorizacao de negociacao nem alteracao operacional.
+- L47: - Revisao de escopo: biblioteca deterministica, sem IO, persistencia, API, schema ou acesso a credenciais. Limites declarados nao autenticam os dados. Integracao de origem, RBAC e parecer independente continuam pendentes; nenhuma entrega 23.04-06 esta integralmente homologada.
 
 ## [docs/ETAPA-24-43-PLANO-DIRETOR.md](../docs/ETAPA-24-43-PLANO-DIRETOR.md)
 
