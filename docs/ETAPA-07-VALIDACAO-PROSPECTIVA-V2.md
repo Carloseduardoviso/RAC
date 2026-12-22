@@ -22,3 +22,13 @@ Data 2026-12-22. Host DESKTOP-MI73RHO. Escopo de pesquisa isolada autorizado por
 ## Status
 
 07.19 ainda pendente de evidencia prospectiva real, mas o candidato e preparacao agora estao comprovados e preservados; 07.20 ativada e fluxo validado em laboratorio; 19/20 no checklist historico da etapa 07. Etapa 06 19/19 no RAC isolado. Etapa 05 monitoramento sustentado separado.
+
+## 07.19 - homologacao tecnica acelerada retrospectiva (2026-12-22)
+
+A pedido do coordenador, criado programa de teste opt-in para antecipar o exercicio tecnico de seis meses sem alterar o relogio do host, o freeze real, a base prospectiva ou a regra de aprovacao. O par fixado veio da matriz SHA256 original, sem nova selecao. Janela retrospectiva fora da matriz de selecao: novembro/2025 a abril/2026. Nao constitui janela prospectiva: os dados ja existiam no momento da selecao.
+
+- Teste RacStage07AcceleratedReplayLiveTests: seis ZIPs publicos anonimos e respectivos SHA256 validados, 260640 candles de um minuto, 12 replays (seis meses x custos normal e estresse). Mes real preservado; mapeamento para meses virtuais V2 exclusivamente em memoria para exercitar o classificador.
+- Classificador, antes do fim virtual ou com 11/12 linhas: VALIDATION_PENDING. Com 12/12 e fim virtual: RESEARCH_REJECTED, por INSUFFICIENT_TRADES, INSUFFICIENT_POSITIVE_MONTHS e INSUFFICIENT_PROFIT_FACTOR.
+- Ambos os custos: 3 trades, zero meses positivos, fator de lucro zero, nenhuma posicao nao resolvida; drawdown mensal maximo 0,81% (arredondado para cima). Nao houve reprojeto de parametros nem relaxamento de criterios.
+- Release: 20/20 testes aprovados, exit 0, incluindo janela, gate, classificacao, arquivo, integridade e replay. O teste de software passou; a estrategia simulada foi rejeitada. Prova local SHA256 4F2F656AB31C15D5290694BEC8FF8182CB566ADC03BEF508E6233652CE7698C3, stage07-retrospective-20261222.log. Health SIMULACAO_LOCAL, ambas flags false.
+- Desenvolvimento e validacao funcional acelerada concluidos. A homologacao de rentabilidade independente original permanece pendente da coleta V2 real; o resultado retrospectivo negativo nao pode ser apresentado como aprovacao independente. Nao houve gravacao de evidencia prospectiva, ordem, ativacao de trading ou alteracao de risco. Coleta V2 preservada.

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 222; registros extraidos: 3200.
+Documentos: 222; registros extraidos: 3204.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -343,6 +343,10 @@ Documentos: 222; registros extraidos: 3200.
 - L19: - A API RAC_Isolated continua com pesquisa dinamica habilitada, ambas flags de negociacao false. Primeiro ciclo natural Daniel apos ativacao (15:00:44 UTC): 532/538 observacoes validas, seis rejeitadas, zero ausentes, PARTIAL_COVERAGE e nenhuma tarefa vinculada operacional gerada. A segregacao e trava de cobertura seguem corretas. Nao confundir o teste de universo controlado com cobertura real integral.
 - L20: - Ativacao 07.20 e fluxo vinculado tecnico verificados. Primeira execucao com cobertura integral no ambiente operacional isolado ainda depende de observacoes publicas validas de todo o universo. Nenhuma regra de seguranca relaxada.
 - L22: ## Status
+- L26: ## 07.19 - homologacao tecnica acelerada retrospectiva (2026-12-22)
+- L30: - Teste RacStage07AcceleratedReplayLiveTests: seis ZIPs publicos anonimos e respectivos SHA256 validados, 260640 candles de um minuto, 12 replays (seis meses x custos normal e estresse). Mes real preservado; mapeamento para meses virtuais V2 exclusivamente em memoria para exercitar o classificador.
+- L33: - Release: 20/20 testes aprovados, exit 0, incluindo janela, gate, classificacao, arquivo, integridade e replay. O teste de software passou; a estrategia simulada foi rejeitada. Prova local SHA256 4F2F656AB31C15D5290694BEC8FF8182CB566ADC03BEF508E6233652CE7698C3, stage07-retrospective-20261222.log. Health SIMULACAO_LOCAL, ambas flags false.
+- L34: - Desenvolvimento e validacao funcional acelerada concluidos. A homologacao de rentabilidade independente original permanece pendente da coleta V2 real; o resultado retrospectivo negativo nao pode ser apresentado como aprovacao independente. Nao houve gravacao de evidencia prospectiva, ordem, ativacao de trading ou alteracao de risco. Coleta V2 preservada.
 
 ## [docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md](../docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md)
 
