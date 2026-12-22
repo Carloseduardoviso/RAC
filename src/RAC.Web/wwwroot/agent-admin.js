@@ -100,14 +100,51 @@ async function request(path, init = {}) {
   if (!response.ok) throw new Error('HTTP ' + response.status);
   return response.status === 204 ? null : response.json();
 }
+async function refreshDepartments() {
+  const button = $('refreshDepartments');
+  const output = $('departmentStatus');
+  button.disabled = true;
+  $('departmentCards').replaceChildren();
+  output.textContent = 'Consultando departamentos...';
+  try {
+    const data = await request('/api/admin/organization/departments');
+    if (!Array.isArray(data.departments) || data.registrationAuthorized !== false || data.tradingAuthorized !== false)
+      throw new Error('Resposta inesperada');
+    const fragment = document.createDocumentFragment();
+    for (const view of data.departments) {
+      if (!view.department || !Array.isArray(view.department.roles) || !Array.isArray(view.memberIds))
+        throw new Error('Cadastro incompleto');
+      const card = document.createElement('section'); card.className = 'card';
+      const title = document.createElement('h3'); title.textContent = view.department.name;
+      card.append(title);
+      for (const line of [
+        'Estado: ' + (view.department.active ? 'Ativo no cadastro' : 'Inativo no cadastro'),
+        'Cargos planejados: ' + view.department.roles.join(', '),
+        'Membros vinculados: ' + (view.memberIds.join(', ') || 'Nenhum')
+      ]) {
+        const detail = document.createElement('p'); detail.textContent = line; card.append(detail);
+      }
+      fragment.append(card);
+    }
+    $('departmentCards').replaceChildren(fragment);
+    output.textContent = data.departments.length ? 'Consulta concluida: ' + data.departments.length + ' departamentos.' : 'Nenhum departamento cadastrado.';
+  } catch(e) {
+    $('departmentCards').replaceChildren();
+    output.textContent = 'Cadastro indisponivel: ' + e.message;
+  } finally { button.disabled = false; }
+}
+$('refreshDepartments').addEventListener('click', () => { void refreshDepartments(); });
 async function refresh() {
   $('rebecaReview').hidden = true;
+  $('departmentPanel').hidden = true;
   clearToken();
   $('agents').replaceChildren();
   try {
     const identity = await request('/api/auth/me');
     if (identity.role !== 'Administrator') throw new Error('Acesso exclusivo de administrador.');
     const data = await request('/api/admin/agents');
+    $('departmentPanel').hidden = false;
+    void refreshDepartments();
     $('rebecaReview').hidden = false;
     current = data.agents || [];
     for (const agent of current) {

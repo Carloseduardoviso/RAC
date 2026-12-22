@@ -184,6 +184,20 @@ public static class RacAgentAuthentication
             });
         }).RequireAuthorization("RacWalletOwner");
 
+        // Read-only organizational metadata. An older deployed schema must not
+        // be reported as an empty, newly configured registry.
+        endpoints.MapGet("/api/admin/organization/departments", async (
+            IDbContextFactory<RacDbContext> factory, HttpContext context, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl="no-store";
+            await using var db=await factory.CreateDbContextAsync(ct);
+            var applied=await db.Database.GetAppliedMigrationsAsync(ct);
+            if(!applied.Contains("20261222182415_OrganizationDepartmentRegistry",StringComparer.Ordinal))
+                return Results.StatusCode(503);
+            var data=await new RacOrganizationDepartmentStore(factory).ReadAsync(ct);
+            return Results.Ok(data);
+        }).RequireAuthorization("RacWalletOwner");
+
         endpoints.MapGet("/api/admin/organization/compute-budget", async (
             RacOrganizationComputeBudgetStore store, HttpContext context, CancellationToken ct) =>
         {

@@ -35,6 +35,11 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 <div class="toolbar"><button id="refreshActivity" type="button">Atualizar agora</button>
 <label><input id="autoRefreshActivity" type="checkbox" checked> Atualizar automaticamente a cada 10 segundos</label></div>
 <p id="activityStatus" role="status" aria-live="polite"></p><div id="activity" class="cards"></div></section>
+<section id="departmentPanel" hidden><h2>Departamentos e equipes</h2>
+<p>Cadastro de organizacao em somente leitura. Os vinculos nao alteram a hierarquia de supervisao, permissoes, agentes ativos ou negociacao.</p>
+<button id="refreshDepartments" type="button">Atualizar departamentos</button>
+<p id="departmentStatus" role="status" aria-live="polite">Aguardando consulta.</p>
+<div id="departmentCards" class="cards" aria-live="polite"></div></section>
 <section id="rebecaReview" hidden><h2>Rebeca | Revisao de mercado</h2>
 <p>Analise consultiva dos relatorios recentes de Daniel e Gabriel. Nao autoriza negociacoes.</p>
 <form id="rebecaReviewForm">

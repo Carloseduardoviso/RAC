@@ -311,3 +311,6 @@ Arquivo SQL canonico append-only, transacao de leitura/provisionamento, idempote
 
 ## 08.16.17/08.16.20 - Registro persistente de departamentos - 2026-12-22
 Criacao, cargos planejados livres, vinculacao/transferencia de metadados, fusao vazia, desativacao e auditoria imutavel em SQL descartavel. Preservadas hierarquia, lideres, membros, tarefas, posicoes e autorizacoes. Migration de codigo 20261222182415, 21/21 testes Homologation apos ajustar teste de rollback para migration alvo; regressao organizacional anterior 183 aprovados/1 ignorado. Evidencia [ETAPA-08-16-17-DEPARTAMENTOS.md](ETAPA-08-16-17-DEPARTAMENTOS.md). Integracao autenticada ao painel e mudancas de supervisor ainda pendentes; sem ordens/deploy/migration operacional.
+
+## 08.16.17/08.16.20 - Painel de departamentos somente leitura - 2026-12-22
+API administrativa autenticada GET, schema antigo 503, proxy GET e painel com texto seguro; HTTP/SQL 5/5 + 1/1 teste de schema, WEB 2/2. Evidencias [ETAPA-08-16-17-DEPARTAMENTOS.md](ETAPA-08-16-17-DEPARTAMENTOS.md). Proibida mutacao via API; alteracao autenticada e sincronizacao de supervisao ainda pendentes. Sem deploy, migration operacional ou ordens.
