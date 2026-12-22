@@ -1,0 +1,9 @@
+# Etapa 08.09 - Hipoteses de pesquisa rastreaveis
+
+2026-12-22. Implementacao de fila diagnostica de pesquisa, sem selecionar parametros melhores, criar ordens ou promover estrategias.
+
+- ResearchHypothesisBacklog.Create valida SHA256 da matriz, universo explicito, completude e modo RESEARCH_ONLY; usa o ranking existente sem alterar criterios. Agrupa configuracoes de estresse rejeitadas por causa primaria, produz pergunta, protocolo de verificacao e identidade deterministica vinculada ao SHA256. Nenhuma hipotese equivale a aprovacao, classificacao prospectiva ou permissao de trading.
+- CLI offline: dotnet run --project src/RAC.HistoryResearch -- --research-hypothesis-backlog MATRIX_PATH SHA256 [SIMBOLOS]. Leitura limitada a 8 MiB, UTF8 estrito, falhas de integridade/matriz malformada retornam exit 2 sem stack trace. Nao altera a matriz, SQL ou fontes.
+- RED: classe inexistente; GREEN: 17/17 testes Homologation aprovados. CLI verificada depois de corrigir tratamento de InvalidDataException: matriz real produz JSON identico, SHA invalido e JSON sem campos retornam exit 2. Build HistoryResearch 0 avisos/0 erros.
+- Matriz real de referencia E98EC1C8E7861EE3C0D2C0E63353F3CA5622DE4D9EE12F3307F213BDFAADBFAF, 240 configuracoes de estresse: 1 candidato a pesquisa independente (nao aprovado), 164 retornos nao positivos, 54 posicoes nao resolvidas, 21 trades insuficientes. Geradas tres hipoteses diagnosticas nao validadas, registrando 239 rejeicoes sem ajustar parametros.
+- Prova local JSON SHA256 E953B9069E549224997068094D64186DCCAB81DDA87FC80D874FD58BAEFFC3B1. Logs stage08-hypotheses-red-20261222.log, stage08-hypotheses-green-20261222.log e stage08-hypotheses-cli-fix-20261222.log. Pesquisa historica negativa e coleta V2 real preservadas; prosseguir governanca tecnica de 08.10-08.16. Nenhuma operacao financeira, ativacao, deploy ou migration operacional.

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 225; registros extraidos: 3218.
+Documentos: 226; registros extraidos: 3222.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -398,6 +398,13 @@ Documentos: 225; registros extraidos: 3218.
 - L12: - Separar homologação técnica do sucesso econômico. Coleta independente sem candidatos deve ser segura e não gerar evidências fictícias. Prosseguir com entregas técnicas independentes, inclusive organização dinâmica 08.16, sem declarar congelamento ou validação temporal concluídos.
 - L17: ## 08.08.12 - Encerramento da rodada exploratoria de stop/alvo
 - L28: ## Incremento 08.08.13 - gate de pesquisa sem promocao automatica - 2026-12-19
+
+## [docs/ETAPA-08-09-HIPOTESES-RASTREAVEIS.md](../docs/ETAPA-08-09-HIPOTESES-RASTREAVEIS.md)
+
+- L1: # Etapa 08.09 - Hipoteses de pesquisa rastreaveis
+- L7: - RED: classe inexistente; GREEN: 17/17 testes Homologation aprovados. CLI verificada depois de corrigir tratamento de InvalidDataException: matriz real produz JSON identico, SHA invalido e JSON sem campos retornam exit 2. Build HistoryResearch 0 avisos/0 erros.
+- L8: - Matriz real de referencia E98EC1C8E7861EE3C0D2C0E63353F3CA5622DE4D9EE12F3307F213BDFAADBFAF, 240 configuracoes de estresse: 1 candidato a pesquisa independente (nao aprovado), 164 retornos nao positivos, 54 posicoes nao resolvidas, 21 trades insuficientes. Geradas tres hipoteses diagnosticas nao validadas, registrando 239 rejeicoes sem ajustar parametros.
+- L9: - Prova local JSON SHA256 E953B9069E549224997068094D64186DCCAB81DDA87FC80D874FD58BAEFFC3B1. Logs stage08-hypotheses-red-20261222.log, stage08-hypotheses-green-20261222.log e stage08-hypotheses-cli-fix-20261222.log. Pesquisa historica negativa e coleta V2 real preservadas; prosseguir governanca tecnica de 08.10-08.16. Nenhuma operacao financeira, ativacao, deploy ou migration operacional.
 
 ## [docs/ETAPA-08-16-05-06-07-MATRIZ-COMPETENCIAS.md](../docs/ETAPA-08-16-05-06-07-MATRIZ-COMPETENCIAS.md)
 

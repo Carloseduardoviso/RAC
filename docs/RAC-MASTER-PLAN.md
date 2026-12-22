@@ -296,3 +296,6 @@ Catalogo versionado deterministico REPLAY_V1, verificacao por universo esperado,
 
 ## 08.06-08.07 - Gate temporal reforcado - 2026-12-22
 Corrigida aceitacao de data arbitraria em janela V1/V2; red comprovado, 42/42 testes Homologation aprovados incluindo freeze, coleta retomavel e aprovacao consultiva (08.10-08.12). Evidencias em [ETAPA-08-06-07-VALIDACAO-GATES.md](ETAPA-08-06-07-VALIDACAO-GATES.md). Regressao geral anterior interrompida por teste fora deste escopo, RacImprovementSqlAuditTests (esperado 405, recebido 403), reprova isoladamente; preservar alteracoes concorrentes de autenticacao. Nao declarar homologacao de rentabilidade (08.13) ou ativacao, apenas validacao tecnica. Nenhuma operacao real.
+
+## 08.09 - Hipoteses diagnosticas rastreaveis - 2026-12-22
+Catalogo de pesquisa derivado da matriz real validada, tres hipoteses nao aprovadas, 239 configuracoes rejeitadas, um candidato a pesquisa independente; preservados resultados negativos, criterios e freeze real. CLI offline, rejeicao de matriz/hash adulterado, 17/17 testes Homologation, build HistoryResearch 0/0. Evidencia em [ETAPA-08-09-HIPOTESES-RASTREAVEIS.md](ETAPA-08-09-HIPOTESES-RASTREAVEIS.md). Sem estrategia aprovada, negociacao, deploy ou migration operacional.

@@ -27,6 +27,31 @@ if(args.Length==1 && args[0]=="--research-filter-comparison") return await Resea
 if(args.Length==1 && args[0]=="--research-experiment-ranking") return await ResearchExperimentRankingCli.RunAsync();
 if(args.Length==1 && args[0]=="--research-experiment-replay") return await ResearchExperimentCli.RunAsync();
 if(args.Length==1 && args[0]=="--research-experiment-filtered") return await ResearchExperimentCli.RunAsync(true);
+if(args.Length>0 && args[0]=="--research-hypothesis-backlog")
+{
+    if(args.Length<3)
+    {
+        Console.Error.WriteLine("Usage: --research-hypothesis-backlog MATRIX_PATH SHA256 [SYMBOLS]");
+        return 2;
+    }
+    try
+    {
+        using var file=new FileStream(args[1],FileMode.Open,FileAccess.Read,FileShare.Read);
+        if(file.Length<=0 || file.Length>8*1024*1024) throw new InvalidDataException("Invalid matrix length.");
+        var bytes=new byte[(int)file.Length];
+        file.ReadExactly(bytes);
+        if(file.ReadByte()!=-1) throw new InvalidDataException("Matrix length changed.");
+        var json=new System.Text.UTF8Encoding(false,true).GetString(bytes);
+        var backlog=ResearchHypothesisBacklog.Create(json,args[2],args.Length==3?null:args.Skip(3));
+        Console.WriteLine(JsonSerializer.Serialize(backlog));
+        return 0;
+    }
+    catch(Exception ex) when(ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException or OverflowException)
+    {
+        Console.Error.WriteLine("Research backlog rejected: invalid matrix, source digest or universe.");
+        return 2;
+    }
+}
 if(args.Length>0 && args[0]=="--research-experiment-catalog")
 {
     try
