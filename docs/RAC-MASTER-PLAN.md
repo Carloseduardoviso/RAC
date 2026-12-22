@@ -299,3 +299,6 @@ Corrigida aceitacao de data arbitraria em janela V1/V2; red comprovado, 42/42 te
 
 ## 08.09 - Hipoteses diagnosticas rastreaveis - 2026-12-22
 Catalogo de pesquisa derivado da matriz real validada, tres hipoteses nao aprovadas, 239 configuracoes rejeitadas, um candidato a pesquisa independente; preservados resultados negativos, criterios e freeze real. CLI offline, rejeicao de matriz/hash adulterado, 17/17 testes Homologation, build HistoryResearch 0/0. Evidencia em [ETAPA-08-09-HIPOTESES-RASTREAVEIS.md](ETAPA-08-09-HIPOTESES-RASTREAVEIS.md). Sem estrategia aprovada, negociacao, deploy ou migration operacional.
+
+## 08.10-08.15 - Ciclo de pesquisa validado no banco dedicado - 2026-12-22
+Teste opt-in real: 2/2 freezes V2, 0/12 evidencias prospectivas, Ana consultiva VALIDATION_PENDING e recomendacao de coleta, PAPER bloqueado, nenhuma autorizacao ou mutacao. Homologation 18/18. 08.10-08.12 mecanismos tecnicos verificados e 08.14-08.15 gates bloqueiam corretamente; 08.13 rentabilidade, PAPER e operacao sustentada nao homologados. Evidencia [ETAPA-08-10-15-CICLO-PESQUISA.md](ETAPA-08-10-15-CICLO-PESQUISA.md). Proximo bloco tecnico 08.16; coleta futura separada. Sem ordens ou implantacao.

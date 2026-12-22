@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 226; registros extraidos: 3222.
+Documentos: 227; registros extraidos: 3229.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -405,6 +405,16 @@ Documentos: 226; registros extraidos: 3222.
 - L7: - RED: classe inexistente; GREEN: 17/17 testes Homologation aprovados. CLI verificada depois de corrigir tratamento de InvalidDataException: matriz real produz JSON identico, SHA invalido e JSON sem campos retornam exit 2. Build HistoryResearch 0 avisos/0 erros.
 - L8: - Matriz real de referencia E98EC1C8E7861EE3C0D2C0E63353F3CA5622DE4D9EE12F3307F213BDFAADBFAF, 240 configuracoes de estresse: 1 candidato a pesquisa independente (nao aprovado), 164 retornos nao positivos, 54 posicoes nao resolvidas, 21 trades insuficientes. Geradas tres hipoteses diagnosticas nao validadas, registrando 239 rejeicoes sem ajustar parametros.
 - L9: - Prova local JSON SHA256 E953B9069E549224997068094D64186DCCAB81DDA87FC80D874FD58BAEFFC3B1. Logs stage08-hypotheses-red-20261222.log, stage08-hypotheses-green-20261222.log e stage08-hypotheses-cli-fix-20261222.log. Pesquisa historica negativa e coleta V2 real preservadas; prosseguir governanca tecnica de 08.10-08.16. Nenhuma operacao financeira, ativacao, deploy ou migration operacional.
+
+## [docs/ETAPA-08-10-15-CICLO-PESQUISA.md](../docs/ETAPA-08-10-15-CICLO-PESQUISA.md)
+
+- L1: # Etapa 08.10-08.15 - Ciclo de pesquisa e homologacao consultiva
+- L5: - 08.10: congelamento V2 do par historico foi realizado antes da janela, em banco de pesquisa dedicado, manifesto verificado e preservado; 08.05 reproduziu 144/144 resultados sem escrita.
+- L6: - 08.11: coletor recupera falha, coleta apenas meses completos, idempotente, preflight real 0/12 e coleta programada. Testes isolados aprovados; implantacao operacional e evidence V2 futura nao inferidas.
+- L7: - 08.12: aprovacao consultiva vinculada a identidade e evidencia, consumo SQL isolado e bloqueio de repeticao (42 testes focados 08.06-08.07). Nao houve parecer independente real antes da janela.
+- L8: - 08.13: rentabilidade independente nao homologada. Retrospectivo acelerado 07.19 rejeitou candidato; a janela original V2 Jan-Jun/2027 continua preservada.
+- L9: - 08.14-08.15: teste real opt-in RacStage08LearningClosureLiveTests executou consulta SQL dedicada, leitura do par congelado, gate, recomendacao, consultoria da Ana e prontidao PAPER. 2/2 freezes verificados, 0/12 registros independentes, Ana VALIDATION_PENDING e solicita coleta, sem digest de aprovacao; ciclo PAPER corretamente bloqueado (NO_CLOSED_TRADES, BLOCKED_NO_QUALIFIED_EVIDENCE e BLOCKED_NO_QUALIFIED_STRATEGY). Sem contas, ordens ou registros novos. Homologation 18/18 aprovados, exit 0, 8,64 s. Log stage08-learning-closure-20261222.log.
+- L10: - Comportamento tecnico do ciclo verificado, mas homologacoes independentes, PAPER sustentado com estrategia aprovada e operacao continua nao demonstrados. Nao transformar ausencia de evidencia, teste acelerado ou parecer consultivo em aprovacao financeira. Proxima frente tecnica 08.16 organizacao dinamica.
 
 ## [docs/ETAPA-08-16-05-06-07-MATRIZ-COMPETENCIAS.md](../docs/ETAPA-08-16-05-06-07-MATRIZ-COMPETENCIAS.md)
 
