@@ -18,8 +18,10 @@ function call(base,route,method='GET',headers={},body){
     });
 }
 function format(days){return new Date(Date.now()-days*86400000).toISOString().slice(0,19)+'Z'}
-test('Web catalog proxy accepts only bounded literal GET and no-store; cookie auth delegated',{timeout:90000},async()=>{
+test('Web catalog proxy accepts only bounded literal GET and no-store; cookie auth delegated',{timeout:150000},async()=>{
     const calls=[];
+    let abortUpstreamClosed;
+    const abortClosed=new Promise(resolve=>abortUpstreamClosed=resolve);
     const backend=http.createServer(async(req,res)=>{
         let body='';for await(const chunk of req)body+=chunk;
         calls.push({url:req.url,method:req.method,headers:req.headers,body});
@@ -29,6 +31,14 @@ test('Web catalog proxy accepts only bounded literal GET and no-store; cookie au
             res.writeHead(200,{'Content-Type':'text/html'});res.end('<script>secret</script>');return;
         }
         if(req.url.endsWith('&watermark=5')){req.socket.destroy();return;}
+        if(req.url.endsWith('&watermark=6')||req.url.endsWith('&watermark=7')){
+            res.writeHead(200,{'Content-Type':'application/json'});
+            res.write('{"partial":');
+            const aborted=req.url.endsWith('&watermark=7');
+            const timer=setTimeout(()=>res.end('true}'),52000);
+            res.on('close',()=>{clearTimeout(timer);if(aborted)abortUpstreamClosed();});
+            return;
+        }
         if(oversized&&status===200){
             const payload='x'.repeat(2*1024*1024+1);
             if(req.url.endsWith('&watermark=2')){
@@ -102,6 +112,25 @@ test('Web catalog proxy accepts only bounded literal GET and no-store; cookie au
             assert.equal(response.headers['cache-control'],'no-store');
             assert.ok(response.body.length<1024,'oversized or non-JSON content must not be returned');
         }
+        // Fast upstream headers must not reset the total 45-second deadline.
+        const start=Date.now();
+        const slow=await call(base,route+'?asOf='+date+'&watermark=6','GET',owner);
+        assert.equal(slow.status,503);
+        assert.equal(slow.headers['cache-control'],'no-store');
+        assert.ok(!slow.body.includes('partial'),'never send incomplete upstream bytes');
+        assert.ok(Date.now()-start<52000,'deadline must precede upstream body completion');
+        // A disconnected caller is not given a fabricated 503 or retained upstream request.
+        let responded=false;
+        const abortReq=http.request(base+route+'?asOf='+date+'&watermark=7',{headers:owner},()=>responded=true);
+        abortReq.on('error',()=>{});abortReq.end();
+        for(let i=0;i<100&&!calls.some(x=>x.url.endsWith('&watermark=7'));i++)
+            await new Promise(resolve=>setTimeout(resolve,50));
+        assert.ok(calls.some(x=>x.url.endsWith('&watermark=7')),'abort fixture reached backend');
+        abortReq.destroy();
+        let timer;
+        try{ await Promise.race([abortClosed,new Promise((_,reject)=>timer=setTimeout(()=>reject(new Error('upstream not closed after caller abort')),10000))]);}
+        finally{clearTimeout(timer);}
+        assert.equal(responded,false);
         const page=await call(base,'/instrument-catalog-history.html');
         assert.equal(page.status,200);assert.match(page.body,/Somente leitura/i);
     }finally{

@@ -280,13 +280,20 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
         request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
     }
 
+    // ResponseHeadersRead limits HttpClient.Timeout to the headers phase.
+    // Keep one deadline for the catalog request, including its bounded body.
+    using var instrumentDeadline = instrumentHistory
+        ? CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted)
+        : null;
+    instrumentDeadline?.CancelAfter(TimeSpan.FromSeconds(45));
+    var upstreamCancellation = instrumentDeadline?.Token ?? context.RequestAborted;
     HttpResponseMessage upstream;
     try
     {
         upstream = await factory.CreateClient(
             path.Equals("/api/strategy/extended-history", StringComparison.OrdinalIgnoreCase)
                 ? "RAC.Api.ExtendedResearch" : "RAC.Api")
-        .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, context.RequestAborted);
+        .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, upstreamCancellation);
     }
     catch (Exception ex) when (instrumentHistory && !context.RequestAborted.IsCancellationRequested &&
         ex is HttpRequestException or IOException or OperationCanceledException)
@@ -309,18 +316,19 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
             return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         try
         {
-            await using var input = await response.Content.ReadAsStreamAsync(context.RequestAborted);
+            await using var input = await response.Content.ReadAsStreamAsync(upstreamCancellation);
             using var output = new MemoryStream();
             var buffer = new byte[16 * 1024];
             while (true)
             {
                 var count = await input.ReadAsync(buffer.AsMemory(0, Math.Min(buffer.Length,
-                    maximumResponse + 1 - (int)output.Length)), context.RequestAborted);
+                    maximumResponse + 1 - (int)output.Length)), upstreamCancellation);
                 if (count == 0) break;
                 if (output.Length + count > maximumResponse)
                     return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
-                await output.WriteAsync(buffer.AsMemory(0, count), context.RequestAborted);
+                await output.WriteAsync(buffer.AsMemory(0, count), upstreamCancellation);
             }
+            upstreamCancellation.ThrowIfCancellationRequested();
             body = output.ToArray();
         }
         catch (Exception ex) when (!context.RequestAborted.IsCancellationRequested &&
