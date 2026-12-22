@@ -81,6 +81,165 @@ namespace RAC.Infrastructure.Migrations
                     b.ToTable("AuditEvents", "rac");
                 });
 
+            modelBuilder.Entity("RAC.Domain.BrokerAccountMetadataEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .UseCollation("Latin1_General_100_CI_AS");
+
+                    b.Property<int>("Environment")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PreviousDisplayName")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .UseCollation("Latin1_General_100_CI_AS");
+
+                    b.Property<string>("PreviousReferenceCurrency")
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int?>("PreviousState")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ReferenceCurrency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("State")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId", "AccountId", "Id");
+
+                    b.HasIndex("AccountId", "OwnerId", "Provider", "Environment");
+
+                    b.ToTable("BrokerAccountMetadataEvents", "rac", t =>
+                        {
+                            t.HasTrigger("TR_BrokerAccountMetadataEvents_AppendOnly");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadataEvents_Currency", "DATALENGTH([ReferenceCurrency]) BETWEEN 3 AND 8 AND [ReferenceCurrency] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^A-Z]%' AND DATALENGTH([ReferenceCurrency])=LEN([ReferenceCurrency])");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadataEvents_Name", "LEN([DisplayName]) BETWEEN 1 AND 80 AND DATALENGTH([DisplayName])=DATALENGTH(LTRIM(RTRIM([DisplayName])))");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadataEvents_Operation", "([Operation]='CREATED' AND [PreviousDisplayName] IS NULL AND [PreviousReferenceCurrency] IS NULL AND [PreviousState] IS NULL AND [State]=1) OR ([Operation]='UPDATED' AND [PreviousDisplayName] IS NOT NULL AND [PreviousReferenceCurrency] IS NOT NULL AND [PreviousState] IS NOT NULL AND [PreviousState] IN (1,2) AND ([PreviousState]=1 OR [Environment]=1))");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadataEvents_Scope", "[AccountId] <> '00000000-0000-0000-0000-000000000000' AND [OwnerId] <> '00000000-0000-0000-0000-000000000000' AND DATALENGTH([Provider]) BETWEEN 2 AND 32 AND [Provider] COLLATE Latin1_General_100_BIN2 LIKE '[A-Z]%' AND [Provider] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^A-Z0-9_]%' AND DATALENGTH([Provider])=LEN([Provider])");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadataEvents_State", "[Environment] IN (1,2,3) AND [State] IN (1,2) AND ([State]=1 OR [Environment]=1)");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("RAC.Domain.BrokerAccountMetadataRecord", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .UseCollation("Latin1_General_100_CI_AS");
+
+                    b.Property<int>("Environment")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("ReferenceCurrency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("State")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<DateTimeOffset>("UpdatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("AccountId");
+
+                    b.HasIndex("OwnerId", "Provider", "Environment", "DisplayName")
+                        .IsUnique();
+
+                    b.ToTable("BrokerAccountMetadata", "rac", t =>
+                        {
+                            t.HasTrigger("TR_BrokerAccountMetadata_IdentityAudit");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadata_Currency", "DATALENGTH([ReferenceCurrency]) BETWEEN 3 AND 8 AND [ReferenceCurrency] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^A-Z]%' AND DATALENGTH([ReferenceCurrency])=LEN([ReferenceCurrency])");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadata_Name", "LEN([DisplayName]) BETWEEN 1 AND 80 AND DATALENGTH([DisplayName])=DATALENGTH(LTRIM(RTRIM([DisplayName])))");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadata_Scope", "[AccountId] <> '00000000-0000-0000-0000-000000000000' AND [OwnerId] <> '00000000-0000-0000-0000-000000000000' AND DATALENGTH([Provider]) BETWEEN 2 AND 32 AND [Provider] COLLATE Latin1_General_100_BIN2 LIKE '[A-Z]%' AND [Provider] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^A-Z0-9_]%' AND DATALENGTH([Provider])=LEN([Provider])");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadata_State", "[Environment] IN (1,2,3) AND [State] IN (1,2) AND ([State]=1 OR [Environment]=1)");
+
+                            t.HasCheckConstraint("CK_BrokerAccountMetadata_Timestamps", "[UpdatedUtc] >= [CreatedUtc]");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.Contribution", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2950,6 +3109,16 @@ namespace RAC.Infrastructure.Migrations
                     b.HasIndex("CreatedUtc");
 
                     b.ToTable("AnaAdvisories", "rac");
+                });
+
+            modelBuilder.Entity("RAC.Domain.BrokerAccountMetadataEvent", b =>
+                {
+                    b.HasOne("RAC.Domain.BrokerAccountMetadataRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId", "OwnerId", "Provider", "Environment")
+                        .HasPrincipalKey("AccountId", "OwnerId", "Provider", "Environment")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RAC.Domain.IndependentResearchEvidenceRecord", b =>

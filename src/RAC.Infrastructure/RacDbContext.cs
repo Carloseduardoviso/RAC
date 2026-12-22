@@ -5,6 +5,8 @@ namespace RAC.Infrastructure;
 
 public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbContext(options)
 {
+    public DbSet<BrokerAccountMetadataRecord> BrokerAccountMetadata => Set<BrokerAccountMetadataRecord>();
+    public DbSet<BrokerAccountMetadataEvent> BrokerAccountMetadataEvents => Set<BrokerAccountMetadataEvent>();
     public DbSet<Agent> Agents => Set<Agent>();
     public DbSet<Strategy> Strategies => Set<Strategy>();
     public DbSet<TradeOrder> Orders => Set<TradeOrder>();
@@ -89,6 +91,10 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         GuardResearchFreezes();
+        if(ChangeTracker.Entries<BrokerAccountMetadataEvent>().Any(x=>x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Broker metadata audit is database-generated and append-only.");
+        if(ChangeTracker.Entries<BrokerAccountMetadataRecord>().Any(x=>x.State==EntityState.Deleted))
+            throw new InvalidOperationException("Broker metadata history cannot be deleted.");
         if(ChangeTracker.Entries<RacOrganizationTrainingAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Training assessment declarations are append-only.");
         if(ChangeTracker.Entries<RacOrganizationDepartmentEvent>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Department history is append-only.");
         if(ChangeTracker.Entries<RacOrganizationLeadershipDemandEvidence>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Leadership demand evidence is append-only.");
@@ -107,6 +113,10 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,CancellationToken cancellationToken=default)
     {
         GuardResearchFreezes();
+        if(ChangeTracker.Entries<BrokerAccountMetadataEvent>().Any(x=>x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Broker metadata audit is database-generated and append-only.");
+        if(ChangeTracker.Entries<BrokerAccountMetadataRecord>().Any(x=>x.State==EntityState.Deleted))
+            throw new InvalidOperationException("Broker metadata history cannot be deleted.");
         if(ChangeTracker.Entries<RacOrganizationTrainingAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Training assessment declarations are append-only.");
         if(ChangeTracker.Entries<RacOrganizationDepartmentEvent>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Department history is append-only.");
         if(ChangeTracker.Entries<RacOrganizationLeadershipDemandEvidence>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Leadership demand evidence is append-only.");
@@ -125,6 +135,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("rac");
+        BrokerAccountMetadataModel.Configure(model);
         model.Entity<RacImprovementEvidenceIntegrityRecord>(e =>
         {
             e.ToTable("ImprovementEvidenceIntegrity", t =>
