@@ -21,6 +21,12 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 .heartbeat[data-state="NOT_OBSERVED"]{color:#c5d2e4}
 .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 @media (max-width:600px){body{padding:10px}.cards{grid-template-columns:1fr}}
+#successionPreviewPanel{min-width:0}
+#successionPreviewPanel input,#successionPreviewPanel button{box-sizing:border-box;max-width:100%;min-height:44px;font:inherit}
+#successionPreviewPanel input{width:min(100%,24rem);padding:8px}
+#successionPreviewPanel button{white-space:normal}
+#successionPreviewPanel input:focus-visible,#successionPreviewPanel button:focus-visible{outline:2px solid #9ccfff;outline-offset:2px}
+#successionPreviewResult{min-width:0;overflow-wrap:anywhere}
 </style><script src="/agent-succession-preview.js" defer></script><script src="/agent-admin.js" defer></script>
 </head>
 <body>
@@ -47,7 +53,7 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 <p><label for="successionSuccessorId">ID do possivel sucessor</label><br><input id="successionSuccessorId" required maxlength="80" autocomplete="off" spellcheck="false"></p>
 <button id="successionPreviewSubmit" type="submit" disabled>Consultar previa (somente leitura)</button>
 </form>
-<p id="successionPreviewStatus" role="status" aria-live="polite">Aguardando sessao administrativa.</p>
+<p id="successionPreviewStatus" role="status" aria-live="polite" aria-atomic="true">Aguardando sessao administrativa.</p>
 <div id="successionPreviewResult" aria-live="polite"></div>
 </section>
 <section id="rebecaReview" hidden><h2>Rebeca | Revisao de mercado</h2>
