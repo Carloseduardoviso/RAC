@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 229; registros extraidos: 3245.
+Documentos: 230; registros extraidos: 3250.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -613,6 +613,14 @@ Documentos: 229; registros extraidos: 3245.
 - L14: - GET /api/admin/organization/departments, politica RacWalletOwner, cache no-store, sem endpoint de mutacao. Schema antigo sem migration responde 503, nao apresenta cadastro falso vazio; apos migration no teste descartavel, administrador consulta departamentos e membros reais.
 - L16: - RED 404 anonimo por ausencia de rota. GREEN 5/5 testes HTTP/SQL incluindo credenciais, homologacao e politica temporal; teste atualizado 1/1 confirma 503 antes da migration e 200 depois (SQL descartavel). Node syntax check e testes WEB 2/2, proxy real em loopback e renderizacao VM, sem browser operacional. Logs stage08-departments-http-red2-20261222.log, stage08-departments-http-green-20261222.log, stage08-departments-http-schema-20261222.log, stage08-departments-web-20261222.log.
 - L17: - Integracao tecnica de leitura concluida; alteracoes autenticadas de departamentos, sincronizacao de supervisor e homologacao independente/operacional ainda pendentes. Nenhum deploy/migration operacional, ordens ou mudanca de risco.
+
+## [docs/ETAPA-08-16-18-DELEGACAO-AUTENTICADA.md](../docs/ETAPA-08-16-18-DELEGACAO-AUTENTICADA.md)
+
+- L1: # Etapa 08.16.18 - Preflight autenticado e vinculo de escopo
+- L5: - Exige identidade RacAgent unica, claims de ID e cargo coerentes com solicitante, capability coletiva existente, tres atores distintos, risco independente. TaskId e ScopeId GUIDs canonicos; tarefa Pending deve vincular exatamente solicitante, destinatario, descricao de revisao e memoria. Registro, papel, estado ativo, credencial nao revogada e lease de todos os participantes devem cobrir a expiracao; consulta serializavel sem mutacao.
+- L6: - Teste HTTP real em loopback, SQL descartavel, credenciais temporarias emitidas somente no teste e nao registradas em logs; endpoint exclusivo do teste. Rejeita anonimo, identidade diferente, escopo inexistente, prazo alem do lease e risco revogado; preflight consistente permite apenas submissao a revisao independente, GrantsPermission=false e TradingAuthorized=false. Tarefa permanece pendente, zero ordens.
+- L7: - RED classe inexistente; GREEN 32/32 Homologation, exit 0 (16,08 s). Inclui matriz de competencias, preflight, autenticacao, revogacao e homologacao de agentes. Logs stage08-delegation-red-20261222.log e stage08-delegation-green-20261222.log.
+- L8: - Entrega tecnica parcial: autenticacao e vinculo SQL comprovados. Persistencia de parecer independente, atribuicao efetiva com revalidacao e revogacao em runtime, ampliacao autorizada de competencias e homologacao operacional ainda pendentes. Sem deploy, migration operacional, ordem ou mudanca de risco.
 
 ## [docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md](../docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md)
 

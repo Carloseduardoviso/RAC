@@ -314,3 +314,6 @@ Criacao, cargos planejados livres, vinculacao/transferencia de metadados, fusao 
 
 ## 08.16.17/08.16.20 - Painel de departamentos somente leitura - 2026-12-22
 API administrativa autenticada GET, schema antigo 503, proxy GET e painel com texto seguro; HTTP/SQL 5/5 + 1/1 teste de schema, WEB 2/2. Evidencias [ETAPA-08-16-17-DEPARTAMENTOS.md](ETAPA-08-16-17-DEPARTAMENTOS.md). Proibida mutacao via API; alteracao autenticada e sincronizacao de supervisao ainda pendentes. Sem deploy, migration operacional ou ordens.
+
+## 08.16.18 - Preflight autenticado de delegacao - 2026-12-22
+Identidade RacAgent, tarefa, memoria, tres papeis segregados, leases/credenciais e prazo revalidados no SQL; recusa spoofing, escopo/fim invalido e revisor revogado. 32/32 testes Homologation, rota de teste isolada; nenhuma permissao nova ou aprovacao real. Evidencia [ETAPA-08-16-18-DELEGACAO-AUTENTICADA.md](ETAPA-08-16-18-DELEGACAO-AUTENTICADA.md). Persistencia/revisao independente e execucao ainda pendentes. Sem ordens ou deploy.
