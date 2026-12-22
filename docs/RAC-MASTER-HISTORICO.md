@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3118.
+Documentos: 216; registros extraidos: 3124.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -222,6 +222,15 @@ Documentos: 215; registros extraidos: 3118.
 - L26: - 03.16 - Monitoramento efetivo no ambiente local isolado: Prometheus e Blackbox ativos, dois alvos publicos coletados a cada 30s, 60 amostras brutas por alvo em 30 minutos, 120/120 respostas HTTP 200, sem lacunas maiores que 30,004 s. Media ping 0,571s; media consulta publica 1,497s; pico 2,802s. Regra de latencia esteve pending em uma consulta e retornou inactive depois; tres regras Binance saudaveis. Promtool aprovou dez regras; Alertmanager respondeu HTTP 200 no endpoint de prontidao (nenhuma notificacao externa disparada).
 - L27: - Novo verificador tools/Test-RacStage03Monitoring.ps1 consulta somente as APIs locais Prometheus/Alertmanager, confirma janela de amostras, gaps, status e saude das regras. Execucao positiva exit 0 (RAC_STAGE03_MONITORING_OK); negativa com porta local indisponivel exit 2; sintaxe aprovada.
 - L28: - Checklist tecnico da simulacao: 16/16. A Etapa 03 fica tecnicamente encerrada no ambiente local. Nao confundir carga sintetica com carga sustentada real de producao, nem declarar coordenacao global de IP entre multiplas instancias, garantia de disponibilidade ou homologacao financeira. O limite e process-local; integracoes distribuidas exigem futura coordenacao compartilhada, caso sejam autorizadas. Sem deployment, ordens, migrations operacionais ou alteracao dos limites.
+
+## [docs/ETAPA-04-DESENVOLVIMENTO.md](../docs/ETAPA-04-DESENVOLVIMENTO.md)
+
+- L1: # Etapa 04 - Motor PAPER: realizacao liquida de lucro
+- L5: ## 04.08 - Controle de realizacao de lucro - implementacao tecnica
+- L7: - Alvo de retorno liquido opcional pela configuracao Paper:MinimumNetProfitPct (ausente por padrao). Nao escolhe percentual nem liga estrategia; somente valor positivo previamente definido para simulacao. Nenhum valor percentual de teste representa recomendacao ou configuracao operacional.
+- L9: - Protecao: alvo opcional recusado se submissao Testnet for autorizada em codigo ou estado Testnet estiver habilitado. Nenhuma alteracao no executor, parametros de risco ou flags de operacao. Nenhuma migration exigida. Nao habilitar o alvo em ambiente operacional sem aprovacao e depois de homologacao de estrategia.
+- L10: - Testes: isolamento LocalDB com preco sintetico, alvo desativado preserva posicao, alvo habilitado realiza fill SELL exclusivamente virtual, caixa e PnL reconciliados, nenhum registro de ordem REAL/Testnet. Regressao Release: 73 aprovados, zero falhas, incluindo cinco testes novos e as suites PAPER/Testnet simuladas. Foi reproduzida e corrigida reentrada no mesmo ciclo (1 falha anterior).
+- L11: - Situacao: 04.08 implementada e testada tecnicamente. Etapa 04 permanece parcial (14/17 atividades do checklist tecnico historico). Ainda faltam 04.15 avaliacao de rentabilidade liquida independente, 04.16 homologacao de estrategias e 04.17 operacao PAPER sustentada com estrategias homologadas. Resultados sinteticos nao comprovam lucro futuro.
 
 ## [docs/ETAPA-06-ENCERRAMENTO.md](../docs/ETAPA-06-ENCERRAMENTO.md)
 

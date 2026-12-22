@@ -70,7 +70,8 @@ builder.Services.AddSingleton<RacPaperTradingService>(sp=>new RacPaperTradingSer
     builder.Configuration.GetValue<bool>("Paper:IndividualMemoryEnabled",false)
         ?new RacIndividualMemoryReader(sp.GetRequiredService<IDbContextFactory<RacDbContext>>())
         :null,
-    sp.GetRequiredService<RacPaperTraderHeartbeat>()));
+    sp.GetRequiredService<RacPaperTraderHeartbeat>(),
+    builder.Configuration.GetValue<decimal?>("Paper:MinimumNetProfitPct")));
 builder.Services.AddHostedService<RacPaperTradingWorker>();
 builder.Services.AddSingleton<RacPaperMonitoringService>();
 builder.Services.AddSingleton<RacSafetyMonitoringService>();

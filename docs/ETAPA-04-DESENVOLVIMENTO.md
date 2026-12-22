@@ -1,0 +1,11 @@
+# Etapa 04 - Motor PAPER: realizacao liquida de lucro
+
+Data: 2026-12-22. Escopo: 04.08 no checklist historico de 17 subetapas. Apenas simulacao local e SQL descartavel.
+
+## 04.08 - Controle de realizacao de lucro - implementacao tecnica
+- PaperProfitRealizationPolicy centraliza a contabilidade de saida virtual, incluindo slippage, taxa de entrada, taxa de saida, caixa recebido, resultado realizado e retorno liquido.
+- Alvo de retorno liquido opcional pela configuracao Paper:MinimumNetProfitPct (ausente por padrao). Nao escolhe percentual nem liga estrategia; somente valor positivo previamente definido para simulacao. Nenhum valor percentual de teste representa recomendacao ou configuracao operacional.
+- Stop ATR e saida observacional originais mantem precedencia. Ganho bruto insuficiente para cobrir custos nao dispara alvo. Saida por alvo impede reentrada no mesmo ativo/candle do ciclo, com auditoria BLOCKED_PROFIT_EXIT. O caixa e o fill PAPER continuam no mesmo checkpoint SQL atomico.
+- Protecao: alvo opcional recusado se submissao Testnet for autorizada em codigo ou estado Testnet estiver habilitado. Nenhuma alteracao no executor, parametros de risco ou flags de operacao. Nenhuma migration exigida. Nao habilitar o alvo em ambiente operacional sem aprovacao e depois de homologacao de estrategia.
+- Testes: isolamento LocalDB com preco sintetico, alvo desativado preserva posicao, alvo habilitado realiza fill SELL exclusivamente virtual, caixa e PnL reconciliados, nenhum registro de ordem REAL/Testnet. Regressao Release: 73 aprovados, zero falhas, incluindo cinco testes novos e as suites PAPER/Testnet simuladas. Foi reproduzida e corrigida reentrada no mesmo ciclo (1 falha anterior).
+- Situacao: 04.08 implementada e testada tecnicamente. Etapa 04 permanece parcial (14/17 atividades do checklist tecnico historico). Ainda faltam 04.15 avaliacao de rentabilidade liquida independente, 04.16 homologacao de estrategias e 04.17 operacao PAPER sustentada com estrategias homologadas. Resultados sinteticos nao comprovam lucro futuro.

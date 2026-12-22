@@ -16,10 +16,12 @@ public sealed class RacPaperTradingService(
     ILogger<RacPaperTradingService> logger,
     RacValidationChain? chain = null,
     RacIndividualMemoryReader? individualMemory = null,
-    RacPaperTraderHeartbeat? heartbeat = null)
+    RacPaperTraderHeartbeat? heartbeat = null,
+    decimal? minimumNetProfitPct = null)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly RacValidationChain _chain = chain ?? RacValidationChain.CreateDefault();
+    private readonly decimal? _minimumNetProfitPct = PaperProfitRealizationPolicy.ValidateTarget(minimumNetProfitPct);
     private static readonly System.Text.Json.JsonSerializerOptions ChainJson = new()
     {
         Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
@@ -73,7 +75,8 @@ public sealed class RacPaperTradingService(
                     maxDailyLossPct = PaperRisk.DailyLossLimitPct,
                     maxDrawdownPct = PaperRisk.MaxDrawdownPct,
                     reinvestmentPct = PaperRisk.ReinvestmentPercent,
-                    maxOpenPositions = PaperRisk.MaxOpenPositions
+                    maxOpenPositions = PaperRisk.MaxOpenPositions,
+                    minimumNetProfitPct = _minimumNetProfitPct
                 },
                 running = account.Running, riskLocked = account.RiskLocked,
                 account.RiskReason, account.CashBrl, account.LastEquityBrl,
@@ -96,6 +99,7 @@ public sealed class RacPaperTradingService(
             if (running && account.RiskLocked)
                 throw new InvalidOperationException(
                     "Carlos bloqueou a carteira virtual. É necessária revisão manual.");
+            if (running) await EnsureProfitTargetIsolationAsync(db, ct);
             account.Running = running;
             account.UpdatedUtc = DateTimeOffset.UtcNow;
             db.AuditEvents.Add(new AuditEvent
@@ -119,6 +123,7 @@ public sealed class RacPaperTradingService(
             await using var db = await factory.CreateDbContextAsync(ct);
             var account = await db.PaperAccounts.SingleAsync(x => x.Id == 1, ct);
             if (!account.Running || account.RiskLocked) return;
+            await EnsureProfitTargetIsolationAsync(db, ct);
             // Optional read-only per-symbol memory gate, before any public request or PAPER write.
             // An inactive trader or incorrect competency aborts the entire cycle.
             if (individualMemory is not null)
@@ -202,6 +207,7 @@ public sealed class RacPaperTradingService(
                 return;
             }
 
+            var profitExitedSymbols = new HashSet<string>(StringComparer.Ordinal);
             // Risk management of an open position precedes any new entry.
             foreach (var pos in positions.ToArray())
             {
@@ -212,27 +218,21 @@ public sealed class RacPaperTradingService(
                     RacStrategyEvaluator.LatestContiguous(groups[pos.Symbol]), now);
                 if (signal.Status != "READY")
                     throw new InvalidOperationException("Sinal de posição aberta inválido ou obsoleto.");
-                var exitReason = pos.LastPriceBrl <= pos.StopPriceBrl
-                    ? "ATR_STOP"
-                    : signal.Action == "SAIDA_OBSERVACIONAL" ? "SIGNAL_EXIT" : null;
-                if (exitReason is null) continue;
-                var sellPrice = pos.LastPriceBrl *
-                    (1m - PaperRisk.SlippagePercentPerSide / 100m);
-                var gross = pos.Quantity * sellPrice;
-                var fee = gross * PaperRisk.FeePercentPerSide / 100m;
-                var received = gross - fee;
-                account.CashBrl += received;
-                var realized = received - pos.Quantity * pos.EntryPriceBrl - pos.EntryFeeBrl;
+                var exit = PaperProfitRealizationPolicy.Evaluate(pos, signal.Action, _minimumNetProfitPct);
+                if (exit is null) continue;
+                account.CashBrl += exit.NetCashBrl;
+                if (exit.Reason == PaperProfitRealizationPolicy.ProfitTargetReason)
+                    profitExitedSymbols.Add(pos.Symbol);
                 db.PaperFills.Add(new PaperFill
                 {
-                    Symbol = pos.Symbol, Side = "SELL", Reason = exitReason,
-                    Quantity = pos.Quantity, PriceBrl = sellPrice, FeeBrl = fee,
-                    RealizedPnlBrl = realized, ExecutedUtc = now,
+                    Symbol = pos.Symbol, Side = "SELL", Reason = exit.Reason,
+                    Quantity = pos.Quantity, PriceBrl = exit.PriceBrl, FeeBrl = exit.FeeBrl,
+                    RealizedPnlBrl = exit.RealizedPnlBrl, ExecutedUtc = now,
                     SignalClosedUtc = closeUtc.Value
                 });
                 db.PaperPositions.Remove(pos);
                 positions.Remove(pos);
-                logger.LogInformation("Paper SELL {Symbol} by {Reason}", pos.Symbol, exitReason);
+                logger.LogInformation("Paper SELL {Symbol} by {Reason}", pos.Symbol, exit.Reason);
             }
 
             equity = account.CashBrl + positions.Sum(x => x.Quantity * x.LastPriceBrl);
@@ -263,7 +263,8 @@ public sealed class RacPaperTradingService(
                 // One auditable decision for each newly processed closed candle,
                 // even if a risk gate refuses a virtual entry. Never records
                 // claims of actual news analysis or real Binance execution.
-                var outcome = signal.Status != "READY" ? "BLOCKED_DATA" :
+                var outcome = profitExitedSymbols.Contains(symbol) ? "BLOCKED_PROFIT_EXIT" :
+                    signal.Status != "READY" ? "BLOCKED_DATA" :
                     signal.Action != "COMPRA_OBSERVACIONAL" ? "NO_ENTRY_SIGNAL" :
                     positions.Count >= PaperRisk.MaxOpenPositions ? "BLOCKED_MAX_POSITIONS" :
                     "ENTRY_EVALUATED";
@@ -275,12 +276,15 @@ public sealed class RacPaperTradingService(
                     Signal = signal.Action,
                     Outcome = outcome,
                     Actor = "Ana/Carlos",
-                    Reason = outcome == "BLOCKED_DATA"
-                        ? (signal.Note ?? "Dados públicos insuficientes.")
-                        : "Ana: sinal técnico; Carlos: limites fixos de risco; Rebeca: notícias ainda não integradas.",
+                    Reason = outcome == "BLOCKED_PROFIT_EXIT"
+                        ? "Saida por alvo liquido PAPER; nova entrada no mesmo candle bloqueada."
+                        : outcome == "BLOCKED_DATA"
+                            ? (signal.Note ?? "Dados públicos insuficientes.")
+                            : "Ana: sinal técnico; Carlos: limites fixos de risco; Rebeca: notícias ainda não integradas.",
                     PlacedRealOrder = false
                 });
-                if (signal.Status != "READY" || signal.Action != "COMPRA_OBSERVACIONAL")
+                if (profitExitedSymbols.Contains(symbol) ||
+                    signal.Status != "READY" || signal.Action != "COMPRA_OBSERVACIONAL")
                     continue;
 
                 // Clara: cadeia de validação da oportunidade. Em modo sombra apenas registra;
@@ -371,6 +375,14 @@ public sealed class RacPaperTradingService(
             if (!account.RiskLocked) heartbeat?.CommitSucceeded(evaluatedSymbols);
         }
         finally { _gate.Release(); }
+    }
+
+    private async Task EnsureProfitTargetIsolationAsync(RacDbContext db, CancellationToken ct)
+    {
+        if (_minimumNetProfitPct is null) return;
+        PaperProfitRealizationPolicy.EnsurePaperOnly(_minimumNetProfitPct,
+            TestnetExecutionPolicy.SubmissionExplicitlyAllowed,
+            await db.TestnetExecutionStates.AsNoTracking().AnyAsync(s => s.Enabled, ct));
     }
 
     public async Task HaltAsync(string reason, CancellationToken ct)
