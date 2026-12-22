@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RAC.Application;
 using RAC.Domain;
 
@@ -20,6 +21,16 @@ public sealed class RacOrganizationDrainReader(IDbContextFactory<RacDbContext> f
         ArgumentException.ThrowIfNullOrWhiteSpace(memberId);
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var result=await ReadWithinTransactionAsync(db,memberId,ct);
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
+    internal static async Task<Snapshot> ReadWithinTransactionAsync(RacDbContext db,string memberId,CancellationToken ct)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(memberId);
+        if(db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel!=System.Data.IsolationLevel.Serializable)
+            throw new InvalidOperationException("A serializable organization drain transaction is required.");
         var member=await db.OrganizationMembers.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==memberId,ct);
         if(member is null||member.Id!=memberId)throw new InvalidOperationException("Unknown organization member.");
         var tasks=await db.AgentTasks.AsNoTracking().CountAsync(x=>(x.Leader==memberId||x.Specialist==memberId)&&
@@ -39,7 +50,6 @@ public sealed class RacOrganizationDrainReader(IDbContextFactory<RacDbContext> f
         var decision=RacOrganizationDrainPolicy.Evaluate(memberId,member.Essential,tasks,open);
         if(direct>0&&decision.EligibleForReview)
             decision=new("DIRECT_REPORTS_REQUIRE_SUCCESSION",false,false);
-        await tx.CommitAsync(ct);
         return new(member.Id,member.State,tasks,open,direct,decision);
     }
 }
