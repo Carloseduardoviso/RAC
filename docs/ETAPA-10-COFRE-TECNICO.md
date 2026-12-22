@@ -18,3 +18,11 @@ Os testes locais utilizam bytes aleatorios descartaveis exclusivamente em direto
 ## Evidencia
 
 RED inicial: compilacao falhou por inexistencia de BrokerReadOnlyCredentialVault. GREEN final Release em Windows: 24 testes selecionados aprovados, zero falhas, zero skips, exit 0 (3 casos novos de cofre e 21 do incremento anterior). Build dos projetos dependentes concluido sem warnings novos. Os casos exercitam rejeicao PAPER, cifra sem trecho de payload, leitura, rejeicao de copia do blob entre contas, isolamento de provedor/ambiente, substituicao, revogacao local e descarte de memoria.
+
+## Hardening de caminhos (revisao posterior)
+
+A verificacao passou a percorrer cada componente existente da raiz ao arquivo, usando atributos sem chamar File.Exists em descendentes antes de validar seus pais. Reparse points em qualquer componente bloqueiam a operacao; IsConfigured retorna falso em caminho bloqueado ou inacessivel. Antes de criar diretorios, abrir envelope, substituir arquivo e limpar temporario, o caminho e examinado novamente. Caminhos UNC e de dispositivo nao sao aceitos; a configuracao deve indicar unidade local confiavel.
+
+Teste RED em Windows: 2 falhas observadas com junctions reais em diretorio temporario (raiz do cofre e ancestral intermediario), pois IsConfigured era verdadeiro em caminho redirecionado. GREEN final Release, -m:2: 26 testes selecionados aprovados, zero falhas, zero skips, exit 0. Os testes exercitam bloqueio de IsConfigured, Load, Save e RevokeLocal, preservacao do envelope de destino e ausencia de criacao atraves de ancestral redirecionado. Junctions temporarias sao removidas. Nenhuma ACL operacional foi alterada.
+
+As verificacoes de atributos reduzem o risco de redirecionamento persistente, mas nao sao uma garantia atomica contra corrida entre verificacao e abertura/rename. ACLs restritas e revisao da identidade do servico e diretorio continuam bloqueantes para uso operacional.

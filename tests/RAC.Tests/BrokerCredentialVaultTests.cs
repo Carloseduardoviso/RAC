@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using RAC.Domain;
 using RAC.Infrastructure;
 
@@ -76,6 +76,55 @@ public sealed class BrokerCredentialVaultTests
         }
         finally
         {
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Junction_in_vault_path_blocks_all_operations_before_access(bool nested)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var root = Path.Combine(Path.GetTempPath(), "RAC-BrokerVault-Test-" + Guid.NewGuid().ToString("N"));
+        var target = Path.Combine(root, "target");
+        var junction = Path.Combine(root, "junction");
+        Directory.CreateDirectory(target);
+        var account = new BrokerAccountScope(Guid.NewGuid(), "BINANCE", BrokerEnvironment.Testnet);
+        var payload = RandomNumberGenerator.GetBytes(32);
+        try
+        {
+            var physical = nested ? Path.Combine(target, "nested", "vault") : target;
+            var redirected = nested ? Path.Combine(junction, "nested", "vault") : junction;
+            var genuine = new BrokerReadOnlyCredentialVault(physical);
+            genuine.Save(account, payload);
+            var envelope = Assert.Single(Directory.GetFiles(physical));
+            var before = File.ReadAllBytes(envelope);
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                "cmd.exe", $"/d /c mklink /J \"{junction}\" \"{target}\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            }) ?? throw new InvalidOperationException("Cannot launch junction test.");
+            process.WaitForExit();
+            Assert.Equal(0, process.ExitCode);
+            Assert.True((File.GetAttributes(junction) & FileAttributes.ReparsePoint) != 0);
+
+            var blocked = new BrokerReadOnlyCredentialVault(redirected);
+            Assert.False(blocked.IsConfigured(account));
+            Assert.Throws<InvalidOperationException>(() => blocked.Load(account));
+            Assert.Throws<InvalidOperationException>(() => blocked.Save(account, [9, 8, 7]));
+            Assert.Throws<InvalidOperationException>(() => blocked.RevokeLocal(account));
+            Assert.Equal(before, File.ReadAllBytes(envelope));
+
+            var missing = new BrokerReadOnlyCredentialVault(Path.Combine(junction, "must-not-exist", "vault"));
+            Assert.False(missing.IsConfigured(account));
+            Assert.Throws<InvalidOperationException>(() => missing.Save(account, payload));
+            Assert.False(Directory.Exists(Path.Combine(target, "must-not-exist")));
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(payload);
+            if (Directory.Exists(junction)) Directory.Delete(junction);
             if (Directory.Exists(root)) Directory.Delete(root, true);
         }
     }
