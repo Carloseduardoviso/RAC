@@ -291,6 +291,7 @@ var app = builder.Build();
 app.UseRacSecurity();
 app.MapRacAuthentication();
 app.MapBrokerAccountMetadataEndpoints();
+app.MapRacPatrimonialSimulation();
 app.MapRacAgentAuthentication();
 app.MapProductionRiskPolicyEndpoints();
 RAC.Api.RacAnaAdvisoryEndpoints.MapRacAnaAdvisories(app);
