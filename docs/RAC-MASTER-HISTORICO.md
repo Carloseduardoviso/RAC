@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 222; registros extraidos: 3197.
+Documentos: 222; registros extraidos: 3200.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -261,12 +261,15 @@ Documentos: 222; registros extraidos: 3197.
 - L5: ## 05.14 - contrato externo Testnet verificado
 - L8: - Protecao adicionada em RacStage05SandboxLiveTests: destino fixo Testnet HTTPS, sem redirects, somente IDs da execucao, uma mutacao por ID, rejeicao de host real e cancel-all. Testes Debug do guard, MVP 1.2.1 e readiness: 28/28, exit 0.
 - L9: - Ensaio manual opt-in f4a833a0bc2b4be1: MARKET BUY e MARKET SELL BTCUSDT com saldo ficticio confirmados FILLED por consultas assinadas; uma LIMIT_MAKER propria cancelada, status CANCELED e zero quantidade executada nessa ordem. Limite de notional planejado por ordem: 20 USDT ficticios. Sem repeticao de POST e sem ordens reais. Teste 1/1 aprovado, EXIT 0.
-- L12: ## 05.15 e 05.16 - pendentes
-- L17: ## 06.19 - homologacao da execucao operacional dos seis especialistas no RAC isolado
-- L19: - Seis testes focados aprovados, exit 0, 20,44 s (Daniel: descoberta publica com 20 candidatos; Gabriel: matriz historica existente; Samuel: profundidade publica; Lucas: sondas publicas/Testnet; Rafael e Miguel: testes com carteira ficticia bloqueada em LocalDB descartavel).
-- L21: - Consulta SELECT agregada em 14:43 UTC contra RAC_Isolated, ultimos 75 minutos: todos os especialistas com tarefa concluida e parecer de mesma correlacao. Logs API confirmaram as mesmas quantidades:
-- L35: - Nao se presume homologacao de negociacao, credenciais individuais de todos os 21 agentes ou sessao autenticada de painel. Sao requisitos distintos de etapas posteriores. 06.19 comprovada para a operacao isolada autorizada; checklist historico 06: 19/19 nesse escopo, sem ativacao real.
-- L37: ## Etapa 07
+- L12: ## 05.15 - verificacao sustentada Testnet aprovada
+- L14: - Inicio 14:47:12 UTC e ultima amostra 15:17:58 UTC, 31/31 amostras read-only assinadas, 1847,4 segundos (30 min 47 s). BUY/SELL confirmados FILLED em todas; nenhuma mutacao/ordem adicional. STAGE05_SUSTAINED_READONLY_OK SAMPLES=31 MUTATIONS=0, teste 1/1 aprovado, SUSTAINED_EXIT=0.
+- L15: - Log %LOCALAPPDATA%/RAC-Viso-Audit/stage05-sustained-f4a833a0bc2b4be1.log. O teste mede estabilidade da conectividade, consulta e conciliacao externos do contrato ficticio, nao operacao continua nem alta frequencia de ordens pelo executor.
+- L17: ## 05.16 - encerramento tecnico aprovado no escopo Testnet ficticio isolado
+- L21: ## 06.19 - homologacao da execucao operacional dos seis especialistas no RAC isolado
+- L23: - Seis testes focados aprovados, exit 0, 20,44 s (Daniel: descoberta publica com 20 candidatos; Gabriel: matriz historica existente; Samuel: profundidade publica; Lucas: sondas publicas/Testnet; Rafael e Miguel: testes com carteira ficticia bloqueada em LocalDB descartavel).
+- L25: - Consulta SELECT agregada em 14:43 UTC contra RAC_Isolated, ultimos 75 minutos: todos os especialistas com tarefa concluida e parecer de mesma correlacao. Logs API confirmaram as mesmas quantidades:
+- L39: - Nao se presume homologacao de negociacao, credenciais individuais de todos os 21 agentes ou sessao autenticada de painel. Sao requisitos distintos de etapas posteriores. 06.19 comprovada para a operacao isolada autorizada; checklist historico 06: 19/19 nesse escopo, sem ativacao real.
+- L41: ## Etapa 07
 
 ## [docs/ETAPA-05-DESENVOLVIMENTO.md](../docs/ETAPA-05-DESENVOLVIMENTO.md)
 

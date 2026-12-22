@@ -9,10 +9,14 @@ Host DESKTOP-MI73RHO, branch main; Carlos autorizou expressamente ensaios com sa
 - Ensaio manual opt-in f4a833a0bc2b4be1: MARKET BUY e MARKET SELL BTCUSDT com saldo ficticio confirmados FILLED por consultas assinadas; uma LIMIT_MAKER propria cancelada, status CANCELED e zero quantidade executada nessa ordem. Limite de notional planejado por ordem: 20 USDT ficticios. Sem repeticao de POST e sem ordens reais. Teste 1/1 aprovado, EXIT 0.
 - Logs: %LOCALAPPDATA%/RAC-Viso-Audit/stage05-testnet-readonly-20261222.log, stage05-sandbox-guard-debug-20261222.log, stage05-sandbox-f4a833a0bc2b4be1.log.
 
-## 05.15 e 05.16 - pendentes
+## 05.15 - verificacao sustentada Testnet aprovada
 
-A verificacao sustentada read-only da mesma execucao iniciou as 14:47 UTC, com 31 amostras por 30 minutos, sem novas mutacoes, primeira amostra aprovada. Resultado final ainda nao observado. Esta verificacao nao aprova operacao continua de ordens pelo executor operacional. 05.16 requer aprovacao final do coordenador apos evidencias.
-Checklist 05: 14/16 no escopo de contrato externo isolado. Ordem operacional/Testnet do executor permanece bloqueada.
+- Inicio 14:47:12 UTC e ultima amostra 15:17:58 UTC, 31/31 amostras read-only assinadas, 1847,4 segundos (30 min 47 s). BUY/SELL confirmados FILLED em todas; nenhuma mutacao/ordem adicional. STAGE05_SUSTAINED_READONLY_OK SAMPLES=31 MUTATIONS=0, teste 1/1 aprovado, SUSTAINED_EXIT=0.
+- Log %LOCALAPPDATA%/RAC-Viso-Audit/stage05-sustained-f4a833a0bc2b4be1.log. O teste mede estabilidade da conectividade, consulta e conciliacao externos do contrato ficticio, nao operacao continua nem alta frequencia de ordens pelo executor.
+
+## 05.16 - encerramento tecnico aprovado no escopo Testnet ficticio isolado
+
+Carlos autorizou explicitamente compra/venda/cancelamento exclusivamente com saldo ficticio e delegou em 22/12 as decisoes tecnicas e testes necessarios. Com evidencias 05.14 e 05.15 aprovadas, registra-se aceite tecnico final no escopo de contrato Testnet isolado. Isto NAO e aprovacao independente de liberacao do executor operacional, alteracao de gate de codigo, implantacao, aprovacao de estrategia ou operacao com dinheiro real. Nao atribuir aprovacao humana independente inexistente; qualquer release operacional exigira seus proprios criterios e autorizacao. TestnetExecutionPolicy.SubmissionExplicitlyAllowed continua false e o health operacional SIMULACAO_LOCAL confirmou realOrdersEnabled=false/testnetOrderEnabled=false em 15:23 UTC. Checklist 05: 16/16 tecnico no escopo isolado aprovado.
 
 ## 06.19 - homologacao da execucao operacional dos seis especialistas no RAC isolado
 
