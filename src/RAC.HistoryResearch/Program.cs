@@ -27,6 +27,20 @@ if(args.Length==1 && args[0]=="--research-filter-comparison") return await Resea
 if(args.Length==1 && args[0]=="--research-experiment-ranking") return await ResearchExperimentRankingCli.RunAsync();
 if(args.Length==1 && args[0]=="--research-experiment-replay") return await ResearchExperimentCli.RunAsync();
 if(args.Length==1 && args[0]=="--research-experiment-filtered") return await ResearchExperimentCli.RunAsync(true);
+if(args.Length>0 && args[0]=="--research-experiment-catalog")
+{
+    try
+    {
+        var catalog=ResearchExperimentCatalog.Create(args.Length==1?null:args.Skip(1));
+        Console.WriteLine(JsonSerializer.Serialize(catalog));
+        return 0;
+    }
+    catch(ArgumentException)
+    {
+        Console.Error.WriteLine("Invalid research catalog universe. Use up to 20 unique uppercase USDT symbols.");
+        return 2;
+    }
+}
 if(args.Length==1 && args[0]=="--research-experiment-plan")
 {
     var plan=ResearchExperimentPlan.Build();

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 222; registros extraidos: 3204.
+Documentos: 223; registros extraidos: 3209.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -347,6 +347,14 @@ Documentos: 222; registros extraidos: 3204.
 - L30: - Teste RacStage07AcceleratedReplayLiveTests: seis ZIPs publicos anonimos e respectivos SHA256 validados, 260640 candles de um minuto, 12 replays (seis meses x custos normal e estresse). Mes real preservado; mapeamento para meses virtuais V2 exclusivamente em memoria para exercitar o classificador.
 - L33: - Release: 20/20 testes aprovados, exit 0, incluindo janela, gate, classificacao, arquivo, integridade e replay. O teste de software passou; a estrategia simulada foi rejeitada. Prova local SHA256 4F2F656AB31C15D5290694BEC8FF8182CB566ADC03BEF508E6233652CE7698C3, stage07-retrospective-20261222.log. Health SIMULACAO_LOCAL, ambas flags false.
 - L34: - Desenvolvimento e validacao funcional acelerada concluidos. A homologacao de rentabilidade independente original permanece pendente da coleta V2 real; o resultado retrospectivo negativo nao pode ser apresentado como aprovacao independente. Nao houve gravacao de evidencia prospectiva, ordem, ativacao de trading ou alteracao de risco. Coleta V2 preservada.
+
+## [docs/ETAPA-08-01-CATALOGO-EXPERIMENTOS.md](../docs/ETAPA-08-01-CATALOGO-EXPERIMENTOS.md)
+
+- L1: # Etapa 08.01 - Catalogo versionado de experimentos
+- L5: ## Entrega
+- L10: ## Evidencias verificadas
+- L11: - RED: teste novo falhou por ausencia da classe (CS0103/CS0246); GREEN: 21/21 testes Release aprovados (quatro novos, plano, identidade, engine, manifesto, digest e persistencia SQL temporaria). Build de todas as dependencias executado pelo dotnet test; exit 0. Log stage08-catalog-green-20261222.log. Regressao total separada iniciada, resultado ainda nao registrado neste incremento.
+- L14: - Proximo: 08.05 reproducao completa e verificacao dos resultados e hashes persistidos. 08.02-08.04 implementadas anteriormente, regressao focal aprovada; homologacoes externas/prospectivas nao inferidas.
 
 ## [docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md](../docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md)
 
