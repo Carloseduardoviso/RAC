@@ -76,6 +76,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacOrganizationEvaluationPolicy> OrganizationEvaluationPolicies => Set<RacOrganizationEvaluationPolicy>();
     public DbSet<RacOrganizationDemandEvaluation> OrganizationDemandEvaluations => Set<RacOrganizationDemandEvaluation>();
     public DbSet<RacOrganizationLeadershipDemandEvidence> OrganizationLeadershipDemandEvidence => Set<RacOrganizationLeadershipDemandEvidence>();
+    public DbSet<RacOrganizationLeadershipProposalEvidence> OrganizationLeadershipProposalEvidence => Set<RacOrganizationLeadershipProposalEvidence>();
     public DbSet<RacOrganizationComputeBudgetChange> OrganizationComputeBudgetChanges => Set<RacOrganizationComputeBudgetChange>();
     public DbSet<RacOrganizationComputeBudget> OrganizationComputeBudgets => Set<RacOrganizationComputeBudget>();
     public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
@@ -91,6 +92,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
         if(ChangeTracker.Entries<RacOrganizationTrainingAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Training assessment declarations are append-only.");
         if(ChangeTracker.Entries<RacOrganizationDepartmentEvent>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Department history is append-only.");
         if(ChangeTracker.Entries<RacOrganizationLeadershipDemandEvidence>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Leadership demand evidence is append-only.");
+        if(ChangeTracker.Entries<RacOrganizationLeadershipProposalEvidence>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Leadership proposal evidence is append-only.");
         if(ChangeTracker.Entries<RacOrganizationHumanApprovalRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Organization human approval declarations are append-only.");
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
@@ -108,6 +110,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
         if(ChangeTracker.Entries<RacOrganizationTrainingAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Training assessment declarations are append-only.");
         if(ChangeTracker.Entries<RacOrganizationDepartmentEvent>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Department history is append-only.");
         if(ChangeTracker.Entries<RacOrganizationLeadershipDemandEvidence>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Leadership demand evidence is append-only.");
+        if(ChangeTracker.Entries<RacOrganizationLeadershipProposalEvidence>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Leadership proposal evidence is append-only.");
         if(ChangeTracker.Entries<RacOrganizationHumanApprovalRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Organization human approval declarations are append-only.");
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
@@ -323,6 +326,23 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.Property(x=>x.EvidenceSha256).HasMaxLength(64).IsUnicode(false);
             e.Property(x=>x.EvidenceJson).IsRequired();
             e.HasIndex(x=>x.RecordedUtc);
+        });
+        model.Entity<RacOrganizationLeadershipProposalEvidence>(e=>{
+            e.ToTable("OrganizationLeadershipProposalEvidence",t=>{
+                t.HasTrigger("TR_OrganizationLeadershipProposalEvidence_AppendOnly");
+                t.HasCheckConstraint("CK_OrganizationLeadershipProposalEvidence_State","[State] COLLATE Latin1_General_100_BIN2 = 'PENDING_HOMOLOGATION' AND DATALENGTH([State]) = 20");
+                t.HasCheckConstraint("CK_OrganizationLeadershipProposalEvidence_Hash","DATALENGTH([ProposalSha256]) = 64 AND [ProposalSha256] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9A-F]%' AND DATALENGTH([DemandEvidenceSha256]) = 64 AND [DemandEvidenceSha256] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9A-F]%'");
+                t.HasCheckConstraint("CK_OrganizationLeadershipProposalEvidence_Json","ISJSON([EvidenceJson]) = 1");
+            });
+            e.HasKey(x=>x.ProposalSha256);
+            e.Property(x=>x.ProposalSha256).HasMaxLength(64).IsUnicode(false);
+            e.Property(x=>x.DemandEvidenceSha256).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.Property(x=>x.ProposedMemberId).HasMaxLength(80).IsRequired();
+            e.Property(x=>x.State).HasMaxLength(32).IsUnicode(false).IsRequired();
+            e.Property(x=>x.EvidenceJson).IsRequired();
+            e.HasOne<RacOrganizationLeadershipDemandEvidence>().WithMany()
+                .HasForeignKey(x=>x.DemandEvidenceSha256).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x=>new{x.ProposedMemberId,x.RecordedUtc});
         });
         model.Entity<RacOrganizationDepartment>(e=>{
             e.ToTable("OrganizationDepartments");

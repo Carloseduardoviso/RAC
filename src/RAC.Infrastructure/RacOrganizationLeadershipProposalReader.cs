@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RAC.Application;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -21,6 +22,16 @@ public sealed class RacOrganizationLeadershipProposalReader(IDbContextFactory<Ra
 
     public async Task<Proposal> ProposeAsync(Request request,CancellationToken ct)
     {
+        ValidateRequest(request);
+        await using var db=await factory.CreateDbContextAsync(ct);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var (proposal,_)=await ReadWithinTransactionAsync(db,request,ct);
+        await tx.CommitAsync(ct);
+        return proposal;
+    }
+
+    internal static void ValidateRequest(Request request)
+    {
         ArgumentNullException.ThrowIfNull(request);
         if(request.Id is not {Length:>8 and <=80}||!request.Id.StartsWith("virtual-",StringComparison.Ordinal)||
             request.Id.Any(c=>!(c is >= 'a' and <= 'z' or >= '0' and <= '9' or '-'))||
@@ -36,8 +47,14 @@ public sealed class RacOrganizationLeadershipProposalReader(IDbContextFactory<Ra
             request.DemandEvidenceSha256.Any(c=>!(c is >= 'A' and <= 'F' or >= '0' and <= '9')))
             throw new ArgumentException("Invalid canonical leadership proposal.",nameof(request));
 
-        await using var db=await factory.CreateDbContextAsync(ct);
-        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+    }
+
+    internal static async Task<(Proposal Proposal,string EvidenceJson)> ReadWithinTransactionAsync(
+        RacDbContext db,Request request,CancellationToken ct)
+    {
+        ValidateRequest(request);
+        if(db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel!=System.Data.IsolationLevel.Serializable)
+            throw new InvalidOperationException("A serializable leadership proposal transaction is required.");
         var (current,json)=await RacOrganizationLeadershipDemandReader.ReadWithinTransactionAsync(db,
             request.MaxDirectReports,request.MaxOutstandingTasks,ct);
         if(current.EvidenceSha256!=request.DemandEvidenceSha256)
@@ -61,12 +78,12 @@ public sealed class RacOrganizationLeadershipProposalReader(IDbContextFactory<Ra
             throw new InvalidOperationException("Proposed identity already registered.");
         members.Add(new RacOrganization.Agent(request.Id,request.Name,request.Role,request.ReportsTo));
         RacOrganizationHierarchy.Validate(members);
-        var digest=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new{
+        var bytes=JsonSerializer.SerializeToUtf8Bytes(new{
             Schema="RAC_LEADERSHIP_PROPOSAL_V1",Request=request,Department=department.Id,department.Name,department.RolesJson,
-            Supervisor=supervisor,State="PENDING_HOMOLOGATION"})));
+            Supervisor=supervisor,State="PENDING_HOMOLOGATION"});
+        var digest=Convert.ToHexString(SHA256.HashData(bytes));
         var result=new Proposal(request.Id,request.Name,request.Role,department.Id,request.ReportsTo,
             "PENDING_HOMOLOGATION",request.DemandEvidenceSha256,digest);
-        await tx.CommitAsync(ct);
-        return result;
+        return (result,System.Text.Encoding.UTF8.GetString(bytes));
     }
 }

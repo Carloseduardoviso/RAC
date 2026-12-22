@@ -1781,6 +1781,57 @@ namespace RAC.Infrastructure.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationLeadershipProposalEvidence", b =>
+                {
+                    b.Property<string>("ProposalSha256")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("DemandEvidenceSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("EvidenceJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProposedMemberId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.HasKey("ProposalSha256");
+
+                    b.HasIndex("DemandEvidenceSha256");
+
+                    b.HasIndex("ProposedMemberId", "RecordedUtc");
+
+                    b.ToTable("OrganizationLeadershipProposalEvidence", "rac", t =>
+                        {
+                            t.HasTrigger("TR_OrganizationLeadershipProposalEvidence_AppendOnly");
+
+                            t.HasCheckConstraint("CK_OrganizationLeadershipProposalEvidence_Hash", "DATALENGTH([ProposalSha256]) = 64 AND [ProposalSha256] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9A-F]%' AND DATALENGTH([DemandEvidenceSha256]) = 64 AND [DemandEvidenceSha256] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9A-F]%'");
+
+                            t.HasCheckConstraint("CK_OrganizationLeadershipProposalEvidence_Json", "ISJSON([EvidenceJson]) = 1");
+
+                            t.HasCheckConstraint("CK_OrganizationLeadershipProposalEvidence_State", "[State] COLLATE Latin1_General_100_BIN2 = 'PENDING_HOMOLOGATION' AND DATALENGTH([State]) = 20");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationLifecycle", b =>
                 {
                     b.Property<long>("Id")
@@ -3042,6 +3093,15 @@ namespace RAC.Infrastructure.Migrations
                     b.HasOne("RAC.Domain.RacUser", null)
                         .WithMany()
                         .HasForeignKey("SubmittedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacOrganizationLeadershipProposalEvidence", b =>
+                {
+                    b.HasOne("RAC.Domain.RacOrganizationLeadershipDemandEvidence", null)
+                        .WithMany()
+                        .HasForeignKey("DemandEvidenceSha256")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
