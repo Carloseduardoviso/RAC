@@ -1,0 +1,8 @@
+# Etapa 08.16.09/08.16.22 - Evidencia de drenagem SQL e protecao de posicoes
+
+2026-12-22. Leitor RacOrganizationDrainReader consulta em transacao serializavel o membro canonico, tarefas Pending/Running em que participa, subordinados e posicoes PAPER. Fundadores/essenciais protegidos, contas/ativos desconhecidos bloqueados, tarefas ou posicoes impedem desativacao, subordinados exigem sucessao. Resultado consultivo: DeactivationAuthorized=false, TradingAuthorized=false.
+
+- Falha de integracao detectada: cadastro historico armazena ativo base BTC, ledger PAPER armazena BTCUSDT. Helper RacOrganizationPaperAsset resolve somente simbolos suportados e canonicos. Corrigido tambem guard de transferencia departamental: exige conta PAPER unica e nenhuma posicao para o simbolo resolvido; ausencia de conta/ativo nao significa zero posicoes.
+- SQL descartavel: protege Carlos; Daniel com tarefa pendente bloqueado, tarefa concluida permite apenas revisao; market-btc sem conta bloqueado, posicao BTCUSDT detectada e bloqueia drenagem/transferencia; nenhuma ordem enviada, estado e posicao preservados.
+- RED classe inexistente; primeiro teste 15/16 falhou por mapeamento de ativo, corrigido. GREEN 16/16 Homologation, exit 0 (10,96 s), inclui politicas de sucessao e transferencias departamentais. Logs stage08-drain-red-20261222.log, stage08-drain-green-20261222.log, stage08-drain-retest-20261222.log.
+- Leitura/auditoria de drenagem tecnica comprovada. Drenagem efetiva, sucessao autorizada, historico de transferencias de supervisor e continuidade operacional ainda dependem de outros gates. Nenhuma ativacao, ordens, mudanca de risco, deploy ou migration operacional.

@@ -323,3 +323,6 @@ Identidade RacAgent, tarefa, memoria, tres papeis segregados, leases/credenciais
 
 ## 08.16.06 - Custodia de avaliacoes declaradas de treinamento - 2026-12-22
 Registro autenticado por conta RAC, plano/observacoes/hash vinculados, falhas preservadas, idempotencia, SQL append-only e downgrade protegido. Migration de codigo 20261222184309, 7/7 testes Homologation descartaveis. Evidencia [ETAPA-08-16-06-TREINAMENTO.md](ETAPA-08-16-06-TREINAMENTO.md). Declaracoes nao verificadas nao concedem ativacao, treinamento executado/parecer independente ainda pendentes. Sem operacoes financeiras.
+
+## 08.16.09/22 - Drenagem baseada em SQL, mapeamento seguro PAPER - 2026-12-22
+Leitura serializavel de tarefas e posicoes, bloqueio de lideres essenciais e dados ausentes. Detectada e corrigida divergencia BTC/BTCUSDT em drenagem e transferencia departamental. 16/16 testes Homologation; sem deativacao/negociacao. Evidencia [ETAPA-08-16-22-DRENAGEM-SQL.md](ETAPA-08-16-22-DRENAGEM-SQL.md). Suite geral Release separada anterior: 1413 total, 1396 aprovados, 2 falhas (ProductionRiskPolicyHttpHomologationTests e RacImprovementSqlAuditTests, HTTP 405 esperado/403 recebido), 15 ignorados, exit 1. Carlos autorizou avancar etapas 08/10 em paralelo com worktrees isoladas e commits locais. Sem deploy ou migration operacional.

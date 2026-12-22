@@ -51,8 +51,9 @@ public sealed class RacOrganizationDepartmentStore(IDbContextFactory<RacDbContex
             if(assignment?.DepartmentId!=expectedDepartmentId)throw new InvalidOperationException("Department assignment changed.");
             if(await db.AgentTasks.AnyAsync(x=>(x.Leader==memberId||x.Specialist==memberId)&&(x.Status=="Pending"||x.Status=="Running"),ct))
                 throw new InvalidOperationException("Outstanding tasks must be drained.");
-            if(member.Role=="PAPER_TRADING" && (string.IsNullOrEmpty(member.Asset)||
-               await db.PaperPositions.AnyAsync(x=>x.Symbol==member.Asset,ct)))
+            var paperSymbol=RacOrganizationPaperAsset.Resolve(member.Asset);
+            if(member.Role=="PAPER_TRADING" && (paperSymbol is null||await db.PaperAccounts.AsNoTracking().CountAsync(ct)!=1||
+               await db.PaperPositions.AnyAsync(x=>x.Symbol==paperSymbol,ct)))
                 throw new InvalidOperationException("Open or unknown PAPER positions block transfer.");
             if(assignment is null)db.OrganizationDepartmentAssignments.Add(new RacOrganizationDepartmentAssignment{MemberId=memberId,DepartmentId=departmentId});
             else assignment.DepartmentId=departmentId;

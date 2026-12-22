@@ -30,7 +30,12 @@ public sealed class RacOrganizationDepartmentStoreSqlTests
             await Assert.ThrowsAsync<InvalidOperationException>(()=>store.CreateAsync("research-a","Conflicting",["MARKET_DISCOVERY"],default));
             Assert.True(await store.CreateAsync("research-b","Research B",["MARKET_DISCOVERY","QUANTITATIVE_RESEARCH"],default));
             Assert.True(await store.CreateAsync("risk-a","Risk A",["AUDIT"],default));
-            Assert.True(await store.CreateAsync("new-role-dept","New role",["FUTURE_COMPETENCY"],default));
+            Assert.True(await store.CreateAsync("new-role-dept","New role",["FUTURE_COMPETENCY","PAPER_TRADING"],default));
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>store.AssignAsync("market-btc","new-role-dept",null,default));
+            db.PaperAccounts.Add(new PaperAccount{Id=1,Running=false});
+            db.PaperPositions.Add(new PaperPosition{Symbol="BTCUSDT",Quantity=1m,EntryPriceBrl=10m,LastPriceBrl=10m});
+            await db.SaveChangesAsync();
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>store.AssignAsync("market-btc","new-role-dept",null,default));
             Assert.True(await store.AssignAsync("daniel","research-a",null,default));
             Assert.False(await store.AssignAsync("daniel","research-a",null,default));
             await Assert.ThrowsAsync<InvalidOperationException>(()=>store.AssignAsync("daniel","risk-a","research-a",default));

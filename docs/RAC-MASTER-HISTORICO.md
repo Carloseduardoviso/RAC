@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 231; registros extraidos: 3259.
+Documentos: 232; registros extraidos: 3262.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -633,6 +633,12 @@ Documentos: 231; registros extraidos: 3259.
 - L6: - Teste HTTP real em loopback, SQL descartavel, credenciais temporarias emitidas somente no teste e nao registradas em logs; endpoint exclusivo do teste. Rejeita anonimo, identidade diferente, escopo inexistente, prazo alem do lease e risco revogado; preflight consistente permite apenas submissao a revisao independente, GrantsPermission=false e TradingAuthorized=false. Tarefa permanece pendente, zero ordens.
 - L7: - RED classe inexistente; GREEN 32/32 Homologation, exit 0 (16,08 s). Inclui matriz de competencias, preflight, autenticacao, revogacao e homologacao de agentes. Logs stage08-delegation-red-20261222.log e stage08-delegation-green-20261222.log.
 - L8: - Entrega tecnica parcial: autenticacao e vinculo SQL comprovados. Persistencia de parecer independente, atribuicao efetiva com revalidacao e revogacao em runtime, ampliacao autorizada de competencias e homologacao operacional ainda pendentes. Sem deploy, migration operacional, ordem ou mudanca de risco.
+
+## [docs/ETAPA-08-16-22-DRENAGEM-SQL.md](../docs/ETAPA-08-16-22-DRENAGEM-SQL.md)
+
+- L1: # Etapa 08.16.09/08.16.22 - Evidencia de drenagem SQL e protecao de posicoes
+- L6: - SQL descartavel: protege Carlos; Daniel com tarefa pendente bloqueado, tarefa concluida permite apenas revisao; market-btc sem conta bloqueado, posicao BTCUSDT detectada e bloqueia drenagem/transferencia; nenhuma ordem enviada, estado e posicao preservados.
+- L7: - RED classe inexistente; primeiro teste 15/16 falhou por mapeamento de ativo, corrigido. GREEN 16/16 Homologation, exit 0 (10,96 s), inclui politicas de sucessao e transferencias departamentais. Logs stage08-drain-red-20261222.log, stage08-drain-green-20261222.log, stage08-drain-retest-20261222.log.
 
 ## [docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md](../docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md)
 
