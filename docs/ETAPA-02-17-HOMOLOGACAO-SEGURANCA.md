@@ -325,3 +325,6 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 ## Recuperacao sintetica de chaves - 2026-12-22
 - Processo 29388, exit 0, 63.02s: SYNTHETIC_KEY_RECOVERY_OK, WRONG_PASSWORD_REJECTED, OVERWRITE_REJECTED, SYNTHETIC_CLEANUP_OK. Exportacao e restauracao com perfis temporarios, verificacao SHA256 de arquivo sintetico, sem alteracao de chaves operacionais.
 - Custodia independente e recuperacao em outro host ainda pendentes.
+
+## Rejeicao de adulteracao criptografica - 2026-12-22
+- Processo 35196, exit 0, 61.96s: REJECTED_header, REJECTED_kdf, REJECTED_truncated, REJECTED_cipher, REJECTED_tag, SYNTHETIC_TAMPER_CLEANUP_OK. Cinco casos negativos aprovados, sem criacao de chave de destino ou alteracao operacional.
