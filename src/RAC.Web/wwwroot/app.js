@@ -380,6 +380,7 @@ function showSession(session) {
   canReview = !!session?.canReview;
   canViewWallet = !!session?.canViewWallet;
   $('agentAdminLink').hidden = !authenticated || !canViewWallet;
+  if ($('brokerAdminLink')) $('brokerAdminLink').hidden = !authenticated || !canViewWallet;
   $('walletPanel').hidden = !authenticated || !canViewWallet;
   $('portfolioPanel').hidden = !authenticated || !canViewWallet;
   $('activityPanel').hidden = !authenticated || !canViewWallet;

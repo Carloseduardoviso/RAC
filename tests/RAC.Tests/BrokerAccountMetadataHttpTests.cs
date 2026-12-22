@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Sockets;
+using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
@@ -168,12 +170,96 @@ public sealed class BrokerAccountMetadataHttpTests
                 Assert.Equal(2,await db.BrokerAccountMetadata.AsNoTracking().CountAsync(x=>x.OwnerId==ownerA));
                 Assert.Equal(1,await db.BrokerAccountMetadata.AsNoTracking().CountAsync(x=>x.OwnerId==ownerB));
                 Assert.Equal(4,await db.BrokerAccountMetadataEvents.CountAsync());
+                await ThroughWebProxy(app,password);
+                Assert.Equal(4,await db.BrokerAccountMetadata.AsNoTracking().CountAsync());
+                Assert.Equal(3,await db.BrokerAccountMetadata.AsNoTracking().CountAsync(x=>x.OwnerId==ownerA));
+                Assert.Equal(6,await db.BrokerAccountMetadataEvents.CountAsync());
                 Assert.Equal(0,await db.TestnetOrders.CountAsync());
                 Assert.Equal(0,handler.Calls);
             }
             finally{await app.StopAsync();}
         }
         finally{await db.Database.EnsureDeletedAsync();}
+    }
+
+    // Real built RAC.Web process; its only backend is the explicit loopback
+    // API fixture above (whose DbContext uses disposable LocalDB).
+    private static async Task ThroughWebProxy(WebApplication api,string password)
+    {
+        var webRoot=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
+            "..","..","..","..","..","src","RAC.Web"));
+        var configuration=new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+        var dll=Path.Combine(webRoot,"bin",configuration,"net10.0","RAC.Web.dll");
+        Assert.True(File.Exists(dll),"Expected RAC.Web build output.");
+        var reserve=new TcpListener(IPAddress.Loopback,0);
+        reserve.Start();var port=((IPEndPoint)reserve.LocalEndpoint).Port;reserve.Stop();
+        var url="http://127.0.0.1:"+port;
+        var info=new ProcessStartInfo("dotnet")
+        {
+            WorkingDirectory=webRoot,UseShellExecute=false,CreateNoWindow=true,
+            RedirectStandardOutput=true,RedirectStandardError=true
+        };
+        info.ArgumentList.Add(dll);info.ArgumentList.Add("--urls");info.ArgumentList.Add(url);
+        info.Environment["RacApi__BaseUrl"]=api.Urls.Single();
+        info.Environment["ASPNETCORE_URLS"]=url;
+        info.Environment["ASPNETCORE_ENVIRONMENT"]="Development";
+        info.Environment.Remove("RAC_SQLSERVER_CONNECTION_FILE");
+        info.Environment.Remove("RAC_SQLSERVER_CONNECTION");
+        using var web=Process.Start(info)??throw new InvalidOperationException("Cannot start loopback Web fixture.");
+        web.BeginOutputReadLine();web.BeginErrorReadLine();
+        try
+        {
+            using var client=new HttpClient(new HttpClientHandler{UseCookies=true,AllowAutoRedirect=false})
+                {BaseAddress=new Uri(url)};
+            var ready=false;
+            for(var i=0;i<120&&!web.HasExited;i++)
+            {
+                try
+                {
+                    using var page=await client.GetAsync("/broker-admin.html");
+                    if(page.IsSuccessStatusCode){ready=true;break;}
+                }
+                catch(HttpRequestException){}
+                await Task.Delay(150);
+            }
+            Assert.True(ready,"Metadata UI not served by loopback Web fixture.");
+            const string path="/api/admin/broker-accounts";
+            using(var denied=await client.GetAsync(path)) Assert.Equal(HttpStatusCode.Unauthorized,denied.StatusCode);
+            client.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader,"1");
+            await Login(client,"operator",password);
+            using(var denied=await client.GetAsync(path)) Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
+            await Login(client,"owner-a",password);
+            using(var denied=await client.GetAsync(path+"?ownerId=spoof")) Assert.Equal(HttpStatusCode.NotFound,denied.StatusCode);
+            Guid account;string version;
+            using(var created=await client.PostAsJsonAsync(path,new
+            {provider="BINANCE",environment="PAPER",displayName="Proxy fixture",referenceCurrency="BRL"}))
+            {
+                Assert.Equal(HttpStatusCode.Created,created.StatusCode);
+                Assert.True(created.Headers.CacheControl!.NoStore);
+                using var json=JsonDocument.Parse(await created.Content.ReadAsStringAsync());
+                account=json.RootElement.GetProperty("accountId").GetGuid();
+                version=json.RootElement.GetProperty("version").GetString()!;
+            }
+            var route=path+"/"+account+"/BINANCE/PAPER";
+            var update=new{displayName="Proxy edited",referenceCurrency="BRL",state="PAPER_PUBLIC_READ_ENABLED",version};
+            client.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
+            using(var denied=await client.PutAsJsonAsync(route,update)) Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
+            client.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader,"1");
+            using(var denied=await client.PutAsJsonAsync("/api/admin/agents",update)) Assert.Equal(HttpStatusCode.NotFound,denied.StatusCode);
+            using(var edited=await client.PutAsJsonAsync(route,update))
+            {
+                Assert.Equal(HttpStatusCode.OK,edited.StatusCode);
+                Assert.True(edited.Headers.CacheControl!.NoStore);
+                using var json=JsonDocument.Parse(await edited.Content.ReadAsStringAsync());
+                Assert.False(json.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+            }
+            using(var stale=await client.PutAsJsonAsync(route,update)) Assert.Equal(HttpStatusCode.Conflict,stale.StatusCode);
+        }
+        finally
+        {
+            if(!web.HasExited) web.Kill(entireProcessTree:true);
+            await web.WaitForExitAsync();
+        }
     }
 
     private static HttpClient Client(WebApplication app)

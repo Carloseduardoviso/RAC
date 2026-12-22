@@ -51,7 +51,7 @@ var postRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     "/api/testnet/execution/start", "/api/testnet/execution/pause", "/api/testnet/execution/emergency"
 };
 
-app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext context, IHttpClientFactory factory) =>
+app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpContext context, IHttpClientFactory factory) =>
 {
     var path = context.Request.Path.Value ?? "";
     var validSymbolPath = path.StartsWith("/api/binance/testnet/symbol/", StringComparison.OrdinalIgnoreCase) &&
@@ -121,10 +121,25 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
          path.Split('/')[3].Equals("carlos", StringComparison.OrdinalIgnoreCase)) &&
         path.Split('/')[4].Equals("credentials", StringComparison.OrdinalIgnoreCase) &&
         Guid.TryParseExact(path.Split('/')[5], "D", out var credentialId) && credentialId != Guid.Empty;
+    // Broker metadata requires an exact, unescaped path and no query parameters.
+    // PUT is permitted for this item shape only, never another API route.
+    var brokerPathIsLiteral = !context.Request.QueryString.HasValue &&
+        string.Equals(context.Features.Get<IHttpRequestFeature>()?.RawTarget,path,StringComparison.Ordinal);
+    var brokerRoot = brokerPathIsLiteral && path == "/api/admin/broker-accounts";
+    var brokerProviders = brokerPathIsLiteral && path == "/api/admin/broker-accounts/providers";
+    var brokerSegments = path.Split('/');
+    var brokerItem = brokerPathIsLiteral && brokerSegments.Length == 7 &&
+        brokerSegments[0] == "" && brokerSegments[1] == "api" && brokerSegments[2] == "admin" &&
+        brokerSegments[3] == "broker-accounts" &&
+        brokerSegments[4].Length == 36 && Guid.TryParseExact(brokerSegments[4],"D",out var brokerId) && brokerId != Guid.Empty &&
+        brokerSegments[5].Length is >= 2 and <= 32 && brokerSegments[5][0] is >= 'A' and <= 'Z' &&
+        brokerSegments[5].All(c=>c is >= 'A' and <= 'Z' or >= '0' and <= '9' or '_') &&
+        brokerSegments[6] is "PAPER" or "TESTNET" or "REAL";
     var permitted = HttpMethods.IsGet(context.Request.Method)
-        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead
+        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem
         : HttpMethods.IsPost(context.Request.Method)
-            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision
+            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision || brokerRoot
+            : HttpMethods.IsPut(context.Request.Method) ? brokerItem
             : HttpMethods.IsDelete(context.Request.Method) && agentCredentialRevoke;
     if (!permitted) return Results.NotFound();
 
@@ -150,7 +165,7 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
     if (HttpMethods.IsDelete(context.Request.Method))
         request.Headers.TryAddWithoutValidation("X-RAC-CSRF", "1");
 
-    if (HttpMethods.IsPost(context.Request.Method))
+    if (HttpMethods.IsPost(context.Request.Method) || HttpMethods.IsPut(context.Request.Method))
     {
         var requestLimit = improvementPath && improvementSegments[4] == "evidence-integrity" ?
             1_500_000 : 16_384;
@@ -160,7 +175,8 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE"], async (HttpContext co
             return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
         if (!context.Request.HasJsonContentType())
             return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
-        if (context.Request.Headers["X-RAC-CSRF"] != "1")
+        var csrf = context.Request.Headers["X-RAC-CSRF"];
+        if (csrf.Count != 1 || !string.Equals(csrf[0],"1",StringComparison.Ordinal))
             return Results.StatusCode(StatusCodes.Status403Forbidden);
         request.Headers.TryAddWithoutValidation("X-RAC-CSRF", "1");
         request.Content = new StreamContent(context.Request.Body);
