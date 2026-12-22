@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 218; registros extraidos: 3154.
+Documentos: 219; registros extraidos: 3162.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -204,6 +204,8 @@ Documentos: 218; registros extraidos: 3154.
 - L309: - Processo 32500: certificado SQL operacional valido ate 21/12/2027, cadeia e hostname sql aprovados, validade superior a 30 dias.
 - L310: - Processo 27124: emissao de dois certificados sinteticos distintos pela mesma CA sintetica, verificacao de cadeia e hostname, validade minima de 30 dias e limpeza do diretorio temporario aprovadas. SYNTHETIC_RENEWAL_OK e SYNTHETIC_CLEANUP_OK.
 - L311: - Ensaio criptografico apenas; troca operacional, teste de reconexao e rollback e custodia independente permanecem pendentes. Nenhum certificado operacional alterado.
+- L313: ## Reconexao e rollback TLS isolados - 2026-12-22
+- L315: - Ensaio em SQL descartavel com CA sintetica e cliente RAC real. Troca operacional e custodia independente nao comprovadas. Nenhuma ordem real.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -275,6 +277,15 @@ Documentos: 218; registros extraidos: 3154.
 - L12: ## Limites da homologacao
 - L15: - Endpoint de publicacao depende de servico opcional. Revisao local em 2026-12-19: quando o publicador ou monitor nao esta registrado, requisicao autorizada e valida retorna HTTP 503; acesso anonimo retorna 401 e usuario sem papel retorna 403. Testes HTTP e de registro focados: 13 aprovados. Implantacao e homologacao operacional permanecem pendentes.
 - L18: ## Etapa 07 - selecao dinamica em pesquisa
+
+## [docs/ETAPA-07-DESENVOLVIMENTO.md](../docs/ETAPA-07-DESENVOLVIMENTO.md)
+
+- L1: # Etapa 07 - desenvolvimento tecnico da pesquisa dinamica
+- L28: ## Evidencias atuais
+- L30: - 90/90 testes direcionados Release, zero falhas, exit 0; 1,3319 minutos de testes (aprox. 80 s).
+- L32: - Escala sintetica: 20 ativos, 5.299.200 candles, 480 configuracoes (24 por ativo), 2.880 resultados mensais, 29,74 s no teste. Os valores de memoria do processo inteiro nao isolam a memoria deste teste.
+- L33: - Classes selecionadas: DanielBinanceMarketParserTests, DanielBinancePublicClientTests, DanielCandidateRankingTests, DanielDiscoveryStoreSqlTests, DanielMarketDiscoveryTests, DanielResearchEvidenceTests, DanielResearchSnapshotTests, DanielTaskExecutorSqlTests, GabrielCompleteHistoricalMatrixTests, GabrielDiscoveryEvidenceReaderTests, GabrielDiscoveryResearchTests, GabrielDynamicHistoricalRegistrationTests, GabrielDynamicHistoricalSourceTests, GabrielExperimentMatrixTests, GabrielHistoricalArchiveReaderTests, GabrielHistoricalMatrixBuilderTests, GabrielPublicArchiveClientTests, GabrielResearchLeaseTests, GabrielResearchMessageTests, GabrielResearchReporterSqlTests, GabrielStrategyRankingTests, RebecaDanielReportReviewTests, RebecaDynamicEvidenceLinkTests, RebecaGabrielReportReviewTests, RacDynamicCollectiveSqlTests. Filtro excluiu explicitamente FullyQualifiedName!~Live; nenhum teste de rede real incluído.
+- L37: ## Resultado
 
 ## [docs/ETAPA-07-ENCERRAMENTO.md](../docs/ETAPA-07-ENCERRAMENTO.md)
 
