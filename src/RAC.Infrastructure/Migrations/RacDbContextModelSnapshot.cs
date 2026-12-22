@@ -3435,6 +3435,77 @@ namespace RAC.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RAC.Infrastructure.RacInstrumentArchiveRecord", b =>
+                {
+                    b.Property<long>("ReceiptId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ReceiptId"));
+
+                    b.Property<DateTimeOffset>("AvailableUtc")
+                        .HasColumnType("datetimeoffset(7)");
+
+                    b.Property<string>("Market")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset(7)")
+                        .HasDefaultValueSql("TODATETIMEOFFSET(SYSUTCDATETIME(), '+00:00')", "DF_InstrumentRevisions_RecordedUtc");
+
+                    b.Property<string>("RevisionJson")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("RevisionSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .IsFixedLength()
+                        .HasColumnType("char(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ReceiptId")
+                        .HasName("PK_InstrumentRevisions");
+
+                    b.HasAlternateKey("RevisionSha256")
+                        .HasName("UQ_InstrumentRevisions_Digest");
+
+                    b.HasIndex("AvailableUtc", "ReceiptId")
+                        .HasDatabaseName("IX_InstrumentRevisions_AvailableReceipt");
+
+                    b.ToTable("InstrumentRevisions", "rac_catalog", t =>
+                        {
+                            t.HasTrigger("TR_InstrumentRevisions_AppendOnly");
+
+                            t.HasCheckConstraint("CK_InstrumentRevisions_Digest", "[RevisionSha256] NOT LIKE '%[^0-9A-F]%'");
+
+                            t.HasCheckConstraint("CK_InstrumentRevisions_Json", "ISJSON([RevisionJson]) = 1");
+
+                            t.HasCheckConstraint("CK_InstrumentRevisions_MarketSymbol", "LEN([Market]) > 0 AND LEN([Symbol]) > 0");
+
+                            t.HasCheckConstraint("CK_InstrumentRevisions_UTC", "DATEPART(TZOFFSET, [AvailableUtc]) = 0 AND DATEPART(TZOFFSET, [RecordedUtc]) = 0 AND [RecordedUtc] >= [AvailableUtc]");
+
+                            t.HasCheckConstraint("CK_InstrumentRevisions_Version", "[Version] > 0");
+                        });
+                });
+
 #pragma warning restore 612, 618
         }
     }
