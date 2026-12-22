@@ -309,3 +309,7 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 - Processo 32500: certificado SQL operacional valido ate 21/12/2027, cadeia e hostname sql aprovados, validade superior a 30 dias.
 - Processo 27124: emissao de dois certificados sinteticos distintos pela mesma CA sintetica, verificacao de cadeia e hostname, validade minima de 30 dias e limpeza do diretorio temporario aprovadas. SYNTHETIC_RENEWAL_OK e SYNTHETIC_CLEANUP_OK.
 - Ensaio criptografico apenas; troca operacional, teste de reconexao e rollback e custodia independente permanecem pendentes. Nenhum certificado operacional alterado.
+
+## Reconexao e rollback TLS isolados - 2026-12-22
+- Processo 24808, exit 0, 52.27s: RENEWED_SQL_RECONNECT_OK, SQL_CERT_ROLLBACK_OK, RAC_SQLCLIENT_UNTRUSTED_CA_REJECTED, RAC_SQLCLIENT_EXCESS_PRIVILEGE_REJECTED, DISPOSABLE_CLEANUP_COMPLETED e TLS_DRILL_OK.
+- Ensaio em SQL descartavel com CA sintetica e cliente RAC real. Troca operacional e custodia independente nao comprovadas. Nenhuma ordem real.
