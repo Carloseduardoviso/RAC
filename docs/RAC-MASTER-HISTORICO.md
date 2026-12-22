@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 267; registros extraidos: 3506.
+Documentos: 281; registros extraidos: 3602.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -732,6 +732,15 @@ Documentos: 267; registros extraidos: 3506.
 - L1: # Etapa 08.16.09/08.16.22 - Evidencia de drenagem SQL e protecao de posicoes
 - L6: - SQL descartavel: protege Carlos; Daniel com tarefa pendente bloqueado, tarefa concluida permite apenas revisao; market-btc sem conta bloqueado, posicao BTCUSDT detectada e bloqueia drenagem/transferencia; nenhuma ordem enviada, estado e posicao preservados.
 - L7: - RED classe inexistente; primeiro teste 15/16 falhou por mapeamento de ativo, corrigido. GREEN 16/16 Homologation, exit 0 (10,96 s), inclui politicas de sucessao e transferencias departamentais. Logs stage08-drain-red-20261222.log, stage08-drain-green-20261222.log, stage08-drain-retest-20261222.log.
+
+## [docs/ETAPA-08-16-22-SUCESSAO-SQL.md](../docs/ETAPA-08-16-22-SUCESSAO-SQL.md)
+
+- L1: # Etapa 08.16.22/20 - proposta consultiva de sucessao vinculada ao SQL
+- L11: ## Evidencias
+- L13: - RED Release: teste escrito antes da implementacao, CS0246 por RacOrganizationSuccessionReader ausente, DOTNET_EXIT=1; log stage08-succession-red-20261222.log.
+- L14: - GREEN teste SQL isolado serial: 1/1 aprovado, zero falha/ignorado, exit0 (17,95s, caso 13s). Compilacao dependentes e testes concluida. Sucessor PENDING, role divergente, fundador, identidade igual e grafo descendente/ciclo rejeitados. Proposta estrutural valida reatribui simbolicamente um filho, continua CONTINUITY_EVIDENCE_REQUIRED; hash reproduzido. Declaracao negativa de treinamento vinculada ao plano atual incrementa contagem, status RETRAINING_REQUIRED, altera hash e nao homologa. Tarefa pendente e posicao PAPER aberta bloqueiam, hash atualizado. Estado, ReportsTo, credenciais e reservas preservados, zero ordens. Banco descartado no finally. Log stage08-succession-green-20261222.log.
+- L15: - Regressao separada Release --no-build: 15/15 aprovados, zero falhas/ignorados, exit0 (11,90s), inclui API interna de leitura de drenagem SQL existente, SuccessionPolicy, DrainPolicy e TransferPolicy. Log stage08-succession-regression-20261222.log. Sem regressao integral neste ciclo para evitar conflito de recursos; consolidada pendente.
+- L16: - Incremento tecnico consultivo de sucessao SQL confirmado. Persistencia autentica de memoria/treinamento, revisao independente, sucessao de papel executada sob autorizacao, reativacao/desativacao operacional, auditoria da transicao e homologacao final continuam pendentes. Nao marcar 08.16.22/20 integralmente concluida.
 
 ## [docs/ETAPA-08-16-23-CICLO-INTEGRADO-ISOLADO.md](../docs/ETAPA-08-16-23-CICLO-INTEGRADO-ISOLADO.md)
 
@@ -1599,6 +1608,20 @@ Documentos: 267; registros extraidos: 3506.
 - L17: - LocalDB exclusivo descartavel: fixture com quatro tarefas (Pending/Running/Completed/Failed) e um membro pendente adicional; fonte retornou 2 tarefas em aberto, 21 membros nao pendentes +1 pendente; hash estavel apos repeticao, rota invalida rejeitada, nenhuma nova ordem. Banco descartado na finalizacao do teste.
 - L18: - Suite integral nao executada nesta frente por coordenacao de CPU; integracao/revisao geral ainda pendentes. Nenhum ambiente operacional, push, deploy ou alteracao de risco.
 
+## [docs/ETAPA-17-25-26-PLANEJAMENTO-CARGA.md](../docs/ETAPA-17-25-26-PLANEJAMENTO-CARGA.md)
+
+- L1: # Etapa 17.25/17.26 - Proposta consultiva de prioridades e capacidade de trabalho
+- L5: ## Contrato implementado
+- L9: - Classificacao conservadora: somente rotas e atividades exatamente conhecidas no RacSpecialistSchedulePlan como MARKET_DISCOVERY e QUANTITATIVE_RESEARCH podem ser opcionais. Capital, liquidez, auditoria, saude e demais rotas/desconhecidas ficam protegidas (risco/recuperacao podem depender delas). Tarefa pendente com tentativas esgotadas requer revisao. Tarefa running/lease existente sempre preservada; lease vencido e motivo de revisao de recuperacao, nao de cancelar ou renovar automaticamente. Tarefa terminal nao ocupa slot.
+- L10: - Limite declarado de concorrencia, minima reserva critica e teto de lote opcional. Contar running antes de oferecer vagas; reservar criticas pendentes e minimo de slots ainda livres para trabalho critico; rejeitar ocupacao opcional concorrente do mesmo especialista ou com trabalho protegido pendente. Opcionais por idade/ID deterministico. Duplicata exata de tarefa e idempotente; ID conflitante ou timestamps/leases impossiveis falham.
+- L12: - Limites: classificacao usa apenas rotas estatisticas conhecidas, nao prova criticidade operacional nem autentica fonte/tarefa; nenhum scheduler/worker real, nenhuma medicao de energia/inferencia, nenhum recurso adicional comprado. Regra de duas amostras e limites de concorrencia sao parametros declarados de simulacao, nao autorizacao persistida. Homologacao exige telemetria autenticada, custodia de politica humana, observabilidade, benchmark de qualidade/custo e integracao transacional/revisao independente.
+- L14: ## Testes planejados
+- L18: ## Evidencias locais 22/12
+- L20: - Janela liberada apos teste TLS da etapa 02. Guarda CPU RED 16/19, restore do cache NuGet local exit0, compilacao -m:2. RED comprovado CS0246 (RacOperationalWorkPlanner ausente), DOTNET_EXIT=1. Log stage17-scheduler-red-20261222.log.
+- L21: - Guarda CPU GREEN 47/18. Release com -m:2: 43/43 (7 novos +36 de regressao RacOperationalResourcePolicy, RacOrganizationCapacityPolicy/Boundary/Budget, RacTaskLifecycle e RacSpecialistSchedulePlan), zero falhas/ignorados, DOTNET_EXIT=0; tempo 5,25s. Build dos projetos dependentes aprovado. Log stage17-scheduler-green-20261222.log.
+- L22: - Evidencia de headroom sustentado evita retomada apos amostra unica, duplicata, pressao recente, troca de fonte ou espacamento insuficiente. Sob pressao preserva running/risco, lease vencida vira revisao de recuperacao; desconhecidas/tentativas esgotadas protegidas. Limite concorrente reserva criticas, impede duplo especialista, evidencia de fila divergente e aumento de orcamento nao aprovado bloqueiam opcional; ausencia de vaga de contratacao nao e confundida com slot de tarefa.
+- L23: - Somente fixtures, nenhum novo acesso de fila operacional ou mudanca de worker/risco. Suite integral reservada a coordenacao. 17.25/17.26 permanecem parciais, especialmente cache/benchmark de inferencia, telemetria/crititidade autenticas e scheduler operacional homologado.
+
 ## [docs/ETAPA-17-INTELIGENCIA-OPERACIONAL.md](../docs/ETAPA-17-INTELIGENCIA-OPERACIONAL.md)
 
 - L1: # Etapa 17 — Inteligência Operacional e Competitividade Avançada
@@ -1740,6 +1763,22 @@ Documentos: 267; registros extraidos: 3506.
 - L47: - GREEN Release: 32 testes aprovados, 0 reprovados, 0 ignorados, DOTNET_EXIT=0 (13,35s). Inclui 4 casos novos, ResearchForecastCalibration, ResearchDecisionAbstention, RacLeadershipPerformance (inclusive LocalDB descartavel), IndependentResearchDeterioration e RacIndependentReviewerScreening. Logs stage19-meta-red-20261222.log e stage19-meta-green-20261222.log no diretorio local RAC-Viso-Audit.
 - L48: - Casos ficticios: candidato 24/30 sucessos (80%), 27 respondidos, 3 abstencoes, custo declarado 120 e latencia media 100ms, versus baseline 18/30, 28 respondidos, custo 180 e 200ms; mesmo com mais passes e menos custo, cobertura menor exige ABSTAIN. Ao igualar cobertura com resposta falha, comparacao continua exclusivamente declarada, nunca autoriza selecao. Falta de caso, duplicidade, reuso de digest, self-review, temporalidade invalida, manifesto divergente, metrica negativa e janela aberta negam metricas. Violacao/contradicao bloqueiam conclusao favoravel. Identidade de evidencia estavel ao reordenar entradas.
 - L49: - Nenhum teste usa modelo real, API, operacao financeira, schema novo ou fonte externa. Suite integral nao executada nesta frente devido concorrencia de builds, aguardando regressao consolidada na main. 19.01-03/21 tecnicamente incrementadas, ainda pendentes de integracao, custodia e aceite independente.
+- L51: ## Incremento tecnico 19.11-12 - correlacao descritiva de evidencia declarada
+- L57: ### Evidencia de implementacao (Release)
+- L59: - RED: oito testes escritos antes do codigo. Restore local concluido (RESTORE_EXIT=0); compilacao dos projetos dependentes passou, mas testes falharam com CS0246 pelo contrato RacCorrelationIntelligence inexistente (DOTNET_EXIT=1).
+- L60: - GREEN: 17 aprovados, 0 reprovados e 0 ignorados (DOTNET_EXIT=0, 5,5072s); oito casos novos mais RacMetaEvaluation e ResearchMarketRegime. Logs locais RAC-stage19-correlation-red.log e RAC-stage19-correlation-green.log no TEMP.
+- L62: - Revisao de seguranca: entrada local tipada com limites e validacao temporal; somente calculo deterministico em memoria. Hash vincula dados declarados e parametros, nao prova autenticidade. Independencia, causalidade, alocacao, risco e negociacao sempre false. Sem integracao operacional, fonte real, ativacao, credenciais, mudanca de politica ou novo schema. Suite integral a executar na integracao consolidada. 19.11-12 incrementadas tecnicamente; homologacao e requisitos de fatores/crise seguem pendentes.
+
+## [docs/ETAPA-20-02-OUTBOX-CONTRATO.md](../docs/ETAPA-20-02-OUTBOX-CONTRATO.md)
+
+- L1: # Etapa 20.02/20.03 - Outbox de eventos: transicoes e isolamento
+- L5: ## Contrato proposto
+- L10: - Compare-and-swap por revisao: a gravacao atomica deve rejeitar concorrencia/versao desatualizada; nenhuma entrega e autorizada por simples proposta em memoria. O contrato de persistencia ainda exige implementacao e protecao autentica. Snapshot v1 de stream nao vazia permite serializar/reidratar com chave e revisao lidas independentemente de armazenamento confiavel. Revalida envelope, ordem, estados, tentativas, prazos, revisao reconstruida (enqueue + claim/disposicao) e rejeita truncamento/estado contraditorio antes de qualquer recuperacao. Nao autentica bytes nem protege contra falsificacao completa do armazenamento confiavel. Ausencia da stream implica insercao atomica do primeiro evento, nao checkpoint vazio.
+- L13: ## Lacunas abertas
+- L16: ## Verificacao
+- L18: - GREEN inicial: Release 26/26 aprovados, 5 novos + 21 regressao, DOTNET_EXIT=0; RAC-Stage20Outbox-GREEN.log.
+- L20: - GREEN final: Release 27/27 aprovados, 6 novos + 21 regressao, zero falhas/ignorados, 4,0044s, DOTNET_EXIT=0; RAC-Stage20Outbox-FINAL.log. Guard final: CPU 36% e 49%, RAM 9,38/9,44 GiB livres, nenhum testhost antes do build. Sem suite integral concorrente.
+- L21: - Teste de concorrencia utiliza CAS em memoria; roundtrip JSON reproduz restart estrutural em memoria e rejeita truncamento, revisao antiga, lease ausente, ultrapassagem de head e digest alterado. Nao representa recuperacao de banco nem recibo autentico.
 
 ## [docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md](../docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md)
 
@@ -1840,6 +1879,23 @@ Documentos: 267; registros extraidos: 3506.
 - L55: - GREEN final Release, -m:2: 32 aprovados, zero falhas, zero skips, DOTNET_EXIT=0; seis casos novos e 26 testes de regressao de gates, freeze, arquivo, overfit e manifesto existentes.
 - L56: - Build dos projetos dependentes concluido sem warnings novos. Dados exclusivamente sinteticos, nenhuma consulta externa, replay operacional, ordem, IA externa ou mudanca de schema.
 
+## [docs/ETAPA-21-MARKET-CLOCK-TECNICO.md](../docs/ETAPA-21-MARKET-CLOCK-TECNICO.md)
+
+- L1: # Etapa 21.10-11 - Preparacao de Market Clock (incremento offline)
+- L15: ## Evidencia de implementacao e testes
+- L18: - GREEN Release, -m:2: 15/15 aprovados, zero falhas/skips, DOTNET_EXIT=0, 6 testes novos e 9 regressoes de scheduler, noticias e protocolo cientifico. Build dos projetos dependentes sem warnings.
+- L20: - Fuso considera as regras presentes no SO, nao versiona a base TZDB/Windows; digest da fonte e versao declarados nao comprovam dados oficiais, assinatura, integridade da importacao nem persistencia. Nao presume calendario real, sessao ativa no provedor, atualizacao de interrupcoes ou conectividade. Catalogos oficiais, ingestao validada, persistencia, regras incomuns multi-fuso, reconciliacao, integracao 21.12 e homologacao continuam pendentes.
+
+## [docs/ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md](../docs/ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md)
+
+- L1: # Etapa 22 - Especificacao de atribuicao economica consultiva (22.15-17)
+- L5: ## Contrato implementado
+- L12: ## Criterios de teste
+- L16: ## Evidencia tecnica
+- L19: - Restore offline cache NuGet (NuGetAudit=false para evitar rede, nao e auditoria de dependencias). RED com testes antes da implementacao: CS0234/CS0246 tipo inexistente, DOTNET_EXIT=1, PID 16300.
+- L20: - GREEN inicial Release 28/28. Revisao corrigiu warnings xUnit e incluiu teste de limite aritmetico com valores exclusivamente sinteticos. GREEN final Release -m:2, xUnit serial, filtro RacCorporateCostAttributionTests + RacProjectDeliveryPlanningTests + RacMasterProjectDeliveryAdapterTests + RacLeadershipPerformanceTests: 29 aprovados (10 novos, 19 regressao), 0 falhas, 0 ignorados, 4,6168 s testes, DOTNET_EXIT=0 (PID 9920). Build referenciado concluido; guard CPU 21%, RAM livre 9735828 KiB.
+- L23: ## Pendencias
+
 ## [docs/ETAPA-22-INTELIGENCIA-CORPORATIVA.md](../docs/ETAPA-22-INTELIGENCIA-CORPORATIVA.md)
 
 - L1: # Etapa 22 — Inteligência Corporativa, Autogestão e Evolução Contínua
@@ -1889,6 +1945,17 @@ Documentos: 267; registros extraidos: 3506.
 - L58: - GREEN Release: 19 aprovados, zero falhas/ignorados, exit 0, 9,68 s; dez novos casos e regressoes de MasterAudit, MasterRequirementProgress e planejamento.
 - L59: - Fixture gerada pelo MasterRequirementProgress real: aceita dois IDs correspondentes, checklist marcado nao concede aceite, ID desconhecido produz INVALID_PLAN. Rejeita edicao desacompanhada do inventario, identidade/checklist alterados, homologacao/revisao forjadas, chaves e IDs duplicados. Mudanca de bytes muda binding. Teste do par real no checkout reproduzido sem mutacao de nenhum dos documentos.
 - L60: - 22.06 permanece parcial: falta custodia assinada, atualidade do mapeamento, reconhecimento autenticado do consumidor e integracao operacional autorizada. Nenhum commit/push automatico, execucao de tarefas ou homologacao.
+
+## [docs/ETAPA-23-22-23-COORTE-CALIBRACAO.md](../docs/ETAPA-23-22-23-COORTE-CALIBRACAO.md)
+
+- L1: # Etapa 23.22–23.23 — protocolo de coorte de calibracao consultiva
+- L5: ## Motivacao e desenho
+- L11: ## Plano de verificacao
+- L17: ## Evidencia em 22/12/2026
+- L20: - GREEN Release: CPU 28/4, 44/44 aprovados, exit 0; um aviso CS8602 corrigido sem alterar comportamento.
+- L21: - GREEN final Release: CPU 31/54, 44/44 aprovados (10 novos e 34 regressoes focadas), zero falhas/ignorados, sem aviso/erro de compilacao C#, exit 0, 2,1094 s de testes.
+- L22: - Regressao: ResearchForecastCalibration, ResearchDecisionAbstention, ResearchAbstentionAudit, RacCollectiveIntelligence e RacEarlyWarningAssessment.
+- L23: - Revisao de seguranca: politica/estado existentes intocados; limites de colecao e caracteres de identidade, digest canonico SHA-256, falhas estruturais suprimem metricas, nenhuma IO, permissao, execucao ou conclusao financeira.
 
 ## [docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md](../docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md)
 
@@ -2153,6 +2220,77 @@ Documentos: 267; registros extraidos: 3506.
 - L278: ## Incremento 32.06.09 - auditoria consultiva de progresso por requisito - 2026-12-19
 - L283: ## Incremento 32.06.11 - grupos com mesmo mapeamento tecnico - 2026-12-21
 - L287: ## Incremento 32.06.10 - classificacao tecnica conservadora por requisito - 2026-12-19
+
+## [docs/ETAPA-24-INVENTARIO-TECNICO.md](../docs/ETAPA-24-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 24 - Inventario tecnico e incremento de IA avancada
+- L14: ## Incremento tecnico 24.03
+- L19: ### Evidencia de implementacao
+- L21: - RED: restore cache local, compilacao de projetos dependentes bem-sucedida e CS0234/CS0246 por contrato RacPromptClaimReview inexistente, DOTNET_EXIT=1.
+- L22: - GREEN Release -m:2: 45 testes aprovados, 0 reprovados, 0 ignorados (6,1286s, DOTNET_EXIT=0), oito cenarios novos mais regressoes RacMetaEvaluation, RacCollectiveIntelligence e RacLocalOllamaGateway em loopback sintetico. Logs RAC-stage24-claims-red.log e RAC-stage24-claims-green.log no TEMP local. Guard aguardou CPU de 100% baixar; GREEN iniciou apos amostras 34% e 23%, RAM acima de 9GB.
+- L25: - Nenhum servico real, credencial, dado financeiro, instalacao, alteracao de risco, ativacao ou deploy. Suite integral reservada a integracao; 24.03 incrementada tecnicamente, demais pacotes e homologacao pendentes.
+
+## [docs/ETAPA-25-INVENTARIO-TECNICO.md](../docs/ETAPA-25-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 25 - memoria cognitiva: inventario e aceite tecnico
+- L14: ## Contrato tecnico implementado
+- L22: ## Evidencias
+- L25: - GREEN: Release -m:2, 28/28 aprovados, zero falhas/ignorados, DOTNET_EXIT=0, tempo total reportado 7,983 s. Inclui 11 casos novos e 17 regressoes de RacBrainKnowledgeGraph, RacCollectiveEvidenceClassification, RacCollectiveMemoryReview e RacCollectiveMemoryAuthorizationInspection. Guard aguardou CPU 96% cair para 43% e 13%, RAM 9,25 e 9,22 GiB.
+- L27: - Limites: ate 10.000 envelopes de entrada e validade maxima de 366 dias; datas normalizadas UTC. Hash e conjunto de valores indicam integridade da declaracao, nao sua verdade, independencia de fontes ou identidade autenticada. Colisao de ID entre declaracoes validamente seladas elimina a identidade mesmo com uma declaracao stale. A mesma origem pode aparecer nas duas bases e a contagem distinta e uniao; nao e evidencia independente.
+- L28: - Incremento parcial 25.02 e 25.03; nao homologado e nenhuma subetapa integralmente concluida. Suite global nao executada nesta worktree. Restam adaptadores/integracao das seis fontes, proveniencia real, governanca de retencao, Knowledge DNA causalmente avaliado, recuperacao/destilacao autenticada, controles operacionais e homologacao isolada.
+
+## [docs/ETAPA-26-INVENTARIO-TECNICO.md](../docs/ETAPA-26-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 26 - Engenharia financeira: inventario tecnico e comparacao sintetica de custo
+- L14: ## Escopo 26.04
+- L22: ## Testes
+- L23: - RED inicial: CS0234/CS0246 (classe/contratos ausentes), DOTNET_EXIT=1; RAC-Stage26-RED.log; restauracao local concluida. Guard aguardou CPU 94%/80%, iniciou apos 28%/35%.
+- L24: - GREEN final Release: 19/19 aprovados (4 novos + 15 regressoes), zero falhas/ignorados, 5,7110s, DOTNET_EXIT=0; RAC-Stage26-GREEN.log. CPU 13% e 48%, RAM livre 9,22 e 9,00 GiB, sem testhost antes do build.
+- L26: - Suite integral nao iniciada por coordenacao de CPU. Nenhum checkbox atualizado, nenhum saldo ou retorno real observado, nenhuma conclusao fiscal/legal ou operacional.
+
+## [docs/ETAPA-27-INVENTARIO-TECNICO.md](../docs/ETAPA-27-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 27 - Mercados e integracao financeira: inventario e incremento offline
+- L14: ## Incremento 27.01/02/05 - correspondencia de identificador externo de listagem
+- L19: - Nenhum dado financeiro, ordem, cotacao, recomendacao, conexao externa, conta ou segredo. Nao confirma autenticidade de fonte, termos/licenca ou acesso a provedores. Persistencia/importacao homologada permanece pendente.
+- L23: ## Evidencia e limites
+- L26: - GREEN Release -m:2: 35 aprovados, 0 falhas, 0 skips, DOTNET_EXIT=0; seis casos novos e 29 regressoes de RacInstrumentCatalog, BrokerPublicMarket e MarketClock. Build dependente sem warnings.
+- L30: - Nenhuma chamada externa ou provedor/corretora real consultado. Sem efeito financeiro, mudanca de schema, runtime ou politica. 27.01-05 continuam parciais/pendentes de integracoes e 27.06 de homologacao integrada; nao marcar integral. Suite ampla depende de verificacao separada.
+
+## [docs/ETAPA-28-PAINEL-FUNDAMENTAL-ISOLADO.md](../docs/ETAPA-28-PAINEL-FUNDAMENTAL-ISOLADO.md)
+
+- L1: # Etapa 28 - Mapa tecnico e especificacao de painel fundamental (isolado)
+- L5: ## Inventario e lacunas nao duplicadas
+- L16: ## Contrato implementado 28.02/03
+- L22: ## Evidencia tecnica
+- L27: - RED com testes antes da implementacao: CS0234/CS0246 tipo inexistente, DOTNET_EXIT=1, PID30404. Restore exclusivamente cache NuGet local (NuGetAudit=false para evitar rede no ensaio; nao e auditoria de dependencias).
+- L28: - GREEN Release -m:2 e xUnit serial, filtro RacFundamentalPanelAuditTests, RacInstrumentCatalogTests e ResearchForecastCalibrationTests: 25 aprovados (11 novos, 14 regressao), 0 falhas e 0 ignorados, 6,1575 s testes, DOTNET_EXIT=0, PID30308. Build referenciado completo, recurso guard CPU21%, RAM livre 9857272 KiB.
+- L31: ## Pendencias
+
+## [docs/ETAPA-29-INVENTARIO-TECNICO.md](../docs/ETAPA-29-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 29 - Pesquisa cientifica: inventario tecnico
+- L14: ## Incremento tecnico 29.04
+- L17: ### Evidencia do incremento
+- L19: - RED: restore cache local e build dos projetos dependentes aprovados; CS0234/CS0246 pelo contrato RacBlockResampling inexistente, DOTNET_EXIT=1. Guard respeitou CPU de 83% e so iniciou apos 43%/22%, RAM acima de 8GB.
+- L20: - GREEN Release -m:2: 28 testes aprovados, 0 reprovados, 0 ignorados, DOTNET_EXIT=0, 5,2484s. Oito novos casos, mais RacScientificFamilyProtocol, RacCorrelationIntelligence e ResearchForecastCalibration. Guard 23%/46%, RAM acima de 9GB. Logs RAC-stage29-resampling-red.log e RAC-stage29-resampling-green.log no TEMP.
+- L23: - Revisao de seguranca: calculo deterministico em memoria, nenhuma fonte externa, IO, modelo, estrategia, recomendacao, ordem, alocacao ou risco. CausalEffectEstablished, ConfidenceCoverageVerified, IndependenceVerified, ScientificValidationEstablished e TradingAuthorized sempre false. Hash nao comprova validade de pre-registro, origem ou independente revisao; escolher blocos/metrica adequados e revisar dependencia efetiva permanecem exigencias metodologicas. Suite integral reservada a integracao; 29.04 incrementada tecnicamente, nao homologada.
+
+## [docs/ETAPA-30-INVENTARIO-E-EQUIPE-TEMPORARIA.md](../docs/ETAPA-30-INVENTARIO-E-EQUIPE-TEMPORARIA.md)
+
+- L1: # Etapa 30 — organizacao avancada: inventario e equipe temporaria consultiva
+- L14: ## Desenho e testes previstos (30.03)
+- L23: ## Evidencia em 22/12/2026
+- L26: - GREEN Release: CPU 30/51, 57/57 aprovados (11 novos + 46 regressoes), zero falhas/ignorados, nenhuma advertencia/erro CS, exit 0, 20,3497 s. Regressao focada de hierarquia, capacidade, transferencia, treinamento, planejamento e contribuicao; incluido teste existente de SQL Reader isolado.
+- L29: - Suite integral, integracao e revisao operacional ficam a cargo da coordenacao. 30.03 parcial, demais IDs inventariados, sem homologacao integral.
+
+## [docs/ETAPA-31-INVENTARIO-TECNICO.md](../docs/ETAPA-31-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 31 - Economia global: inventario tecnico e vintages macroeconomicos
+- L14: ## Incremento 31.01/02
+- L20: ## Testes
+- L21: - RED Release: CS0234/CS0246 (classe/contratos ausentes), DOTNET_EXIT=1, RAC-Stage31-RED.log; restauracao local concluida.
+- L22: - GREEN Release: 27/27 aprovados (4 novos +23 regressoes), zero falhas/ignorados, 5,8820s, DOTNET_EXIT=0, RAC-Stage31-GREEN.log. Guard aguardou pico 80% e iniciou apos 57%/55%, RAM livre 9,06/8,75 GiB, sem testhost.
 
 ## [docs/ETAPA-32-INVENTARIO-COFRES-TECNICO.md](../docs/ETAPA-32-INVENTARIO-COFRES-TECNICO.md)
 
