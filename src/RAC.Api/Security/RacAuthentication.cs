@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -16,6 +18,23 @@ public static class RacAuthentication
 {
     public const string Scheme = "RacSession";
     public const string CsrfHeader = "X-RAC-CSRF";
+    private const string PasswordVersionClaim = "rac:password-version";
+
+    // A salted Identity password hash changes on password rotation or rehash.
+    // Only its SHA-256 fingerprint is placed inside the protected session ticket.
+    private static byte[] PasswordVersion(string passwordHash) =>
+        SHA256.HashData(Encoding.UTF8.GetBytes(passwordHash));
+
+    private static bool MatchesPasswordVersion(ClaimsPrincipal? principal, string passwordHash)
+    {
+        var claim = principal?.FindFirstValue(PasswordVersionClaim);
+        if (claim is null || claim.Length != 44)
+            return false;
+        Span<byte> supplied = stackalloc byte[32];
+        return Convert.TryFromBase64String(claim, supplied, out var written) &&
+            written == supplied.Length &&
+            CryptographicOperations.FixedTimeEquals(supplied, PasswordVersion(passwordHash));
+    }
 
     public static IServiceCollection AddRacAuthentication(this IServiceCollection services, bool development)
     {
@@ -53,7 +72,8 @@ public static class RacAuthentication
                 var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, ctx.HttpContext.RequestAborted);
                 if (user is null || !user.Enabled ||
                     user.Role != ctx.Principal?.FindFirstValue(ClaimTypes.Role) ||
-                    user.UserName != ctx.Principal?.Identity?.Name)
+                    user.UserName != ctx.Principal?.Identity?.Name ||
+                    !MatchesPasswordVersion(ctx.Principal, user.PasswordHash))
                     ctx.RejectPrincipal();
             };
         });
@@ -226,7 +246,8 @@ public static class RacAuthentication
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString("D")),
             new(ClaimTypes.Name, user.UserName),
-            new(ClaimTypes.Role, user.Role)
+            new(ClaimTypes.Role, user.Role),
+            new(PasswordVersionClaim, Convert.ToBase64String(PasswordVersion(hash)))
         };
         await context.SignInAsync(Scheme,
             new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme)),
