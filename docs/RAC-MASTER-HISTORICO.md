@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 221; registros extraidos: 3184.
+Documentos: 222; registros extraidos: 3197.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -212,6 +212,8 @@ Documentos: 221; registros extraidos: 3184.
 - L323: - RAC_STAGE02_OPERATIONAL_SECURITY_OK: verificador operacional aprovado apos regressao. Ensaios de recuperacao em LocalDB descartavel, sem interrupcao operacional. RTO integral e perda do host permanecem sem comprovacao.
 - L325: ## Recuperacao sintetica de chaves - 2026-12-22
 - L327: - Custodia independente e recuperacao em outro host ainda pendentes.
+- L329: ## Rejeicao de adulteracao criptografica - 2026-12-22
+- L330: - Processo 35196, exit 0, 61.96s: REJECTED_header, REJECTED_kdf, REJECTED_truncated, REJECTED_cipher, REJECTED_tag, SYNTHETIC_TAMPER_CLEANUP_OK. Cinco casos negativos aprovados, sem criacao de chave de destino ou alteracao operacional.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -324,6 +326,20 @@ Documentos: 221; registros extraidos: 3184.
 - L19: - Sonda publica de checksum em container descartavel com a mesma rede da API: HTTP 200, exit 0. Regressao Release 52/52, build solucao Release 0 avisos/0 erros.
 - L21: - 07.20 ativada no escopo de pesquisa isolada; primeira execucao dinamica vinculada e publicacao permanecem condicionadas a cobertura valida.
 - L23: ## 07.19 - validacao independente de rentabilidade: pendente
+
+## [docs/ETAPA-07-VALIDACAO-PROSPECTIVA-V2.md](../docs/ETAPA-07-VALIDACAO-PROSPECTIVA-V2.md)
+
+- L1: # Etapa 07.19/07.20 - candidato congelado e coleta prospectiva V2
+- L5: ## 07.19 - preparacao prospectiva efetivamente realizada
+- L7: - Reavaliacao da matriz publica de 20 ativos e 480 configuracoes, criterios originais inalterados: 240 configuracoes de estresse, 1 elegivel para validacao independente, 21 trades insuficientes, 164 retornos liquidos nao positivos, 54 posicoes nao resolvidas. Release 1/1, exit 0. Elegibilidade historica nao demonstra rentabilidade independente.
+- L9: - Congelamento prospectivo: prova real do par normal/estresse selecionado exclusivamente pelo gate existente; replay de seis meses publicos para a mesma configuracao, 144 execucoes historicas persistidas, comparacao exata com a matriz original, manifesto auditado. Dois freezes V2 em 2026-12-22T15:07:04.4674568Z, antes do inicio da janela. Homologation 1/1, exit 0.
+- L11: - Banco duravel dedicado LocalDB RAC_STAGE07_V2_RESEARCH_E98EC1C8E786, separado do RAC_Isolated. Backup COPY_ONLY CHECKSUM e RESTORE VERIFYONLY aprovados, 6606848 bytes SHA256 0865705B0B8A14D5DAE55243789B50AB57D1FFE484BD4205B2241318E618F507. Nenhuma alteracao de carteira ou schema operacional.
+- L12: - Coletor independente preparado e preflight executado: 0/12 evidencias, VALIDATION_PENDING, sem consultas de meses ainda nao completos, sem autorizacao de trading. Teste 1/1. Binarios testados fixados localmente em stage07-v2-collector-E1C26702 (159 arquivos, manifesto de integridade SHA256 DD90804446054E5FB8D92A19725947D7848FCE187E1DCE0C2FBF8A664B96183B), preflight 1/1 tambem a partir da copia fixada. Evitar alterar engine ou parametros durante a janela.
+- L16: ## 07.20 - teste vinculado real em laboratorio
+- L18: - Fluxo Daniel/Gabriel/Rebeca comprovado em LocalDB descartavel, universo de laboratorio explicitamente 1 ativo de referencia com observacao atual real e seis arquivos historicos publicos, 24 configuracoes. Tarefa vinculada gerada e consumida pelo worker Gabriel, parecer Rebeca publicado, nenhuma ordem ou fill; bloqueio de risco preservado. Teste 1/1 em Homologation, exit 0 (37 s).
+- L19: - A API RAC_Isolated continua com pesquisa dinamica habilitada, ambas flags de negociacao false. Primeiro ciclo natural Daniel apos ativacao (15:00:44 UTC): 532/538 observacoes validas, seis rejeitadas, zero ausentes, PARTIAL_COVERAGE e nenhuma tarefa vinculada operacional gerada. A segregacao e trava de cobertura seguem corretas. Nao confundir o teste de universo controlado com cobertura real integral.
+- L20: - Ativacao 07.20 e fluxo vinculado tecnico verificados. Primeira execucao com cobertura integral no ambiente operacional isolado ainda depende de observacoes publicas validas de todo o universo. Nenhuma regra de seguranca relaxada.
+- L22: ## Status
 
 ## [docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md](../docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md)
 

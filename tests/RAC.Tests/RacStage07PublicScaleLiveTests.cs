@@ -45,9 +45,31 @@ public sealed class RacStage07PublicScaleLiveTests
         Assert.Equal(2880,document.RootElement.GetProperty("Rows").GetArrayLength());
         Assert.False(document.RootElement.GetProperty("TradingAuthorized").GetBoolean());
         Assert.False(document.RootElement.GetProperty("IndependentValidation").GetBoolean());
-        Assert.Equal(480,GabrielExperimentMatrix.Read(json,symbols).Count);
+        var assessments=GabrielExperimentMatrix.Read(json,symbols);
+        Assert.Equal(480,assessments.Count);
+        var ranked=GabrielStrategyRanking.Rank(assessments);
+        var eligible=GabrielStrategyRanking.FreezeCandidates(assessments);
+        var pairs=GabrielStrategyRanking.FreezePairs(assessments);
+        Assert.Equal(240,ranked.Count);
+        Assert.Equal(2*eligible.Count,pairs.Count);
+        Console.WriteLine($"STAGE07_EXPLORATORY_STRESS={ranked.Count} ELIGIBLE={eligible.Count} PAIR_CONFIGURATIONS={pairs.Count} INDEPENDENT_VALIDATION=false");
+        foreach(var group in ranked.GroupBy(x=>x.Status).OrderBy(x=>x.Key,StringComparer.Ordinal))
+            Console.WriteLine($"STAGE07_EXPLORATORY_STATUS={group.Key} COUNT={group.Count()}");
         var matrixHash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json)));
         var evidenceHash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n",evidence))));
+        // Preserve only public historical research evidence locally. Reuse never
+        // stands in for an independent, prospective validation window.
+        var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RAC-Viso-Audit");
+        Directory.CreateDirectory(folder);
+        var output=Path.Combine(folder,"stage07-real-matrix-"+matrixHash+".json");
+        if(File.Exists(output))
+            Assert.Equal(matrixHash,Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(output,deadline.Token))));
+        else
+        {
+            await using var stream=new FileStream(output,FileMode.CreateNew,FileAccess.Write,FileShare.None);
+            await stream.WriteAsync(Encoding.UTF8.GetBytes(json),deadline.Token);
+        }
+        Console.WriteLine($"STAGE07_MATRIX_LOCAL={Path.GetFileName(output)}");
         Console.WriteLine($"STAGE07_REAL_ARCHIVES=120 SYMBOLS=20 ROWS=2880 CONFIGURATIONS=480 SECONDS={watch.Elapsed.TotalSeconds:F2} MATRIX_SHA256={matrixHash} ARCHIVES_SHA256={evidenceHash}");
     }
 }
