@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 233; registros extraidos: 3267.
+Documentos: 234; registros extraidos: 3271.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -603,6 +603,13 @@ Documentos: 233; registros extraidos: 3267.
 - L11: ## Registro autenticado de declaracoes de treinamento - 2026-12-22
 - L14: - Migration aditiva de codigo 20261222184309_OrganizationTrainingAssessmentAudit, gerada design-time LocalDB; trigger EF/SQL append-only e downgrade bloqueado com registros. Somente banco descartavel testado. Dois resultados declarados (retraining e revisao independente), nenhum estado de agente alterado, nenhuma ordem. GREEN 7/7 Homologation (24,57 s, exit 0), incluindo evidencias anteriores, departamentos, treinamento e aprovacao declarada. Logs stage08-training-assess-red-20261222.log, stage08-training-assess-migration-20261222.log e stage08-training-assess-green-20261222.log.
 - L15: - Planejamento, avaliacao estrutural e custodia tecnica concluidos nesse escopo; execucao de treinamento real, autenticacao da origem dos artefatos, parecer independente e ativacao permanecem pendentes. Sem endpoint/worker de ativacao, migration operacional, deploy ou autorizacao financeira.
+
+## [docs/ETAPA-08-16-13-15-COMPETENCIA-LIDERANCA.md](../docs/ETAPA-08-16-13-15-COMPETENCIA-LIDERANCA.md)
+
+- L1: # Etapa 08.16.13 e 08.16.15 - Competencia configurada e proposta de lideranca
+- L4: - Proposta PENDING_HOMOLOGATION com SHA256 deterministico vinculado a configuracao, limites, supervisor e evidencia atual. Cargos reservados (ex. RISK) nao podem ser usados como competencia customizada. Nao cria membro, reserva, credencial, capacidade de execucao ou autorizacao financeira. Nao muda factory legada nem permite ativacao arbitraria.
+- L6: - RED: reader inexistente, exit 1. GREEN: 22/22 testes Homologation (42,69 s), inclui factory, demanda/arquivo SQL, departamento e HTTP administrativo. Logs stage08-leadership-proposal-red-20261222.log e stage08-leadership-proposal-green-20261222.log.
+- L7: - Pendencias: persistencia da proposta como registro proprio, aprovacao autenticada e independente, catalogo de treinamento por nova competencia, reserva e ativacao controladas conforme politica e homologacao operacional. Nenhuma migration operacional, alteracao de risco, deploy ou ordem.
 
 ## [docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md)
 
