@@ -1,6 +1,61 @@
 # RAC Master Plan — Cronograma Mestre Integrado
 Data: 2026-12-09. Referência central de planejamento; documentos de origem preservam requisitos e evidências. [Inventário integral das expansões](RAC-MASTER-INVENTARIO.md).
 
+## Situacao consolidada das etapas 01 a 44 — 2026-12-22, 17:35 UTC-04:00
+
+**Situacao atual de referencia.** Os registros historicos abaixo preservam a sequencia das entregas; esta tabela distingue o encerramento tecnico de um escopo comprovado da homologacao integral de uma etapa. Revisoes/ensaios isolados nao autorizam deploy, ativacao, ordens REAL/Testnet ou mudanca de risco.
+
+Encerramentos tecnicos registrados: **01 (revisao de fundacao), 03 (16/16), 05 (16/16 Testnet ficticia isolada), 06 (19/19 especialistas isolados) e 09 (revisao de capital em ciclos isolados)**. Os percentuais somente se referem ao checklist historico reconciliado indicado; 01 e 09 nao tem percentual integral verificavel. 04 e 07 preservam 15/17 e 19/20 nos respectivos escopos. As demais etapas tiveram incrementos parciais, sem denominador integral verificado. Nao ha percentual global de desenvolvimento comprovado; 534 IDs de expansao com codigo/testes mapeados nao representam 534 entregas homologadas.
+
+| Etapa | Nome | Desenvolvimento / teste | Progresso comprovado | Pendencia ou limite de homologacao | Fonte |
+|---|---|---|---|---|---|
+| 01 | Fundação | Revisão técnica concluída | 14/14 (revisão, não checklist original) | Escopo histórico original, aceite independente e homologação integral | [Evidencia](ETAPA-01-FUNDACAO-REVISAO.md) |
+| 02 | Segurança e recuperação | Parcial | — | Backup/monitor em horário natural, RTO/RPO operacional e custódia independente | [Evidencia](ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md) |
+| 03 | Integração e monitoramento | Concluída tecnicamente (simulação local) | 16/16 (100%) | Homologação operacional distribuída e carga real, se aplicáveis | [Evidencia](ETAPA-03-ENCERRAMENTO.md) |
+| 04 | Paper Trading | Desenvolvimento técnico atendido; homologação pendente | 15/17 (88,24%) | 04.16 estratégia homologada e 04.17 PAPER sustentado com estratégia homologada | [Evidencia](ETAPA-04-DESENVOLVIMENTO.md) |
+| 05 | Binance Spot Testnet | Concluída tecnicamente (Testnet fictícia isolada) | 16/16 (100%) | Release operacional e aceite independente de negociação não concedidos | [Evidencia](ETAPA-05-06-HOMOLOGACAO-ISOLADA.md) |
+| 06 | Agentes especialistas | Concluída tecnicamente (operação isolada) | 19/19 (100%) | Não implica credenciais dos 21 agentes, sessão de painel ou negociação | [Evidencia](ETAPA-05-06-HOMOLOGACAO-ISOLADA.md) |
+| 07 | Pesquisa e estratégias | Parcial; pesquisa técnica isolada validada | 19/20 (95%) | 07.19 janela prospectiva V2 Jan–Jun/2027; 07.20 primeiro fluxo vinculado ainda em observação | [Evidencia](ETAPA-07-VALIDACAO-PROSPECTIVA-V2.md) |
+| 08 | Aprendizado, agentes e organização | Parcial | — | Integração das competências, memória, formação e governança; evidência independente e ativação | [Evidencia](ETAPA-08-16-23-CICLO-INTEGRADO-ISOLADO.md) |
+| 09 | Ativação controlada da revisão de capital | Validação técnica isolada concluída | 24/24 testes (não percentual de requisitos) | Ativação, observação sustentada e aceite operacional | [Evidencia](ETAPA-09-REVISAO-CAPITAL-CICLOS-ISOLADOS.md) |
+| 10 | Multicorretoras | Parcial | — | Vínculo privado, adaptadores e critérios AC reais; diagnóstico de cache não comprova conexão | [Evidencia](ETAPA-10-DIAGNOSTICO-CACHE-PUBLICO-TECNICO.md) |
+| 11 | Multiativos | Parcial | — | Consulta, fontes/adaptadores oficiais, integração e permissões; schema aditivo apenas em laboratório | [Evidencia](ETAPA-11-01-19-ADOCAO-SCHEMA-ARQUIVO.md) |
+| 12 | Crescimento de capital | Parcial | — | Painel, evidências de tesouraria, revisão independente e homologação | [Evidencia](ETAPA-12-17-API-RESUMO-CAPITAL-PAPER.md) |
+| 13 | IA gratuita e independente | Parcial | — | Integração consultiva opt-in e modelo/isolamento reais; sem execução nem dados privados | [Evidencia](ETAPA-13-ANA-CHECKLIST-LOCAL-ISOLADO.md) |
+| 14 | Inteligência patrimonial | Parcial | — | Interface de simulação, integração de fontes reais e validação independente | [Evidencia](ETAPA-14-SIMULACAO-PATRIMONIAL-TECNICO.md) |
+| 15 | RAC Brain | Parcial | — | Integração persistente do grafo, origem, ACL e validação | [Evidencia](ETAPA-15-INVENTARIO-TECNICO.md) |
+| 16 | Evolução organizacional | Parcial | — | Treinamento, certificação e integração com evidências independentes | [Evidencia](ETAPA-16-INVENTARIO-TECNICO.md) |
+| 17 | Inteligência operacional | Parcial | — | Medição e integração de capacidade, execução supervisionada e homologação | [Evidencia](ETAPA-17-25-26-PLANEJAMENTO-CARGA.md) |
+| 18 | Governança e autonomia | Parcial | — | Identidade, independência e ata persistente, sem ampliar autorizações | [Evidencia](ETAPA-18-INVENTARIO-TECNICO.md) |
+| 19 | Inteligência adaptativa | Parcial | — | Fontes custodiadas, validação independente e integração de análises | [Evidencia](ETAPA-19-INVENTARIO-TECNICO.md) |
+| 20 | Inteligência sistêmica | Parcial | — | Integração produtora transacional, autorização consumidora e entrega; schema código-only | [Evidencia](ETAPA-20-02-OUTBOX-ADOPTION-ISOLADA.md) |
+| 21 | Inteligência competitiva | Parcial | — | Calendários/fontes autenticados, experimentação e integração | [Evidencia](ETAPA-21-MARKET-CLOCK-TECNICO.md) |
+| 22 | Inteligência corporativa | Parcial | — | Medição de custos/benefícios, painel e validação independente | [Evidencia](ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md) |
+| 23 | Inteligência antecipativa | Parcial | — | Custódia prospectiva, integração e calibração independente | [Evidencia](ETAPA-23-22-23-COORTE-CALIBRACAO.md) |
+| 24 | IA avançada | Parcial | — | Integração, proveniência e revisão independente das alegações | [Evidencia](ETAPA-24-INVENTARIO-TECNICO.md) |
+| 25 | Memória cognitiva | Parcial | — | Persistência, controle de acesso, retenção e fontes autenticadas | [Evidencia](ETAPA-25-INVENTARIO-TECNICO.md) |
+| 26 | Engenharia financeira | Parcial | — | Dados/custos autenticados, integração e evidência independente | [Evidencia](ETAPA-26-INVENTARIO-TECNICO.md) |
+| 27 | Mercados e integração financeira | Parcial | — | Adaptadores/fontes oficiais, licenças e homologação | [Evidencia](ETAPA-27-INVENTARIO-TECNICO.md) |
+| 28 | Estratégias quantitativas | Parcial | — | Dados fundamentais e universo históricos validados, testes científicos | [Evidencia](ETAPA-28-PAINEL-FUNDAMENTAL-ISOLADO.md) |
+| 29 | Pesquisa científica | Parcial | — | Protocolo independente, métodos adicionais e integração | [Evidencia](ETAPA-29-INVENTARIO-TECNICO.md) |
+| 30 | Organização avançada | Parcial | — | Integração de equipes, disponibilidade e revisão operacional | [Evidencia](ETAPA-30-INVENTARIO-E-EQUIPE-TEMPORARIA.md) |
+| 31 | Economia global | Parcial | — | Ingestão oficial, licenças, custódia e integração | [Evidencia](ETAPA-31-INVENTARIO-TECNICO.md) |
+| 32 | Segurança e resiliência | Parcial | — | ACL, testes de falhas e recuperação, auditoria e homologação operacional | [Evidencia](ETAPA-32-INVENTARIO-COFRES-TECNICO.md) |
+| 33 | Infraestrutura inteligente | Parcial | — | Inventário real, failover e disponibilidade operacional comprovada | [Evidencia](ETAPA-33-INVENTARIO-TECNICO.md) |
+| 34 | Engenharia de software | Parcial | — | SBOM/auditoria dependências, CI e arquitetura avaliada | [Evidencia](ETAPA-34-INVENTARIO-TECNICO.md) |
+| 35 | Gestão patrimonial e Family Office | Parcial | — | Conciliação com fontes autorizadas, persistência e painel | [Evidencia](ETAPA-35-FLUXO-PATRIMONIAL-ISOLADO.md) |
+| 36 | Engenharia de dados | Parcial | — | Integração, persistência e custódia de dados | [Evidencia](ETAPA-36-INVENTARIO-TECNICO.md) |
+| 37 | Inteligência preditiva | Parcial | — | Validação prospectiva, calibração e fontes autenticadas | [Evidencia](ETAPA-37-INVENTARIO-E-DIAGNOSTICO-INTERVALOS.md) |
+| 38 | Governança corporativa | Parcial | — | Âncora permanente, identidade, autorização e revisão independente | [Evidencia](ETAPA-38-INVENTARIO-TECNICO.md) |
+| 39 | Web e mobile | Parcial | — | PWA, acessibilidade integral e interfaces restantes | [Evidencia](ETAPA-39-INVENTARIO-TECNICO.md) |
+| 40 | Eficiência e sustentabilidade | Parcial | — | Medição operacional reproduzível e integração sem comprometer segurança | [Evidencia](ETAPA-40-INVENTARIO-TECNICO.md) |
+| 41 | Simulação e gêmeos digitais | Parcial | — | Replays integrados, fontes e validação de cenários | [Evidencia](ETAPA-41-INVENTARIO-TECNICO.md) |
+| 42 | Arquitetura e integração sistêmica | Parcial | — | Integração de módulos e orquestração autenticada, incidentes e homologação | [Evidencia](ETAPA-42-AGENDAMENTO-SISTEMICO-ISOLADO.md) |
+| 43 | Excelência operacional e maturidade | Parcial | — | Revisão independente por requisito e comprovação de maturidade; consistência documental não é aceite | [Evidencia](ETAPA-43-VERIFICACAO-CHECKOUT-INTEGRAL.md) |
+| 44 | Melhoria contínua | Parcial (fora da rodada atual) | — | Transições auditadas, custódia, revisões e homologação | [Evidencia](ETAPA-44-MELHORIA-CONTINUA.md) |
+
+Regressao integral da main em `b0dc789`: **1.829 aprovados, 0 falhas, 15 opt-in ignorados (1.844 total), exit 0**. Regressoes posteriores da main em `9ffbb24`: 76 testes .NET e 11 Web aprovados, sem falhas; as entregas posteriores requerem sua propria revalidacao. As worktrees integradas foram verificadas e limpas; novas areas de trabalho ficam em diretorio temporario fora de repos. Os sete relatorios documentais gerados foram reconciliados sem modificar checklist/aceite (534 IDs, 2 marcados, 0 homologados por esse avaliador). Ver [historico](RAC-MASTER-HISTORICO.md) e [progresso documental](RAC-MASTER-PROGRESSO.json). Este quadro nao substitui os criterios por ID nem concede autorizacao operacional.
+
 ## Ordem de implantação e gates
 | Onda | Prioridade | Escopo | Dependência e aceite |
 |---|---|---|---|

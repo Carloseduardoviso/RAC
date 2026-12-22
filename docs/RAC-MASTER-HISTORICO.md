@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 302; registros extraidos: 3762.
+Documentos: 305; registros extraidos: 3787.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -750,6 +750,18 @@ Documentos: 302; registros extraidos: 3762.
 - L6: - SQL descartavel: protege Carlos; Daniel com tarefa pendente bloqueado, tarefa concluida permite apenas revisao; market-btc sem conta bloqueado, posicao BTCUSDT detectada e bloqueia drenagem/transferencia; nenhuma ordem enviada, estado e posicao preservados.
 - L7: - RED classe inexistente; primeiro teste 15/16 falhou por mapeamento de ativo, corrigido. GREEN 16/16 Homologation, exit 0 (10,96 s), inclui politicas de sucessao e transferencias departamentais. Logs stage08-drain-red-20261222.log, stage08-drain-green-20261222.log, stage08-drain-retest-20261222.log.
 
+## [docs/ETAPA-08-16-22-PREVIEW-BROWSER.md](../docs/ETAPA-08-16-22-PREVIEW-BROWSER.md)
+
+- L1: # Etapa 08.16.22 - verificacao visual e acessibilidade do preview Web
+- L5: ## Aceite mensuravel
+- L9: - Fixtures com IDs de ate 80 caracteres, SHA de 64, posicao desconhecida, bloqueio de drenagem, declaracao negativa e flags false. Confirmar motivo, estado nao homologado, ausencia de autorizacao, sem exibicao de nome/memoria/subordinado nem injeção HTML.
+- L13: ## Evidencias
+- L15: - Teste Edge escrito antes da correcao. Primeiras execucoes RED do harness: CDP rawKeyDown sem text para Enter nao acionava botao; diagnostico provou foco no submit, campos 80/80 caracteres, botao habilitado, nenhuma consulta. Corrigido apenas harness para keyDown com CR, sem mudar mecanismo de submissao.
+- L16: - RED comportamental real: 320px, status sem aria-atomic, botao 35px, painel scrollWidth 679/clientWidth 283, resultado scrollWidth 661/clientWidth 247. Labels, foco Tab/Enter, texto de bloqueio e protecao contra injeção ja aprovados. NODE_EXIT=1, tempo 1,811s. Guard CPU19/49%, RAM9,97/9,85 GiB.
+- L18: - GREEN Edge real headless isolado: 1/1 aprovado, zero falhas/ignorados, NODE_EXIT=0, teste 2,266s e total 2,410s. Guard CPU20/24%, RAM9,76/9,73 GiB. Larguras 320/390/1366, labels, teclado e foco, alvo >=44px, painel/resultado sem overflow, anuncio atomico e texto bloqueado/nao homologado. Quatro GET de preview (tres sucesso, um 403), nenhuma mutacao, perfil operador/anonimo oculto e sem consulta, nenhum marcador privado nem script injetado.
+- L20: - Teste serve arquivos estaticos em loopback, sem build .NET necessario, sem API real ou navegador/perfil pessoal. Nao houve acesso a banco, credencial real, deploy, ordem, risco ou ambiente operacional.
+- L21: - Validacao visual automatizada do novo painel, nao auditoria WCAG completa do restante da pagina. O aceite browser nao equivale a homologacao operacional, nem prova autenticacao real; consulte ETAPA-08-16-22-PREVIEW-HTTP.md para teste HTTP e ETAPA-08-16-22-PREVIEW-WEB.md para proxy/DOM. Nenhuma subetapa integral concluida.
+
 ## [docs/ETAPA-08-16-22-PREVIEW-HTTP.md](../docs/ETAPA-08-16-22-PREVIEW-HTTP.md)
 
 - L1: # Etapa 08.16.22 - preview consultivo de sucessao HTTP
@@ -1357,6 +1369,18 @@ Documentos: 302; registros extraidos: 3762.
 - L74: - [ ] 10.25 Homologar SOR em PAPER e sandbox/testnet quando disponível: compra, venda, empate, saldo insuficiente, taxas, cotação vencida, falhas, preenchimento parcial, concorrência, isolamento e regressão. Exigir autorização separada antes de REAL; ativação 10.14 depende destes critérios quando SOR estiver no escopo.
 - L76: - [ ] AC06: cadastrar e habilitar várias contas pela Web sem alterar código para provedores suportados; demonstrar seleção automática pelo melhor resultado líquido executável, inclusive quando o menor preço anunciado não é o menor custo. Demonstrar bloqueio seguro quando nenhuma conta é elegível. Comparar somente ambientes compatíveis; nunca encaminhar ordem PAPER/TESTNET para REAL.
 
+## [docs/ETAPA-11-01-19-ADOCAO-SCHEMA-ARQUIVO.md](../docs/ETAPA-11-01-19-ADOCAO-SCHEMA-ARQUIVO.md)
+
+- L1: # Etapa 11.01/11.19 — adocao de schema versionado do arquivo de instrumentos
+- L5: ## Desenho aprovado
+- L11: ## Verificacao prevista
+- L18: ## Evidencia em 22/12/2026
+- L20: - RED Release -m:2 CPU 57/74, restore somente cache local exit 0; um teste de script/modelo real falhou (Assert.Contains migration 20261222200000 inexistente), dotnet exit 1. Nenhum banco na fase RED.
+- L21: - GREEN modelo Release CPU 24/62, 1/1 aprovado, exit 0, 5,1292 s; HasPendingModelChanges=false, script Up estritamente aditivo, sem GRANT/ALTER ROLE/DROP TABLE, script Down com trava/THROW sem DROP SCHEMA. Aviso xUnit2031 preexistente em RacInstrumentCatalogArchiveSqlTests.cs:85, sem erro/aviso CS novo.
+- L22: - GREEN adotacao SQL serial --no-build CPU 8/20, 11/11 aprovados (3 novos +8 regressao catalogo), exit 0, 13,8952 s. Dois bancos LocalDB GUID: migration a partir da anterior; schema/tabela sentinela preservados na adocao e no rollback vazio; 8 colunas, 5 checks, default nomeado e trigger habilitado verificados. Segundo banco, migration real a partir de vazio, mesmo store le e grava receipts idempotentes, conflito preservado e watermark anterior reproduzivel; UPDATE/DELETE recusados, Down nao vazio THROW e migration/evidencias continuam aplicadas. Orders e TestnetOrders vazias.
+- L23: - Regressao store SQL serial --no-build CPU 29/18, 6/6 aprovados em 4,4054 s, exit 0; DDL fixture original inalterado e concorrencia/retry preservadas. Total final de verificacoes distintas 17/17 (3 novas e 14 regressao), zero falhas/ignorados.
+- L26: - Logs locais stage11-adoption-red-20261222.log, stage11-adoption-model-green-20261222.log, stage11-adoption-sql-green-20261222.log e stage11-adoption-store-regression-20261222.log. Suite integral e revisao de integracao ficam com coordenacao. Sem homologacao ou autorizacao de aplicacao operacional.
+
 ## [docs/ETAPA-11-01-19-ARQUIVO-CATALOGO.md](../docs/ETAPA-11-01-19-ARQUIVO-CATALOGO.md)
 
 - L1: # Etapa 11.01/11.19 — incremento de arquivo versionado de instrumentos
@@ -1868,6 +1892,16 @@ Documentos: 302; registros extraidos: 3762.
 - L59: - RED: oito testes escritos antes do codigo. Restore local concluido (RESTORE_EXIT=0); compilacao dos projetos dependentes passou, mas testes falharam com CS0246 pelo contrato RacCorrelationIntelligence inexistente (DOTNET_EXIT=1).
 - L60: - GREEN: 17 aprovados, 0 reprovados e 0 ignorados (DOTNET_EXIT=0, 5,5072s); oito casos novos mais RacMetaEvaluation e ResearchMarketRegime. Logs locais RAC-stage19-correlation-red.log e RAC-stage19-correlation-green.log no TEMP.
 - L62: - Revisao de seguranca: entrada local tipada com limites e validacao temporal; somente calculo deterministico em memoria. Hash vincula dados declarados e parametros, nao prova autenticidade. Independencia, causalidade, alocacao, risco e negociacao sempre false. Sem integracao operacional, fonte real, ativacao, credenciais, mudanca de politica ou novo schema. Suite integral a executar na integracao consolidada. 19.11-12 incrementadas tecnicamente; homologacao e requisitos de fatores/crise seguem pendentes.
+
+## [docs/ETAPA-20-02-OUTBOX-ADOPTION-ISOLADA.md](../docs/ETAPA-20-02-OUTBOX-ADOPTION-ISOLADA.md)
+
+- L1: # Etapa 20.02/03 - adocao de esquema outbox (codigo, sem operacionalizacao)
+- L5: ## Incremento tecnico aprovado
+- L10: ## Evidencia de implementacao
+- L12: - RED Release -m:2: compilacao aprovada, tres testes falharam como esperado pela migration inexistente (Assert.Contains e migration not found), DOTNET_EXIT=1, 17,0785s. Guard 21%/22%, RAM acima de 9GB.
+- L13: - GREEN inicial compilacao falhou por import de MigrationAttribute ausente no designer, ajustado sem mudar modelo ou regra. GREEN final Release -m:2: 17 aprovados, 0 reprovados, 0 ignorados (DOTNET_EXIT=0, 12,9763s), tres testes novos e 14 regressoes store SQL/outbox. Guard 13%/12%, RAM acima de 9GB. Aviso xUnit2031 preexistente em RacInstrumentCatalogArchiveSqlTests nao relacionado. Logs RAC-stage20-adoption-red.log, RAC-stage20-adoption-green.log e RAC-stage20-adoption-green2.log no TEMP.
+- L14: - Modelo EF sem pending changes; GenerateScript Up cria apenas dbo.RacAgentEventOutboxCheckpoint com chave/colunas/constraints da fixture e sem GRANT ou DROP; Down guarda e DROP apenas vazio. SQL LocalDB descartavel comprova transicao da ultima migration anterior, tabela ausente->presente, rollback vazio para anterior, persistencia e leitura de checkpoint via store em transacao Serializable do chamador. Rollback nao vazio retorna SqlException, tabela e ID de migration permanecem. Orders e TestnetOrders vazios. Consulta filtrada somente pelos prefixos de fixture confirmou OUTBOX_DISPOSABLE_DATABASES_REMAINING=0 apos testes.
+- L15: - Revisao de seguranca: migration aditiva em codigo com mapeamento interno sem DbSet publico, uma linha de configuracao no DbContext, bloco correspondente no snapshot e designer congelado. Sincronizado com baseline; nenhum outro modelo/tabela antiga modificado, nenhum role/grant, Program/worker/DI ou transporte ativo. Down adquire TABLOCKX/HOLDLOCK dentro da transacao EF para impedir insercao concorrente entre verificacao de tabela vazia e descarte; preserva historico se nao vazia. dbo esta fora do grant de schema rac do perfil padrao, mas ACL efetiva de uma identidade operacional exige verificacao separada. Artefato de fixture permanece guardado. Nao aplicada migration em ambiente operacional. Nenhuma ordem/efeito financeiro, entrega de mensagem, credencial ou politica modificada. Ativacao, integracao produtor/consumidor, perfil de privilegio minimo, custodia/retencao e homologacao independente pendentes. Suite integral a verificar na integracao.
 
 ## [docs/ETAPA-20-02-OUTBOX-CONTRATO.md](../docs/ETAPA-20-02-OUTBOX-CONTRATO.md)
 
