@@ -45,16 +45,24 @@ public sealed class RacTestnetExecutor(
             var orders=await db.TestnetOrders.AsNoTracking()
                 .OrderByDescending(x=>x.Id).Take(50).ToArrayAsync(ct);
             var paper=await db.PaperAccounts.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==1,ct);
+            var credentialsConfigured=client.CredentialsConfigured;
+            var testnetConfigured=configuration?.GetValue<bool>("TestnetOrdersEnabled") ?? false;
+            var realConfigured=configuration?.GetValue<bool>("RealOrdersEnabled") ?? false;
+            var unsettledCount=await db.TestnetOrders.CountAsync(x=>x.Status=="SUBMITTING" ||
+                x.Status=="UNKNOWN" || x.Status=="NEW" || x.Status=="PARTIALLY_FILLED",ct);
+            var stage05Readiness=TestnetStage05Readiness.Evaluate(s,paper,DateTimeOffset.UtcNow,
+                credentialsConfigured,testnetConfigured,realConfigured,unsettledCount);
             return new {
                 mode="BINANCE_SPOT_TESTNET_ONLY", realOrdersEnabled=false,
                 endpoint="https://testnet.binance.vision",
-                credentialsConfigured=client.CredentialsConfigured,
+                credentialsConfigured,
                 submissionAuthorized=TestnetExecutionPolicy.SubmissionExplicitlyAllowed,
                 activationBlockReason=TestnetExecutionPolicy.PaperSafetyReason(paper,DateTimeOffset.UtcNow),
                 releaseGateBlocked=!TestnetExecutionPolicy.SubmissionExplicitlyAllowed,
-                testnetOrdersConfigured=configuration?.GetValue<bool>("TestnetOrdersEnabled") ?? false,
-                realOrdersConfigured=configuration?.GetValue<bool>("RealOrdersEnabled") ?? false,
+                testnetOrdersConfigured=testnetConfigured,
+                realOrdersConfigured=realConfigured,
                 homologationMode="MVP_1_2_1_MOCK_ONLY",
+                stage05Readiness,
                 enabled=s.Enabled,emergencyStopped=s.EmergencyStopped,
                 circuitLocked=s.CircuitLocked,s.LockReason,s.LastCycleUtc,
                 paperRunning=paper?.Running??false,
@@ -69,8 +77,7 @@ public sealed class RacTestnetExecutor(
                 summary=new {
                     total=await db.TestnetOrders.CountAsync(ct),
                     filled=await db.TestnetOrders.CountAsync(x=>x.Status=="FILLED",ct),
-                    pending=await db.TestnetOrders.CountAsync(x=>x.Status=="SUBMITTING" ||
-                        x.Status=="UNKNOWN" || x.Status=="NEW" || x.Status=="PARTIALLY_FILLED",ct),
+                    pending=unsettledCount,
                     blocked=await db.TestnetOrders.CountAsync(x=>x.Status=="FILTER_BLOCKED",ct),
                     cancelled=await db.TestnetOrders.CountAsync(x=>x.Status=="CANCELED",ct),
                     lastOrderUtc=await db.TestnetOrders.MaxAsync(x=>(DateTimeOffset?)x.UpdatedUtc,ct)

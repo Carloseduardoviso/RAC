@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 216; registros extraidos: 3133.
+Documentos: 217; registros extraidos: 3144.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -240,6 +240,20 @@ Documentos: 216; registros extraidos: 3133.
 - L22: - O relatorio diferencia estado de estrategia e continuidade, manteve Homologated e OrderPlacementEnabled false e nao autoriza ativacao. O inventario historico de 08.08 tem 10368 linhas revisadas sem candidato elegivel (retorno positivo, amostra minima e saidas resolvidas); MVP-1.6.1 registrou zero trades fechados na janela. Nao ha evidencia nova para contrariar esses resultados ou homologar estrategia rentavel.
 - L23: - Regressao final Release: 95/95 aprovados, incluindo conciliacao, casos negativos, endpoints de diagnostico, gates e testes PAPER/Testnet simulados. Build Release verificado com zero avisos e erros.
 - L24: - Situacao: as 15 atividades de implementacao tecnica (04.01-04.15) estao atendidas no escopo local; 04.16 e 04.17 possuem suporte tecnico verificavel, mas permanecem pendentes de evidencias reais de estrategia homologada e operacao PAPER sustentada com essa estrategia. Checklist integral 15/17; nao anunciar 17/17 homologado. Nenhum alvo ativado, ordem enviada, deploy ou migration operacional.
+
+## [docs/ETAPA-05-DESENVOLVIMENTO.md](../docs/ETAPA-05-DESENVOLVIMENTO.md)
+
+- L1: # Etapa 05 - Binance Spot Testnet: encerramento do desenvolvimento tecnico
+- L5: ## Implementacao e evidencias revalidadas (05.01-05.13)
+- L6: - 05.01/02: executor, armazenamento separado e protegido de credenciais Testnet; nenhuma credencial operacional foi consultada ou alterada.
+- L7: - 05.03/04/05: estruturas BUY/SELL e cancelamento validadas exclusivamente com transporte simulado de docs/history/MVP-1.2.1.md.
+- L8: - 05.06/07/08: idempotencia, reconciliacao, estados incertos e persistencia SQL; indices em PaperFillId e ClientOrderId; LocalDB descartavel.
+- L9: - 05.09/10/11: falha de comunicacao, precisao e filtros validados por testes com respostas sinteticas.
+- L10: - 05.12/13: testes simulados de compra/venda e recuperacao; circuito e bloqueios preservados. Regressao direcionada 35/35 Debug; regressao PAPER/Testnet Release 47/47, zero falhas ou ignorados.
+- L12: ## Preparacao 05.14-05.16 (homologacao pendente)
+- L13: - Novo TestnetStage05Readiness separa desenvolvimento mock, homologacao efetiva, testes sustentados externos e aprovacao independente. O endpoint autenticado existente de status inclui o diagnostico somente leitura; configuracao, credenciais e PAPER saudavel nunca concedem autorizacao. Trava TestnetExecutionPolicy.SubmissionExplicitlyAllowed permanece false.
+- L14: - Novo teste em LocalDB descartavel executa 60 ciclos do executor, com simulacao de flags legadas Enabled=true a cada 10 ciclos, reinicio intermedio e tentativa de habilitacao rejeitada. Confirma desarme, zero chamadas de rede, zero ordens REAL/Testnet, fill e conta PAPER preservados. Validacao de bloqueio sustentado, nao homologacao de transacoes externas.
+- L16: - 05.14 (ordens efetivas no ambiente Testnet), 05.15 (testes sustentados externos Testnet) e 05.16 (aprovacao final) continuam separados e aguardam autorizacao especifica e evidencia efetiva. Nao liberar a trava nem inferir homologacao a partir de mocks.
 
 ## [docs/ETAPA-06-ENCERRAMENTO.md](../docs/ETAPA-06-ENCERRAMENTO.md)
 
