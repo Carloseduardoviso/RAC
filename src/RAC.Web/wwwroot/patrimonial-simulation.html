@@ -1,0 +1,68 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAC | Simulador patrimonial</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+body{max-width:1180px;margin:auto;padding:20px;line-height:1.55}
+a{color:#9ccfff} section,fieldset{background:#1c293a;border:1px solid #3b5069;border-radius:12px;padding:18px;margin:14px 0;min-width:0}
+legend{font-weight:700;color:#dbe9fa}.warning{color:#ffcf8f}
+.fields,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:grid;gap:4px} label.check{display:flex;align-items:center;gap:8px}
+input,button{border:1px solid #587395;border-radius:8px;padding:9px 12px;background:#182b40;color:#fff;font:inherit;max-width:100%;min-width:0}
+button{background:#2a517c;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+a:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ffd085;outline-offset:3px}
+.card{padding:12px;border:1px solid #3b5069;border-radius:10px;overflow-wrap:anywhere}
+.table-wrap{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:8px;border-bottom:1px solid #3b5069;text-align:right}th:first-child,td:first-child{text-align:left}
+[hidden]{display:none!important}
+@media(max-width:600px){body{padding:10px}.fields,.cards{grid-template-columns:1fr}fieldset,section{padding:12px}}
+</style>
+<script src="/patrimonial-simulation.js" defer></script>
+</head>
+<body>
+<header><h1>Simulador patrimonial PAPER</h1><a href="/">Voltar ao RAC</a></header>
+<section>
+<p class="warning"><strong>Exemplo fict&iacute;cio, sem consulta a contas.</strong> N&atilde;o informe saldo real, nome, credencial ou dado pessoal. Nenhuma movimenta&ccedil;&atilde;o, c&acirc;mbio, ordem ou configura&ccedil;&atilde;o ser&aacute; salva.</p>
+<p>Os valores s&atilde;o hip&oacute;teses escolhidas por voc&ecirc;; o resultado n&atilde;o &eacute; recomenda&ccedil;&atilde;o nem promessa de rentabilidade. Somente administrador autenticado.</p>
+<p id="status" role="status" aria-live="polite">Verificando sess&atilde;o...</p>
+</section>
+<form id="simulationForm" hidden autocomplete="off">
+<fieldset><legend>Caixa fict&iacute;cio em BRL</legend><div class="fields">
+<label>Caixa liquidado (R$)<input id="brlCash" type="number" min="0" max="1000000000" step=".01" value="1000" required></label>
+<label>Reserva (R$)<input id="reserve" type="number" min="0" max="1000000000" step=".01" value="300" required></label>
+<label>Compromissos (R$)<input id="commitment" type="number" min="0" max="1000000000" step=".01" value="200" required></label>
+</div></fieldset>
+<fieldset><legend>Meta patrimonial fict&iacute;cia em BRL</legend>
+<p>O capital inicial da meta precisa caber no caixa da conta BRL ap&oacute;s reservas e compromissos. Aportes futuros s&atilde;o hipot&eacute;ticos.</p>
+<div class="fields">
+<label>Capital inicial da meta (R$)<input id="goalInitial" type="number" min="0" max="1000000000" step=".01" value="400" required></label>
+<label>Alvo em reais de hoje (R$)<input id="goalTarget" type="number" min=".01" max="1000000000" step=".01" value="1000" required></label>
+<label>Aporte mensal hipot&eacute;tico (R$)<input id="contribution" type="number" min="0" max="1000000000" step=".01" value="100" required></label>
+<label>Prazo em meses<input id="months" type="number" min="1" max="120" step="1" value="12" required></label>
+<label>M&ecirc;s inicial<input id="startMonth" type="month" min="2020-01" max="2100-12" required></label>
+</div></fieldset>
+<fieldset><legend>Cen&aacute;rios hipot&eacute;ticos mensais (%)</legend><div class="fields">
+<label>Retorno bruto de refer&ecirc;ncia<input id="baselineReturn" type="number" min="-100" max="100" step=".01" value="0" required></label>
+<label>Retorno bruto de estresse (negativo)<input id="stressReturn" type="number" min="-100" max="-.01" step=".01" value="-10" required></label>
+<label>Infla&ccedil;&atilde;o<input id="inflation" type="number" min="-2" max="25" step=".01" value="2" required></label>
+<label>Custo proporcional<input id="goalCost" type="number" min="0" max="100" step=".01" value="1" required></label>
+</div></fieldset>
+<fieldset><legend>Estimativa cambial (opcional)</legend>
+<label class="check"><input id="includeFx" type="checkbox">Incluir caixa fict&iacute;cio USD</label>
+<div id="fxFields" class="fields" hidden>
+<label>Caixa liquidado (USD)<input id="usdCash" type="number" min="0" max="1000000000" step=".01" value="100"></label>
+<label>Taxa hipot&eacute;tica (BRL por USD)<input id="usdRate" type="number" min=".000001" max="1000000" step=".000001" value="5"></label>
+<label>Custo de convers&atilde;o (%)<input id="fxCost" type="number" min="0" max="100" step=".01" value="1"></label>
+<label>Choque cambial (%)<input id="fxShock" type="number" min="-100" max="100" step=".01" value="-10"></label>
+</div><p>O valor estimado em BRL n&atilde;o se torna caixa dispon&iacute;vel para financiar a meta.</p></fieldset>
+<button id="simulateSubmit" type="submit" disabled>Simular sem movimentar recursos</button>
+</form>
+<section id="resultPanel" hidden aria-live="polite"><h2>Resultado hipot&eacute;tico</h2>
+<h3>Caixa nativo, separado por moeda</h3><div id="treasuryResults" class="cards"></div>
+<h3>Estimativa de valor do caixa em BRL</h3><div id="fxResults" class="cards"></div>
+<h3>Meta e calend&aacute;rio simulados</h3><div id="goalResults"></div>
+<p class="warning">Nenhum resultado autoriza aloca&ccedil;&atilde;o, transfer&ecirc;ncia ou ordem financeira.</p></section>
+</body>
+</html>

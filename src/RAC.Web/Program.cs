@@ -163,10 +163,14 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
         !context.Request.Headers.ContainsKey("Transfer-Encoding") &&
         string.Equals(context.Features.Get<IHttpRequestFeature>()?.RawTarget, paperCapitalPath, StringComparison.Ordinal);
 
+    // Stateless patrimonial simulation: exact path, never a real wallet or order route.
+    var patrimonialSimulation = brokerPathIsLiteral && path == "/api/admin/patrimonial-simulation";
+    if (patrimonialSimulation) context.Response.Headers.CacheControl = "no-store";
+
     var permitted = HttpMethods.IsGet(context.Request.Method)
         ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus || successionPreview || paperCapitalReview
         : HttpMethods.IsPost(context.Request.Method)
-            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision || brokerRoot
+            ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision || brokerRoot || patrimonialSimulation
             : HttpMethods.IsPut(context.Request.Method) ? brokerItem
             : HttpMethods.IsDelete(context.Request.Method) && agentCredentialRevoke;
     if (!permitted) return Results.NotFound();
@@ -208,7 +212,28 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
         if (csrf.Count != 1 || !string.Equals(csrf[0],"1",StringComparison.Ordinal))
             return Results.StatusCode(StatusCodes.Status403Forbidden);
         request.Headers.TryAddWithoutValidation("X-RAC-CSRF", "1");
-        request.Content = new StreamContent(context.Request.Body);
+        if (patrimonialSimulation)
+        {
+            // Do not stream an oversized/partial simulation request to the backend, even when chunked.
+            var bytes = new byte[requestLimit + 1];
+            var used = 0;
+            try
+            {
+                while (used < bytes.Length)
+                {
+                    var count = await context.Request.Body.ReadAsync(bytes.AsMemory(used), context.RequestAborted);
+                    if (count == 0) break;
+                    used += count;
+                }
+            }
+            catch (BadHttpRequestException ex) when (ex.StatusCode == StatusCodes.Status413PayloadTooLarge)
+            {
+                return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+            }
+            if (used > requestLimit) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+            request.Content = new ByteArrayContent(bytes, 0, used);
+        }
+        else request.Content = new StreamContent(context.Request.Body);
         request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
     }
 
