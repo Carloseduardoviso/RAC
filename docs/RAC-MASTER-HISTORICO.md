@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 223; registros extraidos: 3209.
+Documentos: 224; registros extraidos: 3214.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -374,6 +374,14 @@ Documentos: 223; registros extraidos: 3209.
 ## [docs/ETAPA-08-04-ENCERRAMENTO.md](../docs/ETAPA-08-04-ENCERRAMENTO.md)
 
 - L1: # Etapa 08.04 - Encerramento tecnico da rastreabilidade
+
+## [docs/ETAPA-08-05-REPRODUCAO-EVIDENCIAS.md](../docs/ETAPA-08-05-REPRODUCAO-EVIDENCIAS.md)
+
+- L1: # Etapa 08.05 - Reproducao e verificacao de evidencias
+- L5: - Teste opt-in RacStage08EvidenceReproductionLiveTests recupera o banco LocalDB dedicado RAC_STAGE07_V2_RESEARCH_E98EC1C8E786 em leitura, sem criar/alterar schema, contas, freezes ou evidencias.
+- L7: - 144/144 resultados recalculados exatamente, hashes de resultados verificados, identidade de cada execucao e manifesto E1C26702C73CFCDA562EC6F7D6D634D16229A797976FD1C78E741422D96C960E reconstruidos. SQL antes/depois identico para registros historicos, manifesto, dois freezes e contagem de evidencias independentes; zero contas PAPER e ordens Testnet nesse banco.
+- L8: - Homologation 1/1, exit 0, 33,68 segundos (26 segundos teste). Log stage08-evidence-reproduction-20261222.log. Regressao focal anterior 21/21, incluindo testes negativos de identidade, integridade e persistencia. Escopo 08.05 tecnicamente verificado; nao confundir reexecucao historica com validacao independente prospectiva nem com implantacao da memoria na API operacional.
+- L9: - Nenhuma ordem, migration, deploy ou alteracao de risco. Proxima etapa 08.06 validacao temporal e 08.07 gates: preservar rejeicao segura e coleta de evidencia original.
 
 ## [docs/ETAPA-08-08-RESULTADOS-NEGATIVOS.md](../docs/ETAPA-08-08-RESULTADOS-NEGATIVOS.md)
 

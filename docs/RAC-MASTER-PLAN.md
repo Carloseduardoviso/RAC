@@ -290,3 +290,6 @@ Programa de teste isolado opt-in: 6 arquivos publicos reais de novembro/2025 a a
 
 ## 08.01 - Catalogo de experimentos implementado - 2026-12-22
 Catalogo versionado deterministico REPLAY_V1, verificacao por universo esperado, flags de pesquisa somente e CLI offline, preservado comando legado. 288 configuracoes base e 480 para 20 ativos, IDs unicos; 21/21 testes focados Release (incluindo SQL descartavel), CLI verificada, regressao geral em curso. Evidencias [ETAPA-08-01-CATALOGO-EXPERIMENTOS.md](ETAPA-08-01-CATALOGO-EXPERIMENTOS.md). Sem ativacao ou autorizacao financeira. Carlos autorizou sequencia tecnica 08, 04, 09, 10; 07.19 coleta prospectiva separada.
+
+## 08.02-08.05 - Reproducao completa de evidencia persistida - 2026-12-22
+6 arquivos publicos verificaveis, 144/144 resultados SQL dedicados reproduzidos e hashes/identidades conferidos; manifesto reconstruido, registros antes/depois identicos, 2 freezes preservados. Homologation 1/1 exit 0; nenhuma mutacao financeira ou evidencias prospectivas artificiais. Validacao tecnica de memoria, versionamento, integridade e reproducao no escopo isolado. Evidencia em [ETAPA-08-05-REPRODUCAO-EVIDENCIAS.md](ETAPA-08-05-REPRODUCAO-EVIDENCIAS.md). 08.06/08.07 proximas; 08.13 temporal permanece independente.
