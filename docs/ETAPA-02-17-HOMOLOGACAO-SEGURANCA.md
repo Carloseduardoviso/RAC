@@ -317,3 +317,7 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 ## Medicao local de recuperacao - 2026-12-22
 - Processo 4300, exit 0: backup criptografado de 09:37, idade do arquivo 1.088 h, restauracao com verificacao e limpeza 6.402 s, SQL RESTORE 2.107 s, 65 tabelas, Orders=4, TestnetOrders=0, DB_ID temporario NULL. RESTORE_DRILL_OK. Nove containers ativos, API/SQL/Web saudaveis.
 - Valores abaixo dos alvos propostos de 24 h e 60 min apenas para idade do arquivo e rotina local de restore. Nao comprovam RPO efetivo por checkpoint, RTO integral de servicos, perda do host ou aceite humano. Gate permanece aberto.
+
+## Regressao de recuperacao e seguranca - 2026-12-22
+- Processo 11012, exit 0, 26.42s: nove testes aprovados, zero falhas e zero ignorados (PersistentEngineRiskRecoveryTests, PaperLockedRecoveryIsolationTests, RacSafetyMonitoringRecoveryTests, PaperStopRecoveryTests).
+- RAC_STAGE02_OPERATIONAL_SECURITY_OK: verificador operacional aprovado apos regressao. Ensaios de recuperacao em LocalDB descartavel, sem interrupcao operacional. RTO integral e perda do host permanecem sem comprovacao.
