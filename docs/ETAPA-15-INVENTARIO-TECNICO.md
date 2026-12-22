@@ -1,0 +1,45 @@
+# Etapa 15 - inventario tecnico e incremento isolado RAC Brain
+
+Data: 2026-12-22. Base b8df3ba20bde935526fbc1df67e8784918d5c332. Fonte: ETAPA-15-RAC-BRAIN.md e RAC-MASTER-PLAN.md, 30 requisitos. Mapeamento preliminar por componentes encontrados; codigo anterior nao prova os requisitos completos. Reutilizar memoria SQL e controles atuais das etapas 08, 13 e 14; nao duplicar armazenamento nem conceder acessos.
+
+| ID | Estado tecnico inicial/reutilizacao | Lacuna |
+|---|---|---|
+| 15.01 | Incremento: grafo consultivo de metadados em RacBrainKnowledgeGraph; RacCollectiveMemoryReader/RacIndividualMemoryReader anteriores | Arquitetura completa de ingestao/consulta/eventos e fontes de verdade, integracao autenticada e disponibilidade. |
+| 15.02 | Nao localizado adaptador Graphify no inventario de arquivos inicial | Identificar projeto/versao/licenca, suportes e execucao offline antes de instalar; nenhuma instalacao neste escopo. |
+| 15.03 | Parcial: MasterAudit, MasterDependencyInventory no MasterCli e docs/RAC-MASTER-MAPEAMENTO-TECNICO.json | Extracao estrutural por commit, mapeamento API/esquema, exclusao de segredos e dados desnecessarios, distinção fato/inferencia. |
+| 15.04 | Incremento: nodos/relacoes tipadas, origem declarada, digest e validade por escopo | Fontes reais Graphify/SQL/experimentos, reconciliacao incremental e semantica de relacoes. |
+| 15.05 | Parcial: MasterRequirementProgress, MasterAudit, documentos e historicos Git | Memoria tecnica versionada, runbooks e trilha de mudancas autenticadas. |
+| 15.06 | Parcial: RacIndividualMemoryReader (mensagens/tarefas metadados), RacCollectiveMemoryHistoryReader | Memoria episodica integrada, eventos, identificadores e contexto validado. |
+| 15.07 | Parcial: ResearchKnowledgeStore, ResearchKnowledgeRecord, ResearchSourceStore | Semantica, RAG/embeddings locais, evidencias e citacoes, sem IA paga. |
+| 15.08 | Parcial: RacTaskLifecycle, ResearchEngineCatalog, RacImprovementTransitionPolicy | Procedimentos versionados/aprovados e pre-condicoes; memoria nunca executa instrucoes. |
+| 15.09 | Parcial: PaperLedgerAssessment, MiguelMovementReconciliation, RafaelCapitalGrowth | Memoria financeira por conta/ambiente conciliada, sem substituir ledger. |
+| 15.10 | Parcial: ResearchExperimentCatalog/Replay, IndependentResearchGate, ResearchHypothesisBacklog | Conhecimento estrategico ligado aos resultados/limitacoes e aceite. |
+| 15.11 | Parcial: RacOrganizationHierarchy, RacOrganizationDepartmentStore, RacOrganizationLeadershipProposalArchive | Relações organizacionais reais e historico de acessos, sem permissao concedida por memoria. |
+| 15.12 | Parcial: ResearchFailureDiagnostics, RacResearchCustodyIncidentInventory | Registro central correlacionado de erros, incidentes e resultados negativos, distinguir perdas normais. |
+| 15.13 | Parcial: ResearchHypothesisBacklog, RacScientificReviewChecklist | Causas avaliadas com evidencias contrarias, incerteza e revisao, sem causalidade presumida. |
+| 15.14 | Parcial: ImprovementExperiments/ImprovementPeriodicReview, RacCollectiveMemoryReview | Fluxo integral de licoes de falha, testes, publicacao e monitoramento/reversao. |
+| 15.15 | Parcial: IndependentResearchGate, ResearchForecastCalibration, RacShadowSixMonthValidation | Avaliar licoes de acertos contra vies, sorte, custo e amostra independente. |
+| 15.16 | Incremento: separacao de metadados por escopo declarado, sem acesso autentico; RacCollectiveMemoryAuthorizationInspection, RacIndividualExecutorMemoryAccess anteriores | API/evento por agente/departamento, verificacao de identidade, versao/confirmacao e autorizacao real. |
+| 15.17 | Parcial: RacAnaMemoryAwareAdvisoryCycle, RacCollectiveMemoryReviewStore | Incorporar licoes validadas a procedimentos sem autoalteracao de politica. |
+| 15.18 | Parcial: ResearchFailureDiagnostics, PaperMonitoringPolicy | Agrupamento/reincidencia com dados reais, alertas e metricas. |
+| 15.19 | Incremento: envelopes canonicos deduplicados, digest de snapshot e conflitos omitidos | Consolidacao persistente, referencias, retenção, arquivamento e integridade de fonte real. |
+| 15.20 | Parcial: RacCollectiveMemoryReviewStore, RacCollectiveMemoryLeadershipReview | Estados/versoes do grafo persistentes, revisao proporcional e rollback. |
+| 15.21 | Parcial: Git/cronograma MasterCli e RacTaskLifecycle | Jobs idempotentes por commit/evento autorizado, reconciliacao e atraso medido. |
+| 15.22 | Pendente | Mapa Web consultivo, filtros/impacto e origem; grafo atual nao exposto. |
+| 15.23 | Parcial: RacAnaMemoryAwareAdvisoryCycle | Chat Ollama/RAG local, evidencias, abstencao e autorizacao por consulta; nenhum acesso/instalacao. |
+| 15.24 | Parcial: RacLeadershipPerformance, RacMetaEvaluation | Indicadores intelectuais de cobertura, licoes e atualidade medidos, nao inventados. |
+| 15.25 | Incremento: fronteira local de metadados restritos e isolamento exato; seguranca existente em RacAgentAuthentication/RacCollectiveMemoryAuthorizationInspection | RBAC autenticado, menor privilegio, isolamento conta/ambiente, criptografia, retencao e revisao de prompt injection. |
+| 15.26 | Parcial: Backup-RacSql.ps1, RacBackupCrypto.psm1, Test-RacSqlBackupRestore.ps1 | Indice reconstruivel, snapshot/reconciliacao, RPO/RTO e restore integrado testado. |
+| 15.27 | Incremento: validade temporal, hashes, tipos e conflitos em quarentena; RacCollectiveMemorySourceVerifier anterior | Verificar bytes/origens reais, contradicoes semanticas, correcao e revisao humana alto impacto. |
+| 15.28 | Parcial: RacOrganizationDrainPolicy, RacCollectiveMemoryHistoryReader | Historico autorizado de desligados, revogacao de acesso e retencao respeitada. |
+| 15.29 | Pendente | Homologacao integrada PAPER, cobertura, ACL, injecao, falha, restauracao, latencia e custo externo zero. |
+| 15.30 | Pendente | Ativacao supervisionada por modulo, rollback e aprovacao; nenhuma alteracao operacional neste incremento. |
+
+Contrato do incremento: RacBrainKnowledgeGraph e projecao local de metadados para escopo declarado e previamente autorizado pelo consumidor. Nao recebe conteudo/documento livre, credenciais, dados privados reais ou instrucoes. Identificadores opacos limitados e relacoes tipadas; cada envelope possui escopo AGENT ou DEPARTMENT, ID de fonte, tipo de origem, referencia e SHA256 de origem declarados, instante e expiracao. Seal canoniza ordenacao/duplicatas exatas e computa SHA256 da declaracao, nao autentica artefato nem comprova que o hash de origem representa o conteudo real. Projecao filtra escopo exato antes de validar envelopes; metadados de escopo alheio nao aparecem, nem alteram hash/status do escopo consultado dentro dos limites de entrada. Arestas sem ambos endpoints visiveis sao omitidas, sem devolver identificadores ocultos. Fatos meramente declarados e inferencias permanecem distintos. Expirados, futuros, digest divergente, identidade de origem conflitante, tipos incompatíveis e conflitos de tipo dos nodos sao omitidos/quarentenados sem executar conteudo. Nenhuma ACL/rule change, acesso concedido, API/evento/worker ou operacao financeira. AuthorizationVerified, OriginContentVerified, ExecutionAuthorized e TradingAuthorized sempre false. Consumidor precisa aplicar autenticacao e permissoes existentes antes da chamada; o contrato nao e seguro como endpoint publico. Graphify continua nao instalado/nao integrado; fonte SQL/ledger/Git permanece autoridade, grafo e indice consultivo reconstruivel.
+
+## Evidencia de teste
+
+- RED Release: quatro testes escritos antes da implementacao; CS0246 por RacBrainScope/RacBrainNodeClaim/RacBrainRelationClaim/RacBrainEnvelope inexistentes, DOTNET_EXIT=1. Aguardou dois momentos CPU <80% antes de iniciar, sem build durante saturacao.
+- GREEN Release: 18 testes aprovados, zero falhas/ignorados, DOTNET_EXIT=0 (7,84s), inclui quatro novos e regressoes RacCollectiveEvidenceClassification, RacCollectiveMemoryReview, RacCollectiveMemoryAuthorizationInspection e RacOrganizationHierarchy. Log stage15-brain-graph-red-20261222.log / stage15-brain-graph-green-20261222.log.
+- Fixtures inteiramente sinteticas: relacao DECLARED_FACT e INFERENCE preservadas, duplicatas exatas idempotentes e digest independente de ordenacao; envelope de outro agente/departamento mesmo adulterado nao altera SHA/status/saida do escopo visivel; endpoint oculto nao aparece; expiracao, digest alterado, colisao de fonte, tipos conflitantes e relacao incompatível omitem declaracoes/arestas, sem conceder autoridade. ID com texto livre e escopo OWNER recusados. Limites 10.000 envelopes, 1.000 claims por tipo/envelope e 100.000 claims do escopo. Nenhum documento privado coletado.
+- Entrega isolada parcial 15.01/04/16/19/25/27. Adaptador Graphify, origem realmente verificada, integracao SQL/Git, persistencia/retencao, autenticacao e ACL operacional, UI/RAG e homologacao integrada continuam pendentes. Sem trigger/worker/API, schema, install, segredo, ordem, deploy ou push. Suite global aguardando consolidacao, nao declarar etapa 15 integral.
