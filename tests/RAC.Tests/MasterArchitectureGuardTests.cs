@@ -1,0 +1,137 @@
+﻿using RAC.MasterCli;
+
+namespace RAC.Tests;
+
+public sealed class MasterArchitectureGuardTests
+{
+    private const string Domain = "src/RAC.Domain/RAC.Domain.csproj";
+    private const string Application = "src/RAC.Application/RAC.Application.csproj";
+    private const string Infrastructure = "src/RAC.Infrastructure/RAC.Infrastructure.csproj";
+    private const string Api = "src/RAC.Api/RAC.Api.csproj";
+    private const string Web = "src/RAC.Web/RAC.Web.csproj";
+    private const string History = "src/RAC.HistoryResearch/RAC.HistoryResearch.csproj";
+    private const string Tests = "tests/RAC.Tests/RAC.Tests.csproj";
+    private const string Master = "tools/RAC.MasterCli/RAC.MasterCli.csproj";
+    private static readonly string[] Known = [Domain, Application, Infrastructure, Api, Web, History, Tests,
+        Master, "tools/RAC.AdminSetup/RAC.AdminSetup.csproj", "tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
+        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj", "tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
+
+    private sealed class Fixture : IDisposable
+    {
+        public string Root { get; } = Path.Combine(Path.GetTempPath(), "rac-architecture-" + Guid.NewGuid().ToString("N"));
+        public Fixture()
+        {
+            foreach (var project in Known) Write(project, "<Project Sdk=\"Microsoft.NET.Sdk\" />");
+            Write("RAC.slnx", "<Solution>" + string.Concat(Known.Select(p => $"<Project Path=\"{p}\"/>")) + "</Solution>");
+            Project(Application, """<ProjectReference Include="../RAC.Domain/RAC.Domain.csproj"/>""");
+            Project(Infrastructure, """<ProjectReference Include="..\RAC.Application\RAC.Application.csproj"/>""");
+            Project(Api, """<ProjectReference Include="../RAC.Infrastructure/RAC.Infrastructure.csproj"/>""");
+            Project(Tests, """<ProjectReference Include="../../src/RAC.Web/RAC.Web.csproj" ReferenceOutputAssembly="false"/>""");
+        }
+        public void Project(string path, string items) => Write(path, $"<Project><ItemGroup>{items}</ItemGroup></Project>");
+        public void Write(string relative, string content)
+        {
+            var path = Path.Combine(Root, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, content);
+        }
+        public void Dispose() => Directory.Delete(Root, true);
+    }
+
+    [Fact]
+    public void ValidLiteralGraphIsNotAClaimOfEvaluatedBuildOrAuthorization()
+    {
+        using var f = new Fixture();
+        var report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.True(report.LiteralGraphCompliant, string.Join("\n", report.Findings));
+        Assert.True(report.ProjectDiscoveryComplete);
+        Assert.False(report.EvaluatedBuildGraphVerified);
+        Assert.False(report.DeploymentAuthorized);
+        Assert.Equal(4, report.Edges.Count);
+        Assert.Contains(report.Edges, e => e.Source == Application && e.Target == Domain);
+        Assert.Contains(report.Edges, e => e.Source == Tests && e.Target == Web);
+    }
+
+    [Fact]
+    public void DomainCannotDependOnInfrastructureAndWebCannotDependOnApi()
+    {
+        using var f = new Fixture();
+        f.Project(Domain, """<ProjectReference Include="../RAC.Infrastructure/RAC.Infrastructure.csproj"/>""");
+        f.Project(Web, """<ProjectReference Include="../RAC.Api/RAC.Api.csproj"/>""");
+        var report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.False(report.LiteralGraphCompliant);
+        Assert.Contains(report.Findings, x => x.StartsWith("FORBIDDEN_REFERENCE:" + Domain, StringComparison.Ordinal));
+        Assert.Contains(report.Findings, x => x.StartsWith("FORBIDDEN_REFERENCE:" + Web, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("<ProjectReference Include=\"../../../../outside.csproj\"/>")]
+    [InlineData("<ProjectReference Include=\"C:/private/sentinel-secret.csproj\"/>")]
+    [InlineData("<ProjectReference Include=\"$(UnknownProject)\"/>")]
+    [InlineData("<ProjectReference Include=\"../*/Unknown.csproj\"/>")]
+    [InlineData("<ProjectReference Include=\"../RAC.Domain/RAC.Domain.csproj;../RAC.Api/RAC.Api.csproj\"/>")]
+    [InlineData("<ProjectReference Remove=\"../RAC.Domain/RAC.Domain.csproj\"/>")]
+    public void NonLiteralAndEscapingReferencesDoNotReadOrExposeTargets(string xml)
+    {
+        using var f = new Fixture();
+        f.Project(Application, xml);
+        var report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.False(report.LiteralGraphCompliant);
+        Assert.Contains(report.Findings, x => x == "UNSUPPORTED_REFERENCE:" + Application);
+        Assert.DoesNotContain(report.Findings, x => x.Contains("sentinel-secret", StringComparison.Ordinal));
+        Assert.DoesNotContain(report.Edges, e => e.Source == Application);
+    }
+
+    [Fact]
+    public void MissingUnknownAndCaseMismatchRequireReview()
+    {
+        using var f = new Fixture();
+        File.Delete(Path.Combine(f.Root, Domain));
+        f.Write("tools/Extra/Extra.csproj", "<Project/>");
+        f.Project(Infrastructure, """<ProjectReference Include="../rac.application/rac.application.csproj"/>""");
+        var report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.False(report.LiteralGraphCompliant);
+        Assert.Contains("PROJECT_MISSING_OR_UNSAFE:" + Domain, report.Findings);
+        Assert.Contains("UNCLASSIFIED_PROJECT:tools/Extra/Extra.csproj", report.Findings);
+        Assert.Contains("UNKNOWN_REFERENCE:" + Infrastructure, report.Findings);
+    }
+
+    [Fact]
+    public void XmlImportAndDtdAreNotEvaluated()
+    {
+        using var f = new Fixture();
+        f.Write(Master, """<Project><Import Project="C:/private/sentinel-secret.targets"/></Project>""");
+        f.Write(Domain, """<!DOCTYPE Project [<!ENTITY e SYSTEM "file:///C:/private/sentinel-secret.txt">]><Project>&e;</Project>""");
+        var report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.False(report.LiteralGraphCompliant);
+        Assert.Contains("UNEVALUATED_PROJECT_CONSTRUCT:" + Master, report.Findings);
+        Assert.Contains("INVALID_PROJECT_XML:" + Domain, report.Findings);
+        Assert.DoesNotContain(report.Findings, x => x.Contains("sentinel-secret", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ConditionalReferencesAndBuildExtensionsCannotSilentlyPass()
+    {
+        using var f = new Fixture();
+        f.Project(Application, """<ProjectReference Include="../RAC.Domain/RAC.Domain.csproj" Condition="'$(SomeFlag)' == 'true'"/>""");
+        f.Write("src/Directory.Build.targets", "<Project/>");
+        var report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.False(report.LiteralGraphCompliant);
+        Assert.Contains("UNEVALUATED_PROJECT_CONSTRUCT:" + Application, report.Findings);
+        Assert.Contains("UNEVALUATED_BUILD_EXTENSION:src/Directory.Build.targets", report.Findings);
+    }
+
+    [Fact]
+    public void ThisCheckoutHasNoForbiddenLiteralProjectReferences()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        for (var i = 0; i < 6 && directory is not null && !File.Exists(Path.Combine(directory.FullName, "RAC.slnx")); i++)
+            directory = directory.Parent;
+        Assert.NotNull(directory);
+        Assert.True(File.Exists(Path.Combine(directory.FullName, "RAC.slnx")));
+        var report = MasterArchitectureGuard.Inspect(directory.FullName);
+        Assert.True(report.LiteralGraphCompliant, string.Join("\n", report.Findings));
+        Assert.Contains(report.Edges, e => e.Source == Infrastructure && e.Target == Application);
+        Assert.Contains(report.Edges, e => e.Source == Api && e.Target == Infrastructure);
+    }
+}
