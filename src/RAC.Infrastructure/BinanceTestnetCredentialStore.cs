@@ -17,10 +17,10 @@ public sealed class BinanceTestnetCredentialStore
     {
         var folder = directory ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RAC");
-        _path = Path.Combine(folder, "binance-spot-testnet-only.dpapi");
+        _path = RacLocalCredentialFile.Normalize(Path.Combine(folder, "binance-spot-testnet-only.dpapi"));
     }
 
-    public bool IsConfigured => OperatingSystem.IsWindows() && File.Exists(_path);
+    public bool IsConfigured => RacLocalCredentialFile.IsConfigured(_path);
 
     public void Save(string key, string secret)
     {
@@ -33,13 +33,7 @@ public sealed class BinanceTestnetCredentialStore
         try
         {
             var protectedBytes = ProtectedData.Protect(plain, Entropy, DataProtectionScope.CurrentUser);
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-                var temp = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-                try { File.WriteAllBytes(temp,protectedBytes); File.Move(temp,_path,true); }
-                finally { if (File.Exists(temp)) File.Delete(temp); }
-            }
+            try { RacLocalCredentialFile.Write(_path,protectedBytes); }
             finally { CryptographicOperations.ZeroMemory(protectedBytes); }
         }
         finally { CryptographicOperations.ZeroMemory(plain); }
@@ -48,8 +42,7 @@ public sealed class BinanceTestnetCredentialStore
     public (string ApiKey,string ApiSecret) Load()
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
-        if (!IsConfigured) throw new InvalidOperationException("Configure credenciais exclusivas da Testnet.");
-        var encrypted = File.ReadAllBytes(_path);
+        var encrypted = RacLocalCredentialFile.Read(_path);
         try
         {
             var plain = ProtectedData.Unprotect(encrypted,Entropy,DataProtectionScope.CurrentUser);

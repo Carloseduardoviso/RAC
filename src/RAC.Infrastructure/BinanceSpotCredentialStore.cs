@@ -18,10 +18,10 @@ public sealed class BinanceSpotCredentialStore
 
         var root = directory ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RAC");
-        _path = Path.Combine(root, "binance-spot-readonly.dpapi");
+        _path = RacLocalCredentialFile.Normalize(Path.Combine(root, "binance-spot-readonly.dpapi"));
     }
 
-    public bool IsConfigured => OperatingSystem.IsWindows() && File.Exists(_path);
+    public bool IsConfigured => RacLocalCredentialFile.IsConfigured(_path);
 
     public void Save(string apiKey, string apiSecret)
     {
@@ -36,18 +36,8 @@ public sealed class BinanceSpotCredentialStore
         try
         {
             var encrypted = ProtectedData.Protect(plain, Entropy, DataProtectionScope.CurrentUser);
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            var temporary = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                File.WriteAllBytes(temporary, encrypted);
-                File.Move(temporary, _path, overwrite: true);
-            }
-            finally
-            {
-                if (File.Exists(temporary)) File.Delete(temporary);
-                CryptographicOperations.ZeroMemory(encrypted);
-            }
+            try { RacLocalCredentialFile.Write(_path,encrypted); }
+            finally { CryptographicOperations.ZeroMemory(encrypted); }
         }
         finally { CryptographicOperations.ZeroMemory(plain); }
     }
@@ -55,9 +45,7 @@ public sealed class BinanceSpotCredentialStore
     public BinanceSpotCredentials Load()
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
-        if (!IsConfigured)
-            throw new InvalidOperationException("Credenciais Binance Spot não configuradas.");
-        var encrypted = File.ReadAllBytes(_path);
+        var encrypted = RacLocalCredentialFile.Read(_path);
         try
         {
             var plain = ProtectedData.Unprotect(encrypted, Entropy, DataProtectionScope.CurrentUser);
@@ -78,7 +66,7 @@ public sealed class BinanceSpotCredentialStore
     public void Delete()
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
-        if (File.Exists(_path)) File.Delete(_path);
+        RacLocalCredentialFile.Delete(_path);
     }
 
     private sealed record StoredCredentials(string ApiKey, string ApiSecret);
