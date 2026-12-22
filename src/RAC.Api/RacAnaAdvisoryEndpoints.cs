@@ -11,6 +11,7 @@ public static class RacAnaAdvisoryEndpoints
 {
     public static void MapRacAnaAdvisories(this WebApplication app)
     {
+        RacAnaLocalChecklistEndpoints.MapRacAnaLocalChecklist(app);
         app.MapPost("/api/ana/rebeca/market-review", async ([FromBody] RebecaMarketReviewRequest request,HttpContext context,CancellationToken ct) =>
         {
             if(request is null || request.DanielTaskId==Guid.Empty || request.GabrielTaskId==Guid.Empty ||

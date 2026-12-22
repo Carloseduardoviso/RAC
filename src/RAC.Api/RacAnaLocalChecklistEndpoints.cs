@@ -1,0 +1,179 @@
+﻿using System.Security.Claims;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using RAC.Api.Security;
+using RAC.Application;
+using RAC.Domain;
+using RAC.Infrastructure;
+
+namespace RAC.Api;
+
+/// <summary>Owner-only synthetic rehearsal of the local Ana checklist adapter.
+/// Deliberately no SQL, worker, real message reader, arbitrary prompt or financial operation.
+/// </summary>
+internal static class RacAnaLocalChecklistEndpoints
+{
+    internal const string Prefix = "Specialists:AnaAdvisory:LocalChecklist:";
+    private const string Path = "/api/ana/local-checklist/rehearsal";
+    private const int MaximumBodyBytes = 256;
+    private const string Mode = "SYNTHETIC_PAPER";
+    private static readonly JsonSerializerOptions InputOptions = new(JsonSerializerDefaults.Web)
+    {
+        PropertyNameCaseInsensitive = false,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        AllowDuplicateProperties = false,
+        RespectRequiredConstructorParameters = true,
+        MaxDepth = 4
+    };
+
+    private sealed record Request(string Mode, string Scenario);
+
+    internal static bool Enabled(IConfiguration config) =>
+        string.Equals(config[Prefix + "Enabled"], "true", StringComparison.OrdinalIgnoreCase);
+
+    internal static void AddRacAnaLocalChecklist(IServiceCollection services, IConfiguration configuration)
+    {
+        if (!Enabled(configuration)) return;
+        // Capture only explicitly declared settings. No connection or model lookup at
+        // registration; lazy factory owns/disposes one shared gateway when requested.
+        var endpoint = configuration[Prefix + "Endpoint"] ?? "";
+        var model = configuration[Prefix + "Model"] ?? "";
+        var digest = configuration[Prefix + "ModelDigest"] ?? "";
+        services.TryAddSingleton(_ => new Runtime(endpoint, model, digest));
+    }
+
+    internal static void MapRacAnaLocalChecklist(IEndpointRouteBuilder app) =>
+        app.MapPost(Path, RehearseAsync).RequireAuthorization("RacWalletOwner");
+
+    private static async Task<IResult> RehearseAsync(HttpContext http, IConfiguration configuration, CancellationToken ct)
+    {
+        http.Response.Headers.CacheControl = "no-store";
+        // Reuse the existing RacSession owner policy; do not trust a caller-supplied
+        // owner ID, role, account, task, endpoint, model or prompt.
+        var identities = http.User.Identities.Where(i => i.IsAuthenticated &&
+            i.AuthenticationType == RacAuthentication.Scheme).ToArray();
+        if (identities.Length != 1) return Results.Unauthorized();
+        var ids = identities[0].FindAll(ClaimTypes.NameIdentifier).ToArray();
+        var roles = identities[0].FindAll(ClaimTypes.Role).ToArray();
+        if (ids.Length != 1 || !Guid.TryParseExact(ids[0].Value, "D", out var owner) || owner == Guid.Empty ||
+            roles.Length != 1 || roles[0].Value != RacRoles.Administrator)
+            return Results.Unauthorized();
+
+        if (!Enabled(configuration)) return Unavailable();
+        if (http.Request.QueryString.HasValue ||
+            !string.Equals(http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpRequestFeature>()?.RawTarget,
+                Path, StringComparison.Ordinal))
+            return Invalid();
+        if (!http.Request.HasJsonContentType())
+            return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+        if (http.Request.ContentLength > MaximumBodyBytes)
+            return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+
+        Request? request;
+        var buffer = new byte[MaximumBodyBytes + 1];
+        try
+        {
+            int used = 0;
+            while (used < buffer.Length)
+            {
+                var count = await http.Request.Body.ReadAsync(buffer.AsMemory(used), ct);
+                if (count == 0) break;
+                used += count;
+            }
+            if (used > MaximumBodyBytes) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+            request = JsonSerializer.Deserialize<Request>(buffer.AsSpan(0, used), InputOptions);
+        }
+        catch (JsonException) { return Invalid(); }
+        finally { Array.Clear(buffer); }
+
+        if (request is null || request.Mode != Mode || request.Scenario is not
+            ("COMPLETE_DECLARED" or "RISK_NOTICE" or "MALFORMED_REPORT" or "INCOMPLETE"))
+            return Invalid();
+
+        Runtime? runtime;
+        try { runtime = http.RequestServices.GetService<Runtime>(); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        { return Unavailable(); }
+        // Invalidated or revoked runtime configuration never silently uses an old
+        // model or endpoint. Turning the setting on from an initially disabled
+        // registration also does not create a service; a restart is required.
+        if (runtime is null || !runtime.Matches(configuration)) return Unavailable();
+
+        var result = await runtime.RunAsync(request.Scenario, ct);
+        var statusCode = result.Status switch
+        {
+            "LOCAL_REVIEW_CHECKLIST" or "DETERMINISTIC_BLOCKED" or "MALFORMED_CURRENT_EVIDENCE" or
+                "STRUCTURED_EVIDENCE_REQUIRED" => StatusCodes.Status200OK,
+            "LOCAL_RESPONSE_REJECTED" or "LOCAL_RESPONSE_TIME_INVALID" => StatusCodes.Status502BadGateway,
+            "LOCAL_INFERENCE_UNAVAILABLE" when result.GatewayStatus == "BUSY" => StatusCodes.Status429TooManyRequests,
+            _ => StatusCodes.Status503ServiceUnavailable
+        };
+
+        return Results.Json(new
+        {
+            Mode, request.Scenario, result.Status, result.DeterministicStatus, result.AdvisorySha256,
+            result.ReviewFocus, result.Receipt, result.GatewayStatus, result.ExecutionAuthorized,
+            result.TradingAuthorized, result.PromptActivationAuthorized, result.SemanticTruthVerified,
+            result.IndependentReviewVerified, result.ExternalTokens
+        }, statusCode: statusCode);
+    }
+
+    private static IResult Invalid() => Results.BadRequest(new { error = "Invalid synthetic local checklist rehearsal." });
+    private static IResult Unavailable() => Results.Json(new { error = "Local checklist unavailable." },
+        statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    private sealed class Runtime : IDisposable
+    {
+        private static readonly Guid TaskId = new("90909090-0000-0000-0000-000000000001");
+        private static readonly Guid Source = new("90909090-0000-0000-0000-000000000002");
+        private static readonly Guid Rebeca = new("90909090-0000-0000-0000-000000000003");
+        private static readonly Guid Carlos = new("90909090-0000-0000-0000-000000000004");
+        private static readonly Guid Lucas = new("90909090-0000-0000-0000-000000000005");
+
+        private readonly string endpoint;
+        private readonly string model;
+        private readonly string digest;
+        private readonly RacLocalOllamaGateway gateway;
+        private readonly RacLocalAdvisoryService service;
+
+        public Runtime(string endpoint, string model, string digest)
+        {
+            this.endpoint = endpoint;
+            this.model = model;
+            this.digest = digest;
+            gateway = new(endpoint, new Dictionary<string, string> { [model] = digest },
+                TimeSpan.FromSeconds(10), 1024, 128);
+            service = new(gateway, model);
+        }
+
+        public bool Matches(IConfiguration config) => Enabled(config) &&
+            config[Prefix + "Endpoint"] == endpoint && config[Prefix + "Model"] == model &&
+            config[Prefix + "ModelDigest"] == digest;
+
+        public Task<RacLocalAdvisoryService.Result> RunAsync(string scenario, CancellationToken ct)
+        {
+            var created = DateTimeOffset.UtcNow.AddSeconds(-1);
+            var risk = scenario == "RISK_NOTICE";
+            string Envelope(string schema, string status) => JsonSerializer.Serialize(new
+            {
+                Schema = schema, Mode = "RESEARCH_ONLY", TradingAuthorized = false, HumanReviewRequired = true,
+                Status = status, EvidenceIds = new[]{ Source }, Reasons = new[]{ "SYNTHETIC_CHECKLIST_REHEARSAL" }
+            });
+            var messages = new List<RacAgentMessage>
+            {
+                new(Rebeca, TaskId, "rebeca", "ana", RacMessageKind.Report,
+                    Envelope("REBECA_MARKET_V1", "HUMAN_REVIEW_REQUIRED"), created),
+                new(Carlos, TaskId, "carlos", "ana", risk ? RacMessageKind.RiskNotice : RacMessageKind.Report,
+                    Envelope("CARLOS_FINANCIAL_V1", risk ? "RISK_LOCKED" : "HUMAN_REVIEW_REQUIRED"), created)
+            };
+            if (scenario != "INCOMPLETE")
+                messages.Add(new(Lucas, TaskId, "lucas", "ana", RacMessageKind.Report, "SYNTHETIC_HEALTH_ONLY", created));
+            if (scenario == "MALFORMED_REPORT")
+                messages.Add(new(Guid.Empty, TaskId, "rebeca", "ana", RacMessageKind.Report, "", created));
+            return service.ReviewAsync([TaskId], messages, TimeSpan.FromMinutes(5), ct);
+        }
+
+        public void Dispose() => gateway.Dispose();
+    }
+}

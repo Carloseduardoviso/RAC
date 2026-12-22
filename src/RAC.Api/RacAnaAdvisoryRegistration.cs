@@ -8,6 +8,7 @@ public static class RacAnaAdvisoryRegistration
 {
     public static IServiceCollection AddRacAnaAdvisory(this IServiceCollection services,IConfiguration configuration)
     {
+        RacAnaLocalChecklistEndpoints.AddRacAnaLocalChecklist(services,configuration);
         if(!configuration.GetValue<bool>("Specialists:AnaAdvisory:Enabled",false)) return services;
         services.TryAddSingleton<RacAgentHeartbeatMonitor>();
         services.AddSingleton<RacAgentMessageStore>();
