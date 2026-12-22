@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 305; registros extraidos: 3787.
+Documentos: 313; registros extraidos: 3849.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -282,6 +282,13 @@ Documentos: 305; registros extraidos: 3787.
 - L26: - 03.16 - Monitoramento efetivo no ambiente local isolado: Prometheus e Blackbox ativos, dois alvos publicos coletados a cada 30s, 60 amostras brutas por alvo em 30 minutos, 120/120 respostas HTTP 200, sem lacunas maiores que 30,004 s. Media ping 0,571s; media consulta publica 1,497s; pico 2,802s. Regra de latencia esteve pending em uma consulta e retornou inactive depois; tres regras Binance saudaveis. Promtool aprovou dez regras; Alertmanager respondeu HTTP 200 no endpoint de prontidao (nenhuma notificacao externa disparada).
 - L27: - Novo verificador tools/Test-RacStage03Monitoring.ps1 consulta somente as APIs locais Prometheus/Alertmanager, confirma janela de amostras, gaps, status e saude das regras. Execucao positiva exit 0 (RAC_STAGE03_MONITORING_OK); negativa com porta local indisponivel exit 2; sintaxe aprovada.
 - L28: - Checklist tecnico da simulacao: 16/16. A Etapa 03 fica tecnicamente encerrada no ambiente local. Nao confundir carga sintetica com carga sustentada real de producao, nem declarar coordenacao global de IP entre multiplas instancias, garantia de disponibilidade ou homologacao financeira. O limite e process-local; integracoes distribuidas exigem futura coordenacao compartilhada, caso sejam autorizadas. Sem deployment, ordens, migrations operacionais ou alteracao dos limites.
+
+## [docs/ETAPA-04-07-MONITORAMENTO-MINUTO.md](../docs/ETAPA-04-07-MONITORAMENTO-MINUTO.md)
+
+- L1: # Etapas 04 e 07 - ensaio acelerado de monitoramento, sem alterar aceite
+- L5: - 04: 1 conta virtual, Running=false, RiskLocked=true; ultimo ciclo 05/12, 1 fill, 0 vendas. Nas tres rodadas, 30 amostras de monitor dos ultimos 30 min, zero ReadyAgents, 12 bloqueados, um ciclo distinto e 30 amostras nao saudaveis. Consulta posterior: motivo PUBLIC_NETWORK de 05/12, 12/12 cotacoes persistidas frescas e 12 cursores READY em 22/12 17:56, uma posicao virtual, 0 ordens Testnet, recuperacao solicitada historicamente sem permissao de desbloqueio. O restabelecimento de cotacoes nao libera risco nem comprova estrategia. 04.16/17 pendentes, 15/17.
+- L6: - 07.19: coletor real fixado executado 3/3, sem meses completos: SAVED=0, EVIDENCE=0/12, VALIDATION_PENDING, TRADING=false. Janela V2 Jan-Jun/2027 e criterio independente intactos. Nao confundir aprovacao do teste funcional com aprovacao da estrategia; retrospectivo negativo preservado.
+- L7: - 07.20: ultimo ciclo natural 21:00 UTC expectativa 538, aceitas 530, ausentes 0, rejeitadas 8 por STALE_OR_FUTURE_DATA e nenhuma tarefa vinculada. Diagnostico anonimo GET dos endpoints publicos originais as 21:57 UTC: 538 esperados, 0 ausentes, 16 timestamps fora do limite de 120s, maior atraso 1340,4 segundos. Diagnostico apenas de frescor, nao substitui o parser integral nem o ciclo natural. Nao alterar limite, universo ou fonte para fabricar cobertura.
 
 ## [docs/ETAPA-04-16-17-CAPTURA-ISOLADA.md](../docs/ETAPA-04-16-17-CAPTURA-ISOLADA.md)
 
@@ -682,6 +689,28 @@ Documentos: 305; registros extraidos: 3787.
 - L14: - RED inicial CS0103 (runner inexistente, exit 1); GREEN inicial Release 41/41, exit 0. Segundo RED real: falta de campo State explicito no JSON de input, teste falhou com KeyNotFoundException, 1/1 falha, exit 1. Ajustados inputs integrais (snapshot null e success=true), mais caso objetivo REPEATED_RECOVERY (segunda tentativa rejeitada); corpus final 13 casos em 4 modulos comuns.
 - L15: - GREEN final Release: 42/42 aprovados, 0 falhas/ignorados, exit 0 (7,77 s). Quatro testes do runner comprovam todos os casos correspondem ao esperado, entradas JSON explicitas, repeticao, verificacao integral, resultado adulterado e rehash rejeitados, plano divergente/invalido rejeitado, modulos especificos NOT_VERIFIED e nenhum treino/ativacao/autoridade inferidos. Regressoes TrainingPolicy, AgentCommunication, TaskLifecycle, CollectiveMemoryReview, CollectiveEvidenceClassification, ProductionRiskGate e PaperRiskDiagnostics. Logs stage08-training-exercise-red-20261222.log, stage08-training-exercise-green-20261222.log, stage08-training-exercise-input-red-20261222.log e stage08-training-exercise-final-green-20261222.log.
 - L16: - Entrega tecnica de exercicio isolado e reproducao; treinamento executado pelo agente, modulos especializados/replay real, origem autenticada, custodia de resultado real e avaliacao independente continuam pendentes. Sem schema/DbContext/Program, migracao operacional, deploy, push, ordem ou alteracao de risco. Nao declarar 08.16.06 integralmente concluida.
+
+## [docs/ETAPA-08-16-06-IDEMPOTENCIA-DECLARACAO.md](../docs/ETAPA-08-16-06-IDEMPOTENCIA-DECLARACAO.md)
+
+- L1: # Etapa 08.16.06 - integridade de idempotencia da declaracao
+- L5: ## Correcao implementada
+- L11: ## Aceite e evidencias
+- L16: - GREEN Release -m:2: 7/7 aprovados (1 SQL novo e 6 regressoes puras de integridade/politica), zero falhas/ignorados, DOTNET_EXIT=0, 16,1064 s. Guard CPU26/49%, RAM10,08/10,27 GiB.
+- L17: - Regressao SQL original serial separada: 1/1 aprovada, DOTNET_EXIT=0, 10,0484 s; guard CPU37/23%, RAM10,47/10,85 GiB. Total GREEN 8/8.
+- L19: - Logs stage08-training-idempotency-red-20261222.log, stage08-training-idempotency-green-20261222.log, stage08-training-idempotency-regression-20261222.log.
+- L20: - Alteracao somente no store, teste novo e doc. Bancos descartaveis, sem schema, migrations operacionais, autoridade, credencial, risco, memoria real, ordem, deploy ou push. Suite global nao executada nesta worktree; nenhuma homologacao operacional ou subetapa integral concluida.
+
+## [docs/ETAPA-08-16-06-INTEGRIDADE-DECLARACAO-SUCESSAO.md](../docs/ETAPA-08-16-06-INTEGRIDADE-DECLARACAO-SUCESSAO.md)
+
+- L1: # Etapas 08.16.06/22 - integridade declarativa de treinamento na sucessao
+- L5: ## Contrato implementado
+- L9: - Preservar motivos de drenagem, fundador, compatibilidade e capacidade ja existentes. Quando os demais requisitos estruturais permitem proposta, bloquear com SUCCESSOR_TRAINING_EVIDENCE_INVALID se ultima declaracao invalida/ambigua. Declaracao negativa valida permanece RETRAINING_REQUIRED e exige continuidade/revisao; positiva valida permanece INDEPENDENT_REVIEW_REQUIRED. Nenhum status homologado. Digest inclui resultado consultivo canonico e metadata, sem corpo. Nao alterar DTO HTTP/Web; novo estado/motivo apenas texto seguro existente.
+- L12: ## Evidencias de aceite
+- L17: - GREEN Release -m:2: 11/11 aprovados (5 novos e 6 regressoes puras), zero falhas/ignorados, 17,9255 s, DOTNET_EXIT=0. Guard CPU41/29%, RAM9,39/9,56 GiB. Warning xUnit2031 ja presente em teste de instrumento fora deste escopo.
+- L18: - Regressoes SQL/HTTP separadas e serializadas: TrainingAssessmentStore 1/1 (10,1635s), SuccessionReader 1/1 (11,7869s), SuccessionPreviewHttp 1/1 (25,6722s), todos DOTNET_EXIT=0. Guard HTTP aguardou saturacao ate CPU20/57%, RAM9,40/9,17 GiB. Total GREEN 14/14.
+- L19: - Logs stage08-training-integrity-red-20261222.log, stage08-training-integrity-green-20261222.log, stage08-training-integrity-regression-RacOrganizationTrainingAssessmentStoreSqlTests-20261222.log, stage08-training-integrity-regression-RacOrganizationSuccessionReaderSqlTests-20261222.log, stage08-training-integrity-regression-RacOrganizationSuccessionPreviewHttpTests-20261222.log.
+- L20: - Reader limita a dois registros recentes, SQL DATALENGTH <=64.000 bytes, sem materializar corpo excedente. Versiona somente hash de snapshot de sucessao como RAC_SUCCESSION_METADATA_V2; hash da declaracao persiste V1 exatamente, comprovado com vetor independente. Casos validos e flags mantidos; INSERT malformado e empate bloqueiam proposta. Nenhum conteudo ou ator devolvido pela consulta.
+- L21: - Nao houve alteracao de schema, migration operacional, API/Program, risco, agente real, memoria real, ordem/deploy/push. Bancos descartaveis apenas. Incremento parcial 08.16.06/22; autenticidade, evidencia independente e homologacao operacional pendentes. Suite global nao executada nesta worktree.
 
 ## [docs/ETAPA-08-16-06-TREINAMENTO.md](../docs/ETAPA-08-16-06-TREINAMENTO.md)
 
@@ -1381,6 +1410,18 @@ Documentos: 305; registros extraidos: 3787.
 - L23: - Regressao store SQL serial --no-build CPU 29/18, 6/6 aprovados em 4,4054 s, exit 0; DDL fixture original inalterado e concorrencia/retry preservadas. Total final de verificacoes distintas 17/17 (3 novas e 14 regressao), zero falhas/ignorados.
 - L26: - Logs locais stage11-adoption-red-20261222.log, stage11-adoption-model-green-20261222.log, stage11-adoption-sql-green-20261222.log e stage11-adoption-store-regression-20261222.log. Suite integral e revisao de integracao ficam com coordenacao. Sem homologacao ou autorizacao de aplicacao operacional.
 
+## [docs/ETAPA-11-01-19-API-CATALOGO-HISTORICO.md](../docs/ETAPA-11-01-19-API-CATALOGO-HISTORICO.md)
+
+- L1: # Etapa 11.01/11.19 — consulta administrativa do catalogo historico
+- L5: ## Desenho aprovado
+- L13: ## Verificacao prevista
+- L18: ## Evidencia tecnica em 22/12/2026
+- L21: - GREEN inicial CPU 24/42, RAM 11325052/11330188 KiB, 12/12 aprovados, exit 0. Fixture HTTP foi adicionalmente isolada com DataProtection efemera (sem persistir chaves de teste no perfil) e revalidada.
+- L22: - GREEN final: CPU 96/72/100 exigiu espera, amostras 74/45 com RAM 10007844/10002108 KiB liberaram, 12/12 aprovados (4 novos e 8 regressoes catalogo), exit 0, 35,9180 s. Logs confirmam provider de protecao efemera nos tres hosts localhost. Nenhuma falha/ignorado/erro CS; aviso xUnit2031 preexistente em RacInstrumentCatalogArchiveSqlTests.cs:85.
+- L23: - Regressoes SQL serial --no-build/restore: migration CPU 41/17 RAM 9523988/9554808 KiB, 3/3 exit0 (20,3153 s); store CPU 42/56 RAM 9610564/11325304 KiB, 6/6 exit0 (4,8816 s). Total distinto final 21/21 (4 novos +17 regressoes), zero falhas/ignorados.
+- L25: - Fixture LocalDB unicas e limpa em finally; contagem de metadados restrita aos prefixos RAC_STAGE11_CATALOG_HTTP_TEST_, RAC_INSTRUMENT_ADOPTION_TEST_ e RAC_INSTRUMENT_ARCHIVE_TEST_ confirmou 0 bancos restantes. Nenhum banco RAC operacional, permission/grant/DDL em runtime, provider, API externa, credencial consultada, deploy ou main alterado. A conexao e proveniente apenas da fabrica configurada, sem registrar string ou tentar outro principal. A ausencia de permissao SELECT deve falhar por SqlException generica 503; nao foi testada alterando ACL de base operacional. O teste de schema ausente e o de corrupcao demonstram comportamento fechado. Politica RacWalletOwner e autenticao existentes inalteradas; catalogo global declarativo nao comprova titularidade ou fonte oficial.
+- L26: - Logs locais stage11-api-red-20261222.log, stage11-api-green-20261222.log, stage11-api-green-final-20261222.log e stage11-api-sql-regression-20261222.log. Suite integral e revisao de integracao ficam a cargo da coordenacao. 11.01/11.19 permanecem parciais, sem homologacao.
+
 ## [docs/ETAPA-11-01-19-ARQUIVO-CATALOGO.md](../docs/ETAPA-11-01-19-ARQUIVO-CATALOGO.md)
 
 - L1: # Etapa 11.01/11.19 — incremento de arquivo versionado de instrumentos
@@ -1483,6 +1524,18 @@ Documentos: 305; registros extraidos: 3787.
 - L24: - Revisao: unico admin habilitado e identidade validada no mesmo snapshot antes de dados, nao autentica ownership persistido; role/politica global existente inalterada. DTO seleciona somente campos necessarios; 401/403 da politica antes do handler nao carregam dados, no-store nas respostas autorizadas/negadas pelo proprio handler. Sem chamada de motor com declaracao/prorrogacao do risco e sem teto ou projecao. Logs locais stage12-api-red-20261222.log, stage12-api-green-20261222.log, stage12-api-green2-20261222.log, stage12-api-reader-regression-20261222.log.
 - L25: - 12.17 parcial; proxy Web/painel, ownership persistida, integracao/homologacao e suite integral ficam a cargo da coordenacao.
 
+## [docs/ETAPA-12-17-WEB-RESUMO-CAPITAL-PAPER.md](../docs/ETAPA-12-17-WEB-RESUMO-CAPITAL-PAPER.md)
+
+- L1: # Etapa 12.17 - Painel Web de resumo de capital PAPER somente leitura
+- L5: ## Escopo
+- L8: - Nova pagina paper-capital-review.html e script independente paper-capital-review.js, link owner na nav index/app (ocultar quando nao Administrator/canViewWallet; apenas UX, nao autorizacao). Script verifica /api/auth/me a cada consulta antes do GET owner-only; API final continua autoridade, inclusive multiplos admins, desativacao, logout e sessao expirada. Sem formulario, projecao, recomendacao, comando financeiro, mutacao ou consulta privada REAL.
+- L12: ## Verificacao prevista
+- L16: ## Pendencias
+- L20: ## Evidencias locais
+- L24: - Primeira regressao 14/16, 2 falhas web startup sem executar os cenarios: department-panel exige bin/Homologation e scientific-proxy exige bin/Debug existentes; foram geradas ambas configuracoes sem alterar testes. Builds Homologation (3,13s) e Debug (3,01s) 0 avisos/erros, exit 0, RAC-Stage12-Web-REGRESSION-CONFIG-BUILD.log.
+- L25: - Regressao final Node serial: 16/16 (5 novos +11 regressoes), 0 falhas/ignorados, 7,792s, NODE_EXIT=0, RAC-Stage12-Web-FINAL2.log; guard CPU 35%/25%, RAM livre 10,55/10,31 GiB, sem testhost. Inclui broker-admin, department, scientific proxy e succession-preview. Sem suite .NET integral.
+- L26: - Todos os valores de teste sao virtuais declarados; Web executado apenas em loopback porta efemera e backend falso, cookie ficticio, nenhum DB/API operacional, nenhum deploy, credencial real ou chamada externa. Nenhum checkbox mestre alterado.
+
 ## [docs/ETAPA-12-CRESCIMENTO-CAPITAL.md](../docs/ETAPA-12-CRESCIMENTO-CAPITAL.md)
 
 - L1: # Etapa 12 — Inteligência evolutiva e crescimento de capital
@@ -1530,6 +1583,18 @@ Documentos: 305; registros extraidos: 3787.
 - L30: ## Revisao de seguranca P1: evidencia corrente malformada nunca permite inferencia
 - L36: - RED reproduzido com oito casos novos, PID27092: sete falhas e um controle aprovado, DOTNET_EXIT=1. Seis variantes (RiskNotice e report, ID vazio/conteudo vazio/excesso) retornaram LOCAL_REVIEW_CHECKLIST na versao anterior, confirmando bypass do gate no fake loopback. O setimo exercitou risco valido ao lado de outro reporte malformado, que antes nao retornava a negacao explicita. Controle fora de escopo passou.
 - L37: - GREEN final Release -m:2, serial, mesmo filtro local advisory/gateway/Ana/manifesto: 61/61 aprovados (oito novos + 53 anteriores), 0 falhas/ignorados, 12,8232 s testes, DOTNET_EXIT=0, PID10088, CPU54% e RAM livre 8759636 KiB. As sete negativas confirmaram nenhuma request recebida e nenhum socket pendente no servidor fake; controle fora de escopo confirma checklist original e hash inalterado. Sem Ollama real, rede externa, credenciais ou mudanca de operacao.
+
+## [docs/ETAPA-13-ANA-REHEARSAL-API-ISOLADO.md](../docs/ETAPA-13-ANA-REHEARSAL-API-ISOLADO.md)
+
+- L1: # Etapa 13 - Superficie consultiva Ana, ensaio sintetico local
+- L5: ## Mapa e decisao
+- L9: ## Contrato implementado
+- L12: - Configuracao independente no host: Specialists:AnaAdvisory:LocalChecklist:Enabled (ausente/false/valor invalido = off), Endpoint, Model e ModelDigest fixados na inicializacao. Nenhuma alteracao a configuracao operacional; nao habilitar worker Ana. Runtime singleton com gateway existente, endpoint numerico loopback e pin explicito, sem socket na construcao, sem fallback/retry. Alteracao de endpoint/tag/digest ou revogacao da flag impede novo pedido enquanto a configuracao divergir; habilitar apos inicio com flag originalmente off nao ativa a rota e exige reinicio. O opt-in de host, com a configuracao original, e explicitamente reavaliado antes de cada pedido, sem interromper inferencia ja iniciada (deadline limitada).
+- L16: ## Evidencia tecnica
+- L20: - Novo RacAnaLocalChecklistEndpoints, com dois seams de uma linha: RacAnaAdvisoryRegistration (registro independente antes do early return do worker) e RacAnaAdvisoryEndpoints (mapeamento). Program, auth, policies, worker e appsettings sem alteracoes. Runtime DI singleton lazy, descartavel, captura configuracao explicita; gateway local real existente com prazo 10s/contexto 1024/saida 128, sem rede na construcao. Invalidacao e revogacao bloqueiam pedido antes da inferencia.
+- L21: - RED inicial detectou falha no harness (limpar todas as fontes de configuracao antes de UseUrls); corrigida apenas fixture de teste com fonte in-memory vazia. RED efetivo antes do codigo: sete testes HTTP falharam por rota ausente/404 NotFound, DOTNET_EXIT=1, PID4492. Restore cache NuGet local, NuGetAudit=false apenas para evitar rede neste ensaio; nao auditoria de dependencias.
+- L22: - GREEN Release -m:2, xUnit serial, filtro RacAnaLocalChecklistHttpTests + RacAnaAdvisoryRegistrationTests + RacCsrfHttpTests + RacLocalAdvisoryServiceTests + RacLocalOllamaGatewayTests: 66 aprovados (7 novos HTTP, 59 regressao), 0 falhas/ignorados, 7,6381 s testes, DOTNET_EXIT=0, PID2952. Build referenciado concluido (CPU22%, RAM livre 10166860 KiB).
+- L25: ## Pendencias
 
 ## [docs/ETAPA-13-GATEWAY-LOCAL-ISOLADO.md](../docs/ETAPA-13-GATEWAY-LOCAL-ISOLADO.md)
 
@@ -1631,6 +1696,16 @@ Documentos: 305; registros extraidos: 3787.
 - L13: - RED tipos ausentes CS0246, DOTNET_EXIT=1. Primeiro build GREEN apontou CS0103 do buffer fora do escopo na limpeza em finally; corrigida a declaracao, sem suprimir limpeza. Segundo GREEN 36/37; unico erro de expectativa do fixture GET 405 vs middleware 403 (ambos negam). Corrigido teste sem alterar autenticacao. GREEN final Release -m:2: 37 aprovados, 0 falhas/skips, DOTNET_EXIT=0, 22s de testes (4 testes novos de composicao +1 Kestrel/SQL +32 regressoes de tesouraria, FX, metas e cashflow). Build concluido; warning xUnit2031 em RacInstrumentCatalogArchiveSqlTests.cs:85 ja presente na base, nao alterado.
 - L16: - Kestrel LocalDB descartavel: POST owner OK; anon 401, operador 403, CSRF ausente/duplicado 403, REAL/query/extra/duplicado JSON e campo desconhecido aninhado 400, body >64KiB com tamanho declarado e chunked 413, text/plain 415, GET negado. No-store, sem ownerId na resposta e flags falsas; zero novos registros BrokerAccountMetadata, MarketQuotes e TestnetOrders. Senha fixture apenas para autenticacao local, banco removido no finally. Endpoint sem injetar banco/servico/credencial, buffer bruto limpo ao concluir e sem ecoar erro JSON.
 - L17: - Todos os valores sao fornecidos pelo caller como hipoteticos; modo declarado, IDs e hashes nao atestam origem, extrato ou segregacao financeira real. Aplicacao evita dupla alocacao dentro deste request por chave exata, nao detecta aliases de uma mesma conta por IDs diferentes nem reservas entre chamadas independentes (sem persistencia). Aportes futuros sao hipoteticos e nenhuma taxa e consultada. Politica global/risco intacta, nao faz recomendacao e nao garante retornos. API Program apenas +1 map; Web proxy/UI, persistencia, homologacao e suite integrada permanecem pendentes. Sem deploy, ordens, chamadas externas ou SQL operacional.
+
+## [docs/ETAPA-14-SIMULACAO-WEB-TECNICO.md](../docs/ETAPA-14-SIMULACAO-WEB-TECNICO.md)
+
+- L1: # Etapa 14.03/04/05/06/11 - Painel de simulacao patrimonial sintetica
+- L9: ## Evidencia local
+- L11: - RED DOM: ENOENT do script inexistente, NODE_EXIT=1; apos implementacao 3/3. RED proxy: build Web Release original exit 0, POST novo devolveu 404 (esperado 401 do backend), NODE_EXIT=1. GREEN Web Release -m:2 exit 0, 0 warnings/erros, Node 9/9 incl 4 novos e 5 regressoes broker.
+- L12: - Acrescentado teste stale in-flight (alterar input durante calculo descarta resposta), contagem de novos 5. Regressoes mais amplas inicialmente 39/40; teste de departamentos exige DLL bin/Homologation/net10.0 ausente na worktree nova, nao falha funcional. Build Web Homologation -m:2 exit 0, 0 warnings/erros; reexecucao final 40/40 aprovados, 0 falhas/skips, NODE_EXIT=0 (5 novos +35 regressoes broker, departamentos, sucessao, trading floor e risco PAPER).
+- L13: - Guard CPU RED 8/40%, GREEN 47/40%, Homologation 42/46%; RAM livre >9GB. Logs locais RAC-Stage14-Web-RED.log, RAC-Stage14-Web-DOM-GREEN.log, RAC-Stage14-Web-Proxy-RED.log, RAC-Stage14-Web-GREEN.log, RAC-Stage14-Web-REGRESSION.log, RAC-Stage14-Web-FINAL.log.
+- L14: - DOM VM confirma carga apenas sessao owner, nenhuma consulta real, submit JSON SYNTHETIC_PAPER, CSRF/no-store, entradas validas e negativas de stress, USD opcional, status/flags/identidades rigorosos, erro/malformed/outage e stale-response sem resultado. Proxy Web processo real + HTTP backend ficticio loopback confirma cookie isolado, POST literal e bloqueio de query/case/escape/GET/PUT/DELETE, CSRF/JSON e corpo >16KiB declarado ou chunked sem forwarding. API real foi validada na Etapa14 anterior, nao executada nesta frente; fixtures DOM/HTTP nao sao homologacao integrada ou revisao visual do browser.
+- L15: - Program Web alteracao localizada (post literal e buffer dedicado de simulacao), index/app apenas link autorizado; nenhum outro proxy, API, banco, worker, credencial, risco ou ambiente operacional modificado. Integracao com alteracoes paralelas de Program/nav precisa preservar ambas e rerodar regressao. Nenhum push/deploy ou chamada externa. Metas persistentes, multi-meta UI, dados autorizados e homologacao continuam pendentes.
 
 ## [docs/ETAPA-15-INVENTARIO-TECNICO.md](../docs/ETAPA-15-INVENTARIO-TECNICO.md)
 
@@ -1924,6 +1999,17 @@ Documentos: 305; registros extraidos: 3787.
 - L20: - Testes comprovaram revisao/lease/ACK declarados preservados apos reabrir conexao, commit e rollback do checkpoint junto a produtor ficticio na mesma transacao, exatamente um vencedor em concorrencia de primeiro insert e de duas propostas de lease da mesma revisao, rejeicao stale e bifurcacao estruturalmente valida, digest divergente e bloqueio de leitura/commit corrompido, chaves independentes/ausencia, transacao nao Serializable, conexao divergente e tx finalizada recusadas, recuperacao de lease expirado preservando sequencia seguinte pendente. Nao acionou entrega de mensagens ou efeito financeiro.
 - L21: - Revisao do codigo: SQL parametrizado de identificadores/bytes/digest/revisao, chave hash mais colunas independentes, lock de range serializavel UPDLOCK/HOLDLOCK e CAS adjacente, DDL exclusivamente fixture LocalDB com guarda de nome de 48 caracteres e sufixo hex de 32. Payload varbinary(max) limitado a 32 MiB e comprimento/digest conferidos antes da desserializacao; Restore e comparacao byte-a-byte canonica recusa representacoes divergentes. Valida transicao exata usando a maquina pura, inclusive verificacao de todos os eventos historicos; lease proposto e preservado apenas na transicao permitida. Sem abrir conexao/obter segredo/gerir transacao interna. Caller e responsavel por rollback ao receber false/excecao; true dentro da transacao nao prova durabilidade.
 - L22: - Sem aplicacao do DDL fora de fixture, schema/migration operacional, acesso a banco de negocio, credencial, Program/worker/DI/envio/aprovacao ou ordem. Requer futura integracao transacional com produtor real, autorizacao do consumidor, recibo/inbox idempotente, seguranca/retencao, recuperacao de processo SQL e homologacao isolada/cruzada antes de qualquer ativacao. Suite integral a executar na integracao. 20.02/03 incrementadas tecnicamente; nenhuma homologacao integral.
+
+## [docs/ETAPA-20-02-OUTBOX-PRODUTOR-ISOLADO.md](../docs/ETAPA-20-02-OUTBOX-PRODUTOR-ISOLADO.md)
+
+- L1: # Etapa 20.02/03 - produtor atomico de relatorios consultivos
+- L5: ## Incremento tecnico
+- L12: ## Evidencia de implementacao e revisao
+- L14: - RED Release -m:2: restore local e build dependentes aprovados, CS0246 pelo adapter ausente, DOTNET_EXIT=1. Guard CPU 14%/13%, RAM acima de 10GB.
+- L15: - GREEN inicial Release: 23/23 aprovados, 37,7959s, DOTNET_EXIT=0. Revisao de codigo identificou borda: checkpoint orfao era recusado no replay, mas a sequencia seguinte ainda poderia ampliar historico inconsistente. Acrescentado teste de extensao ao caso de checkpoint orfao; RED focalizado falhou com Assert.Throws (nenhuma excecao), DOTNET_EXIT=1, 10,8894s. Corrigido com conferencia integral dos eventos anteriores por IDs da propria stream, no maximo 1000 (limite ja validado no checkpoint), sem truncamento, consulta EF parametrizada sob a mesma transacao Serializable. Toda mensagem anterior deve existir e ser exatamente igual, inclusive timestamp UTC; falta ou divergencia bloqueia append/replay.
+- L16: - GREEN final Release -m:2: 23 aprovados, 0 reprovados, 0 ignorados, 30,6945s, DOTNET_EXIT=0. Oito cenarios SQL novos e 15 regressoes de checkpoint/outbox/mensagem. Guard CPU 23%/14%, RAM acima de 10GB. Testes Windows LocalDB descartavel, cleanup confirmado por consulta filtrada de prefixo: OUTBOX_DISPOSABLE_DATABASES_REMAINING=0. Logs RAC-stage20-producer-red.log, RAC-stage20-producer-green.log, RAC-stage20-producer-orphan-red.log e RAC-stage20-producer-final-green.log no TEMP.
+- L18: - Revisao de seguranca: sem SQL arbitrario no produtor, sem exposicao de conteudo, somente contexto SQL novo e sem tracking/tx previa, validacoes do envelope/route existentes, lock da stream antes de ler/gravar mensagens, transacao propria com disposal rollback em falha. Commit sem cancelamento em voo (resposta de falha ainda pode ter resultado incerto; reconciliar somente replay exato). Mensagem persistida nao autentica origem nem comprova entrega/consumo. Declaracao de produtor nao e credencial. DeliveryAuthorized, ExecutionAuthorized e TradingAuthorized sempre false.
+- L19: - Nenhuma alteracao em arquivos existentes do runtime, Program/worker/DI/ACL/role/migrations, DB operacional, credencial ou envio de mensagens. Fixture utiliza migration adotada, sem aplicacao operacional. Integração futura requer identidade autenticada, grants minimos aprovados, autorizacao destinatario, inbox idempotente, transporte/recibo/custodia e homologacao isolada. 20.02/03 incrementadas tecnicamente; suite integral reservada a integracao.
 
 ## [docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md](../docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md)
 
