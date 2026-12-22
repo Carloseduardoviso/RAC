@@ -38,9 +38,25 @@ public sealed class RafaelPersistedCollectiveReview(
         if (report.Status != "HUMAN_REVIEW_REQUIRED" ||
             report.Capital != RafaelCapitalAnalysis.Evaluate(capital.Snapshot)) return false;
         using var json = System.Text.Json.JsonDocument.Parse(reports[0].Content);
-        return json.RootElement.TryGetProperty("UpdatedUtc", out var updated) &&
+        var root=json.RootElement;
+        // The aggregate capital can remain identical while the ledger or cycle changes.
+        // Validate all reported fields that can be directly reconciled with the stored snapshot.
+        return root.TryGetProperty("UpdatedUtc", out var updated) &&
             updated.ValueKind == System.Text.Json.JsonValueKind.String &&
             updated.TryGetDateTimeOffset(out var timestamp) && timestamp == capital.UpdatedUtc &&
-            timestamp <= reports[0].ObservedUtc;
+            timestamp <= reports[0].ObservedUtc &&
+            root.TryGetProperty("LastCycleUtc", out var cycle) &&
+            cycle.ValueKind == System.Text.Json.JsonValueKind.String &&
+            cycle.TryGetDateTimeOffset(out var cycleUtc) && cycleUtc == capital.LastCycleUtc &&
+            cycleUtc <= reports[0].ObservedUtc &&
+            root.TryGetProperty("PositionCount", out var positions) &&
+            positions.ValueKind == System.Text.Json.JsonValueKind.Number &&
+            positions.TryGetInt32(out var positionCount) && positionCount >= 0 && positionCount == capital.PositionCount &&
+            root.TryGetProperty("FillCount", out var fills) &&
+            fills.ValueKind == System.Text.Json.JsonValueKind.Number &&
+            fills.TryGetInt32(out var fillCount) && fillCount >= 0 && fillCount == capital.FillCount &&
+            root.TryGetProperty("RealizedNetProfit", out var realized) &&
+            realized.ValueKind == System.Text.Json.JsonValueKind.Number &&
+            realized.TryGetDecimal(out var netProfit) && netProfit == capital.RealizedNetProfit;
     }
 }

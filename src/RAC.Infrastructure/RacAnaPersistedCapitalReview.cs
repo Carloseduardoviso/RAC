@@ -57,6 +57,14 @@ public sealed class RacAnaPersistedCapitalReview(
                 invalid=true;
                 continue;
             }
+            // A recent Carlos report cannot extend the current review window of its older sources.
+            // Historical provenance remains auditable; expired evidence cannot match current capital.
+            if(rafael[0].CreatedUtc<since)
+            {
+                reasons.Add("CAPITAL:RAFAEL_EVIDENCE_EXPIRED");
+                invalid=true;
+                continue;
+            }
             var evidence=rafael.Select(x=>new CarlosRafaelEvidence(x.CorrelationId,x.Id,x.CreatedUtc,x.Content)).ToArray();
             var assessment=CarlosRafaelReportReview.Review(evidence[0]);
             if(assessment.Status=="RISK_LOCKED" || stored.Snapshot.RiskLocked)
