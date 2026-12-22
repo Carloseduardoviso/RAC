@@ -81,6 +81,10 @@ public sealed class RacLocalOllamaGateway : IDisposable
         model is not null && ModelName.IsMatch(model) &&
         !model.Contains("cloud", StringComparison.OrdinalIgnoreCase);
 
+    // Read-only metadata for a local advisory manifest; validates no live model or remote service.
+    internal string? GetApprovedModelDigest(string model) =>
+        model is not null && models.TryGetValue(model, out var digest) ? digest : null;
+
     public async Task<Result> GenerateAsync(string model, string prompt, CancellationToken cancellationToken = default)
     {
         var stopwatch = Stopwatch.StartNew();
