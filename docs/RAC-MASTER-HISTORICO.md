@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 224; registros extraidos: 3214.
+Documentos: 225; registros extraidos: 3218.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -382,6 +382,13 @@ Documentos: 224; registros extraidos: 3214.
 - L7: - 144/144 resultados recalculados exatamente, hashes de resultados verificados, identidade de cada execucao e manifesto E1C26702C73CFCDA562EC6F7D6D634D16229A797976FD1C78E741422D96C960E reconstruidos. SQL antes/depois identico para registros historicos, manifesto, dois freezes e contagem de evidencias independentes; zero contas PAPER e ordens Testnet nesse banco.
 - L8: - Homologation 1/1, exit 0, 33,68 segundos (26 segundos teste). Log stage08-evidence-reproduction-20261222.log. Regressao focal anterior 21/21, incluindo testes negativos de identidade, integridade e persistencia. Escopo 08.05 tecnicamente verificado; nao confundir reexecucao historica com validacao independente prospectiva nem com implantacao da memoria na API operacional.
 - L9: - Nenhuma ordem, migration, deploy ou alteracao de risco. Proxima etapa 08.06 validacao temporal e 08.07 gates: preservar rejeicao segura e coleta de evidencia original.
+
+## [docs/ETAPA-08-06-07-VALIDACAO-GATES.md](../docs/ETAPA-08-06-07-VALIDACAO-GATES.md)
+
+- L1: # Etapa 08.06-08.07 - Validacao temporal e gates de pesquisa
+- L5: - RED: novo teste falhou no caso de versao V1 com inicio adulterado (PROSPECTIVE_WINDOW_UNKNOWN ausente). GREEN: V1 e V2 adulteradas rejeitadas, janelas oficiais preservadas. 42/42 testes Homologation aprovados, 31,09 s, exit 0; inclui gate, classificacao, janela, persistencia e imutabilidade do freeze, aprovacao consultiva, retomada de coleta e testes de risco PAPER.
+- L6: - 08.06 e 08.07 tecnicamente verificadas. 08.10-08.12 mecanismos de freeze, coleta e aprovacao consultiva testados; o freeze real separado, preflight e monitoramento V2 foram comprovados na etapa 07.19. Resultado economico independente 08.13 pendente de evidencia futura, sem promocao ou ativacao.
+- L7: - Regressao geral Release anterior ao ajuste foi interrompida por uma falha de outra area: RacImprovementSqlAuditTests.Localdb_records_human_opinion_and_rejects_sql_mutations. Reexecutada isoladamente: 1 falha, esperado HTTP 405 MethodNotAllowed, recebido 403 Forbidden. Area de autenticacao/CSRF tem alteracoes concorrentes nao pertencentes a este incremento; nao modifica nem relaxa essas politicas. Suites focadas de pesquisa passaram; nao declarar regressao geral aprovada. Logs stage08-catalog-full-regression-20261222.log, stage08-full-regression-failure-isolation-20261222.log, stage08-window-red-20261222.log e stage08-window-green-20261222.log.
 
 ## [docs/ETAPA-08-08-RESULTADOS-NEGATIVOS.md](../docs/ETAPA-08-08-RESULTADOS-NEGATIVOS.md)
 

@@ -32,6 +32,19 @@ public sealed class RacResearchPromotionGateTests
         Assert.False(result.TradingAuthorized);
     }
 
+    [Theory]
+    [InlineData("V1")]
+    [InlineData("V2")]
+    public void Recognized_version_does_not_allow_forged_window_dates(string version)
+    {
+        var fake=new IndependentResearchWindow(version,new DateOnly(2025,1,1));
+        var result=RacResearchPromotionGate.Evaluate(null,fake,
+            new DateTimeOffset(2026,12,22,0,0,0,TimeSpan.Zero),true,true);
+        Assert.Contains("PROSPECTIVE_WINDOW_UNKNOWN",result.Reasons);
+        Assert.False(result.ResearchReviewEligible);
+        Assert.False(result.TradingAuthorized);
+    }
+
     [Fact]
     public void Missing_historical_study_still_blocks_after_window_closes()
     {

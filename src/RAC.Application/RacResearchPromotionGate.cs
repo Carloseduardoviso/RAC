@@ -37,7 +37,7 @@ public static class RacResearchPromotionGate
                 reasons.Add("HISTORICAL_DATA_INCONSISTENT");
         }
         if (prospectiveWindow is null ||
-            prospectiveWindow.Version is not ("V1" or "V2"))
+            (prospectiveWindow != IndependentResearchWindow.V1 && prospectiveWindow != IndependentResearchWindow.V2))
             reasons.Add("PROSPECTIVE_WINDOW_UNKNOWN");
         else if (!prospectiveWindow.IsComplete(reviewedUtc))
             reasons.Add("PROSPECTIVE_WINDOW_INCOMPLETE");

@@ -293,3 +293,6 @@ Catalogo versionado deterministico REPLAY_V1, verificacao por universo esperado,
 
 ## 08.02-08.05 - Reproducao completa de evidencia persistida - 2026-12-22
 6 arquivos publicos verificaveis, 144/144 resultados SQL dedicados reproduzidos e hashes/identidades conferidos; manifesto reconstruido, registros antes/depois identicos, 2 freezes preservados. Homologation 1/1 exit 0; nenhuma mutacao financeira ou evidencias prospectivas artificiais. Validacao tecnica de memoria, versionamento, integridade e reproducao no escopo isolado. Evidencia em [ETAPA-08-05-REPRODUCAO-EVIDENCIAS.md](ETAPA-08-05-REPRODUCAO-EVIDENCIAS.md). 08.06/08.07 proximas; 08.13 temporal permanece independente.
+
+## 08.06-08.07 - Gate temporal reforcado - 2026-12-22
+Corrigida aceitacao de data arbitraria em janela V1/V2; red comprovado, 42/42 testes Homologation aprovados incluindo freeze, coleta retomavel e aprovacao consultiva (08.10-08.12). Evidencias em [ETAPA-08-06-07-VALIDACAO-GATES.md](ETAPA-08-06-07-VALIDACAO-GATES.md). Regressao geral anterior interrompida por teste fora deste escopo, RacImprovementSqlAuditTests (esperado 405, recebido 403), reprova isoladamente; preservar alteracoes concorrentes de autenticacao. Nao declarar homologacao de rentabilidade (08.13) ou ativacao, apenas validacao tecnica. Nenhuma operacao real.
