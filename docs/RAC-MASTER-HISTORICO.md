@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 228; registros extraidos: 3236.
+Documentos: 229; registros extraidos: 3241.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -601,6 +601,14 @@ Documentos: 228; registros extraidos: 3236.
 - L10: ## Custodia persistente de evidencia - incremento 2026-12-22
 - L14: - Teste LocalDB descartavel: 21 membros e 3 lideres na evidencia inicial, repeticao e 4 chamadas concorrentes sem duplicata, alteracao da fila cria novo registro, hash recalculado exatamente; SQL e EF negam adulteracao, rollback preserva os dois registros. Regressao SQL 6/6 Homologation, exit 0 (16,76 s); cadastro, demanda, reserva e provisionamento protegido preservados.
 - L15: - Logs stage08-leadership-archive-red-20261222.log, stage08-leadership-archive-migration-20261222.log e stage08-leadership-archive-green-20261222.log. Custodia tecnica isolada concluida. Pendem medicao externa e criterios autorizados, consumo operacional e homologacao independente. Nenhuma migration operacional, ordem ou ativacao.
+
+## [docs/ETAPA-08-16-17-DEPARTAMENTOS.md](../docs/ETAPA-08-16-17-DEPARTAMENTOS.md)
+
+- L1: # Etapa 08.16.17 e 08.16.20 - Cadastro persistente de departamentos
+- L6: - Atribuicao/transferencia transacional com compare-and-set de departamento anterior, plano de cargos compativel, membros registrados, protecao aos tres lideres fundadores e essenciais, bloqueio enquanto tarefas pendentes ou posicoes PAPER abertas/desconhecidas. Hierarquia real permanece inalterada.
+- L8: - Migration aditiva 20261222182415_OrganizationDepartmentRegistry gerada com design-time LocalDB, somente SQL descartavel testado. Teste cria quatro departamentos (inclui papel futuro sem agente criado), transfere Daniel em metadados, rejeita conflito, fundador, cargo incompativel, tarefas abertas e fusao ocupada; preserva 21 agentes e supervisor Rebeca, oito eventos, tentativa de DELETE e downgrade bloqueados. Nenhuma ordem.
+- L9: - RED classe ausente. Primeira regressao 20/21: teste anterior de rollback de demanda assumia ser ultima migration; fixado teste para migracao especifica, sem afrouxar guard. GREEN 21/21 Homologation, exit 0 (12,42 s). Regressao organizacional imediatamente anterior 183 aprovados, 1 ignorado (ProcessRecoveryProbe, opt-in disparado pelo teste de recuperacao), zero falhas; nao constitui regressao geral verde. Logs stage08-department-red-20261222.log, stage08-department-migration-20261222.log, stage08-department-green-20261222.log, stage08-department-retest-20261222.log e stage08-organization-regression-20261222.log.
+- L10: - Entrega tecnica persistente de departamentos e movimentos de metadados testada. Integracao autenticada ao painel/organograma, demanda automatica, movimentacao real da hierarquia, aceite independente e homologacao operacional continuam pendentes. Nao habilitar ordens, deploy ou migration operacional.
 
 ## [docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md](../docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md)
 

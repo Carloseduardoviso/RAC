@@ -26,7 +26,7 @@ public sealed class RacOrganizationLeadershipDemandArchiveSqlTests
         try
         {
             await using var db=factory.CreateDbContext();
-            await db.Database.MigrateAsync();
+            await db.GetService<IMigrator>().MigrateAsync("20261222181839_OrganizationLeadershipDemandEvidence");
             var archive=new RacOrganizationLeadershipDemandArchive(factory);
             var first=await archive.RecordAsync(5,10,default);
             Assert.True(first.Created);

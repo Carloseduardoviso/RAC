@@ -308,3 +308,6 @@ Leitor serializavel consulta cadastro e tarefas reais do banco de teste, reserva
 
 ## 08.16.14 - Custodia de evidencia por SHA256 - 2026-12-22
 Arquivo SQL canonico append-only, transacao de leitura/provisionamento, idempotencia concorrente, hash e rollback protegidos. Migração aditiva de codigo 20261222181839 aplicada somente aos bancos descartaveis de teste; 6/6 testes Homologation. Evidencia em [ETAPA-08-16-14-DEMANDA-LIDERANCA.md](ETAPA-08-16-14-DEMANDA-LIDERANCA.md). Sem API/worker ativo, custo externo ou homologacao integrada; sem operacoes financeiras.
+
+## 08.16.17/08.16.20 - Registro persistente de departamentos - 2026-12-22
+Criacao, cargos planejados livres, vinculacao/transferencia de metadados, fusao vazia, desativacao e auditoria imutavel em SQL descartavel. Preservadas hierarquia, lideres, membros, tarefas, posicoes e autorizacoes. Migration de codigo 20261222182415, 21/21 testes Homologation apos ajustar teste de rollback para migration alvo; regressao organizacional anterior 183 aprovados/1 ignorado. Evidencia [ETAPA-08-16-17-DEPARTAMENTOS.md](ETAPA-08-16-17-DEPARTAMENTOS.md). Integracao autenticada ao painel e mudancas de supervisor ainda pendentes; sem ordens/deploy/migration operacional.

@@ -1551,6 +1551,85 @@ namespace RAC.Infrastructure.Migrations
                     b.ToTable("OrganizationDemandEvaluations", "rac");
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationDepartment", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Essential")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("RolesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrganizationDepartments", "rac");
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacOrganizationDepartmentAssignment", b =>
+                {
+                    b.Property<string>("MemberId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("DepartmentId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("MemberId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.ToTable("OrganizationDepartmentAssignments", "rac");
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacOrganizationDepartmentEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DepartmentId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("EvidenceJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId", "RecordedUtc");
+
+                    b.ToTable("OrganizationDepartmentEvents", "rac", t =>
+                        {
+                            t.HasTrigger("TR_OrganizationDepartmentEvents_AppendOnly");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationEvaluationPolicy", b =>
                 {
                     b.Property<int>("Id")
@@ -2876,6 +2955,30 @@ namespace RAC.Infrastructure.Migrations
                     b.HasOne("RAC.Domain.RacOrganizationMember", null)
                         .WithMany()
                         .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacOrganizationDepartmentAssignment", b =>
+                {
+                    b.HasOne("RAC.Domain.RacOrganizationDepartment", null)
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RAC.Domain.RacOrganizationMember", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacOrganizationDepartmentEvent", b =>
+                {
+                    b.HasOne("RAC.Domain.RacOrganizationDepartment", null)
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
