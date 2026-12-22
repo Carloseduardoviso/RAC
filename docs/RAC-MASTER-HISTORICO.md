@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 234; registros extraidos: 3271.
+Documentos: 240; registros extraidos: 3321.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -214,6 +214,17 @@ Documentos: 234; registros extraidos: 3271.
 - L327: - Custodia independente e recuperacao em outro host ainda pendentes.
 - L329: ## Rejeicao de adulteracao criptografica - 2026-12-22
 - L330: - Processo 35196, exit 0, 61.96s: REJECTED_header, REJECTED_kdf, REJECTED_truncated, REJECTED_cipher, REJECTED_tag, SYNTHETIC_TAMPER_CLEANUP_OK. Cinco casos negativos aprovados, sem criacao de chave de destino ou alteracao operacional.
+
+## [docs/ETAPA-02-17-RECUPERACAO-CHECKPOINT-ISOLADA.md](../docs/ETAPA-02-17-RECUPERACAO-CHECKPOINT-ISOLADA.md)
+
+- L1: # Etapa 02.17 - Ensaio isolado de objetivos de recuperacao por checkpoint
+- L5: ## Incremento tecnico
+- L8: - Objetivos RPO/RTO positivos, ordem temporal e dos ticks consistentes, SHA-256 valido e duracao positiva exigidos. Hash divergente, integridade SQL nao comprovada, motor nao pausado, perda de bloqueio de risco ou ordens financeiras impedem resultado aprovado. Resultado explicitamente isolado, OperationalHomologation sempre false.
+- L9: - Novo teste integrado: em banco sintetico registra checkpoint tick 17 com bloqueio de risco; BACKUP COPY_ONLY CHECKSUM; atualiza checkpoint da fonte para tick 20; registra instante do incidente simulado; RESTORE VERIFYONLY CHECKSUM, RESTORE em banco distinto e DBCC CHECKDB. Recria duas vezes RacPersistentEngine sobre a copia, verifica pausa, risco bloqueado, recusas START/RESET, estado JSON exato e hash, zero Orders/TestnetOrders. Fonte permanece tick 20. Limpeza dos dois bancos confirmada por DB_ID NULL e exclusao da pasta temporaria.
+- L10: - Objetivos de ensaio (nao SLA contratado): RPO 24h e RTO 60min, conforme alvos propostos em ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md.
+- L12: ## Evidencia reproduzida
+- L15: - GREEN Release, dotnet test -m:2, processos 13040 e log stage02-objectives-green-20261222.log: 24 aprovados, 0 falhas, 0 ignorados; 47,3292 s suite, exit 0. Inclui 13 casos unitarios de limites e falhas de integridade/seguranca, teste novo SQL e dez regressoes de recuperacao existentes.
+- L19: ## Limites e pendencias
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -1097,6 +1108,30 @@ Documentos: 234; registros extraidos: 3271.
 - L5: ## Configuração
 - L16: ## Aceitação operacional pendente
 
+## [docs/ETAPA-10-COFRE-TECNICO.md](../docs/ETAPA-10-COFRE-TECNICO.md)
+
+- L1: # Etapa 10.04 - Primitiva de cofre multiconta (incremento parcial)
+- L12: ## Limitacoes bloqueantes para homologacao 10.04
+- L18: ## Evidencia
+- L22: ## Hardening de caminhos (revisao posterior)
+
+## [docs/ETAPA-10-INVENTARIO-TECNICO.md](../docs/ETAPA-10-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 10 - Inventario tecnico e incremento inicial
+- L17: ## Implementacao inicial
+- L19: - **10.01**: inventario e primeiro contrato executavel de capacidades. IBrokerPublicMarketAdapter contem somente leitura de precos de referencia PAPER em USDT. BrokerPublicMarketRegistry.Available lista somente adaptadores publicos registrados; nao anuncia capacidades privadas nem operacionais.
+- L20: - **10.02**: BrokerAccountScope estabelece identidade composta por GUID, provedor canonico e ambiente explicito. O resultado do registro carrega o escopo solicitado, sem fallback entre provedores/ambientes. Nao e cadastro persistente, autorizacao, isolamento de saldo nem uma conta existente.
+- L21: - **10.03**: pendente (cadastro/tela administrativa).
+- L22: - **10.04**: inventario dos dois cofres DPAPI singleton existentes, separados por ambiente/uso. Novo contrato nao transporta segredo. Segregacao multicontas, rotacao, revogacao, auditoria, ACL, recuperacao e gestao na interface permanecem pendentes.
+- L23: - **10.05**: contrato/registro de adaptadores de precos de referencia com rejeicao de provedor/ambiente ausente ou divergente, dados vazios/duplicados/desconhecidos/nao positivos e carimbo futuro. Nao e cotacao bid/ask executavel; filtros, taxas, saldos, reconciliacao, ordens e cancelamento nao foram adaptados. Dados de mercado continuam publicos e compartilhados; etiqueta de conta nao representa segregacao financeira.
+- L24: - **10.06**: Binance Spot publico implementa o contrato e RacMarketDataService utiliza o snapshot identificado, preservando a ingestao dos 12 pares e os controles de transporte, sem alterar banco ou configuracao. Nenhum novo provedor declarado suportado.
+- L28: ## Evidencia de regressao local
+- L30: - Testes escritos antes da implementacao inicial: falha de compilacao CS0246 por ausencia dos tipos do contrato.
+- L31: - Segundo ciclo RED: 5/5 casos falharam por aceitar snapshots invalidos; GREEN: todos os 16 testes selecionados passaram.
+- L32: - Terceiro ciclo RED: 5/5 casos falharam por nao bloquear destino HTTP inadequado ou header de credencial sintetico. GREEN final Release: 21/21 testes selecionados passaram (15 casos novos, 6 regressoes existentes), zero falhas, exit 0.
+- L34: - Todos os testes novos de HTTP usam handler em memoria, sem rede externa. Nenhuma credencial real foi usada.
+- L35: - Build dos projetos referenciados pelos testes em Release concluido. A suite integral e a integracao com as outras etapas precisam de evidencia separada.
+
 ## [docs/ETAPA-10-MULTICORRETORAS.md](../docs/ETAPA-10-MULTICORRETORAS.md)
 
 - L1: # Etapa 10 - Plataforma multicorretoras e operacao automatica
@@ -1285,6 +1320,16 @@ Documentos: 234; registros extraidos: 3271.
 - L33: ## Tecnologias candidatas e organização
 - L37: ## Aceite e dependências
 
+## [docs/ETAPA-14-INVENTARIO-TECNICO.md](../docs/ETAPA-14-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 14 - inventario tecnico e incremento isolado
+- L33: ## Contratos do incremento
+- L39: ## Evidencia de teste e limites
+- L41: - RED (Release): os seis testes escritos antes da implementacao produziram CS0246 pelos contratos RacTreasuryAccount, RacTreasuryCommitment, RacFinancialGoal e RacGoalScenario inexistentes; DOTNET_EXIT=1. Os projetos dependentes compilaram.
+- L42: - GREEN Release: 24 testes aprovados, zero falhas, zero ignorados, DOTNET_EXIT=0, 26,02 s (inclui seis novos testes e as regressoes RafaelCapital, RafaelAllocationCapacity, MiguelFinancialAudit, MiguelMovementReconciliation, MiguelPositionReconciliation, SpotPortfolioValuation). LocalDB descartavel usado apenas pelo teste anterior de leitura; sem operacao/migracao de ambiente. Logs stage14-planning-red-20261222.log e stage14-planning-green-20261222.log no diretorio local RAC-Viso-Audit.
+- L43: - Exemplo isolado: BRL 1.000 liquidados - 300 reservados - 200 comprometidos = 500 de margem de planejamento, sem netting com USD 100. Conflito/repeticao divergente, saldo discrepante, evidencia vencida, moeda desconhecida e compromisso superior ao saldo bloqueiam margem. Meses janeiro/fevereiro 2027, 1.000 iniciais + 2 aportes planejados de 100, cenario neutro 1.200; stress -10% mensal, custo 1% mensal e inflacao 2% mensal resulta 982,981 nominal, real inferior e deficit positivo. Valores inteiramente ficticios para teste, nao recomendacao.
+- L44: - Nenhum checklist concluido integralmente; API/Web, custodia SQL e homologacao independente pendentes. Suite global nao executada nesta frente para evitar concorrencia de recursos; regressao consolidada pendente apos integracao. Nenhum push, deploy, mudanca operacional, dado privado ou transacao.
+
 ## [docs/ETAPA-15-RAC-BRAIN.md](../docs/ETAPA-15-RAC-BRAIN.md)
 
 - L1: # Etapa 15 — RAC Brain: Cérebro Central, Memória Institucional e Aprendizado Contínuo
@@ -1395,6 +1440,19 @@ Documentos: 234; registros extraidos: 3271.
 - L37: ## Tecnologias candidatas
 - L40: ## Restrições e dependências
 
+## [docs/ETAPA-17-INVENTARIO-TECNICO.md](../docs/ETAPA-17-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 17 - Inventario tecnico e incremento de capacidade operacional
+- L38: ## Incremento isolado 17.24/17.26 - envelope de pressao operacional
+- L40: - P2; dependencias: politica de capacidade 08.16.21 existente (reutilizada sem alteracao), medicao real e inferencia etapa 13 pendentes; nao depende de modificar ledger, banco, API ou risco.
+- L43: - Criterios parciais de aceite: fixtures deterministicas para limiar de seis dimensoes, ausencia/expiracao/futuro, consistencia das contagens, modo CPU-only, orcamento/cooldown/demanda e valores impossiveis; regressao dos testes de capacidade ja existentes. Sem medições inventadas, nenhuma mudanca operacional e sem homologacao global.
+- L46: ## Evidencias da verificacao local - 2026-12-22
+- L48: - Restauracao exclusivamente de cache NuGet local: exit 0, sem instalar infraestrutura/servicos. Baseline Release: 9/9 testes de capacidade, exit 0 (stage17-resource-baseline-20261222.log).
+- L49: - RED inicial: CS0246 (classe do contrato ausente), exit 1 (stage17-resource-red-20261222.log). GREEN inicial: 30/30, 21 novos e 9 de regressao, exit 0 (stage17-resource-green-20261222.log).
+- L50: - RED comportamental: 22/23, 1 falha comprovada (COOLDOWN esperado vs RESOURCE_PRESSURE), exit 1. Correcao preserva motivos preexistentes de cooldown, demanda e orcamento sem mascarar pressao. GREEN final: 32/32, 23 novos e 9 de regressao, 0 falhas, 0 ignorados, exit 0; tempo de testes 4,80s. Logs stage17-resource-denial-red-20261222.log e stage17-resource-denial-green-20261222.log.
+- L51: - Build dos projetos dependentes no comando de testes Release aprovado. Suite integral nao iniciada nesta frente por coordenacao de CPU e concorrencia com as etapas 08/10/14; validar na integracao antes de afirmar regressao global. Nenhum ambiente operacional acessado.
+- L52: - Checklist original permanece pendente: incremento de politica de observacao/planejamento somente, sem monitor real ou executor de prioridades.
+
 ## [docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md](../docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md)
 
 - L1: # Etapa 18 — Inteligência Preditiva, Governança e Autonomia Financeira
@@ -1469,6 +1527,16 @@ Documentos: 234; registros extraidos: 3271.
 - L37: ## Tecnologias candidatas
 - L40: ## RAC Master Plan — diretriz de consolidação
 - L43: ## Restrições
+
+## [docs/ETAPA-19-INVENTARIO-TECNICO.md](../docs/ETAPA-19-INVENTARIO-TECNICO.md)
+
+- L1: # Etapa 19 - inventario tecnico e incremento isolado
+- L38: ## Contrato tecnico
+- L44: ## Evidencia do incremento
+- L46: - RED: 4 testes escritos antes da implementacao, CS0246 pelos contratos RacMetaEvaluationPlan/RacMetaTaskEvidence ausentes, DOTNET_EXIT=1; build dos dependentes concluido.
+- L47: - GREEN Release: 32 testes aprovados, 0 reprovados, 0 ignorados, DOTNET_EXIT=0 (13,35s). Inclui 4 casos novos, ResearchForecastCalibration, ResearchDecisionAbstention, RacLeadershipPerformance (inclusive LocalDB descartavel), IndependentResearchDeterioration e RacIndependentReviewerScreening. Logs stage19-meta-red-20261222.log e stage19-meta-green-20261222.log no diretorio local RAC-Viso-Audit.
+- L48: - Casos ficticios: candidato 24/30 sucessos (80%), 27 respondidos, 3 abstencoes, custo declarado 120 e latencia media 100ms, versus baseline 18/30, 28 respondidos, custo 180 e 200ms; mesmo com mais passes e menos custo, cobertura menor exige ABSTAIN. Ao igualar cobertura com resposta falha, comparacao continua exclusivamente declarada, nunca autoriza selecao. Falta de caso, duplicidade, reuso de digest, self-review, temporalidade invalida, manifesto divergente, metrica negativa e janela aberta negam metricas. Violacao/contradicao bloqueiam conclusao favoravel. Identidade de evidencia estavel ao reordenar entradas.
+- L49: - Nenhum teste usa modelo real, API, operacao financeira, schema novo ou fonte externa. Suite integral nao executada nesta frente devido concorrencia de builds, aguardando regressao consolidada na main. 19.01-03/21 tecnicamente incrementadas, ainda pendentes de integracao, custodia e aceite independente.
 
 ## [docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md](../docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md)
 
