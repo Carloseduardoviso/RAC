@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
+using RAC.Application;
 using RAC.Infrastructure;
 
 namespace RAC.Api.Services;
@@ -51,7 +52,10 @@ public sealed class RacMarketDataService(
             lock (_healthGate) _lastAttempt = DateTimeOffset.UtcNow;
 
             // One public batched request for the 12 pairs, then bounded 1m-candle requests.
-            var quotes = await binance.GetPricesAsync(ct);
+            var snapshot = await binance.ReadSnapshotAsync(ct);
+            if (snapshot.Provider != "BINANCE" || snapshot.Environment != BrokerEnvironment.Paper)
+                throw new InvalidOperationException("Unexpected PAPER market data source.");
+            var quotes = snapshot.Prices;
             if (quotes.Count != RacMarketSymbols.Supported.Length)
                 throw new FormatException("A Binance não retornou os 12 pares esperados.");
 

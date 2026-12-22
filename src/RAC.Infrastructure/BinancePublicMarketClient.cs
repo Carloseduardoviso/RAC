@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using RAC.Domain;
+using RAC.Application;
 
 namespace RAC.Infrastructure;
 
@@ -9,8 +10,25 @@ namespace RAC.Infrastructure;
 /// Public Binance Spot market data only. This client has no credentials and exposes
 /// no order or account methods.
 /// </summary>
-public sealed class BinancePublicMarketClient(HttpClient client)
+public sealed class BinancePublicMarketClient(HttpClient client) : IBrokerPublicMarketAdapter
 {
+    public string Provider => "BINANCE";
+    public BrokerEnvironment Environment => BrokerEnvironment.Paper;
+
+    public async Task<BrokerPublicMarketSnapshot> ReadSnapshotAsync(CancellationToken ct)
+    {
+        var endpoint = client.BaseAddress;
+        if (endpoint is null || endpoint.Scheme != Uri.UriSchemeHttps ||
+            endpoint.Host != "data-api.binance.vision" || endpoint.Port != 443 ||
+            endpoint.AbsolutePath != "/" || endpoint.UserInfo.Length != 0 ||
+            endpoint.Query.Length != 0 || endpoint.Fragment.Length != 0 ||
+            client.DefaultRequestHeaders.Contains("X-MBX-APIKEY") ||
+            client.DefaultRequestHeaders.Contains("Authorization") ||
+            client.DefaultRequestHeaders.Contains("Cookie"))
+            throw new InvalidOperationException("Unapproved Binance public market transport.");
+        return new(Provider, Environment, DateTimeOffset.UtcNow, await GetPricesAsync(ct));
+    }
+
     public async Task<IReadOnlyList<MarketPricePoint>> GetPricesAsync(CancellationToken ct)
     {
         var symbols = Uri.EscapeDataString(JsonSerializer.Serialize(RacMarketSymbols.Supported));
