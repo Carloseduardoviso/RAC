@@ -321,3 +321,7 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 ## Regressao de recuperacao e seguranca - 2026-12-22
 - Processo 11012, exit 0, 26.42s: nove testes aprovados, zero falhas e zero ignorados (PersistentEngineRiskRecoveryTests, PaperLockedRecoveryIsolationTests, RacSafetyMonitoringRecoveryTests, PaperStopRecoveryTests).
 - RAC_STAGE02_OPERATIONAL_SECURITY_OK: verificador operacional aprovado apos regressao. Ensaios de recuperacao em LocalDB descartavel, sem interrupcao operacional. RTO integral e perda do host permanecem sem comprovacao.
+
+## Recuperacao sintetica de chaves - 2026-12-22
+- Processo 29388, exit 0, 63.02s: SYNTHETIC_KEY_RECOVERY_OK, WRONG_PASSWORD_REJECTED, OVERWRITE_REJECTED, SYNTHETIC_CLEANUP_OK. Exportacao e restauracao com perfis temporarios, verificacao SHA256 de arquivo sintetico, sem alteracao de chaves operacionais.
+- Custodia independente e recuperacao em outro host ainda pendentes.
