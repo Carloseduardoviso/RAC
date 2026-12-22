@@ -139,8 +139,22 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
     var brokerPublicStatus = brokerItemScope && brokerSegments.Length == 8 &&
         brokerSegments[6] == "PAPER" && brokerSegments[7] == "public-feed-status" &&
         context.Request.ContentLength is null or 0 && !context.Request.Headers.ContainsKey("Transfer-Encoding");
+    // Succession preview is GET-only, exact path and canonical query.
+    // The API remains the authority for owner authentication.
+    var successionOutgoing = context.Request.Query["outgoingId"];
+    var successionSuccessor = context.Request.Query["successorId"];
+    static bool ValidSuccessionId(string? value) => value is { Length: > 0 and <= 80 } &&
+        char.IsAsciiLetterOrDigit(value[0]) &&
+        value.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '_' or '.');
+    var successionQuery = successionOutgoing.Count == 1 && successionSuccessor.Count == 1 ?
+        "?outgoingId=" + successionOutgoing[0] + "&successorId=" + successionSuccessor[0] : "";
+    var successionPreview = path == "/api/admin/organization/succession-preview" &&
+        context.Request.Query.Count == 2 && successionOutgoing.Count == 1 && successionSuccessor.Count == 1 &&
+        ValidSuccessionId(successionOutgoing[0]) && ValidSuccessionId(successionSuccessor[0]) &&
+        string.Equals(context.Features.Get<IHttpRequestFeature>()?.RawTarget, path + successionQuery, StringComparison.Ordinal);
+
     var permitted = HttpMethods.IsGet(context.Request.Method)
-        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus
+        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus || successionPreview
         : HttpMethods.IsPost(context.Request.Method)
             ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision || brokerRoot
             : HttpMethods.IsPut(context.Request.Method) ? brokerItem
@@ -150,6 +164,7 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
     // These routes are a fixed allowlist, not an unrestricted reverse proxy.
     var forwardQuery = evidencePreflight
         ? "?transitionRequestId=" + context.Request.Query["transitionRequestId"][0]
+        : successionPreview ? successionQuery
         : scientificRead ? context.Request.QueryString.Value : "";
     if(scientificRead)
     {

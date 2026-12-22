@@ -135,6 +135,7 @@ async function refreshDepartments() {
 }
 $('refreshDepartments').addEventListener('click', () => { void refreshDepartments(); });
 async function refresh() {
+  setSuccessionPreviewOwner(false);
   $('rebecaReview').hidden = true;
   $('departmentPanel').hidden = true;
   clearToken();
@@ -144,6 +145,7 @@ async function refresh() {
     if (identity.role !== 'Administrator') throw new Error('Acesso exclusivo de administrador.');
     const data = await request('/api/admin/agents');
     $('departmentPanel').hidden = false;
+    setSuccessionPreviewOwner(true);
     void refreshDepartments();
     $('rebecaReview').hidden = false;
     current = data.agents || [];
