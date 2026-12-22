@@ -320,3 +320,6 @@ Identidade RacAgent, tarefa, memoria, tres papeis segregados, leases/credenciais
 
 ## 08.16.06 - Plano individual por competencia - 2026-12-22
 21 planos individuais e modulos por papel, leitor SQL de identidade/funcao, avaliacao declarada com rejeicao de duplicidade, futuro, reuso, incompletude e necessidade de retreinamento; 39/39 testes Homologation. Evidencia [ETAPA-08-16-06-TREINAMENTO.md](ETAPA-08-16-06-TREINAMENTO.md). Evidencias autenticadas, treinamento executado e aceite independente ainda pendentes; sem ativacao ou negociacao.
+
+## 08.16.06 - Custodia de avaliacoes declaradas de treinamento - 2026-12-22
+Registro autenticado por conta RAC, plano/observacoes/hash vinculados, falhas preservadas, idempotencia, SQL append-only e downgrade protegido. Migration de codigo 20261222184309, 7/7 testes Homologation descartaveis. Evidencia [ETAPA-08-16-06-TREINAMENTO.md](ETAPA-08-16-06-TREINAMENTO.md). Declaracoes nao verificadas nao concedem ativacao, treinamento executado/parecer independente ainda pendentes. Sem operacoes financeiras.

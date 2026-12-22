@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 231; registros extraidos: 3256.
+Documentos: 231; registros extraidos: 3259.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -600,6 +600,9 @@ Documentos: 231; registros extraidos: 3256.
 - L7: - Leitor SQL usa identidade exata e funcao persistida, nao aceita papel declarado pelo chamador; lista inicial 21, novo especialista pendente recebe plano individual e permanece PENDING_HOMOLOGATION. Rejeita identidade com capitalizacao divergente, nenhuma mutacao financeira.
 - L8: - RED classes inexistentes. Regressoes 35/35 e 39/39 Homologation (11,16 s ultima, exit 0), incluindo LocalDB descartavel com cadastro persistido e regras de hierarquia, competencias, fabrica. Logs stage08-training-red-20261222.log, stage08-training-green-20261222.log, stage08-training-reader-red-20261222.log, stage08-training-reader-green-20261222.log.
 - L9: - Entrega tecnica de planejamento e avaliacao estrutural; persistencia/autenticacao de evidencias, execucao de modulos de treinamento, revisao independente e integracao operacional ainda pendentes. Nao marcar treinamento real concluido, sem deploy, migration operacional, ordens ou alteracoes de risco.
+- L11: ## Registro autenticado de declaracoes de treinamento - 2026-12-22
+- L14: - Migration aditiva de codigo 20261222184309_OrganizationTrainingAssessmentAudit, gerada design-time LocalDB; trigger EF/SQL append-only e downgrade bloqueado com registros. Somente banco descartavel testado. Dois resultados declarados (retraining e revisao independente), nenhum estado de agente alterado, nenhuma ordem. GREEN 7/7 Homologation (24,57 s, exit 0), incluindo evidencias anteriores, departamentos, treinamento e aprovacao declarada. Logs stage08-training-assess-red-20261222.log, stage08-training-assess-migration-20261222.log e stage08-training-assess-green-20261222.log.
+- L15: - Planejamento, avaliacao estrutural e custodia tecnica concluidos nesse escopo; execucao de treinamento real, autenticacao da origem dos artefatos, parecer independente e ativacao permanecem pendentes. Sem endpoint/worker de ativacao, migration operacional, deploy ou autorizacao financeira.
 
 ## [docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md)
 

@@ -1867,6 +1867,60 @@ namespace RAC.Infrastructure.Migrations
                     b.ToTable("OrganizationMembers", "rac");
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationTrainingAssessmentRecord", b =>
+                {
+                    b.Property<string>("AssessmentSha256")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("AssessmentStatus")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("EvidenceJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MemberId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("PlanId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("SubmittedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("AssessmentSha256");
+
+                    b.HasIndex("SubmittedById");
+
+                    b.HasIndex("MemberId", "RecordedUtc");
+
+                    b.ToTable("OrganizationTrainingAssessments", "rac", t =>
+                        {
+                            t.HasTrigger("TR_OrganizationTrainingAssessments_AppendOnly");
+
+                            t.HasCheckConstraint("CK_OrganizationTrainingAssessments_Verification", "[VerificationStatus] = 'DECLARED_UNVERIFIED'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacScientificAssessmentRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3007,6 +3061,21 @@ namespace RAC.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ReportsTo")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacOrganizationTrainingAssessmentRecord", b =>
+                {
+                    b.HasOne("RAC.Domain.RacOrganizationMember", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RAC.Domain.RacUser", null)
+                        .WithMany()
+                        .HasForeignKey("SubmittedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RAC.Domain.RacScientificAssessmentRecord", b =>
