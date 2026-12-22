@@ -69,9 +69,18 @@ exec /opt/mssql-tools18/bin/sqlcmd -S rac-sql-tls-drill -U rac_tls_probe -N -b -
  $env:SQLCMDPASSWORD=$env:MSSQL_SA_PASSWORD
  $schemaSql="CREATE SCHEMA rac AUTHORIZATION dbo;"
  docker exec -e SQLCMDPASSWORD $server /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d RAC_TlsDrill -Q $schemaSql | Out-Null; Check 'Synthetic RAC schema'
- $tables=@('ImprovementDecisions','ImprovementTransitionRequests','ImprovementTransitionAttestations','ImprovementEvidenceIntegrity','IndependentResearchFreezes','IndependentResearchEvidence','OrganizationLifecycle','CollectiveMemoryReviews')
+ # Profile v2 requires every migrated append-only table and its enabled UPDATE/DELETE trigger.
+ $tables=@('BrokerAccountMetadataEvents','CollectiveMemoryReviews','HumanScientificDecisions','ImprovementDecisions','ImprovementEvidenceIntegrity',
+ 'ImprovementTransitionAttestations','ImprovementTransitionRequests','IndependentResearchEvidence','IndependentResearchFreezes',
+ 'IndependentReviewerDeclarations','OrganizationComputeBudgetChanges','OrganizationDepartmentEvents','OrganizationEvaluationPolicyChanges',
+ 'OrganizationHumanApprovals','OrganizationLeadershipDemandEvidence','OrganizationLeadershipProposalEvidence','OrganizationLifecycle',
+ 'OrganizationTrainingAssessments','ScientificAssessments')
  $schemaSql=($tables | ForEach-Object {"CREATE TABLE rac.[$_] (Id int NOT NULL);"}) -join ' '
- $schemaSql+=' CREATE TABLE dbo.__EFMigrationsHistory (MigrationId nvarchar(150) NOT NULL);'
+ $schemaSql+=' CREATE TABLE rac.AgentMessages (Id int NOT NULL); CREATE TABLE rac.BrokerAccountMetadata (Id int NOT NULL); CREATE TABLE dbo.__EFMigrationsHistory (MigrationId nvarchar(150) NOT NULL);'
+ foreach($table in $tables) {
+  $schemaSql+=" EXEC(N'CREATE TRIGGER rac.[TR_${table}_AppendOnly] ON rac.[$table] AFTER UPDATE, DELETE AS THROW 51020, ''Synthetic audit.'', 1;');"
+ }
+ $schemaSql+=" EXEC(N'CREATE TRIGGER rac.TR_BrokerAccountMetadata_IdentityAudit ON rac.BrokerAccountMetadata AFTER INSERT, UPDATE, DELETE AS INSERT INTO rac.BrokerAccountMetadataEvents(Id) SELECT Id FROM inserted;');"
  docker exec -e SQLCMDPASSWORD $server /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d RAC_TlsDrill -Q $schemaSql | Out-Null; Check 'Synthetic RAC tables'
  $role=Join-Path (Split-Path $PSScriptRoot -Parent) 'deploy/sql/runtime-role.sql'
  docker cp $role "${server}:/tmp/runtime-role.sql" | Out-Null; Check 'Runtime role staging'
