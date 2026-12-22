@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 227; registros extraidos: 3229.
+Documentos: 228; registros extraidos: 3233.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -591,6 +591,13 @@ Documentos: 227; registros extraidos: 3229.
 
 ## [docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md](../docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md)
 
+
+## [docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md)
+
+- L1: # Etapa 08.16.14 - Demanda por lideranca baseada no cadastro e fila SQL
+- L6: - LocalDB descartavel: 21 agentes iniciais, proposta pendente com duas unidades reservadas, tres tarefas (duas pendentes/em andamento e uma concluida), demanda de Rebeca com 3 membros atribuidos (2 registrados, 1 pendente), 2 tarefas, 2 unidades; limite excedido; leitor de outro contexto reproduz hash; rota invalida rejeitada. Nenhuma ordem ou alteracao pelo leitor.
+- L7: - RED: classe ausente. GREEN: 32/32 testes Homologation, exit 0 (12,03 s), inclui registro SQL, demanda, hierarquia e politicas de lideranca. Logs stage08-leadership-demand-red-20261222.log e stage08-leadership-demand-green-20261222.log.
+- L8: - Incremento tecnico 08.16.14: demanda de lideranca vinculada ao cadastro, avaliacao auditavel por hash. Ainda faltam custodia persistente de observacoes, medicao de consumo real, politicas de capacidade autorizadas e homologacao integrada. Nao declarar 08.16.14 totalmente homologada. Sem deploy, ordem ou migration operacional.
 
 ## [docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md](../docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md)
 

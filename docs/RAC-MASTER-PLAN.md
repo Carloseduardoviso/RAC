@@ -302,3 +302,6 @@ Catalogo de pesquisa derivado da matriz real validada, tres hipoteses nao aprova
 
 ## 08.10-08.15 - Ciclo de pesquisa validado no banco dedicado - 2026-12-22
 Teste opt-in real: 2/2 freezes V2, 0/12 evidencias prospectivas, Ana consultiva VALIDATION_PENDING e recomendacao de coleta, PAPER bloqueado, nenhuma autorizacao ou mutacao. Homologation 18/18. 08.10-08.12 mecanismos tecnicos verificados e 08.14-08.15 gates bloqueiam corretamente; 08.13 rentabilidade, PAPER e operacao sustentada nao homologados. Evidencia [ETAPA-08-10-15-CICLO-PESQUISA.md](ETAPA-08-10-15-CICLO-PESQUISA.md). Proximo bloco tecnico 08.16; coleta futura separada. Sem ordens ou implantacao.
+
+## 08.16.14 - Demanda de lideranca baseada em SQL - 2026-12-22
+Leitor serializavel consulta cadastro e tarefas reais do banco de teste, reservas, limites declarados e hash de evidencia; rota invalida rejeitada, 32/32 testes Homologation. Entrega tecnica parcial, sem autorizacao de contratacao, medicao externa ou custodia persistida. Evidencia em [ETAPA-08-16-14-DEMANDA-LIDERANCA.md](ETAPA-08-16-14-DEMANDA-LIDERANCA.md). Sem ordens ou ativacao.
