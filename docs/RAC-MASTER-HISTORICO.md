@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 219; registros extraidos: 3162.
+Documentos: 220; registros extraidos: 3173.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -206,6 +206,7 @@ Documentos: 219; registros extraidos: 3162.
 - L311: - Ensaio criptografico apenas; troca operacional, teste de reconexao e rollback e custodia independente permanecem pendentes. Nenhum certificado operacional alterado.
 - L313: ## Reconexao e rollback TLS isolados - 2026-12-22
 - L315: - Ensaio em SQL descartavel com CA sintetica e cliente RAC real. Troca operacional e custodia independente nao comprovadas. Nenhuma ordem real.
+- L317: ## Medicao local de recuperacao - 2026-12-22
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -246,6 +247,19 @@ Documentos: 219; registros extraidos: 3162.
 - L22: - O relatorio diferencia estado de estrategia e continuidade, manteve Homologated e OrderPlacementEnabled false e nao autoriza ativacao. O inventario historico de 08.08 tem 10368 linhas revisadas sem candidato elegivel (retorno positivo, amostra minima e saidas resolvidas); MVP-1.6.1 registrou zero trades fechados na janela. Nao ha evidencia nova para contrariar esses resultados ou homologar estrategia rentavel.
 - L23: - Regressao final Release: 95/95 aprovados, incluindo conciliacao, casos negativos, endpoints de diagnostico, gates e testes PAPER/Testnet simulados. Build Release verificado com zero avisos e erros.
 - L24: - Situacao: as 15 atividades de implementacao tecnica (04.01-04.15) estao atendidas no escopo local; 04.16 e 04.17 possuem suporte tecnico verificavel, mas permanecem pendentes de evidencias reais de estrategia homologada e operacao PAPER sustentada com essa estrategia. Checklist integral 15/17; nao anunciar 17/17 homologado. Nenhum alvo ativado, ordem enviada, deploy ou migration operacional.
+
+## [docs/ETAPA-05-06-HOMOLOGACAO-ISOLADA.md](../docs/ETAPA-05-06-HOMOLOGACAO-ISOLADA.md)
+
+- L1: # Homologacao isolada das etapas 05 e 06 - 2026-12-22
+- L5: ## 05.14 - contrato externo Testnet verificado
+- L8: - Protecao adicionada em RacStage05SandboxLiveTests: destino fixo Testnet HTTPS, sem redirects, somente IDs da execucao, uma mutacao por ID, rejeicao de host real e cancel-all. Testes Debug do guard, MVP 1.2.1 e readiness: 28/28, exit 0.
+- L9: - Ensaio manual opt-in f4a833a0bc2b4be1: MARKET BUY e MARKET SELL BTCUSDT com saldo ficticio confirmados FILLED por consultas assinadas; uma LIMIT_MAKER propria cancelada, status CANCELED e zero quantidade executada nessa ordem. Limite de notional planejado por ordem: 20 USDT ficticios. Sem repeticao de POST e sem ordens reais. Teste 1/1 aprovado, EXIT 0.
+- L12: ## 05.15 e 05.16 - pendentes
+- L17: ## 06.19 - homologacao da execucao operacional dos seis especialistas no RAC isolado
+- L19: - Seis testes focados aprovados, exit 0, 20,44 s (Daniel: descoberta publica com 20 candidatos; Gabriel: matriz historica existente; Samuel: profundidade publica; Lucas: sondas publicas/Testnet; Rafael e Miguel: testes com carteira ficticia bloqueada em LocalDB descartavel).
+- L21: - Consulta SELECT agregada em 14:43 UTC contra RAC_Isolated, ultimos 75 minutos: todos os especialistas com tarefa concluida e parecer de mesma correlacao. Logs API confirmaram as mesmas quantidades:
+- L35: - Nao se presume homologacao de negociacao, credenciais individuais de todos os 21 agentes ou sessao autenticada de painel. Sao requisitos distintos de etapas posteriores. 06.19 comprovada para a operacao isolada autorizada; checklist historico 06: 19/19 nesse escopo, sem ativacao real.
+- L37: ## Etapa 07
 
 ## [docs/ETAPA-05-DESENVOLVIMENTO.md](../docs/ETAPA-05-DESENVOLVIMENTO.md)
 
