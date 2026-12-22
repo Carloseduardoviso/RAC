@@ -1676,6 +1676,32 @@ namespace RAC.Infrastructure.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacOrganizationLeadershipDemandEvidence", b =>
+                {
+                    b.Property<string>("EvidenceSha256")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("EvidenceJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("EvidenceSha256");
+
+                    b.HasIndex("RecordedUtc");
+
+                    b.ToTable("OrganizationLeadershipDemandEvidence", "rac", t =>
+                        {
+                            t.HasTrigger("TR_OrganizationLeadershipDemandEvidence_AppendOnly");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("RAC.Domain.RacOrganizationLifecycle", b =>
                 {
                     b.Property<long>("Id")

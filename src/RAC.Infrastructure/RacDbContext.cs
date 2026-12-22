@@ -71,6 +71,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacOrganizationEvaluationPolicyChange> OrganizationEvaluationPolicyChanges => Set<RacOrganizationEvaluationPolicyChange>();
     public DbSet<RacOrganizationEvaluationPolicy> OrganizationEvaluationPolicies => Set<RacOrganizationEvaluationPolicy>();
     public DbSet<RacOrganizationDemandEvaluation> OrganizationDemandEvaluations => Set<RacOrganizationDemandEvaluation>();
+    public DbSet<RacOrganizationLeadershipDemandEvidence> OrganizationLeadershipDemandEvidence => Set<RacOrganizationLeadershipDemandEvidence>();
     public DbSet<RacOrganizationComputeBudgetChange> OrganizationComputeBudgetChanges => Set<RacOrganizationComputeBudgetChange>();
     public DbSet<RacOrganizationComputeBudget> OrganizationComputeBudgets => Set<RacOrganizationComputeBudget>();
     public DbSet<RacOrganizationLifecycle> OrganizationLifecycle => Set<RacOrganizationLifecycle>();
@@ -83,6 +84,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         GuardResearchFreezes();
+        if(ChangeTracker.Entries<RacOrganizationLeadershipDemandEvidence>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Leadership demand evidence is append-only.");
         if(ChangeTracker.Entries<RacOrganizationHumanApprovalRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Organization human approval declarations are append-only.");
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
@@ -97,6 +99,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,CancellationToken cancellationToken=default)
     {
         GuardResearchFreezes();
+        if(ChangeTracker.Entries<RacOrganizationLeadershipDemandEvidence>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Leadership demand evidence is append-only.");
         if(ChangeTracker.Entries<RacOrganizationHumanApprovalRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Organization human approval declarations are append-only.");
         if(ChangeTracker.Entries<RacImprovementDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement decisions are append-only.");
         if(ChangeTracker.Entries<RacImprovementTransitionRequestRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement transition requests are append-only.");
@@ -305,6 +308,13 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.HasKey(x=>x.MemberId);
             e.Property(x=>x.MemberId).HasMaxLength(80);
             e.HasOne<RacOrganizationMember>().WithMany().HasForeignKey(x=>x.MemberId).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<RacOrganizationLeadershipDemandEvidence>(e=>{
+            e.ToTable("OrganizationLeadershipDemandEvidence",t=>t.HasTrigger("TR_OrganizationLeadershipDemandEvidence_AppendOnly"));
+            e.HasKey(x=>x.EvidenceSha256);
+            e.Property(x=>x.EvidenceSha256).HasMaxLength(64).IsUnicode(false);
+            e.Property(x=>x.EvidenceJson).IsRequired();
+            e.HasIndex(x=>x.RecordedUtc);
         });
         model.Entity<RacOrganizationMember>(e=>{
             e.ToTable("OrganizationMembers");

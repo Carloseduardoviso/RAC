@@ -23,10 +23,19 @@ public sealed class RacOrganizationLeadershipDemandReader(IDbContextFactory<RacD
 
     public async Task<Snapshot> ReadAsync(int maxDirectReports,int maxOutstandingTasks,CancellationToken ct)
     {
-        if(maxDirectReports<=0 || maxDirectReports>MaxSnapshotRows)throw new ArgumentOutOfRangeException(nameof(maxDirectReports));
-        if(maxOutstandingTasks<=0)throw new ArgumentOutOfRangeException(nameof(maxOutstandingTasks));
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var (snapshot,_)=await ReadWithinTransactionAsync(db,maxDirectReports,maxOutstandingTasks,ct);
+        await tx.CommitAsync(ct);
+        return snapshot;
+    }
+
+    internal static async Task<(Snapshot Snapshot,string EvidenceJson)> ReadWithinTransactionAsync(
+        RacDbContext db,int maxDirectReports,int maxOutstandingTasks,CancellationToken ct)
+    {
+        if(maxDirectReports<=0 || maxDirectReports>MaxSnapshotRows)throw new ArgumentOutOfRangeException(nameof(maxDirectReports));
+        if(maxOutstandingTasks<=0)throw new ArgumentOutOfRangeException(nameof(maxOutstandingTasks));
+        if(db.Database.CurrentTransaction is null)throw new InvalidOperationException("A consistent leadership evidence transaction is required.");
         var registry=await db.OrganizationMembers.AsNoTracking().OrderBy(x=>x.Id).Take(MaxSnapshotRows+1).ToListAsync(ct);
         var outstanding=await db.AgentTasks.AsNoTracking().Where(x=>x.Status=="Pending"||x.Status=="Running")
             .GroupBy(x=>new {x.Leader,x.Specialist})
@@ -63,7 +72,6 @@ public sealed class RacOrganizationLeadershipDemandReader(IDbContextFactory<RacD
             Members=registry.OrderBy(x=>x.Id,StringComparer.Ordinal).Select(x=>new {x.Id,x.Role,x.ReportsTo,x.State,x.Essential}),
             Outstanding=outstanding.OrderBy(x=>x.Leader,StringComparer.Ordinal).ThenBy(x=>x.Specialist,StringComparer.Ordinal),
             Reservations=reservations.OrderBy(x=>x.MemberId,StringComparer.Ordinal).Select(x=>new {x.MemberId,x.Units}),Loads=loads});
-        await tx.CommitAsync(ct);
-        return new(Convert.ToHexString(SHA256.HashData(source)),maxDirectReports,maxOutstandingTasks,Array.AsReadOnly(loads));
+        return (new Snapshot(Convert.ToHexString(SHA256.HashData(source)),maxDirectReports,maxOutstandingTasks,Array.AsReadOnly(loads)),System.Text.Encoding.UTF8.GetString(source));
     }
 }

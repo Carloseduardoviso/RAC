@@ -305,3 +305,6 @@ Teste opt-in real: 2/2 freezes V2, 0/12 evidencias prospectivas, Ana consultiva 
 
 ## 08.16.14 - Demanda de lideranca baseada em SQL - 2026-12-22
 Leitor serializavel consulta cadastro e tarefas reais do banco de teste, reservas, limites declarados e hash de evidencia; rota invalida rejeitada, 32/32 testes Homologation. Entrega tecnica parcial, sem autorizacao de contratacao, medicao externa ou custodia persistida. Evidencia em [ETAPA-08-16-14-DEMANDA-LIDERANCA.md](ETAPA-08-16-14-DEMANDA-LIDERANCA.md). Sem ordens ou ativacao.
+
+## 08.16.14 - Custodia de evidencia por SHA256 - 2026-12-22
+Arquivo SQL canonico append-only, transacao de leitura/provisionamento, idempotencia concorrente, hash e rollback protegidos. Migração aditiva de codigo 20261222181839 aplicada somente aos bancos descartaveis de teste; 6/6 testes Homologation. Evidencia em [ETAPA-08-16-14-DEMANDA-LIDERANCA.md](ETAPA-08-16-14-DEMANDA-LIDERANCA.md). Sem API/worker ativo, custo externo ou homologacao integrada; sem operacoes financeiras.

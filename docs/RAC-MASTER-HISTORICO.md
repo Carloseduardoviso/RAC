@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 228; registros extraidos: 3233.
+Documentos: 228; registros extraidos: 3236.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -598,6 +598,9 @@ Documentos: 228; registros extraidos: 3233.
 - L6: - LocalDB descartavel: 21 agentes iniciais, proposta pendente com duas unidades reservadas, tres tarefas (duas pendentes/em andamento e uma concluida), demanda de Rebeca com 3 membros atribuidos (2 registrados, 1 pendente), 2 tarefas, 2 unidades; limite excedido; leitor de outro contexto reproduz hash; rota invalida rejeitada. Nenhuma ordem ou alteracao pelo leitor.
 - L7: - RED: classe ausente. GREEN: 32/32 testes Homologation, exit 0 (12,03 s), inclui registro SQL, demanda, hierarquia e politicas de lideranca. Logs stage08-leadership-demand-red-20261222.log e stage08-leadership-demand-green-20261222.log.
 - L8: - Incremento tecnico 08.16.14: demanda de lideranca vinculada ao cadastro, avaliacao auditavel por hash. Ainda faltam custodia persistente de observacoes, medicao de consumo real, politicas de capacidade autorizadas e homologacao integrada. Nao declarar 08.16.14 totalmente homologada. Sem deploy, ordem ou migration operacional.
+- L10: ## Custodia persistente de evidencia - incremento 2026-12-22
+- L14: - Teste LocalDB descartavel: 21 membros e 3 lideres na evidencia inicial, repeticao e 4 chamadas concorrentes sem duplicata, alteracao da fila cria novo registro, hash recalculado exatamente; SQL e EF negam adulteracao, rollback preserva os dois registros. Regressao SQL 6/6 Homologation, exit 0 (16,76 s); cadastro, demanda, reserva e provisionamento protegido preservados.
+- L15: - Logs stage08-leadership-archive-red-20261222.log, stage08-leadership-archive-migration-20261222.log e stage08-leadership-archive-green-20261222.log. Custodia tecnica isolada concluida. Pendem medicao externa e criterios autorizados, consumo operacional e homologacao independente. Nenhuma migration operacional, ordem ou ativacao.
 
 ## [docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md](../docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md)
 
