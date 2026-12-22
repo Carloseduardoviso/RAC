@@ -1,0 +1,196 @@
+﻿using System.Diagnostics;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace RAC.Infrastructure;
+
+/// <summary>Advisory-only transport for one explicitly configured local Ollama instance.
+/// Model metadata is reported by that instance, not cryptographic attestation of its server.
+/// Share one gateway instance to enforce its single-flight capacity limit.
+/// </summary>
+public sealed class RacLocalOllamaGateway : IDisposable
+{
+    private const int MaxPromptBytes = 4096;
+    private const int MaxResponseBytes = 32768;
+    private static readonly Regex ModelName = new(
+        @"\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}:[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\z",
+        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+    private static readonly Regex DigestPattern = new(@"\A[a-f0-9]{64}\z",
+        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+    private readonly HttpClient client;
+    private readonly Dictionary<string, string> models;
+    private readonly TimeSpan deadline;
+    private readonly int contextTokens;
+    private readonly int outputTokens;
+    private int active;
+
+    public sealed record Result(string Status, string Model, string? ModelDigest, string? Text,
+        int? PromptTokens, int? OutputTokens, TimeSpan Duration)
+    {
+        public string Provider => "OLLAMA_LOCAL";
+        public int ExternalTokens => 0;
+        public bool ExecutionAuthorized => false;
+        public bool TradingAuthorized => false;
+    }
+
+    public RacLocalOllamaGateway(string endpoint, IReadOnlyDictionary<string, string> approvedModels,
+        TimeSpan deadline, int contextTokens, int outputTokens)
+    {
+        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttp || uri.Host is not ("127.0.0.1" or "[::1]") ||
+            uri.Port <= 0 || uri.AbsolutePath != "/" || !string.IsNullOrEmpty(uri.UserInfo) ||
+            !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) ||
+            (endpoint != $"http://{uri.Host}:{uri.Port}" && endpoint != $"http://{uri.Host}:{uri.Port}/"))
+            throw new ArgumentException("Expected canonical HTTP numeric loopback with explicit port.", nameof(endpoint));
+        ArgumentNullException.ThrowIfNull(approvedModels);
+        if (approvedModels.Count is < 1 or > 16 || approvedModels.Any(p =>
+                !IsAllowedModelName(p.Key) || p.Value is null || !DigestPattern.IsMatch(p.Value)))
+            throw new ArgumentException("A bounded explicit model and digest allowlist is required.", nameof(approvedModels));
+        if (deadline <= TimeSpan.Zero || deadline > TimeSpan.FromMinutes(2) ||
+            contextTokens is < 256 or > 8192 || outputTokens is < 1 or > 1024 ||
+            outputTokens >= contextTokens)
+            throw new ArgumentException("Invalid inference limits.");
+
+        models = new(approvedModels, StringComparer.Ordinal);
+        this.deadline = deadline;
+        this.contextTokens = contextTokens;
+        this.outputTokens = outputTokens;
+        // No injected transport, redirects, external proxy, credentials, cookies or fallback.
+        // Numeric canonical loopback avoids DNS lookup and rebinding.
+        client = new HttpClient(new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false,
+            UseProxy = false,
+            UseCookies = false,
+            Credentials = null,
+            AutomaticDecompression = DecompressionMethods.None,
+            MaxConnectionsPerServer = 1,
+            MaxResponseHeadersLength = 16,
+            ConnectTimeout = deadline,
+        })
+        {
+            BaseAddress = uri,
+            Timeout = Timeout.InfiniteTimeSpan
+        };
+    }
+
+    private static bool IsAllowedModelName(string model) =>
+        model is not null && ModelName.IsMatch(model) &&
+        !model.Contains("cloud", StringComparison.OrdinalIgnoreCase);
+
+    public async Task<Result> GenerateAsync(string model, string prompt, CancellationToken cancellationToken = default)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        Result Fail(string status) => new(status, models.ContainsKey(model ?? "") ? model! : "",
+            null, null, null, null, stopwatch.Elapsed);
+
+        if (cancellationToken.IsCancellationRequested) return Fail("CANCELLED");
+        if (model is null || !models.TryGetValue(model, out var digest)) return Fail("MODEL_DENIED");
+        if (string.IsNullOrWhiteSpace(prompt) || prompt.Length > MaxPromptBytes ||
+            Encoding.UTF8.GetByteCount(prompt) > MaxPromptBytes) return Fail("PROMPT_DENIED");
+        if (Interlocked.CompareExchange(ref active, 1, 0) != 0) return Fail("BUSY");
+        try
+        {
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            budget.CancelAfter(deadline);
+            var token = budget.Token;
+            using (var request = new HttpRequestMessage(HttpMethod.Get, "/api/tags"))
+            using (var tags = await ReadJsonAsync(request, token))
+            {
+                if (!ModelVerified(tags.RootElement, model, digest)) return Fail("MODEL_UNVERIFIED");
+            }
+            using var generation = new HttpRequestMessage(HttpMethod.Post, "/api/generate")
+            {
+                Content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(new
+                {
+                    model,
+                    prompt,
+                    stream = false,
+                    options = new { num_ctx = contextTokens, num_predict = outputTokens }
+                }))
+            };
+            generation.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+            using var answer = await ReadJsonAsync(generation, token);
+            var root = answer.RootElement;
+            if (!UniqueObject(root) || HasRemote(root) ||
+                !StringEquals(root, "model", model) ||
+                !root.TryGetProperty("done", out var done) || done.ValueKind != JsonValueKind.True ||
+                !root.TryGetProperty("response", out var response) || response.ValueKind != JsonValueKind.String ||
+                string.IsNullOrWhiteSpace(response.GetString()) ||
+                !TryTokenCount(root, "eval_count", out var produced) || produced > outputTokens ||
+                !TryTokenCount(root, "prompt_eval_count", out var consumed) || consumed > contextTokens ||
+                consumed + produced > contextTokens)
+                return Fail("INVALID_RESPONSE");
+
+            token.ThrowIfCancellationRequested();
+            return new("SUCCESS", model, digest, response.GetString(), consumed, produced, stopwatch.Elapsed);
+        }
+        catch (OperationCanceledException) { return Fail(cancellationToken.IsCancellationRequested ? "CANCELLED" : "TIMEOUT"); }
+        catch (HttpRequestException) { return Fail("UNAVAILABLE"); }
+        catch (InvalidDataException) { return Fail("INVALID_RESPONSE"); }
+        catch (IOException) { return Fail("UNAVAILABLE"); }
+        catch (ObjectDisposedException) { return Fail("UNAVAILABLE"); }
+        catch (JsonException) { return Fail("INVALID_RESPONSE"); }
+        finally { Volatile.Write(ref active, 0); }
+    }
+
+    private async Task<JsonDocument> ReadJsonAsync(HttpRequestMessage request, CancellationToken token)
+    {
+        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+        response.EnsureSuccessStatusCode();
+        if (response.Content.Headers.ContentLength > MaxResponseBytes ||
+            response.Content.Headers.ContentEncoding.Count != 0 ||
+            response.Content.Headers.ContentType?.MediaType != "application/json")
+            throw new InvalidDataException("Unbounded or unsupported response.");
+        await using var input = await response.Content.ReadAsStreamAsync(token);
+        var data = new byte[MaxResponseBytes + 1];
+        int received = 0;
+        while (received < data.Length)
+        {
+            var read = await input.ReadAsync(data.AsMemory(received), token);
+            if (read == 0) break;
+            received += read;
+        }
+        if (received > MaxResponseBytes) throw new InvalidDataException("Response exceeds limit.");
+        return JsonDocument.Parse(data.AsMemory(0, received), new JsonDocumentOptions { MaxDepth = 16 });
+    }
+
+    private static bool UniqueObject(JsonElement element) =>
+        element.ValueKind == JsonValueKind.Object &&
+        element.EnumerateObject().Select(x => x.Name).Distinct(StringComparer.Ordinal).Count() ==
+        element.EnumerateObject().Count();
+
+    private static bool StringEquals(JsonElement element, string key, string expected) =>
+        element.TryGetProperty(key, out var property) && property.ValueKind == JsonValueKind.String &&
+        property.GetString() == expected;
+
+    private static bool HasRemote(JsonElement element) =>
+        element.TryGetProperty("remote_host", out _) || element.TryGetProperty("remote_model", out _);
+
+    private static bool TryTokenCount(JsonElement element, string key, out int count)
+    {
+        count = 0;
+        return element.TryGetProperty(key, out var property) && property.ValueKind == JsonValueKind.Number &&
+            property.TryGetInt32(out count) && count >= 0;
+    }
+
+    private static bool ModelVerified(JsonElement root, string model, string digest)
+    {
+        if (!UniqueObject(root) || !root.TryGetProperty("models", out var entries) ||
+            entries.ValueKind != JsonValueKind.Array) return false;
+        var matches = 0;
+        foreach (var entry in entries.EnumerateArray())
+        {
+            if (!UniqueObject(entry)) return false;
+            if (!StringEquals(entry, "name", model)) continue;
+            if (++matches != 1 || HasRemote(entry) || !StringEquals(entry, "digest", digest))
+                return false;
+        }
+        return matches == 1;
+    }
+
+    public void Dispose() => client.Dispose();
+}
