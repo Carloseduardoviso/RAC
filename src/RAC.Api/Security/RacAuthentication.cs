@@ -19,6 +19,7 @@ public static class RacAuthentication
     public const string Scheme = "RacSession";
     public const string CsrfHeader = "X-RAC-CSRF";
     private const string PasswordVersionClaim = "rac:password-version";
+    private const string SessionIdClaim = "rac:session-id";
 
     // A salted Identity password hash changes on password rotation or rehash.
     // Only its SHA-256 fingerprint is placed inside the protected session ticket.
@@ -62,7 +63,8 @@ public static class RacAuthentication
             options.Events.OnValidatePrincipal = async ctx =>
             {
                 var id = ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (!Guid.TryParse(id, out var userId))
+                if (!Guid.TryParse(id, out var userId) ||
+                    !Guid.TryParse(ctx.Principal?.FindFirstValue(SessionIdClaim), out var sessionId))
                 {
                     ctx.RejectPrincipal();
                     return;
@@ -74,6 +76,14 @@ public static class RacAuthentication
                     user.Role != ctx.Principal?.FindFirstValue(ClaimTypes.Role) ||
                     user.UserName != ctx.Principal?.Identity?.Name ||
                     !MatchesPasswordVersion(ctx.Principal, user.PasswordHash))
+                {
+                    ctx.RejectPrincipal();
+                    return;
+                }
+
+                var now = DateTimeOffset.UtcNow;
+                if (!await db.UserSessions.AnyAsync(s => s.Id == sessionId && s.UserId == userId &&
+                    s.ExpiresUtc > now, ctx.HttpContext.RequestAborted))
                     ctx.RejectPrincipal();
             };
         });
@@ -143,8 +153,18 @@ public static class RacAuthentication
         })).RequireAuthorization();
 
         endpoints.MapPost("/api/auth/login", LoginAsync).RequireRateLimiting("RacLogin");
-        endpoints.MapPost("/api/auth/logout", async (HttpContext ctx) =>
+        endpoints.MapPost("/api/auth/logout", async (HttpContext ctx,
+            IDbContextFactory<RacDbContext> database, CancellationToken ct) =>
         {
+            if (!Guid.TryParse(ctx.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||
+                !Guid.TryParse(ctx.User.FindFirstValue(SessionIdClaim), out var sessionId))
+                return Results.Unauthorized();
+
+            // Revoke on the server before clearing the browser cookie. Missing rows are
+            // already revoked; the predicate prevents invalidating another user's session.
+            await using var db = await database.CreateDbContextAsync(ct);
+            await db.UserSessions.Where(s => s.Id == sessionId && s.UserId == userId)
+                .ExecuteDeleteAsync(ct);
             await ctx.SignOutAsync(Scheme);
             return Results.Ok(new { authenticated = false });
         }).RequireAuthorization();
@@ -242,12 +262,24 @@ public static class RacAuthentication
         if (updated != 1)
             return Results.Unauthorized();
 
+        var sessionId = Guid.NewGuid();
+        var expiresUtc = DateTimeOffset.UtcNow.AddHours(8);
+        // Discard expired rows for this user; other active browsers remain independent.
+        await db.UserSessions.Where(s => s.UserId == user.Id && s.ExpiresUtc <= now)
+            .ExecuteDeleteAsync(ct);
+        db.UserSessions.Add(new RacUserSession
+        {
+            Id = sessionId, UserId = user.Id, ExpiresUtc = expiresUtc
+        });
+        await db.SaveChangesAsync(ct);
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString("D")),
             new(ClaimTypes.Name, user.UserName),
             new(ClaimTypes.Role, user.Role),
-            new(PasswordVersionClaim, Convert.ToBase64String(PasswordVersion(hash)))
+            new(PasswordVersionClaim, Convert.ToBase64String(PasswordVersion(hash))),
+            new(SessionIdClaim, sessionId.ToString("D"))
         };
         await context.SignInAsync(Scheme,
             new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme)),
@@ -255,7 +287,7 @@ public static class RacAuthentication
             {
                 IsPersistent = false,
                 AllowRefresh = false,
-                ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
+                ExpiresUtc = expiresUtc
             });
         return Results.Ok(new { userName = user.UserName, role = user.Role });
     }

@@ -16,6 +16,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<SimulationCheckpoint> SimulationCheckpoints => Set<SimulationCheckpoint>();
     public DbSet<RacUser> Users => Set<RacUser>();
+    public DbSet<RacUserSession> UserSessions => Set<RacUserSession>();
     public DbSet<MarketQuote> MarketQuotes => Set<MarketQuote>();
     public DbSet<MarketCandle> MarketCandles => Set<MarketCandle>();
     public DbSet<SpotPortfolioSnapshot> SpotPortfolioSnapshots => Set<SpotPortfolioSnapshot>();
@@ -679,6 +680,13 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.HasIndex(x => x.NormalizedUserName).IsUnique();
             e.Property(x => x.PasswordHash).HasMaxLength(512).IsRequired();
             e.Property(x => x.Role).HasMaxLength(30).IsRequired();
+        });
+        model.Entity<RacUserSession>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasOne<RacUser>().WithMany().HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.UserId, x.ExpiresUtc });
         });
         model.Entity<Agent>(e =>
         {

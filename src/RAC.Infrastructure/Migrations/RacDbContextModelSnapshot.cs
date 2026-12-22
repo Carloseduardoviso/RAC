@@ -1859,6 +1859,25 @@ namespace RAC.Infrastructure.Migrations
                     b.ToTable("Users", "rac");
                 });
 
+            modelBuilder.Entity("RAC.Domain.RacUserSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("ExpiresUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ExpiresUtc");
+
+                    b.ToTable("UserSessions", "rac");
+                });
+
             modelBuilder.Entity("RAC.Domain.ResearchExecutionManifestRecord", b =>
                 {
                     b.Property<string>("ManifestId")
@@ -2873,6 +2892,15 @@ namespace RAC.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ReviewerId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RAC.Domain.RacUserSession", b =>
+                {
+                    b.HasOne("RAC.Domain.RacUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
