@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +17,7 @@ public sealed record BrokerMetadataCreateRequest(string Provider, string Environ
 public sealed record BrokerMetadataUpdateRequest(string DisplayName, string ReferenceCurrency,
     string State, string Version);
 
-/// <summary>Authenticated metadata administration only. No provider call or financial authorization.</summary>
+/// <summary>Authenticated metadata and cached public diagnostics only. No provider call or financial authorization.</summary>
 public static class BrokerAccountMetadataEndpoints
 {
     private const string Path = "/api/admin/broker-accounts";
@@ -46,6 +46,7 @@ public static class BrokerAccountMetadataEndpoints
         group.MapGet("/", ListAsync);
         group.MapGet("/providers", Providers);
         group.MapGet("/{accountId:guid}/{provider}/{environment}", GetAsync);
+        group.MapGet("/{accountId:guid}/{provider}/{environment}/public-feed-status", PublicFeedStatusAsync);
         group.MapPost("/", CreateAsync);
         group.MapPut("/{accountId:guid}/{provider}/{environment}", UpdateAsync);
         return app;
@@ -93,6 +94,45 @@ public static class BrokerAccountMetadataEndpoints
         catch (Exception ex) when(ex is SqlException or DbUpdateException) { return Unavailable(); }
     }
 
+    private static async Task<IResult> PublicFeedStatusAsync(Guid accountId,string provider,string environment,
+        HttpContext http,BrokerAccountMetadataStore store,BrokerAccountDirectoryPolicy policy,
+        IDbContextFactory<RacDbContext> factory,CancellationToken ct)
+    {
+        if (!TryOwner(http,out var owner)) return Results.Unauthorized();
+        if (!TryScope(accountId,provider,environment,out var scope)) return Invalid();
+        var literal=$"{Path}/{accountId:D}/{provider}/{environment}/public-feed-status";
+        if (http.Request.QueryString.HasValue || http.Request.ContentLength>0 ||
+            http.Request.Headers.ContainsKey("Transfer-Encoding") ||
+            !string.Equals(http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpRequestFeature>()?.RawTarget,
+                literal,StringComparison.Ordinal)) return Invalid();
+        try
+        {
+            var row=await store.GetAsync(owner,scope!,ct);
+            if (row is null)return Results.NotFound();
+            var enabled=scope!.Provider=="BINANCE"&&scope.Environment==BrokerEnvironment.Paper&&
+                row.Profile.State==BrokerAccountState.PaperPublicReadEnabled&&policy.Providers.Any(p=>
+                    p.Provider==scope.Provider&&p.Environment==scope.Environment&&
+                    p.RegisteredCapabilities.HasFlag(BrokerCapability.PublicReferenceQuotes));
+            var assessment=BrokerPublicFeedStatusAssessment.NotEnabled();
+            if(enabled)
+            {
+                // Read the bounded existing global reference cache only; never RefreshAsync or an adapter.
+                await using var db=await factory.CreateDbContextAsync(ct);
+                var quotes=await db.MarketQuotes.AsNoTracking().Take(RacMarketSymbols.Supported.Length+1).ToArrayAsync(ct);
+                var health=http.RequestServices.GetService<RacMarketDataService>()?.Health;
+                assessment=BrokerPublicFeedStatusAssessment.Evaluate(quotes,health,DateTimeOffset.UtcNow);
+            }
+            return Results.Ok(new
+            {
+                accountId,provider,environment,assessment.Status,assessment.QuoteCount,
+                assessment.ExpectedQuoteCount,assessment.ObservedUtc,
+                diagnosticScope=BrokerPublicFeedStatusAssessment.DiagnosticScope,
+                assessment.PrivateConnectionVerified,assessment.TradingAuthorized
+            });
+        }
+        catch (ArgumentException) { return Conflict(); }
+        catch (Exception ex) when(ex is SqlException or DbUpdateException) { return Unavailable(); }
+    }
     private static async Task<IResult> CreateAsync(BrokerMetadataCreateRequest request,HttpContext http,
         BrokerAccountMetadataStore store,CancellationToken ct)
     {

@@ -79,3 +79,26 @@ test('authentication and API outage fail closed, never expose stale or unsafe ca
   {status:200,body:list}]);await settle();
  assert.equal(bad.get('createPanel').hidden,true);assert.equal(bad.get('accounts').children.length,0);
 });
+
+test('cached public diagnostic uses exact GET, refuses disabled or other environments and never claims connection',async()=>{
+ const enabled=profile({state:'PAPER_PUBLIC_READ_ENABLED'});
+ const f=fixture([{status:200,body:identity},{status:200,body:catalog},
+  {status:200,body:{accounts:[enabled,legacy],tradingAuthorized:false}}]);
+ await settle();
+ await f.ctx.diagnoseAccount(1);assert.equal(f.calls.length,3);
+ f.responses.push({status:200,body:{accountId:id,provider:'BINANCE',environment:'PAPER',
+  status:'COLLECTOR_UNCONFIRMED',quoteCount:12,expectedQuoteCount:12,observedUtc:'2026-12-20T12:00:00Z',
+  diagnosticScope:'CACHED_PUBLIC_REFERENCE_ONLY',privateConnectionVerified:false,tradingAuthorized:false}});
+ await f.ctx.diagnoseAccount(0);
+ assert.equal(f.calls[3].url,root+'/'+id+'/BINANCE/PAPER/public-feed-status');
+ assert.equal(f.calls[3].options.method,'GET');
+ assert.equal(f.calls[3].options.cache,'no-store');
+ assert.equal(f.calls[3].options.body,undefined);
+ assert.match(f.get('status').textContent,/cache/i);
+ assert.match(f.get('status').textContent,/privada/i);
+ f.responses.push({status:200,body:{accountId:id,provider:'BINANCE',environment:'PAPER',
+  status:malicious,privateConnectionVerified:false,tradingAuthorized:false}});
+ await f.ctx.diagnoseAccount(0);
+ assert.ok(!f.get('status').textContent.includes(malicious));
+ assert.equal(f.get('accounts').children.length,0);
+});

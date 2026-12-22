@@ -128,15 +128,19 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
     var brokerRoot = brokerPathIsLiteral && path == "/api/admin/broker-accounts";
     var brokerProviders = brokerPathIsLiteral && path == "/api/admin/broker-accounts/providers";
     var brokerSegments = path.Split('/');
-    var brokerItem = brokerPathIsLiteral && brokerSegments.Length == 7 &&
+    var brokerItemScope = brokerPathIsLiteral && brokerSegments.Length is 7 or 8 &&
         brokerSegments[0] == "" && brokerSegments[1] == "api" && brokerSegments[2] == "admin" &&
         brokerSegments[3] == "broker-accounts" &&
         brokerSegments[4].Length == 36 && Guid.TryParseExact(brokerSegments[4],"D",out var brokerId) && brokerId != Guid.Empty &&
         brokerSegments[5].Length is >= 2 and <= 32 && brokerSegments[5][0] is >= 'A' and <= 'Z' &&
         brokerSegments[5].All(c=>c is >= 'A' and <= 'Z' or >= '0' and <= '9' or '_') &&
         brokerSegments[6] is "PAPER" or "TESTNET" or "REAL";
+    var brokerItem = brokerItemScope && brokerSegments.Length == 7;
+    var brokerPublicStatus = brokerItemScope && brokerSegments.Length == 8 &&
+        brokerSegments[6] == "PAPER" && brokerSegments[7] == "public-feed-status" &&
+        context.Request.ContentLength is null or 0 && !context.Request.Headers.ContainsKey("Transfer-Encoding");
     var permitted = HttpMethods.IsGet(context.Request.Method)
-        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem
+        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus
         : HttpMethods.IsPost(context.Request.Method)
             ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision || brokerRoot
             : HttpMethods.IsPut(context.Request.Method) ? brokerItem

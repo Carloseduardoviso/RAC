@@ -37,16 +37,25 @@ test('real Web proxy restricts broker metadata to exact paths/methods and relays
   assert.equal(calls.at(-1).headers.cookie,'RAC.Session=owner-fixture');
   assert.equal(calls.at(-1).headers['x-owner-id'],undefined);
   assert.equal((await call(base+item,{headers:owner})).headers.get('cache-control'),'no-store');
+  const diagnostic=item+'/public-feed-status';
+  assert.equal((await call(base+diagnostic,{headers:owner})).status,200);
+  assert.equal(calls.at(-1).url,diagnostic);
+  assert.equal(calls.at(-1).method,'GET');
+  assert.equal(calls.at(-1).headers.cookie,'RAC.Session=owner-fixture');
+  assert.equal(calls.at(-1).headers['x-owner-id'],undefined);
   const allowedCount=calls.length;
   for(const route of [root+'?ownerId=spoof',root+'/providers?extra=1',item+'?ownerId=x',
    root+'/'+id+'/%42INANCE/PAPER',root+'/'+id+'/BINANCE/PAPER%2Fextra',
    root+'/'+id+'/BINANCE/UNKNOWN',root+'/invalid/BINANCE/PAPER',
    root+'/00000000-0000-0000-0000-000000000000/BINANCE/PAPER',root+'/'+id+'/binance/PAPER',
-   root+'/'+id+'/BINANCE/PAPER/extra',root+'/secrets']){
+   root+'/'+id+'/BINANCE/PAPER/extra',root+'/secrets',
+   diagnostic+'?ownerId=x',item+'/%70ublic-feed-status',item+'/public-feed-status%2Fextra',
+   root+'/'+id+'/BINANCE/REAL/public-feed-status',item+'/public-feed-status/']){
    const response=await call(base+route,{headers:owner});assert.equal(response.status,404,route);
   }
   for(const [method,route] of [['PUT',root],['PUT','/api/admin/agents'],['PUT',root+'/providers'],['POST',item],
-   ['DELETE',item],['PUT',item+'?ownerId=x'],['PUT',root+'/'+id+'/%42INANCE/PAPER']]){
+   ['DELETE',item],['PUT',item+'?ownerId=x'],['PUT',root+'/'+id+'/%42INANCE/PAPER'],
+   ['POST',diagnostic],['PUT',diagnostic],['DELETE',diagnostic]]){
    assert.equal((await call(base+route,{method,headers:json,body:'{}'})).status,404,method+' '+route);
   }
   assert.equal(calls.length,allowedCount);

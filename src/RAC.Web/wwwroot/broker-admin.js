@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 const $ = id => document.getElementById(id);
 const root = '/api/admin/broker-accounts';
 const providerPattern = /^[A-Z][A-Z0-9_]{1,31}$/;
@@ -98,9 +98,47 @@ function render(){
   detail(card,'Moeda de referência: '+a.referenceCurrency);
   detail(card,'Estado: '+labels[a.state]);
   const edit=document.createElement('button');edit.type='button';edit.textContent='Editar metadados';
-  edit.addEventListener('click',()=>selectAccount(index));card.append(edit);$('accounts').append(card);
+  edit.addEventListener('click',()=>selectAccount(index));card.append(edit);
+  if(a.state==='PAPER_PUBLIC_READ_ENABLED'&&readAllowed(a)){
+   const diagnostic=document.createElement('button');diagnostic.type='button';diagnostic.textContent='Consultar cache publico';
+   diagnostic.addEventListener('click',()=>{void diagnoseAccount(index)});card.append(diagnostic);
+  }
+  $('accounts').append(card);
  });
  if(!accounts.length)detail($('accounts'),'Nenhum cadastro.');
+}
+const diagnosticLabels={
+ NOT_ENABLED:'Leitura publica nao habilitada',
+ NO_CACHED_DATA:'Cache publico ainda sem dados',
+ INCOMPLETE_CACHE:'Cache publico incompleto',
+ INVALID_CACHE:'Cache publico inconsistente',
+ STALE_CACHE:'Cache publico desatualizado',
+ COLLECTOR_UNCONFIRMED:'Cache recente, coletor nao confirmado',
+ COLLECTOR_DEGRADED:'Cache recente, coletor degradado',
+ FRESH_CACHE:'Cache publico recente e confirmado pelo coletor'
+};
+function validDiagnostic(d,a){
+ return d&&d.accountId===a.accountId&&d.provider===a.provider&&d.environment===a.environment&&
+  typeof d.status==='string'&&Object.prototype.hasOwnProperty.call(diagnosticLabels,d.status)&&
+  d.diagnosticScope==='CACHED_PUBLIC_REFERENCE_ONLY'&&d.privateConnectionVerified===false&&d.tradingAuthorized===false&&
+  Number.isInteger(d.expectedQuoteCount)&&d.expectedQuoteCount>0&&d.expectedQuoteCount<=100&&
+  (d.quoteCount===null||Number.isInteger(d.quoteCount)&&d.quoteCount>=0&&d.quoteCount<=d.expectedQuoteCount+1)&&
+  (d.observedUtc===null||typeof d.observedUtc==='string'&&Number.isFinite(Date.parse(d.observedUtc)))&&
+  (!['FRESH_CACHE','STALE_CACHE','COLLECTOR_UNCONFIRMED','COLLECTOR_DEGRADED'].includes(d.status)||
+   d.quoteCount===d.expectedQuoteCount&&d.observedUtc!==null);
+}
+async function diagnoseAccount(index){
+ if(busy||!ready||!Number.isInteger(index)||!accounts[index])return;
+ const a=accounts[index];
+ if(a.state!=='PAPER_PUBLIC_READ_ENABLED'||!readAllowed(a))return;
+ busy=true;syncControls();status('Consultando cache publico...');
+ try{
+  const result=await request(accountPath(a)+'/public-feed-status');
+  if(!validDiagnostic(result,a))throw new Error('Diagnostico invalido');
+  status(a.provider+' '+a.accountId+': '+diagnosticLabels[result.status]+'. '+(result.quoteCount===null?'':result.quoteCount+'/'+result.expectedQuoteCount+' referencias. ')+
+   'Somente cache; conexao privada nao verificada. Nenhuma negociacao autorizada.');
+ }catch(error){clearData();status(errorMessage(error))}
+ finally{busy=false;syncControls()}
 }
 async function load(){
  const identity=await request('/api/auth/me');

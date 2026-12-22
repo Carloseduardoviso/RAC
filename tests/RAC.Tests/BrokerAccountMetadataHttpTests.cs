@@ -62,6 +62,7 @@ public sealed class BrokerAccountMetadataHttpTests
             builder.Services.AddRacAuthentication(true);
             builder.Services.AddSingleton(new BinancePublicMarketClient(providerHttp));
             builder.Services.AddBrokerAccountMetadata();
+            builder.Services.AddSingleton<RacMarketDataService>();
             await using var app=builder.Build();
             app.UseRacSecurity();
             app.MapRacAuthentication();
@@ -80,6 +81,7 @@ public sealed class BrokerAccountMetadataHttpTests
                     await Login(unauthorized,role,password);
                     using(var denied=await unauthorized.GetAsync(path)) Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
                     using(var denied=await unauthorized.PostAsJsonAsync(path,create)) Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
+                    using(var denied=await unauthorized.GetAsync(path+"/"+testnetId+"/BINANCE/TESTNET/public-feed-status")) Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
                 }
                 await Login(adminA,"owner-a",password);
                 await Login(adminB,"owner-b",password);
@@ -123,6 +125,21 @@ public sealed class BrokerAccountMetadataHttpTests
                     Assert.Equal(HttpStatusCode.OK,own.StatusCode);
                     Assert.True(own.Headers.CacheControl!.NoStore);
                 }
+                var diagnostic=exact+"/public-feed-status";
+                using(var own=await adminA.GetAsync(diagnostic))
+                {
+                    Assert.Equal(HttpStatusCode.OK,own.StatusCode);
+                    using var json=JsonDocument.Parse(await own.Content.ReadAsStringAsync());
+                    Assert.Equal("NOT_ENABLED",json.RootElement.GetProperty("status").GetString());
+                    Assert.False(json.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+                }
+                using(var crossed=await adminB.GetAsync(diagnostic)) Assert.Equal(HttpStatusCode.NotFound,crossed.StatusCode);
+                using(var anonymous=Client(app))
+                using(var denied=await anonymous.GetAsync(diagnostic)) Assert.Equal(HttpStatusCode.Unauthorized,denied.StatusCode);
+
+                using(var bad=await adminA.GetAsync(diagnostic+"?ownerId="+ownerB)) Assert.Equal(HttpStatusCode.BadRequest,bad.StatusCode);
+                using(var crossed=await adminA.GetAsync(path+"/"+account+"/BINANCE/REAL/public-feed-status"))
+                    Assert.Equal(HttpStatusCode.NotFound,crossed.StatusCode);
                 var update=new{displayName="Renamed",referenceCurrency="USDT",state="PAPER_PUBLIC_READ_ENABLED",version};
                 foreach(var method in new[]{HttpMethod.Delete,HttpMethod.Patch,HttpMethod.Post})
                 {
@@ -149,6 +166,31 @@ public sealed class BrokerAccountMetadataHttpTests
                     Assert.Equal("PAPER_PUBLIC_READ_ENABLED",data.RootElement.GetProperty("state").GetString());
                     Assert.NotEqual(version,data.RootElement.GetProperty("version").GetString());
                     Assert.False(data.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+                }
+                using(var read=await adminA.GetAsync(diagnostic))
+                {
+                    Assert.Equal(HttpStatusCode.OK,read.StatusCode);
+                    Assert.True(read.Headers.CacheControl!.NoStore);
+                    using var json=JsonDocument.Parse(await read.Content.ReadAsStringAsync());
+                    Assert.Equal("NO_CACHED_DATA",json.RootElement.GetProperty("status").GetString());
+                }
+                var observed=DateTimeOffset.UtcNow.AddSeconds(-5);
+                db.MarketQuotes.AddRange(RacMarketSymbols.Supported.Select(symbol=>new MarketQuote
+                    { Symbol=symbol, PriceUsdt=17.123m, Source=RacMarketSymbols.Source, ObservedUtc=observed }));
+                await db.SaveChangesAsync();
+                using(var read=await adminA.GetAsync(diagnostic))
+                {
+                    Assert.Equal(HttpStatusCode.OK,read.StatusCode);
+                    Assert.True(read.Headers.CacheControl!.NoStore);
+                    var body=await read.Content.ReadAsStringAsync();
+                    using var json=JsonDocument.Parse(body);
+                    Assert.Equal("COLLECTOR_UNCONFIRMED",json.RootElement.GetProperty("status").GetString());
+                    Assert.Equal(12,json.RootElement.GetProperty("quoteCount").GetInt32());
+                    Assert.Equal(account,json.RootElement.GetProperty("accountId").GetGuid());
+                    Assert.False(json.RootElement.GetProperty("privateConnectionVerified").GetBoolean());
+                    Assert.False(json.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+                    Assert.DoesNotContain("17.123",body);
+                    Assert.DoesNotContain("priceUsdt",body);
                 }
                 using(var stale=await adminA.PutAsJsonAsync(exact,update))
                 {
@@ -253,6 +295,19 @@ public sealed class BrokerAccountMetadataHttpTests
                 using var json=JsonDocument.Parse(await edited.Content.ReadAsStringAsync());
                 Assert.False(json.RootElement.GetProperty("tradingAuthorized").GetBoolean());
             }
+            var diagnostic=route+"/public-feed-status";
+            using(var read=await client.GetAsync(diagnostic))
+            {
+                Assert.Equal(HttpStatusCode.OK,read.StatusCode);
+                Assert.True(read.Headers.CacheControl!.NoStore);
+                using var json=JsonDocument.Parse(await read.Content.ReadAsStringAsync());
+                Assert.Equal("COLLECTOR_UNCONFIRMED",json.RootElement.GetProperty("status").GetString());
+                Assert.False(json.RootElement.GetProperty("tradingAuthorized").GetBoolean());
+            }
+            using(var queried=await client.GetAsync(diagnostic+"?override=true")) Assert.Equal(HttpStatusCode.NotFound,queried.StatusCode);
+            using(var denied=await client.PostAsJsonAsync(diagnostic,new{})) Assert.Equal(HttpStatusCode.NotFound,denied.StatusCode);
+            using(var denied=await client.PutAsJsonAsync(diagnostic,update)) Assert.Equal(HttpStatusCode.NotFound,denied.StatusCode);
+
             using(var stale=await client.PutAsJsonAsync(route,update)) Assert.Equal(HttpStatusCode.Conflict,stale.StatusCode);
         }
         finally
