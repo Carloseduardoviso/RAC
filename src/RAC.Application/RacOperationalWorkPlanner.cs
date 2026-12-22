@@ -24,7 +24,18 @@ public static class RacOperationalWorkPlanner
         IReadOnlyList<RacOperationalResourcePolicy.Snapshot> samples,
         RacOrganizationCapacityPolicy.Limits capacityLimits,RacOrganizationCapacityPolicy.Snapshot capacity,
         DateTimeOffset now,long requestedBudget,IReadOnlyList<RacAgentTask> tasks)
+        => EvaluateWithOptionalDenials(limits,resourceLimits,samples,capacityLimits,capacity,now,requestedBudget,
+            tasks,new Dictionary<Guid,string>());
+
+    // A compositional gate may only deny explicitly classified pending optional routes.
+    // Public evaluation has no additional denials; all existing guards remain authoritative.
+    internal static Plan EvaluateWithOptionalDenials(Limits limits,RacOperationalResourcePolicy.Limits resourceLimits,
+        IReadOnlyList<RacOperationalResourcePolicy.Snapshot> samples,
+        RacOrganizationCapacityPolicy.Limits capacityLimits,RacOrganizationCapacityPolicy.Snapshot capacity,
+        DateTimeOffset now,long requestedBudget,IReadOnlyList<RacAgentTask> tasks,
+        IReadOnlyDictionary<Guid,string> optionalDenials)
     {
+        ArgumentNullException.ThrowIfNull(optionalDenials);
         ArgumentNullException.ThrowIfNull(limits);
         ArgumentNullException.ThrowIfNull(resourceLimits);
         ArgumentNullException.ThrowIfNull(samples);
@@ -48,6 +59,15 @@ public static class RacOperationalWorkPlanner
             .OrderBy(x=>x.UpdatedUtc).ThenBy(x=>x.Id).ToArray();
         if(canonical.GroupBy(x=>x.Id).Any(g=>g.Count()!=1))
             throw new ArgumentException("Conflicting task identity.");
+        if(optionalDenials.Count>0)
+        {
+            var tasksById=canonical.ToDictionary(x=>x.Id);
+            if(optionalDenials.Count>tasksById.Count||optionalDenials.Any(x=>
+                !tasksById.TryGetValue(x.Key,out var task)||task.Status!=RacTaskStatus.Pending||
+                task.Attempts>=RacTaskLifecycle.MaxAttempts||!IsKnownOptionalRoute(task)||
+                string.IsNullOrWhiteSpace(x.Value)||x.Value.Length>80||x.Value.Any(char.IsControl)))
+                throw new ArgumentException("Invalid restrictive optional gate.");
+        }
 
         var latest=history[0];
         // The existing policy remains authoritative for resource pressure and
@@ -120,6 +140,7 @@ public static class RacOperationalWorkPlanner
                 continue;
             }
             if(reasons.Count>0)Decide("DEFER_OPTIONAL",reasons[0]);
+            else if(optionalDenials.TryGetValue(task.Id,out var denial))Decide("DEFER_OPTIONAL",denial);
             else if(busy.Contains(task.Specialist))Decide("DEFER_OPTIONAL","SPECIALIST_BUSY");
             else if(admitted>=available)Decide("DEFER_OPTIONAL","NO_OPTIONAL_SLOT");
             else
@@ -131,6 +152,8 @@ public static class RacOperationalWorkPlanner
         }
         return new(assessment,accepted,available,decisions.AsReadOnly(),reasons.AsReadOnly());
     }
+
+    internal static bool IsKnownOptionalRoute(RacAgentTask task)=>Classify(task)==WorkKind.KnownOptional;
 
     private static WorkKind Classify(RacAgentTask task)
     {
