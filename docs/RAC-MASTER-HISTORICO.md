@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 245; registros extraidos: 3360.
+Documentos: 249; registros extraidos: 3385.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -641,6 +641,10 @@ Documentos: 245; registros extraidos: 3360.
 - L14: - Teste LocalDB descartavel: 21 membros e 3 lideres na evidencia inicial, repeticao e 4 chamadas concorrentes sem duplicata, alteracao da fila cria novo registro, hash recalculado exatamente; SQL e EF negam adulteracao, rollback preserva os dois registros. Regressao SQL 6/6 Homologation, exit 0 (16,76 s); cadastro, demanda, reserva e provisionamento protegido preservados.
 - L15: - Logs stage08-leadership-archive-red-20261222.log, stage08-leadership-archive-migration-20261222.log e stage08-leadership-archive-green-20261222.log. Custodia tecnica isolada concluida. Pendem medicao externa e criterios autorizados, consumo operacional e homologacao independente. Nenhuma migration operacional, ordem ou ativacao.
 
+## [docs/ETAPA-08-16-15-ARQUIVO-PROPOSTAS.md](../docs/ETAPA-08-16-15-ARQUIVO-PROPOSTAS.md)
+
+- L1: # Etapa 08.16.13/15/23 - arquivo imutavel de proposta de lideranca
+
 ## [docs/ETAPA-08-16-17-DEPARTAMENTOS.md](../docs/ETAPA-08-16-17-DEPARTAMENTOS.md)
 
 - L1: # Etapa 08.16.17 e 08.16.20 - Cadastro persistente de departamentos
@@ -1117,6 +1121,26 @@ Documentos: 245; registros extraidos: 3360.
 - L5: ## Configuração
 - L16: ## Aceitação operacional pendente
 
+## [docs/ETAPA-09-REVISAO-CAPITAL-CICLOS-ISOLADOS.md](../docs/ETAPA-09-REVISAO-CAPITAL-CICLOS-ISOLADOS.md)
+
+- L1: # Etapa 09 - Revisao consultiva de capital em tres ciclos isolados
+- L5: ## Implementacao e seguranca
+- L9: - Teste integrado usa worker real RacAnaAdvisoryWorker, DI da revisao consultiva opt-in, SQL LocalDB descartavel, TimeProvider controlado. Verifica PeriodicTimer de um minuto e janela de 15 minutos, sem esperar tempo real. Rafael publica relatorio sintetico usando leitura efetiva de capital do banco, Carlos recebe mensagem de revisao sintetica; nenhum parecer humano ou fonte operacional e presumido. ReviewRequestsEnabled e CarlosBatchEnabled false; nenhum executor de ordens iniciado.
+- L12: ## Evidencias
+- L14: - RED Release, processo 17612, stage09-capital-red-20261222.log: 9 testes esperadamente falharam, exit 1, 44,0946 s. Oito casos unitarios retornavam match indevido; o ensaio SQL completou tres ciclos mas nao emitiu a rejeicao explicita da fonte expirada.
+- L15: - Primeiro GREEN Release em paralelo, processo 25196, stage09-capital-green-20261222.log: 22/24 aprovados, 2 falhas, exit 1, 1,9139 min. Regressao SQL changed: timeout de conexao pos-login LocalDB; novo ensaio worker expirou espera de canal sob concorrencia. Não considerar essa rodada aprovada. Mudanca de teste: timeout de observacao iniciado apos preparar o banco (nao durante as migrations/seed) e execucao serial do xUnit.
+- L16: - Reteste serial process 12276, stage09-capital-green-serial-20261222.log: 24/24 aprovados, 0 falhas, 0 ignorados, exit 0, 1,0357 min. Includes regressao de ciclos matched/changed/missing, ativacao opt-in, integridade de relatorios, worker e fingerprint.
+- L17: - SQL novo teste [30 s]: ISOLATED_ANA_CAPITAL_CYCLE_OK cycles=3 virtual_minutes=0,1,2 window_minutes=15 duplicate_rows=0 advisories=2 expired_rafael_rejected=true future_carlos_excluded=true financial_state_unchanged=true. Banco exclusivo removido no finally.
+- L19: ## Limites de homologacao
+
+## [docs/ETAPA-10-CADASTRO-TECNICO.md](../docs/ETAPA-10-CADASTRO-TECNICO.md)
+
+- L1: # Etapa 10.02/10.03 - Contrato de cadastro multiconta (incremento parcial)
+- L3: ## Implementacao isolada
+- L6: - BrokerProviderDeclaration descreve capacidades planejadas por provedor/ambiente. BrokerAccountDirectoryPolicy exige declarar explicitamente cada ambiente e rejeita duplicidade, flags desconhecidas e adaptador que nao corresponda a uma declaracao. BrokerProviderView distingue DeclaredCapabilities de RegisteredCapabilities, derivado do BrokerPublicMarketRegistry existente. Registro de adaptador nao comprova homologacao: OperationallyVerified e TradingAuthorized permanecem falsos.
+- L12: ## Requisitos para persistencia SQL e Web
+- L20: ## Evidencia
+
 ## [docs/ETAPA-10-COFRE-TECNICO.md](../docs/ETAPA-10-COFRE-TECNICO.md)
 
 - L1: # Etapa 10.04 - Primitiva de cofre multiconta (incremento parcial)
@@ -1411,6 +1435,17 @@ Documentos: 245; registros extraidos: 3360.
 - L35: - [ ] 16.29 Homologação integrada PAPER: treinamento, certificação, auditoria, cenários, pesquisa, segurança, CI, comunicação, isolamento, falhas, restauração e regressão; comprovar ausência de cobrança externa de IA.
 - L36: - [ ] 16.30 Ativação controlada por módulo com critérios objetivos, revisão independente, autorização humana, monitoramento e rollback; nenhuma autorização de negociação REAL/TESTNET concedida por este registro.
 - L38: ## Dependências e critérios de aceite
+
+## [docs/ETAPA-17-24-COLETA-RECURSOS.md](../docs/ETAPA-17-24-COLETA-RECURSOS.md)
+
+- L1: # Etapa 17.24/17.26 - Medicao de recursos somente leitura
+- L7: - RacOrganizationQueueResourceSource reutiliza RacOrganizationLeadershipDemandReader, transacao serializavel e grafo/rotas validados. Conta Pending+Running (pressao conservadora, nao apenas espera), exclui Completed/Failed. Soma subordinados por lider e inclui raiz Ana uma unica vez; pendentes de homologacao separados e demais membros contam como capacidade consumida (mesma semantica conservadora de RacOrganizationCapacityReader, nao executores comprovadamente ativos). Retorna hash da evidencia existente; nao converte reservas em dinheiro nem modifica reservas, tarefas, membros ou politicas.
+- L9: - Aceite parcial: fixtures deterministicas de calculos/ausencia, frescor/futuro, divergencia e pressao, teste de medidas agregadas reais do host e fila SQL exclusivamente em LocalDB de fixture descartavel. Nao marcar 17.24/25/26 como homologadas integralmente.
+- L12: ## Evidencias locais 22/12
+- L15: - GREEN Release (build com -m:2): 40/40, 7 testes novos +32 de regressao da politica/capacidade +1 de demanda de lideranca SQL; zero falhas, ignorados ou erros de build; exit 0 (38,36s de testes). Log stage17-resource-reader-green-20261222.log.
+- L16: - Teste real do Windows registrou somente agregados e retornou CPU 100,00%, RAM 70,62% e espaco usado do volume 64,21% durante builds simultaneos. Amostra instantanea, nao saturacao sustentada nem medida de limite Docker. GPU/VRAM desconhecidas. Testes deterministas provaram que pressao/ausencia/futuro/expiracao e divergencia impedem novas propostas.
+- L17: - LocalDB exclusivo descartavel: fixture com quatro tarefas (Pending/Running/Completed/Failed) e um membro pendente adicional; fonte retornou 2 tarefas em aberto, 21 membros nao pendentes +1 pendente; hash estavel apos repeticao, rota invalida rejeitada, nenhuma nova ordem. Banco descartado na finalizacao do teste.
+- L18: - Suite integral nao executada nesta frente por coordenacao de CPU; integracao/revisao geral ainda pendentes. Nenhum ambiente operacional, push, deploy ou alteracao de risco.
 
 ## [docs/ETAPA-17-INTELIGENCIA-OPERACIONAL.md](../docs/ETAPA-17-INTELIGENCIA-OPERACIONAL.md)
 
@@ -1792,6 +1827,8 @@ Documentos: 245; registros extraidos: 3360.
 - L45: - GREEN Release: 26 aprovados, zero falhas/ignorados, exit 0, 7,98 s; sete testes novos e regressoes de classificacao coletiva, consenso, memoria, calibracao e abstencao.
 - L46: - Testes demonstram duplicatas, aliases transitivos, divergencia inclusive na mesma fonte, departamentos declarados, hash deterministico, dados futuros/obsoletos, origem sem integridade relatada, claim divergente e opiniao incerta. Nao houve fonte externa, nenhuma autorizacao de negociacao nem alteracao operacional.
 - L47: - Revisao de escopo: biblioteca deterministica, sem IO, persistencia, API, schema ou acesso a credenciais. Limites declarados nao autenticam os dados. Integracao de origem, RBAC e parecer independente continuam pendentes; nenhuma entrega 23.04-06 esta integralmente homologada.
+- L49: ## Segundo incremento 23.01-03: Early Warning consultivo
+- L56: - GREEN Release: 29 aprovados, zero falhas/ignorados, exit 0, 10,46 s; oito testes novos e regressoes de inteligencia coletiva, rubrica de fonte, regime e diagnostico de risco.
 
 ## [docs/ETAPA-24-43-PLANO-DIRETOR.md](../docs/ETAPA-24-43-PLANO-DIRETOR.md)
 
