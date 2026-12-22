@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 313; registros extraidos: 3849.
+Documentos: 316; registros extraidos: 3876.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1432,6 +1432,18 @@ Documentos: 313; registros extraidos: 3849.
 - L22: - GREEN final: CPU 44/100/54/82 exigiu espera; 40/23 consecutivos liberaram. 30/30 aprovados, zero falhas/ignorados/avisos CS, exit 0, 4,6909 s. Seis testes novos usaram LocalDB real, cada um criou banco GUID proprio e descartou em finally; concorrencia de seis conexoes somente no mesmo banco de fixture. Regressoes verificadas: RacInstrumentCatalog 8, RacTreasuryPlanning 4, RacFxCashExposurePlanning 12.
 - L25: - DDL limita nome a prefixo de fixture + 32 hex minusculos, uma transacao com XACT_ABORT; nenhum grant ou permissao criada. Hash e semantico da revisao canonica/colunas, nao hash bruto do JSON, assinatura, custodia autenticada ou prova de tempo. Ordem de commits garantida para writers cooperativos do store pela trava transacional; escritor direto privilegiado pode contornar, requer ACL futura. Trigger nao protege contra ALTER/TRUNCATE/administrador; nao afirmar homologacao operacional.
 
+## [docs/ETAPA-11-01-19-WEB-CATALOGO-HISTORICO.md](../docs/ETAPA-11-01-19-WEB-CATALOGO-HISTORICO.md)
+
+- L1: # Etapa 11.01/11.19 — painel Web administrativo de catalogo historico
+- L5: ## Desenho
+- L11: ## Testes planejados
+- L18: ## Evidencia tecnica em 22/12/2026
+- L21: - GREEN guard CPU 51/42, RAM 10883452/10837972 KiB, Web Release -m:2 build0, 0 avisos/erros; sete testes novos (6 DOM VM +1 proxy loopback) aprovados, zero falhas/skip, Node exit0, 1560,7 ms.
+- L22: - Regressao: Web Debug -m:2 CPU 26/22 RAM 11283420/11264808 KiB build0; Homologation CPU 20/26 RAM 11388140/11395704 KiB build0; ambos sem avisos/erros. Node suite completa tests/RAC.Web.Tests com concurrency=1, CPU 53/19 RAM 11388512/11337352 KiB, 32/32 aprovados (7 novos e 25 regressao), zero falhas/ignorados, exit0, 9304 ms. Inclui regressao Edge cientifica existente nas dim 1366x768 e 390x844; nova interface coberta por VM DOM, nao homologacao visual independente.
+- L25: - Logs locais stage11-web-red-20261222.log, stage11-web-green-20261222.log, stage11-web-regression-20261222.log. Nenhum banco, API operacional, consulta externa, deploy, grants ou ordem financeira. 11.01/11.19 parciais; schema/ACL/fonte autorizada e homologacao independente pendentes.
+- L27: ## Revisao P2: deadline integral do catalogo
+- L33: - Regressao: Debug e Homologation -m:2 build0; Node suite serial 32/32, zero falhas/skip, 54,75s, exit0. Logs stage11-web-deadline-red.log, stage11-web-deadline-green.log, stage11-web-deadline-regression.log. Testes exclusivamente loopback; nenhuma alteracao operacional.
+
 ## [docs/ETAPA-11-INVENTARIO-TECNICO.md](../docs/ETAPA-11-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 11 - Inventario tecnico multiativos e carteiras
@@ -1596,6 +1608,20 @@ Documentos: 313; registros extraidos: 3849.
 - L22: - GREEN Release -m:2, xUnit serial, filtro RacAnaLocalChecklistHttpTests + RacAnaAdvisoryRegistrationTests + RacCsrfHttpTests + RacLocalAdvisoryServiceTests + RacLocalOllamaGatewayTests: 66 aprovados (7 novos HTTP, 59 regressao), 0 falhas/ignorados, 7,6381 s testes, DOTNET_EXIT=0, PID2952. Build referenciado concluido (CPU22%, RAM livre 10166860 KiB).
 - L25: ## Pendencias
 
+## [docs/ETAPA-13-ANA-REHEARSAL-WEB-ISOLADO.md](../docs/ETAPA-13-ANA-REHEARSAL-WEB-ISOLADO.md)
+
+- L1: # Etapa 13 - Painel Web de ensaio consultivo sintetico
+- L5: ## Contrato implementado
+- L7: - Web opt-in de host separado RacWeb:LocalChecklistRehearsal:Enabled, ausente/false/invalido desativado. Inicializacao off nao permite ligar rota por alteracao em tempo real; revogacao de flag impede novos pedidos. API permanece autoridade para owner/session e tem seu proprio opt-in independente. Nenhuma configuracao operacional alterada.
+- L10: - Pagina independente local-checklist-rehearsal.html/js, acessivel via link oculto no admin dos agentes, sem alterar index/app global ou outras rotas. GET /api/auth/me apenas para verificar sessao (Administrator e canViewWallet true), painel oculto sem owner. Quatro cenarios predefinidos, checkbox declarativo desmarcado por padrao e envio manual; revalidar owner antes de POST; um opt-in por consulta, sem retry/auto inferencia. Requisicoes relativas same-origin, no-store, redirect:error, CSRF. Render por textContent/DOM, sem HTML arbitrario, sem prompts/IDs/URL/modelos e sem estado persistido. Limpar resultado/opt-in quando trocar cenario, logout/session denial/pagehide; ignorar respostas obsoletas/canceladas. Mensagens de indisponibilidade claras, nenhuma autorizacao de execucao, negociacao, prompt ou revisao independente.
+- L12: ## Evidencia tecnica
+- L16: ## Resultado observado em 22/12/2026
+- L18: - RED: build Release OK; 5/5 testes novos falharam pelo endpoint ausente (404 em vez de 503/401) e JS inexistente.
+- L19: - GREEN: builds Web Release, Debug e Homologation com 0 avisos/0 erros; sintaxe JS OK. Execucao Node serial da suite Web completa: 25/25 aprovados (5 novos), 0 falhas. As falhas intermediarias de startup dos dois fixtures legados ocorreram porque eles exigiam respectivamente os binarios Debug e Homologation; ambos passaram depois dos builds respectivos, sem alterar testes legados.
+- L21: - Validacao real do proxy em processo Web isolado, API e sessao exclusivamente simuladas por fixtures localhost; nenhuma inferencia Ollama operacional, login real, persistencia, credencial real, ordem ou deploy. Regressoes DOM e render Edge sintetico existentes aprovados.
+- L22: - Resultado tecnico parcial: sem homologacao de sessao owner/modelo/host reais, sem verificacao independente da semantica ou ativacao de prompt. O host e a API devem manter seus flags separados desativados ate aprovacao.
+- L24: ## Endurecimento adicional P2: deadline integral
+
 ## [docs/ETAPA-13-GATEWAY-LOCAL-ISOLADO.md](../docs/ETAPA-13-GATEWAY-LOCAL-ISOLADO.md)
 
 - L1: # Etapa 13 - Gateway de inferencia local (primeira entrega isolada)
@@ -1706,6 +1732,16 @@ Documentos: 313; registros extraidos: 3849.
 - L13: - Guard CPU RED 8/40%, GREEN 47/40%, Homologation 42/46%; RAM livre >9GB. Logs locais RAC-Stage14-Web-RED.log, RAC-Stage14-Web-DOM-GREEN.log, RAC-Stage14-Web-Proxy-RED.log, RAC-Stage14-Web-GREEN.log, RAC-Stage14-Web-REGRESSION.log, RAC-Stage14-Web-FINAL.log.
 - L14: - DOM VM confirma carga apenas sessao owner, nenhuma consulta real, submit JSON SYNTHETIC_PAPER, CSRF/no-store, entradas validas e negativas de stress, USD opcional, status/flags/identidades rigorosos, erro/malformed/outage e stale-response sem resultado. Proxy Web processo real + HTTP backend ficticio loopback confirma cookie isolado, POST literal e bloqueio de query/case/escape/GET/PUT/DELETE, CSRF/JSON e corpo >16KiB declarado ou chunked sem forwarding. API real foi validada na Etapa14 anterior, nao executada nesta frente; fixtures DOM/HTTP nao sao homologacao integrada ou revisao visual do browser.
 - L15: - Program Web alteracao localizada (post literal e buffer dedicado de simulacao), index/app apenas link autorizado; nenhum outro proxy, API, banco, worker, credencial, risco ou ambiente operacional modificado. Integracao com alteracoes paralelas de Program/nav precisa preservar ambas e rerodar regressao. Nenhum push/deploy ou chamada externa. Metas persistentes, multi-meta UI, dados autorizados e homologacao continuam pendentes.
+
+## [docs/ETAPA-15-GRAFO-REGISTRO-ISOLADO.md](../docs/ETAPA-15-GRAFO-REGISTRO-ISOLADO.md)
+
+- L1: # Etapa 15.04/11/16/25 - grafo de metadados do registro organizacional
+- L5: ## Incremento tecnico
+- L14: ## Evidencia de implementacao
+- L16: - RED Release -m:2: restore local e compilacao dependentes aprovados, CS0246 por RacBrainDepartmentGraphReader ausente, DOTNET_EXIT=1. Guard CPU 25%/8%, RAM acima de 10GB.
+- L17: - GREEN Release -m:2: 20 aprovados, 0 reprovados, 0 ignorados, DOTNET_EXIT=0, 37,3418s. Oito novos cases e regressoes RacBrainKnowledgeGraph, RacOrganizationDepartmentStoreSql, RacDepartmentPolicy e RacDepartmentPolicyBoundary. Guard CPU 29%/43%, RAM acima de 9GB. VSTest executou a classe de regressao do registro em paralelo com a classe nova, bancos GUID independentes. Para certificar SQL serial, repetidos exclusivamente os oito casos da classe nova em Release --no-build --no-restore -m:2: 8/8 aprovados, DOTNET_EXIT=0, 25,8982s; guard 46%/17%, RAM acima de 10GB. Consulta filtrada somente prefixo fixture confirmou BRAIN_DISPOSABLE_DATABASES_REMAINING=0. Logs RAC-stage15-registry-red.log, RAC-stage15-registry-green.log e RAC-stage15-registry-serial.log no TEMP.
+- L19: - Revisao de seguranca: leitor interno, principal de pipeline RacSession existente exigido, revalida somente Enabled/Role e existencia de sessao vigente no mesmo SQL Serializable antes da consulta e antes de concluir. Nao autentica ticket, nao expõe endpoint, nao acessa password hash, memoria, nomes, evento/restricoes privadas. Projecoes SQL tipadas, escopo exato, Take(limit+1) para denegar excesso (max 500); left join verifica referencias de membros e collation, rejeita inconsistencia. Hash vincula somente projecao declarada e validade de um minuto, nao credencial nem autorizacao. AuthorizationVerified, OriginContentVerified, ExecutionAuthorized e TradingAuthorized sempre false. Alteracao minima no grafo: novo tipo REGISTRY, sem mudar regras anteriores. SQL permanece autoridade e grafo e reconstruivel.
+- L20: - Sem alteracao de schema, DI, endpoint, grant, identidade, credencial, memoria privada, instalacao Graphify, chamada externa, execucao de agente ou operacao financeira. Integracao futura ao pipeline autenticado existente, verificacao de fonte, retencao e homologacao independente permanecem pendentes. Suite integral reservada a integracao; 15.04/11/16/25 incrementadas tecnicamente.
 
 ## [docs/ETAPA-15-INVENTARIO-TECNICO.md](../docs/ETAPA-15-INVENTARIO-TECNICO.md)
 

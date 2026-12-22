@@ -1,7 +1,7 @@
 # RAC Master Plan — Cronograma Mestre Integrado
 Data: 2026-12-09. Referência central de planejamento; documentos de origem preservam requisitos e evidências. [Inventário integral das expansões](RAC-MASTER-INVENTARIO.md).
 
-## Situacao consolidada das etapas 01 a 44 — 2026-12-22, 18:00 UTC-04:00
+## Situacao consolidada das etapas 01 a 44 — 2026-12-22, 18:22 UTC-04:00
 
 **Situacao atual de referencia.** Os registros historicos abaixo preservam a sequencia das entregas; esta tabela distingue o encerramento tecnico de um escopo comprovado da homologacao integral de uma etapa. Revisoes/ensaios isolados nao autorizam deploy, ativacao, ordens REAL/Testnet ou mudanca de risco.
 
@@ -19,11 +19,11 @@ Encerramentos tecnicos registrados: **01 (revisao de fundacao), 03 (16/16), 05 (
 | 08 | Aprendizado, agentes e organização | Parcial | — | Integração das competências, memória, formação e governança; evidência independente e ativação | [Evidencia](ETAPA-08-16-23-CICLO-INTEGRADO-ISOLADO.md) |
 | 09 | Ativação controlada da revisão de capital | Validação técnica isolada concluída | 24/24 testes (não percentual de requisitos) | Ativação, observação sustentada e aceite operacional | [Evidencia](ETAPA-09-REVISAO-CAPITAL-CICLOS-ISOLADOS.md) |
 | 10 | Multicorretoras | Parcial | — | Vínculo privado, adaptadores e critérios AC reais; diagnóstico de cache não comprova conexão | [Evidencia](ETAPA-10-DIAGNOSTICO-CACHE-PUBLICO-TECNICO.md) |
-| 11 | Multiativos | Parcial | — | API de histórico testada, painel, fontes/adaptadores oficiais e permissões pendentes; schema só em laboratório | [Evidência](ETAPA-11-01-19-API-CATALOGO-HISTORICO.md) |
+| 11 | Multiativos | Parcial | — | API e painel históricos integrados; fontes/adaptadores oficiais, ACL operacional e homologação pendentes | [Evidência](ETAPA-11-01-19-WEB-CATALOGO-HISTORICO.md) |
 | 12 | Crescimento de capital | Parcial | — | Painel PAPER somente leitura integrado; evidências de tesouraria, revisão independente e homologação pendentes | [Evidência](ETAPA-12-17-WEB-RESUMO-CAPITAL-PAPER.md) |
-| 13 | IA gratuita e independente | Parcial | — | API de ensaio sintético opt-in integrada; interface, modelo/isolamento reais pendentes; sem execução nem dados privados | [Evidência](ETAPA-13-ANA-CHECKLIST-LOCAL-ISOLADO.md) |
+| 13 | IA gratuita e independente | Parcial | — | API e painel opt-in sintéticos integrados; modelo/isolamento reais e homologação pendentes; sem execução nem dados privados | [Evidência](ETAPA-13-ANA-REHEARSAL-WEB-ISOLADO.md) |
 | 14 | Inteligência patrimonial | Parcial | — | Painel de simulação sintética integrado; fontes reais e validação independente pendentes | [Evidência](ETAPA-14-SIMULACAO-WEB-TECNICO.md) |
-| 15 | RAC Brain | Parcial | — | Integração persistente do grafo, origem, ACL e validação | [Evidencia](ETAPA-15-INVENTARIO-TECNICO.md) |
+| 15 | RAC Brain | Parcial | — | Reader SQL restrito de grafo de metadados do cadastro testado; API, ACL operacional e validação de fontes pendentes | [Evidência](ETAPA-15-GRAFO-REGISTRO-ISOLADO.md) |
 | 16 | Evolução organizacional | Parcial | — | Treinamento, certificação e integração com evidências independentes | [Evidencia](ETAPA-16-INVENTARIO-TECNICO.md) |
 | 17 | Inteligência operacional | Parcial | — | Medição e integração de capacidade, execução supervisionada e homologação | [Evidencia](ETAPA-17-25-26-PLANEJAMENTO-CARGA.md) |
 | 18 | Governança e autonomia | Parcial | — | Identidade, independência e ata persistente, sem ampliar autorizações | [Evidencia](ETAPA-18-INVENTARIO-TECNICO.md) |
@@ -54,7 +54,7 @@ Encerramentos tecnicos registrados: **01 (revisao de fundacao), 03 (16/16), 05 (
 | 43 | Excelência operacional e maturidade | Parcial | — | Revisão independente por requisito e comprovação de maturidade; consistência documental não é aceite | [Evidencia](ETAPA-43-VERIFICACAO-CHECKOUT-INTEGRAL.md) |
 | 44 | Melhoria contínua | Parcial (fora da rodada atual) | — | Transições auditadas, custódia, revisões e homologação | [Evidencia](ETAPA-44-MELHORIA-CONTINUA.md) |
 
-Regressao integral da main em `b0dc789`: **1.829 aprovados, 0 falhas, 15 opt-in ignorados (1.844 total), exit 0**. Regressoes posteriores da main em `9ffbb24`: 76 testes .NET e 11 Web aprovados, sem falhas; regressao posterior em 5e2fbac: 106 testes .NET e 25 Web aprovados, builds Web Release/Debug/Homologation exit 0. A correcao seguinte d1429f7 foi testada isoladamente (8/8); requer revalidacao integrada. As worktrees integradas foram verificadas e limpas; novas areas de trabalho ficam em diretorio temporario fora de repos. Os sete relatorios documentais gerados foram reconciliados sem modificar checklist/aceite (534 IDs, 2 marcados, 0 homologados por esse avaliador). Ver [historico](RAC-MASTER-HISTORICO.md) e [progresso documental](RAC-MASTER-PROGRESSO.json). Este quadro nao substitui os criterios por ID nem concede autorizacao operacional.
+Regressao integral da main em `b0dc789`: **1.829 aprovados, 0 falhas, 15 opt-in ignorados (1.844 total), exit 0**. Regressoes posteriores da main em `9ffbb24`: 76 testes .NET e 11 Web aprovados, sem falhas; regressao posterior em 5e2fbac: 106 testes .NET e 25 Web aprovados, builds Web Release/Debug/Homologation exit 0. Correcao d1429f7 revalidada em c362504 (9/9, incluindo consistencia documental). Lote 11/13/15 na main f4e0f4d: 66 .NET e 40 Web aprovados, builds Web nas tres configuracoes exit 0. As worktrees integradas foram verificadas e limpas; novas areas de trabalho ficam em diretorio temporario fora de repos. Os sete relatorios documentais gerados foram reconciliados sem modificar checklist/aceite (534 IDs, 2 marcados, 0 homologados por esse avaliador). Ver [historico](RAC-MASTER-HISTORICO.md) e [progresso documental](RAC-MASTER-PROGRESSO.json). Este quadro nao substitui os criterios por ID nem concede autorizacao operacional.
 
 ## Ordem de implantação e gates
 | Onda | Prioridade | Escopo | Dependência e aceite |
