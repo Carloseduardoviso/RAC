@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 215; registros extraidos: 3107.
+Documentos: 215; registros extraidos: 3118.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -193,6 +193,11 @@ Documentos: 215; registros extraidos: 3107.
 - L289: - Backup imediatamente anterior ao TLS: RAC-RAC_Isolated-20261221-182312-3d7da463e37a49f8952c0e453e41fbb6.bak.enc (41017408 bytes, SHA-256 EC372B161BDE29EDA5DC0C64815D9D640AFA9AA5AD308346964163F12496D8BC), VERIFYONLY aprovado, retencao 3650 dias apenas nessa execucao. Restore drill da mesma copia: CHECKSUM, CHECKDB, 54 tabelas, Orders 4, TestnetOrders 0, temporario removido (DB_ID NULL), processo 14476 exit 0.
 - L292: - Primeiro cutover da API com TrustServerCertificate=False (processo 28636) retornou healthy, mas foi detectado durante verificacao complementar que Compose herdado do SQL omitiu overlays especificos da API: a imagem era rac-isolated-api de digest diferente e o volume DP criptografado nao estava montado. NAO considerar esse estado homologado. Corrigido no processo 10844 usando a lista COMPLETA de overlays da API original mais dp-activated, sql-tls-proposed e api-verified-sql-tls: imagem rac-isolated-api:validated-30d8e9a, digest sha256:1ab07043a5b8a32ca3f9fbfcc6d68ac71be38583821fc1550b77ce7b8aa6ddc7, volume DP rac-isolated_api-dpkeys-encrypted-37640362ecf8 restaurado, SSL_CERT_FILE e TrustServerCertificate=False ativos, redes e matriz de pesquisa preservadas, SQL nao recriado, oito outros containers preservados.
 - L295: - PENDENCIAS: no RAC_Isolated persistem 11 migrations historicas necessarias para quatro tabelas append-only e para a identidade rac_runtime; por proibicao expressa de migrations operacionais, nenhuma foi aplicada. A API ainda usa sa (agora via TLS com CA validada) e nao habilitou Rac:Sql:RequireProtectedRuntime; identidade dedicada so pode ser provisionada apos mudanca de schema autorizada. Tambem pendentes teste autenticado de sessao apos nova recreacao, evidencias de alertas externos, execucao natural do scheduler, renovacao/custodia independente do certificado, RPO/RTO e aceite formal. Nao marcar Etapa 02 como concluida nem declarar prontidao para dinheiro real.
+- L297: ## Cutover autorizado do runtime SQL dedicado - 2026-12-22
+- L298: - Apos autorizacao especifica das 11 migrations, backup criptografado e restore drill aprovados (19336); script idempotente regenerado com SHA-256 1398730E8EA6E6E1475FDAFA6AFA4C4182725E8A4AA380319AD5E719D0A6E1BB e ensaiado duas vezes (18216). Backup quiescente SHA-256 96EB6ADBCF0A2B5A81A9B370BFE17A69F43D9BDFC184CE71799783B72A70554B. Aplicacao operacional 36132 exit 0: 65 tabelas, CHECKDB aprovado, Orders=4, TestnetOrders=0.
+- L299: - Perfil rac_runtime aplicado (7084), login rac_api_runtime provisionado (23628); teste de permissoes corrigido (31776): membro runtime, sem sysadmin, sem UPDATE de auditoria ou CREATE TABLE. Probe SqlClient operacional 6732 exit 0 com TLS confiavel e arquivo protegido.
+- L301: - ACL dos dois arquivos runtime aprovada (33232). Verificador operacional atualizado para segredo readonly e conversao de caminho Docker Desktop para Windows; reteste 17328 exit 0, RAC_STAGE02_OPERATIONAL_SECURITY_OK, flags financeiras false. Preservar tambem o overlay local compose.runtime.yaml na lista completa de overlays da API; nao versionar segredos locais.
+- L302: - Permanecem pendentes sessao autenticada apos cutover, alertas externos, execucao natural do scheduler, renovacao/custodia de certificados, RPO/RTO e aceite formal. Copia offsite deferida para simulacao local. Nao encerrar 02.17 integralmente nem habilitar ordens reais.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -211,6 +216,12 @@ Documentos: 215; registros extraidos: 3107.
 - L9: - Oito testes especificos aprovados; regressao definitiva: 634 aprovados, zero falhas, zero ignorados (82 segundos).
 - L12: ## Limites e pendencias operacionais
 - L16: ## Etapa 03.14 - Validacao dos limites oficiais (2026-12-02)
+- L20: ## Encerramento tecnico da Etapa 03 - 2026-12-22
+- L24: - 03.14 - Limites oficiais revalidados por uma consulta GET publica a exchangeInfo: REQUEST_WEIGHT 6000/min, ORDERS 100/10s e 200000/dia, RAW_REQUESTS 300000/5min. O limite RAC permanece 1200 pesos/min, sem alteracao. Pesos internos nao sao garantias da Binance.
+- L25: - 03.15 - Homologacao TECNICA em carga sintetica: RacPublicSustainedLoadTests revalidou 30 minutos simulados, 900 janelas e 12 clientes (10800 tentativas); novo teste de 60 minutos, 1800 janelas e 12 clientes (21600 tentativas), com pesos mistos 1/2/4/20/80/250, bloqueios esperados, aliases compartilhados e orcamento rolante nunca acima de 1200. Testnet permanece independente. Regressao Release: 11 aprovados, zero falhas ou ignorados. Sem trafego de carga externo.
+- L26: - 03.16 - Monitoramento efetivo no ambiente local isolado: Prometheus e Blackbox ativos, dois alvos publicos coletados a cada 30s, 60 amostras brutas por alvo em 30 minutos, 120/120 respostas HTTP 200, sem lacunas maiores que 30,004 s. Media ping 0,571s; media consulta publica 1,497s; pico 2,802s. Regra de latencia esteve pending em uma consulta e retornou inactive depois; tres regras Binance saudaveis. Promtool aprovou dez regras; Alertmanager respondeu HTTP 200 no endpoint de prontidao (nenhuma notificacao externa disparada).
+- L27: - Novo verificador tools/Test-RacStage03Monitoring.ps1 consulta somente as APIs locais Prometheus/Alertmanager, confirma janela de amostras, gaps, status e saude das regras. Execucao positiva exit 0 (RAC_STAGE03_MONITORING_OK); negativa com porta local indisponivel exit 2; sintaxe aprovada.
+- L28: - Checklist tecnico da simulacao: 16/16. A Etapa 03 fica tecnicamente encerrada no ambiente local. Nao confundir carga sintetica com carga sustentada real de producao, nem declarar coordenacao global de IP entre multiplas instancias, garantia de disponibilidade ou homologacao financeira. O limite e process-local; integracoes distribuidas exigem futura coordenacao compartilhada, caso sejam autorizadas. Sem deployment, ordens, migrations operacionais ou alteracao dos limites.
 
 ## [docs/ETAPA-06-ENCERRAMENTO.md](../docs/ETAPA-06-ENCERRAMENTO.md)
 
