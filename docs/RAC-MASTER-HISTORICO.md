@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 291; registros extraidos: 3669.
+Documentos: 296; registros extraidos: 3716.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -304,6 +304,23 @@ Documentos: 291; registros extraidos: 3669.
 - L23: - GREEN inicial: RAC-Stage04-GREEN.log, exit 0, 22 aprovados. GREEN final: RAC-Stage04-FINAL.log, exit 0, 24/24 aprovados (7 novos + 17 existentes, zero falhas/ignorados), incluindo teste SQL LocalDB descartavel preexistente; Release, -m:2, sem suite geral concorrente.
 - L24: - O teste de janela usa datas futuras **sinteticas** em fixture, nao evidencias prospectivas executadas. O caso de 3 trades por custo testa rejeicao mesmo com coorte/parecer recalculados; nao afirma reproduzir ou substituir o estudo acelerado ja documentado no projeto.
 - L26: - Status preservado: 15/17 tecnicamente atendidas; 04.16/04.17 continuam pendentes de uma estrategia realmente qualificada, evidencia autenticada e ligada a versao desde a captura, PAPER sustentado e revisao formal independente. O incremento nao significa homologacao concluida.
+
+## [docs/ETAPA-04-16-17-PREFLIGHT-INTEGRADO.md](../docs/ETAPA-04-16-17-PREFLIGHT-INTEGRADO.md)
+
+- L1: # Etapa 04.16/17 - Preflight integrado de captura bruta e linhagem
+- L5: ## Lacuna tecnica
+- L9: 1. Conferir run/manifest/head/versao/implementacao/risco contra ancora **declarada** pelo chamador, separada do bundle. A ancora nao autentica custodiante, instante ou fonte.
+- L10: 2. Recalcular digest de cada input a partir de candles e corpo de cotacao bruto declarados, usar UTF-8 estrito (sem alias de surrogate invalido), validar candles fechados ate o ciclo persistido ou, em bloqueio, observacao da transicao. O corpo nao comprova origem nem representacao de resposta HTTP real.
+- L11: 3. Reusar PaperExecutionCapture.Verify no transcript completo, impedir truncamento/mutacao, risco bloqueado preservado. Nao aceitar prova observada depois da avaliacao; ciclo persistido nao pode ser futuro nem regredir ou sumir, mesmo se conta bloqueada. O snapshot terminal e copiado privadamente e esta mesma copia passa pela verificacao da captura e serve a linhagem.
+- L12: 4. Somente com revisao de pesquisa existente, construir Run a partir do manifest verificado e usar **exclusivamente** fills/posicoes/monitores do ultimo snapshot verificado ao chamar PaperStrategyLineage.Evaluate. Referencias de linhagem declaradas sao verificadas pelo gate existente, nao criadas automaticamente. Sem revisao, RESEARCH_APPROVAL_REQUIRED; sem identidade/dados/continuidade validos, bloqueio.
+- L13: 5. Homologated, OrderPlacementEnabled, IndependentEvidenceAuthenticated, AnchorAuthenticated e ImplementationEquivalenceProven sempre false. Nenhum recibo, lucro, pesquisa independente ou continuidade e fabricado.
+- L15: ## Limites
+- L19: ## Evidencias
+- L22: - GREEN inicial Release: 13/13, 4 novos +9 regressoes (inclui captura SQL descartavel), exit 0, RAC-Stage04-Preflight-GREEN.log.
+- L23: - RED hardening comportamental: 4/5, 1 falha esperada, estado bloqueado com LastCycleUtc futuro foi aceito como captura consistente bloqueada; exit 1, RAC-Stage04-Preflight-HARDEN-RED.log. Corrigido exclusivamente no preflight para impedir ciclo futuro/regressivo; nenhum criterio externo alterado.
+- L24: - GREEN final Release: 14/14, 5 novos +9 regressoes, zero falhas/ignorados, 8,0564s, DOTNET_EXIT=0, RAC-Stage04-Preflight-FINAL.log. Guard CPU 63%/51%, RAM livre 8,56/8,52 GiB, sem testhost na partida. Unico teste SQL de execucao usa LocalDB exclusivamente descartavel RAC_PAPER_LINEAGE_TEST_GUID; suite integral nao iniciada.
+- L25: - Testes novos usam conta declarada sem lucro/trades, rejeitam troca de manifest/head/risco/run, mutacao de snapshot, cotacao bruta divergente, candles futuros mesmo rehash, alias UTF16, prova futura, ciclo futuro bloqueado e pesquisa incompleta sem recibo; captura valida sem revisao permanece RESEARCH_APPROVAL_REQUIRED.
+- L26: - Checklist permanece 15/17, sem homologacao adicional. Nenhuma evidencia V2 criada/alterada, nenhuma consulta externa, credencial, ordem real ou Testnet, deploy, migration operacional ou push.
 
 ## [docs/ETAPA-04-DESENVOLVIMENTO.md](../docs/ETAPA-04-DESENVOLVIMENTO.md)
 
@@ -732,6 +749,18 @@ Documentos: 291; registros extraidos: 3669.
 - L1: # Etapa 08.16.09/08.16.22 - Evidencia de drenagem SQL e protecao de posicoes
 - L6: - SQL descartavel: protege Carlos; Daniel com tarefa pendente bloqueado, tarefa concluida permite apenas revisao; market-btc sem conta bloqueado, posicao BTCUSDT detectada e bloqueia drenagem/transferencia; nenhuma ordem enviada, estado e posicao preservados.
 - L7: - RED classe inexistente; primeiro teste 15/16 falhou por mapeamento de ativo, corrigido. GREEN 16/16 Homologation, exit 0 (10,96 s), inclui politicas de sucessao e transferencias departamentais. Logs stage08-drain-red-20261222.log, stage08-drain-green-20261222.log, stage08-drain-retest-20261222.log.
+
+## [docs/ETAPA-08-16-22-PREVIEW-HTTP.md](../docs/ETAPA-08-16-22-PREVIEW-HTTP.md)
+
+- L1: # Etapa 08.16.22 - preview consultivo de sucessao HTTP
+- L5: ## Contrato implementado
+- L13: ## Aceite e evidencias
+- L17: - RED Release -m:2: teste 0/1, falha comportamental esperada, rota inexistente retornava 404 em vez de 401, DOTNET_EXIT=1 (15,7954 s). Guard CPU48/57%, RAM8,87/8,89 GiB.
+- L18: - GREEN Release -m:2: 1/1 teste HTTP aprovado, DOTNET_EXIT=0, 14,2441 s; guard CPU15/19%, RAM8,66/8,92 GiB. Respostas constatadas: GET 401 anonimo e Bearer invalido sem cookie, 403 Operator/RiskReviewer, 503 schema anterior, 4x400 entrada invalida, 409 identidade desconhecida, 2x200 proprietario; POST 403. Nao foi emitido token de agente ou ativada identidade no teste.
+- L19: - Regressao serial separada: 15/15 aprovados, 10,9769 s, DOTNET_EXIT=0 (RacOrganizationSuccessionReaderSqlTests, RacOrganizationSuccessionPolicyTests, RacOrganizationDrainPolicyTests e RacOrganizationTransferPolicyTests). Guard CPU22/19%, RAM8,69/8,88 GiB. Total 16 testes GREEN, zero falhas/ignorados.
+- L20: - Logs stage08-succession-http-red-20261222.log, stage08-succession-http-green-20261222.log e stage08-succession-http-regression-20261222.log.
+- L21: - Apenas mapeamento de uma linha em RacAgentAuthentication.cs e extensao nova. Nenhum dado real, credencial, schema, Program, migration operacional, ordem, autorizacao ou runtime alterado. Banco de teste descartavel migrado apenas internamente. Sem deploy/push. Sem suite global nesta worktree.
+- L22: - Incremento parcial 08.16.22. Painel, validacao autenticada da continuidade/treinamento e homologacao operacional permanecem pendentes; nao declarar subetapa integral.
 
 ## [docs/ETAPA-08-16-22-SUCESSAO-SQL.md](../docs/ETAPA-08-16-22-SUCESSAO-SQL.md)
 
@@ -1250,6 +1279,14 @@ Documentos: 291; registros extraidos: 3669.
 - L18: ## Evidencia
 - L22: ## Hardening de caminhos (revisao posterior)
 
+## [docs/ETAPA-10-DIAGNOSTICO-CACHE-PUBLICO-TECNICO.md](../docs/ETAPA-10-DIAGNOSTICO-CACHE-PUBLICO-TECNICO.md)
+
+- L1: # Etapa 10.03/10.05/10.07/10.12 - Diagnostico de cache publico por conta PAPER
+- L11: ## Evidencias locais
+- L13: - RED .NET CS0103 por assessment inexistente; exit 1. RED Node: 3 aprovados, 1 falha nova (diagnoseAccount inexistente); exit 1.
+- L14: - Primeiro GREEN .NET 23/24, unica falha 429 por logins adicionais no fixture de integracao; removida duplicacao de logins e reutilizadas sessoes de role existentes. Nenhuma alteracao em autenticacao/rate-limit. GREEN final Release -m:2 24/24, 0 falhas/skips, exit 0. Tres testes novos de assessment, fixture HTTP anterior expandido e 20 regressoes de registry/directory. Build dependente sem warnings.
+- L18: - Endpoint novo e alteracao minima Web allowlist, nenhuma mudanca em API Program, roles, schema, risco, worker, segredo ou estado operacional. Cache e estado do coletor representam evidencia local e assincrona, nao uma transacao atomica nem atestacao de conectividade. Continua vedada inferencia de saldo, ordem, suporte adicional, teste de conexao privada ou homologacao.
+
 ## [docs/ETAPA-10-INVENTARIO-TECNICO.md](../docs/ETAPA-10-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 10 - Inventario tecnico e incremento inicial
@@ -1309,6 +1346,16 @@ Documentos: 291; registros extraidos: 3669.
 - L73: - [ ] 10.24 Painel Web de comparação por ativo e quantidade, preço bruto, custo líquido, liquidez, taxas, horário, conta selecionada e justificativa de seleção/rejeição; histórico auditável e alertas. Se nenhuma opção elegível, não operar.
 - L74: - [ ] 10.25 Homologar SOR em PAPER e sandbox/testnet quando disponível: compra, venda, empate, saldo insuficiente, taxas, cotação vencida, falhas, preenchimento parcial, concorrência, isolamento e regressão. Exigir autorização separada antes de REAL; ativação 10.14 depende destes critérios quando SOR estiver no escopo.
 - L76: - [ ] AC06: cadastrar e habilitar várias contas pela Web sem alterar código para provedores suportados; demonstrar seleção automática pelo melhor resultado líquido executável, inclusive quando o menor preço anunciado não é o menor custo. Demonstrar bloqueio seguro quando nenhuma conta é elegível. Comparar somente ambientes compatíveis; nunca encaminhar ordem PAPER/TESTNET para REAL.
+
+## [docs/ETAPA-11-01-19-ARQUIVO-CATALOGO.md](../docs/ETAPA-11-01-19-ARQUIVO-CATALOGO.md)
+
+- L1: # Etapa 11.01/11.19 — incremento de arquivo versionado de instrumentos
+- L5: ## Desenho
+- L11: ## Testes planejados
+- L18: ## Evidencias reais de desenvolvimento (22/12/2026)
+- L21: - Primeiro GREEN: CPU 49/19, 24 regressoes aprovadas e seis testes SQL reprovados na criacao da fixture: SQL Server nao admite NVARCHAR(4096) (maximo 4000). Corrigidos DDL e limite do parametro/JSON para 4000 caracteres, sem contornar restricoes.
+- L22: - GREEN final: CPU 44/100/54/82 exigiu espera; 40/23 consecutivos liberaram. 30/30 aprovados, zero falhas/ignorados/avisos CS, exit 0, 4,6909 s. Seis testes novos usaram LocalDB real, cada um criou banco GUID proprio e descartou em finally; concorrencia de seis conexoes somente no mesmo banco de fixture. Regressoes verificadas: RacInstrumentCatalog 8, RacTreasuryPlanning 4, RacFxCashExposurePlanning 12.
+- L25: - DDL limita nome a prefixo de fixture + 32 hex minusculos, uma transacao com XACT_ABORT; nenhum grant ou permissao criada. Hash e semantico da revisao canonica/colunas, nao hash bruto do JSON, assinatura, custodia autenticada ou prova de tempo. Ordem de commits garantida para writers cooperativos do store pela trava transacional; escritor direto privilegiado pode contornar, requer ACL futura. Trigger nao protege contra ALTER/TRUNCATE/administrador; nao afirmar homologacao operacional.
 
 ## [docs/ETAPA-11-INVENTARIO-TECNICO.md](../docs/ETAPA-11-INVENTARIO-TECNICO.md)
 
@@ -2436,6 +2483,21 @@ Documentos: 291; registros extraidos: 3669.
 - L21: - A fixture usa os sete produtores reais em diretorio temporario sintetico, com dois IDs, um checkbox marcado e um requisito mapeado. Verifica igualdade de conteudo/quantidade dos arquivos antes/depois da leitura; nao escreve relatorios. A consistencia documental preserva zero homologacao e pendencia de revisao. Outros testes adulteram IDs com total constante, duplicam ID, trocam checklist/mapeamento entre IDs, alteram evidencia/prioridade, contagens e indicadores numericos, tentam simular homologacao/nivel/beneficio/permissao, removem metrica/nivel ou alteram schema. Todas as divergencias bloqueiam resultado; sem hash de conjunto consistente. A reordenacao das linhas dos sete relatorios preserva o hash; alterar metadado declarado muda o hash sem declarar autenticidade.
 - L22: - Revisao de seguranca: somente leitura via produtores existentes, avaliacao tipada sem interpretar codigo, comandos, caminhos de evidencias ou operacoes; limites de indices 10000 requisitos, 1000 entradas de catalogo e 100 metricas, IDs unicos e schema 1. Contagem e status sao conservadores, conferem universo, metadata por ID, revisao obrigatoria, oito niveis e 16 indicadores conforme implementacao atual. Mudanca futura de schema exige revisao explicita do contrato. O hash do conjunto de relatorios nao garante snapshot atomico de todos os arquivos, fonte independente ou integridade de dados originarios. AcceptanceVerified, ReadinessEstablished, ActivationAuthorized e TradingAuthorized sempre false, HighestHomologatedLevel sempre zero.
 - L23: - Nenhum documento mestre gerado/editado, sem atualizacao de status, risco, ordem, deploy ou permissao. Verificacao contra fixture concluida; auditoria funcional e cruzamento no inventario integral do projeto principal, suite consolidada e homologacao independente seguem pendentes. 43.04/06 incrementadas tecnicamente; etapa 43 nao integralmente homologada.
+
+## [docs/ETAPA-43-VERIFICACAO-CHECKOUT-INTEGRAL.md](../docs/ETAPA-43-VERIFICACAO-CHECKOUT-INTEGRAL.md)
+
+- L1: # Etapa 43 - verificacao cruzada no checkout integral
+- L5: ## Preflight somente leitura dos JSON versionados
+- L11: ## Procedimento planejado
+- L13: 1. Rodar testes MasterReadinessRealCheckoutTests em worktree isolada com build autorizado e guard de CPU/RAM. Uma verificacao executa produtores atuais somente leitura, outra le os sete JSONs versionados, aplica o mesmo crosscheck e exige digest equivalente ao atual; diagnostico em falha usa exclusivamente categoria contada e ate 20 IDs, nao conteudo dos documentos.
+- L14: 2. Se os produtores atuais forem coerentes e os JSONs persistidos nao, verificar necessidade de regeneracao oficial por comando e relatorio. CLI MasterCli: auditar, lacunas, progresso, revisar, maturidade, catalogo, scorecard, com --check para comparar e --saida explicita para caminho descartavel. Usar exclusivamente CLI existente, em Release e sem alteracoes de inventario, mapa tecnico, checklist, aceite ou codigo de produtor por suposicao.
+- L15: 3. Comparar saida gerada e versionada por contagem, IDs e campos de relatorio. Se inconsistencia persistir em produtores atuais, isolar por ID e corrigir somente bug comprovado com teste RED/GREEN. Se somente artefatos estiverem stale, regeneracao autorizada em worktree isolada; reexecutar ambos os testes e registrar diff. Nada deve elevar aprovacao, maturidade ou prontidao operacional.
+- L16: 4. Enviar evidencia e comandos ao responsavel pela integracao; nao alterar main. Suite integral e homologacao funcional independentes permanecem criterios separados.
+- L19: ## Resultado real e causa confirmada
+- L21: - RED Release -m:2: 1 aprovado, 1 reprovado, DOTNET_EXIT=1, 10,7332s. O caso dos produtores atuais (534 IDs) passou; o caso dos JSONs versionados falhou com REQUIREMENT_METADATA_MISMATCH=228, TECHNICAL_STATE_MISMATCH=224, SUMMARY_MISMATCH=1 e SCORECARD_MISMATCH=1. Diagnostico confirmou incoerencia de artefatos versionados, nao bug no calculo dos produtores atuais. Guard 38%/27%, RAM acima de 8GB.
+- L23: - Diff real de conteudo: AUDITORIA +24373/-6633, LACUNAS +25/-12, PROGRESSO +11/-0 e SCORECARD +3/-3 linhas. CATALOGO/MATURIDADE/REVISAO-PRIORIDADES sem diff de conteudo (warnings CRLF apenas). Audit mapeados 310 -> 534, 224 classificacoes recalculadas e 233 listas de evidencia modificadas em face da versao antiga. Verificacao semantica prova que todos os IDs/checklists/revisoes individuais e mapeamentos codigo/testes de backlog/progresso permanecem iguais; 534 requisitos, 2 marcados, 0 homologados, maturidade 0, catalogo nao homologado, beneficio nao comprovado, financeiro false. Nenhum producer ou regra de aceite foi alterado. Mudanca de mapeamento documental nao implica codigo implementado/testado.
+- L24: - GREEN Release --no-build --no-restore -m:2: 10 aprovados, 0 reprovados, 0 ignorados, DOTNET_EXIT=0, 8,6785s. Dois testes reais e oito regressoes de crosscheck em fixture; digest dos registros versionados regenerados igual ao dos produtores atuais. Guard 54%/8%, RAM acima de 8GB. Logs RAC-stage43-real-red.log, RAC-stage43-real-regen.log e RAC-stage43-real-green.log no TEMP local.
+- L25: - Commit deste incremento inclui somente testes de checkout integral e este documento de evidencia. JSONs regenerados mantidos fora do commit, pois a integracao posterior na main deve gerar os sete relatorios a partir do checkout final e validar novamente antes de qualquer commit consolidado. Nenhum push, deploy ou autorizacao operacional. Validacao independente, suite integral e homologacao funcional permanecem pendentes.
 
 ## [docs/ETAPA-44-01-REGISTRO-IMPLEMENTACAO.md](../docs/ETAPA-44-01-REGISTRO-IMPLEMENTACAO.md)
 

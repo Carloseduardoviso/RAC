@@ -1281,6 +1281,7 @@
         "src/RAC.Application/MiguelFinancialAudit.cs",
         "src/RAC.Application/MiguelMovementReconciliation.cs",
         "src/RAC.Application/MiguelPositionReconciliation.cs",
+        "src/RAC.Application/RacInstrumentCatalog.cs",
         "src/RAC.Domain/SpotPortfolio.cs",
         "src/RAC.Infrastructure/BinanceSpotAccountClient.cs",
         "src/RAC.Infrastructure/TestnetExecutionPolicy.cs",
@@ -14796,6 +14797,7 @@
         "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
         "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
         "tests/RAC.Tests/RacOrganizationProvisioningSqlTests.cs",
+        "tests/RAC.Tests/RacProjectDeliveryPlanningTests.cs",
         "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
         "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
         "tests/RAC.Tests/ResearchLicenseMetadataTests.cs",
@@ -14839,6 +14841,7 @@
         "tests/RAC.Tests/MasterGapBacklogTests.cs",
         "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
         "tests/RAC.Tests/RacOrganizationComputeBudgetSqlTests.cs",
+        "tests/RAC.Tests/RacProjectDeliveryPlanningTests.cs",
         "tools/RAC.MasterCli/MasterDependencyInventory.cs",
         "tools/RAC.MasterCli/MasterGapBacklog.cs"
       ],
@@ -14873,6 +14876,8 @@
         "tests/RAC.Tests/MasterAuditTests.cs",
         "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
         "tests/RAC.Tests/MasterGapBacklogTests.cs",
+        "tests/RAC.Tests/RacMasterProjectDeliveryAdapterTests.cs",
+        "tests/RAC.Tests/RacProjectDeliveryPlanningTests.cs",
         "tools/RAC.MasterCli/MasterAudit.cs",
         "tools/RAC.MasterCli/MasterDependencyInventory.cs",
         "tools/RAC.MasterCli/MasterGapBacklog.cs"
@@ -14936,6 +14941,8 @@
         "docs/ETAPA-22-INTELIGENCIA-CORPORATIVA.md",
         "tests/RAC.Tests/MasterDependencyInventoryTests.cs",
         "tests/RAC.Tests/MasterGapBacklogTests.cs",
+        "tests/RAC.Tests/RacMasterProjectDeliveryAdapterTests.cs",
+        "tests/RAC.Tests/RacProjectDeliveryPlanningTests.cs",
         "tools/RAC.MasterCli/MasterDependencyInventory.cs",
         "tools/RAC.MasterCli/MasterGapBacklog.cs"
       ],
@@ -14979,6 +14986,7 @@
         "tests/RAC.Tests/MiguelAuditReaderSqlTests.cs",
         "tests/RAC.Tests/RacCollectiveMemoryAuditSqlTests.cs",
         "tests/RAC.Tests/RacCollectiveMemoryReviewTests.cs",
+        "tests/RAC.Tests/RacMasterProjectDeliveryAdapterTests.cs",
         "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
         "tests/RAC.Tests/ResearchLeadershipReviewTests.cs"
       ],
@@ -17267,6 +17275,7 @@
         "tests/RAC.Tests/ResearchAbstentionRegistryVersionTests.cs",
         "tests/RAC.Tests/ResearchAbstentionTrustedRegistryTests.cs",
         "tests/RAC.Tests/ResearchDecisionAbstentionTests.cs",
+        "tools/RAC.MasterCli/MasterReadinessCrossCheck.cs",
         "tools/RAC.MasterCli/MasterRequirementProgress.cs"
       ],
       "lacunas": [
@@ -22847,6 +22856,7 @@
       "evidenciasDocumentais": [
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
         "tests/RAC.Tests/MasterMaturityAssessmentTests.cs",
+        "tests/RAC.Tests/MasterReadinessCrossCheckTests.cs",
         "tools/RAC.MasterCli/MasterMaturityAssessment.cs",
         "tools/RAC.MasterCli/Program.cs"
       ],
@@ -22876,6 +22886,7 @@
         "docs/ETAPA-24-43-PLANO-DIRETOR.md",
         "tests/RAC.Tests/MasterCapabilityCatalogTests.cs",
         "tests/RAC.Tests/MasterMaturityAssessmentTests.cs",
+        "tests/RAC.Tests/MasterReadinessCrossCheckTests.cs",
         "tools/RAC.MasterCli/MasterCapabilityCatalog.cs",
         "tools/RAC.MasterCli/Program.cs"
       ],
