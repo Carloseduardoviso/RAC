@@ -1,0 +1,46 @@
+﻿<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC - Ensaio consultivo local da Ana</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
+*{box-sizing:border-box}body{max-width:940px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header>*{min-width:0;overflow-wrap:anywhere}a{color:#9dd5ff}a,button,select{min-height:44px;font:inherit}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip-link{position:absolute;z-index:2;left:12px;top:12px;padding:10px 14px;background:#101827;transform:translateY(calc(-100% - 24px))}
+.skip-link:focus{transform:none}
+.panel{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;min-width:0;overflow-wrap:anywhere}
+button,select{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;background:#195f96;color:white;max-width:100%}
+select{width:min(100%,28rem);background:#101827}
+button:disabled{opacity:.55;cursor:not-allowed}
+.confirm-line{display:flex;align-items:flex-start;gap:10px;min-height:44px}
+.confirm-line input{flex:none;margin-top:.35rem;width:20px;height:20px}
+.warning{color:#ffd18b}
+[hidden]{display:none!important}
+</style></head>
+<body><a class="skip-link" href="#main-content">Ir para o conteúdo principal</a>
+<header><div><h1>Ensaio local da Ana</h1><p>Checklist consultivo, sem operação financeira.</p></div><a href="/agent-admin.html">Voltar aos agentes</a></header>
+<main id="main-content" tabindex="-1">
+<section class="panel" aria-labelledby="session-title">
+<h2 id="session-title">Ensaio de homologação isolada</h2>
+<p class="warning">Apenas fixtures SYNTHETIC_PAPER geradas no servidor. O serviço está desativado por padrão e depende de configuração autorizada em Web e API. Nenhum relatório, prompt ou dado financeiro real do navegador será enviado.</p>
+<button type="button" id="localChecklistRefreshSession">Verificar sessão</button>
+<p role="status" aria-live="polite" aria-atomic="true" id="localChecklistStatus">Verificando sessão administrativa...</p>
+</section>
+<section class="panel" id="localChecklistPanel" hidden aria-labelledby="checklist-title">
+<h2 id="checklist-title">Selecione um cenário sintético</h2>
+<form id="localChecklistForm">
+<p><label for="localChecklistScenario">Cenário de ensaio</label><br>
+<select id="localChecklistScenario" disabled>
+<option value="COMPLETE_DECLARED">Evidências declaradas completas — checklist humano</option>
+<option value="RISK_NOTICE">Aviso de risco — deve bloquear inferência</option>
+<option value="MALFORMED_REPORT">Relatório malformado — deve bloquear inferência</option>
+<option value="INCOMPLETE">Evidências incompletas — deve bloquear inferência</option>
+</select></p>
+<p><label class="confirm-line"><input id="localChecklistConfirm" type="checkbox" disabled>
+<span>Confirmo executar somente este ensaio sintético, uma vez, sem autorização financeira ou de execução.</span></label></p>
+<button type="submit" id="localChecklistSubmit" disabled>Executar ensaio sintético</button>
+</form>
+</section>
+<section class="panel" aria-label="Resultado exclusivamente consultivo" id="localChecklistResult" hidden aria-live="polite" aria-atomic="true"></section>
+</main><script src="/local-checklist-rehearsal.js" defer></script></body></html>

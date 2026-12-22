@@ -136,6 +136,8 @@ async function refreshDepartments() {
 $('refreshDepartments').addEventListener('click', () => { void refreshDepartments(); });
 async function refresh() {
   setSuccessionPreviewOwner(false);
+  const checklistLink = document.getElementById("localChecklistLink");
+  if (checklistLink) checklistLink.hidden = true;
   $('rebecaReview').hidden = true;
   $('departmentPanel').hidden = true;
   clearToken();
@@ -146,6 +148,7 @@ async function refresh() {
     const data = await request('/api/admin/agents');
     $('departmentPanel').hidden = false;
     setSuccessionPreviewOwner(true);
+    if (checklistLink) checklistLink.hidden = identity.canViewWallet !== true;
     void refreshDepartments();
     $('rebecaReview').hidden = false;
     current = data.agents || [];

@@ -30,6 +30,7 @@ builder.Services.AddHttpClient("RAC.Api.ExtendedResearch", client =>
 var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
+RacLocalChecklistWebProxy.Map(app);
 
 var getRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
