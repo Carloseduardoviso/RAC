@@ -39,6 +39,7 @@ builder.Services.AddHttpClient<BinancePublicMarketClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(12);
     client.DefaultRequestHeaders.UserAgent.ParseAdd("RAC-MarketObserver/0.7");
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }).AddHttpMessageHandler(sp => new RacPublicRequestHandler(sp.GetRequiredService<RacPublicRequestGate>(), TimeProvider.System, sp.GetRequiredService<RacPublicWeightBudget>()));
+builder.Services.AddBrokerAccountMetadata();
 builder.Services.AddSingleton<RacMarketDataService>();
 builder.Services.AddSingleton<RacStrategyService>();
 builder.Services.AddSingleton<RacWalkForwardService>();
@@ -289,6 +290,7 @@ RAC.Api.RacResearchCustodyIncidentRegistration.AddRacResearchCustodyIncidents(bu
 var app = builder.Build();
 app.UseRacSecurity();
 app.MapRacAuthentication();
+app.MapBrokerAccountMetadataEndpoints();
 app.MapRacAgentAuthentication();
 app.MapProductionRiskPolicyEndpoints();
 RAC.Api.RacAnaAdvisoryEndpoints.MapRacAnaAdvisories(app);
