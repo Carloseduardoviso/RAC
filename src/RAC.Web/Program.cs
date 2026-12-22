@@ -153,8 +153,18 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
         ValidSuccessionId(successionOutgoing[0]) && ValidSuccessionId(successionSuccessor[0]) &&
         string.Equals(context.Features.Get<IHttpRequestFeature>()?.RawTarget, path + successionQuery, StringComparison.Ordinal);
 
+    // PAPER capital summary: fixed read-only owner API route; never use the
+    // case-insensitive generic allowlist or accept caller-supplied account data.
+    const string paperCapitalPath = "/api/admin/paper/capital-review";
+    if (path.Equals(paperCapitalPath, StringComparison.OrdinalIgnoreCase))
+        context.Response.Headers.CacheControl = "no-store";
+    var paperCapitalReview = path == paperCapitalPath &&
+        !context.Request.QueryString.HasValue && context.Request.ContentLength is null or 0 &&
+        !context.Request.Headers.ContainsKey("Transfer-Encoding") &&
+        string.Equals(context.Features.Get<IHttpRequestFeature>()?.RawTarget, paperCapitalPath, StringComparison.Ordinal);
+
     var permitted = HttpMethods.IsGet(context.Request.Method)
-        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus || successionPreview
+        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus || successionPreview || paperCapitalReview
         : HttpMethods.IsPost(context.Request.Method)
             ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision || brokerRoot
             : HttpMethods.IsPut(context.Request.Method) ? brokerItem

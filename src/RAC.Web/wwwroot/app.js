@@ -413,6 +413,7 @@ function showSession(session) {
     $('walletInfo').textContent = 'Configure uma chave exclusivamente de leitura no Windows.';
   }
   document.body.classList.toggle('authenticated', authenticated);
+  if ($('paperCapitalReviewLink')) $('paperCapitalReviewLink').hidden = !authenticated || session?.role !== 'Administrator' || session?.canViewWallet !== true;
   $('authLoading').hidden = true;
   $('authPanel').hidden = authenticated;
   $('sessionPanel').hidden = !authenticated;

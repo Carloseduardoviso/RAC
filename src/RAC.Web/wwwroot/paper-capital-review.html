@@ -1,0 +1,45 @@
+﻿<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC - Resumo de capital PAPER</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,24px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header>*{min-width:0;overflow-wrap:anywhere}a{color:#9dd5ff}a,button{min-height:44px;display:inline-flex;align-items:center}
+a:focus-visible,button:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip-link{position:absolute;z-index:2;left:12px;top:12px;padding:10px 14px;background:#101827;transform:translateY(calc(-100% - 24px))}
+.skip-link:focus{transform:none}
+.panel{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;overflow-wrap:anywhere}
+button{padding:10px 16px;border:1px solid #5889ac;border-radius:8px;background:#195f96;color:white;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+dl>div{min-width:0;background:#111e2d;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+dt{color:#c2d1e0;font-size:.9rem}dd{font-size:1.15rem;margin:5px 0 0;font-weight:700}
+[hidden]{display:none!important}
+</style></head>
+<body><a class="skip-link" href="#main-content">Ir para o conteúdo principal</a>
+<header><div><h1>Capital PAPER</h1><p>Ambiente virtual, valores em BRL. Somente leitura.</p></div>
+<a href="/">Voltar ao RAC</a></header>
+<main id="main-content" tabindex="-1">
+<section class="panel" aria-labelledby="review-title">
+<h2 id="review-title">Resumo de capital virtual</h2>
+<p>Consulta restrita ao administrador autorizado. Não representa carteira real, retorno futuro ou autorização de reinvestimento.</p>
+<button type="button" id="refresh">Atualizar resumo</button>
+<p id="notice" role="status" aria-atomic="true">Verificando sessão...</p>
+</section>
+<section class="panel" id="summary" aria-labelledby="summary-title" hidden>
+<h2 id="summary-title">Dados PAPER reconciliados</h2>
+<dl>
+<div><dt>Caixa virtual</dt><dd id="cash">—</dd></div>
+<div><dt>Aportes virtuais acumulados</dt><dd id="contributions">—</dd></div>
+<div><dt>Resultado líquido realizado (virtual)</dt><dd id="profit">—</dd></div>
+<div><dt>Taxas dos fechamentos (virtuais)</dt><dd id="fees">—</dd></div>
+<div><dt>Registros de execução PAPER</dt><dd id="fills">—</dd></div>
+<div><dt>Operações encerradas</dt><dd id="closed">—</dd></div>
+<div><dt>Trava de risco persistida</dt><dd id="risk">—</dd></div>
+<div><dt>Consulta em</dt><dd id="asOf">—</dd></div>
+<div><dt>Conta atualizada em</dt><dd id="updated">—</dd></div>
+</dl>
+<p>Resultado de operações encerradas, separado dos aportes. Nenhuma aprovação de operação ou de aumento de risco.</p>
+</section>
+</main><script src="/paper-capital-review.js" defer></script></body></html>
