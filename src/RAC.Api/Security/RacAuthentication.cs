@@ -191,28 +191,36 @@ public static class RacAuthentication
 
         await using var db = await database.CreateDbContextAsync(ct);
         var normalized = request.UserName.Trim().ToUpperInvariant();
-        var user = await db.Users.SingleOrDefaultAsync(u => u.NormalizedUserName == normalized, ct);
+        var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.NormalizedUserName == normalized, ct);
         if (user is null || !user.Enabled || user.LockedUntilUtc > DateTimeOffset.UtcNow)
             return Results.Unauthorized();
 
         var verification = passwords.VerifyHashedPassword(user, user.PasswordHash, request.Password);
+        var now = DateTimeOffset.UtcNow;
+        var lockUntil = now.AddMinutes(15);
+        // Count from the database's current value, not from the authentication snapshot.
+        // A concurrent password, role, account or lock change must not be overwritten.
+        var eligible = db.Users.Where(u => u.Id == user.Id && u.Enabled &&
+            u.UserName == user.UserName && u.Role == user.Role &&
+            u.PasswordHash == user.PasswordHash &&
+            (u.LockedUntilUtc == null || u.LockedUntilUtc <= now));
         if (verification == PasswordVerificationResult.Failed)
         {
-            user.FailedLogins++;
-            if (user.FailedLogins >= 5)
-            {
-                user.LockedUntilUtc = DateTimeOffset.UtcNow.AddMinutes(15);
-                user.FailedLogins = 0;
-            }
-            await db.SaveChangesAsync(ct);
+            await eligible.ExecuteUpdateAsync(update => update
+                .SetProperty(u => u.LockedUntilUtc,
+                    u => u.FailedLogins >= 4 ? (DateTimeOffset?)lockUntil : u.LockedUntilUtc)
+                .SetProperty(u => u.FailedLogins, u => u.FailedLogins >= 4 ? 0 : u.FailedLogins + 1), ct);
             return Results.Unauthorized();
         }
 
-        user.FailedLogins = 0;
-        user.LockedUntilUtc = null;
-        if (verification == PasswordVerificationResult.SuccessRehashNeeded)
-            user.PasswordHash = passwords.HashPassword(user, request.Password);
-        await db.SaveChangesAsync(ct);
+        var hash = verification == PasswordVerificationResult.SuccessRehashNeeded
+            ? passwords.HashPassword(user, request.Password) : user.PasswordHash;
+        var updated = await eligible.ExecuteUpdateAsync(update => update
+            .SetProperty(u => u.FailedLogins, 0)
+            .SetProperty(u => u.LockedUntilUtc, (DateTimeOffset?)null)
+            .SetProperty(u => u.PasswordHash, hash), ct);
+        if (updated != 1)
+            return Results.Unauthorized();
 
         var claims = new List<Claim>
         {
