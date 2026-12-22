@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 220; registros extraidos: 3173.
+Documentos: 221; registros extraidos: 3184.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -207,6 +207,11 @@ Documentos: 220; registros extraidos: 3173.
 - L313: ## Reconexao e rollback TLS isolados - 2026-12-22
 - L315: - Ensaio em SQL descartavel com CA sintetica e cliente RAC real. Troca operacional e custodia independente nao comprovadas. Nenhuma ordem real.
 - L317: ## Medicao local de recuperacao - 2026-12-22
+- L321: ## Regressao de recuperacao e seguranca - 2026-12-22
+- L322: - Processo 11012, exit 0, 26.42s: nove testes aprovados, zero falhas e zero ignorados (PersistentEngineRiskRecoveryTests, PaperLockedRecoveryIsolationTests, RacSafetyMonitoringRecoveryTests, PaperStopRecoveryTests).
+- L323: - RAC_STAGE02_OPERATIONAL_SECURITY_OK: verificador operacional aprovado apos regressao. Ensaios de recuperacao em LocalDB descartavel, sem interrupcao operacional. RTO integral e perda do host permanecem sem comprovacao.
+- L325: ## Recuperacao sintetica de chaves - 2026-12-22
+- L327: - Custodia independente e recuperacao em outro host ainda pendentes.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -310,6 +315,15 @@ Documentos: 220; registros extraidos: 3173.
 - L25: - Probe publico BTCUSDT aprovado; downloads reais de 20 ativos e carga sustentada concorrente nao homologados.
 - L27: - Validacao independente, homologacao PAPER e Testnet permanecem separadas.
 - L30: ## Etapa 08 - aprendizado continuo
+
+## [docs/ETAPA-07-HOMOLOGACAO-ISOLADA.md](../docs/ETAPA-07-HOMOLOGACAO-ISOLADA.md)
+
+- L1: # Etapa 07 - homologacao da escala real e ativacao da pesquisa isolada
+- L5: ## 07.18 - escala com arquivos publicos reais: aprovada
+- L13: ## 07.20 - ativacao operacional da pesquisa no RAC isolado
+- L19: - Sonda publica de checksum em container descartavel com a mesma rede da API: HTTP 200, exit 0. Regressao Release 52/52, build solucao Release 0 avisos/0 erros.
+- L21: - 07.20 ativada no escopo de pesquisa isolada; primeira execucao dinamica vinculada e publicacao permanecem condicionadas a cobertura valida.
+- L23: ## 07.19 - validacao independente de rentabilidade: pendente
 
 ## [docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md](../docs/ETAPA-08-02-MEMORIA-QUANTITATIVA.md)
 
