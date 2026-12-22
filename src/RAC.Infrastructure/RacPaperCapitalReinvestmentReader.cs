@@ -27,8 +27,18 @@ internal sealed class RacPaperCapitalReinvestmentReader(IDbContextFactory<RacDbC
         public bool IndependentReviewAuthenticated => false;
     }
 
-    public async Task<Snapshot> ReadAsync(DateTimeOffset asOf, TimeSpan maxAge,
-        Declaration? declaration, CancellationToken ct)
+    public Task<Snapshot> ReadAsync(DateTimeOffset asOf, TimeSpan maxAge,
+        Declaration? declaration, CancellationToken ct) =>
+        ReadCoreAsync(asOf, maxAge, declaration, null, ct);
+
+    // The singleton PAPER account has no owner foreign key. The owner-facing
+    // view refuses ambiguity rather than assigning the account to a caller.
+    internal Task<Snapshot> ReadOwnerAsync(Guid authenticatedOwnerId, DateTimeOffset asOf,
+        TimeSpan maxAge, CancellationToken ct) =>
+        ReadCoreAsync(asOf, maxAge, null, authenticatedOwnerId, ct);
+
+    private async Task<Snapshot> ReadCoreAsync(DateTimeOffset asOf, TimeSpan maxAge,
+        Declaration? declaration, Guid? authenticatedOwnerId, CancellationToken ct)
     {
         if (asOf == default || maxAge <= TimeSpan.Zero || maxAge > TimeSpan.FromDays(30))
             throw new ArgumentException("Invalid PAPER capital read boundary.");
@@ -36,11 +46,26 @@ internal sealed class RacPaperCapitalReinvestmentReader(IDbContextFactory<RacDbC
 
         await using var db = await factory.CreateDbContextAsync(ct);
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-        var accounts = await db.PaperAccounts.AsNoTracking()
-            .OrderBy(x => x.Id).Take(2).ToArrayAsync(ct);
-
         Snapshot Empty(string status, PaperAccount? account = null, PaperLedgerAssessment.Result? ledger = null) =>
             new(status, asOf, account?.UpdatedUtc, account?.RiskLocked, null, null, ledger, null);
+
+        if (authenticatedOwnerId is { } ownerId)
+        {
+            // Check ownership ambiguity and current role in the same read
+            // transaction, before reading any account/fill/position evidence.
+            var administrators = await db.Users.AsNoTracking()
+                .Where(u => u.Enabled && u.Role == RacRoles.Administrator)
+                .OrderBy(u => u.Id).Select(u => new { u.Id, u.Role }).Take(2).ToArrayAsync(ct);
+            if (ownerId == Guid.Empty || administrators.Length != 1 ||
+                administrators[0].Id != ownerId || administrators[0].Role != RacRoles.Administrator)
+            {
+                await tx.CommitAsync(ct);
+                return Empty("PAPER_OWNER_UNRESOLVED");
+            }
+        }
+
+        var accounts = await db.PaperAccounts.AsNoTracking()
+            .OrderBy(x => x.Id).Take(2).ToArrayAsync(ct);
 
         if (accounts.Length == 0)
         {

@@ -292,6 +292,7 @@ app.UseRacSecurity();
 app.MapRacAuthentication();
 app.MapBrokerAccountMetadataEndpoints();
 app.MapRacPatrimonialSimulation();
+app.MapRacPaperCapitalReviewEndpoint();
 app.MapRacAgentAuthentication();
 app.MapProductionRiskPolicyEndpoints();
 RAC.Api.RacAnaAdvisoryEndpoints.MapRacAnaAdvisories(app);
