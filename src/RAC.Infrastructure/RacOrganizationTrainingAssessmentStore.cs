@@ -43,10 +43,23 @@ public sealed class RacOrganizationTrainingAssessmentStore(IDbContextFactory<Rac
         var canonical=RacOrganizationTrainingDeclarationIntegrity.Create(plan,actor,observations,now);
         var hash=canonical.AssessmentSha256;
         var json=canonical.EvidenceJson;
-        var existing=await db.OrganizationTrainingAssessments.AsNoTracking().SingleOrDefaultAsync(x=>x.AssessmentSha256==hash,ct);
+        // Do not materialize an oversized, potentially inconsistent legacy row.
+        var existing=await db.OrganizationTrainingAssessments.AsNoTracking()
+            .Where(x=>x.AssessmentSha256==hash)
+            .Select(x=>new RacOrganizationTrainingAssessmentRecord {
+                AssessmentSha256=x.AssessmentSha256,MemberId=x.MemberId,PlanId=x.PlanId,
+                SubmittedById=x.SubmittedById,AssessmentStatus=x.AssessmentStatus,
+                VerificationStatus=x.VerificationStatus,RecordedUtc=x.RecordedUtc,
+                EvidenceJson=EF.Functions.DataLength(x.EvidenceJson)<=RacOrganizationTrainingDeclarationIntegrity.MaxJsonChars*2
+                    ?x.EvidenceJson:""
+            }).SingleOrDefaultAsync(ct);
         if(existing is not null)
         {
-            if(existing.EvidenceJson!=json||existing.AssessmentStatus!=canonical.AssessmentStatus||existing.SubmittedById!=actor)
+            // Idempotency requires the persisted envelope AND all bound metadata
+            // to be coherent. The original recorded time may precede this retry.
+            if(existing.AssessmentSha256!=hash||existing.EvidenceJson!=json||
+                existing.AssessmentStatus!=canonical.AssessmentStatus||existing.SubmittedById!=actor||
+                !RacOrganizationTrainingDeclarationIntegrity.Inspect(plan,existing,now).DeclarationIntegrityVerified)
                 throw new InvalidOperationException("Training evidence conflict.");
             await tx.CommitAsync(ct);
             return new(hash,false,canonical.AssessmentStatus);
