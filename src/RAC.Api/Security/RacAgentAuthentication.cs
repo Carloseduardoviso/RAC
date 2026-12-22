@@ -108,6 +108,7 @@ public static class RacAgentAuthentication
 
     public static IEndpointRouteBuilder MapRacAgentAuthentication(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapRacOrganizationSuccessionPreview();
         endpoints.MapGet("/api/agents/me/coordination/review", async (HttpContext context, CancellationToken ct) =>
         {
             context.Response.Headers.CacheControl = "no-store";
