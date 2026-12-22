@@ -311,7 +311,7 @@ app.MapGet("/api/health", async (IDbContextFactory<RacDbContext> factory, Cancel
         status = "ok", project = "RAC", environment = "SIMULACAO_LOCAL",
         realOrdersEnabled = false, testnetOrderEnabled = testnetEnabled
     };
-});
+}).AllowAnonymous();
 
 app.MapGet("/api/research/robustness", () =>
 {

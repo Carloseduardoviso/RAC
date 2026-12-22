@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
@@ -89,13 +90,21 @@ public static class RacAuthentication
         });
 
         services.AddAuthorizationBuilder()
+            .SetDefaultPolicy(new AuthorizationPolicyBuilder(Scheme)
+                .RequireAuthenticatedUser().Build())
+            // Registered routes must declare a policy or AllowAnonymous explicitly.
+            // Unmatched requests continue to routing so they can still return 404.
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder(Scheme)
+                .RequireAssertion(context => context.Resource is HttpContext http &&
+                    http.GetEndpoint() is null)
+                .Build())
             .AddPolicy("RacHumanScientificReviewer", p => p.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser().RequireRole(RacRoles.Administrator,RacRoles.RiskReviewer))
             .AddPolicy(RacImprovementDecisionEndpoints.Policy, p => p.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser().RequireRole(RacRoles.Administrator, RacRoles.RiskReviewer))
-            .AddPolicy("RacOperator", p => p.RequireAuthenticatedUser()
+            .AddPolicy("RacOperator", p => p.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser()
                 .RequireRole(RacRoles.Administrator, RacRoles.Operator))
-            .AddPolicy("RacRiskReviewer", p => p.RequireAuthenticatedUser()
+            .AddPolicy("RacRiskReviewer", p => p.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser()
                 .RequireRole(RacRoles.Administrator, RacRoles.RiskReviewer))
-            .AddPolicy("RacWalletOwner", p => p.RequireAuthenticatedUser()
+            .AddPolicy("RacWalletOwner", p => p.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser()
                 .RequireRole(RacRoles.Administrator));
 
         services.AddRateLimiter(options =>
@@ -152,7 +161,7 @@ public static class RacAuthentication
             canViewWallet = user.IsInRole(RacRoles.Administrator)
         })).RequireAuthorization();
 
-        endpoints.MapPost("/api/auth/login", LoginAsync).RequireRateLimiting("RacLogin");
+        endpoints.MapPost("/api/auth/login", LoginAsync).AllowAnonymous().RequireRateLimiting("RacLogin");
         endpoints.MapPost("/api/auth/logout", async (HttpContext ctx,
             IDbContextFactory<RacDbContext> database, CancellationToken ct) =>
         {

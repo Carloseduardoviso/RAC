@@ -23,7 +23,7 @@ public sealed class RacCsrfHttpTests
         {
             Interlocked.Increment(ref reached);
             return Results.NoContent();
-        });
+        }).AllowAnonymous();
         await app.StartAsync();
         try
         {
