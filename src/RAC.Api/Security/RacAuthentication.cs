@@ -127,6 +127,7 @@ public static class RacAuthentication
     public static IApplicationBuilder UseRacSecurity(this WebApplication app)
     {
         app.UseRouting();
+        app.UseRacBrainGraphBoundary();
         app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
