@@ -304,3 +304,8 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 ## Backup agendado e recuperacao - 2026-12-22
 - Execucao manual pelo Agendador Windows: RAC-SQL-Backup-Daily e RAC-SQL-Backup-Monitor, processo 26980, ambos LastTaskResult=0. Restore drill 24016 aprovado, 65 tabelas, Orders=4, TestnetOrders=0, banco temporario removido.
 - Reconsulta 2080 confirmou ambos os resultados 0 e proximos disparos naturais em 23/12/2026 as 02:00 e 02:30. Disparo natural ainda nao comprovado; RPO/RTO integral e demais gates permanecem abertos. Sem ordens reais.
+
+## Ensaio de renovacao TLS - 2026-12-22
+- Processo 32500: certificado SQL operacional valido ate 21/12/2027, cadeia e hostname sql aprovados, validade superior a 30 dias.
+- Processo 27124: emissao de dois certificados sinteticos distintos pela mesma CA sintetica, verificacao de cadeia e hostname, validade minima de 30 dias e limpeza do diretorio temporario aprovadas. SYNTHETIC_RENEWAL_OK e SYNTHETIC_CLEANUP_OK.
+- Ensaio criptografico apenas; troca operacional, teste de reconexao e rollback e custodia independente permanecem pendentes. Nenhum certificado operacional alterado.
