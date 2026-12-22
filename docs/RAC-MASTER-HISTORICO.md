@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 230; registros extraidos: 3250.
+Documentos: 231; registros extraidos: 3256.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -591,6 +591,15 @@ Documentos: 230; registros extraidos: 3250.
 
 ## [docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md](../docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md)
 
+
+## [docs/ETAPA-08-16-06-TREINAMENTO.md](../docs/ETAPA-08-16-06-TREINAMENTO.md)
+
+- L1: # Etapa 08.16.06 - Plano individual de treinamento por competencia
+- L5: - Modulos comuns: seguranca e escopo, risco/emergencia, recuperacao/idempotencia, memoria coletiva/proveniencia. Modulos especificos conforme papel: pesquisa, replay historico, evidencia, risco independente, custos, auditoria, saude somente leitura, PAPER exclusivamente virtual. Sem treinamento ou estrategia automaticamente aprovada.
+- L6: - Avalia cobertura declarada: modulos ausentes => TRAINING_INCOMPLETE; reprovacao => RETRAINING_REQUIRED; prova duplicada, data futura, plano adulterado ou reuso de prova em outro plano => INVALID_EVIDENCE/INVALID_PLAN; todos aprovados declaradamente => INDEPENDENT_REVIEW_REQUIRED. ActivationAuthorized e TradingAuthorized sempre false.
+- L7: - Leitor SQL usa identidade exata e funcao persistida, nao aceita papel declarado pelo chamador; lista inicial 21, novo especialista pendente recebe plano individual e permanece PENDING_HOMOLOGATION. Rejeita identidade com capitalizacao divergente, nenhuma mutacao financeira.
+- L8: - RED classes inexistentes. Regressoes 35/35 e 39/39 Homologation (11,16 s ultima, exit 0), incluindo LocalDB descartavel com cadastro persistido e regras de hierarquia, competencias, fabrica. Logs stage08-training-red-20261222.log, stage08-training-green-20261222.log, stage08-training-reader-red-20261222.log, stage08-training-reader-green-20261222.log.
+- L9: - Entrega tecnica de planejamento e avaliacao estrutural; persistencia/autenticacao de evidencias, execucao de modulos de treinamento, revisao independente e integracao operacional ainda pendentes. Nao marcar treinamento real concluido, sem deploy, migration operacional, ordens ou alteracoes de risco.
 
 ## [docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md)
 

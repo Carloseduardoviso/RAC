@@ -317,3 +317,6 @@ API administrativa autenticada GET, schema antigo 503, proxy GET e painel com te
 
 ## 08.16.18 - Preflight autenticado de delegacao - 2026-12-22
 Identidade RacAgent, tarefa, memoria, tres papeis segregados, leases/credenciais e prazo revalidados no SQL; recusa spoofing, escopo/fim invalido e revisor revogado. 32/32 testes Homologation, rota de teste isolada; nenhuma permissao nova ou aprovacao real. Evidencia [ETAPA-08-16-18-DELEGACAO-AUTENTICADA.md](ETAPA-08-16-18-DELEGACAO-AUTENTICADA.md). Persistencia/revisao independente e execucao ainda pendentes. Sem ordens ou deploy.
+
+## 08.16.06 - Plano individual por competencia - 2026-12-22
+21 planos individuais e modulos por papel, leitor SQL de identidade/funcao, avaliacao declarada com rejeicao de duplicidade, futuro, reuso, incompletude e necessidade de retreinamento; 39/39 testes Homologation. Evidencia [ETAPA-08-16-06-TREINAMENTO.md](ETAPA-08-16-06-TREINAMENTO.md). Evidencias autenticadas, treinamento executado e aceite independente ainda pendentes; sem ativacao ou negociacao.
