@@ -57,3 +57,10 @@ GitLab/SonarQube/MCP/A2A/Graphify ou modelos requer escopo adicional.
 
 Cada frente registra evidencias, testes, commit, lacunas restantes e
 origem das fontes. Sem validar dados reais apenas por teste ficticio.
+
+## Desenvolvimento conjunto 08/16 autorizado em 23/12 15h23
+
+Ver [plano integrado 08/16](ETAPA-08-16-PLANO-INTEGRADO.md).
+16.03-08: 3506aa2, 59/59 testes isolados. Composicao da politica
+de competencias, curriculo, criterios, revisao declarada e reciclagem;
+sem permissao de certificacao, pratica autenticada ou promocao.

@@ -88,3 +88,17 @@ integral declarada. Outras frentes seguem em RED/GREEN conforme recursos.
 Frentes de cadastro Web e diagnostico de metricas em RED/GREEN; preflight
 persistido de memoria, fila AI, aprendizado por reforco, evolucao e rotacao
 seguem na fila. Nenhuma evidencia sintética constitui aceite operacional.
+## Entregas registradas em 23/12 15h28
+
+| Escopo | Incremento integrado | Testes isolados | Pendencia |
+|---|---|---|---|
+| 13.22 | ac46247, exportacao HTTP protegida | 146/146 | Adocao operacional |
+| 13.02 | a88bf2a, roster consultivo API/Web | 125 .NET + 15 Web | Registro persistente, medidas e perfil real |
+| 13.07 | 11ace57, laboratorio Q-learning sintetico | 30/30 | Aprendizado e validacao de dominio independentes |
+| 13.15-16 | 89cfcf9, trace puro SHADOW | 31/31 | Evidencia autenticada e custos de liquidacao |
+| 13.04-06 | ae475da, preflight de conhecimento persistido | 32/32 | ACL, licenca, fontes/recibos autenticados e recuperacao real |
+| 13.17-19 | 3867a51, resumo JSON protegido | 158/158 | Telemetria/custo fisico real |
+| 13.21 | caedde8, fila isolada duravel lease/CAS/recibo | 41/41 | Consumo, custodia e recuperacao operacional; migration apenas descartavel |
+| 13.08 | 423754c, evolucao genetica sintetica de objetivo fixo | 27/27 | Pesquisa de dominio, generalizacao e evidencia independente |
+
+Testes focados sobrepostos; nenhuma homologacao integral presumida.
