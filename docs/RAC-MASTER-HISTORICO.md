@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 421; registros extraidos: 4574.
+Documentos: 423; registros extraidos: 4584.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1555,6 +1555,12 @@ Documentos: 421; registros extraidos: 4574.
 - L14: - GREEN Release PID25752: 34/34 tests passed, zero failure/skips (4 new owner-route tests and 30 regressions including practice scope/integrity and competency assessment); xUnit 72.94s; process 103.94s. CPU53/38%, free RAM >=8.7GiB, one other logical dotnet session; serial LocalDB fixture. Exact prefix-only catalog inspection verified zero disposable fixture DB after RED and GREEN (PIDs17272 and10248). No live SQL.
 - L15: - Web GREEN PID5772: 25/25 Node tests passed, zero failures/skips (4 new, 21 regressions). Includes actual isolated Web proxy HTTP fixture and browser DOM event tests (explicit click, exact schema, scope, authority flags, stale response). CPU29/11%, RAM >=8.8GiB, zero other logical dotnet jobs; process24.91s. Existing proxy streamed deadline passed. No real user session or deployed-browser validation claimed.
 
+## [docs/ETAPA-08-16-UNIVERSITY-PRATICA-GUARDA-DIGEST-SINTETICO.md](../docs/ETAPA-08-16-UNIVERSITY-PRATICA-GUARDA-DIGEST-SINTETICO.md)
+
+- L1: # 08.16.06 / 16.03-06 - authenticated practice declaration rejects known simulation artifacts
+- L7: ## Verification
+- L11: - GREEN PID34572, Release build succeeded (pre-existing test warnings only), 70/70 tests passed, 0 failed/skipped, exit0, 1m14s tests. Two new HTTP tests cover all 15 digest fields (both signs and different module), mixed batch atomic rejection, historical row bytes/time unchanged and still read as unverified, ordinary declared digest accepted/idempotent, no writes to agent credentials, tasks or orders. Existing University practice, competency review/certification, declaration integrity and V1-V5 exercise/policy regressions pass. Both resource guards passed. Exact fixture prefix count0 PID12448.
+
 ## [docs/ETAPA-08-16-UNIVERSITY-REFERENCIA-LICAO-PLANO.md](../docs/ETAPA-08-16-UNIVERSITY-REFERENCIA-LICAO-PLANO.md)
 
 - L1: # 08.16.05-06 / 16.03: University lesson reference access (isolated plan)
@@ -2284,6 +2290,16 @@ Documentos: 421; registros extraidos: 4574.
 - L21: - Validacao real do proxy em processo Web isolado, API e sessao exclusivamente simuladas por fixtures localhost; nenhuma inferencia Ollama operacional, login real, persistencia, credencial real, ordem ou deploy. Regressoes DOM e render Edge sintetico existentes aprovados.
 - L22: - Resultado tecnico parcial: sem homologacao de sessao owner/modelo/host reais, sem verificacao independente da semantica ou ativacao de prompt. O host e a API devem manter seus flags separados desativados ate aprovacao.
 - L24: ## Endurecimento adicional P2: deadline integral
+
+## [docs/ETAPA-13-ANA-SESSION-FENCE-PLANO.md](../docs/ETAPA-13-ANA-SESSION-FENCE-PLANO.md)
+
+- L1: # 13.01–03 — sessão do proprietário: cerca de publicação do checklist local (plano)
+- L6: - Test fixture existente mantém NeverDbFactory (0 calls), cookie ticket sintético e model fake HTTP loopback. Novo fake verifier apenas em teste, mutação determinística após fake tags/generate retido, verificação antes/depois, claims inválidas/ausentes/duplicadas, revogação/expiração/password/role/nome, SQL indisponível simulado, no-store desafios. Testes existentes preservados; não acessar SQL nem modelo real. RED/GREEN aguardando autorização/slot. A implementação real de leitura precisa testes de sessão persistida com LocalDB descartável GUID, somente após autorização separada; não alegar homologação operacional.
+- L8: ## Evidencia tecnica isolada - 23/12/2026
+- L9: - RED PID15524: restore cache-only 0; compilacao CS0246 esperado, contrato ausente, exit1. GREEN inicial PID13636: 131/131, zero falhas/ignorados, 5s testes, 35s processo; fake HTTP e NeverDbFactory sem SQL.
+- L10: - Revisao real: token protegido existente, uma unica identidade (inclusive rejeitar adicionais nao autenticadas); GUIDs e Base64 canonicos e claims singulares, join exato session.Id e user.Id; Nome/Role/Enabled verificados com igualdade ordinal no .NET, fingerprint pelo helper existente, expiracao UTC antes/depois do commit. Query AsNoTracking com contexto fresco, serializable curto, nenhuma escrita ou lock durante inferencia; limite por cancelamento 5s. Gate e sessao conferidos antes de socket e apos await. O retorno obsoleto e suprimido, sem alegar cancelamento de inferencia enviada. No-store inclui desafios. Helper de senha mantem semantica original; nao existem novas permissoes.
+- L11: - Integracao isolada posterior autorizada: PID22136 falhou compilacao por classe internal (nenhum catalogo criado); teste corrigido para resolver pelo DI publico sem ampliar visibilidade. PID14460 GREEN 132/132 (19 novos HTTP + 1 SQL e 112 regressoes), 0 falhas/ignorados, 10s testes, 33,60s processo, exit0. Cinco avisos preexistentes. LocalDB descartavel GUID RAC_ANA_SESSION_FENCE_TEST_, migration existente RacUserSessions apenas; antes/depois zero catalogos do prefixo exato. Sessao de outro dono, inexistente, expirada, revogada, mudanca de role/nome/senha e disabled rejeitadas; outra identidade sintetica permaneceu valida; nenhuma ordem. Nenhum login, credencial ou modelo real.
+- L12: - A consulta real foi exercitada no banco descartavel pelo DI, nao no RAC do usuario. A corrida HTTP foi exercitada com fake verifier; combinacao de runtime/permissoes reais, revogacao/inferencia em ambiente operacional, custos e homologacao independente continuam pendentes. Sem migracao operacional, alteracao de grants, configuracao, push ou deploy.
 
 ## [docs/ETAPA-13-CADASTRO-DECLARADO-CONSULTIVO.md](../docs/ETAPA-13-CADASTRO-DECLARADO-CONSULTIVO.md)
 
