@@ -12,7 +12,7 @@ internal static partial class RacUniversityCurriculumWebProxy
     private const string Path="/api/admin/university/curriculum";
     private const string PracticePath="/api/admin/university/practice-evidence";
     private const string FormationPath="/api/admin/university/formation-demand";
-    private enum Consultation { Curriculum, Practice, Formation }
+    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab }
     private const string CookieName="RAC.Session";
     private const int MaxResponseBytes=8192;
     private static readonly TimeSpan Deadline=TimeSpan.FromSeconds(15);
@@ -40,6 +40,7 @@ internal static partial class RacUniversityCurriculumWebProxy
         app.MapGet(PracticePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Practice));
         app.MapGet(FormationPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Formation));
         app.MapPost(LeadershipReceiptPath,ForwardLeadershipCaptureAsync);
+        app.MapGet(SyntheticLabPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.SyntheticLab));
     }
 
     private static async Task<IResult> ForwardAsync(HttpContext context,IHttpClientFactory factory,Consultation consultation)
@@ -50,6 +51,7 @@ internal static partial class RacUniversityCurriculumWebProxy
         {
             Consultation.Practice=>(PracticePath,PracticeCanonicalTarget,240),
             Consultation.Formation=>(FormationPath,FormationCanonicalTarget,100),
+            Consultation.SyntheticLab=>(SyntheticLabPath,SyntheticLabCanonicalTarget,140),
             _=>(Path,CanonicalTarget,140)
         };
         if(raw is null||raw.Length>maxLength||context.Request.Path.Value!=path||
@@ -95,6 +97,7 @@ internal static partial class RacUniversityCurriculumWebProxy
                 {
                     Consultation.Practice=>ValidPractice(curriculum,match.Groups[1].Value,match.Groups[2].Value),
                     Consultation.Formation=>ValidFormation(curriculum,unit),
+                    Consultation.SyntheticLab=>ValidSyntheticLab(curriculum,match.Groups[1].Value),
                     _=>ValidCurriculum(curriculum,match.Groups[1].Value)
                 };
                 if(!valid)return Unavailable();

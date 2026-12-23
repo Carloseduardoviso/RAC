@@ -54,5 +54,17 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <div><dt>Evidência autenticada necessária</dt><dd id="practiceStatus">-</dd></div>
 </dl><p class="warning">Lições e prática não validadas. Certificação, ativação e negociação não autorizadas.</p>
 <p>Esta consulta é somente leitura e apresenta metadados agregados, sem identificar ator, referência ou hash de evidência.</p></div>
+</section>
+<section id="labPanel" class="panel" hidden aria-labelledby="labHeading">
+<h3 id="labHeading">Laboratório sintético de políticas V2</h3>
+<p>Execute manualmente casos fixos de políticas em dados fictícios, vinculados somente ao currículo atual. Nenhum agente é treinado; não há captura de evidência de prática, credencial ou ordem.</p>
+<button type="button" id="labConsult" disabled>Executar simulação sintética V2</button>
+<p id="labNotice" role="status" aria-live="polite"></p>
+<div id="labResult" hidden><dl>
+<div><dt>Versão do laboratório</dt><dd id="labVersion"></dd></div>
+<div><dt>SHA-256 da simulação (não evidência de prática)</dt><dd id="labDigest"></dd></div>
+</dl><h4>Confronto esperado e observado</h4><ul id="labModules" class="modules"></ul>
+<p class="warning">Execução de agente, aprovação de treinamento, certificação, ativação e negociação não autorizadas nem verificadas.</p>
+<p>Somente resultados sintéticos e status dos módulos são exibidos; não há dados privados, entradas brutas ou autorização.</p></div>
 </section></section>
 </main><script src="/university-curriculum.js" defer></script></body></html>

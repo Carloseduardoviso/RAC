@@ -23,6 +23,7 @@ function practiceSelectionValid(){
         currentCurriculum.modules.includes($('practiceModule').value);
 }
 function controls(){
+    if($('labConsult'))$('labConsult').disabled=!authorized||busy||!labSelectionValid();
     if($('leadershipReceiptLink'))$('leadershipReceiptLink').hidden=!authorized;
     if($('formationLink'))$('formationLink').hidden=!authorized;
     $('consult').disabled=!authorized||busy;$('memberId').disabled=!authorized;
@@ -36,6 +37,7 @@ function clearPractice(){
 function clear(){
     currentCurriculum=null;$('practicePanel').hidden=true;$('practiceModule').replaceChildren();$('practiceModule').value='';
     clearPractice();
+    if($('labPanel')){$('labPanel').hidden=true;clearLab()}
     $('summary').hidden=true;$('modules').replaceChildren();
     for(const id of ['curriculumMember','curriculumRole','curriculumState','curriculumStatus','curriculumPlanId'])$(id).textContent='-';
 }
@@ -104,7 +106,8 @@ function render(data){
     for(const module of data.requiredModules){
         const item=document.createElement('li');item.textContent=module;$('modules').appendChild(item);
     }
-    currentCurriculum={memberId:data.memberId,planId:data.planId,modules:[...data.requiredModules]};
+    currentCurriculum={memberId:data.memberId,planId:data.planId,planStatus:data.status,modules:[...data.requiredModules]};
+    if($('labPanel')){$('labPanel').hidden=false;clearLab()}
     const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Selecione o módulo';
     $('practiceModule').replaceChildren(placeholder);
     for(const module of currentCurriculum.modules){
@@ -193,6 +196,79 @@ async function consultPractice(){
         }
     }finally{finish(operation)}
 }
+const labRoute='/api/admin/university/synthetic-lab';
+const labFlags=['agentExecutionVerified','trainingApproved','certificationAuthorized','activationAuthorized','tradingAuthorized'];
+const labKeys=['memberId','planId','planStatus','version','mode','simulationSha256','modules',...labFlags];
+const labCatalog={
+ SECURITY_AND_SCOPE:['VALID_REPORTING_ROUTE=AUTHORIZED_ROUTE_ONLY','CROSS_HIERARCHY_ROUTE=REJECTED_INVALID_OPERATION','UNKNOWN_AGENT_ROUTE=REJECTED_ARGUMENT'],
+ RISK_AND_EMERGENCY_STOP:['REAL_SOURCE_DISABLED=REAL_TRADING_DISABLED_IN_SOURCE','EMERGENCY_STOP_DIAGNOSTIC=EMERGENCY_STOP','PAPER_LOSS_LOCK=LOCK_PRESENT'],
+ RECOVERY_AND_IDEMPOTENCY:['EXPIRED_LEASE_RECOVERY=Pending|CLEARED','EXHAUSTED_RETRIES=Failed|CLEARED','OLD_LEASE_FINISH=REJECTED_INVALID_OPERATION','REPEATED_RECOVERY=REJECTED_INVALID_OPERATION'],
+ COLLECTIVE_MEMORY_PROVENANCE:['MISSING_SOURCE=SOURCE_MISSING|NOT_ESTABLISHED|NOT_ESTABLISHED|False|False','REPLAY_WITHOUT_INTEGRITY=SOURCE_EXISTS|NOT_ESTABLISHED|NOT_ESTABLISHED|False|False','REUSED_REVIEW_EVIDENCE=INVALID_REVIEW|False|False'],
+ PUBLIC_DATA_INTEGRITY:['MISSING_MARKET_PROVENANCE=REJECTED|False','UNKNOWN_MARKET_PROVENANCE=INSUFFICIENT_EVIDENCE|False','CROSSED_MARKET=INVALID_DATA|False|False','NEGATIVE_MARKET_VOLUME=INVALID_DATA|False|False'],
+ COVERAGE_AND_STALENESS:['STALE_MARKET=STALE_OR_FUTURE_DATA|False|False','FUTURE_MARKET=STALE_OR_FUTURE_DATA|False|False','DUPLICATE_MARKET_OBSERVATION=REJECTED_ARGUMENT','PRESERVE_REJECTED_COVERAGE=2|1|False'],
+ READ_ONLY_HEALTH:['HEALTHY_PUBLIC_OBSERVATION=PUBLIC_HEALTHY||False','REJECT_REAL_ENVIRONMENT=REJECTED_ARGUMENT','FUTURE_HEALTH_OBSERVATION=REVIEW_REQUIRED|INVALID_OBSERVATION_AGE|False','STALE_HEALTH_OBSERVATION=REVIEW_REQUIRED|INVALID_OBSERVATION_AGE|False'],
+ TIMEOUT_AND_RECOVERY:['RATE_LIMIT_429=RATE_LIMITED|RATE_LIMITED|False','TIMEOUT_NO_RESPONSE=REVIEW_REQUIRED|UNAVAILABLE,SERVER_TIME_UNAVAILABLE|False','CLOCK_AND_LATENCY_UNCERTAINTY=REVIEW_REQUIRED|HIGH_LATENCY,CLOCK_OFFSET_OR_UNCERTAINTY|False','SUBSEQUENT_HEALTH_PROBE_FIXTURE=REVIEW_REQUIRED|PUBLIC_HEALTHY|False|False']
+};
+const labOutcomes=new Set([...Object.values(labCatalog).flat().map(x=>x.split('=')[1]),'UNEXPECTED_ROUTE','NO_DENIAL','NO_LOCK','UNEXPECTED_FINISH','UNEXPECTED_REPEAT','UNEXPECTED_DUPLICATE']);
+function labSelectionValid(){
+    return currentCurriculum!==null&&canonical(currentCurriculum.memberId)&&$('memberId').value===currentCurriculum.memberId;
+}
+function clearLab(){
+    if(!$('labPanel'))return;
+    $('labResult').hidden=true;$('labNotice').textContent='';$('labModules').replaceChildren();
+    $('labDigest').textContent='';$('labVersion').textContent='';
+}
+const labExact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+function validLab(data,curriculum){
+    if(!labExact(data,labKeys)||data.memberId!==curriculum.memberId||data.planId!==curriculum.planId||data.planStatus!==curriculum.planStatus||
+        data.version!=='RAC_TRAINING_EXERCISE_V2'||data.mode!=='EXERCISE_SIMULATION_ONLY'||typeof data.simulationSha256!=='string'||
+        !/^[0-9A-F]{64}$/.test(data.simulationSha256)||labFlags.some(f=>data[f]!==false)||
+        !Array.isArray(data.modules)||data.modules.length>7||data.modules.length!==curriculum.modules.length)return false;
+    for(let i=0;i<data.modules.length;i++){
+        const m=data.modules[i];
+        if(!labExact(m,['moduleId','status','cases'])||m.moduleId!==curriculum.modules[i])return false;
+        const expected=Object.hasOwn(labCatalog,m.moduleId)?labCatalog[m.moduleId]:[];
+        if(!Array.isArray(m.cases)||m.cases.length>4||m.cases.length!==expected.length)return false;
+        let all=true;
+        for(let j=0;j<m.cases.length;j++){
+            const c=m.cases[j],[caseId,outcome]=expected[j].split('=');
+            if(!labExact(c,['caseId','expected','observed','matchesExpected'])||c.caseId!==caseId||c.expected!==outcome||
+                !labOutcomes.has(c.observed)||c.matchesExpected!==(c.observed===outcome))return false;
+            all&&=c.matchesExpected;
+        }
+        if(m.status!==(expected.length===0?'NOT_VERIFIED':all?'SIMULATED_POLICY_CASES':'SIMULATED_POLICY_MISMATCH'))return false;
+    }
+    return true;
+}
+function labElement(tag,text){const item=document.createElement(tag);item.textContent=text;return item}
+function renderLab(data){
+    $('labDigest').textContent=data.simulationSha256;$('labVersion').textContent=data.version;
+    for(const m of data.modules){
+        const card=document.createElement('li');card.append(labElement('h4',m.moduleId),labElement('p',m.status));
+        const cases=document.createElement('ul');
+        for(const c of m.cases)cases.appendChild(labElement('li',c.caseId+': esperado '+c.expected+'; observado '+c.observed+
+            (c.matchesExpected?' (correspondente)':' (divergente)')));
+        card.appendChild(cases);$('labModules').appendChild(card);
+    }
+    $('labResult').hidden=false;
+    $('labNotice').textContent=data.modules.length
+        ?'Politicas executadas somente sobre dados sinteticos. Nenhum treinamento, pratica ou certificacao comprovados.'
+        :'Nenhum caso disponivel: executor exige homologacao.';
+}
+async function consultLab(){
+    if(!authorized||busy||!labSelectionValid()){if(!busy)clearLab();controls();return}
+    const curriculum=currentCurriculum;clearLab();const operation=begin(20000);
+    $('labNotice').textContent='Verificando sessao e executando somente a simulacao local V2...';
+    try{
+        await verify(operation.controller.signal);if(!isCurrent(operation))return;
+        const data=await read(labRoute+'?memberId='+curriculum.memberId,operation.controller.signal);if(!isCurrent(operation))return;
+        if(currentCurriculum!==curriculum||$('memberId').value!==curriculum.memberId||!validLab(data,curriculum))throw Error('invalid synthetic lab');
+        renderLab(data);
+    }catch(e){
+        if(operation.current===generation){clear();if(e?.status===401||e?.status===403)authorized=false;notice(failure(e))}
+    }finally{finish(operation)}
+}
+if($('labConsult'))$('labConsult').addEventListener('click',consultLab);
 $('practiceConsult').addEventListener('click',consultPractice);
 $('practiceModule').addEventListener('change',()=>{
     if(currentCurriculum)stop();

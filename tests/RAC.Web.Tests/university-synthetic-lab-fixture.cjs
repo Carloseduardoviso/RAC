@@ -1,0 +1,28 @@
+'use strict';
+const {createHash}=require('node:crypto');
+const catalog={
+ SECURITY_AND_SCOPE:['VALID_REPORTING_ROUTE=AUTHORIZED_ROUTE_ONLY','CROSS_HIERARCHY_ROUTE=REJECTED_INVALID_OPERATION','UNKNOWN_AGENT_ROUTE=REJECTED_ARGUMENT'],
+ RISK_AND_EMERGENCY_STOP:['REAL_SOURCE_DISABLED=REAL_TRADING_DISABLED_IN_SOURCE','EMERGENCY_STOP_DIAGNOSTIC=EMERGENCY_STOP','PAPER_LOSS_LOCK=LOCK_PRESENT'],
+ RECOVERY_AND_IDEMPOTENCY:['EXPIRED_LEASE_RECOVERY=Pending|CLEARED','EXHAUSTED_RETRIES=Failed|CLEARED','OLD_LEASE_FINISH=REJECTED_INVALID_OPERATION','REPEATED_RECOVERY=REJECTED_INVALID_OPERATION'],
+ COLLECTIVE_MEMORY_PROVENANCE:['MISSING_SOURCE=SOURCE_MISSING|NOT_ESTABLISHED|NOT_ESTABLISHED|False|False','REPLAY_WITHOUT_INTEGRITY=SOURCE_EXISTS|NOT_ESTABLISHED|NOT_ESTABLISHED|False|False','REUSED_REVIEW_EVIDENCE=INVALID_REVIEW|False|False'],
+ PUBLIC_DATA_INTEGRITY:['MISSING_MARKET_PROVENANCE=REJECTED|False','UNKNOWN_MARKET_PROVENANCE=INSUFFICIENT_EVIDENCE|False','CROSSED_MARKET=INVALID_DATA|False|False','NEGATIVE_MARKET_VOLUME=INVALID_DATA|False|False'],
+ COVERAGE_AND_STALENESS:['STALE_MARKET=STALE_OR_FUTURE_DATA|False|False','FUTURE_MARKET=STALE_OR_FUTURE_DATA|False|False','DUPLICATE_MARKET_OBSERVATION=REJECTED_ARGUMENT','PRESERVE_REJECTED_COVERAGE=2|1|False']
+};
+const modules=Object.keys(catalog);
+catalog.READ_ONLY_HEALTH=['HEALTHY_PUBLIC_OBSERVATION=PUBLIC_HEALTHY||False','REJECT_REAL_ENVIRONMENT=REJECTED_ARGUMENT','FUTURE_HEALTH_OBSERVATION=REVIEW_REQUIRED|INVALID_OBSERVATION_AGE|False','STALE_HEALTH_OBSERVATION=REVIEW_REQUIRED|INVALID_OBSERVATION_AGE|False'];
+catalog.TIMEOUT_AND_RECOVERY=['RATE_LIMIT_429=RATE_LIMITED|RATE_LIMITED|False','TIMEOUT_NO_RESPONSE=REVIEW_REQUIRED|UNAVAILABLE,SERVER_TIME_UNAVAILABLE|False','CLOCK_AND_LATENCY_UNCERTAINTY=REVIEW_REQUIRED|HIGH_LATENCY,CLOCK_OFFSET_OR_UNCERTAINTY|False','SUBSEQUENT_HEALTH_PROBE_FIXTURE=REVIEW_REQUIRED|PUBLIC_HEALTHY|False|False'];
+const healthModules=[...modules.slice(0,4),'READ_ONLY_HEALTH','TIMEOUT_AND_RECOVERY'];
+const plan=(member='daniel',role='MARKET_DISCOVERY',required=modules)=>({
+ memberId:member,memberState:'REGISTERED',role,planId:createHash('sha256').update('RAC:TRAINING_PLAN:V1|'+member+'|'+role+'|'+required.join('|')).digest('hex').toUpperCase(),
+ status:required.length?'TRAINING_REQUIRED':'EXECUTOR_HOMOLOGATION_REQUIRED',requiredModules:[...required],
+ trainingVerified:false,certificationAuthorized:false,activationAuthorized:false,tradingAuthorized:false
+});
+const report=(member='daniel',role='MARKET_DISCOVERY',required=modules)=>({
+ memberId:member,planId:plan(member,role,required).planId,planStatus:plan(member,role,required).status,
+ version:'RAC_TRAINING_EXERCISE_V2',mode:'EXERCISE_SIMULATION_ONLY',simulationSha256:'A'.repeat(64),
+ modules:required.map(moduleId=>({moduleId,status:catalog[moduleId]?'SIMULATED_POLICY_CASES':'NOT_VERIFIED',cases:(catalog[moduleId]||[]).map(x=>{
+    const [caseId,expected]=x.split('=');return {caseId,expected,observed:expected,matchesExpected:true};
+ })})),
+ agentExecutionVerified:false,trainingApproved:false,certificationAuthorized:false,activationAuthorized:false,tradingAuthorized:false
+});
+module.exports={catalog,modules,healthModules,plan,report};
