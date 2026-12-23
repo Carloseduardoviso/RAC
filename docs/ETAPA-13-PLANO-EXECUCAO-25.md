@@ -1,4 +1,4 @@
-﻿# Etapa 13 - Plano de execucao das 25 subetapas (23/12/2026)
+# Etapa 13 - Plano de execucao das 25 subetapas (23/12/2026)
 
 Base edf488f. Coordenador solicitou implementar e concluir as 25 entregas
 do escopo original [ETAPA-13](ETAPA-13-IA-GRATUITA-INDEPENDENTE.md).
