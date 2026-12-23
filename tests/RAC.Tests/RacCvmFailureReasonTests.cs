@@ -39,7 +39,7 @@ public sealed class RacCvmFailureReasonTests
     [InlineData("CNPJ_CIA;CD_CVM;SIT;DT_REG;DT_INI_SIT;DT_CANCEL;UNKNOWN",Valid,nameof(CvmEvidenceFailureReason.HeaderSchema))]
     [InlineData(Header,"12.345.678/0001-95;12345;ATIVO;2018-01-01;2018-01-01;;\"orphan",nameof(CvmEvidenceFailureReason.CsvSyntax))]
     [InlineData(Header,"12.345.678/0001-96;12345;ATIVO;2018-01-01;2018-01-01;;SYNTHETIC_PRIVATE_FIELD",nameof(CvmEvidenceFailureReason.Identity))]
-    [InlineData(Header,"12.345.678/0001-95;12345;ATIVO;2018-01-01;2018-01-01;;x\r\n"+Valid,"DuplicateExact")]
+    [InlineData(Header,"12.345.678/0001-95;12345;CANCELADO;2018-01-01;2018-01-01;;x\r\n"+Valid,"DuplicatePairConflict")]
     [InlineData(Header,"12.345.678/0001-95;12345;ATIVO;2026-02-30;2018-01-01;;SYNTHETIC_PRIVATE_FIELD",nameof(CvmEvidenceFailureReason.Date))]
     [InlineData(Header,"12.345.678/0001-95;12345;<>SYNTHETIC_PRIVATE_FIELD;2018-01-01;2018-01-01;;x",nameof(CvmEvidenceFailureReason.Status))]
     public async Task Format_failure_classifies_rule_without_identifying_row_or_value(string header,string row,
@@ -57,8 +57,6 @@ public sealed class RacCvmFailureReasonTests
     }
 
     [Theory]
-    [InlineData("exact","DuplicateExact")]
-    [InlineData("normalized-exact","DuplicateExact")]
     [InlineData("identity","DuplicateIdentity")]
     [InlineData("code","DuplicateCode")]
     [InlineData("cross-key","DuplicateCrossKey")]
@@ -72,8 +70,6 @@ public sealed class RacCvmFailureReasonTests
         const string second="98.765.432/0001-98;12346;ATIVO;2018-01-01;2018-01-01;;SYNTHETIC_PRIVATE_FIELD";
         var repeat=scenario switch
         {
-            "exact"=>Valid.Replace("SYNTHETIC_PRIVATE_FIELD","DIFFERENT_IGNORED_CONTACT"),
-            "normalized-exact"=>Valid.Replace("12.345.678/0001-95","12345678000195").Replace(";12345;",";0012345;"),
             "identity"=>Valid.Replace(";12345;",";12346;"),
             "code"=>second.Replace(";12346;",";12345;"),
             "cross-key"=>second+"\r\n"+Valid.Replace(";12345;",";12346;"),

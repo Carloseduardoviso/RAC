@@ -115,9 +115,9 @@ public sealed class RacCvmCompanyRegistryTests
     }
 
     [Fact]
-    public async Task Duplicate_identity_or_code_is_denied_even_if_identical()
+    public async Task Conflicting_duplicate_identity_or_code_is_denied()
     {
-        foreach(var duplicate in new[]{Row1,Row1.Replace("ATIVO","CANCELADO"),
+        foreach(var duplicate in new[]{Row1.Replace("ATIVO","CANCELADO"),
             Row2.Replace("12346","12345")})
         {
             using var client=Client(Response(Bytes(Csv(Row1,duplicate)),Now.AddDays(-1)),out _);

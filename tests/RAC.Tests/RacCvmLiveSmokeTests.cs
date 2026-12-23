@@ -34,7 +34,8 @@ public sealed class RacCvmLiveSmokeTests(ITestOutputHelper output)
 // companies, identifiers, individual statuses, names or source CSV/body.
 internal sealed record RacCvmLiveEvidence(string Result,string SourceUrl,string Attribution,string License,
     DateTimeOffset? ArtifactLastModifiedUtc,DateTimeOffset? AvailableUtc,string? SourceEvidenceSha256,
-    int? Total,int? Active,int? Cancelled,int? Other,string? FailureReason)
+    int? Total,int? Active,int? Cancelled,int? Other,string? FailureReason,
+    int? RawRowCount,int? ExactDuplicateCount,string? SemanticEvidenceSha256)
 {
     public bool ListingVerified=>false;
     public bool TradingAuthorized=>false;
@@ -67,7 +68,15 @@ internal static class RacCvmLiveSmoke
                 snapshot.SourceEvidenceSha256 is not {Length:64}||
                 snapshot.SourceEvidenceSha256.Any(c=>c is not (>= '0' and <= '9' or >= 'A' and <= 'F'))||
                 snapshot.Companies is not {Count:>=1 and <=10000}||
-                snapshot.Companies.Any(x=>x is null))return Failure("REJECTED",CvmEvidenceFailureReason.Projection);
+                snapshot.Companies.Any(x=>x is null)||
+                snapshot.RawRowCount is <1 or >10000||snapshot.ExactDuplicateCount<0||
+                snapshot.ExactDuplicateCount!=snapshot.RawRowCount-snapshot.Companies.Count||
+                snapshot.Companies.Select(x=>x.Cnpj).Distinct(StringComparer.Ordinal).Count()!=snapshot.Companies.Count||
+                snapshot.Companies.Select(x=>x.CvmCode).Distinct().Count()!=snapshot.Companies.Count||
+                snapshot.SemanticEvidenceSha256 is not {Length:64}||
+                snapshot.SemanticEvidenceSha256!=CvmCompanyRegistryClient.ComputeSemanticEvidenceSha256(snapshot.Companies))
+                return Failure("REJECTED",CvmEvidenceFailureReason.Projection);
+            ct.ThrowIfCancellationRequested();
             int active=0,cancelled=0,other=0;
             foreach(var item in snapshot.Companies)
             {
@@ -80,7 +89,8 @@ internal static class RacCvmLiveSmoke
                 }
             }
             return new("ACCEPTED",Source,"CVM","ODbL",snapshot.ArtifactLastModifiedUtc,
-                snapshot.AvailableUtc,snapshot.SourceEvidenceSha256,snapshot.Companies.Count,active,cancelled,other,null);
+                snapshot.AvailableUtc,snapshot.SourceEvidenceSha256,snapshot.Companies.Count,active,cancelled,other,null,
+                snapshot.RawRowCount,snapshot.ExactDuplicateCount,snapshot.SemanticEvidenceSha256);
         }
         catch(CvmEvidenceFormatException ex){return Failure("REJECTED",ex.Reason);}
         catch(CvmEvidenceUnavailableException ex){return Failure("UNAVAILABLE",ex.Reason);}
@@ -91,5 +101,5 @@ internal static class RacCvmLiveSmoke
     }
 
     private static RacCvmLiveEvidence Failure(string status,CvmEvidenceFailureReason? reason=null)
-        =>new(status,Source,"CVM","ODbL",null,null,null,null,null,null,null,reason?.ToString());
+        =>new(status,Source,"CVM","ODbL",null,null,null,null,null,null,null,reason?.ToString(),null,null,null);
 }

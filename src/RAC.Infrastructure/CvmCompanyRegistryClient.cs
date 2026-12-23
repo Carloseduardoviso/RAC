@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace RAC.Infrastructure;
 
@@ -11,7 +12,7 @@ internal sealed record CvmCompanyRegistryEntry(string Cnpj,int CvmCode,string St
 
 internal sealed record CvmCompanyRegistrySnapshot(string SourceUrl,string License,string Attribution,
     DateTimeOffset ArtifactLastModifiedUtc,DateTimeOffset AvailableUtc,string SourceEvidenceSha256,
-    IReadOnlyList<CvmCompanyRegistryEntry> Companies)
+    IReadOnlyList<CvmCompanyRegistryEntry> Companies,int RawRowCount,int ExactDuplicateCount,string SemanticEvidenceSha256)
 {
     public bool ListingVerified => false;
     public bool TradingAuthorized => false;
@@ -104,11 +105,15 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
                 throw Unavailable(CvmEvidenceFailureReason.HttpMetadata);
             var available=clock.GetUtcNow().ToUniversalTime();
             ValidateFreshness(modified,available);
-            var rows=Parse(bytes.AsSpan(0,length),DateOnly.FromDateTime(modified.UtcDateTime),deadline.Token);
+            var parsed=Parse(bytes.AsSpan(0,length),DateOnly.FromDateTime(modified.UtcDateTime),deadline.Token);
             var digest=Convert.ToHexString(SHA256.HashData(bytes.AsSpan(0,length)));
             deadline.Token.ThrowIfCancellationRequested();
+            var semanticDigest=ComputeSemanticEvidenceSha256(parsed.Companies);
+            deadline.Token.ThrowIfCancellationRequested();
+            // Raw artifact digest is preserved independently of unique semantic evidence.
             // HTTP Last-Modified is artifact metadata, not verified publication time.
-            return new(Source,"ODbL","CVM",modified,available,digest,rows);
+            return new(Source,"ODbL","CVM",modified,available,digest,parsed.Companies,
+                parsed.RawRowCount,parsed.ExactDuplicateCount,semanticDigest);
         }
         catch(Exception ex) when(ex is HttpRequestException or IOException or OperationCanceledException)
         {
@@ -130,7 +135,24 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
             throw Unavailable(CvmEvidenceFailureReason.Freshness);
     }
 
-    private static IReadOnlyList<CvmCompanyRegistryEntry> Parse(ReadOnlySpan<byte> bytes,DateOnly artifactDate,
+    // Only the six retained normalized fields in canonical CNPJ order. The
+    // versioned semantic digest is NOT the source artifact hash or attestation.
+    internal static string ComputeSemanticEvidenceSha256(IReadOnlyList<CvmCompanyRegistryEntry> companies)
+    {
+        var canonical=JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            Schema="RAC_CVM_ISSUER_SEMANTIC_V1",
+            Companies=companies.OrderBy(x=>x.Cnpj,StringComparer.Ordinal).Select(x=>new
+            {
+                x.Cnpj,x.CvmCode,x.Status,x.RegistrationDate,x.StatusStartDate,x.CancellationDate
+            })
+        });
+        try { return Convert.ToHexString(SHA256.HashData(canonical)); }
+        finally { CryptographicOperations.ZeroMemory(canonical); }
+    }
+
+    private static (IReadOnlyList<CvmCompanyRegistryEntry> Companies,int RawRowCount,int ExactDuplicateCount)
+        Parse(ReadOnlySpan<byte> bytes,DateOnly artifactDate,
         CancellationToken ct)
     {
         int pos=0;
@@ -142,13 +164,15 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
         // are syntax-checked and immediately discarded, including quoted PII.
         var keep=headers.Select(x=>Required.Contains(x,StringComparer.Ordinal)).ToArray();
         var indexes=Required.Select(x=>headers.IndexOf(x)).ToArray();
-        var seenCnpj=new HashSet<string>(StringComparer.Ordinal);
+        // The map points only to unique six-field records; no retained duplicate.
+        var byCnpj=new Dictionary<string,CvmCompanyRegistryEntry>(StringComparer.Ordinal);
         var seenCode=new HashSet<int>();
-        var rows=new List<CvmCompanyRegistryEntry>();
+        int rawRowCount=0,exactDuplicateCount=0;
         while(pos<bytes.Length)
         {
             ct.ThrowIfCancellationRequested();
-            if(rows.Count==MaximumRows)throw Invalid(CvmEvidenceFailureReason.Limit);
+            if(rawRowCount==MaximumRows)throw Invalid(CvmEvidenceFailureReason.Limit);
+            rawRowCount++;
             var row=ReadRow(bytes,ref pos,keep,headers.Count);
             if(row.Count!=headers.Count)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
             var cnpj=NormalizeCnpj(row[indexes[0]]!);
@@ -156,44 +180,46 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
             if(codeText.Length is <1 or >7||codeText.Any(c=>c is <'0' or >'9')||
                 !int.TryParse(codeText,NumberStyles.None,CultureInfo.InvariantCulture,out var code)||code<=0)
                 throw Invalid(CvmEvidenceFailureReason.Identity);
-            var repeatedCnpj=seenCnpj.Contains(cnpj);
+            byCnpj.TryGetValue(cnpj,out var previous);
             var repeatedCode=seenCode.Contains(code);
-            if(repeatedCnpj||repeatedCode)
+            if(previous is not null||repeatedCode)
             {
-                // Preserve total rejection. Classify only already parsed six-field
-                // evidence and the bounded existing rows, without retaining a duplicate.
-                var reason=ClassifyDuplicate(repeatedCnpj,repeatedCode,rows,row,indexes,cnpj,code,artifactDate);
+                var reason=ClassifyDuplicate(previous,repeatedCode,row,indexes,cnpj,code,artifactDate);
                 ct.ThrowIfCancellationRequested();
+                // Only a valid exact semantic repeat of the same pair is idempotent.
+                // Still scan every remaining raw row: any later failure rejects all.
+                if(reason==CvmEvidenceFailureReason.DuplicateExact)
+                {
+                    exactDuplicateCount++;
+                    continue;
+                }
                 throw Invalid(reason);
             }
-            seenCnpj.Add(cnpj);
+            var entry=ReadEntry(row,indexes,cnpj,code,artifactDate);
+            byCnpj.Add(cnpj,entry);
             seenCode.Add(code);
-            rows.Add(ReadEntry(row,indexes,cnpj,code,artifactDate));
         }
-        if(rows.Count==0)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
-        return Array.AsReadOnly(rows.OrderBy(x=>x.Cnpj,StringComparer.Ordinal).ToArray());
+        if(byCnpj.Count==0)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
+        return (Array.AsReadOnly(byCnpj.Values.OrderBy(x=>x.Cnpj,StringComparer.Ordinal).ToArray()),
+            rawRowCount,exactDuplicateCount);
     }
 
-    private static CvmEvidenceFailureReason ClassifyDuplicate(bool repeatedCnpj,bool repeatedCode,
-        IReadOnlyList<CvmCompanyRegistryEntry> rows,List<string?> row,int[] indexes,string cnpj,int code,DateOnly artifactDate)
+    private static CvmEvidenceFailureReason ClassifyDuplicate(CvmCompanyRegistryEntry? previous,bool repeatedCode,
+        List<string?> row,int[] indexes,string cnpj,int code,DateOnly artifactDate)
     {
         if(!repeatedCode)return CvmEvidenceFailureReason.DuplicateIdentity;
-        if(!repeatedCnpj)return CvmEvidenceFailureReason.DuplicateCode;
-        // At most one scan of the bounded existing list, because the caller
-        // always rejects the entire artifact immediately after this diagnostic.
-        var previous=rows.FirstOrDefault(item=>item.Cnpj==cnpj&&item.CvmCode==code);
-        if(previous is null)return CvmEvidenceFailureReason.DuplicateCrossKey;
+        if(previous is null)return CvmEvidenceFailureReason.DuplicateCode;
+        if(previous.CvmCode!=code)return CvmEvidenceFailureReason.DuplicateCrossKey;
         try
         {
             var current=ReadEntry(row,indexes,cnpj,code,artifactDate);
-            // Semantic equality of the six retained fields only, not byte equality
-            // of the full source row or discarded contact fields.
+            // Semantic equality of six retained fields, not byte equality of the
+            // full source row or discarded contacts. Do not retain this repeat.
             return previous==current?CvmEvidenceFailureReason.DuplicateExact:CvmEvidenceFailureReason.DuplicatePairConflict;
         }
         catch(CvmEvidenceFormatException)
         {
-            // Malformed repeated metadata cannot prove equality or conflict.
-            // Keep the original duplicate rejection precedence and generic code.
+            // Malformed repeated metadata cannot prove equality; retain rejection.
             return CvmEvidenceFailureReason.Duplicate;
         }
     }
