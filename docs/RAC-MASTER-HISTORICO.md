@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 357; registros extraidos: 4175.
+Documentos: 358; registros extraidos: 4181.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2206,6 +2206,15 @@ Documentos: 357; registros extraidos: 4175.
 - L48: - Revisão adicional: Date.parse arredonda observações de sete casas para milissegundos; um recibo posterior de um tick poderia parecer simultâneo na validação DOM. RED específico reproduziu renderização indevida, NODE_EXIT=1, log stage15-receipt-web-precision-red-20261222.log. Correção normaliza UTC em sete casas para ordenação lexicográfica e recusa data default, mantendo Date.parse apenas para validade e expiração. Novo DOM 10/10 aprovado; proxy já compara DateTimeOffset com precisão total e recebeu fixtures de tick/default.
 - L49: - Regressão final: build Debug, Homologation e Release exit 0, todos os 59 testes Node Web aprovados, zero falhas/cancelados/ignorados, NODE_EXIT=0, 202,957s, execução serial. Inclui 10 DOM Brain, proxy receipt novo e regressão de rotas/painéis existentes, University e Edge. Log stage15-receipt-web-regression-20261222.log.
 - L52: - Entrega técnica parcial 15.22/25, não homologação integral de 15. Não houve consulta de dados reais, captura de recibo operacional, Graphify, migration operacional, deploy, push ou operações financeiras. Captura continua endpoint explícito API, não habilitada pela Web.
+
+## [docs/ETAPA-16-06-LABORATORIO-PRATICA-SECURITY-SCOPE.md](../docs/ETAPA-16-06-LABORATORIO-PRATICA-SECURITY-SCOPE.md)
+
+- L1: # 16.04 / 16.06 — Plano do ensaio isolado Security and Scope
+- L3: ## Diagnostico
+- L13: ## Entrega tecnica proposta
+- L61: ## Testes TDD preparados
+- L71: ## Evidencia tecnica do incremento
+- L94: ## Revisao adicional de isolamento e limpeza LocalDB
 
 ## [docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md](../docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md)
 
