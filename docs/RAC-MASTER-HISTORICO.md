@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 413; registros extraidos: 4525.
+Documentos: 421; registros extraidos: 4574.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1555,6 +1555,29 @@ Documentos: 413; registros extraidos: 4525.
 - L14: - GREEN Release PID25752: 34/34 tests passed, zero failure/skips (4 new owner-route tests and 30 regressions including practice scope/integrity and competency assessment); xUnit 72.94s; process 103.94s. CPU53/38%, free RAM >=8.7GiB, one other logical dotnet session; serial LocalDB fixture. Exact prefix-only catalog inspection verified zero disposable fixture DB after RED and GREEN (PIDs17272 and10248). No live SQL.
 - L15: - Web GREEN PID5772: 25/25 Node tests passed, zero failures/skips (4 new, 21 regressions). Includes actual isolated Web proxy HTTP fixture and browser DOM event tests (explicit click, exact schema, scope, authority flags, stale response). CPU29/11%, RAM >=8.8GiB, zero other logical dotnet jobs; process24.91s. Existing proxy streamed deadline passed. No real user session or deployed-browser validation claimed.
 
+## [docs/ETAPA-08-16-UNIVERSITY-REFERENCIA-LICAO-PLANO.md](../docs/ETAPA-08-16-UNIVERSITY-REFERENCIA-LICAO-PLANO.md)
+
+- L1: # 08.16.05-06 / 16.03: University lesson reference access (isolated plan)
+- L7: ## Contract and safety
+- L15: ## Tests prepared
+- L18: 1. Owner preview/un-nominated fails; actual synthetic owner nomination then current curriculum context returns exact safe projection, flags false, no leaked IDs/digest/sentinel, idempotent read with zero assessment/review/order writes.
+- L19: 2. Anonymous, risk reviewer and other authenticated admin denied; fixed module scope, unknown member, raw malformed query, body and wrong packet reject.
+- L20: 3. Revoked reviewer, changed metadata and revoked owner session fail closed, prior nomination remains unchanged.
+- L21: 4. Missing nomination schema 503. Existing fixture now uses ephemeral DataProtection and synthetic second admin; only newly named RAC_BRAIN_NOMINATION_TEST_ GUID DBs when explicitly released for SQL. No build or SQL performed in preparation; only isolated GUID databases during test execution.
+- L25: ## Verified isolated implementation (2026-12-23)
+- L28: - GREEN PID 19428: Release build succeeded, 34/34 HTTP tests passed (4 new and 30 existing Brain nomination, University curriculum and practice evidence regressions); 0 failed, 0 skipped, exit 0, test duration 2m05s. Both resource guards passed. Pre-existing nullable/analyzer warnings only.
+- L30: - Review: explicit owner-only GET and canonical target, same Serializable snapshot, revalidated owner/session, exact existing nomination consistency, no persistence in the new route and bounded projection; pre-existing nomination behavior covered by regression tests. Actual content validation, source permission, independent review, lesson formation and Web integration remain pending; no stage-wide homologation claimed.
+
+## [docs/ETAPA-08-16-UNIVERSITY-REFERENCIA-LICAO-WEB-PLANO.md](../docs/ETAPA-08-16-UNIVERSITY-REFERENCIA-LICAO-WEB-PLANO.md)
+
+- L1: # 08.16.05-06 / 16.03 University lesson reference owner Web diagnostic
+- L5: ## Contract
+- L13: ## Tests prepared and executed
+- L17: - Once explicitly released: isolated cache-only Web build, RED missing route+panel, minimum implementation, GREEN new and existing University .cjs tests and Release/Debug/Homologation builds as resources permit. No SQL. Review then local detached commit; parent integrates after current Web regression.
+- L20: ## Isolated verification
+- L23: - GREEN PID 24180: both resource guards passed, Release build zero warnings/errors, 16 University Node test files, 48/48 cases passed (6 new +42 prior), 0 failed/cancelled/skipped, 103.85 seconds, exit 0. Debug and Homologation builds also exit 0 with zero warnings or errors.
+- L24: - Review: exact literal GET and fixed module, one cookie, bounded target/JSON, no-store, owner revalidation before manual consult, loaded curriculum plan consistency, result allowlist, all eight authority flags false, input clearing at submission and invalidation, stale-response cancellation, no source IDs returned or rendered. Only loopback stub and DOM VM used; no SQL or operational credentials/content. No actual training/lesson/approval, deployment, independent review, certification, activation or operational homologation claimed.
+
 ## [docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md](../docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md)
 
 - L1: # RAC University - painel de curriculo individual (08.16.06 e 16.03)
@@ -2013,10 +2036,28 @@ Documentos: 413; registros extraidos: 4525.
 - L41: - Primeira compilacao GREEN revelou CS7036 na fixture por argumento moeda ausente em RacTreasuryCommitment; fixture corrigida para BRL. CPU guard 80% adiou retomada; nova execucao iniciou a 52%, sem alterar codigo de producao.
 - L42: - GREEN final RAC-Stage12-GREEN2.log: Release -m:2, 19/19 aprovados (5 novos e 14 regressoes existentes, incluindo LocalDB descartavel), zero falhas/ignorados, exit 0. Nenhuma suite geral concorrente. Integracao futura deve limitar e validar entradas/projecoes antes de expor a API.
 
+## [docs/ETAPA-13-02-CADASTRO-RASCUNHOS-API.md](../docs/ETAPA-13-02-CADASTRO-RASCUNHOS-API.md)
+
+- L1: # Etapa 13.02: API administrativa de rascunhos de modelos locais
+- L3: ## Escopo técnico
+- L7: - A configuração independente `Specialists:AnaAdvisory:LocalChecklist:DraftManagement:Enabled` permanece ausente/desligada por padrão. O endereço canônico local é exclusivamente o já configurado no servidor; não há cliente Ollama, consulta ao modelo ou chamada de rede. Divergência/revogação observada ou reload invalida o gate até reinício; rechecagem antes de gravar, confirmar e responder. Uma revogação após commit pode suprimir a resposta, não desfaz um rascunho inerte já persistido.
+- L10: ## Limites
+- L13: ## Evidencia tecnica
+
 ## [docs/ETAPA-13-02-CADASTRO-RASCUNHOS-AUDITADOS.md](../docs/ETAPA-13-02-CADASTRO-RASCUNHOS-AUDITADOS.md)
 
 - L1: # 13.02 - historico SQL de rascunhos locais, sem ativacao
 - L38: ## Evidencia isolada
+
+## [docs/ETAPA-13-02-CADASTRO-RASCUNHOS-WEB-PLANO.md](../docs/ETAPA-13-02-CADASTRO-RASCUNHOS-WEB-PLANO.md)
+
+- L1: # Etapa 13.02: painel Web de rascunhos locais - plano
+- L3: ## Desenho
+- L12: ## Testes
+- L17: ## Evidencias 23/12/2026
+- L19: - Release PID19364: build aprovado, 0 avisos e 0 erros; 4/5 testes iniciais, fixture DOM corrigida para nao compartilhar objeto mutavel entre cenarios adversariais.
+- L20: - GREEN PID25296: 21/21 testes, zero falhas/ignorados, 118,83s (5 novos e 16 regressoes); somente backend loopback e DOM VM.
+- L22: - Pendente: regressao integrada, homologacao operacional independente e validacao de sessao real; nenhum modelo ativado, nenhuma consulta SQL ou alteracao operacional realizada.
 
 ## [docs/ETAPA-13-04-06-MEMORIA-RETRIEVAL-ISOLADO.md](../docs/ETAPA-13-04-06-MEMORIA-RETRIEVAL-ISOLADO.md)
 
@@ -2041,6 +2082,11 @@ Documentos: 413; registros extraidos: 4525.
 - L21: ## Isolated validation
 - L23: - GREEN PID9628: 35/35 passing, zero failures/skipped, three new HTTP plus 32 existing Brain, scoped retrieval and persisted knowledge regressions. xUnit 65.15s, process88.54s; CPU15/28%, RAM >=8.7GiB, zero other logical dotnet sessions. Serial SQL test fixtures. Both exact disposable LocalDB prefixes inspected after completion and zero matching catalogs remain.
 - L24: - Owner path proves read-only metadata diagnostic with synthetic source, recorded review and declared CC0 license; nonowner and active synthetic agent bearer denied, canonical GUID aliases rejected and revoked owner rejected. No memory ID or private source in response; all retrieval flags remain false. No operational SQL, model or external retrieval, deployment, rights or ACL grant; no 13.04-06 checkbox changed.
+
+## [docs/ETAPA-13-04-06-PREFLIGHT-OWNER-WEB-PLANO.md](../docs/ETAPA-13-04-06-PREFLIGHT-OWNER-WEB-PLANO.md)
+
+- L1: # 13.04–06 – owner-only knowledge diagnostic Web test-first plan
+- L9: ## Verified isolated result
 
 ## [docs/ETAPA-13-04-06-PREFLIGHT-PERSISTENCIA-PLANO.md](../docs/ETAPA-13-04-06-PREFLIGHT-PERSISTENCIA-PLANO.md)
 
@@ -2164,6 +2210,18 @@ Documentos: 413; registros extraidos: 4525.
 - L5: ## Entrega técnica
 - L13: ## Evidências
 - L17: ## Pendências
+
+## [docs/ETAPA-13-21-CHECKLIST-QUEUE-DIAGNOSTIC-PLANO.md](../docs/ETAPA-13-21-CHECKLIST-QUEUE-DIAGNOSTIC-PLANO.md)
+
+- L1: # 13.21 — diagnóstico da fila local (proposta, testes somente)
+- L6: - Flag independente Specialists:AnaAdvisory:LocalChecklist:QueueDiagnostic:Enabled (default-off; apenas true textual case-insensitive, capturada no startup; reload/revogação trava até novo processo). Não registrar mutações de fila, worker, gateway ou modelo. Reader separado IRacLocalChecklistQueueDiagnostic, somente leitura, com interface ReadAsync(ClaimsPrincipal, Func<bool> stillPermitted, CancellationToken), retorno RacLocalChecklistQueueDiagnosticSnapshot(Pending,Running,ExpiredRunning,ObservedUtc).
+- L9: - Testes HTTP sintéticos com tickets de test-only e reader fake: no SQL, nenhum login real, sem modelo, nenhum worker ou rede externa. RED esperado por ausência de contrato; não rodado nesta preparação. Futuro GREEN deve adicionar testes de integração descartável GUID após resolução ACL (contagens reais, concorrência/lock e revogação, schema ausente, cancelamento, 100/101 e nenhuma alteração em linhas). Não reaproveitar db RAC operacional.
+- L10: - Homologação externa/ACL/backup/worker/custódia continuam pendentes; diagnóstico não conclui 13.21.
+- L12: ## Evidencia tecnica isolada - 23/12/2026
+- L13: - RED PID8828: restore cache-only aprovado; compilacao falhou como previsto por 3 CS0246 de contrato ausente, exit 1.
+- L14: - GREEN PID22228 Release: 16/16, zero falhas e ignorados; 15 casos diagnosticos e uma regressao de autorizacao fallback. Duracao testes 1s, processo 36,18s, exit 0; cinco avisos preexistentes em outros testes.
+- L15: - Rota literal mapeada no Program, boundary no-store antes da autenticacao, DI registra exclusivamente gate. Mesmo flag true sem reader resulta 503 apos autorizacao. Nao existe implementacao concrete nem registro do reader. Os testes usam tickets sinteticos e read-only fake, nao acessam SQL; autenticacao real permanece responsavel pela sessao.
+- L17: - Pendente: ACL/schema, implementacao e testes descartaveis do reader e verificacao da sessao real na mesma transacao, backup/restore e homologacao. 13.21 permanece parcial.
 
 ## [docs/ETAPA-13-21-CHECKLIST-QUEUE-PLANO.md](../docs/ETAPA-13-21-CHECKLIST-QUEUE-PLANO.md)
 
@@ -2638,6 +2696,16 @@ Documentos: 413; registros extraidos: 4525.
 - L49: - Regressão final: build Debug, Homologation e Release exit 0, todos os 59 testes Node Web aprovados, zero falhas/cancelados/ignorados, NODE_EXIT=0, 202,957s, execução serial. Inclui 10 DOM Brain, proxy receipt novo e regressão de rotas/painéis existentes, University e Edge. Log stage15-receipt-web-regression-20261222.log.
 - L52: - Entrega técnica parcial 15.22/25, não homologação integral de 15. Não houve consulta de dados reais, captura de recibo operacional, Graphify, migration operacional, deploy, push ou operações financeiras. Captura continua endpoint explícito API, não habilitada pela Web.
 
+## [docs/ETAPA-16-01-02-LAB-CONTRAFACTUAL-PLANO.md](../docs/ETAPA-16-01-02-LAB-CONTRAFACTUAL-PLANO.md)
+
+- L1: # RAC 16.01–02 — synthetic counterfactual SHADOW laboratory
+- L4: ## Verified requirements and existing evidence
+- L9: ## Additive composed lab
+- L15: ## Tests prepared
+- L20: ## Isolated verification 2026-12-23
+- L22: - GREEN PID29072: CPU 9/16, free RAM 8817196/8803712 KiB, one other heavy process. Release filtered tests: 26 passed (7 new and 19 related), zero failures or skips, exit0. Two existing unrelated test warnings CS8620 and xUnit2031. Full combined regression is not part of this isolated increment.
+- L23: - Existing TraceSlice and RacBlockResampling reused unchanged; input/time commitment, paired group evidence, cash chain and no-trade comparator verified in synthetic fixtures. No DB, external source, runtime or order operation.
+
 ## [docs/ETAPA-16-03-08-COMPETENCIA-REVISAO-DECLARADA.md](../docs/ETAPA-16-03-08-COMPETENCIA-REVISAO-DECLARADA.md)
 
 - L1: # Stage 16.03-08: scoped competency review increment
@@ -2677,6 +2745,11 @@ Documentos: 413; registros extraidos: 4525.
 - L24: - 08.05-08.09 e 08.10-15: reproduzir evidencias, gates, resultados negativos, hipoteses rastreaveis e ciclo de pesquisa; o preflight detecta omissao, leakage e divergencia declarada, nao substitui os ensaios historicos nem validacao prospectiva.
 - L25: - 08.16.07/11/16/18/19: metricas e criterios auditaveis, privilegio minimo, segregacao/revisao independente, desempenho e conformidade; reusar o diagnostico Guardian, preservar os gates existentes.
 - L26: - 08.16.12/22/23: continuidade, veto independente, SQL/PAPER e aceite anterior a ativacao; representam criterios externos ao preflight. Nenhuma mudanca em hierarquia, delegacao, privilegios ou ambiente autorizada por este resultado.
+
+## [docs/ETAPA-16-13-17-REVISAO-DEPENDENCIAS-DECLARADAS.md](../docs/ETAPA-16-13-17-REVISAO-DEPENDENCIAS-DECLARADAS.md)
+
+- L1: # 16.13 / 16.17 - Revisao consultiva de dependencias declaradas
+- L9: - GREEN PID34328 Release filtrado (MasterDependencyChangeReviewTests, MasterDeclaredDependencyInventoryTests, MasterProjectGraphTests): 35/35 aprovados, seis novos e 29 regressao, zero falhas/ignorados, exit0. Testes 32s, total 57,54s. Dois warnings preexistentes nao relacionados (CS8620 e xUnit2031).
 
 ## [docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md](../docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md)
 
