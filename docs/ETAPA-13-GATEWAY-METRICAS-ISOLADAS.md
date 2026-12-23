@@ -1,0 +1,19 @@
+﻿# Etapa 13.19 / 13.22 - Instrumentacao do gateway local
+
+Baseline 88c4b67. Lacuna observada: Prometheus atual coleta self, blackbox HTTP/TCP e container metrics, nao ha MeterProvider/exporter .NET, endpoint app metrics ou instrumento de invocation gateway. Entrega parcial de codigo, sem dependencia adicional, porta, endpoint, coletor, publicacao de dashboard ou deploy. Meter BCL RAC.LocalOllamaGateway v1.0, observacao no unico boundary real GenerateAsync e GenerateChecklistSchemaAsync (nao em fixture/dash).
+
+- Counter rac.local_gateway.attempts: uma medida 1 por invocacao terminal, inclusive cancelamento previo, deny, busy ou falha.
+- Histogram rac.local_gateway.duration: duracao ms do core (Stopwatch); erro inesperado medido por wrapper sem alterar propagacao.
+- Counters rac.local_gateway.input_tokens/output_tokens: apenas resposta SUCCESS cujas contagens passaram o gateway, nunca resposta parcial/invalida.
+- Counter rac.local_gateway.external_tokens: medida zero do contrato local-only, sem fallback. Nao atesta egress do processo Ollama ou cobranca/conta externa.
+- Labels unicos protocol (generic/checklist) e outcome (success,cancelled,model_denied,prompt_denied,busy,model_unverified,invalid_response,timeout,unavailable,unexpected_error). Cardinalidade fixa; sem modelo/endpoint/hash/texto/IDs/credenciais/prompt/PII ou mensagens de erro. Nao altera contrato de resposta, wire format, deadline, concorrencia, autorizacoes ou comportamento de falha fechada. Emissao best-effort protege de excecoes de listeners e criacao de instrumentos; listener sincrono externo nao deve bloquear a thread, nenhum registrado neste incremento.
+
+TDD: RED 3/3 falharam sem instrumentos (testes executados apos restore cache, build capaz de executar; avisos xUnit dos novos asserts ajustados sem alterar regras). Guard impediu primeira tentativa GREEN antes do build por 2 processos heavy, 1 desconhecido. Nova janela CPU69/22%, RAM11720088/11691980 KiB, zero heavy; GREEN Release 71/71 aprovados, exit0, sem erros, dois avisos preexistentes em testes UniversityFormationDemand e InstrumentCatalogArchive, nenhum aviso novo. Fixtures locais HTTP e MeterListener, sem Ollama real. Prometheus/Grafana/Loki/Tempo/OpenTelemetry deployment e coleta real continuam pendentes; 13.19/13.22 nao homologadas integralmente. Nenhuma alegacao de percentual global ou encerramento das 25 entregas.
+
+
+## Evidencia e revisao
+
+- Fixtures medem invocacoes reais no gateway generico e checklist nativo: 10 medidas para 2 sucessos, 1 attempt/duration/input/output/external por protocolo, contagens 3/1 tokens validados, external zero, quatro chamadas HTTP loopback (tags e generate por invocacao).
+- Oito resultados negativos: CANCELLED, MODEL_DENIED, PROMPT_DENIED (zero sockets), INVALID_RESPONSE (sem contagem de tokens nao confiaveis), MODEL_UNVERIFIED, BUSY, TIMEOUT, UNAVAILABLE (redirect sem destino acessado); 24 medidas terminal count+elapsed+external0, nenhuma contagem token local. Todos labels fixos conforme contrato, sem fixture text/model/digest.
+- MeterListener hostil lanca excecao durante medicao, callback realmente acionado, gateway ainda retorna SUCCESS e flags execution/trading false. Instrumentos isolados de retorno e erro. Regressao inclui RacLocalOllamaGatewayTests, RacLocalAdvisoryServiceTests e RacAnaLocalChecklistHttpTests. Nenhuma inferencia real ou rede externa.
+- Review: todas as chamadas publicas/generic e internas/schema convergem no wrapper unico; GenerateCoreAsync inalterado, sem mudar wire schema/limites/single-flight, sem chamadas adicionais, sem dado de entrada em tags. Instrumentacao de gateway nao equivale a verificacao independente de qualidade; SUCCESS do transporte nao significa checklist validado pelo servico consultivo. Falha de collector pode perder medicao, mas nao promover autorizacao. Sem exportador, a coleta operacional de metricas permanece pendente.

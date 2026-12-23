@@ -1,4 +1,6 @@
-﻿using System.Net;
+﻿using System.Collections.Concurrent;
+using System.Diagnostics.Metrics;
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using RAC.Infrastructure;
@@ -156,6 +158,167 @@ public sealed class RacLocalOllamaGatewayTests
         Assert.Equal("TIMEOUT", (await first).Status);
         Assert.Single(server.Requests);
     }
+
+    [Fact]
+    public async Task MetricsObserveActualGenericAndChecklistInvocationsExactlyOnce()
+    {
+        using var capture = new GatewayMetricCapture();
+        await using var server = new FakeServer(Tags, Answer, Tags, Answer);
+        using var gateway = Gateway(server.Endpoint);
+        var generic = await gateway.GenerateAsync(Model, "private-fixture-generic");
+        var checklist = await gateway.GenerateChecklistSchemaAsync(Model, "private-fixture-checklist", CancellationToken.None);
+        Assert.Equal("SUCCESS", generic.Status);
+        Assert.Equal("SUCCESS", checklist.Status);
+        Assert.False(generic.ExecutionAuthorized);
+        Assert.False(checklist.TradingAuthorized);
+        await server.Completion;
+        Assert.Equal(4, server.Requests.Count);
+        var metrics = capture.Read();
+        foreach (var protocol in new[] { "generic", "checklist" })
+        {
+            Assert.Single(metrics, x => x.Name == "rac.local_gateway.attempts" && x.Protocol == protocol && x.Outcome == "success");
+            Assert.Single(metrics, x => x.Name == "rac.local_gateway.duration" && x.Protocol == protocol && x.Value >= 0);
+            Assert.Equal(3d, Assert.Single(metrics, x => x.Name == "rac.local_gateway.input_tokens" && x.Protocol == protocol).Value);
+            Assert.Equal(1d, Assert.Single(metrics, x => x.Name == "rac.local_gateway.output_tokens" && x.Protocol == protocol).Value);
+            Assert.Equal(0d, Assert.Single(metrics, x => x.Name == "rac.local_gateway.external_tokens" && x.Protocol == protocol).Value);
+        }
+        Assert.Equal(10, metrics.Length);
+        AssertSafeTags(metrics);
+    }
+
+    [Fact]
+    public async Task MetricsObserveDeniedInvalidBusyAndTimeoutWithoutCountingUnverifiedTokens()
+    {
+        using var capture = new GatewayMetricCapture();
+        await using (var unused = new FakeServer())
+        using (var gateway = Gateway(unused.Endpoint))
+        {
+            using var cancelled = new CancellationTokenSource();
+            cancelled.Cancel();
+            Assert.Equal("CANCELLED", (await gateway.GenerateAsync(Model, "private-fixture", cancelled.Token)).Status);
+            Assert.Equal("MODEL_DENIED", (await gateway.GenerateAsync("private-model:1", "private-fixture")).Status);
+            Assert.Equal("PROMPT_DENIED", (await gateway.GenerateAsync(Model, " ")).Status);
+            Assert.Empty(unused.Requests);
+        }
+        await using (var invalid = new FakeServer(Tags, "{\"model\":\"private-model:1\",\"response\":\"private-answer\",\"done\":true,\"prompt_eval_count\":999999,\"eval_count\":777777}"))
+        using (var gateway = Gateway(invalid.Endpoint))
+        {
+            Assert.Equal("INVALID_RESPONSE", (await gateway.GenerateChecklistSchemaAsync(Model, "private-fixture", CancellationToken.None)).Status);
+        }
+        await using (var unverified = new FakeServer("{\"models\":[]}"))
+        using (var gateway = Gateway(unverified.Endpoint))
+        {
+            Assert.Equal("MODEL_UNVERIFIED", (await gateway.GenerateAsync(Model, "private-fixture")).Status);
+            await unverified.Completion;
+            Assert.Single(unverified.Requests);
+        }
+        await using (var stalled = new FakeServer("stall"))
+        using (var gateway = Gateway(stalled.Endpoint, TimeSpan.FromMilliseconds(500)))
+        {
+            var first = gateway.GenerateAsync(Model, "private-fixture");
+            await stalled.Accepted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal("BUSY", (await gateway.GenerateAsync(Model, "private-fixture")).Status);
+            Assert.Equal("TIMEOUT", (await first).Status);
+            Assert.Single(stalled.Requests);
+        }
+        await using (var destination = new FakeServer())
+        await using (var redirect = new FakeServer("redirect:" + destination.Endpoint))
+        using (var gateway = Gateway(redirect.Endpoint))
+        {
+            Assert.Equal("UNAVAILABLE", (await gateway.GenerateAsync(Model, "private-fixture")).Status);
+            await redirect.Completion;
+            Assert.Empty(destination.Requests);
+            Assert.False(destination.HasPendingConnection);
+        }
+        var metrics = capture.Read();
+        var outcomes = metrics.Where(x => x.Name == "rac.local_gateway.attempts").Select(x => x.Outcome).Order(StringComparer.Ordinal);
+        Assert.Equal(new[] {"busy", "cancelled", "invalid_response", "model_denied", "model_unverified", "prompt_denied", "timeout", "unavailable"}, outcomes);
+        Assert.Equal(8, metrics.Count(x => x.Name == "rac.local_gateway.duration"));
+        Assert.Equal(8, metrics.Count(x => x.Name == "rac.local_gateway.external_tokens" && x.Value == 0));
+        Assert.DoesNotContain(metrics, x => x.Name is "rac.local_gateway.input_tokens" or "rac.local_gateway.output_tokens");
+        Assert.Equal(24, metrics.Length);
+        AssertSafeTags(metrics);
+    }
+
+    [Fact]
+    public async Task ThrowingMetricListenerCannotChangeGatewayOutcomeOrAuthorization()
+    {
+        using var capture = new GatewayMetricCapture(throwOnMeasurement: true);
+        await using var server = new FakeServer(Tags, Answer);
+        using var gateway = Gateway(server.Endpoint);
+        var result = await gateway.GenerateAsync(Model, "private-fixture");
+        Assert.Equal("SUCCESS", result.Status);
+        Assert.False(result.ExecutionAuthorized);
+        Assert.False(result.TradingAuthorized);
+        Assert.True(capture.Attempts > 0, "collector was actually called");
+    }
+
+    private static void AssertSafeTags(GatewayMeasurement[] metrics)
+    {
+        var allowed = new HashSet<string>(StringComparer.Ordinal) { "success", "cancelled", "model_denied", "prompt_denied",
+            "busy", "model_unverified", "invalid_response", "timeout", "unavailable", "unexpected_error" };
+        foreach (var metric in metrics)
+        {
+            Assert.Equal(new[] { "outcome", "protocol" }, metric.Tags.Select(x => x.Key).Order(StringComparer.Ordinal));
+            Assert.Contains(metric.Protocol, new[] { "generic", "checklist" });
+            Assert.Contains(metric.Outcome, allowed);
+            Assert.All(metric.Tags, tag =>
+            {
+                Assert.IsType<string>(tag.Value);
+                Assert.DoesNotContain("private", (string)tag.Value!, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain(Model, (string)tag.Value!, StringComparison.Ordinal);
+                Assert.DoesNotContain(Digest, (string)tag.Value!, StringComparison.Ordinal);
+            });
+        }
+    }
+
+    private sealed record GatewayMeasurement(string Name, double Value, KeyValuePair<string,object?>[] Tags)
+    {
+        public string Protocol => (string)Tags.Single(x => x.Key == "protocol").Value!;
+        public string Outcome => (string)Tags.Single(x => x.Key == "outcome").Value!;
+    }
+
+    private sealed class GatewayMetricCapture : IDisposable
+    {
+        private static readonly AsyncLocal<object?> Scope = new();
+        private readonly object marker = new();
+        private readonly object? prior;
+        private readonly MeterListener listener = new();
+        private readonly ConcurrentQueue<GatewayMeasurement> measurements = new();
+        private readonly bool throwOnMeasurement;
+        private int attempts;
+        public int Attempts => Volatile.Read(ref attempts);
+
+        public GatewayMetricCapture(bool throwOnMeasurement = false)
+        {
+            this.throwOnMeasurement = throwOnMeasurement;
+            prior = Scope.Value;
+            Scope.Value = marker;
+            listener.InstrumentPublished = (instrument, source) =>
+            {
+                if (instrument.Meter.Name == "RAC.LocalOllamaGateway") source.EnableMeasurementEvents(instrument);
+            };
+            listener.SetMeasurementEventCallback<long>((instrument, value, tags, _) => Record(instrument, value, tags));
+            listener.SetMeasurementEventCallback<double>((instrument, value, tags, _) => Record(instrument, value, tags));
+            listener.Start();
+        }
+
+        private void Record(Instrument instrument, double value, ReadOnlySpan<KeyValuePair<string,object?>> tags)
+        {
+            if (!ReferenceEquals(Scope.Value, marker)) return;
+            Interlocked.Increment(ref attempts);
+            if (throwOnMeasurement) throw new InvalidOperationException("synthetic collector failure");
+            measurements.Enqueue(new(instrument.Name, value, tags.ToArray()));
+        }
+
+        public GatewayMeasurement[] Read() => measurements.ToArray();
+        public void Dispose()
+        {
+            listener.Dispose();
+            Scope.Value = prior;
+        }
+    }
+
 
     private static RacLocalOllamaGateway Gateway(string endpoint, TimeSpan? timeout = null) =>
         new(endpoint, new Dictionary<string, string> { [Model] = Digest }, timeout ?? TimeSpan.FromSeconds(5), 512, 64);

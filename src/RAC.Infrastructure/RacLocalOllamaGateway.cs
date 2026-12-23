@@ -110,12 +110,37 @@ public sealed class RacLocalOllamaGateway : IDisposable
         model is not null && models.TryGetValue(model, out var digest) ? digest : null;
 
     public Task<Result> GenerateAsync(string model, string prompt, CancellationToken cancellationToken = default)
-        => GenerateCoreAsync(model, prompt, checklistSchema: false, cancellationToken);
+        => GenerateObservedAsync(model, prompt, checklistSchema: false, cancellationToken);
 
     // Fixed protocol only for the internal consultative checklist consumer.
     // The public generic path never accepts a caller-specified format or schema.
     internal Task<Result> GenerateChecklistSchemaAsync(string model, string prompt, CancellationToken cancellationToken)
-        => GenerateCoreAsync(model, prompt, checklistSchema: true, cancellationToken);
+        => GenerateObservedAsync(model, prompt, checklistSchema: true, cancellationToken);
+
+    // Instrument the single actual invocation boundary, not a dashboard fixture.
+    // All early deny/busy/cancel returns and unhandled failures retain their existing semantics.
+    private async Task<Result> GenerateObservedAsync(string model, string prompt, bool checklistSchema,
+        CancellationToken cancellationToken)
+    {
+        var elapsed = Stopwatch.StartNew();
+        Result? result = null;
+        try
+        {
+            result = await GenerateCoreAsync(model, prompt, checklistSchema, cancellationToken);
+            return result;
+        }
+        finally
+        {
+            // Also guard static instrument creation. Metrics are advisory, never
+            // part of the local-only security, token validation or execution decision.
+            try
+            {
+                RacLocalGatewayMetrics.Record(checklistSchema, result?.Status, result?.Duration ?? elapsed.Elapsed,
+                    result?.PromptTokens, result?.OutputTokens);
+            }
+            catch { }
+        }
+    }
 
     private async Task<Result> GenerateCoreAsync(string model, string prompt, bool checklistSchema,
         CancellationToken cancellationToken)
