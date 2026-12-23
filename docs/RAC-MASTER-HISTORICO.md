@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 346; registros extraidos: 4071.
+Documentos: 347; registros extraidos: 4077.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1839,6 +1839,15 @@ Documentos: 346; registros extraidos: 4071.
 - L22: ## Medicao diagnostica - 23/12/2026 08:13 (UTC-04)
 - L24: - Processo 26136: CPU 16/19%, RAM 8,41 GiB, sem build ativo, pins e listener loopback conferidos, zero modelo previamente residente. Carga vazia concluiu em 5691 ms com done_reason=load, resposta vazia e /ps confirmou contexto 1024 e digest fixado.
 - L25: - Tres gates ZERO_SOCKET aprovados; unica inferencia sintetica GATEWAY=SUCCESS em 5657 ms, LOCAL_RESPONSE_REJECTED, REJECTION_REASON=MalformedJson, NO_ACCEPTED_CHECKLIST, SMOKE_EXIT=3. Sem receipt, foco parcial, texto bruto, autoridade ou retry. O diagnostico identifica a categoria de falha JSON/profundidade, nao a causa sintatica especifica.
+
+## [docs/ETAPA-13-LOCAL-CHECKLIST-JSON-MODE.md](../docs/ETAPA-13-LOCAL-CHECKLIST-JSON-MODE.md)
+
+- L1: # Etapa 13 - modo JSON nativo do checklist consultivo
+- L5: ## Contrato e desenho
+- L11: ## Testes planejados antes de implementar
+- L15: ## Evidencia offline executada
+- L18: - GREEN CPU13/19 RAM7403244/7527236 KiB, Release -m:2, 81/81 aprovados, zero falhas/skip, suite serial9.0691s, dotnet exit0. Filtros RacLocalAdvisoryServiceTests, RacLocalOllamaGatewayTests, RacAnaLocalChecklistHttpTests, MasterArchitectureGuardTests. Avisos preexistentes CS8620 University e xUnit2031 Archive, nenhum novo. Log stage13-json-mode-green.log.
+- L20: - CLI offline CPU17/9 RAM8743096/8778348 KiB, cache restore0, Release build0 sem avisos/erros, default disabled exit2 e verify-gates original e pequeno exit0 (6/6 ZERO_SOCKET), log stage13-json-mode-cli-offline.log. Nenhuma chamada ao modelo, POST real, pull/carga/config/ordem/implante. O teste de HTTP400 usa apenas servidor sintetico local de fixture.
 
 ## [docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md](../docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md)
 
