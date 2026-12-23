@@ -15,7 +15,7 @@ public sealed class MasterArchitectureGuardTests
     private const string LocalSmoke = "tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj";
     private const string FullRecovery = "tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj";
     private static readonly string[] Known = [Domain, Application, Infrastructure, Api, Web, History, Tests,
-        Master, LocalSmoke, FullRecovery, "tools/RAC.AdminSetup/RAC.AdminSetup.csproj", "tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
+        Master, LocalSmoke, FullRecovery, "tools/RAC.RuntimeUpgradePlan/RAC.RuntimeUpgradePlan.csproj", "tools/RAC.AdminSetup/RAC.AdminSetup.csproj", "tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
         "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj", "tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
 
     private sealed class Fixture : IDisposable

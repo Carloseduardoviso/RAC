@@ -30,6 +30,7 @@ public static class MasterArchitectureGuard
         [Master] = [],
         ["tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj"] = [Infrastructure],
         ["tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj"] = [Infrastructure],
+        ["tools/RAC.RuntimeUpgradePlan/RAC.RuntimeUpgradePlan.csproj"] = [Infrastructure],
         ["tools/RAC.AdminSetup/RAC.AdminSetup.csproj"] = [Domain, Application, Infrastructure],
         ["tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj"] = [Domain, Application, Infrastructure],
         ["tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj"] = [Domain, Application, Infrastructure],
