@@ -1,0 +1,7 @@
+# 02.17 - Ensaio da copia do backup natural para upgrade 58
+
+23/12/2026. Backup cifrado natural 02:00, 55.730.240 bytes, SHA-256 66211AA28D1E3108FCB09022828149ADAB533F5189D6592ABE15058B9657DAC6 conferido com sidecar, scheduler e HMAC/AES. Escopo autorizado: copiar para ambiente descartavel e aplicar somente nove migracoes 49 a 58 e perfil v2; SQL original e dados em uso fora do escopo.
+
+Primeiro preflight orquestracao (PID31264 exit3) bloqueou antes de criar qualquer recurso. Corrigidos pin raw do modulo no worktree (line endings equivalentes e blob Git igual) e acesso a Health opcional dos containers. Guardas offline 26/26. Ensaio PID32628: preflight aprovado, container SQL-only GUID 4e587aa64ec64ddcb48a456b1f39ae7d, sem rede ou porta, CPU2/RAM3GiB/volume proprio, motor iniciou. O sqlcmd local teve timeout de conexao antes de autenticacao; readiness esgotada, exit3. Nenhuma copia/protecao/decriptacao/restauracao real ou SQL de migracao iniciada. Limpeza integral e SHA original conferidos, nove IDs/imagens/start/health e flags false preservados. Nenhum dado em uso alterado.
+
+Alternativa: instancia LocalDB 17 privada nomeada por GUID, nunca MSSQLLocalDB existente. A compatibilidade real do backup precisa ser verificada com metadados e checksum em ambiente privado antes de RESTORE MOVE. O ensaio 49-58 em fixture sintetica continua aprovado; copia real e homologacao operacional ainda nao comprovadas.

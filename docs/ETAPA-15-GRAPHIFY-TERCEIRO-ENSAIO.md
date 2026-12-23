@@ -1,0 +1,5 @@
+# 15.02 - Graphify terceiro ensaio e diagnostico especifico
+
+23/12/2026: execucao unica autorizada com harness SHA66DF370844873A4EFFBD2EE4C88D1572C443BE64873C53B7A83F71F7A1DA6DAE (python -m graphify e caminho /work/out/graphify-out/graph.json corrigidos). Mesma imagem e wheels fixados, CPU/RAM e UID/artefatos, sem rede, sem arquivos RAC e sem credenciais. Container 7f07387392fff6eb070e5905189d073731fbb02db3939e5f5c0a9cafec217a22; pip offline/check/version passaram, extract falhou em categoria graphify_extract_MODULE_IMPORT, detect marker true, AST/write false, exit1, OOM=false, 6,25s, limpeza integral.
+
+Auditoria ZIP/AST estatica: 92 modulos, 54 alcançaveis/112 imports incondicionais revisados, sem ausencia declarada comprovada. Binding tree_sitter CP314 Linux x64 ELF, DT_NEEDED libc/pthread, requer glibc ate2.17; causa import ainda nao comprovada, possivel restricao de mapeamento/native loader. Novo harness diagnostico apenas para cinco imports fixos, mount ST_NOEXEC e ABI, 32 verificacoes estaticas aprovadas, sem extracao, sem execucao. Aguarda nova autorizacao, nao confere homologacao.

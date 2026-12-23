@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 368; registros extraidos: 4223.
+Documentos: 372; registros extraidos: 4233.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -53,6 +53,10 @@ Documentos: 368; registros extraidos: 4223.
 - L22: - foundation-simulator.trx: 15 aprovados, zero falhas; SHA256 3D9071AC4A5E84FD2EEAEF3E5E1D600C6D1685CA1433414BABFA07725542C2B7
 - L23: - Frontend: 33 testes, 31 aprovados, 2 ignorados, zero falhas; exit 0.
 - L25: - Checklist tecnico de revisao concluido (14/14). Escopo historico original numerado nao recuperado; aceite independente, testes ignorados e homologacao integral permanecem abertos. Sem operacoes reais.
+
+## [docs/ETAPA-02-17-ENSAIO-COPIA-BACKUP-58.md](../docs/ETAPA-02-17-ENSAIO-COPIA-BACKUP-58.md)
+
+- L1: # 02.17 - Ensaio da copia do backup natural para upgrade 58
 
 ## [docs/ETAPA-02-17-ENTREGA-ALERTA-SINTETICA.md](../docs/ETAPA-02-17-ENTREGA-ALERTA-SINTETICA.md)
 
@@ -471,6 +475,10 @@ Documentos: 368; registros extraidos: 4223.
 - L12: ## Limites da homologacao
 - L15: - Endpoint de publicacao depende de servico opcional. Revisao local em 2026-12-19: quando o publicador ou monitor nao esta registrado, requisicao autorizada e valida retorna HTTP 503; acesso anonimo retorna 401 e usuario sem papel retorna 403. Testes HTTP e de registro focados: 13 aprovados. Implantacao e homologacao operacional permanecem pendentes.
 - L18: ## Etapa 07 - selecao dinamica em pesquisa
+
+## [docs/ETAPA-07-11-13-REGRESSAO-INTEGRADA.md](../docs/ETAPA-07-11-13-REGRESSAO-INTEGRADA.md)
+
+- L1: # Regressao integrada 07.20, 11.02 e 13 (23/12/2026)
 
 ## [docs/ETAPA-07-20-HARDENING-COBERTURA.md](../docs/ETAPA-07-20-HARDENING-COBERTURA.md)
 
@@ -1720,6 +1728,16 @@ Documentos: 368; registros extraidos: 4223.
 - L19: - A leitura real anterior permaneceu REJECTED sem causa determinada. Nenhuma nova leitura foi executada, nenhum registro/CSV/PII foi coletado, nenhum DB/DI/operacao. Nova consulta unica requer autorizacao separada e somente diagnostico agregado. Homologacao CVM segue pendente.
 - L21: ## Consulta diagnostica autorizada - 2026-12-23 09:28 UTC-04
 
+## [docs/ETAPA-11-02-CVM-IDEMPOTENCIA-EXATA.md](../docs/ETAPA-11-02-CVM-IDEMPOTENCIA-EXATA.md)
+
+- L1: # Etapa 11.02/11.07 - idempotencia exata CVM autorizada
+- L5: ## Desenho e contrato
+- L11: ## TDD preparado
+- L15: ## Evidencia tecnica offline
+- L17: - RED CPU45/26 RAM9633588/9704764 KiB, restore cache0, Release -m:2 serial, 11/11 novos testes falharam com a politica anterior de rejeitar a primeira repeticao exata, dotnet exit1, suite6.1537s. Log stage11-cvm-exact-idempotence-red.log.
+- L18: - GREEN CPU22/20 RAM9676876/9662180 KiB, Release -m:2 serial, 91/92 aprovados, 1 skip live real opt-in ausente, zero falhas, dotnet exit0 suite3.9354s. Inclui 11 novos casos e 1 nova projecao, atualizacao de 2 antigas variantes de rejeicao exata para regra aprovada, 79 demais regressoes. Avisos anteriores CS8620 University e xUnit2031 Archive. Log stage11-cvm-exact-idempotence-green.log.
+- L21: - Binarios de teste Release isolados: RAC.Tests.dll SHA256 22622D5C0B7B6DCF894EFAE7C68003D8FAE351300069BFF56FF9562AF2EAE757; RAC.Infrastructure.dll SHA256 EF52511612B2406248DFBFA3CFEDE2F5045E559090327E3F7B3925A42076B7C1. Nenhum binario no Git. Uma futura leitura especificamente autorizada podera comprovar a fonte, mas o ultimo resultado real continua REJECTED/DuplicateExact. Nenhuma nova GET neste incremento, nenhuma homologacao declarada.
+
 ## [docs/ETAPA-11-02-CVM-METADADOS-CADASTRAIS.md](../docs/ETAPA-11-02-CVM-METADADOS-CADASTRAIS.md)
 
 - L1: # Etapa 11.02/11.07 - evidencias cadastrais CVM (incremento isolado)
@@ -2185,6 +2203,10 @@ Documentos: 368; registros extraidos: 4223.
 ## [docs/ETAPA-15-GRAPHIFY-REENSAIO-OFFLINE.md](../docs/ETAPA-15-GRAPHIFY-REENSAIO-OFFLINE.md)
 
 - L1: # 15.02 - Graphify corrigido: reensaio offline
+
+## [docs/ETAPA-15-GRAPHIFY-TERCEIRO-ENSAIO.md](../docs/ETAPA-15-GRAPHIFY-TERCEIRO-ENSAIO.md)
+
+- L1: # 15.02 - Graphify terceiro ensaio e diagnostico especifico
 
 ## [docs/ETAPA-15-INDICE-TECNICO-PROJETOS.md](../docs/ETAPA-15-INDICE-TECNICO-PROJETOS.md)
 
