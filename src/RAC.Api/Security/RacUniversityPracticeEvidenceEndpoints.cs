@@ -14,7 +14,7 @@ internal static partial class RacUniversityCurriculumEndpoints
 {
     private const string PracticePath="/api/admin/university/practice-evidence";
     private const string AssessmentMigration="20261222184309_OrganizationTrainingAssessmentAudit";
-    private const int MaxPracticeDeclarations=100;
+    private const int MaxPracticeDeclarations=RacOrganizationTrainingAssessmentStore.MaxDeclarationsPerPlan;
     private const int MaxPracticeRawTargetLength=240;
     private static readonly Regex CanonicalPracticeTarget=new(
         @"\A/api/admin/university/practice-evidence\?memberId=([a-z0-9][a-z0-9_-]{0,79})&moduleId=([A-Z][A-Z0-9_]{0,79})\z",

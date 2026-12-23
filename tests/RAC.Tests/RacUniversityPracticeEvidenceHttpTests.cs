@@ -314,4 +314,181 @@ public sealed class RacUniversityPracticeEvidenceHttpTests
             await Expect(owner,Request,HttpStatusCode.Unauthorized);
         }
     }
+
+    private const string Intake="/api/admin/university/practice-declarations";
+    private static string Payload(string member="daniel",string? planId=null,string module="SECURITY_AND_SCOPE",
+        bool passed=true,string? digest=null,string? observed=null,bool ack=true)
+    {
+        planId??=RacOrganizationTrainingPolicy.Create("daniel","MARKET_DISCOVERY").PlanId;
+        return JsonSerializer.Serialize(new{memberId=member,planId,captureAcknowledged=ack,
+            observations=new[]{new{moduleId=module,evidenceSha256=digest??new string('A',64),passed,
+                observedUtc=observed??DateTimeOffset.UtcNow.AddMinutes(-1).UtcDateTime.ToString("O")}}});
+    }
+    private static async Task<string> Post(HttpClient client,string body,HttpStatusCode status,string target=Intake)
+    {
+        using var content=new StringContent(body,System.Text.Encoding.UTF8,"application/json");
+        using var response=await client.PostAsync(target,content);
+        Assert.Equal(status,response.StatusCode);Assert.True(response.Headers.CacheControl?.NoStore);
+        var json=await response.Content.ReadAsStringAsync();
+        if(status!=HttpStatusCode.OK)Assert.True(string.IsNullOrWhiteSpace(json));
+        return json;
+    }
+    private static (string Hash,bool Created) Receipt(string json,string assessmentStatus)
+    {
+        using var doc=JsonDocument.Parse(json);var root=doc.RootElement;
+        Assert.Equal(new[]{"activationAuthorized","assessmentSha256","assessmentStatus","certificationAuthorized","created",
+            "originVerified","practiceVerified","tradingAuthorized","verificationStatus"},
+            root.EnumerateObject().Select(x=>x.Name).OrderBy(x=>x,StringComparer.Ordinal).ToArray());
+        Assert.Equal(assessmentStatus,root.GetProperty("assessmentStatus").GetString());
+        Assert.Equal("DECLARED_UNVERIFIED",root.GetProperty("verificationStatus").GetString());
+        foreach(var flag in new[]{"originVerified","practiceVerified","certificationAuthorized","activationAuthorized","tradingAuthorized"})
+            Assert.False(root.GetProperty(flag).GetBoolean());
+        return(root.GetProperty("assessmentSha256").GetString()!,root.GetProperty("created").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Intake_reviewer_authentication_idempotency_and_owner_readback_without_authority()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=await Fixture.CreateAsync();var body=Payload();
+        using(var anon=f.Client())await Post(anon,body,HttpStatusCode.Unauthorized);
+        using(var op=await f.LoginAsync(RacRoles.Operator))await Post(op,body,HttpStatusCode.Forbidden);
+        using var reviewer=await f.LoginAsync(RacRoles.RiskReviewer);
+        var first=Receipt(await Post(reviewer,body,HttpStatusCode.OK),"TRAINING_INCOMPLETE");
+        Assert.True(first.Created);
+        var repeat=Receipt(await Post(reviewer,body,HttpStatusCode.OK),"TRAINING_INCOMPLETE");
+        Assert.False(repeat.Created);Assert.Equal(first.Hash,repeat.Hash);
+        await Expect(reviewer,Request,HttpStatusCode.Forbidden);
+        using var owner=await f.LoginAsync(RacRoles.Administrator);
+        var negative=Receipt(await Post(owner,Payload(passed:false,digest:new string('B',64)),HttpStatusCode.OK),"RETRAINING_REQUIRED");
+        Assert.True(negative.Created);
+        await AssertReport(owner,f,Selected,"MARKET_DISCOVERY",Module,2,2,1,1,"MIXED_DECLARATIONS",true);
+        await using var db=f.Context();
+        var rows=await db.OrganizationTrainingAssessments.AsNoTracking().ToArrayAsync();
+        Assert.Equal(2,rows.Length);Assert.Contains(rows,x=>x.SubmittedById==f.ReviewerId);Assert.Contains(rows,x=>x.SubmittedById==f.OwnerId);
+        Assert.All(rows,x=>Assert.Equal("DECLARED_UNVERIFIED",x.VerificationStatus));
+        Assert.Equal(21,await db.OrganizationMembers.CountAsync());Assert.Equal(21,await db.OrganizationLifecycle.CountAsync());
+        Assert.Empty(await db.AgentCredentials.ToListAsync());Assert.Empty(await db.AgentTasks.ToListAsync());
+        Assert.Empty(await db.Orders.ToListAsync());Assert.Empty(await db.TestnetOrders.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Intake_rejects_ambiguous_body_stale_plan_and_no_ack_or_csrf()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=await Fixture.CreateAsync();using var reviewer=await f.LoginAsync(RacRoles.RiskReviewer);
+        var valid=Payload();
+        reviewer.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
+        await Post(reviewer,valid,HttpStatusCode.Forbidden);
+        reviewer.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader,"1");
+        foreach(var invalid in new[]{Payload(ack:false),Payload(member:"Daniel"),Payload(digest:new string('a',64)),
+            Payload(observed:"2026-01-01"),valid.Replace("\"captureAcknowledged\":true","\"captureAcknowledged\":true,\"captureAcknowledged\":true"),
+            valid.Replace("\"passed\":true","\"passed\":true,\"passed\":false"),valid.Insert(1,"\"actorId\":\"private\","),
+            valid.Replace("\"passed\":true","\"passed\":\"true\""),new string('x',8193)})
+            await Post(reviewer,invalid,HttpStatusCode.BadRequest);
+        await Post(reviewer,valid,HttpStatusCode.BadRequest,Intake+"?memberId=daniel");
+        await Post(reviewer,Payload(planId:new string('F',64)),HttpStatusCode.Forbidden);
+        await Post(reviewer,Payload(member:"virtual-missing"),HttpStatusCode.Forbidden);
+        await Post(reviewer,Payload(module:"ALIEN_MODULE"),HttpStatusCode.BadRequest);
+        await Post(reviewer,Payload(observed:DateTimeOffset.UtcNow.AddMinutes(10).UtcDateTime.ToString("O")),HttpStatusCode.BadRequest);
+        await using var db=f.Context();Assert.Empty(await db.OrganizationTrainingAssessments.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Intake_revoked_session_and_schema_or_corruption_fail_closed()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using(var f=await Fixture.CreateAsync(assessment:false))
+        using(var reviewer=await f.LoginAsync(RacRoles.RiskReviewer))
+            await Post(reviewer,Payload(),HttpStatusCode.ServiceUnavailable);
+        await using var fixture=await Fixture.CreateAsync();using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        await using(var db=fixture.Context())
+        {
+            var row=fixture.CanonicalRow(Selected,"MARKET_DISCOVERY",1);row.EvidenceJson="INVALID_FIXTURE";
+            db.OrganizationTrainingAssessments.Add(row);await db.SaveChangesAsync();
+        }
+        await Post(owner,Payload(),HttpStatusCode.ServiceUnavailable);
+        await using(var db=fixture.Context())
+            await db.UserSessions.Where(x=>x.UserId==fixture.OwnerId).ExecuteDeleteAsync();
+        await Post(owner,Payload(),HttpStatusCode.Unauthorized);
+        await using var check=fixture.Context();Assert.Equal(1,await check.OrganizationTrainingAssessments.CountAsync());
+    }
+
+    [Fact]
+    public async Task Intake_current_plan_cap_preserves_idempotent_retry_and_prevents_overflow()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=await Fixture.CreateAsync();using var reviewer=await f.LoginAsync(RacRoles.RiskReviewer);
+        var valid=Payload();var first=Receipt(await Post(reviewer,valid,HttpStatusCode.OK),"TRAINING_INCOMPLETE");
+        await using(var db=f.Context())
+        {
+            for(int i=0;i<99;i++)db.OrganizationTrainingAssessments.Add(f.CanonicalRow(Selected,"MARKET_DISCOVERY",100+i));
+            await db.SaveChangesAsync();
+        }
+        var replay=Receipt(await Post(reviewer,valid,HttpStatusCode.OK),"TRAINING_INCOMPLETE");
+        Assert.False(replay.Created);Assert.Equal(first.Hash,replay.Hash);
+        await Post(reviewer,Payload(digest:new string('C',64)),HttpStatusCode.ServiceUnavailable);
+        await using var check=f.Context();Assert.Equal(100,await check.OrganizationTrainingAssessments.CountAsync());
+    }
+
+    [Fact]
+    public async Task Intake_self_reviewer_identity_denied_without_write()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=await Fixture.CreateAsync();
+        await using(var db=f.Context())
+        {
+            var user=await db.Users.SingleAsync(x=>x.Id==f.ReviewerId);
+            user.UserName=Selected;user.NormalizedUserName=Selected.ToUpperInvariant();await db.SaveChangesAsync();
+        }
+        using var self=await f.LoginAsync(Selected);
+        await Post(self,Payload(),HttpStatusCode.Forbidden);
+        await using var check=f.Context();Assert.Empty(await check.OrganizationTrainingAssessments.ToListAsync());
+    }
+
+    private sealed class ExpiringClock(DateTimeOffset first,DateTimeOffset expired):TimeProvider
+    {
+        private int reads;
+        public override DateTimeOffset GetUtcNow()=>Interlocked.Increment(ref reads)<=2?first:expired;
+    }
+
+    [Fact]
+    public async Task Intake_transaction_rechecks_session_and_rolls_back_after_save_if_expired()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=await Fixture.CreateAsync();using var reviewer=await f.LoginAsync(RacRoles.RiskReviewer);
+        var now=DateTimeOffset.UtcNow;
+        ClaimsPrincipal principal;
+        DateTimeOffset expires;
+        await using(var db=f.Context())
+        {
+            var user=await db.Users.AsNoTracking().SingleAsync(x=>x.Id==f.ReviewerId);
+            var session=await db.UserSessions.AsNoTracking().SingleAsync(x=>x.UserId==f.ReviewerId);
+            expires=session.ExpiresUtc;
+            var passwordVersion=Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(user.PasswordHash)));
+            principal=new ClaimsPrincipal(new ClaimsIdentity(new[]{
+                new Claim(ClaimTypes.NameIdentifier,user.Id.ToString("D")),new Claim(ClaimTypes.Name,user.UserName),
+                new Claim(ClaimTypes.Role,user.Role),new Claim("rac:session-id",session.Id.ToString("D")),
+                new Claim("rac:password-version",passwordVersion)},RacAuthentication.Scheme));
+        }
+        using var scope=f.App.Services.CreateScope();
+        var factory=scope.ServiceProvider.GetRequiredService<IDbContextFactory<RacDbContext>>();
+        var store=new RacOrganizationTrainingAssessmentStore(factory,new ExpiringClock(now,expires.AddSeconds(1)));
+        var plan=RacOrganizationTrainingPolicy.Create(Selected,"MARKET_DISCOVERY");
+        var observations=new[]{new RacOrganizationTrainingPolicy.Observation(Module,new string('A',64),true,now.AddMinutes(-1),plan.PlanId)};
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>store.RecordForSessionAsync(principal,Selected,plan.PlanId,observations,default));
+        await using var check=f.Context();Assert.Empty(await check.OrganizationTrainingAssessments.ToListAsync());
+        var altered=new ClaimsIdentity(principal.Identity!);
+        altered.RemoveClaim(altered.FindFirst("rac:password-version")!);
+        altered.AddClaim(new Claim("rac:password-version",Convert.ToBase64String(new byte[32])));
+        var current=new RacOrganizationTrainingAssessmentStore(factory,TimeProvider.System);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>current.RecordForSessionAsync(new ClaimsPrincipal(altered),
+            Selected,plan.PlanId,observations,default));
+        Assert.Empty(await check.OrganizationTrainingAssessments.ToListAsync());
+        // The same fixture's real active session remains usable in actual clock;
+        // the failed save was rolled back, not merely hidden from the response.
+        var active=new RacOrganizationTrainingAssessmentStore(factory,TimeProvider.System);
+        Assert.True((await active.RecordForSessionAsync(principal,Selected,plan.PlanId,observations,default)).Created);
+        Assert.Single(await check.OrganizationTrainingAssessments.ToListAsync());
+    }
 }
