@@ -281,6 +281,7 @@ if (lucasEnabled)
 }
 
 RAC.Api.RacAnaAdvisoryRegistration.AddRacAnaAdvisory(builder.Services,builder.Configuration);
+RAC.Api.RacLocalGatewayObservationEndpoints.AddRacLocalGatewayObservation(builder.Services,builder.Configuration);
 RAC.Api.RacResearchCustodyStatusRegistration.AddRacResearchCustodyStatus(builder.Services,builder.Configuration);
 RAC.Api.RacResearchCustodyMonitorRegistration.AddRacResearchCustodyMonitor(builder.Services,builder.Configuration);
 RAC.Api.RacResearchCustodyAlertRegistration.AddRacResearchCustodyAlerts(builder.Services,builder.Configuration);
@@ -297,6 +298,7 @@ app.MapRacInstrumentCatalogHistoryEndpoint();
 app.MapRacAgentAuthentication();
 app.MapProductionRiskPolicyEndpoints();
 RAC.Api.RacAnaAdvisoryEndpoints.MapRacAnaAdvisories(app);
+RAC.Api.RacLocalGatewayObservationEndpoints.MapRacLocalGatewayObservation(app);
 RAC.Api.RacResearchCustodyStatusRegistration.MapRacResearchCustodyStatus(app);
 RAC.Api.RacResearchCustodyMonitorRegistration.MapRacResearchCustodyMonitor(app);
 RAC.Api.RacResearchCustodyHistoryEndpoints.MapRacResearchCustodyHistory(app);
