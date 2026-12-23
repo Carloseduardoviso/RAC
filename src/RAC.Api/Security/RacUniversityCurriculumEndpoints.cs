@@ -30,6 +30,8 @@ internal static partial class RacUniversityCurriculumEndpoints
             .RequireAuthorization("RacWalletOwner");
         endpoints.MapGet(FormationPath,ReadFormationDemandAsync).WithMetadata(new BoundaryMetadata())
             .RequireAuthorization("RacWalletOwner");
+        endpoints.MapGet(SyntheticLabCatalogPath,ReadSyntheticLabAsync).WithMetadata(new BoundaryMetadata())
+            .RequireAuthorization("RacWalletOwner");
         endpoints.MapGet(SyntheticLabPath,ReadSyntheticLabAsync).WithMetadata(new BoundaryMetadata())
             .RequireAuthorization("RacWalletOwner");
         endpoints.MapGet(PracticePath,ReadPracticeAsync).WithMetadata(new BoundaryMetadata())

@@ -242,4 +242,117 @@ public sealed class RacUniversitySyntheticLabHttpTests
         }
         await NoWrites(fixture);
     }
+
+    private const string CatalogPath="/api/admin/university/synthetic-lab-catalog";
+    private static string Catalog(string member,int version)=>CatalogPath+"?memberId="+member+"&version="+version;
+
+    private static async Task<string> AssertCatalog(HttpClient client,string member,string role,int version,int activeModules)
+    {
+        using var response=await client.GetAsync(Catalog(member,version));
+        Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var json=await response.Content.ReadAsStringAsync();
+        Assert.InRange(System.Text.Encoding.UTF8.GetByteCount(json),1,8192);
+        using var doc=JsonDocument.Parse(json);var root=doc.RootElement;
+        Exact(root,"memberId","planId","planStatus","version","mode","modules","simulationSha256","agentExecutionVerified",
+            "trainingApproved","certificationAuthorized","activationAuthorized","tradingAuthorized");
+        var plan=RacOrganizationTrainingPolicy.Create(member,role);
+        var expected=version==3?V3(plan):V4(plan);
+        Assert.Equal(member,root.GetProperty("memberId").GetString());
+        Assert.Equal(plan.PlanId,root.GetProperty("planId").GetString());
+        Assert.Equal(plan.Status,root.GetProperty("planStatus").GetString());
+        Assert.Equal("RAC_TRAINING_EXERCISE_V"+version,root.GetProperty("version").GetString());
+        Assert.Equal("EXERCISE_SIMULATION_ONLY",root.GetProperty("mode").GetString());
+        Assert.Equal(expected.Hash,root.GetProperty("simulationSha256").GetString());
+        foreach(var flag in new[]{"agentExecutionVerified","trainingApproved","certificationAuthorized","activationAuthorized","tradingAuthorized"})
+            Assert.False(root.GetProperty(flag).GetBoolean());
+        var modules=root.GetProperty("modules");
+        Assert.Equal(expected.Modules.Count,modules.GetArrayLength());
+        Assert.Equal(activeModules,modules.EnumerateArray().Count(m=>m.GetProperty("cases").GetArrayLength()>0));
+        for(int i=0;i<modules.GetArrayLength();i++)
+        {
+            var m=modules[i];var e=expected.Modules[i];Exact(m,"moduleId","status","cases");
+            Assert.Equal(e.ModuleId,m.GetProperty("moduleId").GetString());
+            Assert.Equal(e.Status,m.GetProperty("status").GetString());
+            var cases=m.GetProperty("cases");Assert.Equal(e.Cases.Count,cases.GetArrayLength());
+            for(int j=0;j<cases.GetArrayLength();j++)
+            {
+                var c=cases[j];var ec=e.Cases[j];Exact(c,"caseId","expected","observed","matchesExpected");
+                Assert.Equal(ec.Id,c.GetProperty("caseId").GetString());
+                Assert.Equal(ec.Expected,c.GetProperty("expected").GetString());
+                Assert.Equal(ec.Observed,c.GetProperty("observed").GetString());
+                Assert.Equal(ec.MatchesExpected,c.GetProperty("matchesExpected").GetBoolean());
+            }
+        }
+        foreach(var hidden in new[]{"InputJson","InputSha256","ResultSha256","fixture-reviewer","fixture-diagnostic",
+            "synthetic-private-label","42000000-0000","SessionId","PasswordHash"})
+            Assert.DoesNotContain(hidden,json,StringComparison.OrdinalIgnoreCase);
+        return json;
+        static (string Hash,IReadOnlyList<RacOrganizationTrainingExercise.Module> Modules) V3(RacOrganizationTrainingPolicy.Plan p)
+        {var r=RacOrganizationTrainingExerciseV3.Run(p);return(r.EvidenceSha256,r.Modules);}
+        static (string Hash,IReadOnlyList<RacOrganizationTrainingExercise.Module> Modules) V4(RacOrganizationTrainingPolicy.Plan p)
+        {var r=RacOrganizationTrainingExerciseV4.Run(p);return(r.EvidenceSha256,r.Modules);}
+    }
+
+    [Fact]
+    public async Task Versioned_catalog_uses_only_selected_catalog_and_current_plan()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        var scientific=await AssertCatalog(owner,"rebeca","RESEARCH",3,2);
+        Assert.Equal(scientific,await AssertCatalog(owner,"rebeca","RESEARCH",3,2));
+        await AssertCatalog(owner,"gabriel","QUANTITATIVE_RESEARCH",3,2);
+        await AssertCatalog(owner,"rebeca","RESEARCH",4,0);
+        await AssertCatalog(owner,"miguel","AUDIT",4,2);
+        await AssertCatalog(owner,"ana","COORDINATION",4,2);
+        await AssertCatalog(owner,"miguel","AUDIT",3,0);
+        await AssertReport(owner,"daniel","MARKET_DISCOVERY");
+        await NoWrites(fixture);
+    }
+
+    [Fact]
+    public async Task Versioned_catalog_rejects_noncanonical_version_inputs_and_write_method()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        foreach(var target in new[]{CatalogPath,CatalogPath+"?memberId=rebeca",Catalog("rebeca",1),Catalog("rebeca",2),
+            Catalog("rebeca",5),Catalog("rebeca",3)+"&version=4",Catalog("rebeca",3)+"&planId=old",
+            CatalogPath+"?version=3&memberId=rebeca",CatalogPath+"?memberId=rebeca&version=%33",
+            CatalogPath+"?memberId=rebeca&version=03",CatalogPath+"?memberId=Rebeca&version=3",
+            CatalogPath+"?memberId=rebeca&Version=3",Catalog("rebeca",3)+"&input=fixture",
+            CatalogPath+"?memberId=rebeca&version=3&memberId=ana"})
+            await Expect(owner,target,HttpStatusCode.BadRequest);
+        using(var request=new HttpRequestMessage(HttpMethod.Get,Catalog("rebeca",3)){Content=new StringContent("{}")})
+        using(var response=await owner.SendAsync(request))
+        {Assert.Equal(HttpStatusCode.BadRequest,response.StatusCode);Assert.True(response.Headers.CacheControl?.NoStore);}
+        using(var response=await owner.PostAsJsonAsync(Catalog("rebeca",3),new{start=true}))
+            Assert.Contains(response.StatusCode,new[]{HttpStatusCode.NotFound,HttpStatusCode.MethodNotAllowed,HttpStatusCode.Forbidden});
+        await Expect(owner,Catalog("unknown-fixture",4),HttpStatusCode.Forbidden);await NoWrites(fixture);
+    }
+
+    [Fact]
+    public async Task Versioned_catalog_owner_session_and_registry_fail_closed()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        using(var anon=fixture.Client())await Expect(anon,Catalog("rebeca",3),HttpStatusCode.Unauthorized);
+        using(var op=await fixture.LoginAsync(RacRoles.Operator))await Expect(op,Catalog("ana",4),HttpStatusCode.Forbidden);
+        using(var risk=await fixture.LoginAsync(RacRoles.RiskReviewer))await Expect(risk,Catalog("ana",4),HttpStatusCode.Forbidden);
+        using(var owner=await fixture.LoginAsync(RacRoles.Administrator))
+        {
+            await Expect(owner,Catalog("ana",4),HttpStatusCode.OK);
+            await using(var db=fixture.Context())await db.UserSessions.Where(x=>x.UserId==fixture.OwnerId).ExecuteDeleteAsync();
+            await Expect(owner,Catalog("ana",4),HttpStatusCode.Unauthorized);
+        }
+        using(var owner=await fixture.LoginAsync(RacRoles.Administrator))
+        {
+            await using(var db=fixture.Context())
+            {var member=await db.OrganizationMembers.SingleAsync(x=>x.Id=="rebeca");member.Role="AUDIT";await db.SaveChangesAsync();}
+            await Expect(owner,Catalog("rebeca",3),HttpStatusCode.ServiceUnavailable);
+            await using(var db=fixture.Context())
+            await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM [__EFMigrationsHistory] WHERE MigrationId={Registry}");
+            await Expect(owner,Catalog("ana",4),HttpStatusCode.ServiceUnavailable);
+        }
+        await NoWrites(fixture);
+    }
 }

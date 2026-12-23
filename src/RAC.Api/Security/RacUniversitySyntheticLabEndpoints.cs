@@ -13,22 +13,28 @@ namespace RAC.Api.Security;
 internal static partial class RacUniversityCurriculumEndpoints
 {
     private const string SyntheticLabPath="/api/admin/university/synthetic-lab";
+    private const string SyntheticLabCatalogPath="/api/admin/university/synthetic-lab-catalog";
     private const int MaxSyntheticLabBytes=8192;
     private static readonly Regex CanonicalSyntheticLabTarget=new(
         @"\A/api/admin/university/synthetic-lab\?memberId=([a-z0-9][a-z0-9_-]{0,79})\z",
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
 
+    private static readonly Regex CanonicalSyntheticLabCatalogTarget=new(
+        @"\A/api/admin/university/synthetic-lab-catalog\?memberId=([a-z0-9][a-z0-9_-]{0,79})&version=([34])\z",
+        RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
+
     private static async Task<IResult> ReadSyntheticLabAsync(HttpContext http,IDbContextFactory<RacDbContext> factory,CancellationToken ct)
     {
         var raw=http.Features.Get<IHttpRequestFeature>()?.RawTarget;
-        if(raw is null||raw.Length>MaxRawTargetLength||http.Request.Path.Value!=SyntheticLabPath||
+        var catalog=http.Request.Path.Value==SyntheticLabCatalogPath;
+        if(raw is null||raw.Length>(catalog?160:MaxRawTargetLength)||(!catalog&&http.Request.Path.Value!=SyntheticLabPath)||
             http.Request.ContentLength>0||http.Request.Headers.TransferEncoding.Count>0||
             http.Request.Headers.ContentEncoding.Count>0)return Results.BadRequest();
-        var match=CanonicalSyntheticLabTarget.Match(raw);
+        var match=(catalog?CanonicalSyntheticLabCatalogTarget:CanonicalSyntheticLabTarget).Match(raw);
         if(!match.Success)return Results.BadRequest();
         try
         {
-            var bytes=await ReadSyntheticLabProjectionAsync(factory,http.User,match.Groups[1].Value,ct);
+            var bytes=await ReadSyntheticLabProjectionAsync(factory,http.User,match.Groups[1].Value,catalog?match.Groups[2].Value:"2",ct);
             return Results.Bytes(bytes,"application/json; charset=utf-8");
         }
         catch(UnauthorizedAccessException){return Results.StatusCode(StatusCodes.Status403Forbidden);}
@@ -38,7 +44,7 @@ internal static partial class RacUniversityCurriculumEndpoints
     }
 
     private static async Task<byte[]> ReadSyntheticLabProjectionAsync(IDbContextFactory<RacDbContext> factory,
-        ClaimsPrincipal principal,string memberId,CancellationToken ct)
+        ClaimsPrincipal principal,string memberId,string version,CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var (ownerId,sessionId)=RequireOwnerPrincipal(principal);
@@ -52,10 +58,9 @@ internal static partial class RacUniversityCurriculumEndpoints
         var plan=curriculum.Plan;
         ct.ThrowIfCancellationRequested();
 
-        // Only the fixed V2 policy catalog. No user inputs for a scenario,
-        // real agent calls, network, DB writes, declarations or assessment.
-        var report=RacOrganizationTrainingExerciseV2.Run(plan);
-        ValidateSyntheticLabReport(plan,report);
+        // Select exactly one fixed catalog. V3/V4 are independent of V1/V2.
+        var report=SelectSyntheticLabReport(plan,version);
+        ValidateSyntheticLabReport(plan,report,version);
         // Explicit projection: no InputJson, actor, internal IDs, symbols,
         // source/provenance metadata, evidence references or role claims.
         var bytes=JsonSerializer.SerializeToUtf8Bytes(new{
@@ -76,9 +81,37 @@ internal static partial class RacUniversityCurriculumEndpoints
         return bytes;
     }
 
-    private static void ValidateSyntheticLabReport(RacOrganizationTrainingPolicy.Plan plan,RacOrganizationTrainingExerciseV2.Report report)
+    private sealed record SyntheticLabResult(string Version,string Mode,string PlanId,string PlanStatus,
+        IReadOnlyList<RacOrganizationTrainingExercise.Module> Modules,string EvidenceSha256,
+        bool AgentExecutionVerified,bool TrainingApproved,bool ActivationAuthorized,bool TradingAuthorized);
+
+    private static SyntheticLabResult SelectSyntheticLabReport(RacOrganizationTrainingPolicy.Plan plan,string version)
     {
-        if(report.Version!="RAC_TRAINING_EXERCISE_V2"||report.Mode!="EXERCISE_SIMULATION_ONLY"||
+        switch(version)
+        {
+            case "2":
+                var v2=RacOrganizationTrainingExerciseV2.Run(plan);
+                return new(v2.Version,v2.Mode,v2.PlanId,v2.PlanStatus,v2.Modules,v2.EvidenceSha256,
+                    v2.AgentExecutionVerified,v2.TrainingApproved,v2.ActivationAuthorized,v2.TradingAuthorized);
+            case "3":
+                var v3=RacOrganizationTrainingExerciseV3.Run(plan);
+                if(!RacOrganizationTrainingExerciseV3.Verify(plan,v3))
+                    throw new InvalidOperationException("Synthetic lab integrity rejected.");
+                return new(v3.Version,v3.Mode,v3.PlanId,v3.PlanStatus,v3.Modules,v3.EvidenceSha256,
+                    v3.AgentExecutionVerified,v3.TrainingApproved,v3.ActivationAuthorized,v3.TradingAuthorized);
+            case "4":
+                var v4=RacOrganizationTrainingExerciseV4.Run(plan);
+                if(v4.CertificationAuthorized||!RacOrganizationTrainingExerciseV4.Verify(plan,v4))
+                    throw new InvalidOperationException("Synthetic lab integrity rejected.");
+                return new(v4.Version,v4.Mode,v4.PlanId,v4.PlanStatus,v4.Modules,v4.EvidenceSha256,
+                    v4.AgentExecutionVerified,v4.TrainingApproved,v4.ActivationAuthorized,v4.TradingAuthorized);
+            default:throw new ArgumentException("Unsupported synthetic catalog.");
+        }
+    }
+
+    private static void ValidateSyntheticLabReport(RacOrganizationTrainingPolicy.Plan plan,SyntheticLabResult report,string version)
+    {
+        if(report.Version!="RAC_TRAINING_EXERCISE_V"+version||report.Mode!="EXERCISE_SIMULATION_ONLY"||
             report.PlanId!=plan.PlanId||report.PlanStatus!=plan.Status||
             report.EvidenceSha256 is not {Length:64} hash||!hash.All(c=>c is >= '0' and <= '9' or >= 'A' and <= 'F')||
             report.Modules.Count>7||!report.Modules.Select(m=>m.ModuleId).SequenceEqual(plan.RequiredModules,StringComparer.Ordinal)||
