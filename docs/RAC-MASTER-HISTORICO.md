@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 350; registros extraidos: 4115.
+Documentos: 350; registros extraidos: 4118.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -232,6 +232,8 @@ Documentos: 350; registros extraidos: 4115.
 - L342: - Processo 27812, exit 0: nove testes aprovados, zero falhas e zero ignorados, 12 s de testes (RacCheckpointRecoveryDrillSqlTests, AuthenticationModelTests, RacDataProtectionTests). Nao comprova sessao operacional apos reinicio nem RTO integral.
 - L344: ## Regressao HTTP de sessoes - 2026-12-23
 - L345: - Processo 17860, exit 0: tres testes aprovados, zero falhas e zero ignorados, 15 s (RacLogoutSessionHttpTests, RacPasswordSessionHttpTests, RacAuthorizationFallbackHttpTests). Evidencia isolada, sem homologacao de sessao operacional apos cutover.
+- L347: ## Revalidacao operacional somente leitura - 2026-12-23 09:29 UTC-04
+- L351: - Alertmanager operacional ativo, config readonly coincide com default do repositorio: um receptor local, zero email/webhook/Slack/Telegram, SMTP nao configurado. Nenhuma entrega externa comprovada; destino e credencial local dependem de configuracao autorizada. Nao enviar alertas nem ler arquivos de credenciais. Sessao real apos cutover, custodia/offsite e aceite independente continuam pendentes.
 
 ## [docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md](../docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md)
 
@@ -1620,6 +1622,7 @@ Documentos: 350; registros extraidos: 4115.
 - L14: ## Evidencia tecnica offline
 - L17: - GREEN: CPU 24/20 RAM 10324684/10334148 KiB, Release -m:2, 71/72 aprovados (16 novos diagnosticos, 55 regressoes reader/contrato/catalogo/Binance/broker), 1 skip live intencional, zero falhas, exit0, suite 3.6276s. Unico warning xUnit2031 anterior ArchiveSqlTests. Log stage11-cvm-diagnostic-green.log.
 - L19: - A leitura real anterior permaneceu REJECTED sem causa determinada. Nenhuma nova leitura foi executada, nenhum registro/CSV/PII foi coletado, nenhum DB/DI/operacao. Nova consulta unica requer autorizacao separada e somente diagnostico agregado. Homologacao CVM segue pendente.
+- L21: ## Consulta diagnostica autorizada - 2026-12-23 09:28 UTC-04
 
 ## [docs/ETAPA-11-02-CVM-METADADOS-CADASTRAIS.md](../docs/ETAPA-11-02-CVM-METADADOS-CADASTRAIS.md)
 
