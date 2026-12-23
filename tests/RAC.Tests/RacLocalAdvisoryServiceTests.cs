@@ -61,6 +61,40 @@ public sealed class RacLocalAdvisoryServiceTests
         model = Model, response = text, done = true, prompt_eval_count = 40, eval_count = 12
     });
 
+    private static void AssertFixedChecklistSchema(JsonElement schema)
+    {
+        Assert.Equal(JsonValueKind.Object,schema.ValueKind);
+        Assert.Equal(new[]{"additionalProperties","properties","required","type"},
+            schema.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
+        Assert.Equal("object",schema.GetProperty("type").GetString());
+        Assert.False(schema.GetProperty("additionalProperties").GetBoolean());
+        Assert.Equal(new[]{"advisory_sha256","focus"},
+            schema.GetProperty("required").EnumerateArray().Select(x=>x.GetString()!));
+        var properties=schema.GetProperty("properties");
+        Assert.Equal(new[]{"advisory_sha256","focus"},
+            properties.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
+        var hash=properties.GetProperty("advisory_sha256");
+        Assert.Equal(new[]{"maxLength","minLength","pattern","type"},
+            hash.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
+        Assert.Equal("string",hash.GetProperty("type").GetString());
+        Assert.Equal("^[A-F0-9]{64}$",hash.GetProperty("pattern").GetString());
+        Assert.Equal(64,hash.GetProperty("minLength").GetInt32());
+        Assert.Equal(64,hash.GetProperty("maxLength").GetInt32());
+        var focus=properties.GetProperty("focus");
+        Assert.Equal(new[]{"items","maxItems","minItems","type"},
+            focus.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
+        Assert.Equal("array",focus.GetProperty("type").GetString());
+        Assert.Equal(1,focus.GetProperty("minItems").GetInt32());
+        Assert.Equal(3,focus.GetProperty("maxItems").GetInt32());
+        var items=focus.GetProperty("items");
+        Assert.Equal(new[]{"enum","type"},items.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
+        Assert.Equal("string",items.GetProperty("type").GetString());
+        Assert.Equal(new[]{"VERIFY_SOURCE_INTEGRITY","VERIFY_RECONCILIATION","VERIFY_ASSUMPTIONS","VERIFY_EVIDENCE_FRESHNESS"},
+            items.GetProperty("enum").EnumerateArray().Select(x=>x.GetString()!));
+        Assert.True(Encoding.UTF8.GetByteCount(schema.GetRawText())<1024);
+        Assert.DoesNotContain(PrivateMarker,schema.GetRawText());
+    }
+
     private static string Hash(string input) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input)));
 
     [Fact]
@@ -91,9 +125,9 @@ public sealed class RacLocalAdvisoryServiceTests
         var separator = rawRequest.IndexOf("\r\n\r\n", StringComparison.Ordinal);
         using var payload = JsonDocument.Parse(rawRequest[(separator + 4)..]);
         var wire = payload.RootElement;
-        Assert.True(wire.TryGetProperty("format", out var format), "Checklist must explicitly request JSON mode.");
-        Assert.Equal(JsonValueKind.String, format.ValueKind);
-        Assert.Equal("json", format.GetString());
+        Assert.True(wire.TryGetProperty("format", out var format), "Checklist must explicitly request its fixed JSON schema.");
+        AssertFixedChecklistSchema(format);
+        Assert.DoesNotContain(result.AdvisorySha256, format.GetRawText());
         Assert.Equal(new[]{"format","model","options","prompt","stream"},
             wire.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
         Assert.Equal(Model, wire.GetProperty("model").GetString());
@@ -116,8 +150,8 @@ public sealed class RacLocalAdvisoryServiceTests
         var receipt = Assert.IsType<RacLocalAdvisoryService.LocalReceipt>(result.Receipt);
         Assert.Equal(Hash(prompt), receipt.Manifest.PromptSha256);
         Assert.Equal(Digest.ToUpperInvariant(), receipt.Manifest.ModelSha256);
-        Assert.Equal("ana-review-checklist-v2-json", receipt.Manifest.PromptVersion);
-        Assert.NotEqual(RacPromptClaimReview.CreateManifestHash(receipt.Manifest with {PromptVersion="ana-review-checklist-v1"}),
+        Assert.Equal("ana-review-checklist-v3-schema", receipt.Manifest.PromptVersion);
+        Assert.NotEqual(RacPromptClaimReview.CreateManifestHash(receipt.Manifest with {PromptVersion="ana-review-checklist-v2-json"}),
             receipt.ManifestSha256);
         Assert.Equal(receipt.ManifestSha256, RacPromptClaimReview.CreateManifestHash(receipt.Manifest));
         Assert.Equal(result.AdvisorySha256, Assert.Single(receipt.Manifest.Sources).SourceSha256);
@@ -328,7 +362,7 @@ public sealed class RacLocalAdvisoryServiceTests
         Assert.Equal("SUCCESS", result.GatewayStatus);
         var generation = fake.Requests[1];
         using var request = JsonDocument.Parse(generation[(generation.IndexOf("\r\n\r\n",StringComparison.Ordinal)+4)..]);
-        Assert.Equal("json",request.RootElement.GetProperty("format").GetString());
+        AssertFixedChecklistSchema(request.RootElement.GetProperty("format"));
         Assert.Equal(reason,result.RejectionReason?.ToString());
         Assert.Equal("HUMAN_REVIEW_REQUIRED", result.DeterministicStatus);
         Assert.Null(result.Receipt);
@@ -416,12 +450,12 @@ public sealed class RacLocalAdvisoryServiceTests
     }
 
     [Fact]
-    public async Task UnsupportedJsonModeRefusesWithoutUnformattedRetryOrReceipt()
+    public async Task UnsupportedFixedSchemaRefusesWithoutUnformattedRetryOrReceipt()
     {
         await using var fake = new FakeServer(_ => Tags, request =>
         {
             using var payload = JsonDocument.Parse(request[(request.IndexOf("\r\n\r\n",StringComparison.Ordinal)+4)..]);
-            Assert.Equal("json",payload.RootElement.GetProperty("format").GetString());
+            AssertFixedChecklistSchema(payload.RootElement.GetProperty("format"));
             return "format-unsupported";
         });
         using var gateway = Gateway(fake.Endpoint);

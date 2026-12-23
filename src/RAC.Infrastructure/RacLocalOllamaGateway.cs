@@ -20,6 +20,30 @@ public sealed class RacLocalOllamaGateway : IDisposable
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     private static readonly Regex DigestPattern = new(@"\A[a-f0-9]{64}\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+    // Fixed consultative wire schema, independent of caller/evidence values.
+    // The service still validates hash equality, exact shape and distinct allowlisted focus.
+    private static readonly object ChecklistSchema = new
+    {
+        type = "object",
+        properties = new
+        {
+            advisory_sha256 = new { type = "string", pattern = "^[A-F0-9]{64}$", minLength = 64, maxLength = 64 },
+            focus = new
+            {
+                type = "array",
+                minItems = 1,
+                maxItems = 3,
+                items = new
+                {
+                    type = "string",
+                    @enum = new[] { "VERIFY_SOURCE_INTEGRITY", "VERIFY_RECONCILIATION",
+                        "VERIFY_ASSUMPTIONS", "VERIFY_EVIDENCE_FRESHNESS" }
+                }
+            }
+        },
+        required = new[] { "advisory_sha256", "focus" },
+        additionalProperties = false
+    };
     private readonly HttpClient client;
     private readonly Dictionary<string, string> models;
     private readonly TimeSpan deadline;
@@ -86,14 +110,14 @@ public sealed class RacLocalOllamaGateway : IDisposable
         model is not null && models.TryGetValue(model, out var digest) ? digest : null;
 
     public Task<Result> GenerateAsync(string model, string prompt, CancellationToken cancellationToken = default)
-        => GenerateCoreAsync(model, prompt, checklistJson: false, cancellationToken);
+        => GenerateCoreAsync(model, prompt, checklistSchema: false, cancellationToken);
 
     // Fixed protocol only for the internal consultative checklist consumer.
     // The public generic path never accepts a caller-specified format or schema.
-    internal Task<Result> GenerateChecklistJsonAsync(string model, string prompt, CancellationToken cancellationToken)
-        => GenerateCoreAsync(model, prompt, checklistJson: true, cancellationToken);
+    internal Task<Result> GenerateChecklistSchemaAsync(string model, string prompt, CancellationToken cancellationToken)
+        => GenerateCoreAsync(model, prompt, checklistSchema: true, cancellationToken);
 
-    private async Task<Result> GenerateCoreAsync(string model, string prompt, bool checklistJson,
+    private async Task<Result> GenerateCoreAsync(string model, string prompt, bool checklistSchema,
         CancellationToken cancellationToken)
     {
         var stopwatch = Stopwatch.StartNew();
@@ -116,10 +140,10 @@ public sealed class RacLocalOllamaGateway : IDisposable
                 if (!ModelVerified(tags.RootElement, model, digest)) return Fail("MODEL_UNVERIFIED");
             }
             var options = new { num_ctx = contextTokens, num_predict = outputTokens };
-            // Native JSON mode constrains syntax only. The checklist service
+            // The native schema requests structure only. The checklist service
             // still strictly verifies the entire untrusted response; no fallback.
-            object payload = checklistJson
-                ? new { model, prompt, stream = false, format = "json", options }
+            object payload = checklistSchema
+                ? new { model, prompt, stream = false, format = ChecklistSchema, options }
                 : new { model, prompt, stream = false, options };
             using var generation = new HttpRequestMessage(HttpMethod.Post, "/api/generate")
             {
