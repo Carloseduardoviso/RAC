@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 376; registros extraidos: 4257.
+Documentos: 378; registros extraidos: 4273.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -317,6 +317,8 @@ Documentos: 376; registros extraidos: 4257.
 - L14: ## Evidencia offline
 - L18: ## Primeira tentativa bloqueada antes do ensaio
 - L21: ## Ensaio iniciado - bloqueio SQL_READY
+- L28: ## Validacao de prontidao e guard de restore antes da proxima copia
+- L32: ## Ensaio corrigido real SQL2022, restauracao aprovada, upgrade bloqueado
 
 ## [docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md](../docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md)
 
@@ -1732,6 +1734,13 @@ Documentos: 376; registros extraidos: 4257.
 - L27: ## Revisao P2: deadline integral do catalogo
 - L33: - Regressao: Debug e Homologation -m:2 build0; Node suite serial 32/32, zero falhas/skip, 54,75s, exit0. Logs stage11-web-deadline-red.log, stage11-web-deadline-green.log, stage11-web-deadline-regression.log. Testes exclusivamente loopback; nenhuma alteracao operacional.
 
+## [docs/ETAPA-11-02-CVM-CONTRATO-DIALETO.md](../docs/ETAPA-11-02-CVM-CONTRATO-DIALETO.md)
+
+- L1: # Etapa 11.02/11.07 - diagnostico real de aspas e contrato CVM
+- L3: ## Evidencia autorizada
+- L9: ## Revisao de especificacao publica (sem CSV)
+- L19: ## Decisao técnica
+
 ## [docs/ETAPA-11-02-CVM-DIAGNOSTICO-DUPLICIDADE.md](../docs/ETAPA-11-02-CVM-DIAGNOSTICO-DUPLICIDADE.md)
 
 - L1: # Etapa 11.02/11.07 - subtipo fechado de duplicidade CVM
@@ -2235,6 +2244,19 @@ Documentos: 376; registros extraidos: 4257.
 - L11: ## Resultado da execucao autorizada
 - L14: - Execucao efetiva unica, CPU12/23%, RAM11,17GiB, container 8b9f33..., limites/isolamento verificados, UID e loopback-only, teste TEST-NET de conexao recusada. Falha offline_pip_exit_1, exit1, OOM=false, 4,19s. FixtureStarted=True Cleanup=True; container removido, nenhum Graphify extract executado. Nenhum log raw/PII, acesso ao RAC ou instalacao host. Consentimento da execucao consumido; 15.02 nao homologada.
 - L16: - Diagnostico novo separado, hash F4E814957380FDBC139C1E8D6A932EDA3A4BEFFE0D9C2431AE7E846946B5FECE: usar TMPDIR/TMP/TEMP em /work/pip-tmp dentro do mesmo tmpfs256MiB, sem ampliar RAM; medir espaco/permissoes e categorizar NO_SPACE/PERMISSION/HASH/WHEEL_COMPAT/RESOLUTION/UNKNOWN/TIMEOUT/LOG_BOUND sem log raw. Parse AST e 6/6 fixtures classificadoras aprovados em seco, sem pip/container. Nova execucao requer autorizacao explicita e janela exclusiva. Graphify operacional e fontes autenticadas Brain pendentes.
+
+## [docs/ETAPA-15-GRAPHIFY-ISOLAMENTO-DIAGNOSTICO.md](../docs/ETAPA-15-GRAPHIFY-ISOLAMENTO-DIAGNOSTICO.md)
+
+- L1: # Etapa 15.02 — Graphify: diagnóstico de isolamento e proposta de camada imutável
+- L3: ## Resultado técnico observado (não homologação)
+- L45: ## Alternativa proposta — NÃO executada, exige autorização separada
+- L52: 1. Contexto segregado exclusivamente com Dockerfile, requirements.lock e
+- L57: 2. Fase instaladora com UID/GID 65534 e pip por argumentos fixos:
+- L65: 3. Build só se for possível comprovar resolução exclusivamente local da
+- L74: 4. Verificar imagem gerada, arch, parent/layers, tamanho <=1 GiB, ID/digest
+- L82: 5. Runtime só após nova aprovação: UID/GID 65534, ALL caps removidas,
+- L93: 6. O harness proposto verifica os cinco imports em ordem, cada um limitado
+- L99: ## Artefatos estáticos da proposta
 
 ## [docs/ETAPA-15-GRAPHIFY-REENSAIO-OFFLINE.md](../docs/ETAPA-15-GRAPHIFY-REENSAIO-OFFLINE.md)
 
