@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 328; registros extraidos: 3986.
+Documentos: 331; registros extraidos: 4005.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1228,6 +1228,20 @@ Documentos: 328; registros extraidos: 3986.
 - L23: ## Publicacao e verificacao no host principal
 - L29: - Validacao via sessao administrativa real no navegador e homologacao operacional de ativacao temporaria continuam pendentes.
 
+## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md)
+
+- L1: # RAC University - demanda consultiva de formacao (08.16.03 / 16.05)
+- L3: ## Escopo de desenvolvimento
+- L23: ## Evidencia
+- L35: ## Pendencias
+
+## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md)
+
+- L1: # RAC University — demanda por competência (Web)
+- L3: ## Incremento 08.16.03 / 16.05
+- L25: ## Evidências
+- L34: ## Limites
+
 ## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md)
 
 - L1: # RAC University - evidencias declaradas de pratica por modulo V1
@@ -1839,6 +1853,20 @@ Documentos: 328; registros extraidos: 3986.
 - L18: - Regressoes em cinco comandos separados --no-build --no-restore -m:2, serializados: RacOrganizationDepartmentHttpTests, RacOrganizationSuccessionPreviewHttpTests, RacAuthorizationFallbackHttpTests, RacLogoutSessionHttpTests e RacPasswordSessionHttpTests. 5/5 aprovados, exit0 cada, sem recompilar. Guard 20%/20%, RAM acima de 9GB. Consulta filtrada do LocalDB somente pelo prefixo de teste confirmou BRAIN_HTTP_DISPOSABLE_DATABASES_REMAINING=0. Logs RAC-stage15-graph-api-red.log, RAC-stage15-graph-api-green.log e RAC-stage15-graph-api-regression.log no TEMP local; parametros EF aparecem mascarados, testes usam identidade e senha exclusivamente sinteticas.
 - L19: - Evidencias HTTP: anonimo 401, operador/revisor 403, owner 200 com DTO allowlist e todos flags false; query nao canonica/alias/duplicacao/extra/overflow de limite 400; escopo desconhecido/inativo 403 e excesso de membros 503 sem truncar. Schema anterior e retirada sintetica de tabela apos migration 503 vazio; SQL fault durante validacao de cookie tambem 503 vazio. Sessao revogada/expirada/role alterado 401. Respostas da rota nesses cenarios no-store. Rotas adjacentes de departamentos e auth/me preservam status; regressao de autorizacao fallback/logout/password/succession aprovada. Fixture prova nenhum pedido financeiro ou mudanca de atribuicao.
 - L20: - Revisao de seguranca: middleware apenas para metadata de endpoint selecionada, antes de autenticacao, fixa no-store on-starting inclusive challenge/forbid, retorna 503 generico apenas se resposta ainda nao iniciou e caller nao cancelou; OperationCanceledException nao capturada (inspecao de codigo). Handler RawTarget canonico e limitado, recusa corpo GET, DTO sem reasons livre, usa reader existente e revalidacao owner/session em SQL. Facade individual, sem exposicao de outros internals. Nenhum acesso a memoria privada, nenhum registro DI/worker, nova permissao, schema, grant, credencial, execucao ou operacao real. Integracao em codigo somente; nenhum deploy, Graphify, UI, memoria persistente ou homologacao operacional.
+
+## [docs/ETAPA-15-GRAFO-PROJETOS-COMMIT.md](../docs/ETAPA-15-GRAFO-PROJETOS-COMMIT.md)
+
+- L1: # Etapa 15.03 — Incremento de grafo literal de projetos por commit
+- L5: ## Consumidor e limites
+- L7: - CLI: grafo-projetos --commit <SHA-1 hexadecimal completo, minúsculo> [--projeto <caminho canônico conhecido>].
+- L9: - Verifica commit e raiz. Enumera metadados restritos a paths definidos, com limite de 2 MiB/4096 entradas, 1 MiB por blob, 20 segundos de orçamento de leitura/processamento; falha fechada em metadados desconhecidos, links, gitlinks, encoding inválido e limites. ProcessStartInfo ArgumentList, sem shell, protocolos negados, configuração global/sistema e ambiente herdado de credenciais excluídos; não implica isolamento de rede comprovado por sandbox.
+- L11: - Resultado ordenado e digest SHA-256 do grafo integral vinculado ao commit. Consulta opcional mostra apenas dependências diretas e reversas do projeto, conservando digest integral. Sem inferir dependências transitivas, referências dinâmicas ou semântica de código. Metadados incompletos retornam zero nós/arestas e digest nulo; estado limitado explícito nas construções não avaliadas.
+- L14: ## Evidências
+- L16: - RED: primeiro teste antes da implementação não compila (CS0103 esperado MasterProjectGraph inexistente).
+- L17: - Primeira execução GREEN compilou, mas falhou ao remover objetos Git readonly de fixtures Windows. Correção do teardown de fixtures com verificação de links e atributos. Regressão final: 26/26 aprovados, código de saída 0, incluindo cinco testes novos e guard/inventário de dependências. Testes cobrem replay/dirty checkout, consulta direta/reversa, SHA inválido, paths e aliases, metadados desconhecidos, symlink de índice, conditional/extension e blob acima do limite.
+- L18: - CLI compilada executada no commit 630b795c3e38b187f6e70f678aa4c6d690b9fdf7: LITERAL_GRAPH, 13 nós, 17 arestas, exit 0; consulta RAC.Application 4 nós e 3 arestas, exit 0, mesmo digest 0BC9F473237F3A3ED130A9497B76E490E4CC348C7B3041FCE2CAB9807C655BAC; três flags false.
+- L19: - Build Release via dotnet test; regressão completa e integração na main sob coordenação. Não implantado.
+- L21: ## 15.02 — avaliação somente leitura do Graphify
 
 ## [docs/ETAPA-15-GRAFO-RECIBO.md](../docs/ETAPA-15-GRAFO-RECIBO.md)
 
