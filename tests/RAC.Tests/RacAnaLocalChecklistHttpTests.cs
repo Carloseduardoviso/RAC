@@ -22,7 +22,7 @@ using RAC.Infrastructure;
 
 namespace RAC.Tests;
 
-public sealed class RacAnaLocalChecklistHttpTests
+public sealed partial class RacAnaLocalChecklistHttpTests
 {
     private const string Path = "/api/ana/local-checklist/rehearsal";
     private const string Prefix = "Specialists:AnaAdvisory:LocalChecklist:";
@@ -332,15 +332,17 @@ public sealed class RacAnaLocalChecklistHttpTests
         public NeverDbFactory Database { get; } = database;
         public IConfiguration Configuration => App.Configuration;
 
-        public static async Task<ApiFixture> StartAsync(string endpoint, string? enabled, string? digest = null)
+        public static async Task<ApiFixture> StartAsync(string endpoint, string? enabled, string? digest = null, IReadOnlyDictionary<string,string?>? settings = null)
         {
             var builder = WebApplication.CreateBuilder();
             builder.Configuration.Sources.Clear();
-            builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            var values = new Dictionary<string, string?>
             {
                 [Prefix + "Enabled"] = enabled, [Prefix + "Endpoint"] = endpoint,
                 [Prefix + "Model"] = Model, [Prefix + "ModelDigest"] = digest ?? Digest
-            });
+            };
+            if(settings is not null) foreach(var pair in settings) values[pair.Key]=pair.Value;
+            builder.Configuration.AddInMemoryCollection(values);
             builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
             var database = new NeverDbFactory();
@@ -403,6 +405,8 @@ public sealed class RacAnaLocalChecklistHttpTests
         public int GenerateCount => Volatile.Read(ref generates);
         public int RequestCount => Volatile.Read(ref requests);
         public bool HasModel { get; set; } = true;
+        public bool HasSecondModel { get; set; }
+        public string? LastGeneratedModel { get; private set; }
         public bool HoldTags { get; set; }
         public TaskCompletionSource TagReceived { get; }=new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource ReleaseTags { get; }=new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -422,8 +426,10 @@ public sealed class RacAnaLocalChecklistHttpTests
                 Interlocked.Increment(ref fixture.requests);
                 fixture.TagReceived.TrySetResult();
                 if(fixture.HoldTags)await fixture.ReleaseTags.Task.WaitAsync(ct);
-                return Results.Json(new { models = fixture.HasModel
-                    ? new[] { new { name = Model, digest = Digest } } : [] });
+                var tags = new List<object>();
+                if(fixture.HasModel)tags.Add(new {name=Model,digest=Digest});
+                if(fixture.HasSecondModel)tags.Add(new {name=SecondModel,digest=SecondDigest});
+                return Results.Json(new {models=tags});
             });
             app.MapPost("/api/generate", async (HttpRequest request) =>
             {
@@ -431,11 +437,12 @@ public sealed class RacAnaLocalChecklistHttpTests
                 Interlocked.Increment(ref fixture.generates);
                 using var doc = await JsonDocument.ParseAsync(request.Body);
                 var prompt = doc.RootElement.GetProperty("prompt").GetString()!;
+                fixture.LastGeneratedModel=doc.RootElement.GetProperty("model").GetString();
                 var hash = Regex.Match(prompt, @"advisory_sha256=([A-F0-9]{64})").Groups[1].Value;
                 var response = fixture.ReplyWithUnsafeField
                     ? "{\"advisory_sha256\":\"" + hash + "\",\"focus\":[\"VERIFY_SOURCE_INTEGRITY\"],\"execute\":true}"
                     : JsonSerializer.Serialize(new { advisory_sha256 = hash, focus = new[]{ "VERIFY_SOURCE_INTEGRITY" } });
-                return Results.Json(new { model = Model, response, done = true, prompt_eval_count = 40, eval_count = 12 });
+                return Results.Json(new { model = fixture.LastGeneratedModel, response, done = true, prompt_eval_count = 40, eval_count = 12 });
             });
             await app.StartAsync();
             return fixture;

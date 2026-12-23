@@ -39,9 +39,9 @@ internal static class RacAnaLocalChecklistEndpoints
         // Capture only explicitly declared settings. No connection or model lookup at
         // registration; lazy factory owns/disposes one shared gateway when requested.
         var endpoint = configuration[Prefix + "Endpoint"] ?? "";
-        var model = configuration[Prefix + "Model"] ?? "";
-        var digest = configuration[Prefix + "ModelDigest"] ?? "";
-        services.TryAddSingleton(_ => new Runtime(endpoint, model, digest));
+        var registry = RacLocalChecklistModelRegistry.Read(configuration);
+        if (registry is null) return;
+        services.TryAddSingleton(_ => new Runtime(endpoint, registry));
     }
 
     internal static void MapRacAnaLocalChecklist(IEndpointRouteBuilder app)
@@ -148,9 +148,12 @@ internal static class RacAnaLocalChecklistEndpoints
             ("COMPLETE_DECLARED" or "RISK_NOTICE" or "MALFORMED_REPORT" or "INCOMPLETE"))
             return Invalid();
 
+        var reload=configuration.GetReloadToken();
         var runtime=ResolveRuntime(http,configuration);
         if(runtime is null)return Unavailable();
         var result = await runtime.RunAsync(request.Scenario, ct);
+        if(!IsExactOwner(http))return Results.Unauthorized();
+        if(reload.HasChanged||!runtime.Matches(configuration))return Unavailable();
         var statusCode = result.Status switch
         {
             "LOCAL_REVIEW_CHECKLIST" or "DETERMINISTIC_BLOCKED" or "MALFORMED_CURRENT_EVIDENCE" or
@@ -182,27 +185,24 @@ internal static class RacAnaLocalChecklistEndpoints
         private static readonly Guid Lucas = new("90909090-0000-0000-0000-000000000005");
 
         private readonly string endpoint;
-        private readonly string model;
-        private readonly string digest;
+        private readonly RacLocalChecklistModelRegistry registry;
         private readonly RacLocalOllamaGateway gateway;
         private readonly RacLocalAdvisoryService service;
 
-        public Runtime(string endpoint, string model, string digest)
+        public Runtime(string endpoint, RacLocalChecklistModelRegistry registry)
         {
             this.endpoint = endpoint;
-            this.model = model;
-            this.digest = digest;
-            gateway = new(endpoint, new Dictionary<string, string> { [model] = digest },
-                TimeSpan.FromSeconds(10), 1024, 128);
-            service = new(gateway, model);
+            this.registry = registry;
+            gateway = new(endpoint, registry.Pins(), TimeSpan.FromSeconds(10), 1024, 128);
+            service = new(gateway, registry.SelectedModel);
         }
 
         public bool Matches(IConfiguration config) => Enabled(config) &&
-            config[Prefix + "Endpoint"] == endpoint && config[Prefix + "Model"] == model &&
-            config[Prefix + "ModelDigest"] == digest;
+            config[Prefix + "Endpoint"] == endpoint &&
+            registry.Equivalent(RacLocalChecklistModelRegistry.Read(config));
 
         public Task<RacLocalOllamaGateway.ReadinessResult> ProbeAsync(CancellationToken ct)=>
-            gateway.ProbeApprovedModelAsync(model,ct);
+            gateway.ProbeApprovedModelAsync(registry.SelectedModel,ct);
         public Task<RacLocalAdvisoryService.Result> RunAsync(string scenario, CancellationToken ct)
         {
             var created = DateTimeOffset.UtcNow.AddSeconds(-1);
