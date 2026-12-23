@@ -28,6 +28,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <p role="status" aria-live="polite" aria-atomic="true" id="localChecklistStatus">Verificando sessão administrativa...</p>
 </section>
 <section class="panel" id="localChecklistPanel" hidden aria-labelledby="checklist-title">
+<section aria-labelledby="registry-title">
+<h2 id="registry-title">Cadastro declarado de modelos locais</h2>
+<p>Somente leitura. A consulta n&atilde;o acessa o servidor Ollama, n&atilde;o seleciona modelos nem altera configura&ccedil;&otilde;es. Indicadores declarados n&atilde;o s&atilde;o medi&ccedil;&otilde;es verificadas.</p>
+<button type="button" id="localRegistrySubmit" disabled>Consultar cadastro local</button>
+<p id="localRegistryStatus" role="status" aria-live="polite"></p>
+<div id="localRegistryResult" aria-live="polite" aria-atomic="true" hidden></div>
+</section>
 <section aria-labelledby="readiness-title">
 <h2 id="readiness-title">Consultar metadados do modelo local aprovado</h2>
 <p>Consulta manual sem infer&ecirc;ncia, sem carregamento do modelo e sem confirma&ccedil;&atilde;o de qualidade, licen&ccedil;a ou identidade do servidor.</p>

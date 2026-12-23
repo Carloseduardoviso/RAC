@@ -9,6 +9,7 @@ const {once}=require('node:events');
 
 const route='/api/ana/local-checklist/rehearsal';
 const readiness='/api/ana/local-checklist/readiness';
+const registry='/api/ana/local-checklist/registry';
 const baseUrl='http://127.0.0.1:';
 const flags=['executionAuthorized','tradingAuthorized','promptActivationAuthorized','semanticTruthVerified','independentReviewVerified'];
 const digest='A'.repeat(64);
@@ -70,6 +71,21 @@ async function webFixture(enabled){
   if(mode==='unavailable'){res.writeHead(503,{'Content-Type':'application/json'});res.end('{"error":"PRIVATE_SERVER_DETAIL"}');return}
   if(mode==='non-json'){res.writeHead(200,{'Content-Type':'text/html'});res.end('<b>PRIVATE_PAYLOAD</b>');return}
   if(mode==='oversized'){res.writeHead(200,{'Content-Type':'application/json'});res.write('x'.repeat(17000));res.end();return}
+  if(req.url===registry){
+   const dto=registryDto();
+   if(mode==='unsafe')dto.measurementsVerified=true;
+   if(mode==='unexpected')dto.models[0].digest='PRIVATE_DIGEST';
+   if(mode==='unknown')dto.models[0].model='https://private.example/model';
+   if(mode==='duplicate-model')dto.models[1].model=dto.models[0].model;
+   if(mode==='bad-rank'){dto.selectedModel=dto.models[0].model;dto.models[0].selected=true;dto.models[1].selected=false;}
+   if(mode==='bad-range')dto.models[0].latencyMilliseconds=0;
+   if(mode==='bad-eligible')dto.models[0].eligible=false;
+   if(mode==='legacy-bogus'){dto.source='LEGACY_PIN';dto.models=[dto.models[1]];}
+   const json=JSON.stringify(dto);
+   res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':'private=spoof'});
+   res.end(mode==='duplicate'?json.slice(0,-1)+',"source":"OPERATOR_DECLARED"}':json);
+   return;
+  }
   if(req.url===readiness){
    const dto=readinessDto(mode==='busy'?'BUSY':mode==='unverified'?'MODEL_UNVERIFIED':'MODEL_REPORTED_MATCH');
    if(mode==='unsafe')dto.inferenceVerified=true;
@@ -459,4 +475,75 @@ test('readiness deadline includes body; caller abort closes separate request', {
   for(let i=0;i<100&&f.slowClosed()<2;i++)await new Promise(r=>setTimeout(r,30));
   assert.equal(f.slowClosed(),2);assert.equal(seen,false);
  }finally{req?.destroy();await f.close()}
+});
+function registryDto(){
+ return {source:'OPERATOR_DECLARED',selectedModel:'qwen2.5:3b',externalTokens:0,
+  measurementsVerified:false,licenseVerified:false,serverAttested:false,executionAuthorized:false,tradingAuthorized:false,
+  models:[
+   {model:'qwen2.5:1b',task:'ANA_CHECKLIST',qualityBasisPoints:7000,latencyMilliseconds:1000,contextTokens:1024,capacitySlots:1,eligible:true,selected:false},
+   {model:'qwen2.5:3b',task:'ANA_CHECKLIST',qualityBasisPoints:9000,latencyMilliseconds:5000,contextTokens:1024,capacitySlots:1,eligible:true,selected:true}]};
+}
+test('registry literal owner-only projection, schema, rank and request guards',{timeout:60000},async()=>{
+ const f=await webFixture('true');
+ try{
+  const valid=await call(f.base,registry,'GET',owner);
+  assert.equal(valid.status,200);
+  assert.equal(valid.headers['cache-control'],'no-store');
+  assert.deepEqual(JSON.parse(valid.body),registryDto());
+  assert.equal(valid.headers['set-cookie'],undefined);
+  assert.equal(f.calls[0].url,registry);assert.equal(f.calls[0].method,'GET');
+  assert.equal(f.calls[0].headers.cookie,'RAC.Session=owner-fixture');
+  assert.equal(f.calls[0].headers.authorization,undefined);
+  assert.equal(f.calls[0].headers['x-owner-id'],undefined);
+  assert.equal(f.calls[0].headers['x-rac-csrf'],'1');
+  assert.equal(f.calls[0].body,'');
+  const before=f.calls.length;
+  for(const target of [registry+'?',registry+'?model=override',registry+'/',registry.replace('registry','%72egistry')])
+   assert.equal((await call(f.base,target,'GET',owner)).status,404);
+  assert.equal((await call(f.base,registry,'GET',{'X-RAC-CSRF':'1'})).status,401);
+  assert.equal((await call(f.base,registry,'GET',{...owner,Cookie:'RAC.Session=owner-fixture; RAC.Session=spoof'})).status,401);
+  assert.equal((await call(f.base,registry,'GET',{...owner,'X-RAC-CSRF':['1','1']})).status,403);
+  assert.equal((await call(f.base,registry,'GET',{...owner,'Content-Length':'1'},'x')).status,400);
+  assert.equal(f.calls.length,before);
+  assert.equal((await call(f.base,registry,'GET',{...owner,Cookie:'RAC.Session=operator-fixture'})).status,403);
+  for(const mode of ['redirect','non-json','oversized','unsafe','unknown','unexpected','duplicate','duplicate-model','bad-rank','bad-range','bad-eligible','legacy-bogus']){
+   f.setMode(mode);const res=await call(f.base,registry,'GET',owner);
+   assert.equal(res.status,502,mode);assert.equal(res.headers['cache-control'],'no-store');
+   assert.doesNotMatch(res.body,/PRIVATE_|private.example/);assert.equal(res.headers.location,undefined);
+  }
+  const page=await call(f.base,'/local-checklist-rehearsal.html');
+  assert.match(page.body,/id="localRegistrySubmit"[^>]*disabled/);
+ }finally{await f.close()}
+});
+test('registry default off makes no upstream request',{timeout:20000},async()=>{
+ const f=await webFixture();
+ try{
+  const res=await call(f.base,registry,'GET',owner);
+  assert.equal(res.status,503);assert.equal(res.headers['cache-control'],'no-store');assert.equal(f.calls.length,0);
+ }finally{await f.close()}
+});
+test('browser registry manual owner-only read, rejects unsafe data and clears stale result',async()=>{
+ const f=browserFixture();await f.tick();
+ assert.equal(f.calls.filter(x=>x.url===registry).length,0);
+ const btn=f.get('localRegistrySubmit');
+ assert.equal(btn.disabled,false);
+ f.responses.push(f.reply(registryDto()));await btn.listeners.click();
+ const req=f.calls.find(x=>x.url===registry);
+ assert.equal(req.init.method,'GET');assert.equal(req.init.body,undefined);
+ assert.equal(req.init.headers['X-RAC-CSRF'],'1');assert.equal(req.init.cache,'no-store');
+ assert.equal(req.init.redirect,'error');
+ const display=f.get('localRegistryResult');
+ assert.equal(display.hidden,false);
+ assert.match(display.children.map(x=>x.textContent).join(' '),/qwen2.5:3b/);
+ f.responses.push(f.reply({...registryDto(),measurementsVerified:true}));await btn.listeners.click();
+ assert.equal(display.hidden,true);
+ f.responses.push(f.reply(registryDto(),503));await btn.listeners.click();
+ assert.equal(display.hidden,true);
+ let resolve;f.responses.push(new Promise(r=>resolve=r));
+ const pending=btn.listeners.click();await f.tick();f.listeners.pagehide();resolve(f.reply(registryDto()));await pending;
+ assert.equal(display.hidden,true);assert.equal(btn.disabled,true);
+ const nonowner=browserFixture({role:'Operator',canViewWallet:false});await nonowner.tick();
+ await nonowner.get('localRegistrySubmit').listeners.click();
+ assert.equal(nonowner.calls.filter(x=>x.url===registry).length,0);
+ assert.equal(f.calls.filter(x=>x.url===route||x.url===readiness).length,0);
 });

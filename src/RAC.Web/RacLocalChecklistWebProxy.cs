@@ -8,6 +8,7 @@ internal static class RacLocalChecklistWebProxy
 {
     private const string Path = "/api/ana/local-checklist/rehearsal";
     private const string ReadinessPath = "/api/ana/local-checklist/readiness";
+    private const string RegistryPath = "/api/ana/local-checklist/registry";
     private const string Flag = "RacWeb:LocalChecklistRehearsal:Enabled";
     private const string Mode = "SYNTHETIC_PAPER";
     private const int MaximumRequestBytes = 256;
@@ -40,17 +41,20 @@ internal static class RacLocalChecklistWebProxy
         app.MapPost(Path, (HttpContext context, IHttpClientFactory factory, IConfiguration configuration) =>
             ForwardAsync(context, factory, configuration, enabledAtStartup));
         app.MapGet(ReadinessPath, (HttpContext context, IHttpClientFactory factory, IConfiguration configuration) =>
-            ForwardReadinessAsync(context, factory, configuration, enabledAtStartup));
+            ForwardMetadataAsync(context, factory, configuration, enabledAtStartup, ReadinessPath));
+        app.MapGet(RegistryPath, (HttpContext context, IHttpClientFactory factory, IConfiguration configuration) =>
+            ForwardMetadataAsync(context, factory, configuration, enabledAtStartup, RegistryPath));
     }
 
-    // Readiness is a separate, literal, bodyless GET. It never forwards a
-    // caller-selected model/endpoint and does not change the rehearsal POST.
-    private static async Task<IResult> ForwardReadinessAsync(HttpContext context,IHttpClientFactory factory,
-        IConfiguration configuration,bool enabledAtStartup)
+    // Two server-selected literal bodyless GET routes. Neither forwards any
+    // caller-selected model or endpoint, and both share a total transport budget.
+    private static async Task<IResult> ForwardMetadataAsync(HttpContext context,IHttpClientFactory factory,
+        IConfiguration configuration,bool enabledAtStartup,string path)
     {
         context.Response.Headers.CacheControl="no-store";
-        if(context.Request.Path.Value!=ReadinessPath||context.Request.QueryString.HasValue||
-           context.Features.Get<IHttpRequestFeature>()?.RawTarget!=ReadinessPath)
+        var registry=path==RegistryPath;
+        if(context.Request.Path.Value!=path||context.Request.QueryString.HasValue||
+           context.Features.Get<IHttpRequestFeature>()?.RawTarget!=path)
             return Results.NotFound();
         if(context.Request.ContentLength is >0||
            context.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody==true)
@@ -65,7 +69,7 @@ internal static class RacLocalChecklistWebProxy
         using var budget=CancellationTokenSource.CreateLinkedTokenSource(caller);
         budget.CancelAfter(TotalDeadline);
         var ct=budget.Token;
-        using var request=new HttpRequestMessage(HttpMethod.Get,ReadinessPath);
+        using var request=new HttpRequestMessage(HttpMethod.Get,path);
         request.Headers.TryAddWithoutValidation("Cookie","RAC.Session="+session);
         request.Headers.TryAddWithoutValidation("X-RAC-CSRF","1");
         try
@@ -75,8 +79,9 @@ internal static class RacLocalChecklistWebProxy
             ct.ThrowIfCancellationRequested();
             var status=(int)upstream.StatusCode;
             if(status is 401 or 403)return Results.StatusCode(status);
-            if(status is not (200 or 429 or 502 or 503))return Results.StatusCode(502);
-            const int maximumBytes=2048;
+            if(registry&&status==503)return Results.StatusCode(503);
+            if(registry?status!=200:status is not (200 or 429 or 502 or 503))return Results.StatusCode(502);
+            var maximumBytes=registry?8192:2048;
             if(!string.Equals(upstream.Content.Headers.ContentType?.MediaType,"application/json",StringComparison.OrdinalIgnoreCase)||
                upstream.Content.Headers.ContentEncoding.Count>0||upstream.Content.Headers.ContentLength>maximumBytes)
                 return Results.StatusCode(502);
@@ -88,7 +93,7 @@ internal static class RacLocalChecklistWebProxy
                 ct.ThrowIfCancellationRequested();
                 if(count>maximumBytes)return Results.StatusCode(502);
                 using var doc=JsonDocument.Parse(bytes.AsMemory(0,count),new JsonDocumentOptions{MaxDepth=4});
-                if(!ValidReadiness(doc.RootElement,status))return Results.StatusCode(502);
+                if(registry?!ValidRegistry(doc.RootElement):!ValidReadiness(doc.RootElement,status))return Results.StatusCode(502);
                 ct.ThrowIfCancellationRequested();
                 if(reload.HasChanged||!Enabled(configuration))return Results.StatusCode(503);
                 return Results.Json(doc.RootElement.Clone(),statusCode:status);
@@ -99,6 +104,61 @@ internal static class RacLocalChecklistWebProxy
         catch(HttpRequestException) when(!caller.IsCancellationRequested){return Results.StatusCode(503);}
         catch(IOException) when(!caller.IsCancellationRequested){return Results.StatusCode(503);}
         catch(OperationCanceledException) when(!caller.IsCancellationRequested){return Results.StatusCode(503);}
+    }
+
+    private static readonly string[] RegistryFlags=
+        ["measurementsVerified","licenseVerified","serverAttested","executionAuthorized","tradingAuthorized"];
+    private static readonly string[] RegistryFields=
+        ["model","task","qualityBasisPoints","latencyMilliseconds","contextTokens","capacitySlots","eligible","selected"];
+    private static bool ValidModelTag(string? model) =>
+        model is not null&&!model.Contains("cloud",StringComparison.OrdinalIgnoreCase)&&
+        System.Text.RegularExpressions.Regex.IsMatch(model,@"\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}:[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\z",
+            System.Text.RegularExpressions.RegexOptions.CultureInvariant|System.Text.RegularExpressions.RegexOptions.NonBacktracking);
+
+    private static bool ValidRegistry(JsonElement root)
+    {
+        if(!ExactKeys(root,["source","selectedModel","models","externalTokens",..RegistryFlags])||
+           RegistryFlags.Any(key=>root.GetProperty(key).ValueKind!=JsonValueKind.False)||
+           !Integer(root.GetProperty("externalTokens"),0,out _)||
+           !ValidModelTag(String(root,"selectedModel")))return false;
+        var source=String(root,"source");
+        if(source is not ("LEGACY_PIN" or "OPERATOR_DECLARED"))return false;
+        var models=root.GetProperty("models");
+        if(models.ValueKind!=JsonValueKind.Array||models.GetArrayLength() is <1 or >16)return false;
+        var legacy=source=="LEGACY_PIN";
+        if(legacy&&models.GetArrayLength()!=1)return false;
+        var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var eligible=new List<(string Model,int Quality,int Latency)>();
+        var selection=String(root,"selectedModel");
+        var selectedCount=0;
+        foreach(var item in models.EnumerateArray())
+        {
+            if(!ExactKeys(item,RegistryFields)||String(item,"task")!="ANA_CHECKLIST")return false;
+            var model=String(item,"model");
+            if(!ValidModelTag(model)||!names.Add(model!))return false;
+            var selected=item.GetProperty("selected").ValueKind;
+            var declaredEligible=item.GetProperty("eligible").ValueKind;
+            if(selected is not (JsonValueKind.True or JsonValueKind.False)||
+               declaredEligible is not (JsonValueKind.True or JsonValueKind.False)||
+               (selected==JsonValueKind.True)!=(model==selection))return false;
+            if(selected==JsonValueKind.True)selectedCount++;
+            if(legacy)
+            {
+                if(declaredEligible!=JsonValueKind.True||selected!=JsonValueKind.True||
+                   RegistryFields.Skip(2).Take(4).Any(key=>item.GetProperty(key).ValueKind!=JsonValueKind.Null))return false;
+                continue;
+            }
+            if(!Integer(item.GetProperty("qualityBasisPoints"),10000,out var quality)||
+               !Integer(item.GetProperty("latencyMilliseconds"),120000,out var latency)||latency<1||
+               !Integer(item.GetProperty("contextTokens"),8192,out var context)||context<256||
+               !Integer(item.GetProperty("capacitySlots"),1,out var slots))return false;
+            var valid=quality>0&&latency<=10000&&context>=1024&&slots==1;
+            if((declaredEligible==JsonValueKind.True)!=valid||selected==JsonValueKind.True&&!valid)return false;
+            if(valid)eligible.Add((model!,quality,latency));
+        }
+        return selectedCount==1&&(legacy||eligible.Count>0&&
+            eligible.OrderByDescending(x=>x.Quality).ThenBy(x=>x.Latency).ThenBy(x=>x.Model,StringComparer.Ordinal)
+                .First().Model==selection);
     }
 
     private static readonly string[] ReadinessFlags=

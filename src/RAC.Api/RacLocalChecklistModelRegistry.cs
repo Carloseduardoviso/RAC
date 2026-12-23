@@ -31,6 +31,32 @@ internal sealed class RacLocalChecklistModelRegistry
     internal IReadOnlyDictionary<string,string> Pins() =>
         candidates.Where(x=>x.Name==SelectedModel).ToDictionary(x=>x.Name,x=>x.Digest,StringComparer.Ordinal);
 
+    private static bool Eligible(Candidate candidate) =>
+        candidate.Quality>0&&candidate.Latency<=10000&&candidate.Context>=1024&&candidate.Slots==1;
+
+    internal object Projection() => new
+    {
+        Source=legacy?"LEGACY_PIN":"OPERATOR_DECLARED",
+        SelectedModel,
+        Models=candidates.Select(x=>new
+        {
+            Model=x.Name,
+            Task="ANA_CHECKLIST",
+            QualityBasisPoints=legacy?(int?)null:x.Quality,
+            LatencyMilliseconds=legacy?(int?)null:x.Latency,
+            ContextTokens=legacy?(int?)null:x.Context,
+            CapacitySlots=legacy?(int?)null:x.Slots,
+            Eligible=legacy||Eligible(x),
+            Selected=x.Name==SelectedModel
+        }).ToArray(),
+        ExternalTokens=0,
+        MeasurementsVerified=false,
+        LicenseVerified=false,
+        ServerAttested=false,
+        ExecutionAuthorized=false,
+        TradingAuthorized=false
+    };
+
     internal bool Equivalent(RacLocalChecklistModelRegistry? other) =>
         other is not null&&legacy==other.legacy&&SelectedModel==other.SelectedModel&&
         candidates.SequenceEqual(other.candidates);
@@ -86,7 +112,7 @@ internal sealed class RacLocalChecklistModelRegistry
         // Eligibility is declared and bounded by the unchanged gateway limits.
         // The actual probe/generation still uses exactly one selected pin;
         // a runtime failure does not trigger a new selection or lower-ranked call.
-        var selected=candidates.Where(x=>x.Quality>0&&x.Latency<=10000&&x.Context>=1024&&x.Slots==1)
+        var selected=candidates.Where(Eligible)
             .OrderByDescending(x=>x.Quality).ThenBy(x=>x.Latency).ThenBy(x=>x.Name,StringComparer.Ordinal)
             .FirstOrDefault();
         return selected is null?null:new(false,candidates.ToArray(),selected);

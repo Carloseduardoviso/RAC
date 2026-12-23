@@ -17,6 +17,7 @@ internal static class RacAnaLocalChecklistEndpoints
     internal const string Prefix = "Specialists:AnaAdvisory:LocalChecklist:";
     private const string Path = "/api/ana/local-checklist/rehearsal";
     private const string ReadinessPath = "/api/ana/local-checklist/readiness";
+    private const string RegistryPath = "/api/ana/local-checklist/registry";
     private const int MaximumBodyBytes = 256;
     private const string Mode = "SYNTHETIC_PAPER";
     private static readonly JsonSerializerOptions InputOptions = new(JsonSerializerDefaults.Web)
@@ -48,6 +49,7 @@ internal static class RacAnaLocalChecklistEndpoints
     {
         app.MapPost(Path, RehearseAsync).RequireAuthorization("RacWalletOwner");
         app.MapGet(ReadinessPath, ReadinessAsync).RequireAuthorization("RacWalletOwner");
+        app.MapGet(RegistryPath, RegistryView).RequireAuthorization("RacWalletOwner");
     }
 
     private static bool IsExactOwner(HttpContext http)
@@ -71,6 +73,28 @@ internal static class RacAnaLocalChecklistEndpoints
             return runtime is not null&&runtime.Matches(configuration)?runtime:null;
         }
         catch(Exception ex) when(ex is ArgumentException or InvalidOperationException){return null;}
+    }
+
+    // Consultative declaration only. The runtime constructor validates the exact
+    // endpoint and selected pin but the registry view performs no local network I/O.
+    private static IResult RegistryView(HttpContext http,IConfiguration configuration)
+    {
+        http.Response.Headers.CacheControl="no-store";
+        if(!IsExactOwner(http))return Results.Unauthorized();
+        var csrf=http.Request.Headers[RacAuthentication.CsrfHeader];
+        if(csrf.Count!=1||csrf[0]!="1")return Results.StatusCode(StatusCodes.Status403Forbidden);
+        if(http.Request.QueryString.HasValue||
+           http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpRequestFeature>()?.RawTarget!=RegistryPath||
+           http.Request.ContentLength is >0||
+           http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpRequestBodyDetectionFeature>()?.CanHaveBody==true)
+            return Results.BadRequest();
+        var reload=configuration.GetReloadToken();
+        var runtime=ResolveRuntime(http,configuration);
+        if(runtime is null)return Unavailable();
+        var projection=runtime.RegistryProjection();
+        if(!IsExactOwner(http))return Results.Unauthorized();
+        if(reload.HasChanged||!runtime.Matches(configuration))return Unavailable();
+        return Results.Json(projection);
     }
 
     private static async Task<IResult> ReadinessAsync(HttpContext http,IConfiguration configuration,CancellationToken ct)
@@ -200,6 +224,8 @@ internal static class RacAnaLocalChecklistEndpoints
         public bool Matches(IConfiguration config) => Enabled(config) &&
             config[Prefix + "Endpoint"] == endpoint &&
             registry.Equivalent(RacLocalChecklistModelRegistry.Read(config));
+
+        public object RegistryProjection()=>registry.Projection();
 
         public Task<RacLocalOllamaGateway.ReadinessResult> ProbeAsync(CancellationToken ct)=>
             gateway.ProbeApprovedModelAsync(registry.SelectedModel,ct);
