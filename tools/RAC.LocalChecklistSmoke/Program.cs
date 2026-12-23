@@ -8,13 +8,16 @@ using RAC.Infrastructure;
 
 // Explicitly selected one-off synthetic rehearsal. No runtime configuration is loaded.
 const string endpoint = "http://127.0.0.1:11434";
-const string model = "qwen2.5-coder:7b";
-const string digest = "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364";
-var verify = args is ["--verify-gates"];
-var live = args is ["--run-synthetic-local", "--confirm-pinned-model"];
+var small = args is ["--verify-gates", "--confirm-small-model"] or ["--run-synthetic-local", "--confirm-small-model"];
+var model = small ? "qwen2.5-coder:1.5b" : "qwen2.5-coder:7b";
+var digest = small
+    ? "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668"
+    : "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364";
+var verify = args is ["--verify-gates"] or ["--verify-gates", "--confirm-small-model"];
+var live = args is ["--run-synthetic-local", "--confirm-pinned-model"] or ["--run-synthetic-local", "--confirm-small-model"];
 if (!verify && !live)
 {
-    Console.WriteLine("DISABLED: no inference; use --verify-gates or explicitly --run-synthetic-local --confirm-pinned-model.");
+    Console.WriteLine("DISABLED: no inference; use --verify-gates or explicitly --run-synthetic-local --confirm-pinned-model / --confirm-small-model.");
     return 2;
 }
 using var cancelled = new CancellationTokenSource();
