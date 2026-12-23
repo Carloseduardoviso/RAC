@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 350; registros extraidos: 4118.
+Documentos: 350; registros extraidos: 4122.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -234,6 +234,10 @@ Documentos: 350; registros extraidos: 4118.
 - L345: - Processo 17860, exit 0: tres testes aprovados, zero falhas e zero ignorados, 15 s (RacLogoutSessionHttpTests, RacPasswordSessionHttpTests, RacAuthorizationFallbackHttpTests). Evidencia isolada, sem homologacao de sessao operacional apos cutover.
 - L347: ## Revalidacao operacional somente leitura - 2026-12-23 09:29 UTC-04
 - L351: - Alertmanager operacional ativo, config readonly coincide com default do repositorio: um receptor local, zero email/webhook/Slack/Telegram, SMTP nao configurado. Nenhuma entrega externa comprovada; destino e credencial local dependem de configuracao autorizada. Nao enviar alertas nem ler arquivos de credenciais. Sessao real apos cutover, custodia/offsite e aceite independente continuam pendentes.
+- L353: ## Correcao operacional pontual de ACL autorizada - 2026-12-23 09:34 UTC-04
+- L356: - Transacao SQL (PID2880, log stage02-agentmessages-acl-20261223.log) baseline SELECT/INSERT/UPDATE/DELETE=1/1/1/1. DENY UPDATE,DELETE no objeto para rac_runtime e DENY UPDATE por cada uma das sete colunas, seguindo contrato v2 sem aplicar restante do perfil. EXECUTE AS USER Runtime revalidou 1/1/0/0 e 7/7 colunas negadas antes do COMMIT; SQL_EXIT=0. Pos-commit consulta independente 1/1/0/0, sete colunas negadas. API/SQL IDs preservados, health SIMULACAO_LOCAL flags real/Testnet false. Nenhum DML, alteracao de schema, restart ou deploy.
+- L357: - Reversibilidade: antes nao havia ACL de objeto/coluna UPDATE/DELETE para role/usuario; em caso de regressao, revisar e remover exclusivamente denies introduzidos por esta transacao mediante procedimento operacional autorizado, mantendo grants de schema originais e verificando health. Nao relaxar sem evidencia.
+- L358: - P1 pontual encerrado operacionalmente neste escopo. Nao equivale ao perfil v2 integral, ainda com 5 objetos ausentes e 9 migrations posteriores; alertas externos, sessao autenticada pos-cutover, custodia independente/host e aceite formal pendentes. Nenhuma marcacao integral de homologacao.
 
 ## [docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md](../docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md)
 
