@@ -1,26 +1,34 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 
 if(args is ["--verify-guards"]) return ForwardPlanGuards.Verify();
-if(args is ["--generate-forward"] || args is ["--verify-disposable-upgrade","--confirm-localdb-guid"])
+var target=args switch
+{
+    ["--generate-forward"] or ["--verify-disposable-upgrade","--confirm-localdb-guid"]=>58,
+    ["--generate-forward-59"] or ["--verify-disposable-upgrade-59","--confirm-localdb-guid"]=>59,
+    _=>0
+};
+if(target!=0)
 {
     var cwd=new DirectoryInfo(Environment.CurrentDirectory);
-    if(cwd.Name!="Stage02-ForwardUpgrade" || (cwd.Attributes&FileAttributes.ReparsePoint)!=0)
-        throw new InvalidOperationException("Expected detached Stage02-ForwardUpgrade checkout.");
-    var plan=ForwardPlan.Create();
-    var artifact=Path.Combine(cwd.FullName,"rac-runtime-forward-49-to-58.sql");
-    if(args is ["--generate-forward"])
+    if((target==59?cwd.Name!="Stage02-ForwardUpgrade59":
+        cwd.Name is not ("Stage02-ForwardUpgrade" or "Stage02-ForwardUpgrade59")) ||
+        (cwd.Attributes&FileAttributes.ReparsePoint)!=0)
+        throw new InvalidOperationException("Expected explicitly versioned detached upgrade checkout.");
+    var plan=ForwardPlan.Create(target);
+    var artifact=Path.Combine(cwd.FullName,$"rac-runtime-forward-49-to-{target}.sql");
+    if(args is ["--generate-forward"] or ["--generate-forward-59"])
     {
         using var file=new FileStream(artifact,FileMode.CreateNew,FileAccess.Write,FileShare.None);
         file.Write(Encoding.UTF8.GetBytes(plan.Sql));
-        Console.WriteLine($"FORWARD_MIGRATIONS=9 BASELINE=49 TARGET=58 BATCHES={plan.Batches.Count} SHA256={plan.Sha256}");
+        Console.WriteLine($"FORWARD_MIGRATIONS={target-49} BASELINE=49 TARGET={target} BATCHES={plan.Batches.Count} SHA256={plan.Sha256}");
         return 0;
     }
     var info=new FileInfo(artifact);
     if(!info.Exists||(info.Attributes&FileAttributes.ReparsePoint)!=0||
         Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(artifact)))!=plan.Sha256)
         throw new InvalidOperationException("Forward artifact hash mismatch.");
-    return await UpgradeFixture.Run(plan);
+    return await UpgradeFixture.Run(plan,target);
 }
-Console.WriteLine("PLAN_ONLY: pinned RAC SQL migrations 49-to-58, v2 role, no connection. Use --verify-guards, --generate-forward, or explicitly --verify-disposable-upgrade --confirm-localdb-guid only on authorized fixture.");
+Console.WriteLine("PLAN_ONLY: explicit pinned RAC SQL migration targets 49-to-58 and 49-to-59, no connection. Version 59 requires suffixed commands; default historical commands remain 58. No operational DB selector.");
 return 2;

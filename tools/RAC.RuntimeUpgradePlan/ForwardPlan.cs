@@ -16,6 +16,14 @@ internal static class ForwardPlan
 {
     internal const string Baseline="20261220142713_OrganizationHumanApprovalDeclarations";
     internal const string Target="20261223030000_BrainDepartmentGraphReceipt";
+    internal const string Target59="20261223143414_BrainLessonReferenceNomination";
+    internal const string ForwardDigest59="E46357E5162690745D5623C914EC6B9AB5B52402902FCD92F1B70720802E6A45";
+    internal const string CompleteDigest59="7819F2B1FCD4137D0783571149386D9238BEE7D0DA056DB325BE4C2E0C931028";
+    internal static string[] IdsFor(int target)=>target switch
+    {
+        58=>ForwardIds,59=>[..ForwardIds,Target59],
+        _=>throw new InvalidOperationException("Unsupported explicitly versioned target.")
+    };
     internal const string BaselineDigest="500E9A580F4EA2A6E574F5AD905418D566120ED3A80EE2FB4263421B66E329BB";
     internal const string ForwardDigest="A88EFA300D6B479F21CF85E46131675F631A01016689AC500F01A99F62880BA5";
     internal const string CompleteDigest="43456C89676063332C102469268F8CBBADC371C761E80EAB899A8520BD98D010";
@@ -52,7 +60,8 @@ internal static class ForwardPlan
         [ForwardIds[5]] = ["TABLE:rac.BrokerAccountMetadata","TABLE:rac.BrokerAccountMetadataEvents","INDEX:rac.BrokerAccountMetadata.IX_BrokerAccountMetadata_OwnerId_Provider_Environment_DisplayName","INDEX:rac.BrokerAccountMetadataEvents.IX_BrokerAccountMetadataEvents_AccountId_OwnerId_Provider_Environment","INDEX:rac.BrokerAccountMetadataEvents.IX_BrokerAccountMetadataEvents_OwnerId_AccountId_Id","SQL:0C084D40081FA09590AEE6C0FBBFC920B70820468F2C6074307C8C6D966831D9","SQL:0E8A05119A6E4BFB173AE36DAC3199CF3E3846D1025AC8170853B8A86A5807E1"],
         [ForwardIds[6]] = ["TABLE:dbo.RacAgentEventOutboxCheckpoint"],
         [ForwardIds[7]] = ["SCHEMA:rac_catalog","SQL:4B4F89DEC4506BF35CF00B5BB7729486A8F245163B9824281ACA4EF1F9929463"],
-        [ForwardIds[8]] = ["TABLE:rac.BrainDepartmentGraphReceipts"]
+        [ForwardIds[8]] = ["TABLE:rac.BrainDepartmentGraphReceipts"],
+        [Target59] = ["TABLE:rac.BrainLessonReferenceNominations","INDEX:rac.BrainLessonReferenceNominations.IX_BrainLessonReferenceNominations_MemoryId","SQL:0F1B4188AF6BD74D2D2632E0E4BBA11537F447D2FCC24D5AF7E26C5EF7A59DA4"]
     };
     internal static string HashText(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     internal static string HashIds(IEnumerable<string> ids)=>HashText(string.Join("\n",ids));
@@ -80,9 +89,11 @@ internal static class ForwardPlan
             throw new InvalidOperationException("Exact migration operation inventory mismatch.");
     }
     internal const string SqlDigest="A2E54F3E674378F44C22B716EC9A19FA26597B3E7D2446D5064D6F345C0222B9";
-    internal static void VerifySqlDigest(string sql)
+    internal const string SqlDigest59="4E3CCCD488972161A9DEC70D209AB13A7DA6D7F78B5BBE8FA6C95628BA4B33DC";
+    internal static void VerifySqlDigest(string sql,int target=58)
     {
-        if(HashText(sql)!=SqlDigest)throw new InvalidOperationException("Pinned forward SQL bytes changed.");
+        var expected=target switch {58=>SqlDigest,59=>SqlDigest59,_=>throw new InvalidOperationException("Unsupported target.")};
+        if(HashText(sql)!=expected)throw new InvalidOperationException("Pinned forward SQL bytes changed.");
     }
     internal static void ValidateSql(string sql)
     {
@@ -91,8 +102,9 @@ internal static class ForwardPlan
             Regex.IsMatch(sql,@"(?i)\b(xp_cmdshell|OPENROWSET|OPENDATASOURCE|sp_addlinkedserver)\b"))
             throw new InvalidOperationException("Unapproved SQL command.");
     }
-    internal static IReadOnlyList<ForwardBatch> ParseBatches(string sql)
+    internal static IReadOnlyList<ForwardBatch> ParseBatches(string sql,int target=58)
     {
+        var expectedIds=IdsFor(target);
         ValidateSql(sql);
         foreach(var line in Regex.Split(sql,@"\r?\n"))
             if(Regex.IsMatch(line,@"^\s*GO\b",RegexOptions.IgnoreCase) && !Regex.IsMatch(line,@"^\s*GO\s*$",RegexOptions.IgnoreCase))
@@ -100,38 +112,51 @@ internal static class ForwardPlan
         // The exact raw SQL operation inventory rejects any GO inside raw literal;
         // EF-generated GO lines are the only accepted batch boundaries.
         var segments=Regex.Split(sql,@"(?im)^[ \t]*GO[ \t]*\r?$");
-        if(segments.Length!=10 || !string.IsNullOrWhiteSpace(segments[^1]))
-            throw new InvalidOperationException("Expected nine explicitly terminated forward batches.");
+        if(segments.Length!=expectedIds.Length+1 || !string.IsNullOrWhiteSpace(segments[^1]))
+            throw new InvalidOperationException("Expected explicitly versioned forward batches.");
         var result=new List<ForwardBatch>();
-        for(var i=0;i<ForwardIds.Length;i++)
+        for(var i=0;i<expectedIds.Length;i++)
         {
             var batch=segments[i];
             var marker=Regex.Matches(batch,@"(?is)INSERT\s+INTO\s+\[__EFMigrationsHistory\]\s*\(\[MigrationId\],\s*\[ProductVersion\]\)\s*VALUES\s*\(N'(?<id>\d{14}_[A-Za-z0-9_]+)',\s*N'10\.0\.5'\)");
-            if(marker.Count!=1 || marker[0].Groups["id"].Value!=ForwardIds[i] ||
+            if(marker.Count!=1 || marker[0].Groups["id"].Value!=expectedIds[i] ||
                 !Regex.IsMatch(batch,@"(?im)^\s*BEGIN TRANSACTION;") || !Regex.IsMatch(batch,@"(?im)^\s*COMMIT;"))
                 throw new InvalidOperationException("Forward batch ID/transaction mismatch.");
-            result.Add(new(ForwardIds[i],batch));
+            result.Add(new(expectedIds[i],batch));
         }
         return result;
     }
-    internal static ForwardArtifact Create()
+    internal static void VerifyInventory(string[] ids,int target)
     {
+        var forward=IdsFor(target);
+        if(ids.Length is not (58 or 59) || (target==59&&ids.Length!=59) ||
+           HashIds(ids.Take(49))!=BaselineDigest || HashIds(ids.Skip(49).Take(9))!=ForwardDigest ||
+           HashIds(ids.Take(58))!=CompleteDigest || !ids.Skip(49).Take(9).SequenceEqual(ForwardIds,StringComparer.Ordinal) ||
+           (ids.Length==59 && (ids[^1]!=Target59||HashIds(ids)!=CompleteDigest59||HashIds(ids.Skip(49))!=ForwardDigest59)) ||
+           !ids.Skip(49).Take(forward.Length).SequenceEqual(forward,StringComparer.Ordinal))
+            throw new InvalidOperationException("Pinned migration inventory mismatch.");
+    }
+    internal static ForwardArtifact Create(int target=58)
+    {
+        var forward=IdsFor(target);
         using var db=new RacDbContext(new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(
             "Server=127.0.0.1,1;Database=RAC_DRILL_DO_NOT_CONNECT;User ID=offline;Password=offline;Connect Timeout=1;Encrypt=True;TrustServerCertificate=True").Options);
         var ids=db.Database.GetMigrations().ToArray();
-        if(ids.Length!=58 || ids[48]!=Baseline || ids[^1]!=Target ||
-            HashIds(ids.Take(49))!=BaselineDigest || HashIds(ids.Skip(49))!=ForwardDigest ||
-            HashIds(ids)!=CompleteDigest || !ids.Skip(49).SequenceEqual(ForwardIds,StringComparer.Ordinal))
-            throw new InvalidOperationException("Pinned migration inventory mismatch.");
+        VerifyInventory(ids,target);
         var assembly=db.GetService<IMigrationsAssembly>();
-        foreach(var id in ForwardIds)
+        foreach(var id in ids.Skip(49))
         {
             var migration=assembly.CreateMigration(assembly.Migrations[id],db.Database.ProviderName!);
             VerifySignatures(id,migration.UpOperations.Select(Signature));
         }
-        var sql=SessionPreamble+db.GetService<IMigrator>().GenerateScript(Baseline,Target);
-        VerifySqlDigest(sql);
-        var batches=ParseBatches(sql);
+        var migrator=db.GetService<IMigrator>();
+        var historical=SessionPreamble+migrator.GenerateScript(Baseline,Target);
+        VerifySqlDigest(historical);
+        var sql=target==58?historical:SessionPreamble+migrator.GenerateScript(Baseline,Target59);
+        if(!sql.StartsWith(historical,StringComparison.Ordinal))
+            throw new InvalidOperationException("Historical 58 SQL prefix changed.");
+        var batches=ParseBatches(sql,target);
+        VerifySqlDigest(sql,target);
         var rolePath=Path.Combine(Environment.CurrentDirectory,"deploy","sql","runtime-role.sql");
         var roleFile=new FileInfo(rolePath);
         if(!roleFile.Exists || (roleFile.Attributes&FileAttributes.ReparsePoint)!=0)

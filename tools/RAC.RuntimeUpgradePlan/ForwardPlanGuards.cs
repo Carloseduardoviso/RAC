@@ -4,6 +4,10 @@ internal static class ForwardPlanGuards
 {
     internal static int Verify()
     {
+        var latest=ForwardPlan.Create(59);
+        if(latest.Batches.Count!=10 || latest.Batches[^1].Id!="20261223143414_BrainLessonReferenceNomination")
+            throw new InvalidOperationException("Explicit 59 plan mismatch.");
+        Console.WriteLine("PASS explicit 49-to-59 plan with tenth migration");
         var plan=ForwardPlan.Create();
         if(plan.Batches.Count!=9 || plan.Batches[0].Id!="20261222132256_RacUserSessions" ||
             plan.Batches[^1].Id!="20261223030000_BrainDepartmentGraphReceipt")
@@ -19,6 +23,17 @@ internal static class ForwardPlanGuards
             throw new InvalidOperationException("Expected rejection: "+label);
         }
         ForwardPlan.VerifySqlDigest(plan.Sql);
+        if(!latest.Sql.StartsWith(plan.Sql,StringComparison.Ordinal)||plan.Sha256!=ForwardPlan.SqlDigest)
+            throw new InvalidOperationException("Historical 58 artifact changed.");
+        Console.WriteLine("PASS historical 58 exact artifact preserved with 59 assembly");
+        ForwardPlan.VerifySqlDigest(latest.Sql,59);
+        Reject(()=>ForwardPlan.VerifySqlDigest(latest.Sql.Replace("varchar(64)","varchar(65)"),59),"59 exact SQL digest rejects drift");
+        Reject(()=>ForwardPlan.VerifySqlDigest(latest.Sql,58),"59 artifact rejected by historical 58 digest");
+        Reject(()=>ForwardPlan.Create(60),"unreviewed target60 rejected");
+        Reject(()=>ForwardPlan.VerifyInventory(new string[60],58),"unknown additional migration rejected by historical target");
+        Reject(()=>ForwardPlan.VerifyInventory(new string[60],59),"unknown additional migration rejected by 59 target");
+        Reject(()=>ForwardPlan.ParseBatches(latest.Sql,58),"59 batches rejected by historical target");
+        Reject(()=>ForwardPlan.ParseBatches(plan.Sql,59),"58 batches rejected by 59 target");
         Reject(()=>ForwardPlan.VerifySqlDigest(plan.Sql.Replace("nvarchar(","varchar(")), "exact SQL digest rejects column drift");
         Reject(()=>ForwardPlan.Signature(new DropTableOperation{Name="Users",Schema="rac"}),"destructive migration operation rejected");
         Reject(()=>ForwardPlan.Signature(new SqlOperation{Sql="DROP DATABASE RAC;"}),"unapproved raw SQL rejected");

@@ -66,7 +66,7 @@ internal static class UpgradeFixture
         "rac.BrokerAccountMetadata","rac.BrokerAccountMetadataEvents",
         "dbo.RacAgentEventOutboxCheckpoint","rac_catalog.InstrumentRevisions","rac.BrainDepartmentGraphReceipts"
     ];
-    private static async Task AssertNewObjects(SqlConnection connection,bool expected)
+    private static async Task AssertNewObjects(SqlConnection connection,bool expected,int target)
     {
         foreach(var name in NewObjects)
         {
@@ -75,9 +75,23 @@ internal static class UpgradeFixture
             if(Convert.ToInt32(await cmd.ExecuteScalarAsync())!=(expected?1:0))
                 throw new InvalidOperationException("Forward object inventory mismatch.");
         }
+        var nomination=await Scalar(connection,"SELECT CASE WHEN OBJECT_ID(N'rac.BrainLessonReferenceNominations','U') IS NULL THEN 0 ELSE 1 END;");
+        if(Convert.ToInt32(nomination)!=((target==59&&expected)?1:0))
+            throw new InvalidOperationException("Versioned nomination object mismatch.");
     }
-    private static async Task VerifyNewRuntime(SqlConnection connection)
+    private static async Task VerifyNewRuntime(SqlConnection connection,int target)
     {
+        if(target==59)
+        {
+            var trigger=await Scalar(connection,"""
+                SELECT CASE WHEN COUNT(DISTINCT e.type_desc)=2 THEN 1 ELSE 0 END
+                FROM sys.triggers t JOIN sys.trigger_events e ON e.object_id=t.object_id
+                WHERE t.name=N'TR_BrainLessonReferenceNominations_AppendOnly'
+                  AND t.parent_id=OBJECT_ID(N'rac.BrainLessonReferenceNominations','U')
+                  AND t.is_disabled=0 AND t.is_instead_of_trigger=1 AND e.type_desc IN ('UPDATE','DELETE');
+                """);
+            if(Convert.ToInt32(trigger)!=1)throw new InvalidOperationException("Nomination trigger pair mismatch.");
+        }
         await AsRuntime(connection,async()=>
         {
             await RacSqlRuntimePermissionProbe.ValidateOpenConnectionAsync(connection,default);
@@ -96,15 +110,28 @@ internal static class UpgradeFixture
                 if(!await reader.ReadAsync()||Enumerable.Range(0,6).Any(i=>reader.GetInt32(i)!=0))
                     throw new InvalidOperationException("Unapproved archive/outbox permission.");
             }
+            if(target==59)
+            {
+                var permissions=await Scalar(connection,"""
+                    SELECT CASE WHEN HAS_PERMS_BY_NAME('rac.BrainLessonReferenceNominations','OBJECT','SELECT')=1
+                    AND HAS_PERMS_BY_NAME('rac.BrainLessonReferenceNominations','OBJECT','INSERT')=1
+                    AND HAS_PERMS_BY_NAME('rac.BrainLessonReferenceNominations','OBJECT','UPDATE')=0
+                    AND HAS_PERMS_BY_NAME('rac.BrainLessonReferenceNominations','OBJECT','DELETE')=0
+                    AND HAS_PERMS_BY_NAME('rac.BrainLessonReferenceNominations','OBJECT','ALTER')=0 THEN 1 ELSE 0 END;
+                    """);
+                if(Convert.ToInt32(permissions)!=1)throw new InvalidOperationException("Nomination ACL mismatch.");
+            }
             // Session CRUD is needed by the new auth layer, while DDL remains denied.
             var sessions=await Scalar(connection,"SELECT CASE WHEN HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','SELECT')=1 AND HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','INSERT')=1 AND HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','UPDATE')=1 AND HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','DELETE')=1 AND HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','ALTER')=0 THEN 1 ELSE 0 END;");
             if(sessions is not int value||value!=1)throw new InvalidOperationException("Session runtime permission mismatch.");
         });
     }
 
-    internal static async Task<int> Run(ForwardArtifact artifact)
+    internal static async Task<int> Run(ForwardArtifact artifact,int target=58)
     {
-        if(!OperatingSystem.IsWindows())return 2;
+        if(!OperatingSystem.IsWindows()||target is not (58 or 59)||artifact.Batches.Count!=target-49)return 2;
+        var targetDigest=target==59?ForwardPlan.CompleteDigest59:ForwardPlan.CompleteDigest;
+        ForwardPlan.VerifySqlDigest(artifact.Sql,target);
         var run=Guid.NewGuid().ToString("N");
         var database="RAC_UPGRADE_DRILL_"+run;
         if(database.Length!=50||!database.StartsWith("RAC_UPGRADE_DRILL_",StringComparison.Ordinal))return 2;
@@ -148,9 +175,9 @@ internal static class UpgradeFixture
                 if(Convert.ToInt32(await Scalar(connection,"SELECT @@TRANCOUNT;"))!=1 ||
                    Convert.ToInt32(await Scalar(connection,"SELECT XACT_STATE();"))!=1)
                     throw new InvalidOperationException("Role script escaped outer transaction.");
-                await AssertHistory(connection,58,ForwardPlan.CompleteDigest);
-                await AssertNewObjects(connection,true);
-                await VerifyNewRuntime(connection);
+                await AssertHistory(connection,target,targetDigest);
+                await AssertNewObjects(connection,true,target);
+                await VerifyNewRuntime(connection,target);
                 if(intentionallyRollback)
                 {
                     // Synthetic injected failure after all schema/ACL changes, before commit.
@@ -183,7 +210,7 @@ internal static class UpgradeFixture
                 await db.GetService<IMigrator>().MigrateAsync(ForwardPlan.Baseline);
             await AssertOwned();
             await AssertHistory(connection,49,ForwardPlan.BaselineDigest);
-            await AssertNewObjects(connection,false);
+            await AssertNewObjects(connection,false,target);
             Console.WriteLine("BASELINE_HISTORY=49 NEW_OBJECTS=0");
             phase="SYNTHETIC_LEGACY_ROLE";
             // Example of a legacy role for this fixture only; not a copy of real ACLs.
@@ -207,15 +234,16 @@ internal static class UpgradeFixture
             Console.WriteLine("BASELINE_PROFILE_V2_REJECTED=true");
             await Apply(true);
             await AssertHistory(connection,49,ForwardPlan.BaselineDigest);
-            await AssertNewObjects(connection,false);
+            await AssertNewObjects(connection,false,target);
             if(await PermissionSnapshot(connection)!=permissionBefore)
                 throw new InvalidOperationException("Rollback ACL drift.");
             Console.WriteLine("ROLLBACK_HISTORY=49 NEW_OBJECTS=0 ACL_UNCHANGED=true");
             await Apply(false);
-            await AssertHistory(connection,58,ForwardPlan.CompleteDigest);
-            await AssertNewObjects(connection,true);
-            await VerifyNewRuntime(connection);
-            Console.WriteLine("COMMIT_HISTORY=58 FORWARD=9 PROFILE_V2=true CATALOG_OUTBOX_DENIED=true SESSION_CRUD=true");
+            await AssertHistory(connection,target,targetDigest);
+            await AssertNewObjects(connection,true,target);
+            await VerifyNewRuntime(connection,target);
+            Console.WriteLine($"COMMIT_HISTORY={target} FORWARD={target-49} PROFILE_V2=true CATALOG_OUTBOX_DENIED=true SESSION_CRUD=true");
+            if(target==59)Console.WriteLine("NOMINATION_TRIGGER_UPDATE_DELETE_ENABLED=true NOMINATION_RUNTIME_UPDATE_DELETE_DENIED=true");
             success=true;
         }
         catch(SqlException ex)
