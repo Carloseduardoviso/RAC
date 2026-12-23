@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 345; registros extraidos: 4060.
+Documentos: 346; registros extraidos: 4066.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1825,6 +1825,15 @@ Documentos: 345; registros extraidos: 4060.
 - L30: - [ ] 13.24 Homologação integrada: comparar modelos locais e algoritmos determinísticos, qualidade, latência, concorrência, indisponibilidade, consumo, isolamento, segurança e regressão; demonstrar operação sem APIs externas de IA e sem cobranças por tokens. Usar bibliotecas locais gratuitas conforme licença (PyTorch, scikit-learn, XGBoost, LightGBM, MLflow, Optuna, Stable-Baselines3 e Qdrant quando justificadas).
 - L31: - [ ] 13.25 Ativação progressiva de modelos homologados, substituição controlada, monitoramento de drift, rollback e aprovação humana; nenhuma autorização de ordens REAL/TESTNET concedida.
 - L33: ## Critérios de aceite
+
+## [docs/ETAPA-13-LOCAL-CHECKLIST-DIAGNOSTICO-SEGURO.md](../docs/ETAPA-13-LOCAL-CHECKLIST-DIAGNOSTICO-SEGURO.md)
+
+- L1: # Etapa 13 - diagnostico fechado da rejeicao de checklist local
+- L5: ## Mapeamento e proposta
+- L11: ## Evidencias planejadas offline
+- L15: ## Evidencia local executada
+- L18: - GREEN Release -m:2, CPU 27/20 RAM 9365356/10432388 KiB, 80/80 aprovados, zero falhas ou skips, suite serial 10.8198s, exit0. Filtros RacLocalAdvisoryServiceTests, RacLocalOllamaGatewayTests, RacAnaLocalChecklistHttpTests e MasterArchitectureGuardTests. Avisos anteriores CS8620 University e xUnit2031 Archive; nenhum novo. Log stage13-response-green.log.
+- L19: - Teoria negativa expandida de 6 a 19 variantes: inclui limite de bytes UTF8, profundidade JSON, precedencia hash invalido antes do focus, property duplicate antes de cardinalidade e descarte de focus parcialmente valido. Resultado aprovado somente quando antes seria valido; as mesmas condicoes booleanas e mesma ordem de verificacao, MaxDepth4, 4096 chars/bytes, 2 chaves exatas, hash igual, 1 a 3 codigos distintos allowlist. Validacao de metadados permanece antes do parser (GatewayContract defensivo, nao inferir sua ocorrencia real). RejectionReason enum somente em rejeicao, JsonIgnore; API HTTP fixture confirma que nem campo novo nem conteudo adverso aparece. Sem alterar prompt v1, gateway, retry, orcamento, flags ou receipt.
 
 ## [docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md](../docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md)
 
