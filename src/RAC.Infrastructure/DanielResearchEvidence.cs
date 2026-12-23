@@ -13,7 +13,19 @@ public static class DanielResearchEvidence
         if(!root.TryGetProperty("Schema",out var schema)) return "LEGACY_COVERAGE_UNKNOWN";
         if(schema.GetString()!="DANIEL_COVERAGE_V1") throw new FormatException("Unknown coverage schema.");
         var expected=root.GetProperty("ExpectedMarkets").GetInt32();
-        var accepted=root.GetProperty("Snapshot").GetProperty("Decisions").GetArrayLength();
+        var decisions=root.GetProperty("Snapshot").GetProperty("Decisions");
+        // Existing V1 snapshots may contain an invalid/expired observation in
+        // the accepted partition. Refuse that evidence; do not rewrite history.
+        foreach(var decision in decisions.EnumerateArray())
+        {
+            if(decision.ValueKind!=JsonValueKind.Object ||
+                decision.EnumerateObject().Count(x=>x.NameEquals("Reason"))!=1 ||
+                !decision.TryGetProperty("Reason",out var reason) ||
+                reason.ValueKind!=JsonValueKind.String ||
+                reason.GetString() is not ("RESEARCH_ONLY" or "OUTSIDE_TOP_20" or "LOW_QUOTE_VOLUME" or "WIDE_SPREAD" or "RANGE_OUTSIDE_RESEARCH_SCREEN"))
+                throw new FormatException("Invalid accepted market decision.");
+        }
+        var accepted=decisions.GetArrayLength();
         var missing=root.GetProperty("MissingTickers").GetArrayLength();
         var rejected=root.GetProperty("RejectedTickers").GetArrayLength();
         if(expected<=0 || (long)accepted+missing+rejected!=expected || candidateCount>accepted)

@@ -12,7 +12,14 @@ public sealed class DanielResearchEvidenceTests
     [InlineData(1,0,1,1,"PARTIAL_COVERAGE")]
     public void DistinguishesCoverageFromCandidateAvailability(int accepted,int missing,int rejected,int candidates,string expected)
     {
-        var json=System.Text.Json.JsonSerializer.Serialize(new {Schema="DANIEL_COVERAGE_V1",ExpectedMarkets=2,Snapshot=new {Decisions=new int[accepted]},MissingTickers=new int[missing],RejectedTickers=new int[rejected]});
+        var now=DateTimeOffset.FromUnixTimeMilliseconds(1800000000000);
+        var rows=Enumerable.Range(0,accepted).Select(i=>new RAC.Application.DanielMarketObservation(
+            $"MARKET{i}USDT",true,i<candidates?2_000_000m:1m,100m,100.1m,3m,now)).ToArray();
+        var snapshot=accepted==0 ? new RAC.Application.DanielResearchSnapshot(now,[]) :
+            RAC.Application.DanielResearchSnapshot.Create(rows,now);
+        var json=System.Text.Json.JsonSerializer.Serialize(new {Schema="DANIEL_COVERAGE_V1",ExpectedMarkets=2,Snapshot=snapshot,
+            MissingTickers=Enumerable.Range(0,missing).Select(i=>$"MISSING{i}USDT").ToArray(),
+            RejectedTickers=Enumerable.Range(0,rejected).Select(i=>$"REJECTED{i}USDT").ToArray()});
         Assert.Equal(expected,DanielResearchEvidence.Classify(json,candidates));
     }
 

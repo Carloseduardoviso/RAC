@@ -42,8 +42,11 @@ public static class DanielBinanceMarketParser
             if(low<=0 || high<low) { rejected.Add(symbol,"INVALID_PRICE_RANGE"); continue; }
             var observed=DateTimeOffset.FromUnixTimeMilliseconds(ticker.GetProperty("closeTime").GetInt64());
             if(observed>receivedUtc || receivedUtc-observed>TimeSpan.FromMinutes(2)) { rejected.Add(symbol,"STALE_OR_FUTURE_DATA"); continue; }
-            result.Add(new(symbol,true,Number(ticker,"quoteVolume"),Number(ticker,"bidPrice"),
-                Number(ticker,"askPrice"),(high-low)/low*100m,observed));
+            var volume=Number(ticker,"quoteVolume");
+            var bid=Number(ticker,"bidPrice");
+            var ask=Number(ticker,"askPrice");
+            if(bid<=0 || ask<bid) { rejected.Add(symbol,"MISSING_OR_INVALID_FIELD"); continue; }
+            result.Add(new(symbol,true,volume,bid,ask,(high-low)/low*100m,observed));
             }
             catch(Exception ex) when(ex is KeyNotFoundException or FormatException or InvalidOperationException or ArgumentException or OverflowException)
             { rejected.Add(symbol,"MISSING_OR_INVALID_FIELD"); }
