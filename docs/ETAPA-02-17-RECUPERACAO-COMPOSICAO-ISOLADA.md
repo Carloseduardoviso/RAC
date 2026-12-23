@@ -75,3 +75,22 @@ SQL1934 reproduzido localmente no mesmo schema F7DE44... com Microsoft.Data.SqlC
 Correcao somente artefato gerado: preambulo explicito dos sete SET requeridos e checagem SESSIONPROPERTY/THROW antes do setup de history, sem novo GO. Prefixo 635 bytes; suffix identico byte a byte ao F7DE44..., 39 GO, 38 history, 7 triggers, 38/38 BEGIN/COMMIT, zero padroes SQLCMD meta/database switch/external/destructive. Novo schema 46633 bytes hash 4F44A2C3D4603A079655D3D8494937B630FAF522C06E24624E7B0F2515BF07B1; runner e diagnosticos fixados ao hash. Migrations historicas intactas. Build offline 0 avisos/erros, session guards 8/8, batch parser guards 8/8.
 
 Prova final LocalDB fresh GUID 086507d9328447c08319c6627ce14a96: inicia deliberadamente QI OFF tuple1,1,1,1,1,0,0; preambulo do batch1 muda e valida tuple1,1,1,1,1,1,0; 39/39 batches OK, 38 migrations history confirmadas, exit0 cleanup=True. Nenhum dado real/ordem/servico operacional alterado, nenhum quinto ensaio Docker. Prova somente schema LocalDB e precondicao de sessao; RTO/RPO, API/Web/worker monitor continuam pendentes de nova autorizacao para composicao.
+
+## Quinta tentativa - recuperacao tecnica da composicao comprovada
+
+23/12/2026. A primeira chamada preflight foi bloqueada antes de START_RUNNER por RAM 7687260 KiB; nenhuma rede, container ou volume criado. Aguardada janela segura sem descarregar modelo/encerrar processos. Execucao efetiva PID34216, commit 2e174b08c0569e459f07d6d8d0282555c1b2b2da, schema SHA256 4F44A2C3D4603A079655D3D8494937B630FAF522C06E24624E7B0F2515BF07B1. Preflight CPU19/8%, RAM9897024/9906556 KiB, zero builds ativos e node MSBuild ocioso; guard interno CPU9/11%, RAM9899508/9901860 KiB. GUID ef9178eb531c44db92299c9858d6b857.
+
+Resultado observado TECHNICAL_DRILL_PASSED, DRILL_EXIT=0. SQL primary, schema 38 migrations/7 triggers, runtime identity bootstrap, API e Web health, baseline PAPER pausado/ordens e posicoes zero, marker comprometido e backup CHECKSUM/VERIFYONLY, perda simulada exclusivamente dos containers GUID, novo volume SQL restaurado, backup SHA verificado, RESTORE CHECKSUM/VERIFYONLY, marker1 presente e marker2 perdido conforme fixture, SimulationCheckpoint tick0 com SHA igual, DBCC CHECKDB, remapeamento identidade sintetica, API/Web health e novo PaperMonitorSample persistido posterior ao baseline restaurado com RecordedUtc recente/Running=false, flags financeiras false e estado final intacto. A composicao historica usa o monitor PAPER hospedado no mesmo processo da API; worker principal tick pausado NOT_OBSERVED, nao inferir sua atividade.
+
+| Medida observada | Resultado |
+| --- | ---: |
+| Backup + VERIFYONLY | 746 ms |
+| RPO local (intervalo entre checkpoints ficticios comprometidos) | 2462,979 ms (2,462979 s) |
+| RTO SQL restore + identidade | 17,368 s |
+| RTO API health | 25,943 s |
+| RTO Web proxy health | 28,689 s |
+| RTO ultimo criterio: sample monitoring worker persistido | 85,267 s |
+
+RTO medido por Stopwatch desde o inicio da perda simulada (remocao da composicao descartavel primaria) ate cada criterio, exclui preparacao/backup anterior/limpeza posterior. RPO mede somente o intervalo sintético comprovado, nao RPO global ou perda operacional. Backup SHA256 955AA2DDED697BB4537BB6E08BCAF2B5734B2FE3A180FEF6B06C5B8695FA205B. Runner registrou OriginalIdsAndHealthUnchanged=True, CleanupVerified=True, RealOrders=False, TestnetOrders=False. Verificacao independente posterior: GUID redes/containers/volumes 0/0/0 e label-wide 0/0/0; originais SQL/API/Web IDs d1170ef0217e/561b6f91ae8e/0ce525aeb99f running, health original SIMULACAO_LOCAL flags false. Nenhum prune, restart original, dado/credencial/volume real, ordem, deploy, push ou mudanca operacional.
+
+Escopo exato: SQL sha256:4525e3efac9f3e241cb003bb2ff2a82818b502f37e12049d788b1a9fa7e13b7f, API sha256:1ab07043a5b8a32ca3f9fbfcc6d68ac71be38583821fc1550b77ce7b8aa6ddc7 (30d8e9a), Web sha256:0e1e0095bb5a72054dd2a88bf0e9c35e0c8be76f2f816e3d3b10f2f6690c9ff1 (bf5e12e), schema pinned 30d8e9ab0c19d1fde29be2692b26fd3c9d674b00. Evidencia tecnica da recuperacao da composicao isolada dessas imagens, nao homologacao operacional de HEAD, perda total de host, offsite/custodia independente, autenticação real, TLS real ou tick principal. Nao repetir ensaio nem alterar runtime atual.
