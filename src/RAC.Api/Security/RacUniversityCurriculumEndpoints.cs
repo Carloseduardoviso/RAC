@@ -10,8 +10,8 @@ using RAC.Infrastructure;
 
 namespace RAC.Api.Security;
 
-// Consultative RAC University curriculum, not training evidence or permission.
-internal static class RacUniversityCurriculumEndpoints
+// Consultative RAC University curriculum and declarations, not verified training or permission.
+internal static partial class RacUniversityCurriculumEndpoints
 {
     private const string Path="/api/admin/university/curriculum";
     private const string RegistryMigration="20261202004816_OrganizationRegistry";
@@ -26,9 +26,11 @@ internal static class RacUniversityCurriculumEndpoints
     {
         endpoints.MapGet(Path,ReadAsync).WithMetadata(new BoundaryMetadata())
             .RequireAuthorization("RacWalletOwner");
+        endpoints.MapGet(PracticePath,ReadPracticeAsync).WithMetadata(new BoundaryMetadata())
+            .RequireAuthorization("RacWalletOwner");
     }
 
-    // Scope failure normalization and cache policy to this endpoint alone,
+    // Scope failure normalization and cache policy to University read endpoints,
     // including failures inside existing cookie validation.
     internal static void UseRacUniversityBoundary(this IApplicationBuilder app)
     {
@@ -101,6 +103,18 @@ internal static class RacUniversityCurriculumEndpoints
         if(!applied.Contains(RegistryMigration,StringComparer.Ordinal))
             throw new InvalidOperationException("Organization registry unavailable.");
 
+        var curriculum=await ReadCurrentCurriculumAsync(db,memberId,ct);
+        // The owner/session rows and selected member are read in the same
+        // serializable snapshot. Recheck clock expiry before returning.
+        await RequireActiveOwnerAsync(db,ownerId,sessionId,DateTimeOffset.UtcNow,ct);
+        ct.ThrowIfCancellationRequested();
+        await tx.CommitAsync(ct);
+        return curriculum;
+    }
+
+    private static async Task<Curriculum> ReadCurrentCurriculumAsync(RacDbContext db,string memberId,CancellationToken ct)
+    {
+        if(db.Database.CurrentTransaction is null)throw new InvalidOperationException("Active transaction required.");
         // Exactly one scoped identity and only fields needed to construct the
         // curriculum. No full registry enumeration or materialization of PII.
         var member=await db.OrganizationMembers.AsNoTracking().Where(x=>x.Id==memberId)
@@ -112,11 +126,6 @@ internal static class RacUniversityCurriculumEndpoints
         RacOrganizationTrainingPolicy.Plan plan;
         try{plan=RacOrganizationTrainingPolicy.Create(member.Id,member.Role);}
         catch(ArgumentException ex){throw new InvalidOperationException("Organization curriculum unavailable.",ex);}
-        // The owner/session rows and selected member are read in the same
-        // serializable snapshot. Recheck clock expiry before returning.
-        await RequireActiveOwnerAsync(db,ownerId,sessionId,DateTimeOffset.UtcNow,ct);
-        ct.ThrowIfCancellationRequested();
-        await tx.CommitAsync(ct);
         return new(member.State,plan);
     }
 
