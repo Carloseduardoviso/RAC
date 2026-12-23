@@ -130,6 +130,7 @@ public static class RacAuthentication
         app.UseRacBrainGraphBoundary();
         app.UseRacUniversityBoundary();
         app.UseRacLocalModelDraftBoundary();
+        app.UseRacLocalChecklistQueueDiagnosticBoundary();
         app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
