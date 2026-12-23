@@ -37,7 +37,7 @@ public sealed class RacAgentHomologationExpiryWorker(
         {
             var expires = await store.ActiveUntilAsync(id, ct);
             if (expires is null || expires > DateTimeOffset.UtcNow) continue;
-            if (await store.StopAsync(id, ct))
+            if (await store.ExpireIfDueAsync(id, ct))
                 logger.LogInformation("RAC agent {AgentId} returned to REGISTERED after homologation lease expiry", id);
         }
     }

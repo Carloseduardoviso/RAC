@@ -41,7 +41,16 @@ public sealed class RacAgentHomologationStore(IDbContextFactory<RacDbContext> fa
         return expires;
     }
 
-    public async Task<bool> StopAsync(string agentId, CancellationToken ct)
+    public Task<bool> StopAsync(string agentId,CancellationToken ct) =>
+        StopCoreAsync(agentId,expiredOnly:false,ct);
+
+    // A sweep may have observed an expired lease before the administrator
+    // stopped and restarted it. Re-check the current lease under the same
+    // credential/activation lock, not the stale observation.
+    public Task<bool> ExpireIfDueAsync(string agentId,CancellationToken ct) =>
+        StopCoreAsync(agentId,expiredOnly:true,ct);
+
+    private async Task<bool> StopCoreAsync(string agentId,bool expiredOnly,CancellationToken ct)
     {
         if (!Roles.ContainsKey(agentId)) return false;
         await using var db = await factory.CreateDbContextAsync(ct);
@@ -53,6 +62,11 @@ public sealed class RacAgentHomologationStore(IDbContextFactory<RacDbContext> fa
             .Where(x => x.MemberId == agentId).OrderByDescending(x => x.Id).FirstOrDefaultAsync(ct);
         if (member.State != "ACTIVE" || !IsHomologationStart(latest)) return false;
         var now = DateTimeOffset.UtcNow;
+        if(expiredOnly)
+        {
+            var expiry=ParseExpiry(latest);
+            if(expiry is null||expiry>now)return false;
+        }
         foreach (var credential in await db.AgentCredentials.Where(x => x.AgentId == agentId && x.RevokedUtc == null).ToListAsync(ct))
             credential.RevokedUtc = now;
         member.State = "REGISTERED";
