@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 373; registros extraidos: 4239.
+Documentos: 376; registros extraidos: 4257.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -291,6 +291,11 @@ Documentos: 373; registros extraidos: 4239.
 
 - L1: # 02.17 - Reinicio controlado da API em simulacao
 
+## [docs/ETAPA-02-17-SQL2022-READY-ISOLADO.md](../docs/ETAPA-02-17-SQL2022-READY-ISOLADO.md)
+
+- L1: # Etapa 02.17 - prova de readiness numerico SQL2022 sem dados
+- L5: ## Evidencia
+
 ## [docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md](../docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md)
 
 - L1: # Etapa 02.17 - Ensaio TLS isolado, perfil runtime v2, renovacao e rollback
@@ -302,6 +307,28 @@ Documentos: 373; registros extraidos: 4239.
 - L20: - Rollback para CA A/leaf A, restart descartavel, CA B rejeitada e CA A novamente aprovada pelo gate v2. RAC_SQLCLIENT_CERTIFICATE_ROLLBACK_OK. Ambos os certificados verificados previamente por OpenSSL para o hostname sintetico.
 - L21: - DISPOSABLE_CLEANUP_COMPLETED, TLS_DRILL_OK, verificacao independente por label GUID 9dfdf527b4034b5a870b059c1ff98def: redes 0, containers 0, volumes com label 0, pasta temporaria ausente. As imagens nao declaram volumes e todos os containers tiveram mounts vazios antes de iniciar. Nenhum residuo atribuivel identificado. Aviso benigno de rehash do bundle de CA, sem falha dos clientes.
 - L23: ## Escopo de aceite
+
+## [docs/ETAPA-02-17-UPGRADE-COPIA-BACKUP-58.md](../docs/ETAPA-02-17-UPGRADE-COPIA-BACKUP-58.md)
+
+- L1: # Etapa 02.17 - ensaio forward 49→58 sobre copia do backup natural
+- L5: ## Precondicoes e identidade
+- L10: - Copia criptografada para pasta GUID ACL protegida current SID/SYSTEM/Administradores com marker; nunca decripta arquivo original. Hash original/copia verificados, modulo aprovado decripta copia (temporario adjacente dentro ACL), lease leitura DPAPI impede exclusao/overwrite durante uso. Plaintext host removido apos copia para container e checksum interno; chmod600. Nenhuma exposicao de plaintext/hash raw. SQL restore do GUID DB com logical names conhecidos, CHECKSUM e DBCC, sem restaurar nome RAC_Isolated.
+- L11: - Modulo SQL pinado valida nove migrations, mesma role e query startup probe v2 (somente troca output scalar por parametro, sem alterar logica). Um sqlcmd in-container com explicit GUID DB, DB_ID e marker, 49 IDs/hash, 65 tabelas, 12 novos objetos ausentes, probe runtime copiado rejeita schema incompleto. Conta COUNT_BIG(*) por tabela exclusivamente como agregados, sem emitir valores; preserva contagens preexistentes e novas vazias. Captura ACL/membership da copia, aplica todos nove batches + role mesma transacao externa, probe 1 e ACL catalog/outbox/session; rollback intencional confirma history49, objetos ausentes, ACL/membership e agregados identicos. Reaplica/commit somente na copia, history58, 77 tabelas, DBCC final. Nenhum Down, sem executar migration59. Agregados nao provam equivalencia de cada linha.
+- L14: ## Evidencia offline
+- L18: ## Primeira tentativa bloqueada antes do ensaio
+- L21: ## Ensaio iniciado - bloqueio SQL_READY
+
+## [docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md](../docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md)
+
+- L1: # Etapa 02.17 - alternativa LocalDB privada para copia 49→58
+- L5: ## Isolamento e prova
+- L7: - Runner Test-RacPrivateLocalDbBackupCopy58.ps1 default PLAN_ONLY, Execute exige CLI binario SHA aprovado. Mesmo backup natural/hash, role/forward49→58 exatos, nenhuma migration59. Guarda recursos pre8GiB e post5GiB, CPU<80%, disco10GB, zero acoes/compilacoes, workers explicitamente ociosos em 2 deltas. Snapshot somente leitura nove servicos originais/IDs/images/start/health, flags falsas.
+- L8: - SqlLocalDB create/start exclusivamente nome derivado GUID RAC_Copy58_<run> versao17, instancia privada do usuario, nunca MSSQLLocalDB; lista anterior preservada, nome/version/owner/shared vazio conferidos. Pasta de sistema da nova instancia protegida ACL current/SYSTEM/Admin, verifica descendentes sem reparse/grants externos. CLI Microsoft.Data.SqlClient pre-decriptacao confirma IsLocalDB/major17/Express/master, nenhum user DB e todos arquivos de sistema sob pasta privata exata, usando conexao derivada localdb named. Somente apos receipt preflight e guard recursos, cria pasta GUID privada de copia e decripta backup copiado/hash/HMAC pela rotina aprovada, lease somente leitura do arquivo DPAPI existente. Nao le senha/token/linha real. Plaintext hash interno em sidecar privado nao emitido.
+- L9: - CLI fixa database RAC_UpgradeCopy_<run> e paths privados copy.bak/mdf/ldf; HEADERONLY/FILELISTONLY em memoria somente metadados allowlist: source RAC_Isolated, backup full copy-only/checksum (Backup-RacSql.ps1 cria COPY_ONLY,CHECKSUM), source major16, sem criptografia SQL/TDE, exatamente logical RAC_Isolated D e RAC_Isolated_log L, presentes e size dentro cap4GiB. VERIFYONLY CHECKSUM, RESTORE MOVE exclusivamente arquivos privados, DB_ID/marker e paths exatos, remove plaintext apos restore. Antes de conectar ao alvo restaurado, master verifica DB_ID/nome ONLINE, TRUSTWORTHY/DB_CHAINING/BROKER desativados, sem modificar configuracao. DBCC baseline e final. 49/65 tabelas, v2 incompleto rejeitado, conta COUNT_BIG por tabela sem output valores, snapshot ACL/membership; aplica nove batches e role pinada em transacao externa via ForwardPlan.Create(58) e helpers UpgradeFixture (com principal copiado rac_api_runtime, sem novo login). Probe real, catalog/outbox negados, sessao CRUD, rollback 49 e ACL/agregados inalterados, reaplica/commit apenas copia 58/77 tabelas. Nao prova equivalencia linha a linha.
+- L11: - CLI nova arity fixa --verify-private-localdb-instance-58 <run> --confirm-localdb-guid e --verify-private-localdb-backup-58 <run> --confirm-localdb-guid somente no checkout aprovado. Sem servidor/path arbitrarios. Plan historical58 e 59 intocados; o ensaio usa exclusivamente58.
+- L13: ## Evidencia de desenvolvimento
+- L19: ## Primeira tentativa LocalDB - bloqueio de privilegio antes da copia
+- L24: ## Segunda tentativa LocalDB - RESTORE incompatível, sem migrations
 
 ## [docs/ETAPA-02-17-UPGRADE-PERFIL-V2-59.md](../docs/ETAPA-02-17-UPGRADE-PERFIL-V2-59.md)
 

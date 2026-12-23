@@ -9,3 +9,5 @@ Teste independente apos timeout de sqlcmd localhost no SQL isolado. Mesmo image 
 PID21152, GUID3cf97e3f0c8a487cbf317a10d9711c16: preflight CPU14/7/10, RAM~8.53GiB, disco156GB, zero acoes/8 workers ociosos. TIMEOUT tentativa1, READY tentativa2, SQL2022_NUMERIC_SELECT1_OK, 8188ms fase readiness, exit0. Cleanup container removido, sem volumes/mounts, nove IDs/images/start/health e flags financeiras originais inalteradas. Nenhuma leitura/copia/decriptacao de backup ou consulta a dados reais.
 
 Prova corrige transporte readiness com endpoint numerico no engine/isolamento especificados; nao estabelece a causa precisa do timeout localhost, nem comprova restore/upgrade de copia real. A tentativa LocalDB anterior copiou backup e falhou no RESTORE do destino, consentimento de copia consumido. Proxima tentativa de copia SQL2022 exige nova autorizacao explicita. Nao habilitar ordens ou executar migrations operacionais.
+
+Regressao main d43d329: restore apenas cache local NuGet; build Release sem avisos/erros, 52 guardas C# aprovadas (30 privadas +22 historicas), PID14764 exit0. Nenhuma instancia ou copia criada nesta regressao.
