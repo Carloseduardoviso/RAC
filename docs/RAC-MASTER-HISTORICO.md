@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 333; registros extraidos: 4012.
+Documentos: 334; registros extraidos: 4015.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1234,6 +1234,12 @@ Documentos: 333; registros extraidos: 4012.
 - L3: ## Escopo técnico
 - L29: ## Evidência isolada
 - L38: ## Pendências
+
+## [docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md)
+
+- L1: # RAC University — interface de captura explícita de demanda de liderança
+- L3: ## 08.16.14 / 16.05, incremento Web
+- L32: ## Evidências
 
 ## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md)
 
