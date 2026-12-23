@@ -27,7 +27,15 @@ public static class RacOrganizationTrainingPolicy
         var existing=RacOrganization.All.SingleOrDefault(x=>string.Equals(x.Id,memberId,StringComparison.OrdinalIgnoreCase));
         if(existing is not null&&(existing.Id!=memberId||existing.Role!=role))
             throw new ArgumentException("Founding member role mismatch.");
-        var specialized=role switch
+        var specialized=Specialized(role);
+        // Only canonical initial leadership identities have an existing executor.
+        if(existing is null&&RacOrganization.Leaders.Any(x=>x.Role==role))specialized=[];
+        var modules=specialized.Length==0?Array.Empty<string>():Common.Concat(specialized).ToArray();
+        var id=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("RAC:TRAINING_PLAN:V1|"+memberId+"|"+role+"|"+string.Join("|",modules))));
+        return new(id,memberId,role,modules.Length==0?"EXECUTOR_HOMOLOGATION_REQUIRED":"TRAINING_REQUIRED",Array.AsReadOnly(modules));
+    }
+
+    private static string[] Specialized(string role)=>role switch
         {
             "COORDINATION"=>new[]{"INDEPENDENT_REVIEW_AND_COORDINATION","TASK_AND_EVIDENCE_RECONCILIATION"},
             "RESEARCH"=>new[]{"SCIENTIFIC_REVIEW","HISTORICAL_REPLAY"},
@@ -41,11 +49,12 @@ public static class RacOrganizationTrainingPolicy
             "PAPER_TRADING"=>new[]{"HISTORICAL_REPLAY","PAPER_SIMULATION_ONLY","VIRTUAL_LEDGER_RECONCILIATION"},
             _=>Array.Empty<string>()
         };
-        // Only canonical initial leadership identities have an existing executor.
-        if(existing is null&&RacOrganization.Leaders.Any(x=>x.Role==role))specialized=[];
-        var modules=specialized.Length==0?Array.Empty<string>():Common.Concat(specialized).ToArray();
-        var id=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("RAC:TRAINING_PLAN:V1|"+memberId+"|"+role+"|"+string.Join("|",modules))));
-        return new(id,memberId,role,modules.Length==0?"EXECUTOR_HOMOLOGATION_REQUIRED":"TRAINING_REQUIRED",Array.AsReadOnly(modules));
+    // Role template only: no member identity, plan digest or competence claim.
+    public static IReadOnlyList<string> DescribeSpecialistModules(string role)
+    {
+        if(!RacOrganization.Specialists.Any(x=>x.Role==role))
+            throw new ArgumentException("Unknown specialist role.",nameof(role));
+        return Array.AsReadOnly(Common.Concat(Specialized(role)).ToArray());
     }
 
     public static Assessment Assess(Plan plan,IReadOnlyList<Observation> observations,DateTimeOffset now)
