@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 331; registros extraidos: 4005.
+Documentos: 333; registros extraidos: 4012.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1228,6 +1228,13 @@ Documentos: 331; registros extraidos: 4005.
 - L23: ## Publicacao e verificacao no host principal
 - L29: - Validacao via sessao administrativa real no navegador e homologacao operacional de ativacao temporaria continuam pendentes.
 
+## [docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA.md)
+
+- L1: # RAC University — captura explícita de demanda de liderança (08.16.14 / 16.05)
+- L3: ## Escopo técnico
+- L29: ## Evidência isolada
+- L38: ## Pendências
+
 ## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md)
 
 - L1: # RAC University - demanda consultiva de formacao (08.16.03 / 16.05)
@@ -1867,6 +1874,12 @@ Documentos: 331; registros extraidos: 4005.
 - L18: - CLI compilada executada no commit 630b795c3e38b187f6e70f678aa4c6d690b9fdf7: LITERAL_GRAPH, 13 nós, 17 arestas, exit 0; consulta RAC.Application 4 nós e 3 arestas, exit 0, mesmo digest 0BC9F473237F3A3ED130A9497B76E490E4CC348C7B3041FCE2CAB9807C655BAC; três flags false.
 - L19: - Build Release via dotnet test; regressão completa e integração na main sob coordenação. Não implantado.
 - L21: ## 15.02 — avaliação somente leitura do Graphify
+
+## [docs/ETAPA-15-GRAFO-PROJETOS-COMPARACAO.md](../docs/ETAPA-15-GRAFO-PROJETOS-COMPARACAO.md)
+
+- L1: # Etapa 15.21/22/05 — comparação consultiva de grafo literal Git
+- L5: ## Contrato
+- L10: ## Evidências
 
 ## [docs/ETAPA-15-GRAFO-RECIBO.md](../docs/ETAPA-15-GRAFO-RECIBO.md)
 
