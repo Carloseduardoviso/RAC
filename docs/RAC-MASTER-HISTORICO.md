@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 351; registros extraidos: 4126.
+Documentos: 352; registros extraidos: 4130.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1841,6 +1841,13 @@ Documentos: 351; registros extraidos: 4126.
 - L12: - Allowlist privada copiada da configuracao, ate 16 nomes e tags explicitos, digest SHA-256 hexadecimal de 64 caracteres. Rejeita tags cloud, modelo nao listado, modelo ausente, digest divergente, metadados remotos declarados e resultados sem identidade e conclusao validas. O digest e a origem sao informados pelo servidor local; nao constituem atestado criptografico do servidor nem garantia contra troca concorrente de modelo.
 - L16: ## Evidencia reproduzivel
 - L22: ## Pendencias reais
+
+## [docs/ETAPA-13-GATEWAY-METRICAS-ISOLADAS.md](../docs/ETAPA-13-GATEWAY-METRICAS-ISOLADAS.md)
+
+- L1: # Etapa 13.19 / 13.22 - Instrumentacao do gateway local
+- L14: ## Evidencia e revisao
+- L18: - MeterListener hostil lanca excecao durante medicao, callback realmente acionado, gateway ainda retorna SUCCESS e flags execution/trading false. Instrumentos isolados de retorno e erro. Regressao inclui RacLocalOllamaGatewayTests, RacLocalAdvisoryServiceTests e RacAnaLocalChecklistHttpTests. Nenhuma inferencia real ou rede externa.
+- L19: - Review: todas as chamadas publicas/generic e internas/schema convergem no wrapper unico; GenerateCoreAsync inalterado, sem mudar wire schema/limites/single-flight, sem chamadas adicionais, sem dado de entrada em tags. Instrumentacao de gateway nao equivale a verificacao independente de qualidade; SUCCESS do transporte nao significa checklist validado pelo servico consultivo. Falha de collector pode perder medicao, mas nao promover autorizacao. Sem exportador, a coleta operacional de metricas permanece pendente.
 
 ## [docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md](../docs/ETAPA-13-IA-GRATUITA-INDEPENDENTE.md)
 
