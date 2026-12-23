@@ -75,6 +75,21 @@ internal static partial class RacUniversityCurriculumEndpoints
         if(!plan.RequiredModules.Contains(moduleId,StringComparer.Ordinal))
             throw new UnauthorizedAccessException("Practice module scope unavailable.");
 
+        var counts=await ReadPracticeCountsWithinTransactionAsync(db,plan,ct);
+        var selected=counts.ByModule[moduleId];
+        await RequireActiveOwnerAsync(db,ownerId,sessionId,DateTimeOffset.UtcNow,ct);
+        ct.ThrowIfCancellationRequested();
+        await tx.CommitAsync(ct);
+        return new(plan.PlanId,counts.DeclarationCount,selected.Passed,selected.Failed);
+    }
+
+    private sealed record PracticeCounts(int DeclarationCount,Dictionary<string,(int Passed,int Failed)> ByModule);
+
+    private static async Task<PracticeCounts> ReadPracticeCountsWithinTransactionAsync(RacDbContext db,
+        RAC.Application.RacOrganizationTrainingPolicy.Plan plan,CancellationToken ct)
+    {
+        if(db.Database.CurrentTransaction is null)throw new InvalidOperationException("Active transaction required.");
+        var memberId=plan.MemberId;
         // Bounded exactly to the current member and plan. Old plans and other
         // members cannot influence counts. Integrity inspection needs metadata
         // including actor and canonical declaration bytes internally, but none
@@ -95,7 +110,7 @@ internal static partial class RacUniversityCurriculumEndpoints
             declarations.Select(x=>x.AssessmentSha256).Distinct(StringComparer.Ordinal).Count()!=declarations.Length)
             throw new InvalidOperationException("Training declaration capacity or identity conflict.");
         var now=DateTimeOffset.UtcNow;
-        int passed=0,failed=0;
+        var counts=plan.RequiredModules.ToDictionary(x=>x,_=>(Passed:0,Failed:0),StringComparer.Ordinal);
         foreach(var declaration in declarations)
         {
             ct.ThrowIfCancellationRequested();
@@ -107,18 +122,14 @@ internal static partial class RacUniversityCurriculumEndpoints
             using var envelope=JsonDocument.Parse(declaration.EvidenceJson,new JsonDocumentOptions{MaxDepth=16});
             foreach(var observation in envelope.RootElement.GetProperty("Observations").EnumerateArray())
             {
-                if(observation.GetProperty("ModuleId").GetString()!=moduleId)continue;
-                if(observation.GetProperty("Passed").GetBoolean())passed++;
-                else failed++;
-                // The canonical inspector rejects duplicate module observations.
-                break;
+                var module=observation.GetProperty("ModuleId").GetString();
+                if(module is null||!counts.TryGetValue(module,out var row))
+                    throw new InvalidOperationException("Declaration module scope unavailable.");
+                counts[module]=observation.GetProperty("Passed").GetBoolean()?(row.Passed+1,row.Failed):(row.Passed,row.Failed+1);
             }
         }
-        // No choice based on recency: negative and affirmative declarations
-        // coexist in the aggregate, none is independent practical evidence.
-        await RequireActiveOwnerAsync(db,ownerId,sessionId,DateTimeOffset.UtcNow,ct);
-        ct.ThrowIfCancellationRequested();
-        await tx.CommitAsync(ct);
-        return new(plan.PlanId,declarations.Length,passed,failed);
+        // Negative and affirmative declarations coexist in the aggregate;
+        // none constitutes authenticated practical evidence.
+        return new(declarations.Length,counts);
     }
 }

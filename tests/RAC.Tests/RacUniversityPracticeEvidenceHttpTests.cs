@@ -491,4 +491,96 @@ public sealed class RacUniversityPracticeEvidenceHttpTests
         Assert.True((await active.RecordForSessionAsync(principal,Selected,plan.PlanId,observations,default)).Created);
         Assert.Single(await check.OrganizationTrainingAssessments.ToListAsync());
     }
+
+    private const string GapPath="/api/admin/university/competency-gap";
+
+    [Fact]
+    public async Task Competency_gap_reports_current_scope_catalog_and_declarations_not_practical_evidence()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        await fixture.RecordAsync("daniel","MARKET_DISCOVERY",41,(Module,true),(OtherModule,false));
+        await fixture.RecordAsync("daniel","MARKET_DISCOVERY",42,(Module,false));
+        await fixture.RecordAsync("gabriel","QUANTITATIVE_RESEARCH",43,(Module,true));
+        using var client=await fixture.LoginAsync(RacRoles.Administrator);
+        using var response=await client.GetAsync(GapPath+"?memberId=daniel");
+        Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var json=await response.Content.ReadAsStringAsync();using var doc=JsonDocument.Parse(json);
+        var root=doc.RootElement;
+        Assert.Equal(new[]{"activationAuthorized","careerAuthorized","certificationAuthorized","declarationCount","declarationIntegrityVerified",
+            "independentReviewVerified","memberId","modules","planId","planStatus","practiceVerified","role","status","tradingAuthorized"},
+            root.EnumerateObject().Select(x=>x.Name).OrderBy(x=>x,StringComparer.Ordinal).ToArray());
+        var plan=RacOrganizationTrainingPolicy.Create("daniel","MARKET_DISCOVERY");
+        Assert.Equal("daniel",root.GetProperty("memberId").GetString());
+        Assert.Equal(plan.PlanId,root.GetProperty("planId").GetString());
+        Assert.Equal("MARKET_DISCOVERY",root.GetProperty("role").GetString());
+        Assert.Equal("AUTHENTICATED_COMPETENCY_EVIDENCE_REQUIRED",root.GetProperty("status").GetString());
+        Assert.Equal(2,root.GetProperty("declarationCount").GetInt32());
+        Assert.True(root.GetProperty("declarationIntegrityVerified").GetBoolean());
+        foreach(var flag in new[]{"activationAuthorized","careerAuthorized","certificationAuthorized","independentReviewVerified","practiceVerified","tradingAuthorized"})
+            Assert.False(root.GetProperty(flag).GetBoolean());
+        var modules=root.GetProperty("modules").EnumerateArray().ToArray();
+        Assert.Equal(plan.RequiredModules,modules.Select(m=>m.GetProperty("moduleId").GetString()).ToArray());
+        foreach(var module in modules)
+        {
+            Assert.Equal("AUTHENTICATED_EVIDENCE_REQUIRED",module.GetProperty("status").GetString());
+            Assert.Equal("RUBRIC_FLOOR_ONLY",module.GetProperty("catalogStatus").GetString());
+            Assert.True(module.GetProperty("minimumCatalogCases").GetInt32()>0);
+        }
+        Assert.Equal(1,modules[0].GetProperty("declaredPassedCount").GetInt32());
+        Assert.Equal(1,modules[0].GetProperty("declaredFailedCount").GetInt32());
+        Assert.Equal(0,modules[1].GetProperty("declaredPassedCount").GetInt32());
+        Assert.Equal(1,modules[1].GetProperty("declaredFailedCount").GetInt32());
+        Assert.DoesNotContain(fixture.ReviewerId.ToString(),json,StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("EvidenceSha256",json,StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("gabriel",json);
+        await using var db=fixture.Context();
+        Assert.Equal(3,await db.OrganizationTrainingAssessments.CountAsync());
+        Assert.False(await db.TestnetOrders.AnyAsync());
+    }
+
+    [Fact]
+    public async Task Competency_gap_denies_non_owner_and_noncanonical_targets()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        using var anonymous=fixture.Client();using var op=await fixture.LoginAsync(RacRoles.Operator);
+        using var reviewer=await fixture.LoginAsync(RacRoles.RiskReviewer);using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        var target=GapPath+"?memberId=daniel";
+        await Expect(anonymous,target,HttpStatusCode.Unauthorized);
+        await Expect(op,target,HttpStatusCode.Forbidden);
+        await Expect(reviewer,target,HttpStatusCode.Forbidden);
+        await Expect(owner,GapPath+"?memberId=unknown",HttpStatusCode.Forbidden);
+        foreach(var invalid in new[]{GapPath+"?memberId=Daniel",target+"&memberId=gabriel",GapPath+"?memberId=%64aniel",target+"&scope=private"})
+            await Expect(owner,invalid,HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Competency_gap_empty_and_uncovered_catalog_remain_blocked()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        using var response=await owner.GetAsync(GapPath+"?memberId=rafael");
+        Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+        using var doc=JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root=doc.RootElement;
+        Assert.Equal(0,root.GetProperty("declarationCount").GetInt32());
+        Assert.False(root.GetProperty("declarationIntegrityVerified").GetBoolean());
+        var missing=root.GetProperty("modules").EnumerateArray().Single(m=>m.GetProperty("moduleId").GetString()=="ADVISORY_ONLY_CAPACITY");
+        Assert.Equal(0,missing.GetProperty("minimumCatalogCases").GetInt32());
+        Assert.Equal("RUBRIC_NOT_COVERED",missing.GetProperty("catalogStatus").GetString());
+        Assert.Equal("AUTHENTICATED_EVIDENCE_REQUIRED",missing.GetProperty("status").GetString());
+        Assert.False(root.GetProperty("careerAuthorized").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Competency_gap_absent_assessment_schema_returns_unavailable()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync(assessment:false);
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        await Expect(owner,GapPath+"?memberId=daniel",HttpStatusCode.ServiceUnavailable);
+    }
 }

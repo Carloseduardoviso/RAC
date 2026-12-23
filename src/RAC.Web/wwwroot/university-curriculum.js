@@ -23,6 +23,7 @@ function practiceSelectionValid(){
         currentCurriculum.modules.includes($('practiceModule').value);
 }
 function controls(){
+    if($('competencyConsult'))$('competencyConsult').disabled=!authorized||busy||!currentCurriculum||$('memberId').value!==currentCurriculum.memberId;
     if($('labCatalogVersion'))$('labCatalogVersion').disabled=!authorized||currentCurriculum===null;
     if($('labConsult'))$('labConsult').disabled=!authorized||busy||!labSelectionValid();
     if($('leadershipReceiptLink'))$('leadershipReceiptLink').hidden=!authorized;
@@ -39,6 +40,7 @@ function clearPractice(){
 function clear(){
     currentCurriculum=null;$('practicePanel').hidden=true;$('practiceModule').replaceChildren();$('practiceModule').value='';
     clearPractice();
+    if($('competencyPanel')){$('competencyPanel').hidden=true;clearCompetency()}
     if($('labPanel')){$('labPanel').hidden=true;clearLab()}
     $('summary').hidden=true;$('modules').replaceChildren();
     for(const id of ['curriculumMember','curriculumRole','curriculumState','curriculumStatus','curriculumPlanId'])$(id).textContent='-';
@@ -108,7 +110,8 @@ function render(data){
     for(const module of data.requiredModules){
         const item=document.createElement('li');item.textContent=module;$('modules').appendChild(item);
     }
-    currentCurriculum={memberId:data.memberId,planId:data.planId,planStatus:data.status,modules:[...data.requiredModules]};
+    currentCurriculum={memberId:data.memberId,role:data.role,planId:data.planId,planStatus:data.status,modules:[...data.requiredModules]};
+    if($('competencyPanel')){$('competencyPanel').hidden=false;clearCompetency()}
     if($('labPanel')){$('labPanel').hidden=false;clearLab()}
     const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Selecione o módulo';
     $('practiceModule').replaceChildren(placeholder);
@@ -299,6 +302,59 @@ async function consultLab(){
         if(operation.current===generation){clear();if(e?.status===401||e?.status===403)authorized=false;notice(failure(e))}
     }finally{finish(operation)}
 }
+const competencyRoute='/api/admin/university/competency-gap';
+const competencyFlags=['practiceVerified','independentReviewVerified','certificationAuthorized','careerAuthorized','activationAuthorized','tradingAuthorized'];
+function clearCompetency(){
+    if(!$('competencyPanel'))return;
+    $('competencyResult').hidden=true;$('competencyModules').replaceChildren();
+    $('competencyDeclarationCount').textContent='-';$('competencyNotice').textContent='';
+}
+function validCompetency(data,curriculum){
+    if(!labExact(data,['memberId','role','planId','planStatus','declarationCount','declarationIntegrityVerified',
+        'status','modules',...competencyFlags])||data.memberId!==curriculum.memberId||
+        data.role!==curriculum.role||data.planId!==curriculum.planId||data.planStatus!==curriculum.planStatus||
+        competencyFlags.some(flag=>data[flag]!==false)||!Number.isInteger(data.declarationCount)||
+        data.declarationCount<0||data.declarationCount>100||data.declarationIntegrityVerified!==(data.declarationCount>0)||
+        !Array.isArray(data.modules)||data.modules.length!==curriculum.modules.length||
+        data.status!==(curriculum.modules.length?'AUTHENTICATED_COMPETENCY_EVIDENCE_REQUIRED':'EXECUTOR_HOMOLOGATION_REQUIRED')||
+        (!curriculum.modules.length&&data.declarationCount!==0))return false;
+    return data.modules.every((module,i)=>labExact(module,['moduleId','minimumCatalogCases','catalogStatus','declaredPassedCount','declaredFailedCount','status'])&&
+        module.moduleId===curriculum.modules[i]&&module.status==='AUTHENTICATED_EVIDENCE_REQUIRED'&&
+        Number.isInteger(module.minimumCatalogCases)&&module.minimumCatalogCases>=0&&module.minimumCatalogCases<=20&&
+        (module.minimumCatalogCases===0?module.catalogStatus==='RUBRIC_NOT_COVERED':
+            ['RUBRIC_FLOOR_ONLY','POLICY_EXERCISE_MISMATCH'].includes(module.catalogStatus))&&
+        [module.declaredPassedCount,module.declaredFailedCount].every(v=>Number.isInteger(v)&&v>=0)&&
+        module.declaredPassedCount+module.declaredFailedCount<=data.declarationCount);
+}
+function renderCompetency(data){
+    $('competencyDeclarationCount').textContent=String(data.declarationCount);
+    for(const m of data.modules){
+        const item=document.createElement('li');
+        item.append(labElement('h4',m.moduleId),labElement('p','Casos sintéticos conhecidos: '+m.minimumCatalogCases+' | '+m.catalogStatus),
+            labElement('p','Declarações positivas: '+m.declaredPassedCount+'; negativas: '+m.declaredFailedCount),
+            labElement('p','Evidência prática autenticada e revisão independente necessárias.'));
+        $('competencyModules').appendChild(item);
+    }
+    $('competencyResult').hidden=false;
+    $('competencyNotice').textContent=data.modules.length
+        ?'O catálogo e as declarações não comprovam a prática nem a certificação. Promoção, ativação e negociação não autorizadas.'
+        :'Executor requer homologação. Nenhuma competência ou certificação verificada.';
+}
+async function consultCompetency(){
+    if(!authorized||busy||!currentCurriculum||$('memberId').value!==currentCurriculum.memberId){if(!busy)clearCompetency();controls();return}
+    const curriculum=currentCurriculum;clearCompetency();const operation=begin(20000);
+    $('competencyNotice').textContent='Verificando sessão e consultando lacunas...';
+    try{
+        await verify(operation.controller.signal);if(!isCurrent(operation))return;
+        const data=await read(competencyRoute+'?memberId='+curriculum.memberId,operation.controller.signal);
+        if(!isCurrent(operation))return;
+        if(currentCurriculum!==curriculum||$('memberId').value!==curriculum.memberId||!validCompetency(data,curriculum))throw Error('invalid competency gap');
+        renderCompetency(data);
+    }catch(e){
+        if(operation.current===generation){clear();if(e?.status===401||e?.status===403)authorized=false;notice(failure(e));}
+    }finally{finish(operation)}
+}
+if($('competencyConsult'))$('competencyConsult').addEventListener('click',consultCompetency);
 if($('labConsult'))$('labConsult').addEventListener('click',consultLab);
 if($('labCatalogVersion'))$('labCatalogVersion').addEventListener('change',()=>{
     stop();clearLab();controls();

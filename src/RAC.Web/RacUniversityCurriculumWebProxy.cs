@@ -12,7 +12,13 @@ internal static partial class RacUniversityCurriculumWebProxy
     private const string Path="/api/admin/university/curriculum";
     private const string PracticePath="/api/admin/university/practice-evidence";
     private const string FormationPath="/api/admin/university/formation-demand";
-    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab, SyntheticLabCatalog }
+    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab, SyntheticLabCatalog, CompetencyGap }
+    private const string CompetencyGapPath="/api/admin/university/competency-gap";
+    private static readonly string[] CompetencyFlags=["practiceVerified","independentReviewVerified","certificationAuthorized",
+        "careerAuthorized","activationAuthorized","tradingAuthorized"];
+    private static readonly Regex CompetencyGapTarget=new(
+        @"\A/api/admin/university/competency-gap\?memberId=([a-z0-9][a-z0-9_-]{0,79})\z",
+        RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
     private const string CookieName="RAC.Session";
     private const int MaxResponseBytes=8192;
     private static readonly TimeSpan Deadline=TimeSpan.FromSeconds(15);
@@ -36,6 +42,7 @@ internal static partial class RacUniversityCurriculumWebProxy
 
     internal static void Map(WebApplication app)
     {
+        app.MapGet(CompetencyGapPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.CompetencyGap));
         app.MapGet(Path,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Curriculum));
         app.MapGet(PracticePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Practice));
         app.MapGet(FormationPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Formation));
@@ -51,6 +58,7 @@ internal static partial class RacUniversityCurriculumWebProxy
         var raw=context.Features.Get<IHttpRequestFeature>()?.RawTarget;
         var (path,pattern,maxLength)=consultation switch
         {
+            Consultation.CompetencyGap=>(CompetencyGapPath,CompetencyGapTarget,160),
             Consultation.Practice=>(PracticePath,PracticeCanonicalTarget,240),
             Consultation.Formation=>(FormationPath,FormationCanonicalTarget,100),
             Consultation.SyntheticLab=>(SyntheticLabPath,SyntheticLabCanonicalTarget,140),
@@ -59,7 +67,7 @@ internal static partial class RacUniversityCurriculumWebProxy
         };
         if(raw is null||raw.Length>maxLength||context.Request.Path.Value!=path||
             context.Request.ContentLength>0||context.Request.Headers.TransferEncoding.Count>0||
-            (consultation==Consultation.SyntheticLabCatalog&&context.Request.Headers.ContentEncoding.Count>0))
+            ((consultation is Consultation.SyntheticLabCatalog or Consultation.CompetencyGap)&&context.Request.Headers.ContentEncoding.Count>0))
             return Results.NotFound();
         var match=pattern.Match(raw);
         if(!match.Success)return Results.NotFound();
@@ -99,6 +107,7 @@ internal static partial class RacUniversityCurriculumWebProxy
                 var curriculum=doc.RootElement;
                 var valid=consultation switch
                 {
+                    Consultation.CompetencyGap=>ValidCompetencyGap(curriculum,match.Groups[1].Value),
                     Consultation.Practice=>ValidPractice(curriculum,match.Groups[1].Value,match.Groups[2].Value),
                     Consultation.Formation=>ValidFormation(curriculum,unit),
                     Consultation.SyntheticLab=>ValidSyntheticLab(curriculum,match.Groups[1].Value,"2"),
@@ -176,6 +185,38 @@ internal static partial class RacUniversityCurriculumWebProxy
     {
         count=0;var value=data.GetProperty(name);
         return value.ValueKind==JsonValueKind.Number&&value.TryGetInt64(out count)&&count>=0&&count<=max;
+    }
+
+    private static bool ValidCompetencyGap(JsonElement data,string member)
+    {
+        if(!Exact(data,["memberId","role","planId","planStatus","declarationCount","declarationIntegrityVerified",
+            "status","modules",..CompetencyFlags])||String(data,"memberId")!=member||
+            String(data,"role") is not { } role||!RoleToken.IsMatch(role)||
+            CompetencyFlags.Any(flag=>data.GetProperty(flag).ValueKind!=JsonValueKind.False)||
+            !TryCount(data,"declarationCount",out var count)||
+            data.GetProperty("declarationIntegrityVerified").ValueKind!=(count>0?JsonValueKind.True:JsonValueKind.False))
+            return false;
+        var required=ExpectedModules(member,role);
+        var planId=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+            "RAC:TRAINING_PLAN:V1|"+member+"|"+role+"|"+string.Join("|",required))));
+        var noModules=required.Length==0;
+        if(String(data,"planId")!=planId||String(data,"planStatus")!=(noModules?"EXECUTOR_HOMOLOGATION_REQUIRED":"TRAINING_REQUIRED")||
+            String(data,"status")!=(noModules?"EXECUTOR_HOMOLOGATION_REQUIRED":"AUTHENTICATED_COMPETENCY_EVIDENCE_REQUIRED")||
+            noModules&&count!=0)return false;
+        var modules=data.GetProperty("modules");
+        if(modules.ValueKind!=JsonValueKind.Array||modules.GetArrayLength()!=required.Length)return false;
+        int i=0;
+        foreach(var module in modules.EnumerateArray())
+        {
+            if(!Exact(module,["moduleId","minimumCatalogCases","catalogStatus","declaredPassedCount","declaredFailedCount","status"])||
+                String(module,"moduleId")!=required[i++]||String(module,"status")!="AUTHENTICATED_EVIDENCE_REQUIRED"||
+                !BoundedNumber(module,"minimumCatalogCases",20,out var floor)||
+                (floor==0?String(module,"catalogStatus")!="RUBRIC_NOT_COVERED":
+                    String(module,"catalogStatus") is not ("RUBRIC_FLOOR_ONLY" or "POLICY_EXERCISE_MISMATCH"))||
+                !TryCount(module,"declaredPassedCount",out var passed)||!TryCount(module,"declaredFailedCount",out var failed)||
+                passed+failed>count)return false;
+        }
+        return true;
     }
 
     private static bool ValidPractice(JsonElement data,string member,string module)

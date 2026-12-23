@@ -56,6 +56,16 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 </dl><p class="warning">Lições e prática não validadas. Certificação, ativação e negociação não autorizadas.</p>
 <p>Esta consulta é somente leitura e apresenta metadados agregados, sem identificar ator, referência ou hash de evidência.</p></div>
 </section>
+<section id="competencyPanel" class="panel" hidden aria-labelledby="competencyHeading">
+<h3 id="competencyHeading">Lacunas de competência</h3>
+<p>Consulta individual do currículo atual. Os casos sintéticos são apenas um mínimo documental; declarações não comprovam execução, revisão independente nem certificação.</p>
+<button type="button" id="competencyConsult" disabled>Consultar lacunas</button>
+<p id="competencyNotice" role="status" aria-live="polite"></p>
+<div id="competencyResult" hidden>
+<dl><div><dt>Declarações do plano atual</dt><dd id="competencyDeclarationCount">-</dd></div></dl>
+<ul id="competencyModules" class="modules"></ul>
+<p class="warning">Prática, certificação e promoção não verificadas. Ativação e negociação não autorizadas. Nenhuma ação de carreira é executada.</p>
+</div></section>
 <section id="labPanel" class="panel" hidden aria-labelledby="labHeading">
 <h3 id="labHeading">Laboratório sintético de políticas</h3>
 <p>Execute manualmente casos fixos de políticas em dados fictícios, vinculados somente ao currículo atual. Nenhum agente é treinado; não há captura de evidência de prática, credencial ou ordem.</p>

@@ -59,17 +59,8 @@ public static class RacCompetencyTrainingReview
 
         // No lab execution or SQL. Replay only bounded pure immutable policy cases,
         // rejecting their aggregate digests if presented as practical evidence.
-        var v1=RacOrganizationTrainingExercise.Run(plan);
-        var v2=RacOrganizationTrainingExerciseV2.Run(plan);
-        var v3=RacOrganizationTrainingExerciseV3.Run(plan);
-        var v4=RacOrganizationTrainingExerciseV4.Run(plan);
-        var v5=RacOrganizationTrainingExerciseV5.Run(plan);
-        Catalog[] catalogs=[
-            new(v1.Modules,v1.InputSha256,v1.ResultSha256,v1.EvidenceSha256),
-            new(v2.Modules,v2.InputSha256,v2.ResultSha256,v2.EvidenceSha256),
-            new(v3.Modules,v3.InputSha256,v3.ResultSha256,v3.EvidenceSha256),
-            new(v4.Modules,v4.InputSha256,v4.ResultSha256,v4.EvidenceSha256),
-            new(v5.Modules,v5.InputSha256,v5.ResultSha256,v5.EvidenceSha256)];
+        var catalogs=RunCatalogs(plan);
+        var catalogDetails=DescribeCatalog(plan,catalogs).ToDictionary(x=>x.ModuleId,StringComparer.Ordinal);
         var simulationHashes=catalogs.SelectMany(x=>new[]{x.InputSha256,x.ResultSha256,x.EvidenceSha256})
             .ToHashSet(StringComparer.Ordinal);
         var otherHashes=criteria.Select(x=>x.CriterionSha256).Concat(observations.Select(x=>x.EvidenceSha256))
@@ -84,13 +75,11 @@ public static class RacCompetencyTrainingReview
         var gaps=new List<ModuleGap>();
         foreach(var module in plan.RequiredModules)
         {
-            var cases=catalogs.SelectMany(c=>c.Modules.Where(m=>m.ModuleId==module).SelectMany(m=>m.Cases)).ToArray();
-            // Distinct case IDs across versions set only a minimum documentary rubric
-            // floor, not proof that these cases cover a real agent or practical risk.
-            var floor=cases.Select(c=>c.Id).Distinct(StringComparer.Ordinal).Count();
+            var description=catalogDetails[module];
+            var floor=description.MinimumCatalogCases;
             var reasons=new SortedSet<string>(StringComparer.Ordinal);
             if(floor==0)reasons.Add("PRACTICAL_RUBRIC_NOT_COVERED");
-            if(cases.Any(c=>!c.MatchesExpected))reasons.Add("POLICY_EXERCISE_MISMATCH");
+            if(description.CatalogStatus=="POLICY_EXERCISE_MISMATCH")reasons.Add("POLICY_EXERCISE_MISMATCH");
             if(!byCriterion.TryGetValue(module,out var criterion))reasons.Add("MISSING_CRITERION");
             else if(criterion.MinimumChecks<floor)reasons.Add("CRITERION_BELOW_CATALOG_FLOOR");
             if(!byObservation.TryGetValue(module,out var observation))reasons.Add("MISSING_PRACTICAL_EVIDENCE");
@@ -144,6 +133,36 @@ public static class RacCompetencyTrainingReview
         var status=ready?"DECLARED_COMPETENCY_REVIEW_READY":assessment.Status=="RETRAINING_REQUIRED"||revoked?
             "RETRAINING_REQUIRED":"COMPETENCY_REVIEW_INCOMPLETE";
         return new(status,assessment.Status,Array.AsReadOnly(gaps.ToArray()),ready?assessment.ValidUntilUtc:null);
+    }
+
+    // Scope-only catalog description for the owner University read projection.
+    // No roster, evidence or reviewed competency claim is needed to describe a floor.
+    public sealed record ModuleCatalog(string ModuleId,int MinimumCatalogCases,string CatalogStatus);
+    public static IReadOnlyList<ModuleCatalog> DescribeCurriculum(RacOrganizationTrainingPolicy.Plan plan)
+        =>DescribeCatalog(plan,RunCatalogs(plan));
+
+    private static IReadOnlyList<ModuleCatalog> DescribeCatalog(RacOrganizationTrainingPolicy.Plan plan,Catalog[] catalogs)
+        =>Array.AsReadOnly(plan.RequiredModules.Select(module=>
+        {
+            var cases=catalogs.SelectMany(c=>c.Modules.Where(m=>m.ModuleId==module).SelectMany(m=>m.Cases)).ToArray();
+            var floor=cases.Select(c=>c.Id).Distinct(StringComparer.Ordinal).Count();
+            return new ModuleCatalog(module,floor,floor==0?"RUBRIC_NOT_COVERED":
+                cases.Any(c=>!c.MatchesExpected)?"POLICY_EXERCISE_MISMATCH":"RUBRIC_FLOOR_ONLY");
+        }).ToArray());
+
+    private static Catalog[] RunCatalogs(RacOrganizationTrainingPolicy.Plan plan)
+    {
+        var v1=RacOrganizationTrainingExercise.Run(plan);
+        var v2=RacOrganizationTrainingExerciseV2.Run(plan);
+        var v3=RacOrganizationTrainingExerciseV3.Run(plan);
+        var v4=RacOrganizationTrainingExerciseV4.Run(plan);
+        var v5=RacOrganizationTrainingExerciseV5.Run(plan);
+        return [
+            new(v1.Modules,v1.InputSha256,v1.ResultSha256,v1.EvidenceSha256),
+            new(v2.Modules,v2.InputSha256,v2.ResultSha256,v2.EvidenceSha256),
+            new(v3.Modules,v3.InputSha256,v3.ResultSha256,v3.EvidenceSha256),
+            new(v4.Modules,v4.InputSha256,v4.ResultSha256,v4.EvidenceSha256),
+            new(v5.Modules,v5.InputSha256,v5.ResultSha256,v5.EvidenceSha256)];
     }
 
     private static bool Digest(string? value)=>value is {Length:64}&&value.All(c=>c is >= 'A' and <= 'F' or >= '0' and <= '9');

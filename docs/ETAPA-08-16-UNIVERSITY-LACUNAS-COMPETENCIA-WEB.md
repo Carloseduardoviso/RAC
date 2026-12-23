@@ -1,0 +1,16 @@
+# RAC University: consultative competency gap (08 + 16)
+
+Shared scope: 08.16.06, 08.16.07, 08.16.22/23 and 16.03-08. Base 423754c, with previous assessment integrated. Read-only owner diagnostic, not a completion or acceptance claim.
+
+## Design / evidence
+- Existing owner-only curriculum, practice declarations and synthetic V1-V5 policies remain source of truth. Reuse the same scoped declaration integrity reader for per-module practice and competency gaps; one bounded query for exact current member+plan, maximum 100 declarations, canonical integrity required before any count. No actor, raw evidence, hash, memory body or unrelated roster output.
+- Extract catalog floor description from the existing competency review evaluator; replay only current-plan synthetic immutable policy cases. Per-module floor is minimum documentary catalog coverage and explicit absence/mismatch, never actual agent training. No fabricated criteria, policy receipt, nominations or reviews. Declared pass/fail counts cannot be converted into practice.
+- GET /api/admin/university/competency-gap?memberId=... with existing RacWalletOwner and owner/session recheck within Serializable transaction, exact target, no request body or encoded alias, fail-closed schema/registry/integrity, no-store. Result bounded 8192 bytes, all six authority flags false. Executor with no canonical modules remains homologation required.
+- Existing Web proxy validates exact schema, canonical plan SHA, role, module order, bounded counts/floor, status and flags; forwards only exact session cookie, retains total deadline and no-store. University page manually queries one loaded member; validates current plan/role, clears stale requests and results on identity/session loss, no unsafe HTML or automatic capture.
+- No deployment, new permission, actual training or certification, model or source retrieval, production data/database/migration, financial action. Actual authenticated practical evidence, independent reviewers and rights, objective practical criteria, authenticated loss/expiry/revocation, approved career and succession controls and end-to-end operational homologation remain pending; no requirement checked off.
+
+## Isolated validation
+- Cache-only restore 0. HTTP RED PID16208: 4/4 expected 404 for absent route; Web RED PID33116 exit1 absent click/route.
+- GREEN Release PID25752: 34/34 tests passed, zero failure/skips (4 new owner-route tests and 30 regressions including practice scope/integrity and competency assessment); xUnit 72.94s; process 103.94s. CPU53/38%, free RAM >=8.7GiB, one other logical dotnet session; serial LocalDB fixture. Exact prefix-only catalog inspection verified zero disposable fixture DB after RED and GREEN (PIDs17272 and10248). No live SQL.
+- Web GREEN PID5772: 25/25 Node tests passed, zero failures/skips (4 new, 21 regressions). Includes actual isolated Web proxy HTTP fixture and browser DOM event tests (explicit click, exact schema, scope, authority flags, stale response). CPU29/11%, RAM >=8.8GiB, zero other logical dotnet jobs; process24.91s. Existing proxy streamed deadline passed. No real user session or deployed-browser validation claimed.
+- Total focused 59 tests (34 .NET + 25 Web). Production database, runtime services, migration, model, permissions and trading remain unchanged.
