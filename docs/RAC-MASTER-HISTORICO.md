@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 356; registros extraidos: 4154.
+Documentos: 357; registros extraidos: 4174.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -294,6 +294,29 @@ Documentos: 356; registros extraidos: 4154.
 - L20: - Rollback para CA A/leaf A, restart descartavel, CA B rejeitada e CA A novamente aprovada pelo gate v2. RAC_SQLCLIENT_CERTIFICATE_ROLLBACK_OK. Ambos os certificados verificados previamente por OpenSSL para o hostname sintetico.
 - L21: - DISPOSABLE_CLEANUP_COMPLETED, TLS_DRILL_OK, verificacao independente por label GUID 9dfdf527b4034b5a870b059c1ff98def: redes 0, containers 0, volumes com label 0, pasta temporaria ausente. As imagens nao declaram volumes e todos os containers tiveram mounts vazios antes de iniciar. Nenhum residuo atribuivel identificado. Aviso benigno de rehash do bundle de CA, sem falha dos clientes.
 - L23: ## Escopo de aceite
+
+## [docs/ETAPA-02-17-UPGRADE-PERFIL-V2-PLANO.md](../docs/ETAPA-02-17-UPGRADE-PERFIL-V2-PLANO.md)
+
+- L1: # Etapa 02.17 - Plano de upgrade SQL runtime v2 (somente preparo isolado)
+- L5: ## Inventario fixado
+- L13: 1. 20261222132256_RacUserSessions - sessao RAC nova, FK usuario (cascade apenas da tabela nova), indice.
+- L14: 2. 20261222181839_OrganizationLeadershipDemandEvidence - evidencia append-only + trigger.
+- L15: 3. 20261222182415_OrganizationDepartmentRegistry - departamentos/atribuições/eventos, trigger append-only.
+- L16: 4. 20261222184309_OrganizationTrainingAssessmentAudit - auditoria treinamento append-only.
+- L17: 5. 20261222192054_OrganizationLeadershipProposalEvidence - evidencia proposta append-only.
+- L18: 6. 20261222192847_BrokerAccountMetadata - cadastro/metadados e eventos, trigger identidade/auditoria (evento sem INSERT direto runtime).
+- L19: 7. 20261222195000_AgentEventOutboxCheckpoint - dbo.RacAgentEventOutboxCheckpoint, fora role rac, sem producer habilitado.
+- L20: 8. 20261222200000_InstrumentArchive - rac_catalog.InstrumentRevisions, schema fora role rac, sem backfill/grant.
+- L21: 9. 20261223030000_BrainDepartmentGraphReceipt - recibo grafo, FK departamento.
+- L25: ## Proposta de prova tecnica, executada exclusivamente em LocalDB descartavel
+- L29: - Uma conexao admin e transacao externa TSQL: aplica cada batch GO completo (9), EF nested BEGIN/COMMIT nao pode escapar: @@TRANCOUNT=1 e XACT_STATE=1 depois cada batch. Role v2 mesma transacao/savepoint, verifica 58 IDs, 12 objetos novos, probe como usuario ficticio WITHOUT LOGIN, no rights rac_catalog/dbo outbox, sessions CRUD sem DDL. Inject rollback antes commit: verificar history49, novos objetos ausentes e hash ACL role identico. Reaplicar, commit somente fixture e revalidar 58/history/probe. Cleanup rollback/drop identidades exatas GUID, sem SINGLE_USER/kill/prune.
+- L32: ## Procedimento operacional futuro (pendente de decisao explicita de Carlos)
+- L34: 1. Revalidar main/artefato SHA, exact live migration IDs e schema protegido (read-only metadados, sem dados); confirmar a baseline real e compatibilidade binario API. Se drift ou schema/role inesperado, parar. Validar restore recente de backup por ferramenta protegida (somente prova descartavel autorizada), medir janela/rollback, custodia externa ainda independente.
+- L35: 2. Aprovar janela de manutencao, pausar/reter apenas servicos RAC que escrevem no DB, preservar flags REAL/TESTNET false, confirmar ausencia de transacoes/locks inesperados e integridade. Backup pre-upgrade completo criptografado+checksum com restore comprovado; nenhum export de dados sem autorizacao.
+- L36: 3. DBA aplica somente artifact forward revisado + role v2 na mesma conexao/transacao externa, precondicoes history49 e schema da baseline, admin separado do runtime, SET options e XACT_ABORT, runtime account nao recebe DDL. Antes COMMIT validar 58 history/objetos/triggers habilitados e ACLs efetivas v2, sem grants extra; se falha ROLLBACK tudo. Nao usar Down ou alterar risco/ordens. Rollback depois COMMIT somente restauração do backup pre-upgrade verificado mediante decisao (eventuais transacoes posteriores precisam tratamento).
+- L37: 4. Autorizar separadamente API build/version/configuration, runtime protected TLS probe, readiness/API restart e login funcional (user-owned session; nunca solicitar senha/token). Verificar health SQL/API/Web e worker/flags false, identificar se rollout atual necessita outros componentes, monitorar logs sanitizados. API-only restart pendente de auth session ja discutida, nao mesclar autorizacoes de schema/servico. Custodia independente, RPO/RTO host e operacao corrente nao homologadas por este plano.
+- L39: ## Estado
+- L47: - COMMIT_HISTORY=58 FORWARD=9 PROFILE_V2=true CATALOG_OUTBOX_DENIED=true SESSION_CRUD=true
 
 ## [docs/ETAPA-02-FULL-RECOVERY-ARQUITETURA.md](../docs/ETAPA-02-FULL-RECOVERY-ARQUITETURA.md)
 
