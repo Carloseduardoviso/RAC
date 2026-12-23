@@ -72,6 +72,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationDepartment> OrganizationDepartments => Set<RacOrganizationDepartment>();
     internal DbSet<RacBrainDepartmentGraphReceiptRecord> BrainDepartmentGraphReceipts => Set<RacBrainDepartmentGraphReceiptRecord>();
+    internal DbSet<RacBrainLessonReferenceNominationRecord> BrainLessonReferenceNominations => Set<RacBrainLessonReferenceNominationRecord>();
     public DbSet<RacOrganizationDepartmentAssignment> OrganizationDepartmentAssignments => Set<RacOrganizationDepartmentAssignment>();
     public DbSet<RacOrganizationDepartmentEvent> OrganizationDepartmentEvents => Set<RacOrganizationDepartmentEvent>();
     public DbSet<RacOrganizationComputeReservation> OrganizationComputeReservations => Set<RacOrganizationComputeReservation>();
@@ -107,6 +108,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
         if(ChangeTracker.Entries<RacImprovementEvidenceIntegrityRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement integrity receipts are append-only.");
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
         if(ChangeTracker.Entries<RacHumanScientificDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Human scientific decisions are append-only.");
+        if(ChangeTracker.Entries<RacBrainLessonReferenceNominationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Brain lesson reference nominations are append-only.");
         if(ChangeTracker.Entries<RacIndependentReviewerDeclarationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent reviewer declarations are append-only.");
         if(ChangeTracker.Entries<RacScientificAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Scientific assessment audit is append-only.");
         return base.SaveChanges(acceptAllChangesOnSuccess);
@@ -129,6 +131,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
         if(ChangeTracker.Entries<RacImprovementEvidenceIntegrityRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Improvement integrity receipts are append-only.");
         if(ChangeTracker.Entries<IndependentResearchEvidenceRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent evidence is append-only.");
         if(ChangeTracker.Entries<RacHumanScientificDecisionRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Human scientific decisions are append-only.");
+        if(ChangeTracker.Entries<RacBrainLessonReferenceNominationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Brain lesson reference nominations are append-only.");
         if(ChangeTracker.Entries<RacIndependentReviewerDeclarationRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Independent reviewer declarations are append-only.");
         if(ChangeTracker.Entries<RacScientificAssessmentRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Scientific assessment audit is append-only.");
         return base.SaveChangesAsync(acceptAllChangesOnSuccess,cancellationToken);
@@ -357,6 +360,20 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.HasOne<RacOrganizationLeadershipDemandEvidence>().WithMany()
                 .HasForeignKey(x=>x.DemandEvidenceSha256).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x=>new{x.ProposedMemberId,x.RecordedUtc});
+        });
+        model.Entity<RacBrainLessonReferenceNominationRecord>(e=>{
+            e.ToTable("BrainLessonReferenceNominations",t=>{
+                t.HasTrigger("TR_BrainLessonReferenceNominations_AppendOnly");
+                t.HasCheckConstraint("CK_BrainLessonReferenceNominations_Packet","DATALENGTH([PacketDigest]) = 64 AND [PacketDigest] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9A-F]%'");
+                t.HasCheckConstraint("CK_BrainLessonReferenceNominations_Metadata","DATALENGTH([SourceMetadataSha256]) = 64 AND [SourceMetadataSha256] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9A-F]%'");
+                t.HasCheckConstraint("CK_BrainLessonReferenceNominations_UTC","DATEPART(TZOFFSET, [NominatedUtc]) = 0");
+            });
+            e.HasKey(x=>x.DecisionId);
+            e.HasIndex(x=>x.MemoryId).IsUnique();
+            e.Property(x=>x.PacketDigest).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.Property(x=>x.SourceMetadataSha256).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.HasOne<RacHumanScientificDecisionRecord>().WithMany().HasForeignKey(x=>x.DecisionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<RacCollectiveMemoryRecord>().WithMany().HasForeignKey(x=>x.MemoryId).OnDelete(DeleteBehavior.Restrict);
         });
         model.Entity<RacBrainDepartmentGraphReceiptRecord>(e=>{
             e.ToTable("BrainDepartmentGraphReceipts",t=>{

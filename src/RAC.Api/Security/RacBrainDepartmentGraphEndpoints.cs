@@ -9,7 +9,7 @@ using RAC.Infrastructure;
 namespace RAC.Api.Security;
 
 // Only the selected owner graph endpoint carries this boundary metadata.
-internal static class RacBrainDepartmentGraphEndpoints
+internal static partial class RacBrainDepartmentGraphEndpoints
 {
     private const string Path="/api/admin/brain/department-graph";
     private const string ReceiptPath="/api/admin/brain/department-graph-receipt";
@@ -25,6 +25,8 @@ internal static class RacBrainDepartmentGraphEndpoints
     internal static void MapRacBrainDepartmentGraph(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet(Path,ReadAsync).WithMetadata(new BoundaryMetadata())
+            .RequireAuthorization("RacWalletOwner");
+        endpoints.MapMethods(NominationPath,["GET","POST"],NominationAsync).WithMetadata(new BoundaryMetadata())
             .RequireAuthorization("RacWalletOwner");
         endpoints.MapMethods(ReceiptPath,["GET","POST"],ReceiptAsync).WithMetadata(new BoundaryMetadata())
             .RequireAuthorization("RacWalletOwner");
