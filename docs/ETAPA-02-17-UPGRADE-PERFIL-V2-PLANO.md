@@ -50,3 +50,7 @@ Ensaio LocalDB descartavel GUID 03ce487a47fb489ea52299cdce597b9b:
 Executado apenas em LocalDB Windows integrado, GUID sintetico vazio, dados e role ficticios. A verificacao inclui 12 objetos novos, 9 batches, probe runtime real sem DDL, rollback antes commit e ACL identica. Nenhuma migration, restore, restart, backup ou alteracao no RAC operacional. Sem acesso a credenciais. Não comprova dados existentes, volume/capacidade, compatibilidade da imagem operacional, upgrade TLS operacional, custodia independente ou homologacao integral.
 
 A reproducao requer checkout detached chamado Stage02-ForwardUpgrade, codigo e role SQL fixados; restaurar pacotes do cache local, build Release, executar CLI --verify-guards e --generate-forward. Nunca usar o SQL diretamente em operacao com base apenas neste ensaio. O arquivo gerado nao e versionado, o SHA e codigo de reproducao sao versionados. Qualquer drift requer nova revisao; --verify-disposable-upgrade --confirm-localdb-guid somente com autorizacao e guard de recursos.
+
+## Regressao apos integracao na main
+
+Patch 730c026 integrado exatamente em dd04281; cronograma 9535950. Regressao Release no checkout principal PID23864: MasterArchitectureGuardTests, MasterDeclaredDependencyInventoryTests, MasterProjectGraphTests, 43/43 aprovados, zero falhas/skip, 1m01s, DOTNET_EXIT=0 (stage-main-upgrade-architecture-20261223.log). Dois avisos preexistentes nos testes adjacentes. Sem novo ensaio SQL, acesso a backup operacional ou alteracao de ambiente.

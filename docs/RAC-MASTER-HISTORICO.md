@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 357; registros extraidos: 4174.
+Documentos: 357; registros extraidos: 4175.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -317,6 +317,7 @@ Documentos: 357; registros extraidos: 4174.
 - L37: 4. Autorizar separadamente API build/version/configuration, runtime protected TLS probe, readiness/API restart e login funcional (user-owned session; nunca solicitar senha/token). Verificar health SQL/API/Web e worker/flags false, identificar se rollout atual necessita outros componentes, monitorar logs sanitizados. API-only restart pendente de auth session ja discutida, nao mesclar autorizacoes de schema/servico. Custodia independente, RPO/RTO host e operacao corrente nao homologadas por este plano.
 - L39: ## Estado
 - L47: - COMMIT_HISTORY=58 FORWARD=9 PROFILE_V2=true CATALOG_OUTBOX_DENIED=true SESSION_CRUD=true
+- L54: ## Regressao apos integracao na main
 
 ## [docs/ETAPA-02-FULL-RECOVERY-ARQUITETURA.md](../docs/ETAPA-02-FULL-RECOVERY-ARQUITETURA.md)
 
