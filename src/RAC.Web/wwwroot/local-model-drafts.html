@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RAC | Rascunhos de modelos locais</title>
+    <link rel="stylesheet" href="local-model-drafts.css">
+</head>
+<body>
+<header><a href="index.html">RAC</a> / Inteligência artificial local</header>
+<main>
+    <h1>Rascunhos de modelos locais</h1>
+    <p>Registro administrativo de declarações não verificadas, sem ativação de modelo ou autorização financeira.</p>
+    <p id="notice" role="status" aria-live="polite">Verificando sessão...</p>
+    <section aria-labelledby="draftHeading">
+        <h2 id="draftHeading">Nova declaração</h2>
+        <p>Insira explicitamente o UUID da solicitação, a revisão esperada e os metadados. O digest SHA-256 é privado e será apagado deste painel após a tentativa de registro. Nenhum modelo será consultado.</p>
+        <label for="requestId">UUID da solicitação (minúsculo)</label><input id="requestId" maxlength="36" autocomplete="off" spellcheck="false" disabled>
+        <label for="expectedRevision">Revisão esperada (0 a 255)</label><input id="expectedRevision" inputmode="numeric" maxlength="3" autocomplete="off" disabled>
+        <label for="operation">Operação de rascunho</label><select id="operation" disabled>
+            <option value="">Selecione</option><option value="CREATE">Criar</option><option value="REPLACE">Substituir</option><option value="ARCHIVE">Arquivar</option>
+        </select>
+        <label for="modelsJson">Lista de modelos em JSON (para arquivar: [])</label>
+        <textarea id="modelsJson" autocomplete="off" spellcheck="false" maxlength="8192" disabled></textarea>
+        <p>Campos de cada modelo: name, digest, task (ANA_CHECKLIST), qualityBasisPoints, latencyMilliseconds, contextTokens, capacitySlots. Use apenas metadados locais e não inclua credenciais.</p>
+        <label><input id="ack" type="checkbox" disabled> Confirmo explicitamente esta declaração de rascunho, sem ativação.</label>
+        <button id="save" type="button" disabled>Registrar rascunho</button>
+        <div id="summary" hidden><h3>Recibo da declaração</h3><pre id="receipt"></pre></div>
+    </section>
+    <section aria-labelledby="historyHeading">
+        <h2 id="historyHeading">Histórico auditado</h2>
+        <label for="historyAfter">Consultar após a revisão (vazio para início)</label>
+        <input id="historyAfter" inputmode="numeric" maxlength="3" autocomplete="off" disabled>
+        <button id="history" type="button" disabled>Consultar histórico</button>
+        <div id="historySummary" hidden><h3>Metadados de rascunhos</h3><pre id="historyResult"></pre></div>
+    </section>
+</main>
+<script src="local-model-drafts.js" defer></script>
+</body>
+</html>
