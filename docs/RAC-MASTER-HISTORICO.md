@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 326; registros extraidos: 3974.
+Documentos: 328; registros extraidos: 3986.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1239,6 +1239,14 @@ Documentos: 326; registros extraidos: 3974.
 - L16: - Testes atuais confirmam 4 declaracoes (3 do modulo, 2 positivas/1 negativa) e coexistencia de declaracao completa sem autorizar. Outro membro e plano historico nao contaminam; cap 100 retorna contagem completa e 101 retorna 503; JSON alterado/oversized, schema anterior e falha SQL retornam 503 generico; 401 revogacao/expiracao/rebaixamento; input/membro/modulo indevidos negados; sem ator, texto, hash de evidencia, referencia de memoria ou dados privados no response. Nenhuma escrita pela rota, nenhuma migration nova, nenhum acesso operacional. Helper de curriculo existente extraido para reaproveitamento no mesmo snapshot transacional; middleware escopado University continua aplicavel. Suite completa da main pos-integracao permanece a cargo do coordenador.
 - L17: ## Pendencias
 
+## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md)
+
+- L1: # RAC University - painel de evidencias declaradas por modulo V1
+- L5: ## Contrato implementado e evidencias isoladas
+- L9: - 6 testes DOM e 1 HTTP fixture loopback, negativos de autorizacao/escopo, stale, DTO/contagens/flags, duplicate cookie/key, streaming lento e abort real. Harness antigo recebe apenas IDs novos, preserva assertions existentes. RED precedeu codigo, GREEN e regressoes University aprovadas. Sem procurar dados privados nem executar testes financeiros.
+- L12: - GREEN final: 14/14 distintos (7 testes novos + 7 regressao University existente), zero falhas/ignorados, NODE_EXIT=0, 33,148 s. Web Release, Debug, Homologation todos exit0, zero avisos/erros, guard CPU12/19%, RAM10,83/10,82 GiB. stage08-16-practice-web-green-20261222.log. Dois proxies HTTP sinteticos comprovaram contrato literal, leitura limitada, erros sem corpo privado, prazo total de 15s em stream e abort a montante. Testes DOM cobrem selecao exclusiva de modulo, zero/pratica mista, integridade declarada, revalidacao de sessao, planId stale, adulteracao de contagens/flags e limpeza/cancelamento. Alteracao no harness anterior somente IDs dos elementos novos, sem afrouxar assercoes. Nenhuma execucao de navegador visual real ou suite total pos-integracao nesta rodada.
+- L14: ## Pendencias
+
 ## [docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md](../docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md)
 
 - L1: # RAC University - painel de curriculo individual (08.16.06 e 16.03)
@@ -1485,6 +1493,16 @@ Documentos: 326; registros extraidos: 3974.
 - L25: - Logs locais stage11-web-red-20261222.log, stage11-web-green-20261222.log, stage11-web-regression-20261222.log. Nenhum banco, API operacional, consulta externa, deploy, grants ou ordem financeira. 11.01/11.19 parciais; schema/ACL/fonte autorizada e homologacao independente pendentes.
 - L27: ## Revisao P2: deadline integral do catalogo
 - L33: - Regressao: Debug e Homologation -m:2 build0; Node suite serial 32/32, zero falhas/skip, 54,75s, exit0. Logs stage11-web-deadline-red.log, stage11-web-deadline-green.log, stage11-web-deadline-regression.log. Testes exclusivamente loopback; nenhuma alteracao operacional.
+
+## [docs/ETAPA-11-02-CVM-DIAGNOSTICO-SEGURO.md](../docs/ETAPA-11-02-CVM-DIAGNOSTICO-SEGURO.md)
+
+- L1: # Etapa 11.02/11.07 - diagnostico CVM sem detalhes de registros
+- L5: ## Proposta
+- L8: - Excecoes internas especializadas derivam de FormatException e InvalidOperationException, mantendo semantica/catches existentes e mensagem constante. Testes existentes verificam tipo base atribuivel (xUnit ThrowsAnyAsync porque ThrowsAsync exige tipo exato) e casos dedicados verificam categoria especifica, mensagem fixa e ausencia de detalhes. Caller cancel preservado, nao contado como deadline. Deadline nao renovado, fonte GET fixa, 4MiB/10 mil linhas/20s e demais regras identicas.
+- L10: - Testes offline sinteticos RED preparados antes da implementacao, sem CSV real: seis regras de formato, campo excedente, sete regras de metadado, falha de transporte/deadline/cancelamento, projecao segura no smoke (inclui excecoes antigas, nenhum raw ou estado parcial). Regressao reader contratual e default skip. Aguardar slot para RED/GREEN; nao repetir consulta real automaticamente.
+- L14: ## Evidencia tecnica offline
+- L17: - GREEN: CPU 24/20 RAM 10324684/10334148 KiB, Release -m:2, 71/72 aprovados (16 novos diagnosticos, 55 regressoes reader/contrato/catalogo/Binance/broker), 1 skip live intencional, zero falhas, exit0, suite 3.6276s. Unico warning xUnit2031 anterior ArchiveSqlTests. Log stage11-cvm-diagnostic-green.log.
+- L19: - A leitura real anterior permaneceu REJECTED sem causa determinada. Nenhuma nova leitura foi executada, nenhum registro/CSV/PII foi coletado, nenhum DB/DI/operacao. Nova consulta unica requer autorizacao separada e somente diagnostico agregado. Homologacao CVM segue pendente.
 
 ## [docs/ETAPA-11-02-CVM-METADADOS-CADASTRAIS.md](../docs/ETAPA-11-02-CVM-METADADOS-CADASTRAIS.md)
 
