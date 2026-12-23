@@ -12,7 +12,7 @@ internal static partial class RacUniversityCurriculumWebProxy
     private const string Path="/api/admin/university/curriculum";
     private const string PracticePath="/api/admin/university/practice-evidence";
     private const string FormationPath="/api/admin/university/formation-demand";
-    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab }
+    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab, SyntheticLabCatalog }
     private const string CookieName="RAC.Session";
     private const int MaxResponseBytes=8192;
     private static readonly TimeSpan Deadline=TimeSpan.FromSeconds(15);
@@ -41,6 +41,7 @@ internal static partial class RacUniversityCurriculumWebProxy
         app.MapGet(FormationPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Formation));
         app.MapPost(LeadershipReceiptPath,ForwardLeadershipCaptureAsync);
         app.MapGet(SyntheticLabPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.SyntheticLab));
+        app.MapGet(SyntheticLabCatalogPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.SyntheticLabCatalog));
     }
 
     private static async Task<IResult> ForwardAsync(HttpContext context,IHttpClientFactory factory,Consultation consultation)
@@ -52,10 +53,12 @@ internal static partial class RacUniversityCurriculumWebProxy
             Consultation.Practice=>(PracticePath,PracticeCanonicalTarget,240),
             Consultation.Formation=>(FormationPath,FormationCanonicalTarget,100),
             Consultation.SyntheticLab=>(SyntheticLabPath,SyntheticLabCanonicalTarget,140),
+            Consultation.SyntheticLabCatalog=>(SyntheticLabCatalogPath,SyntheticLabCatalogCanonicalTarget,160),
             _=>(Path,CanonicalTarget,140)
         };
         if(raw is null||raw.Length>maxLength||context.Request.Path.Value!=path||
-            context.Request.ContentLength>0||context.Request.Headers.TransferEncoding.Count>0)
+            context.Request.ContentLength>0||context.Request.Headers.TransferEncoding.Count>0||
+            (consultation==Consultation.SyntheticLabCatalog&&context.Request.Headers.ContentEncoding.Count>0))
             return Results.NotFound();
         var match=pattern.Match(raw);
         if(!match.Success)return Results.NotFound();
@@ -97,7 +100,8 @@ internal static partial class RacUniversityCurriculumWebProxy
                 {
                     Consultation.Practice=>ValidPractice(curriculum,match.Groups[1].Value,match.Groups[2].Value),
                     Consultation.Formation=>ValidFormation(curriculum,unit),
-                    Consultation.SyntheticLab=>ValidSyntheticLab(curriculum,match.Groups[1].Value),
+                    Consultation.SyntheticLab=>ValidSyntheticLab(curriculum,match.Groups[1].Value,"2"),
+                    Consultation.SyntheticLabCatalog=>ValidSyntheticLab(curriculum,match.Groups[1].Value,match.Groups[2].Value),
                     _=>ValidCurriculum(curriculum,match.Groups[1].Value)
                 };
                 if(!valid)return Unavailable();

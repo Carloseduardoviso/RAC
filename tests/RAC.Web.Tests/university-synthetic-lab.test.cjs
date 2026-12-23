@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const {modules,healthModules,plan,report}=require('./university-synthetic-lab-fixture.cjs');
+const {modules,healthModules,plan,report,catalogPlan,catalogReport}=require('./university-synthetic-lab-fixture.cjs');
 const root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot'),page=path.join(root,'university-curriculum.js');
 const owner={role:'Administrator',canViewWallet:true},route='/api/admin/university/synthetic-lab';
 const response=(data,status=200)=>({ok:status===200,status,json:async()=>data});
@@ -12,8 +12,8 @@ function element(tag='div'){
 function harness(queue){
     const ids=['memberId','consult','notice','summary','curriculumMember','curriculumRole','curriculumState','curriculumStatus','curriculumPlanId','modules',
         'practicePanel','practiceModule','practiceConsult','practiceNotice','practiceResult','practiceDeclarationCount','practiceModuleCount','practicePassedCount',
-        'practiceFailedCount','practiceModuleStatus','practiceIntegrity','practiceStatus','labPanel','labConsult','labNotice','labResult','labModules','labDigest','labVersion'];
-    const fields=Object.fromEntries(ids.map(id=>[id,element()]));const calls=[],events={},timers=new Map();let sequence=0;
+        'practiceFailedCount','practiceModuleStatus','practiceIntegrity','practiceStatus','labPanel','labConsult','labNotice','labResult','labModules','labDigest','labVersion','labCatalogVersion'];
+    const fields=Object.fromEntries(ids.map(id=>[id,element()]));fields.labCatalogVersion.value="2";const calls=[],events={},timers=new Map();let sequence=0;
     const context=vm.createContext({document:{getElementById:id=>fields[id],createElement:tag=>element(tag)},window:{addEventListener:(k,v)=>events[k]=v},
         AbortController,setTimeout:fn=>{timers.set(++sequence,fn);return sequence},clearTimeout:id=>timers.delete(id),
         fetch:async(url,options)=>{calls.push({url,options});assert.ok(queue.length,'unexpected fetch');const next=queue.shift();return typeof next==='function'?next():next}});
@@ -73,4 +73,32 @@ test('health specialization and known policy mismatch remain visible without aut
     await h.initial;await load(h,'lucas');await run(h);assert.equal(h.fields.labResult.hidden,false);
     assert.equal(h.fields.labModules.children.length,6);
     assert.match(h.fields.labModules.children[0].children[1].textContent,/SIMULATED_POLICY_MISMATCH/);
+});
+test('version selector manual V3/V4 and version change clears without stale response',async()=>{
+    const h=harness([response(owner),response(owner),response(catalogPlan('rebeca')),response(owner),response(catalogReport('rebeca',3)),
+        response(owner),response(catalogReport('rebeca',4))]);
+    await h.initial;await load(h,'rebeca');
+    const selector=h.fields.labCatalogVersion;
+    assert.equal(selector.value,'2');assert.equal(typeof selector.events.change,'function');
+    selector.value='3';selector.events.change();assert.equal(h.calls.length,3);
+    await run(h);assert.equal(h.fields.labResult.hidden,false);assert.equal(h.fields.labVersion.textContent,'RAC_TRAINING_EXERCISE_V3');
+    assert.equal(h.calls.at(-1).url,route+'-catalog?memberId=rebeca&version=3');
+    selector.value='4';selector.events.change();clear(h);assert.equal(h.calls.length,5);
+    await run(h);assert.equal(h.fields.labVersion.textContent,'RAC_TRAINING_EXERCISE_V4');
+    assert.equal(h.calls.at(-1).url,route+'-catalog?memberId=rebeca&version=4');
+    const html=fs.readFileSync(path.join(root,'university-curriculum.html'),'utf8');assert.match(html,/id="labCatalogVersion"/);
+});
+test('version change aborts old V3 result; wrong version and private result rejected',async()=>{
+    let complete;const deferred=new Promise(r=>complete=r);
+    const h=harness([response(owner),response(owner),response(catalogPlan('ana')),response(owner),()=>deferred,response(owner),response(catalogReport('ana',3))]);
+    await h.initial;await load(h,'ana');const selector=h.fields.labCatalogVersion;
+    selector.value='3';selector.events.change();const pending=run(h);
+    for(let i=0;i<10&&h.calls.length<5;i++)await Promise.resolve();
+    selector.value='4';selector.events.change();assert.equal(h.calls.at(-1).options.signal.aborted,true);
+    complete(response(catalogReport('ana',3)));await pending;clear(h);
+    await run(h);clear(h);
+    const bad=catalogReport('miguel',4);bad.modules.at(-1).cases[0].observed='PRIVATE';
+    bad.modules.at(-1).cases[0].matchesExpected=false;bad.modules.at(-1).status='SIMULATED_POLICY_MISMATCH';
+    const p=harness([response(owner),response(owner),response(catalogPlan('miguel')),response(owner),response(bad)]);await p.initial;await load(p,'miguel');
+    p.fields.labCatalogVersion.value='4';p.fields.labCatalogVersion.events.change();await run(p);clear(p);
 });

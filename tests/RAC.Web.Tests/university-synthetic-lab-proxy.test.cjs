@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path');
-const {spawn}=require('node:child_process'),{once}=require('node:events'),{report,healthModules}=require('./university-synthetic-lab-fixture.cjs');
+const {spawn}=require('node:child_process'),{once}=require('node:events'),{report,healthModules,catalogReport}=require('./university-synthetic-lab-fixture.cjs');
 const route='/api/admin/university/synthetic-lab',target=route+'?memberId=daniel';
 const owner={Cookie:'RAC.Session=owner-fixture; other=discard',Authorization:'Bearer spoof','X-Owner-Id':'spoof'};
 function call(base,url=target,method='GET',headers=owner,body){
@@ -28,7 +28,7 @@ test('synthetic lab proxy exact GET, owner cookie, strict bounded catalog and de
             const timer=setTimeout(()=>res.end('true}'),22000);res.on('close',()=>{clearTimeout(timer);if(abort)abortObserved()});return;
         }
         const id=new URL(req.url,'http://127.0.0.1').searchParams.get('memberId');
-        const d=id==='virtual-lab'?report(id,'LEAD_QUANTITATIVE',[]):id==='lucas'?report(id,'EXCHANGE_HEALTH',healthModules):report(id);if(mutate)mutate(d);
+        const version=new URL(req.url,'http://127.0.0.1').searchParams.get('version');const d=version?catalogReport(id,version):id==='virtual-lab'?report(id,'LEAD_QUANTITATIVE',[]):id==='lucas'?report(id,'EXCHANGE_HEALTH',healthModules):report(id);if(mutate)mutate(d);
         const json=JSON.stringify(d);res.writeHead(200,{'content-type':'application/json','set-cookie':'unwanted=private'});
         res.end(mode==='duplicate'?json.replace('"agentExecutionVerified":false','"agentExecutionVerified":false,"agentExecutionVerified":false'):
             mode==='duplicate-nested'?json.replace('"matchesExpected":true','"matchesExpected":true,"matchesExpected":true'):json);
@@ -45,6 +45,27 @@ test('synthetic lab proxy exact GET, owner cookie, strict bounded catalog and de
         assert.equal(r.headers['set-cookie'],undefined);assert.deepEqual(JSON.parse(r.body),report());
         assert.equal(calls.at(-1).url,target);assert.equal(calls.at(-1).method,'GET');assert.equal(calls.at(-1).headers.cookie,'RAC.Session=owner-fixture');
         assert.equal(calls.at(-1).headers.authorization,undefined);assert.equal(calls.at(-1).headers['x-owner-id'],undefined);assert.equal(calls.at(-1).body,'');
+        for(const [id,version] of [['rebeca',3],['gabriel',3],['miguel',4],['ana',4]]){
+            const url=route+'-catalog?memberId='+id+'&version='+version;
+            r=await call(base,url);assert.equal(r.status,200,'versioned catalog unavailable');
+            assert.equal(r.headers['cache-control'],'no-store');assert.deepEqual(JSON.parse(r.body),catalogReport(id,version));
+            assert.equal(calls.at(-1).url,url);assert.equal(calls.at(-1).headers.cookie,'RAC.Session=owner-fixture');
+        }
+        const catalogTarget=route+'-catalog?memberId=ana&version=4';
+        for(const url of [catalogTarget.replace('=4','=2'),catalogTarget.replace('=4','=%34'),catalogTarget+'&version=3',
+            route+'-catalog?version=4&memberId=ana',catalogTarget+'&planId=old']){
+            const before=calls.length;r=await call(base,url);assert.equal(r.status,404);assert.equal(calls.length,before);
+        }
+        r=await call(base,catalogTarget,'GET',{Cookie:'RAC.Session=x; RAC.Session=owner-fixture'});assert.equal(r.status,401);
+        r=await call(base,catalogTarget,'GET',{Cookie:'RAC.Session=operator-fixture'});assert.equal(r.status,403);
+        for(const bad of [d=>d.version='RAC_TRAINING_EXERCISE_V3',d=>d.planId='F'.repeat(64),
+            d=>d.modules.at(-1).cases[0].expected='PRIVATE',d=>d.modules.at(-1).cases[0].observed='PRIVATE',d=>d.trainingApproved=true]){
+            mutate=bad;r=await call(base,catalogTarget);assert.equal(r.status,503);assert.doesNotMatch(r.body,/PRIVATE/);
+        }mutate=null;
+        for(const invalid of ['compressed','oversize','chunked','duplicate','duplicate-nested']){
+            mode=invalid;r=await call(base,catalogTarget);assert.equal(r.status,503,invalid);
+            assert.equal(r.headers['cache-control'],'no-store');
+        }mode='valid';
         r=await call(base,route+'?memberId=virtual-lab');assert.equal(r.status,200);assert.deepEqual(JSON.parse(r.body).modules,[]);
         r=await call(base,route+'?memberId=lucas');assert.equal(r.status,200);assert.deepEqual(JSON.parse(r.body),report('lucas','EXCHANGE_HEALTH',healthModules));
         mutate=d=>{d.modules[0].cases[0].observed='REJECTED_ARGUMENT';d.modules[0].cases[0].matchesExpected=false;d.modules[0].status='SIMULATED_POLICY_MISMATCH'};

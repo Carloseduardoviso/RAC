@@ -56,9 +56,11 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <p>Esta consulta é somente leitura e apresenta metadados agregados, sem identificar ator, referência ou hash de evidência.</p></div>
 </section>
 <section id="labPanel" class="panel" hidden aria-labelledby="labHeading">
-<h3 id="labHeading">Laboratório sintético de políticas V2</h3>
+<h3 id="labHeading">Laboratório sintético de políticas</h3>
 <p>Execute manualmente casos fixos de políticas em dados fictícios, vinculados somente ao currículo atual. Nenhum agente é treinado; não há captura de evidência de prática, credencial ou ordem.</p>
-<button type="button" id="labConsult" disabled>Executar simulação sintética V2</button>
+<div class="controls"><div><label for="labCatalogVersion">Catalogo de simulacao</label>
+<select id="labCatalogVersion" disabled><option value="2" selected>V2 - Politicas basicas</option><option value="3">V3 - Cientifico e replay</option><option value="4">V4 - Auditoria e coordenacao</option></select></div>
+<button type="button" id="labConsult" disabled>Executar simulacao sintetica</button></div>
 <p id="labNotice" role="status" aria-live="polite"></p>
 <div id="labResult" hidden><dl>
 <div><dt>Versão do laboratório</dt><dd id="labVersion"></dd></div>

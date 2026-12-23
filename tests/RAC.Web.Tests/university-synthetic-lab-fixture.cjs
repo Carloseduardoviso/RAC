@@ -26,3 +26,67 @@ const report=(member='daniel',role='MARKET_DISCOVERY',required=modules)=>({
  agentExecutionVerified:false,trainingApproved:false,certificationAuthorized:false,activationAuthorized:false,tradingAuthorized:false
 });
 module.exports={catalog,modules,healthModules,plan,report};
+const versions={
+ "3": {
+  "SCIENTIFIC_REVIEW": [
+   "MISSING_REPLICATION_DOCUMENT=INCOMPLETE|INDEPENDENT_REPLICATION_REFERENCE|False|False|False",
+   "COMPLETE_DOCUMENTARY_CHECKLIST=DOCUMENTED_UNVERIFIED||False|False|False",
+   "INTERNAL_REVIEWER_REJECTED=SCREENING_BLOCKED|REVIEWER_NOT_INDEPENDENT|False|False|False|False",
+   "SOURCE_AND_CONFLICT_REJECTED=SCREENING_BLOCKED|SOURCE_NOT_BOUND,CONFLICT_OR_UNDECLARED|False|False|False|False"
+  ],
+  "HISTORICAL_REPLAY": [
+   "SYNTHETIC_DIAGNOSTIC_REPLAY=REPLAYED_SYNTHETIC_DIAGNOSTIC|OK||False|False|False|False|False",
+   "TAMPERED_DIAGNOSTIC_ENVELOPE=INVALID_HISTORICAL_EVIDENCE|||False|False|False|False|False",
+   "CONFLICTING_DIAGNOSTIC_IDENTITY=CONFLICTING_HISTORICAL_IDENTITY|||False|False|False|False|False",
+   "REORDER_REPLAY_FIXTURE=REPLAYED_SYNTHETIC_DIAGNOSTIC|True|False|False"
+  ],
+  "TEMPORAL_VALIDATION_AND_REJECTION": [
+   "FUTURE_AVAILABILITY_IGNORED=REPLAYED_SYNTHETIC_DIAGNOSTIC|True|False|False",
+   "ONLY_FUTURE_AVAILABILITY=NO_HISTORICAL_OBSERVATION|||False|False|False|False|False",
+   "STALE_DIAGNOSTIC=STALE_HISTORICAL_OBSERVATION|||False|False|False|False|False",
+   "AMBIGUOUS_DIAGNOSTIC_TIMESTAMP=AMBIGUOUS_HISTORICAL_OBSERVATION|||False|False|False|False|False"
+  ]
+ },
+ "4": {
+  "EVIDENCE_INTEGRITY": [
+   "CANONICAL_EVENT_ENVELOPE=CANONICAL_EVENT|False|False",
+   "TAMPERED_EVENT_PAYLOAD=REJECTED_ARGUMENT",
+   "UNSUPPORTED_EVENT_VERSION=REJECTED_ARGUMENT",
+   "NONCANONICAL_EVENT_TIME=REJECTED_ARGUMENT"
+  ],
+  "AUDIT_TRAIL": [
+   "AUDIT_ANCHOR_REQUIRED=ANCHOR_REQUIRED|0|False|False|False|False|False|False|False|False",
+   "AUDIT_SELF_REVIEW_REJECTED=INDEPENDENT_AUDIT_REQUIRED|0|False|False|False|False|False|False|False|False",
+   "AUDIT_DECLARED_CHAIN_ONLY=DECLARED_AUDIT_REVIEW_REQUIRED|2|True|False|False|False|False|False|False|False",
+   "AUDIT_TAMPERED_CHAIN=TRAIL_INVALID|0|False|False|False|False|False|False|False|False"
+  ],
+  "INDEPENDENT_REVIEW_AND_COORDINATION": [
+   "COORD_DECLARATION_ONLY=DECLARED_UNVERIFIED||False|False|False|False",
+   "COORD_INTERNAL_REVIEWER=SCREENING_BLOCKED|REVIEWER_NOT_INDEPENDENT|False|False|False|False",
+   "COORD_DOCUMENTATION_REQUIRED=SCREENING_BLOCKED|DOCUMENTATION_MISSING|False|False|False|False",
+   "COORD_DUPLICATE_CONSENSUS=AMBIGUOUS|False|False|False"
+  ],
+  "TASK_AND_EVIDENCE_RECONCILIATION": [
+   "REPORTING_COMPLETE_FIXTURE=3|0|0",
+   "EXCLUDE_FOREIGN_STALE_FUTURE_REPORTS=1|2|0",
+   "CONFLICTING_REPORTS_DETECTED=4|0|1",
+   "CORRELATION_BATCH_DEDUPLICATED=2|1|2|2|1"
+  ]
+ }
+};
+const profiles={
+ rebeca:['RESEARCH','SCIENTIFIC_REVIEW','HISTORICAL_REPLAY'],
+ gabriel:['QUANTITATIVE_RESEARCH','HISTORICAL_REPLAY','TEMPORAL_VALIDATION_AND_REJECTION'],
+ miguel:['AUDIT','EVIDENCE_INTEGRITY','AUDIT_TRAIL'],
+ ana:['COORDINATION','INDEPENDENT_REVIEW_AND_COORDINATION','TASK_AND_EVIDENCE_RECONCILIATION']
+};
+function catalogPlan(member){
+ const [role,...specialized]=profiles[member];return plan(member,role,[...modules.slice(0,4),...specialized]);
+}
+function catalogReport(member,version){
+ const p=catalogPlan(member),r=report(member,p.role,p.requiredModules);r.version='RAC_TRAINING_EXERCISE_V'+version;
+ r.modules=p.requiredModules.map(moduleId=>({moduleId,status:versions[version][moduleId]?'SIMULATED_POLICY_CASES':'NOT_VERIFIED',
+ cases:(versions[version][moduleId]||[]).map(x=>{const [caseId,expected]=x.split('=');return {caseId,expected,observed:expected,matchesExpected:true}})}));
+ return r;
+}
+module.exports.catalogPlan=catalogPlan;module.exports.catalogReport=catalogReport;

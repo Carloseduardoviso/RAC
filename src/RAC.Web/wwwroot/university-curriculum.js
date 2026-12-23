@@ -23,6 +23,7 @@ function practiceSelectionValid(){
         currentCurriculum.modules.includes($('practiceModule').value);
 }
 function controls(){
+    if($('labCatalogVersion'))$('labCatalogVersion').disabled=!authorized||currentCurriculum===null;
     if($('labConsult'))$('labConsult').disabled=!authorized||busy||!labSelectionValid();
     if($('leadershipReceiptLink'))$('leadershipReceiptLink').hidden=!authorized;
     if($('formationLink'))$('formationLink').hidden=!authorized;
@@ -210,8 +211,25 @@ const labCatalog={
  TIMEOUT_AND_RECOVERY:['RATE_LIMIT_429=RATE_LIMITED|RATE_LIMITED|False','TIMEOUT_NO_RESPONSE=REVIEW_REQUIRED|UNAVAILABLE,SERVER_TIME_UNAVAILABLE|False','CLOCK_AND_LATENCY_UNCERTAINTY=REVIEW_REQUIRED|HIGH_LATENCY,CLOCK_OFFSET_OR_UNCERTAINTY|False','SUBSEQUENT_HEALTH_PROBE_FIXTURE=REVIEW_REQUIRED|PUBLIC_HEALTHY|False|False']
 };
 const labOutcomes=new Set([...Object.values(labCatalog).flat().map(x=>x.split('=')[1]),'UNEXPECTED_ROUTE','NO_DENIAL','NO_LOCK','UNEXPECTED_FINISH','UNEXPECTED_REPEAT','UNEXPECTED_DUPLICATE']);
+const labVersionCatalogs={
+ 2:labCatalog,
+ 3:{
+  SCIENTIFIC_REVIEW:["MISSING_REPLICATION_DOCUMENT=INCOMPLETE|INDEPENDENT_REPLICATION_REFERENCE|False|False|False","COMPLETE_DOCUMENTARY_CHECKLIST=DOCUMENTED_UNVERIFIED||False|False|False","INTERNAL_REVIEWER_REJECTED=SCREENING_BLOCKED|REVIEWER_NOT_INDEPENDENT|False|False|False|False","SOURCE_AND_CONFLICT_REJECTED=SCREENING_BLOCKED|SOURCE_NOT_BOUND,CONFLICT_OR_UNDECLARED|False|False|False|False"],
+  HISTORICAL_REPLAY:["SYNTHETIC_DIAGNOSTIC_REPLAY=REPLAYED_SYNTHETIC_DIAGNOSTIC|OK||False|False|False|False|False","TAMPERED_DIAGNOSTIC_ENVELOPE=INVALID_HISTORICAL_EVIDENCE|||False|False|False|False|False","CONFLICTING_DIAGNOSTIC_IDENTITY=CONFLICTING_HISTORICAL_IDENTITY|||False|False|False|False|False","REORDER_REPLAY_FIXTURE=REPLAYED_SYNTHETIC_DIAGNOSTIC|True|False|False"],
+  TEMPORAL_VALIDATION_AND_REJECTION:["FUTURE_AVAILABILITY_IGNORED=REPLAYED_SYNTHETIC_DIAGNOSTIC|True|False|False","ONLY_FUTURE_AVAILABILITY=NO_HISTORICAL_OBSERVATION|||False|False|False|False|False","STALE_DIAGNOSTIC=STALE_HISTORICAL_OBSERVATION|||False|False|False|False|False","AMBIGUOUS_DIAGNOSTIC_TIMESTAMP=AMBIGUOUS_HISTORICAL_OBSERVATION|||False|False|False|False|False"]
+ },
+ 4:{
+  EVIDENCE_INTEGRITY:["CANONICAL_EVENT_ENVELOPE=CANONICAL_EVENT|False|False","TAMPERED_EVENT_PAYLOAD=REJECTED_ARGUMENT","UNSUPPORTED_EVENT_VERSION=REJECTED_ARGUMENT","NONCANONICAL_EVENT_TIME=REJECTED_ARGUMENT"],
+  AUDIT_TRAIL:["AUDIT_ANCHOR_REQUIRED=ANCHOR_REQUIRED|0|False|False|False|False|False|False|False|False","AUDIT_SELF_REVIEW_REJECTED=INDEPENDENT_AUDIT_REQUIRED|0|False|False|False|False|False|False|False|False","AUDIT_DECLARED_CHAIN_ONLY=DECLARED_AUDIT_REVIEW_REQUIRED|2|True|False|False|False|False|False|False|False","AUDIT_TAMPERED_CHAIN=TRAIL_INVALID|0|False|False|False|False|False|False|False|False"],
+  INDEPENDENT_REVIEW_AND_COORDINATION:["COORD_DECLARATION_ONLY=DECLARED_UNVERIFIED||False|False|False|False","COORD_INTERNAL_REVIEWER=SCREENING_BLOCKED|REVIEWER_NOT_INDEPENDENT|False|False|False|False","COORD_DOCUMENTATION_REQUIRED=SCREENING_BLOCKED|DOCUMENTATION_MISSING|False|False|False|False","COORD_DUPLICATE_CONSENSUS=AMBIGUOUS|False|False|False"],
+  TASK_AND_EVIDENCE_RECONCILIATION:["REPORTING_COMPLETE_FIXTURE=3|0|0","EXCLUDE_FOREIGN_STALE_FUTURE_REPORTS=1|2|0","CONFLICTING_REPORTS_DETECTED=4|0|1","CORRELATION_BATCH_DEDUPLICATED=2|1|2|2|1"]
+ }
+};
+const labVersionOutcomes={2:labOutcomes,3:versionedOutcomes(labVersionCatalogs[3]),4:versionedOutcomes(labVersionCatalogs[4])};
+function versionedOutcomes(catalog){return new Set([...Object.values(catalog).flat().map(x=>x.split('=')[1]),'REJECTED_ARGUMENT','REJECTED_INVALID_OPERATION','EVENT_MISMATCH','UNEXPECTED_BATCH'])}
+const selectedLabVersion=()=>$('labCatalogVersion')?.value??'2';
 function labSelectionValid(){
-    return currentCurriculum!==null&&canonical(currentCurriculum.memberId)&&$('memberId').value===currentCurriculum.memberId;
+    return currentCurriculum!==null&&["2","3","4"].includes(selectedLabVersion())&&canonical(currentCurriculum.memberId)&&$('memberId').value===currentCurriculum.memberId;
 }
 function clearLab(){
     if(!$('labPanel'))return;
@@ -219,21 +237,23 @@ function clearLab(){
     $('labDigest').textContent='';$('labVersion').textContent='';
 }
 const labExact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
-function validLab(data,curriculum){
+function validLab(data,curriculum,version){
+    if(!["2","3","4"].includes(version))return false;
+    const catalog=labVersionCatalogs[version],outcomes=labVersionOutcomes[version];
     if(!labExact(data,labKeys)||data.memberId!==curriculum.memberId||data.planId!==curriculum.planId||data.planStatus!==curriculum.planStatus||
-        data.version!=='RAC_TRAINING_EXERCISE_V2'||data.mode!=='EXERCISE_SIMULATION_ONLY'||typeof data.simulationSha256!=='string'||
+        data.version!==('RAC_TRAINING_EXERCISE_V'+version)||data.mode!=='EXERCISE_SIMULATION_ONLY'||typeof data.simulationSha256!=='string'||
         !/^[0-9A-F]{64}$/.test(data.simulationSha256)||labFlags.some(f=>data[f]!==false)||
         !Array.isArray(data.modules)||data.modules.length>7||data.modules.length!==curriculum.modules.length)return false;
     for(let i=0;i<data.modules.length;i++){
         const m=data.modules[i];
         if(!labExact(m,['moduleId','status','cases'])||m.moduleId!==curriculum.modules[i])return false;
-        const expected=Object.hasOwn(labCatalog,m.moduleId)?labCatalog[m.moduleId]:[];
+        const expected=Object.hasOwn(catalog,m.moduleId)?catalog[m.moduleId]:[];
         if(!Array.isArray(m.cases)||m.cases.length>4||m.cases.length!==expected.length)return false;
         let all=true;
         for(let j=0;j<m.cases.length;j++){
             const c=m.cases[j],[caseId,outcome]=expected[j].split('=');
             if(!labExact(c,['caseId','expected','observed','matchesExpected'])||c.caseId!==caseId||c.expected!==outcome||
-                !labOutcomes.has(c.observed)||c.matchesExpected!==(c.observed===outcome))return false;
+                !outcomes.has(c.observed)||c.matchesExpected!==(c.observed===outcome))return false;
             all&&=c.matchesExpected;
         }
         if(m.status!==(expected.length===0?'NOT_VERIFIED':all?'SIMULATED_POLICY_CASES':'SIMULATED_POLICY_MISMATCH'))return false;
@@ -257,18 +277,23 @@ function renderLab(data){
 }
 async function consultLab(){
     if(!authorized||busy||!labSelectionValid()){if(!busy)clearLab();controls();return}
-    const curriculum=currentCurriculum;clearLab();const operation=begin(20000);
-    $('labNotice').textContent='Verificando sessao e executando somente a simulacao local V2...';
+    const curriculum=currentCurriculum,version=selectedLabVersion();clearLab();const operation=begin(20000);
+    $('labNotice').textContent='Verificando sessao e executando somente a simulacao local V'+version+'...';
     try{
         await verify(operation.controller.signal);if(!isCurrent(operation))return;
-        const data=await read(labRoute+'?memberId='+curriculum.memberId,operation.controller.signal);if(!isCurrent(operation))return;
-        if(currentCurriculum!==curriculum||$('memberId').value!==curriculum.memberId||!validLab(data,curriculum))throw Error('invalid synthetic lab');
+        const target=version==='2'?labRoute+'?memberId='+curriculum.memberId:labRoute+'-catalog?memberId='+curriculum.memberId+'&version='+version;
+        const data=await read(target,operation.controller.signal);if(!isCurrent(operation))return;
+        if(currentCurriculum!==curriculum||$('memberId').value!==curriculum.memberId||selectedLabVersion()!==version||!validLab(data,curriculum,version))throw Error('invalid synthetic lab');
         renderLab(data);
     }catch(e){
         if(operation.current===generation){clear();if(e?.status===401||e?.status===403)authorized=false;notice(failure(e))}
     }finally{finish(operation)}
 }
 if($('labConsult'))$('labConsult').addEventListener('click',consultLab);
+if($('labCatalogVersion'))$('labCatalogVersion').addEventListener('change',()=>{
+    stop();clearLab();controls();
+    if(currentCurriculum)$('labNotice').textContent='Catalogo alterado. Execute a simulacao explicitamente.';
+});
 $('practiceConsult').addEventListener('click',consultPractice);
 $('practiceModule').addEventListener('change',()=>{
     if(currentCurriculum)stop();
