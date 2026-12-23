@@ -32,6 +32,92 @@ public sealed class RacLocalOllamaGatewayTests
             new Dictionary<string, string> { ["qwen:cloud"] = Digest }, TimeSpan.FromSeconds(1), 512, 64));
 
     [Fact]
+    public async Task ReadinessUsesTagsOnlyNoInferenceOrInferenceMetrics()
+    {
+        using var capture=new GatewayMetricCapture();
+        await using var server=new FakeServer(Tags);
+        using var gateway=Gateway(server.Endpoint);
+        var result=await gateway.ProbeApprovedModelAsync(Model);
+        Assert.Equal("MODEL_REPORTED_MATCH",result.Status);
+        Assert.True(result.ModelReportedMatch);
+        Assert.Equal(Model,result.Model);
+        Assert.Equal(0,result.ExternalTokens);
+        Assert.False(result.InferenceVerified);
+        Assert.False(result.LicenseVerified);
+        Assert.False(result.ServerAttested);
+        Assert.False(result.ExecutionAuthorized);
+        Assert.False(result.TradingAuthorized);
+        await server.Completion;
+        Assert.StartsWith("GET /api/tags ",Assert.Single(server.Requests));
+        Assert.Empty(capture.Read());
+    }
+
+    [Fact]
+    public async Task ReadinessDeniedCancelledAndUnapprovedInputsMakeNoSockets()
+    {
+        await using var server=new FakeServer();
+        using var gateway=Gateway(server.Endpoint);
+        Assert.Equal("MODEL_DENIED",(await gateway.ProbeApprovedModelAsync("other:1")).Status);
+        using var cancel=new CancellationTokenSource();cancel.Cancel();
+        Assert.Equal("CANCELLED",(await gateway.ProbeApprovedModelAsync(Model,cancel.Token)).Status);
+        Assert.Empty(server.Requests);Assert.False(server.HasPendingConnection);
+    }
+
+    [Theory]
+    [InlineData("{\"models\":[]}", "MODEL_UNVERIFIED")]
+    [InlineData("{\"models\":[{\"name\":\"qwen2.5:3b\",\"digest\":\"wrong\"}]}", "MODEL_UNVERIFIED")]
+    [InlineData("{\"models\":[{\"name\":\"qwen2.5:3b\",\"digest\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"remote_host\":\"example.invalid\"}]}", "MODEL_UNVERIFIED")]
+    [InlineData("{invalid", "INVALID_RESPONSE")]
+    public async Task ReadinessRejectsUnverifiedMalformedAndRemote(string tags,string status)
+    {
+        await using var server=new FakeServer(tags);
+        using var gateway=Gateway(server.Endpoint);
+        var result=await gateway.ProbeApprovedModelAsync(Model);
+        Assert.Equal(status,result.Status);Assert.False(result.ModelReportedMatch);Assert.Null(result.Model);
+        await server.Completion;
+        Assert.StartsWith("GET /api/tags ",Assert.Single(server.Requests));
+    }
+
+    [Fact]
+    public async Task ReadinessNeverFollowsRedirectOrAcceptsOversize()
+    {
+        await using var destination=new FakeServer();
+        await using(var server=new FakeServer("redirect:"+destination.Endpoint))
+        using(var gateway=Gateway(server.Endpoint))
+        {
+            Assert.Equal("UNAVAILABLE",(await gateway.ProbeApprovedModelAsync(Model)).Status);
+            Assert.False(destination.HasPendingConnection);
+        }
+        await using(var server=new FakeServer(new string('x',33000)))
+        using(var gateway=Gateway(server.Endpoint))
+            Assert.Equal("INVALID_RESPONSE",(await gateway.ProbeApprovedModelAsync(Model)).Status);
+    }
+
+    [Fact]
+    public async Task ReadinessAndGenerationShareOneCapacitySlotBothDirections()
+    {
+        await using(var server=new FakeServer("stall"))
+        using(var gateway=Gateway(server.Endpoint,TimeSpan.FromMilliseconds(500)))
+        {
+            var first=gateway.ProbeApprovedModelAsync(Model);
+            await server.Accepted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal("BUSY",(await gateway.GenerateAsync(Model,"synthetic")).Status);
+            Assert.Equal("BUSY",(await gateway.ProbeApprovedModelAsync(Model)).Status);
+            Assert.Equal("TIMEOUT",(await first).Status);
+            Assert.Single(server.Requests);
+        }
+        await using(var server=new FakeServer("stall"))
+        using(var gateway=Gateway(server.Endpoint,TimeSpan.FromMilliseconds(500)))
+        {
+            var first=gateway.GenerateAsync(Model,"synthetic");
+            await server.Accepted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal("BUSY",(await gateway.ProbeApprovedModelAsync(Model)).Status);
+            Assert.Equal("TIMEOUT",(await first).Status);
+            Assert.Single(server.Requests);
+        }
+    }
+
+    [Fact]
     public async Task PreCancelledRequestDoesNotReachServer()
     {
         await using var server = new FakeServer();

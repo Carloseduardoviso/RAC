@@ -218,6 +218,111 @@ public sealed class RacAnaLocalChecklistHttpTests
         Assert.Equal(0, api.Database.Calls);
     }
 
+    private const string ReadinessPath="/api/ana/local-checklist/readiness";
+
+    [Fact]
+    public async Task ReadinessOwnerChecksDeclaredModelWithoutInferenceAndNoSql()
+    {
+        await using var fake=await ModelFixture.StartAsync();
+        await using var api=await ApiFixture.StartAsync(fake.Endpoint,enabled:"true");
+        using var owner=api.Client(RacRoles.Administrator);
+        using var response=await owner.GetAsync(ReadinessPath);
+        Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+        Assert.True(response.Headers.CacheControl!.NoStore);
+        var raw=await response.Content.ReadAsStringAsync();
+        using var json=JsonDocument.Parse(raw);
+        var root=json.RootElement;
+        Assert.Equal("MODEL_REPORTED_MATCH",root.GetProperty("status").GetString());
+        Assert.Equal(Model,root.GetProperty("model").GetString());
+        Assert.True(root.GetProperty("modelReportedMatch").GetBoolean());
+        foreach(var field in new[]{"inferenceVerified","licenseVerified","serverAttested","executionAuthorized","tradingAuthorized"})
+            Assert.False(root.GetProperty(field).GetBoolean());
+        Assert.Equal(0,root.GetProperty("externalTokens").GetInt32());
+        Assert.DoesNotContain(Digest,raw);Assert.DoesNotContain(fake.Endpoint,raw);
+        Assert.DoesNotContain(FixtureOwner.ToString(),raw,StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(1,fake.RequestCount);Assert.Equal(0,fake.GenerateCount);Assert.Equal(0,api.Database.Calls);
+        fake.HasModel=false;
+        using var unavailable=await owner.GetAsync(ReadinessPath);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable,unavailable.StatusCode);
+        Assert.Equal(2,fake.RequestCount);Assert.Equal(0,fake.GenerateCount);
+    }
+
+    [Fact]
+    public async Task ReadinessRejectsUnauthorizedCsrfQueryBodyAndRevokedConfigurationWithoutSocket()
+    {
+        await using var fake=await ModelFixture.StartAsync();
+        await using var api=await ApiFixture.StartAsync(fake.Endpoint,enabled:"true");
+        using var anonymous=api.Client(null);
+        using(var denied=await anonymous.GetAsync(ReadinessPath))Assert.Equal(HttpStatusCode.Unauthorized,denied.StatusCode);
+        using var other=api.Client(RacRoles.Operator);
+        using(var denied=await other.GetAsync(ReadinessPath))Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
+        using var badOwner=api.Client(RacRoles.Administrator,"not-guid");
+        using(var denied=await badOwner.GetAsync(ReadinessPath))Assert.Equal(HttpStatusCode.Unauthorized,denied.StatusCode);
+        using var owner=api.Client(RacRoles.Administrator);
+        owner.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);
+        using(var denied=await owner.GetAsync(ReadinessPath))Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
+        owner.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader,new[]{"1","1"});
+        using(var denied=await owner.GetAsync(ReadinessPath))Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
+        owner.DefaultRequestHeaders.Remove(RacAuthentication.CsrfHeader);owner.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader,"1");
+        using(var denied=await owner.GetAsync(ReadinessPath+"?model=other:1"))Assert.Equal(HttpStatusCode.BadRequest,denied.StatusCode);
+        using(var request=new HttpRequestMessage(HttpMethod.Get,ReadinessPath){Content=new StringContent("not authorized")})
+        using(var denied=await owner.SendAsync(request))Assert.Equal(HttpStatusCode.BadRequest,denied.StatusCode);
+        api.Configuration[Prefix+"Enabled"]="false";
+        using(var denied=await owner.GetAsync(ReadinessPath))Assert.Equal(HttpStatusCode.ServiceUnavailable,denied.StatusCode);
+        api.Configuration[Prefix+"Enabled"]="true";api.Configuration[Prefix+"ModelDigest"]=new string('b',64);
+        using(var denied=await owner.GetAsync(ReadinessPath))Assert.Equal(HttpStatusCode.ServiceUnavailable,denied.StatusCode);
+        Assert.Equal(0,fake.RequestCount);Assert.Equal(0,api.Database.Calls);
+    }
+
+    [Fact]
+    public async Task ReadinessDefaultOffAndInvalidConfigurationNeverContactFixture()
+    {
+        await using var fake=await ModelFixture.StartAsync();
+        await using(var api=await ApiFixture.StartAsync(fake.Endpoint,enabled:null))
+        using(var owner=api.Client(RacRoles.Administrator))
+        {
+            using var response=await owner.GetAsync(ReadinessPath);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable,response.StatusCode);
+            Assert.True(response.Headers.CacheControl!.NoStore);
+            api.Configuration[Prefix+"Enabled"]="true";
+            using var stillDisabled=await owner.GetAsync(ReadinessPath);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable,stillDisabled.StatusCode);
+        }
+        await using(var api=await ApiFixture.StartAsync(fake.Endpoint,enabled:"true",digest:"invalid"))
+        using(var owner=api.Client(RacRoles.Administrator))
+        using(var response=await owner.GetAsync(ReadinessPath))
+            Assert.Equal(HttpStatusCode.ServiceUnavailable,response.StatusCode);
+        Assert.Equal(0,fake.RequestCount);
+    }
+
+    [Theory]
+    [InlineData("disabled")]
+    [InlineData("digest")]
+    [InlineData("reload")]
+    public async Task ReadinessDoesNotReportPositiveAfterConfigurationRevocationDuringProbe(string change)
+    {
+        await using var fake=await ModelFixture.StartAsync();
+        fake.HoldTags=true;
+        await using var api=await ApiFixture.StartAsync(fake.Endpoint,enabled:"true");
+        using var owner=api.Client(RacRoles.Administrator);
+        var pending=owner.GetAsync(ReadinessPath);
+        try
+        {
+            await fake.TagReceived.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            if(change=="disabled")api.Configuration[Prefix+"Enabled"]="false";
+            else if(change=="digest")api.Configuration[Prefix+"ModelDigest"]=new string('b',64);
+            else ((IConfigurationRoot)api.Configuration).Reload();
+            fake.ReleaseTags.TrySetResult();
+            using var response=await pending;
+            Assert.Equal(HttpStatusCode.ServiceUnavailable,response.StatusCode);
+            using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.False(json.RootElement.GetProperty("modelReportedMatch").GetBoolean());
+            Assert.Equal(JsonValueKind.Null,json.RootElement.GetProperty("model").ValueKind);
+            Assert.Equal(1,fake.RequestCount);Assert.Equal(0,fake.GenerateCount);
+        }
+        finally{fake.ReleaseTags.TrySetResult();}
+    }
+
     private static Task<HttpResponseMessage> Post(HttpClient http, string body, string path = Path) =>
         http.PostAsync(path, new StringContent(body, Encoding.UTF8, "application/json"));
 
@@ -294,8 +399,13 @@ public sealed class RacAnaLocalChecklistHttpTests
     private sealed class ModelFixture(WebApplication app) : IAsyncDisposable
     {
         private int requests;
+        private int generates;
+        public int GenerateCount => Volatile.Read(ref generates);
         public int RequestCount => Volatile.Read(ref requests);
         public bool HasModel { get; set; } = true;
+        public bool HoldTags { get; set; }
+        public TaskCompletionSource TagReceived { get; }=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource ReleaseTags { get; }=new(TaskCreationOptions.RunContinuationsAsynchronously);
         public bool ReplyWithUnsafeField { get; set; }
         public string Endpoint => app.Urls.Single();
 
@@ -307,15 +417,18 @@ public sealed class RacAnaLocalChecklistHttpTests
             builder.WebHost.UseUrls("http://127.0.0.1:0");
             var app = builder.Build();
             var fixture = new ModelFixture(app);
-            app.MapGet("/api/tags", () =>
+            app.MapGet("/api/tags", async (CancellationToken ct) =>
             {
                 Interlocked.Increment(ref fixture.requests);
+                fixture.TagReceived.TrySetResult();
+                if(fixture.HoldTags)await fixture.ReleaseTags.Task.WaitAsync(ct);
                 return Results.Json(new { models = fixture.HasModel
                     ? new[] { new { name = Model, digest = Digest } } : [] });
             });
             app.MapPost("/api/generate", async (HttpRequest request) =>
             {
                 Interlocked.Increment(ref fixture.requests);
+                Interlocked.Increment(ref fixture.generates);
                 using var doc = await JsonDocument.ParseAsync(request.Body);
                 var prompt = doc.RootElement.GetProperty("prompt").GetString()!;
                 var hash = Regex.Match(prompt, @"advisory_sha256=([A-F0-9]{64})").Groups[1].Value;

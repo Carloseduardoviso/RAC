@@ -16,6 +16,7 @@ internal static class RacAnaLocalChecklistEndpoints
 {
     internal const string Prefix = "Specialists:AnaAdvisory:LocalChecklist:";
     private const string Path = "/api/ana/local-checklist/rehearsal";
+    private const string ReadinessPath = "/api/ana/local-checklist/readiness";
     private const int MaximumBodyBytes = 256;
     private const string Mode = "SYNTHETIC_PAPER";
     private static readonly JsonSerializerOptions InputOptions = new(JsonSerializerDefaults.Web)
@@ -43,22 +44,78 @@ internal static class RacAnaLocalChecklistEndpoints
         services.TryAddSingleton(_ => new Runtime(endpoint, model, digest));
     }
 
-    internal static void MapRacAnaLocalChecklist(IEndpointRouteBuilder app) =>
+    internal static void MapRacAnaLocalChecklist(IEndpointRouteBuilder app)
+    {
         app.MapPost(Path, RehearseAsync).RequireAuthorization("RacWalletOwner");
+        app.MapGet(ReadinessPath, ReadinessAsync).RequireAuthorization("RacWalletOwner");
+    }
+
+    private static bool IsExactOwner(HttpContext http)
+    {
+        var identities=http.User.Identities.Where(i=>i.IsAuthenticated &&
+            i.AuthenticationType==RacAuthentication.Scheme).ToArray();
+        if(identities.Length!=1)return false;
+        var ids=identities[0].FindAll(ClaimTypes.NameIdentifier).ToArray();
+        var roles=identities[0].FindAll(ClaimTypes.Role).ToArray();
+        return ids.Length==1&&Guid.TryParseExact(ids[0].Value,"D",out var owner)&&owner!=Guid.Empty&&
+            roles.Length==1&&roles[0].Value==RacRoles.Administrator;
+    }
+
+    private static Runtime? ResolveRuntime(HttpContext http,IConfiguration configuration)
+    {
+        // Disabled-at-start, revoked or changed configuration never reuses an old runtime.
+        if(!Enabled(configuration))return null;
+        try
+        {
+            var runtime=http.RequestServices.GetService<Runtime>();
+            return runtime is not null&&runtime.Matches(configuration)?runtime:null;
+        }
+        catch(Exception ex) when(ex is ArgumentException or InvalidOperationException){return null;}
+    }
+
+    private static async Task<IResult> ReadinessAsync(HttpContext http,IConfiguration configuration,CancellationToken ct)
+    {
+        http.Response.Headers.CacheControl="no-store";
+        if(!IsExactOwner(http))return Results.Unauthorized();
+        // Although read-only, this GET contacts a local service. Prevent a cross-site
+        // resource load from consuming the shared gateway slot.
+        var csrf=http.Request.Headers[RacAuthentication.CsrfHeader];
+        if(csrf.Count!=1||csrf[0]!="1")return Results.StatusCode(StatusCodes.Status403Forbidden);
+        if(http.Request.QueryString.HasValue||
+           !string.Equals(http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpRequestFeature>()?.RawTarget,
+               ReadinessPath,StringComparison.Ordinal)||
+           http.Request.ContentLength is >0||
+           http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpRequestBodyDetectionFeature>()?.CanHaveBody==true)
+            return Results.BadRequest(new{error="Invalid local model readiness request."});
+        var reload=configuration.GetReloadToken();
+        var runtime=ResolveRuntime(http,configuration);
+        if(runtime is null)return ReadinessUnavailable();
+        var result=await runtime.ProbeAsync(ct);
+        // Authentication/session validation occurs at request ingress via RacSession.
+        // Recheck the exact captured principal and current configuration before exposing
+        // a positive metadata result; do not make a second independent session decision.
+        if(!IsExactOwner(http))return Results.Unauthorized();
+        if(reload.HasChanged||!runtime.Matches(configuration))return ReadinessUnavailable();
+        var code=result.Status switch
+        {
+            "MODEL_REPORTED_MATCH"=>StatusCodes.Status200OK,
+            "BUSY"=>StatusCodes.Status429TooManyRequests,
+            "INVALID_RESPONSE"=>StatusCodes.Status502BadGateway,
+            _=>StatusCodes.Status503ServiceUnavailable
+        };
+        return Results.Json(result,statusCode:code);
+    }
+
+    private static IResult ReadinessUnavailable()=>Results.Json(
+        new RacLocalOllamaGateway.ReadinessResult("UNAVAILABLE",null),
+        statusCode:StatusCodes.Status503ServiceUnavailable);
 
     private static async Task<IResult> RehearseAsync(HttpContext http, IConfiguration configuration, CancellationToken ct)
     {
         http.Response.Headers.CacheControl = "no-store";
         // Reuse the existing RacSession owner policy; do not trust a caller-supplied
         // owner ID, role, account, task, endpoint, model or prompt.
-        var identities = http.User.Identities.Where(i => i.IsAuthenticated &&
-            i.AuthenticationType == RacAuthentication.Scheme).ToArray();
-        if (identities.Length != 1) return Results.Unauthorized();
-        var ids = identities[0].FindAll(ClaimTypes.NameIdentifier).ToArray();
-        var roles = identities[0].FindAll(ClaimTypes.Role).ToArray();
-        if (ids.Length != 1 || !Guid.TryParseExact(ids[0].Value, "D", out var owner) || owner == Guid.Empty ||
-            roles.Length != 1 || roles[0].Value != RacRoles.Administrator)
-            return Results.Unauthorized();
+        if(!IsExactOwner(http))return Results.Unauthorized();
 
         if (!Enabled(configuration)) return Unavailable();
         if (http.Request.QueryString.HasValue ||
@@ -91,15 +148,8 @@ internal static class RacAnaLocalChecklistEndpoints
             ("COMPLETE_DECLARED" or "RISK_NOTICE" or "MALFORMED_REPORT" or "INCOMPLETE"))
             return Invalid();
 
-        Runtime? runtime;
-        try { runtime = http.RequestServices.GetService<Runtime>(); }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
-        { return Unavailable(); }
-        // Invalidated or revoked runtime configuration never silently uses an old
-        // model or endpoint. Turning the setting on from an initially disabled
-        // registration also does not create a service; a restart is required.
-        if (runtime is null || !runtime.Matches(configuration)) return Unavailable();
-
+        var runtime=ResolveRuntime(http,configuration);
+        if(runtime is null)return Unavailable();
         var result = await runtime.RunAsync(request.Scenario, ct);
         var statusCode = result.Status switch
         {
@@ -151,6 +201,8 @@ internal static class RacAnaLocalChecklistEndpoints
             config[Prefix + "Endpoint"] == endpoint && config[Prefix + "Model"] == model &&
             config[Prefix + "ModelDigest"] == digest;
 
+        public Task<RacLocalOllamaGateway.ReadinessResult> ProbeAsync(CancellationToken ct)=>
+            gateway.ProbeApprovedModelAsync(model,ct);
         public Task<RacLocalAdvisoryService.Result> RunAsync(string scenario, CancellationToken ct)
         {
             var created = DateTimeOffset.UtcNow.AddSeconds(-1);

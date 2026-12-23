@@ -109,6 +109,46 @@ public sealed class RacLocalOllamaGateway : IDisposable
     internal string? GetApprovedModelDigest(string model) =>
         model is not null && models.TryGetValue(model, out var digest) ? digest : null;
 
+    public sealed record ReadinessResult(string Status,string? Model)
+    {
+        public bool ModelReportedMatch => Status=="MODEL_REPORTED_MATCH";
+        public string Provider => "OLLAMA_LOCAL";
+        public int ExternalTokens => 0;
+        public bool InferenceVerified => false;
+        public bool LicenseVerified => false;
+        public bool ServerAttested => false;
+        public bool ExecutionAuthorized => false;
+        public bool TradingAuthorized => false;
+    }
+    /// <summary>Checks only the digest advertised by the configured local server.
+    /// No generation, loaded-model, quality, licensing or server-attestation claim.
+    /// Shares the inference capacity slot and bounded transport, without recording
+    /// this metadata lookup as an inference invocation.</summary>
+    public async Task<ReadinessResult> ProbeApprovedModelAsync(string model,CancellationToken cancellationToken=default)
+    {
+        ReadinessResult Fail(string status)=>new(status,null);
+        if(cancellationToken.IsCancellationRequested)return Fail("CANCELLED");
+        if(model is null||!models.TryGetValue(model,out var digest))return Fail("MODEL_DENIED");
+        if(Interlocked.CompareExchange(ref active,1,0)!=0)return Fail("BUSY");
+        try
+        {
+            using var budget=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            budget.CancelAfter(deadline);
+            using var request=new HttpRequestMessage(HttpMethod.Get,"/api/tags");
+            using var tags=await ReadJsonAsync(request,budget.Token);
+            if(!ModelVerified(tags.RootElement,model,digest))return Fail("MODEL_UNVERIFIED");
+            budget.Token.ThrowIfCancellationRequested();
+            return new("MODEL_REPORTED_MATCH",model);
+        }
+        catch(OperationCanceledException){return Fail(cancellationToken.IsCancellationRequested?"CANCELLED":"TIMEOUT");}
+        catch(HttpRequestException){return Fail("UNAVAILABLE");}
+        catch(InvalidDataException){return Fail("INVALID_RESPONSE");}
+        catch(IOException){return Fail("UNAVAILABLE");}
+        catch(ObjectDisposedException){return Fail("UNAVAILABLE");}
+        catch(JsonException){return Fail("INVALID_RESPONSE");}
+        finally{Volatile.Write(ref active,0);}
+    }
+
     public Task<Result> GenerateAsync(string model, string prompt, CancellationToken cancellationToken = default)
         => GenerateObservedAsync(model, prompt, checklistSchema: false, cancellationToken);
 
