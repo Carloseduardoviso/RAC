@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 379; registros extraidos: 4282.
+Documentos: 380; registros extraidos: 4291.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -407,6 +407,18 @@ Documentos: 379; registros extraidos: 4282.
 - L26: - 03.16 - Monitoramento efetivo no ambiente local isolado: Prometheus e Blackbox ativos, dois alvos publicos coletados a cada 30s, 60 amostras brutas por alvo em 30 minutos, 120/120 respostas HTTP 200, sem lacunas maiores que 30,004 s. Media ping 0,571s; media consulta publica 1,497s; pico 2,802s. Regra de latencia esteve pending em uma consulta e retornou inactive depois; tres regras Binance saudaveis. Promtool aprovou dez regras; Alertmanager respondeu HTTP 200 no endpoint de prontidao (nenhuma notificacao externa disparada).
 - L27: - Novo verificador tools/Test-RacStage03Monitoring.ps1 consulta somente as APIs locais Prometheus/Alertmanager, confirma janela de amostras, gaps, status e saude das regras. Execucao positiva exit 0 (RAC_STAGE03_MONITORING_OK); negativa com porta local indisponivel exit 2; sintaxe aprovada.
 - L28: - Checklist tecnico da simulacao: 16/16. A Etapa 03 fica tecnicamente encerrada no ambiente local. Nao confundir carga sintetica com carga sustentada real de producao, nem declarar coordenacao global de IP entre multiplas instancias, garantia de disponibilidade ou homologacao financeira. O limite e process-local; integracoes distribuidas exigem futura coordenacao compartilhada, caso sejam autorizadas. Sem deployment, ordens, migrations operacionais ou alteracao dos limites.
+
+## [docs/ETAPA-04-07-ENSAIO-VIRTUAL-INTEGRADO.md](../docs/ETAPA-04-07-ENSAIO-VIRTUAL-INTEGRADO.md)
+
+- L1: # Etapas 04.16/04.17 e 07.19 - ensaio virtual integrado
+- L5: ## Lacuna tecnica e escopo
+- L9: ## Ensaio positivo hipotetico
+- L12: - O gate real de aprovacao recusa a declaracao de revisor sem autenticacao/autoridade. O bundle de revisao usado pelo checker de lineage e uma declaracao de fixture apenas; nao gera recibo autenticado nem aprovacao humana. IDs/hash e dados pertencem ao teste, nunca a base real.
+- L13: - Captura virtual em memoria com 39 frames/ciclos declarados, 31 amostras finais progressivas (30 min), inputs e manifesto encadeados, 2 fills ficticios (1 fechamento com conciliacao positiva), zero ordem REAL/Testnet e posicao final vazia. Resultado integrado DECLARED_CAPTURE_AND_LINEAGE_REVIEW_REQUIRED, CaptureVerified=true, identificador de run vinculado. Homologated, OrderPlacementEnabled, IndependentEvidenceAuthenticated, AnchorAuthenticated e ImplementationEquivalenceProven permanecem false. Nao prova execucao do motor, equivalencia, custodia, retorno real ou operacao sustentada.
+- L15: ## Controles negativos
+- L21: ## Resultado verificado
+- L23: - 23/12/2026, PID30164, guard CPU15/4%, RAM8,35 GiB, zero builds ativos; restore somente cache NuGet local exit0; Release -m:2 serial. 48/48 testes aprovados, zero falhas/ignorados, suite 5,6724 s, DOTNET_EXIT=0. Dois novos testes integrados em PaperStrategyLineageTests.Virtual.cs, aprovados em 207ms e 188ms; 46 regressoes de janela/gate/classificacao/recomendacoes/arquivo/revisao/promotion/ledger/readiness/capture/lineage. Teste SQL de API e testes live excluidos; nenhum DB criado. Log stage04-07-virtual-rehearsal-20261223.log.
+- L24: - Alteracao apenas nos testes e este documento, sem codigo de producao; o contrato passa sem modificar limites ou julgamentos. Resultado tecnico de ensaio aprovado, nao homologacao. 04 continua 15/17; 07 continua 19/20. Proxima coleta genuina preservada (05/02/2027 para janeiro encerrado), resultado real da janela Jan-Jun apenas apos 01/07/2027 e sujeito a revisao independente. O retrospectivo negativo permanece intacto.
 
 ## [docs/ETAPA-04-07-MONITORAMENTO-MINUTO.md](../docs/ETAPA-04-07-MONITORAMENTO-MINUTO.md)
 
