@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 336; registros extraidos: 4030.
+Documentos: 339; registros extraidos: 4039.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1280,6 +1280,24 @@ Documentos: 336; registros extraidos: 4030.
 - L3: ## Desenvolvimento funcional
 - L32: ## Evidência
 - L38: ## Pendências
+
+## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2-API.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2-API.md)
+
+- L1: # RAC University — consumo autenticado do laboratório sintético V2
+- L27: ## Evidência
+- L35: ## Pendências
+
+## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2-WEB.md)
+
+- L1: # RAC University — laboratório V2 manual na interface de currículo
+- L30: ## Evidências
+
+## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V3-CIENTIFICO.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V3-CIENTIFICO.md)
+
+- L1: # RAC University — laboratório científico e replay diagnóstico V3
+- L2: ## 08.16.06 / 16.04 / 16.05 / 16.21
+- L31: ## Evidências
+- L36: ## Pendências
 
 ## [docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md](../docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md)
 
