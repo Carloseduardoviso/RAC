@@ -3,13 +3,13 @@
 param([switch]$Execute)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-if(!$Execute){[pscustomobject]@{Mode='PLAN_ONLY';Instance='(localdb)\MSSQLLocalDB';Database='RAC_DRILL_DIAG_GUID';Schema='54CB37AC899683417CC1372CDE0207918C99F52135B67B1FFE6847A69CA725D6'};return}
+if(!$Execute){[pscustomobject]@{Mode='PLAN_ONLY';Instance='(localdb)\MSSQLLocalDB';Database='RAC_DRILL_DIAG_GUID';Schema='F7DE44CF38BD0BD3316A9338F923F6FCA529EA0679F0888A1BAD8F0ECE2614E0'};return}
 Import-Module (Join-Path $PSScriptRoot 'RacFullRecoveryBatchDiagnostic.psm1') -Force
 $p=Join-Path $env:LOCALAPPDATA 'RAC-Viso-Worktrees\Stage02-FullRecoverySchema-30d8e9a\rac-drill-schema.sql'
 $item=Get-Item -LiteralPath $p
 if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or
  ($item.Directory.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or
- (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne '54CB37AC899683417CC1372CDE0207918C99F52135B67B1FFE6847A69CA725D6'){throw 'Pinned schema rejected.'}
+ (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne 'F7DE44CF38BD0BD3316A9338F923F6FCA529EA0679F0888A1BAD8F0ECE2614E0'){throw 'Pinned schema rejected.'}
 $batches=@(Get-RacPinnedMigrationBatches ([IO.File]::ReadAllText($p)))
 function Guard {
  $cpu=(Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'").PercentProcessorTime

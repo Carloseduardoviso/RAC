@@ -7,6 +7,14 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using RAC.Infrastructure;
 
+if (args is ["--verify-batch-diagnostic"])
+    return BatchDiagnostic.VerifyOffline();
+if (args is ["--probe-localdb-master"])
+    return await BatchDiagnostic.ProbeMaster();
+if (args is ["--diagnose-pinned-batches", "--confirm-localdb-guid"])
+    return await BatchDiagnostic.RunWriteFixture();
+if (args is ["--verify-index-transport"])
+    return IndexTransport.Verify();
 if (args is ["--verify-transport"])
 {
     TriggerTransport.VerifyFixtures();
@@ -56,6 +64,23 @@ if (operations.Count != expected.Count) throw new InvalidOperationException("Exp
 var begins = Regex.Matches(script, @"(?im)^\s*BEGIN TRANSACTION;").Count;
 var commits = Regex.Matches(script, @"(?im)^\s*COMMIT;").Count;
 script = TriggerTransport.Rewrite(script, operations);
+const string indexMigration = "20261116133553_DurableSimulatorState";
+var indexMetadata = assembly.Migrations[indexMigration];
+var pinnedIndexMigration = assembly.CreateMigration(indexMetadata, db.Database.ProviderName!);
+var indexOperations = pinnedIndexMigration.UpOperations.OfType<CreateIndexOperation>()
+    .Where(x => x.Name == "IX_Positions_SimulationKey" && x.Schema == "rac" && x.Table == "Positions").ToArray();
+if (indexOperations.Length != 1 || !indexOperations[0].IsUnique ||
+    !indexOperations[0].Columns.SequenceEqual(new[] { "SimulationKey" }) ||
+    indexOperations[0].Filter != "[SimulationKey] IS NOT NULL")
+    throw new InvalidOperationException("Pinned SimulationKey index metadata mismatch.");
+var indexModel = db.GetService<IModelRuntimeInitializer>().Initialize(pinnedIndexMigration.TargetModel, designTime: true);
+var indexCommands = db.GetService<IMigrationsSqlGenerator>()
+    .Generate(new MigrationOperation[] { indexOperations[0] }, indexModel, MigrationsSqlGenerationOptions.Default);
+if (indexCommands.Count != 1 || indexCommands[0].TransactionSuppressed)
+    throw new InvalidOperationException("Unexpected generated index command.");
+script = IndexTransport.Rewrite(script, indexCommands[0].CommandText,
+    "CREATE UNIQUE INDEX [IX_Positions_SimulationKey] ON [rac].[Positions]");
+Console.WriteLine("NORMALIZED_INDEX=20261116133553_DurableSimulatorState/IX_Positions_SimulationKey");
 if (Regex.Matches(script, @"(?im)^\s*BEGIN TRANSACTION;").Count != begins ||
     Regex.Matches(script, @"(?im)^\s*COMMIT;").Count != commits ||
     Regex.Matches(script, @"(?im)^\s*INSERT INTO \[__EFMigrationsHistory\]").Count != 38 ||
