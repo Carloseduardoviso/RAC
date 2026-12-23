@@ -17,21 +17,28 @@ public sealed class RacAnaAdvisoryEndpointsTests
         await using var app=builder.Build();
         app.MapRacAnaAdvisories();
         var endpoints=((IEndpointRouteBuilder)app).DataSources.SelectMany(x=>x.Endpoints).Cast<RouteEndpoint>().ToArray();
-        Assert.Equal(4,endpoints.Length);
-        var audit=Assert.Single(endpoints,x=>x.RoutePattern.RawText=="/api/ana/research/freeze-audit/{configurationId}");
-        Assert.Equal("RacRiskReviewer",audit.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
-        Assert.Equal(new[]{"GET"},audit.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods);
-        var get=Assert.Single(endpoints,x=>x.RoutePattern.RawText=="/api/ana/advisories");
-        Assert.Equal("RacRiskReviewer",get.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
-        Assert.Equal(new[]{"GET"},get.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods);
-        var publish=Assert.Single(endpoints,x=>x.RoutePattern.RawText=="/api/ana/rebeca/market-review");
-        Assert.Equal("RacRiskReviewer",publish.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
-        Assert.Equal(new[]{"POST"},publish.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods);
-        // The synthetic rehearsal intentionally requires the owner role, not
-        // the risk-reviewer role used by the three established advisory routes.
-        var rehearsal=Assert.Single(endpoints,x=>x.RoutePattern.RawText=="/api/ana/local-checklist/rehearsal");
-        Assert.Equal("RacWalletOwner",rehearsal.Metadata.GetMetadata<IAuthorizeData>()?.Policy);
-        Assert.Equal(new[]{"POST"},rehearsal.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods);
-        Assert.Null(rehearsal.Metadata.GetMetadata<IAllowAnonymous>());
+
+        // Keep this list explicit: new routes, duplicate routes, verb changes,
+        // extra authorization metadata and anonymous access must fail the guard.
+        // Stage13 added owner-only readiness (b55cb76) and registry (a88bf2a).
+        var expected = new (string Path, string Policy, string Method)[]
+        {
+            ("/api/ana/research/freeze-audit/{configurationId}", "RacRiskReviewer", "GET"),
+            ("/api/ana/advisories", "RacRiskReviewer", "GET"),
+            ("/api/ana/rebeca/market-review", "RacRiskReviewer", "POST"),
+            ("/api/ana/local-checklist/rehearsal", "RacWalletOwner", "POST"),
+            ("/api/ana/local-checklist/readiness", "RacWalletOwner", "GET"),
+            ("/api/ana/local-checklist/registry", "RacWalletOwner", "GET")
+        };
+
+        Assert.Equal(expected.Length, endpoints.Length);
+        foreach (var route in expected)
+        {
+            var endpoint=Assert.Single(endpoints,x=>x.RoutePattern.RawText==route.Path);
+            var authorization=Assert.Single(endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>());
+            Assert.Equal(route.Policy,authorization.Policy);
+            Assert.Equal(new[]{route.Method},endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods);
+            Assert.Null(endpoint.Metadata.GetMetadata<IAllowAnonymous>());
+        }
     }
 }
