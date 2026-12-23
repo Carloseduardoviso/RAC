@@ -19,18 +19,44 @@ internal sealed class RacBrainDepartmentGraphReader(IDbContextFactory<RacDbConte
     private const string SessionScheme="RacSession";
     private const string SessionClaim="rac:session-id";
     private const int MaxMembers=500;
+    internal sealed record RegistryMetadata(string[] Members,string OriginSha256,DateTimeOffset ObservedUtc);
 
     internal async Task<RacBrainSnapshot> ReadAsync(ClaimsPrincipal principal,string departmentId,int limit,CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        var (ownerId,sessionId)=RequirePrincipal(principal);
-        if(!ValidDepartmentId(departmentId)||limit is <1 or >MaxMembers)
-            throw new ArgumentException("Invalid bounded department graph request.");
+        var owner=RequirePrincipal(principal);
+        ValidateRequest(departmentId,limit);
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        var metadata=await ReadRegistryWithinTransactionAsync(db,owner,departmentId,limit,ct);
 
+        var members=metadata.Members;
+        var departmentNode="department-"+departmentId;
+        var nodes=new List<RacBrainNodeClaim>(members.Length+1){new(departmentNode,"DEPARTMENT")};
+        nodes.AddRange(members.Select(id=>new RacBrainNodeClaim("agent-"+id,"AGENT")));
+        var relations=members.Select(id=>new RacBrainRelationClaim("agent-"+id,departmentNode,
+            "MEMBER_OF","DECLARED_FACT")).ToArray();
+        var scope=new RacBrainScope("DEPARTMENT",departmentId);
+        var bundle=new RacBrainBundle(scope,"organization-registry","REGISTRY",departmentNode,
+            metadata.OriginSha256,metadata.ObservedUtc,metadata.ObservedUtc.AddMinutes(1),nodes,relations);
+        var snapshot=RacBrainKnowledgeGraph.Project(scope,[RacBrainKnowledgeGraph.Seal(bundle)],metadata.ObservedUtc);
+        if(snapshot.Status!="SCOPED_METADATA_ONLY")
+            throw new InvalidOperationException("Department registry graph projection was not complete.");
+        await RequireActiveOwnerAsync(db,owner.OwnerId,owner.SessionId,DateTimeOffset.UtcNow,ct);
+        ct.ThrowIfCancellationRequested();
+        await tx.CommitAsync(ct);
+        return snapshot;
+    }
+
+    // Shared by live graph and minimal receipt. Caller must hold a Serializable
+    // transaction and authenticated owner identity; the same metadata and digest
+    // are used for both consumers. IDs remain transient for receipt capture.
+    internal static async Task<RegistryMetadata> ReadRegistryWithinTransactionAsync(RacDbContext db,
+        (Guid OwnerId,Guid SessionId) owner,string departmentId,int limit,CancellationToken ct)
+    {
+        ValidateRequest(departmentId,limit);
         // No password hash, username, credential or session record materialized.
-        await RequireActiveOwnerAsync(db,ownerId,sessionId,DateTimeOffset.UtcNow,ct);
+        await RequireActiveOwnerAsync(db,owner.OwnerId,owner.SessionId,DateTimeOffset.UtcNow,ct);
         var applied=await db.Database.GetAppliedMigrationsAsync(ct);
         if(!applied.Contains(RegistryMigration,StringComparer.Ordinal))
             throw new InvalidOperationException("Organization department registry is not available.");
@@ -59,33 +85,23 @@ internal sealed class RacBrainDepartmentGraphReader(IDbContextFactory<RacDbConte
             rows.Select(row=>row.MemberId).Distinct(StringComparer.Ordinal).Count()!=rows.Length)
             throw new InvalidOperationException("Department registry metadata is inconsistent.");
 
-        // Recheck against the current clock, including expiry during the
-        // bounded read. Serializable isolation also guards concurrent changes
-        // to the rows on which authorization and scoped projection depend.
         var now=DateTimeOffset.UtcNow;
-        await RequireActiveOwnerAsync(db,ownerId,sessionId,now,ct);
+        await RequireActiveOwnerAsync(db,owner.OwnerId,owner.SessionId,now,ct);
         var members=rows.Select(row=>row.MemberId).OrderBy(id=>id,StringComparer.Ordinal).ToArray();
-        var departmentNode="department-"+departmentId;
-        var nodes=new List<RacBrainNodeClaim>(members.Length+1){new(departmentNode,"DEPARTMENT")};
-        nodes.AddRange(members.Select(id=>new RacBrainNodeClaim("agent-"+id,"AGENT")));
-        var relations=members.Select(id=>new RacBrainRelationClaim("agent-"+id,departmentNode,
-            "MEMBER_OF","DECLARED_FACT")).ToArray();
-        // Hash of the exact selected registry metadata, not an event body or
-        // private memory source. Unrelated registry records cannot alter it.
+        // Hash of exact selected registry metadata, not an event body, private
+        // memory source or projection time. Other scopes do not affect it.
         var origin=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
             {Schema="RAC_BRAIN_DEPARTMENT_REGISTRY_V1",DepartmentId=departmentId,Active=true,MemberIds=members})));
-        var scope=new RacBrainScope("DEPARTMENT",departmentId);
-        var bundle=new RacBrainBundle(scope,"organization-registry","REGISTRY",departmentNode,
-            origin,now,now.AddMinutes(1),nodes,relations);
-        var snapshot=RacBrainKnowledgeGraph.Project(scope,[RacBrainKnowledgeGraph.Seal(bundle)],now);
-        if(snapshot.Status!="SCOPED_METADATA_ONLY")
-            throw new InvalidOperationException("Department registry graph projection was not complete.");
-        ct.ThrowIfCancellationRequested();
-        await tx.CommitAsync(ct);
-        return snapshot;
+        return new(members,origin,now);
     }
 
-    private static (Guid OwnerId,Guid SessionId) RequirePrincipal(ClaimsPrincipal principal)
+    internal static void ValidateRequest(string departmentId,int limit)
+    {
+        if(!ValidDepartmentId(departmentId)||limit is <1 or >MaxMembers)
+            throw new ArgumentException("Invalid bounded department graph request.");
+    }
+
+    internal static (Guid OwnerId,Guid SessionId) RequirePrincipal(ClaimsPrincipal principal)
     {
         if(principal is null)throw new UnauthorizedAccessException("Authenticated owner session required.");
         var identities=principal.Identities.ToArray();
@@ -103,8 +119,7 @@ internal sealed class RacBrainDepartmentGraphReader(IDbContextFactory<RacDbConte
         return (ownerId,sessionId);
     }
 
-    private static async Task RequireActiveOwnerAsync(RacDbContext db,Guid ownerId,Guid sessionId,
-        DateTimeOffset now,CancellationToken ct)
+    internal static async Task RequireActiveOwnerAsync(RacDbContext db,Guid ownerId,Guid sessionId,DateTimeOffset now,CancellationToken ct)
     {
         var owner=await db.Users.AsNoTracking().Where(x=>x.Id==ownerId)
             .Select(x=>new{x.Enabled,x.Role}).SingleOrDefaultAsync(ct);

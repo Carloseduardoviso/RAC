@@ -71,6 +71,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacOrganizationTrainingAssessmentRecord> OrganizationTrainingAssessments => Set<RacOrganizationTrainingAssessmentRecord>();
     public DbSet<RacOrganizationMember> OrganizationMembers => Set<RacOrganizationMember>();
     public DbSet<RacOrganizationDepartment> OrganizationDepartments => Set<RacOrganizationDepartment>();
+    internal DbSet<RacBrainDepartmentGraphReceiptRecord> BrainDepartmentGraphReceipts => Set<RacBrainDepartmentGraphReceiptRecord>();
     public DbSet<RacOrganizationDepartmentAssignment> OrganizationDepartmentAssignments => Set<RacOrganizationDepartmentAssignment>();
     public DbSet<RacOrganizationDepartmentEvent> OrganizationDepartmentEvents => Set<RacOrganizationDepartmentEvent>();
     public DbSet<RacOrganizationComputeReservation> OrganizationComputeReservations => Set<RacOrganizationComputeReservation>();
@@ -356,6 +357,17 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.HasOne<RacOrganizationLeadershipDemandEvidence>().WithMany()
                 .HasForeignKey(x=>x.DemandEvidenceSha256).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x=>new{x.ProposedMemberId,x.RecordedUtc});
+        });
+        model.Entity<RacBrainDepartmentGraphReceiptRecord>(e=>{
+            e.ToTable("BrainDepartmentGraphReceipts",t=>{
+                t.HasCheckConstraint("CK_BrainDepartmentGraphReceipts_Digest","DATALENGTH([OriginSha256]) = 64 AND [OriginSha256] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9A-F]%'");
+                t.HasCheckConstraint("CK_BrainDepartmentGraphReceipts_Count","[MemberCount] BETWEEN 0 AND 500");
+                t.HasCheckConstraint("CK_BrainDepartmentGraphReceipts_UTC","DATEPART(TZOFFSET, [ObservedUtc]) = 0");
+            });
+            e.HasKey(x=>x.DepartmentId);
+            e.Property(x=>x.DepartmentId).HasMaxLength(80);
+            e.Property(x=>x.OriginSha256).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.HasOne<RacOrganizationDepartment>().WithMany().HasForeignKey(x=>x.DepartmentId).OnDelete(DeleteBehavior.Restrict);
         });
         model.Entity<RacOrganizationDepartment>(e=>{
             e.ToTable("OrganizationDepartments");

@@ -3435,6 +3435,36 @@ namespace RAC.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RAC.Infrastructure.RacBrainDepartmentGraphReceiptRecord", b =>
+                {
+                    b.Property<string>("DepartmentId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("MemberCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ObservedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("OriginSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("DepartmentId");
+
+                    b.ToTable("BrainDepartmentGraphReceipts", "rac", t =>
+                        {
+                            t.HasCheckConstraint("CK_BrainDepartmentGraphReceipts_Count", "[MemberCount] BETWEEN 0 AND 500");
+
+                            t.HasCheckConstraint("CK_BrainDepartmentGraphReceipts_Digest", "DATALENGTH([OriginSha256]) = 64 AND [OriginSha256] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9A-F]%'");
+
+                            t.HasCheckConstraint("CK_BrainDepartmentGraphReceipts_UTC", "DATEPART(TZOFFSET, [ObservedUtc]) = 0");
+                        });
+                });
+
             modelBuilder.Entity("RAC.Infrastructure.RacInstrumentArchiveRecord", b =>
                 {
                     b.Property<long>("ReceiptId")
@@ -3504,6 +3534,15 @@ namespace RAC.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_InstrumentRevisions_Version", "[Version] > 0");
                         });
+                });
+
+            modelBuilder.Entity("RAC.Infrastructure.RacBrainDepartmentGraphReceiptRecord", b =>
+                {
+                    b.HasOne("RAC.Domain.RacOrganizationDepartment", null)
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
 #pragma warning restore 612, 618
