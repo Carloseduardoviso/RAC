@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 349; registros extraidos: 4107.
+Documentos: 350; registros extraidos: 4111.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1870,6 +1870,13 @@ Documentos: 349; registros extraidos: 4107.
 - L22: ## Medicao diagnostica - 23/12/2026 08:13 (UTC-04)
 - L24: - Processo 26136: CPU 16/19%, RAM 8,41 GiB, sem build ativo, pins e listener loopback conferidos, zero modelo previamente residente. Carga vazia concluiu em 5691 ms com done_reason=load, resposta vazia e /ps confirmou contexto 1024 e digest fixado.
 - L25: - Tres gates ZERO_SOCKET aprovados; unica inferencia sintetica GATEWAY=SUCCESS em 5657 ms, LOCAL_RESPONSE_REJECTED, REJECTION_REASON=MalformedJson, NO_ACCEPTED_CHECKLIST, SMOKE_EXIT=3. Sem receipt, foco parcial, texto bruto, autoridade ou retry. O diagnostico identifica a categoria de falha JSON/profundidade, nao a causa sintatica especifica.
+
+## [docs/ETAPA-13-LOCAL-CHECKLIST-FIXED-SCHEMA.md](../docs/ETAPA-13-LOCAL-CHECKLIST-FIXED-SCHEMA.md)
+
+- L1: # Etapa 13 - schema fixo do checklist consultivo
+- L9: ## Evidencia offline
+- L12: - GREEN CPU14/9 RAM9350412/9333288 KiB, Release -m:2 serial, 82/82 aprovados, zero falhas/skip, suite8.7299s, dotnet exit0. Filtros RacLocalAdvisoryServiceTests, RacLocalOllamaGatewayTests, RacAnaLocalChecklistHttpTests, MasterArchitectureGuardTests; avisos preexistentes CS8620 University e xUnit2031 Archive. Log stage13-fixed-schema-green.log.
+- L15: - DLL Release isolada compilada SHA256 9925BEB71B2017DD6C6EF4270CD6074894A8CA9D4025FC214DD06DEC041B4D72; RAC.Infrastructure.dll copiada ao output SHA256 D2BA48D2D2B4FC1CBE3047B2227721CCA1C6BC272A7E056DC1E1392DBCE29FEA. Artefatos nao submetidos ao Git. Qualquer ensaio futuro exige autorizacao especifica e guard seguro; esta implementacao nao comprova que o modelo real respeita o schema. Homologacao real pendente.
 
 ## [docs/ETAPA-13-LOCAL-CHECKLIST-JSON-MODE.md](../docs/ETAPA-13-LOCAL-CHECKLIST-JSON-MODE.md)
 
