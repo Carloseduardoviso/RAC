@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 361; registros extraidos: 4202.
+Documentos: 363; registros extraidos: 4209.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -482,6 +482,11 @@ Documentos: 361; registros extraidos: 4202.
 - L24: - RED reteste no-build PID26128, CPU8/13%, RAM10,00 GiB, 11/11 falhas esperadas, exit1, 11,6775 s; parser aceitou tres cotacoes estruturais invalidas, Classify aceitou tres motivos invalidos e quatro formas malformadas, fixture SQL mostrou dados stale/future/invalid persistidos na particao aceita. Log stage07-coverage-hardening-red-retest-20261223.log.
 - L26: - GREEN final PID28600, CPU14/16%, RAM10,49 GiB, quatro nodes ociosos, zero builds ativos antes da execucao; Release -m:2, testes seriais, 69/69 aprovados (12 novos), zero falhas/ignorados, 40,0998 s suite, exit0. Log stage07-coverage-hardening-green-20261223.log. Escolha explicita de classes Daniel, Gabriel/Rebeca e RacDynamicCollectiveSqlTests, LivePublicDiscoveryHomologation excluido e opt-in RAC_DANIEL_LIVE_PROBE=0. Fakes locais e bancos LocalDB GUID descartaveis com finally cleanup; nenhuma chamada real de rede ou banco operacional nos testes. Avisos preexistentes CS8620 University e xUnit2031 Archive, nenhum novo aviso nos arquivos alterados.
 - L28: - Resultado: hardening 07.20 implementado e testado offline; nao torna o universo da fonte mais fresco e nao comprova cobertura real integral. 04 continua 15/17, 07 continua 19/20; nenhuma negociacao, implantacao, migration operacional, push, desbloqueio ou aprovacao independente.
+
+## [docs/ETAPA-07-20-MONITORAMENTO-24H.md](../docs/ETAPA-07-20-MONITORAMENTO-24H.md)
+
+- L1: # 07.20 - Monitoramento de 24 horas (23/12/2026)
+- L12: - A correcao de cobertura da main (bc3a482, 69 testes) nao foi implantada. O runtime observado usa a imagem isolada validated-30d8e9a.
 
 ## [docs/ETAPA-07-DESENVOLVIMENTO.md](../docs/ETAPA-07-DESENVOLVIMENTO.md)
 
@@ -1976,6 +1981,14 @@ Documentos: 361; registros extraidos: 4202.
 - L27: - A correcao de contrato JSON continua validada offline; o ensaio nao produziu resposta a validar no prazo de 10 s. A latencia anterior sem JSON nao e comparavel como prova de regressao, pois carga do host e modo diferem. A proxima investigacao deve distinguir tempo de processamento do host/modelo e limite de geracao em ensaio isolado expressamente autorizado. Nao elevar prazo operacional, modificar modelo ou marcar homologacao para contornar timeout.
 - L29: ## Diagnostico isolado autorizado de 30 s - 2026-12-23 09:09 UTC-04
 - L33: - A diferenca de carga e estado do modelo impede concluir que a latencia foi resolvida. Proximo incremento: formato estruturado via schema fixo, conservando a validacao independente e o prazo de 10 s. Novo ensaio live somente com autorizacao especifica.
+
+## [docs/ETAPA-13-MODEL-READINESS-ISOLADO.md](../docs/ETAPA-13-MODEL-READINESS-ISOLADO.md)
+
+- L1: # Etapa 13.02/13.03/13.20 - consulta de metadata do modelo local
+- L5: - Compartilha a allowlist/digest e o gate single-flight da geracao. Somente GET literal /api/tags com transporte loopback numerico, sem redirect/proxy/cookies/credenciais, mesmo limite de 32KiB, JSON e deadline. Sem /api/generate, sem prompt, sem fallback, sem cache de resultado. ModelReportedMatch significa apenas que o servidor configurado declarou nome/digest correspondente; nao informa se o modelo esta carregado, consegue inferir, e licenciado ou tem origem atestada. Campos InferenceVerified, LicenseVerified, ServerAttested, ExecutionAuthorized e TradingAuthorized sempre false; externalTokens=0 do contrato da consulta. Nao contabiliza probe como inferencia no Meter existente.
+- L6: - API usa policy RacWalletOwner e mesmas claims exatas RacSession/Administrator do rehearsal, exige um X-RAC-CSRF=1 tambem no GET, query/body ou alvo nao literal rejeitados, no-store. Configuracao opt-in anterior permanece default off; modelo/endpoint/digest nao podem ser escolhidos pelo cliente. Retorna somente status fixo, nome aprovado em match, flags; nao expõe inventario bruto, endpoint, digest, ID de usuario ou segredos.
+- L8: - Nenhuma configuracao/servico operacional acionado. Proxy/UI owner-only ainda depende de incremento separado. Licenciamento, multi-modelo, roteamento, benchmark, egress operacional, recuperacao/HA e homologacao permanecem pendentes.
+- L10: ## Evidencia
 
 ## [docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md](../docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md)
 
