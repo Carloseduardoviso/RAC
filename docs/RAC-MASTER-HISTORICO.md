@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 346; registros extraidos: 4066.
+Documentos: 346; registros extraidos: 4071.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -228,6 +228,8 @@ Documentos: 346; registros extraidos: 4066.
 - L336: - Fechada a pendencia de disparo natural e recuperabilidade local deste backup. Duracao do restore SQL nao comprova RTO integral de API/Web/Worker; seguem pendentes RPO efetivo em incidente, perda de host, custodia/renovacao independente, sessao autenticada apos cutover, destinatario externo e aceite formal. Sem marcacao de homologacao integral.
 - L338: ## Regressao de objetivos e monitoramento - 2026-12-23
 - L339: - Processo 25344, exit 0: 31 testes aprovados, zero falhas e zero ignorados, 31 s de testes (RacRecoveryObjectiveAssessmentTests, RacBackupMonitorTests, RacBackupPreflightTests). Compilacao aprovada com dois avisos em testes de outras etapas. Evidencia de regressao isolada, sem homologacao operacional de RTO/RPO, custodia ou sessao autenticada.
+- L341: ## Regressao de checkpoint e autenticacao - 2026-12-23
+- L342: - Processo 27812, exit 0: nove testes aprovados, zero falhas e zero ignorados, 12 s de testes (RacCheckpointRecoveryDrillSqlTests, AuthenticationModelTests, RacDataProtectionTests). Nao comprova sessao operacional apos reinicio nem RTO integral.
 
 ## [docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md](../docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md)
 
@@ -1834,6 +1836,9 @@ Documentos: 346; registros extraidos: 4066.
 - L15: ## Evidencia local executada
 - L18: - GREEN Release -m:2, CPU 27/20 RAM 9365356/10432388 KiB, 80/80 aprovados, zero falhas ou skips, suite serial 10.8198s, exit0. Filtros RacLocalAdvisoryServiceTests, RacLocalOllamaGatewayTests, RacAnaLocalChecklistHttpTests e MasterArchitectureGuardTests. Avisos anteriores CS8620 University e xUnit2031 Archive; nenhum novo. Log stage13-response-green.log.
 - L19: - Teoria negativa expandida de 6 a 19 variantes: inclui limite de bytes UTF8, profundidade JSON, precedencia hash invalido antes do focus, property duplicate antes de cardinalidade e descarte de focus parcialmente valido. Resultado aprovado somente quando antes seria valido; as mesmas condicoes booleanas e mesma ordem de verificacao, MaxDepth4, 4096 chars/bytes, 2 chaves exatas, hash igual, 1 a 3 codigos distintos allowlist. Validacao de metadados permanece antes do parser (GatewayContract defensivo, nao inferir sua ocorrencia real). RejectionReason enum somente em rejeicao, JsonIgnore; API HTTP fixture confirma que nem campo novo nem conteudo adverso aparece. Sem alterar prompt v1, gateway, retry, orcamento, flags ou receipt.
+- L22: ## Medicao diagnostica - 23/12/2026 08:13 (UTC-04)
+- L24: - Processo 26136: CPU 16/19%, RAM 8,41 GiB, sem build ativo, pins e listener loopback conferidos, zero modelo previamente residente. Carga vazia concluiu em 5691 ms com done_reason=load, resposta vazia e /ps confirmou contexto 1024 e digest fixado.
+- L25: - Tres gates ZERO_SOCKET aprovados; unica inferencia sintetica GATEWAY=SUCCESS em 5657 ms, LOCAL_RESPONSE_REJECTED, REJECTION_REASON=MalformedJson, NO_ACCEPTED_CHECKLIST, SMOKE_EXIT=3. Sem receipt, foco parcial, texto bruto, autoridade ou retry. O diagnostico identifica a categoria de falha JSON/profundidade, nao a causa sintatica especifica.
 
 ## [docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md](../docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md)
 
