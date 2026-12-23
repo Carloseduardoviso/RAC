@@ -14,10 +14,12 @@ function updateControls(){
     $('compareReceipt').disabled=!authorized||busy;
     $('departmentId').disabled=!authorized;
     $('memberLimit').disabled=!authorized;
+    if($('consultKnowledgePreflight'))$('consultKnowledgePreflight').disabled=!authorized||busy;
+    if($('knowledgeMemoryId'))$('knowledgeMemoryId').disabled=!authorized;
 }
 function clear(){
     if(expiryTimer!==null){clearTimeout(expiryTimer);expiryTimer=null}
-    snapshot=null;$('summary').hidden=true;$('receiptSummary').hidden=true;
+    clearKnowledge();snapshot=null;$('summary').hidden=true;$('receiptSummary').hidden=true;
     $('receiptScope').textContent='\u2014';$('receiptStatus').textContent='\u2014';
     $('receiptCurrent').replaceChildren();$('receiptPrevious').replaceChildren();
     $('members').replaceChildren();$('provenance').replaceChildren();
@@ -245,6 +247,72 @@ async function compareReceipt(){
         }
     }finally{finish(operation)}
 }
+const knowledgeRoute='/api/admin/brain/knowledge-preflight';
+const knowledgeFlags=['scopeVerified','licenseVerified','reviewerIdentityVerified','canPersistEmbedding','canRetrieve','tradingAuthorized'];
+const knowledgeKeys=['status','sourceKind','recordedReviewState','licenseMetadataState','blockers',...knowledgeFlags];
+const requiredBlockers=['SCOPE_ACL_REQUIRED','ABSTRACT_RIGHTS_REQUIRED','AUTHENTICATED_REVIEW_REQUIRED','EMBEDDING_RECEIPT_REQUIRED'];
+const memoryId=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x)&&x!=='00000000-0000-0000-0000-000000000000';
+function validKnowledge(data){
+    if(!exact(data,knowledgeKeys)||data.status!=='RETRIEVAL_BLOCKED'||knowledgeFlags.some(f=>data[f]!==false))return false;
+    const kind=data.sourceKind,review=data.recordedReviewState,license=data.licenseMetadataState;
+    const expected=[...requiredBlockers];
+    if(kind==='UNAVAILABLE'){
+        if(review!=='UNAVAILABLE'||license!=='UNAVAILABLE')return false;
+        expected.push('SOURCE_METADATA_UNAVAILABLE');
+    }else{
+        if(!['REVIEW_COMPLETE','PENDING_REVIEW','REJECTED','INVALID_REVIEW'].includes(review))return false;
+        if(kind==='KNOWLEDGE'){
+            if(!['DECLARED_CC0_METADATA','LICENSE_METADATA_MISSING','LICENSE_METADATA_REJECTED'].includes(license))return false;
+        }else if(kind!=='QUANTITATIVE_EXECUTION'||license!=='NOT_ABSTRACT_LICENSE_EVIDENCE')return false;
+        if(review!=='REVIEW_COMPLETE')expected.push('RECORDED_COUNCIL_NOT_COMPLETE');
+        if(license!=='DECLARED_CC0_METADATA')expected.push('LICENSE_METADATA_NOT_CANDIDATE');
+    }
+    return Array.isArray(data.blockers)&&data.blockers.length===expected.length&&
+        expected.every((code,i)=>data.blockers[i]===code);
+}
+function clearKnowledge(){
+    if(!$('knowledgeSummary'))return;
+    $('knowledgeSummary').hidden=true;
+    $('knowledgeBlockers').replaceChildren();
+    for(const id of ['knowledgeStatus','knowledgeSourceKind','knowledgeReviewState','knowledgeLicenseState'])
+        $(id).textContent='\u2014';
+}
+function renderKnowledge(data){
+    $('knowledgeStatus').textContent=data.status;
+    $('knowledgeSourceKind').textContent=data.sourceKind;
+    $('knowledgeReviewState').textContent=data.recordedReviewState;
+    $('knowledgeLicenseState').textContent=data.licenseMetadataState;
+    for(const code of data.blockers)$('knowledgeBlockers').appendChild(node('li',code));
+    $('knowledgeSummary').hidden=false;
+    notice('Diagnostico consultivo carregado. Recuperacao permanece bloqueada.');
+    expiryTimer=setTimeout(()=>{clear();notice('Diagnostico expirado. Consulte novamente.')},60000);
+}
+async function consultKnowledge(){
+    if(!authorized||busy)return;
+    const id=$('knowledgeMemoryId').value;
+    clear();
+    if(!memoryId(id)){notice('Consulta invalida. Informe UUID canonico minusculo.');return}
+    const operation=begin(25000);
+    notice('Verificando sessao e consultando bloqueios de conhecimento...');
+    try{
+        await verify(operation.controller.signal);
+        if(operation.current!==generation)return;
+        if(operation.controller.signal.aborted)throw error(503);
+        const data=await read(knowledgeRoute+'?memoryId='+id,operation.controller.signal);
+        if(operation.current!==generation)return;
+        if(operation.controller.signal.aborted)throw error(503);
+        if(!validKnowledge(data))throw Error('invalid knowledge preflight');
+        renderKnowledge(data);
+    }catch(e){
+        if(operation.current===generation){
+            clear();if(e?.status===401||e?.status===403)authorized=false;
+            notice(message(e));
+        }
+    }finally{finish(operation)}
+}
+
+$('consultKnowledgePreflight')?.addEventListener('click',consultKnowledge);
+$('knowledgeMemoryId')?.addEventListener('input',()=>{invalidate();notice('Consulta alterada. Consulte novamente.')});
 $('consult').addEventListener('click',consult);
 $('compareReceipt').addEventListener('click',compareReceipt);
 $('memberFilter').addEventListener('input',renderMembers);
@@ -253,6 +321,7 @@ for(const id of ['departmentId','memberLimit'])$(id).addEventListener('input',()
 });
 window.addEventListener('pagehide',()=>{
     authorized=false;invalidate();$('departmentId').value='';$('memberLimit').value='20';
+    if($('knowledgeMemoryId'))$('knowledgeMemoryId').value='';
     notice('Dados limpos. Consulte novamente ao retornar.');
 });
 window.addEventListener('pageshow',event=>{if(event.persisted)return checkSession()});

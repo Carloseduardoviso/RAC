@@ -48,4 +48,16 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <h3>Observação atual do cadastro</h3><div id="receiptCurrent"></div>
 <h3>Último recibo registrado</h3><div id="receiptPrevious"></div>
 <p>O recibo guarda apenas digest, contagem de membros e horário da observação, sem IDs históricos de membros. Não representa autorização de execução ou negociação. A consulta será limpa quando a observação atual expirar.</p>
-</section></main><script src="/brain-department-graph.js" defer></script></body></html>
+</section>
+<section class="panel" aria-labelledby="knowledge-title"><h2 id="knowledge-title">Diagnóstico de conhecimento</h2>
+<p id="knowledge-help">Informe manualmente um UUID de memória canônico em minúsculas. Não há pesquisa por ID departamental, busca de documentos ou vetores. A recuperação permanece bloqueada; o diagnóstico não concede acesso.</p>
+<div class="controls"><div><label for="knowledgeMemoryId">UUID da memória</label><input id="knowledgeMemoryId" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="knowledge-help" disabled></div>
+<button id="consultKnowledgePreflight" type="button" disabled>Consultar bloqueios</button></div></section>
+<section class="panel" id="knowledgeSummary" aria-labelledby="knowledge-result-title" hidden>
+<h2 id="knowledge-result-title">Recuperação bloqueada</h2>
+<p>Somente leitura. Estados registrados não comprovam direitos de fonte, autorização ou revisão independente. Sem permissão para persistir embeddings, recuperar conteúdo ou negociar.</p>
+<dl><div><dt>Status</dt><dd id="knowledgeStatus">—</dd></div><div><dt>Tipo de fonte</dt><dd id="knowledgeSourceKind">—</dd></div><div><dt>Estado registrado da revisão</dt><dd id="knowledgeReviewState">—</dd></div><div><dt>Metadados de licença</dt><dd id="knowledgeLicenseState">—</dd></div></dl>
+<h3>Bloqueios</h3><ul id="knowledgeBlockers"></ul>
+<p>Consulta sem identificadores de origem ou conteúdo privado. Os resultados serão limpos após expiração ou alteração da consulta.</p></section>
+
+</main><script src="/brain-department-graph.js" defer></script></body></html>

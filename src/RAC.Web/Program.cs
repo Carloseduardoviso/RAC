@@ -34,6 +34,7 @@ app.UseStaticFiles();
 RacLocalChecklistWebProxy.Map(app);
 RacBrainDepartmentGraphWebProxy.Map(app);
 RacBrainDepartmentGraphReceiptWebProxy.Map(app);
+RacBrainKnowledgePreflightWebProxy.Map(app);
 RacBrainLessonReferenceNominationWebProxy.Map(app);
 RacUniversityCurriculumWebProxy.Map(app);
 
