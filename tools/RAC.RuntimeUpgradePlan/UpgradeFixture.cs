@@ -15,12 +15,12 @@ internal static class UpgradeFixture
         Encrypt=SqlConnectionEncryptOption.Mandatory,TrustServerCertificate=true,ConnectTimeout=15,
         ApplicationName="RAC-Synthetic-ForwardUpgrade"
     }.ConnectionString;
-    private static async Task Execute(SqlConnection connection,string sql)
+    internal static async Task Execute(SqlConnection connection,string sql)
     {
         await using var cmd=new SqlCommand(sql,connection){CommandTimeout=120};
         await cmd.ExecuteNonQueryAsync();
     }
-    private static async Task<object?> Scalar(SqlConnection connection,string sql)
+    internal static async Task<object?> Scalar(SqlConnection connection,string sql)
     {
         await using var cmd=new SqlCommand(sql,connection){CommandTimeout=30};
         return await cmd.ExecuteScalarAsync();
@@ -33,7 +33,7 @@ internal static class UpgradeFixture
         while(await reader.ReadAsync())result.Add(reader.GetString(0));
         return result.ToArray();
     }
-    private static async Task AssertHistory(SqlConnection connection,int count,string expectedDigest)
+    internal static async Task AssertHistory(SqlConnection connection,int count,string expectedDigest)
     {
         var ids=await History(connection);
         if(ids.Length!=count||ForwardPlan.HashIds(ids)!=expectedDigest)
@@ -52,9 +52,9 @@ internal static class UpgradeFixture
         while(await reader.ReadAsync())rows.Add(reader.GetString(0));
         return ForwardPlan.HashIds(rows);
     }
-    private static async Task AsRuntime(SqlConnection connection,Func<Task> action)
+    internal static async Task AsRuntime(SqlConnection connection,Func<Task> action,bool copiedRuntime=false)
     {
-        await Execute(connection,"EXECUTE AS USER = 'rac_upgrade_runtime';");
+        await Execute(connection,copiedRuntime?"EXECUTE AS USER = 'rac_api_runtime';":"EXECUTE AS USER = 'rac_upgrade_runtime';");
         try{await action();}
         finally{await Execute(connection,"REVERT;");}
     }
@@ -66,7 +66,7 @@ internal static class UpgradeFixture
         "rac.BrokerAccountMetadata","rac.BrokerAccountMetadataEvents",
         "dbo.RacAgentEventOutboxCheckpoint","rac_catalog.InstrumentRevisions","rac.BrainDepartmentGraphReceipts"
     ];
-    private static async Task AssertNewObjects(SqlConnection connection,bool expected,int target)
+    internal static async Task AssertNewObjects(SqlConnection connection,bool expected,int target)
     {
         foreach(var name in NewObjects)
         {
@@ -79,7 +79,7 @@ internal static class UpgradeFixture
         if(Convert.ToInt32(nomination)!=((target==59&&expected)?1:0))
             throw new InvalidOperationException("Versioned nomination object mismatch.");
     }
-    private static async Task VerifyNewRuntime(SqlConnection connection,int target)
+    internal static async Task VerifyNewRuntime(SqlConnection connection,int target,bool copiedRuntime=false)
     {
         if(target==59)
         {
@@ -124,7 +124,7 @@ internal static class UpgradeFixture
             // Session CRUD is needed by the new auth layer, while DDL remains denied.
             var sessions=await Scalar(connection,"SELECT CASE WHEN HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','SELECT')=1 AND HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','INSERT')=1 AND HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','UPDATE')=1 AND HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','DELETE')=1 AND HAS_PERMS_BY_NAME('rac.UserSessions','OBJECT','ALTER')=0 THEN 1 ELSE 0 END;");
             if(sessions is not int value||value!=1)throw new InvalidOperationException("Session runtime permission mismatch.");
-        });
+        },copiedRuntime);
     }
 
     internal static async Task<int> Run(ForwardArtifact artifact,int target=58)

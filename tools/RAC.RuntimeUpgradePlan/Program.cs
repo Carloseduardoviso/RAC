@@ -2,6 +2,19 @@ using System.Security.Cryptography;
 using System.Text;
 
 if(args is ["--verify-guards"]) return ForwardPlanGuards.Verify();
+if(args is ["--verify-private-backup-copy-guards"]) return PrivateBackupCopyGuards.Verify();
+if(args is [var command,var run,"--confirm-localdb-guid"]&&command is ("--verify-private-localdb-backup-58" or "--verify-private-localdb-instance-58"))
+{
+    if(!OperatingSystem.IsWindows())return 2;
+    var cwd=new DirectoryInfo(Environment.CurrentDirectory);
+    if(cwd.Name!="Stage02-ForwardBackupCopy58"||(cwd.Attributes&FileAttributes.ReparsePoint)!=0)
+        throw new InvalidOperationException("Expected private backup copy checkout.");
+    var identity=PrivateBackupIdentity.Create(run);
+    return command=="--verify-private-localdb-instance-58"
+        ?await PrivateBackupCopyFixture.ProbePrivateInstance(identity)
+        :await PrivateBackupCopyFixture.Run(identity,ForwardPlan.Create(58));
+}
+
 var target=args switch
 {
     ["--generate-forward"] or ["--verify-disposable-upgrade","--confirm-localdb-guid"]=>58,
