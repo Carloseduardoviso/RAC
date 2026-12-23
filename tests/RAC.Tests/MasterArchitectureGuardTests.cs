@@ -13,8 +13,9 @@ public sealed class MasterArchitectureGuardTests
     private const string Tests = "tests/RAC.Tests/RAC.Tests.csproj";
     private const string Master = "tools/RAC.MasterCli/RAC.MasterCli.csproj";
     private const string LocalSmoke = "tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj";
+    private const string FullRecovery = "tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj";
     private static readonly string[] Known = [Domain, Application, Infrastructure, Api, Web, History, Tests,
-        Master, LocalSmoke, "tools/RAC.AdminSetup/RAC.AdminSetup.csproj", "tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
+        Master, LocalSmoke, FullRecovery, "tools/RAC.AdminSetup/RAC.AdminSetup.csproj", "tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
         "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj", "tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
 
     private sealed class Fixture : IDisposable
@@ -137,6 +138,28 @@ public sealed class MasterArchitectureGuardTests
     }
 
     [Fact]
+    public void FullRecoverySchemaMayDependOnlyOnInfrastructure()
+    {
+        using var f = new Fixture();
+        f.Project(FullRecovery, """<ProjectReference Include="../../src/RAC.Infrastructure/RAC.Infrastructure.csproj"/>""");
+        var report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.True(report.LiteralGraphCompliant, string.Join("\n", report.Findings));
+        Assert.Contains(report.Edges, e => e.Source == FullRecovery && e.Target == Infrastructure);
+        Assert.False(report.EvaluatedBuildGraphVerified);
+        Assert.False(report.DeploymentAuthorized);
+        var sourceDirectory = Path.GetDirectoryName(Path.Combine(f.Root, FullRecovery))!;
+        foreach (var target in Known.Where(x => x != Infrastructure))
+        {
+            var relative = Path.GetRelativePath(sourceDirectory, Path.Combine(f.Root, target)).Replace((char)92, '/');
+            f.Project(FullRecovery, $"""<ProjectReference Include="{relative}"/>""");
+            report = MasterArchitectureGuard.Inspect(f.Root);
+            Assert.False(report.LiteralGraphCompliant);
+            Assert.Contains("FORBIDDEN_REFERENCE:" + FullRecovery + "->" + target, report.Findings);
+            Assert.False(report.DeploymentAuthorized);
+        }
+    }
+
+    [Fact]
     public void ThisCheckoutHasNoForbiddenLiteralProjectReferences()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -148,5 +171,6 @@ public sealed class MasterArchitectureGuardTests
         Assert.True(report.LiteralGraphCompliant, string.Join("\n", report.Findings));
         Assert.Contains(report.Edges, e => e.Source == Infrastructure && e.Target == Application);
         Assert.Contains(report.Edges, e => e.Source == Api && e.Target == Infrastructure);
+        Assert.Contains(report.Edges, e => e.Source == FullRecovery && e.Target == Infrastructure);
     }
 }

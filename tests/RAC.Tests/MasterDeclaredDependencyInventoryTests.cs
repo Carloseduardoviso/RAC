@@ -11,9 +11,10 @@ public sealed class MasterDeclaredDependencyInventoryTests
     private const string Infrastructure="src/RAC.Infrastructure/RAC.Infrastructure.csproj";
     private const string Api="src/RAC.Api/RAC.Api.csproj";
     private const string Web="src/RAC.Web/RAC.Web.csproj";
+    private const string FullRecovery="tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj";
     private static readonly string[] Known=[Domain,Application,Infrastructure,Api,Web,
         "src/RAC.HistoryResearch/RAC.HistoryResearch.csproj","tests/RAC.Tests/RAC.Tests.csproj",
-        "tools/RAC.MasterCli/RAC.MasterCli.csproj","tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj",
+        "tools/RAC.MasterCli/RAC.MasterCli.csproj","tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj",FullRecovery,
         "tools/RAC.AdminSetup/RAC.AdminSetup.csproj","tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
         "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj","tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
 
@@ -98,7 +99,7 @@ public sealed class MasterDeclaredDependencyInventoryTests
         var a=MasterDeclaredDependencyInventory.Query(f.Root,first);
         Assert.True(a.CommitVerified);Assert.True(a.DeclaredInventoryComplete);
         Assert.Equal("LITERAL_DECLARED_INVENTORY",a.Status);Assert.Equal(first,a.CommitId);
-        Assert.Equal(13,a.Projects.Count);Assert.Equal(1,a.DirectDeclarationCount);
+        Assert.Equal(14,a.Projects.Count);Assert.Equal(1,a.DirectDeclarationCount);
         Assert.Equal("Fixture.Package",a.Projects.Single(p=>p.Project==Api).Packages.Single().PackageId);
         Assert.Equal("1.2.3",a.Projects.Single(p=>p.Project==Api).Packages.Single().DeclaredVersion);
         Assert.Empty(a.Projects.Single(p=>p.Project==Domain).Packages);
@@ -156,6 +157,22 @@ public sealed class MasterDeclaredDependencyInventoryTests
         File.Delete(Path.Combine(f.Root,"tools/PRIVATE_SENTINEL/New.csproj"));
         File.Delete(Path.Combine(f.Root,Domain));
         Incomplete(MasterDeclaredDependencyInventory.Query(f.Root,f.Commit()));
+    }
+
+    [Fact]
+    public void Historical_commit_without_required_recovery_tool_remains_incomplete()
+    {
+        using var f=new Fixture();
+        File.Delete(Path.Combine(f.Root,FullRecovery));
+        f.Write("RAC.slnx","<Solution>"+string.Concat(Known.Where(p=>p!=FullRecovery).Select(p=>$"<Project Path=\"{p}\"/>"))+"</Solution>");
+        var historic=f.Commit();
+        f.Project(FullRecovery,"""<ProjectReference Include="../../src/RAC.Infrastructure/RAC.Infrastructure.csproj"/>""");
+        var current=f.Commit();
+        Incomplete(MasterDeclaredDependencyInventory.Query(f.Root,historic));
+        var report=MasterDeclaredDependencyInventory.Query(f.Root,current);
+        Assert.True(report.DeclaredInventoryComplete);Assert.Equal(14,report.Projects.Count);
+        Assert.Empty(report.Projects.Single(p=>p.Project==FullRecovery).Packages);
+        Assert.False(report.ResolvedPackagesVerified);Assert.False(report.DeploymentAuthorized);
     }
 
     [Fact]

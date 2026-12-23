@@ -11,9 +11,10 @@ public sealed class MasterProjectGraphTests
     private const string Infrastructure="src/RAC.Infrastructure/RAC.Infrastructure.csproj";
     private const string Api="src/RAC.Api/RAC.Api.csproj";
     private const string Web="src/RAC.Web/RAC.Web.csproj";
+    private const string FullRecovery="tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj";
     private static readonly string[] Known=[Domain,Application,Infrastructure,Api,Web,
         "src/RAC.HistoryResearch/RAC.HistoryResearch.csproj","tests/RAC.Tests/RAC.Tests.csproj",
-        "tools/RAC.MasterCli/RAC.MasterCli.csproj","tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj",
+        "tools/RAC.MasterCli/RAC.MasterCli.csproj","tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj",FullRecovery,
         "tools/RAC.AdminSetup/RAC.AdminSetup.csproj","tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
         "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj","tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
 
@@ -99,7 +100,7 @@ public sealed class MasterProjectGraphTests
         var full=MasterProjectGraph.Query(f.Root,first);
         Assert.True(full.CommitVerified);Assert.True(full.ProjectDiscoveryComplete);Assert.True(full.LiteralGraphCompliant);
         Assert.Equal("LITERAL_GRAPH",full.Status);
-        Assert.Equal(first,full.CommitId);Assert.Equal(13,full.Nodes.Count);Assert.Equal(3,full.Edges.Count);
+        Assert.Equal(first,full.CommitId);Assert.Equal(14,full.Nodes.Count);Assert.Equal(3,full.Edges.Count);
         Assert.Contains(full.Edges,e=>e.Source==Application&&e.Target==Domain);
         Assert.False(full.EvaluatedBuildGraphVerified);Assert.False(full.DeploymentAuthorized);Assert.False(full.TradingAuthorized);
         Assert.Matches("^[0-9A-F]{64}$",full.GraphSha256!);
@@ -120,6 +121,29 @@ public sealed class MasterProjectGraphTests
         Assert.NotEqual(first,second);Assert.NotEqual(full.GraphSha256,changed.GraphSha256);
         Assert.Equal(4,changed.Edges.Count);Assert.Contains(changed.Edges,e=>e.Source==Api&&e.Target==Domain);
         Assert.Equal(full.GraphSha256,MasterProjectGraph.Query(f.Root,first).GraphSha256);
+    }
+
+    [Fact]
+    public void Recovery_tool_is_required_even_outside_solution_and_historical_commit_stays_incomplete()
+    {
+        using var f=new Fixture();
+        // Model the previous pinned commit, before this standalone tool existed.
+        File.Delete(Path.Combine(f.Root,FullRecovery));
+        f.Write("RAC.slnx","<Solution>"+string.Concat(Known.Where(p=>p!=FullRecovery).Select(p=>$"<Project Path=\"{p}\"/>"))+"</Solution>");
+        var historic=f.Commit();
+        f.Project(FullRecovery,"""<ProjectReference Include="../../src/RAC.Infrastructure/RAC.Infrastructure.csproj"/>""");
+        var current=f.Commit();
+        var old=MasterProjectGraph.Query(f.Root,historic);
+        Assert.True(old.CommitVerified);Assert.False(old.ProjectDiscoveryComplete);
+        Assert.Equal("INCOMPLETE_METADATA",old.Status);Assert.Empty(old.Nodes);Assert.Empty(old.Edges);Assert.Null(old.GraphSha256);
+        var full=MasterProjectGraph.Query(f.Root,current);
+        Assert.True(full.LiteralGraphCompliant);Assert.Equal(14,full.Nodes.Count);
+        Assert.Contains(full.Nodes,p=>p==FullRecovery);
+        Assert.Contains(full.Edges,e=>e.Source==FullRecovery&&e.Target==Infrastructure);
+        var compare=MasterProjectGraphCompare.Query(f.Root,historic,current);
+        Assert.False(compare.ComparisonComplete);Assert.Equal("INCOMPLETE_COMPARISON",compare.Status);
+        Assert.Null(compare.BaseGraphSha256);Assert.Null(compare.TargetGraphSha256);
+        Assert.Empty(compare.AddedEdges);Assert.Empty(compare.RemovedEdges);Assert.Empty(compare.AffectedProjects);
     }
 
     [Fact]
