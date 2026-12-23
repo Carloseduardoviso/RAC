@@ -86,6 +86,11 @@ public static class RacOrganizationTrainingExercise
         return new(id,JsonSerializer.Serialize(input),expected,observed);
     }
 
+    // Dedicated isolated harness reuses ONLY this fixed non-financial
+    // module. Existing V1 Run/Verify and digests are unchanged.
+    public static IReadOnlyList<ExerciseCase> RunSecurityScopeCases()
+        =>Array.AsReadOnly(SecurityCases());
+
     private static ExerciseCase[] SecurityCases()
     {
         return [

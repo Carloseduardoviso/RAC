@@ -6,6 +6,31 @@ using RAC.Application;
 using RAC.Domain;
 using RAC.Infrastructure;
 
+// Independent training lab branch, before any model/gateway/socket setup.
+// The only accepted target is a disposable generated LocalDB GUID.
+if(RacSecurityScopeTrainingLab.IsExplicitCommand(args))
+{
+    using var labCancelled=new CancellationTokenSource();
+    Console.CancelKeyPress+=(_,e)=>{e.Cancel=true;labCancelled.Cancel();};
+    try
+    {
+        RacSecurityScopeTrainingLab.Receipt receipt;
+        await using(var lab=await RacSecurityScopeTrainingLab.CreateAsync(labCancelled.Token))
+        {
+            await lab.PrepareAsync(labCancelled.Token);
+            var result=await lab.ExecuteAsync(labCancelled.Token);
+            receipt=await lab.ReviewFixtureAsync(Guid.NewGuid(),result.PassedChecks==result.ExpectedChecks,labCancelled.Token);
+        }
+        // This is a summary of verified fixture execution BEFORE cleanup,
+        // not a reusable custody attestation or human certification.
+        Console.WriteLine(JsonSerializer.Serialize(receipt));
+        Console.WriteLine("DISPOSABLE_TRAINING_LAB_CLEANED; SYNTHETIC_ONLY; no real practice, independent review or authority.");
+        return receipt.LabExecutionIntegrityVerified&&receipt.PassedChecks==receipt.ExpectedChecks?0:3;
+    }
+    catch(OperationCanceledException){Console.WriteLine("TRAINING_LAB_CANCELLED; no retry.");return 3;}
+    catch(Exception ex){Console.WriteLine($"TRAINING_LAB_FAILED {ex.GetType().Name}");return 1;}
+}
+
 // Explicitly selected one-off synthetic rehearsal. No runtime configuration is loaded.
 const string endpoint = "http://127.0.0.1:11434";
 var small = args is ["--verify-gates", "--confirm-small-model"] or ["--run-synthetic-local", "--confirm-small-model"];
