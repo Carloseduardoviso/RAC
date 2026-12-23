@@ -1,0 +1,76 @@
+﻿<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC University | Declaração humana de prática</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}
+a{color:#9dd5ff}a,button{min-height:44px;display:inline-flex;align-items:center}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-180%);background:#101827;padding:10px}.skip:focus{transform:none}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header>*{min-width:0;overflow-wrap:anywhere}
+.panel,fieldset{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;overflow-wrap:anywhere;min-width:0}
+.controls,dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+label{display:block;margin-bottom:6px}input,select,button{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;color:#edf2f8;font:inherit;min-height:44px}
+input:not([type=checkbox]),select{background:#111e2d;width:100%;min-width:0}button{background:#195f96;cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}
+.confirm{display:flex;gap:12px;align-items:center;margin:16px 0;min-height:44px}.confirm input{width:24px;min-width:24px;min-height:24px}
+dl>div{min-width:0;background:#111e2d;border-radius:8px;padding:12px;overflow-wrap:anywhere}dt{color:#c2d1e0}dd{margin:5px 0 0}
+.warning{color:#ffd18b}[hidden]{display:none!important}
+</style></head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><div><h1>RAC University | Declaração humana</h1><p>Registro explícito de metadados não verificados.</p></div><a href="/">Voltar ao RAC</a></header>
+<main id="main" tabindex="-1"><section class="panel">
+<h2>Registrar uma declaração de prática</h2>
+<p>Apenas administrador ou revisor de risco autorizado. Informe o ID e o hash do plano atual recebidos de uma fonte autorizada, e os metadados que você obteve de uma prática externa. A página não consulta currículo, memória ou fontes de evidência.</p>
+<p class="warning">Não insira senha, token, texto de evidência nem digest de laboratório sintético como evidência de prática. Não há preenchimento automático. O registro será DECLARED_UNVERIFIED e não comprova origem, independência, prática, certificação ou competência.</p>
+<div class="controls">
+<div><label for="memberId">Identidade canônica do membro</label><input id="memberId" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="planId">SHA-256 do plano atual</label><input id="planId" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="rowCount">Quantidade de observações</label><select id="rowCount" disabled><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></div>
+</div>
+<fieldset id="row1" disabled><legend>Observação 1</legend><div class="controls">
+<div><label for="module1">Módulo canônico</label><input id="module1" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="hash1">SHA-256 da evidência externa</label><input id="hash1" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="observed1">Data UTC (AAAA-MM-DDTHH:mm:ss.fffffffZ)</label><input id="observed1" maxlength="28" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="passed1">Resultado declarado</label><select id="passed1" disabled><option value="">Selecione</option><option value="true">Aprovado na prática declarada</option><option value="false">Reprovado na prática declarada</option></select></div></div></fieldset>
+<fieldset id="row2" hidden disabled><legend>Observação 2</legend><div class="controls">
+<div><label for="module2">Módulo canônico</label><input id="module2" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="hash2">SHA-256 da evidência externa</label><input id="hash2" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="observed2">Data UTC (AAAA-MM-DDTHH:mm:ss.fffffffZ)</label><input id="observed2" maxlength="28" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="passed2">Resultado declarado</label><select id="passed2" disabled><option value="">Selecione</option><option value="true">Aprovado na prática declarada</option><option value="false">Reprovado na prática declarada</option></select></div></div></fieldset>
+<fieldset id="row3" hidden disabled><legend>Observação 3</legend><div class="controls">
+<div><label for="module3">Módulo canônico</label><input id="module3" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="hash3">SHA-256 da evidência externa</label><input id="hash3" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="observed3">Data UTC (AAAA-MM-DDTHH:mm:ss.fffffffZ)</label><input id="observed3" maxlength="28" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="passed3">Resultado declarado</label><select id="passed3" disabled><option value="">Selecione</option><option value="true">Aprovado na prática declarada</option><option value="false">Reprovado na prática declarada</option></select></div></div></fieldset>
+<fieldset id="row4" hidden disabled><legend>Observação 4</legend><div class="controls">
+<div><label for="module4">Módulo canônico</label><input id="module4" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="hash4">SHA-256 da evidência externa</label><input id="hash4" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="observed4">Data UTC (AAAA-MM-DDTHH:mm:ss.fffffffZ)</label><input id="observed4" maxlength="28" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="passed4">Resultado declarado</label><select id="passed4" disabled><option value="">Selecione</option><option value="true">Aprovado na prática declarada</option><option value="false">Reprovado na prática declarada</option></select></div></div></fieldset>
+<fieldset id="row5" hidden disabled><legend>Observação 5</legend><div class="controls">
+<div><label for="module5">Módulo canônico</label><input id="module5" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="hash5">SHA-256 da evidência externa</label><input id="hash5" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="observed5">Data UTC (AAAA-MM-DDTHH:mm:ss.fffffffZ)</label><input id="observed5" maxlength="28" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="passed5">Resultado declarado</label><select id="passed5" disabled><option value="">Selecione</option><option value="true">Aprovado na prática declarada</option><option value="false">Reprovado na prática declarada</option></select></div></div></fieldset>
+<fieldset id="row6" hidden disabled><legend>Observação 6</legend><div class="controls">
+<div><label for="module6">Módulo canônico</label><input id="module6" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="hash6">SHA-256 da evidência externa</label><input id="hash6" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="observed6">Data UTC (AAAA-MM-DDTHH:mm:ss.fffffffZ)</label><input id="observed6" maxlength="28" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="passed6">Resultado declarado</label><select id="passed6" disabled><option value="">Selecione</option><option value="true">Aprovado na prática declarada</option><option value="false">Reprovado na prática declarada</option></select></div></div></fieldset>
+<fieldset id="row7" hidden disabled><legend>Observação 7</legend><div class="controls">
+<div><label for="module7">Módulo canônico</label><input id="module7" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="hash7">SHA-256 da evidência externa</label><input id="hash7" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="observed7">Data UTC (AAAA-MM-DDTHH:mm:ss.fffffffZ)</label><input id="observed7" maxlength="28" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="passed7">Resultado declarado</label><select id="passed7" disabled><option value="">Selecione</option><option value="true">Aprovado na prática declarada</option><option value="false">Reprovado na prática declarada</option></select></div></div></fieldset>
+<label class="confirm" for="ack"><input id="ack" type="checkbox" disabled>Confirmo explicitamente o registro destes metadados declarados, sem validação de origem ou certificação.</label>
+<button id="capture" type="button" disabled>Registrar declaração não verificada</button>
+<p id="notice" role="status" aria-live="polite">Verificando sessão...</p>
+<p class="warning">Se uma falha ocorrer após o envio, o servidor pode ter registrado a declaração. Não há repetição automática.</p>
+</section><section class="panel" id="result" hidden>
+<h2>Recibo de declaração</h2><dl>
+<div><dt>SHA-256 da declaração</dt><dd id="digest"></dd></div>
+<div><dt>Registro</dt><dd id="created"></dd></div>
+<div><dt>Resultado estrutural declarado</dt><dd id="assessmentStatus"></dd></div>
+<div><dt>Verificação</dt><dd id="verificationStatus"></dd></div>
+</dl><p>Este recibo não autentica a origem, independência ou prática. Certificação, ativação e negociação não autorizadas.</p></section></main>
+<script src="/university-practice-declaration.js" defer></script></body></html>

@@ -27,6 +27,7 @@ function controls(){
     if($('labConsult'))$('labConsult').disabled=!authorized||busy||!labSelectionValid();
     if($('leadershipReceiptLink'))$('leadershipReceiptLink').hidden=!authorized;
     if($('formationLink'))$('formationLink').hidden=!authorized;
+    if($('practiceDeclarationLink'))$('practiceDeclarationLink').hidden=!authorized;
     $('consult').disabled=!authorized||busy;$('memberId').disabled=!authorized;
     $('practiceModule').disabled=!authorized||!currentCurriculum?.modules.length;
     $('practiceConsult').disabled=!authorized||busy||!practiceSelectionValid();

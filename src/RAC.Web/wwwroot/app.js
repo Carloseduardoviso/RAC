@@ -378,6 +378,7 @@ function showSession(session) {
   authenticated = !!session;
   canControl = !!session?.canControl;
   canReview = !!session?.canReview;
+  if ($('practiceDeclarationLink')) $('practiceDeclarationLink').hidden = !authenticated || !canReview || !['Administrator','RiskReviewer'].includes(session?.role);
   canViewWallet = !!session?.canViewWallet;
   $('agentAdminLink').hidden = !authenticated || !canViewWallet;
   if ($('brokerAdminLink')) $('brokerAdminLink').hidden = !authenticated || !canViewWallet;
