@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 342; registros extraidos: 4045.
+Documentos: 343; registros extraidos: 4047.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1313,6 +1313,11 @@ Documentos: 342; registros extraidos: 4045.
 - L2: ## 08.16.06 / 16.04 / 16.05 / 16.21
 - L33: ## Evidências
 - L38: ## Pendências
+
+## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V5-GUARDAS.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V5-GUARDAS.md)
+
+- L1: # Etapas 08.16.06 / 16.03 — Exercicios V5 de guardas sinteticas
+- L8: ## 16 casos sinteticos
 
 ## [docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md](../docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md)
 
