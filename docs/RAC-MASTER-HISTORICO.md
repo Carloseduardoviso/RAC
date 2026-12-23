@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 349; registros extraidos: 4102.
+Documentos: 349; registros extraidos: 4105.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1879,6 +1879,9 @@ Documentos: 349; registros extraidos: 4102.
 - L15: ## Evidencia offline executada
 - L18: - GREEN CPU13/19 RAM7403244/7527236 KiB, Release -m:2, 81/81 aprovados, zero falhas/skip, suite serial9.0691s, dotnet exit0. Filtros RacLocalAdvisoryServiceTests, RacLocalOllamaGatewayTests, RacAnaLocalChecklistHttpTests, MasterArchitectureGuardTests. Avisos preexistentes CS8620 University e xUnit2031 Archive, nenhum novo. Log stage13-json-mode-green.log.
 - L20: - CLI offline CPU17/9 RAM8743096/8778348 KiB, cache restore0, Release build0 sem avisos/erros, default disabled exit2 e verify-gates original e pequeno exit0 (6/6 ZERO_SOCKET), log stage13-json-mode-cli-offline.log. Nenhuma chamada ao modelo, POST real, pull/carga/config/ordem/implante. O teste de HTTP400 usa apenas servidor sintetico local de fixture.
+- L23: ## Ensaio JSON local autorizado - 2026-12-23 09:05 UTC-04
+- L26: - Pre-carga vazia unica 7489 ms, contexto 1024 confirmado. Tres gates ZERO_SOCKET aprovados; uma inferencia sintetica no modo JSON retornou LOCAL_INFERENCE_UNAVAILABLE, GATEWAY=TIMEOUT, 10130 ms, SMOKE_EXIT=3. Sem checklist aceito, receipt, foco, autoridade, retry, resposta bruta ou ordens. Log stage13-json-live-20261223.log.
+- L27: - A correcao de contrato JSON continua validada offline; o ensaio nao produziu resposta a validar no prazo de 10 s. A latencia anterior sem JSON nao e comparavel como prova de regressao, pois carga do host e modo diferem. A proxima investigacao deve distinguir tempo de processamento do host/modelo e limite de geracao em ensaio isolado expressamente autorizado. Nao elevar prazo operacional, modificar modelo ou marcar homologacao para contornar timeout.
 
 ## [docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md](../docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md)
 
