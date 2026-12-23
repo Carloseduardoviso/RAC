@@ -28,6 +28,13 @@ public static class MasterProjectGraph
 
     public static Report Query(string root,string commit,string? project=null)
     {
+        using var budget=new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        return Query(root,commit,project,budget.Token);
+    }
+
+    internal static Report Query(string root,string commit,string? project,CancellationToken token,
+        MasterPinnedGitMetadata? reader=null)
+    {
         ArgumentException.ThrowIfNullOrWhiteSpace(root);
         if(!MasterPinnedGitMetadata.IsObjectId(commit))
             throw new ArgumentException("Commit literal SHA-1 completo em minusculas obrigatorio.");
@@ -38,8 +45,7 @@ public static class MasterProjectGraph
         if(!MasterArchitectureGuard.SafeRoot(root))
             throw new InvalidDataException("Raiz local insegura.");
 
-        using var budget=new CancellationTokenSource(TimeSpan.FromSeconds(20));
-        var git=new MasterPinnedGitMetadata(root,budget.Token);
+        var git=reader??new MasterPinnedGitMetadata(root,token);
         git.VerifyCommit(commit);
         Report Incomplete(string finding)=>new(commit,true,"INCOMPLETE_METADATA",false,false,null,project,[],[],[finding]);
 
@@ -66,9 +72,9 @@ public static class MasterProjectGraph
             // but those blobs are never retrieved or executed.
             foreach(var extension in projection.Extensions)
                 Write(extension,[]);
-            budget.Token.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
             var graph=MasterArchitectureGuard.Inspect(scratch.FullName);
-            budget.Token.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
             if(!graph.ProjectDiscoveryComplete||graph.Findings.Any(x=>x.StartsWith("UNCLASSIFIED_PROJECT:",StringComparison.Ordinal)))
                 return Incomplete("PROJECT_DISCOVERY_INCOMPLETE");
 

@@ -179,4 +179,71 @@ public sealed class MasterProjectGraphTests
         Assert.Equal("INCOMPLETE_METADATA",report.Status);Assert.Empty(report.Edges);Assert.Empty(report.Nodes);Assert.Null(report.GraphSha256);
         Assert.False(report.ProjectDiscoveryComplete);
     }
+    [Fact]
+    public void Compare_same_literal_graph_different_commits_does_not_report_impact()
+    {
+        using var f=new Fixture();
+        var first=f.Commit();
+        f.Write("src/RAC.Domain/synthetic.txt","different commit");
+        var second=f.Commit();
+        var report=MasterProjectGraphCompare.Query(f.Root,first,second);
+        Assert.True(report.ComparisonComplete);
+        Assert.Equal("UNCHANGED_LITERAL_GRAPH",report.Status);
+        Assert.NotEqual(report.BaseGraphSha256,report.TargetGraphSha256);
+        Assert.Empty(report.AddedEdges);Assert.Empty(report.RemovedEdges);Assert.Empty(report.AffectedProjects);
+        Assert.False(report.AncestryVerified);Assert.False(report.RuntimeImpactVerified);
+        Assert.False(report.DeploymentAuthorized);Assert.False(report.TradingAuthorized);
+    }
+
+    [Fact]
+    public void Compare_reports_only_exact_edge_changes_and_reverses_direction()
+    {
+        using var f=new Fixture();var first=f.Commit();
+        f.Project(Api,"""<ProjectReference Include="../RAC.Domain/RAC.Domain.csproj"/>""");
+        var second=f.Commit();
+        var report=MasterProjectGraphCompare.Query(f.Root,first,second);
+        Assert.True(report.ComparisonComplete);Assert.Equal("CHANGED_LITERAL_GRAPH",report.Status);
+        Assert.Single(report.AddedEdges);Assert.Single(report.RemovedEdges);
+        Assert.Contains(report.AddedEdges,e=>e.Source==Api&&e.Target==Domain);
+        Assert.Contains(report.RemovedEdges,e=>e.Source==Api&&e.Target==Infrastructure);
+        Assert.Equal(new[]{Api,Domain,Infrastructure}.OrderBy(x=>x,StringComparer.Ordinal),report.AffectedProjects);
+        var reverse=MasterProjectGraphCompare.Query(f.Root,second,first);
+        Assert.Equal(report.AddedEdges,reverse.RemovedEdges);
+        Assert.Equal(report.RemovedEdges,reverse.AddedEdges);
+        Assert.Equal(report.AffectedProjects,reverse.AffectedProjects);
+        Assert.True(MasterProjectGraphCompare.Query(f.Root,first,first).ComparisonComplete);
+        Assert.Equal(JsonSerializer.Serialize(report),JsonSerializer.Serialize(MasterProjectGraphCompare.Query(f.Root,first,second)));
+    }
+
+    [Fact]
+    public void Compare_validates_both_selectors_before_access_and_rejects_extra_options()
+    {
+        const string sha="0123456789012345678901234567890123456789";
+        var missing=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
+        Assert.Throws<ArgumentException>(()=>MasterProjectGraphCompare.Query(missing,sha,"HEAD"));
+        Assert.Throws<ArgumentException>(()=>MasterProjectGraphCompare.Query(missing,"HEAD",sha));
+        Assert.Throws<ArgumentException>(()=>MasterProjectGraphCompare.Command(missing,
+            ["comparar-grafo-projetos","--alvo",sha,"--base",sha]));
+        Assert.Throws<ArgumentException>(()=>MasterProjectGraphCompare.Command(missing,
+            ["comparar-grafo-projetos","--base",sha,"--alvo",sha,"--extra"]));
+    }
+
+    [Fact]
+    public void Compare_incomplete_or_nonliteral_side_returns_no_partial_graph()
+    {
+        using var f=new Fixture();var first=f.Commit();
+        f.Write("tools/private-sentinel/Unknown.csproj","<Project/>");
+        var unknown=f.Commit();
+        var report=MasterProjectGraphCompare.Query(f.Root,first,unknown);
+        Assert.False(report.ComparisonComplete);Assert.Equal("INCOMPLETE_COMPARISON",report.Status);
+        Assert.Null(report.BaseGraphSha256);Assert.Null(report.TargetGraphSha256);
+        Assert.Empty(report.AddedEdges);Assert.Empty(report.RemovedEdges);Assert.Empty(report.AffectedProjects);
+        Assert.DoesNotContain("private-sentinel",JsonSerializer.Serialize(report));
+        File.Delete(Path.Combine(f.Root,"tools/private-sentinel/Unknown.csproj"));
+        f.Project(Application,"""<ProjectReference Include="../RAC.Domain/RAC.Domain.csproj" Condition="'$(Flag)' == 'true'"/>""");
+        var conditional=f.Commit();
+        var reverse=MasterProjectGraphCompare.Query(f.Root,conditional,first);
+        Assert.False(reverse.ComparisonComplete);Assert.Null(reverse.BaseGraphSha256);Assert.Null(reverse.TargetGraphSha256);
+        Assert.Empty(reverse.AddedEdges);Assert.Empty(reverse.RemovedEdges);Assert.Empty(reverse.AffectedProjects);
+    }
 }

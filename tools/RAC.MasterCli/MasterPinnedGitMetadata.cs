@@ -16,6 +16,7 @@ internal sealed class MasterPinnedGitMetadata
     private static readonly string[] ExtensionNames=["Directory.Build.props","Directory.Build.targets","Directory.Packages.props"];
     private readonly string root,git;
     private readonly CancellationToken ct;
+    private long remainingOutputBytes=32L*1024*1024;
     internal sealed record Projection(Dictionary<string,byte[]> Blobs,string[] Extensions);
 
     internal MasterPinnedGitMetadata(string root,CancellationToken ct)
@@ -190,7 +191,7 @@ internal sealed class MasterPinnedGitMetadata
         finally{p.StandardInput.Close();}
     }
 
-    private static async Task<byte[]> ReadBoundedAsync(Stream stream,int cap,CancellationToken ct)
+    private async Task<byte[]> ReadBoundedAsync(Stream stream,int cap,CancellationToken ct)
     {
         using var result=new MemoryStream();
         var buffer=new byte[8192];
@@ -198,7 +199,7 @@ internal sealed class MasterPinnedGitMetadata
         {
             var read=await stream.ReadAsync(buffer,ct);
             if(read==0)return result.ToArray();
-            if(result.Length+read>cap)throw Unavailable();
+            if(Interlocked.Add(ref remainingOutputBytes,-read)<0||result.Length+read>cap)throw Unavailable();
             result.Write(buffer,0,read);
         }
     }

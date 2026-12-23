@@ -2,9 +2,18 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | grafo-projetos | validar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | grafo-projetos | comparar-grafo-projetos | validar.");
     // Strict dedicated grammar: do not let the generic CLI options parser
     // accept duplicate, reordered or arbitrary selectors for pinned metadata.
+    if(args[0]=="comparar-grafo-projetos")
+    {
+        var (baseCommit,targetCommit)=MasterProjectGraphCompare.ParseArguments(args);
+        var graphRoot=FindRoot(AppContext.BaseDirectory);
+        var comparison=MasterProjectGraphCompare.Query(graphRoot,baseCommit,targetCommit);
+        Console.WriteLine(JsonSerializer.Serialize(comparison,ImprovementRegistry.JsonOptions));
+        if(!comparison.ComparisonComplete)Environment.ExitCode=2;
+        return;
+    }
     if(args[0]=="grafo-projetos")
     {
         var graphRoot=FindRoot(AppContext.BaseDirectory);
