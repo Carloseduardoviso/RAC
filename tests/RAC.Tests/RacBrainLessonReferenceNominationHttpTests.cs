@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
@@ -16,7 +17,7 @@ using RAC.Infrastructure;
 
 namespace RAC.Tests;
 
-public sealed class RacBrainLessonReferenceNominationHttpTests
+public sealed partial class RacBrainLessonReferenceNominationHttpTests
 {
     private const string Path="/api/admin/brain/lesson-reference-nomination";
     private const string Prior="20261223030000_BrainDepartmentGraphReceipt";
@@ -47,6 +48,7 @@ public sealed class RacBrainLessonReferenceNominationHttpTests
             var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(cs).Options;
             var builder=WebApplication.CreateBuilder();builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Services.AddDbContextFactory<RacDbContext>(o=>o.UseSqlServer(cs));
+            builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
             builder.Services.AddRacAuthentication(true);builder.Services.AddRacAgentAuthentication();
             var app=builder.Build();app.UseRacSecurity();app.MapRacAuthentication();app.MapRacAgentAuthentication();
             var f=new Fixture(options,app);
@@ -85,6 +87,19 @@ public sealed class RacBrainLessonReferenceNominationHttpTests
             login.Content=JsonContent.Create(new{UserName=role,Password=password});
             using var response=await client.SendAsync(login);Assert.Equal(HttpStatusCode.OK,response.StatusCode);return client;
         }
+        public async Task<HttpClient> LoginSecondOwnerAsync()
+        {
+            const string name="second-owner";
+            await using(var db=Context())
+            {
+                var user=new RacUser{Id=Guid.NewGuid(),UserName=name,NormalizedUserName=name.ToUpperInvariant(),
+                    Role=RacRoles.Administrator,PasswordHash=""};
+                user.PasswordHash=new PasswordHasher<RacUser>().HashPassword(user,password);
+                db.Users.Add(user);await db.SaveChangesAsync();
+            }
+            return await LoginAsync(name);
+        }
+
         public async Task<int> CountAsync()
         {
             await using var db=Context();

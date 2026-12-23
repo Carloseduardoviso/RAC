@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RAC.Domain;
 
 namespace RAC.Infrastructure;
@@ -29,6 +30,16 @@ public static class RacBrainLessonReferenceNominationAccess
         Guid decisionId,string packetDigest,CancellationToken ct)=>
         new RacBrainLessonReferenceNominationStore(factory).InspectAsync(owner,decisionId,packetDigest,null,ct);
 
+    // Read-only bridge: share the Serializable curriculum snapshot.
+    public static async Task<bool> InspectCurrentNominationAsync(RacDbContext db,ClaimsPrincipal owner,
+        Guid decisionId,string packetDigest,CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        var result=await RacBrainLessonReferenceNominationStore.InspectWithinTransactionAsync(db,owner,
+            decisionId,packetDigest,null,ct);
+        return result is {Status:"OWNER_NOMINATED_REFERENCE_ONLY",NominationChanged:false};
+    }
+
     public static Task<View?> NominateAsync(IDbContextFactory<RacDbContext> factory,ClaimsPrincipal owner,
         Guid decisionId,string packetDigest,string sourceMetadataSha256,CancellationToken ct)=>
         new RacBrainLessonReferenceNominationStore(factory).InspectAsync(owner,decisionId,packetDigest,sourceMetadataSha256,ct);
@@ -50,6 +61,21 @@ internal sealed class RacBrainLessonReferenceNominationStore(IDbContextFactory<R
             throw new ArgumentException("Invalid bounded lesson reference request.");
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        var result=await InspectWithinTransactionAsync(db,principal,decisionId,packetDigest,previewMetadataDigest,ct);
+        if(result is not null)await tx.CommitAsync(ct);
+        return result;
+    }
+
+    internal static async Task<RacBrainLessonReferenceNominationAccess.View?> InspectWithinTransactionAsync(
+        RacDbContext db,ClaimsPrincipal principal,Guid decisionId,string packetDigest,string? previewMetadataDigest,CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var owner=RacBrainDepartmentGraphReader.RequirePrincipal(principal);
+        var capture=previewMetadataDigest is not null;
+        if(decisionId==Guid.Empty||!Digest(packetDigest)||(capture&&!Digest(previewMetadataDigest)))
+            throw new ArgumentException("Invalid bounded lesson reference request.");
+        if(db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel!=IsolationLevel.Serializable)
+            throw new InvalidOperationException("Serializable lesson reference transaction required.");
         await RacBrainDepartmentGraphReader.RequireActiveOwnerAsync(db,owner.OwnerId,owner.SessionId,DateTimeOffset.UtcNow,ct);
         var applied=await db.Database.GetAppliedMigrationsAsync(ct);
         if(!applied.Contains(Migration,StringComparer.Ordinal))
@@ -134,7 +160,6 @@ internal sealed class RacBrainLessonReferenceNominationStore(IDbContextFactory<R
         }
         await RacBrainDepartmentGraphReader.RequireActiveOwnerAsync(db,owner.OwnerId,owner.SessionId,DateTimeOffset.UtcNow,ct);
         ct.ThrowIfCancellationRequested();
-        await tx.CommitAsync(ct);
         return new(previous is null?"REFERENCE_REVIEW_CANDIDATE":"OWNER_NOMINATED_REFERENCE_ONLY",hash,previous?.NominatedUtc,changed);
     }
 
