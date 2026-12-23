@@ -30,14 +30,14 @@ internal sealed class RacCollectiveMemoryProvenanceReader(IDbContextFactory<RacD
         Origin? result=null;
         if(memory is not null && memory.KnowledgeId is long knowledgeId && memory.ExecutionId is null)
         {
-            var source=await db.ResearchKnowledge.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==knowledgeId,ct);
+            var source=await db.ResearchKnowledge.AsNoTracking().Where(x=>x.Id==knowledgeId).Select(x=>new{x.Id,x.ExtractedUtc,x.Doi}).SingleOrDefaultAsync(ct);
             if(source is not null)
                 result=new(memory.Id,memory.RegisteredBy,memory.CreatedUtc,"KNOWLEDGE",
                     source.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),source.ExtractedUtc,source.Doi,null,null);
         }
         else if(memory is not null && memory.KnowledgeId is null && memory.ExecutionId is string executionId)
         {
-            var source=await db.ResearchQuantitativeExecutions.AsNoTracking().SingleOrDefaultAsync(x=>x.ExecutionId==executionId,ct);
+            var source=await db.ResearchQuantitativeExecutions.AsNoTracking().Where(x=>x.ExecutionId==executionId).Select(x=>new{x.ExecutionId,x.RecordedUtc,x.SourceSha256,x.EngineVersion}).SingleOrDefaultAsync(ct);
             if(source is not null && source.ExecutionId==executionId)
                 result=new(memory.Id,memory.RegisteredBy,memory.CreatedUtc,"QUANTITATIVE_EXECUTION",
                     source.ExecutionId,source.RecordedUtc,null,source.SourceSha256,source.EngineVersion);
