@@ -15,6 +15,23 @@ public static class PaperTradeHorizonResearch
     private const decimal Impact = (PaperProfitabilityDiagnostics.SlippagePctPerSide +
         PaperProfitabilityDiagnostics.HalfSpreadPctPerSide) / 100m;
 
+    // These are events emitted by existing hypothetical SHADOW arithmetic, not exchange fills.
+    // Intrabar stop execution is only bounded by candle timestamps; no exact tick is known.
+    public sealed record TraceFill(int Sequence,string Symbol,string Side,string Reason,int CandleIndex,
+        DateTimeOffset CandleOpenUtc,DateTimeOffset CandleCloseUtc,string ExecutionPhase,
+        DateTimeOffset? ExecutionUtc,DateTimeOffset? SignalClosedUtc,decimal Quantity,
+        decimal ReferenceQuoteUsdt,decimal ExecutionQuoteUsdt,decimal FeeUsdt,decimal ExtraStressHaircutUsdt,
+        decimal CashBeforeUsdt,decimal CashAfterUsdt);
+    public sealed record TraceReport(Slice Summary,decimal? FinalCashUsdt,IReadOnlyList<TraceFill> Fills)
+    {
+        public string Currency=>"USDT";
+        public decimal InitialCashUsdt=>InitialCash;
+        public bool PaperModified=>false;
+        public bool OrderPlacementEnabled=>false;
+        public bool PromotionAllowed=>false;
+        public bool ActualFillsVerified=>false;
+        public bool SettlementVerified=>false;
+    }
     public sealed record ExitIntent(int NextCandleIndex, decimal RequestedQuantity);
     public sealed record Slice(string Status, int Candles, int HorizonMinutes,
         decimal ReturnPct, decimal MaxDrawdownPct, int CompletedTrades,
@@ -98,7 +115,24 @@ public static class PaperTradeHorizonResearch
     public static Slice SimulateSlice(string symbol, IReadOnlyList<MarketCandlePoint> input,
         int horizonMinutes, decimal costMultiplier = 1m, string entryGate = "BASELINE",
         bool liquidityStress = false, bool captureExitIntents = false)
+        => SimulateSliceCore(symbol,input,horizonMinutes,costMultiplier,entryGate,liquidityStress,
+            captureExitIntents,null,out _);
+
+    /// <summary>Optional observation of the same pure SHADOW run; no settlement or order authority.</summary>
+    public static TraceReport TraceSlice(string symbol,IReadOnlyList<MarketCandlePoint> input,
+        int horizonMinutes,decimal costMultiplier=1m,string entryGate="BASELINE",bool liquidityStress=false)
     {
+        var fills=new List<TraceFill>();
+        var summary=SimulateSliceCore(symbol,input,horizonMinutes,costMultiplier,entryGate,liquidityStress,
+            false,fills,out var finalCash);
+        return new(summary,finalCash,Array.AsReadOnly(fills.ToArray()));
+    }
+
+    private static Slice SimulateSliceCore(string symbol,IReadOnlyList<MarketCandlePoint> input,
+        int horizonMinutes,decimal costMultiplier,string entryGate,bool liquidityStress,bool captureExitIntents,
+        List<TraceFill>? trace,out decimal? finalCash)
+    {
+        finalCash=null;
         if (!RacMarketSymbols.IsSupported(symbol))
             throw new ArgumentException("Unsupported market symbol.", nameof(symbol));
         if (!Horizons.Contains(horizonMinutes))
@@ -125,8 +159,11 @@ public static class PaperTradeHorizonResearch
                 return Unavailable(input.Count, horizonMinutes);
         var candles = input.ToArray();
         if (entryGate == "NO_TRADE")
+        {
+            finalCash=InitialCash;
             return new("COMPLETE", candles.Length, horizonMinutes, 0m, 0m,
                 0, 0, 0, 0, 0, 0, null);
+        }
         decimal cash = InitialCash, qty = 0m, stop = 0m, entryCapital = 0m;
         decimal peak = InitialCash, maxDd = 0m;
         int enteredAt = -1, completed = 0, wins = 0, losses = 0;
@@ -143,7 +180,7 @@ public static class PaperTradeHorizonResearch
             // open if its holding period is already complete. No same-bar fill.
             if (qty > 0m && nextIndex - enteredAt >= horizonMinutes)
             {
-                Exit(next.Open, nextIndex, ref timeExits, next);
+                Exit(next.Open, nextIndex, ref timeExits, next,nextIndex,"OPEN","HORIZON_EXIT");
             }
             if (qty == 0m)
             {
@@ -154,7 +191,7 @@ public static class PaperTradeHorizonResearch
                     signal.Sma21 is not null &&
                     EntryGatePasses(signal, candles[i].Close, entryGate, costMultiplier))
                 {
-                    decimal entry;
+                    decimal entry,entryFee; var cashBefore=cash;
                     if (liquidityStress)
                     {
                         // Execution-only OHLCV stress; full next-bar high/low/volume
@@ -171,7 +208,7 @@ public static class PaperTradeHorizonResearch
                         entryCapital = cash;
                         if (quote.InsufficientLiquidity) partialFills++;
                         unfilledNotional += quote.UnfilledNotional;
-                        entry = quote.EffectiveBuyPrice;
+                        entry = quote.EffectiveBuyPrice; entryFee=quote.BuyFee;
                         qty = (quote.FilledNotional - quote.BuyFee) / entry;
                         cash -= quote.FilledNotional;
                     }
@@ -179,10 +216,12 @@ public static class PaperTradeHorizonResearch
                     {
                         entryCapital = cash;
                         var buy = PaperExecutionAudit.BuyAll(cash, next.Open, costMultiplier);
-                        entry = buy.ImpactAdjustedEntryQuote;
+                        entry = buy.ImpactAdjustedEntryQuote; entryFee=buy.FeePaidInCash;
                         qty = buy.FilledQuantity;
                         cash = 0m;
                     }
+                    Emit("BUY","SIGNAL_ENTRY",nextIndex,next,"OPEN",candles[i].CloseUtc,
+                        qty,next.Open,entry,entryFee,0m,cashBefore,cash);
                     enteredAt = nextIndex;
                     stop = Math.Max(0m, entry - 2m * signal.Atr14.Value);
                 }
@@ -191,21 +230,22 @@ public static class PaperTradeHorizonResearch
             {
                 // A gap below the stop exits at the worse opening quote.
                 Exit(PaperExecutionAudit.ConservativeStopFill(stop, next.Open,
-                    next.Low), nextIndex, ref stops, next, stopTriggered: true);
+                    next.Low), nextIndex, ref stops, next,nextIndex,"INTRABAR_UNKNOWN","ATR_STOP", stopTriggered: true);
             }
             else if (qty > 0m && nextIndex - enteredAt + 1 >= horizonMinutes)
             {
                 // The current closed candle reaches the holding horizon.
-                Exit(next.Close, nextIndex + 1, ref timeExits, next);
+                Exit(next.Close, nextIndex + 1, ref timeExits, next,nextIndex,"CLOSE","HORIZON_EXIT");
             }
             var equity = cash + qty * next.Close * (1m - impact) * (1m - fee);
             peak = Math.Max(peak, equity);
             maxDd = Math.Max(maxDd, (peak - equity) / peak * 100m);
         }
         if (qty > 0m) Exit(candles[^1].Close, candles.Length,
-            ref liquidations, candles[^1]);
+            ref liquidations, candles[^1],candles.Length-1,"CLOSE","FINAL_LIQUIDATION");
         peak = Math.Max(peak, cash);
         maxDd = Math.Max(maxDd, (peak - cash) / peak * 100m);
+        finalCash=cash;
         return new("COMPLETE", candles.Length, horizonMinutes,
             Math.Round((cash / InitialCash - 1m) * 100m, 4),
             Math.Round(maxDd, 4), completed, wins, losses, stops,
@@ -214,16 +254,29 @@ public static class PaperTradeHorizonResearch
             liquidityBlocked, partialFills, Math.Round(unfilledNotional, 4),
             exitIntents);
 
+        void Emit(string side,string reason,int candleIndex,MarketCandlePoint candle,string phase,
+            DateTimeOffset? signalClosedUtc,decimal quantity,decimal quote,decimal adjustedQuote,
+            decimal feePaid,decimal extraHaircut,decimal before,decimal after)
+        {
+            if(trace is null)return;
+            var openUtc=candle.OpenUtc.ToUniversalTime();
+            var closeUtc=candle.CloseUtc.ToUniversalTime();
+            DateTimeOffset? executionUtc=phase=="OPEN"?openUtc:
+                phase=="CLOSE"?closeUtc:null;
+            trace.Add(new(trace.Count+1,symbol,side,reason,candleIndex,openUtc,closeUtc,
+                phase,executionUtc,signalClosedUtc?.ToUniversalTime(),quantity,quote,adjustedQuote,feePaid,extraHaircut,before,after));
+        }
+
         void Exit(decimal quotedPrice, int exclusiveExitCandleIndex,
-            ref int reasonCounter, MarketCandlePoint candle,
+            ref int reasonCounter, MarketCandlePoint candle,int candleIndex,string phase,string reason,
             bool stopTriggered = false)
         {
             if (qty > 0m)
                 exitIntents?.Add(new ExitIntent(
                     stopTriggered ? exclusiveExitCandleIndex + 1 :
                         exclusiveExitCandleIndex, qty));
-            var proceeds = PaperExecutionAudit.SellAll(qty, quotedPrice,
-                costMultiplier).NetCashAfter;
+            var sale=PaperExecutionAudit.SellAll(qty,quotedPrice,costMultiplier);
+            var proceeds=sale.NetCashAfter;
             if (liquidityStress)
             {
                 // Extra hypothetical adverse exit cost. Never claims an actual fill;
@@ -232,7 +285,10 @@ public static class PaperTradeHorizonResearch
                     (candle.High - candle.Low) / candle.Open * 0.01m);
                 proceeds *= 1m - rangeImpact;
             }
+            var cashBefore=cash;
             cash += proceeds;
+            Emit("SELL",reason,candleIndex,candle,phase,null,qty,quotedPrice,
+                sale.ImpactAdjustedExitQuote,sale.FeePaidInCash,sale.NetCashAfter-proceeds,cashBefore,cash);
             qty = 0m;
             completed++;
             if (cash > entryCapital) wins++;
