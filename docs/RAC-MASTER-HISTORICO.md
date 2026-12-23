@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 378; registros extraidos: 4273.
+Documentos: 379; registros extraidos: 4282.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -291,6 +291,15 @@ Documentos: 378; registros extraidos: 4273.
 
 - L1: # 02.17 - Reinicio controlado da API em simulacao
 
+## [docs/ETAPA-02-17-SQL15517-DIAGNOSTICO-SINTETICO.md](../docs/ETAPA-02-17-SQL15517-DIAGNOSTICO-SINTETICO.md)
+
+- L1: # Etapa 02.17 - diagnostico sintetico SQL15517
+- L12: 1. DB Fixture GUID, owner e login runtime sinteticos; role com SELECT e DENY UPDATE/DELETE, sem server role. Provar acesso inicial.
+- L13: 2. RED runtime: drop apenas login efemero, confirmar SID INSTANCE orfao e owner valido, EXECUTE AS USER exige exatamente 15517. GREEN: recriar login sintetico com mesmo SID e desativar; deve manter identidade, role, denies e ACL/membership bidirecionalmente iguais. Se login desativado nao permitir probe, abortar sem habilitar.
+- L14: 3. RED owner: backup COPY_ONLY/CHECKSUM exclusivamente DB sintetico dentro do filesystem descartavel, drop DB e login owner, restore sob SA com CHECKSUM, exigir ONLINE/nome/DB_ID e trust/chaining/broker false. Confirmar dbo SID sem login e runtime mapeado desativado. Modulo EXECUTE AS OWNER exige 15517; runtime EXECUTE AS USER testado independentemente. GREEN owner somente no fixture: ALTER AUTHORIZATION TO sa, confirmar modulo funciona. Nao se propoe owner sa como correcao do ambiente real; apenas controle positivo do teste.
+- L15: 4. Encerrar e destruir container exato com todos os artefatos sinteticos, nenhum prune. Um ensaio apenas apos janela exclusiva e revisao. 10 guardas estruturais aprovadas. Nenhum SQL executado ainda; sem afirmar reproducao ou correcao.
+- L21: ## Ensaio sintetico real aprovado
+
 ## [docs/ETAPA-02-17-SQL2022-READY-ISOLADO.md](../docs/ETAPA-02-17-SQL2022-READY-ISOLADO.md)
 
 - L1: # Etapa 02.17 - prova de readiness numerico SQL2022 sem dados
@@ -319,6 +328,9 @@ Documentos: 378; registros extraidos: 4273.
 - L21: ## Ensaio iniciado - bloqueio SQL_READY
 - L28: ## Validacao de prontidao e guard de restore antes da proxima copia
 - L32: ## Ensaio corrigido real SQL2022, restauracao aprovada, upgrade bloqueado
+- L38: ## Preparacao de mapeamento privado de principal apos prova sintetica
+- L46: ## Homologacao tecnica do ensaio forward sobre copia real 49-58: aprovado
+- L57: - RAC_COPY_COMMIT_58_PROFILE_COUNTS_OK: reaplicacao e commit somente na copia, history58/hash, 77 tabelas/12 novas, agregados preexistentes preservados/novas vazias, perfil v2/probe/ACL restritivo; session CRUD sem DDL, catalog/outbox sem acesso runtime.
 
 ## [docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md](../docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md)
 
