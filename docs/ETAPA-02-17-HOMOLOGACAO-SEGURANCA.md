@@ -337,3 +337,6 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 
 ## Regressao de objetivos e monitoramento - 2026-12-23
 - Processo 25344, exit 0: 31 testes aprovados, zero falhas e zero ignorados, 31 s de testes (RacRecoveryObjectiveAssessmentTests, RacBackupMonitorTests, RacBackupPreflightTests). Compilacao aprovada com dois avisos em testes de outras etapas. Evidencia de regressao isolada, sem homologacao operacional de RTO/RPO, custodia ou sessao autenticada.
+
+## Regressao de checkpoint e autenticacao - 2026-12-23
+- Processo 27812, exit 0: nove testes aprovados, zero falhas e zero ignorados, 12 s de testes (RacCheckpointRecoveryDrillSqlTests, AuthenticationModelTests, RacDataProtectionTests). Nao comprova sessao operacional apos reinicio nem RTO integral.
