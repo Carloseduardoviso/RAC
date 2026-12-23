@@ -81,6 +81,7 @@ public sealed class RacLocalAdvisoryServiceTests
         Assert.Equal("HUMAN_REVIEW_REQUIRED", result.DeterministicStatus);
         Assert.Equal(RacAnaAdvisoryFingerprint.Compute(deterministic), result.AdvisorySha256);
         Assert.Equal("LOCAL_REVIEW_CHECKLIST", result.Status);
+        Assert.Null(result.RejectionReason);
         Assert.Equal("SUCCESS", result.GatewayStatus);
         Assert.Equal(new[] { "VERIFY_SOURCE_INTEGRITY", "VERIFY_RECONCILIATION" }, result.ReviewFocus);
         Assert.Equal(2, fake.Requests.Count);
@@ -125,6 +126,7 @@ public sealed class RacLocalAdvisoryServiceTests
             using var gateway = Gateway(fake.Endpoint);
             var result = await Service(gateway).ReviewAsync([TaskId], messages, TimeSpan.FromMinutes(5));
             Assert.Equal("DETERMINISTIC_BLOCKED", result.Status);
+            Assert.Null(result.RejectionReason);
             Assert.Equal(messages.Length == 3 ? "RISK_REVIEW_REQUIRED" : "INCOMPLETE_REVIEW", result.DeterministicStatus);
             Assert.Null(result.Receipt);
             Assert.Empty(result.ReviewFocus);
@@ -220,6 +222,7 @@ public sealed class RacLocalAdvisoryServiceTests
         var expected = RacAnaAdvisoryFingerprint.Compute(RacAnaAdvisory.Summarize(
             RacAnaEvidenceBatch.Review([TaskId], baseline, Now, TimeSpan.FromMinutes(5))));
         Assert.Equal("LOCAL_REVIEW_CHECKLIST", result.Status);
+        Assert.Null(result.RejectionReason);
         Assert.Equal("HUMAN_REVIEW_REQUIRED", result.DeterministicStatus);
         Assert.Equal(expected, result.AdvisorySha256);
         Assert.Equal(2, fake.Requests.Count);
@@ -248,13 +251,26 @@ public sealed class RacLocalAdvisoryServiceTests
     }
 
     [Theory]
-    [InlineData("extra")]
-    [InlineData("bad-hash")]
-    [InlineData("unknown-focus")]
-    [InlineData("duplicate-focus")]
-    [InlineData("duplicate-key")]
-    [InlineData("free-text")]
-    public async Task UntrustedOutputCannotEscapeStrictChecklistSchema(string variant)
+    [InlineData("extra","ObjectShape")]
+    [InlineData("non-object","ObjectShape")]
+    [InlineData("missing-hash","ObjectShape")]
+    [InlineData("hash-type","HashShape")]
+    [InlineData("bad-hash","HashMismatch")]
+    [InlineData("focus-type","FocusShape")]
+    [InlineData("empty-focus","FocusShape")]
+    [InlineData("too-many","FocusShape")]
+    [InlineData("focus-item-type","FocusCode")]
+    [InlineData("unknown-focus","FocusCode")]
+    [InlineData("duplicate-focus","DuplicateFocus")]
+    [InlineData("duplicate-key","DuplicateProperty")]
+    [InlineData("free-text","MalformedJson")]
+    [InlineData("fenced","MalformedJson")]
+    [InlineData("overlimit","ResponseLimit")]
+    [InlineData("hash-before-focus","HashMismatch")]
+    [InlineData("partial-focus","FocusCode")]
+    [InlineData("utf8-overlimit","ResponseLimit")]
+    [InlineData("depth","MalformedJson")]
+    public async Task UntrustedOutputCannotEscapeStrictChecklistSchema(string variant,string reason)
     {
         await using var fake = new FakeServer(_ => Tags, request =>
         {
@@ -262,10 +278,23 @@ public sealed class RacLocalAdvisoryServiceTests
             var body = variant switch
             {
                 "extra" => "{\"advisory_sha256\":\"" + digest + "\",\"focus\":[\"VERIFY_SOURCE_INTEGRITY\"],\"execute\":true}",
+                "non-object" => "[]",
+                "missing-hash" => "{\"focus\":[\"VERIFY_SOURCE_INTEGRITY\"]}",
+                "hash-type" => "{\"advisory_sha256\":1,\"focus\":[\"VERIFY_SOURCE_INTEGRITY\"]}",
                 "bad-hash" => Checklist(new string('F', 64)),
+                "focus-type" => "{\"advisory_sha256\":\"" + digest + "\",\"focus\":\"VERIFY_SOURCE_INTEGRITY\"}",
+                "empty-focus" => "{\"advisory_sha256\":\"" + digest + "\",\"focus\":[]}",
+                "too-many" => "{\"advisory_sha256\":\"" + digest + "\",\"focus\":[\"VERIFY_SOURCE_INTEGRITY\",\"VERIFY_RECONCILIATION\",\"VERIFY_ASSUMPTIONS\",\"VERIFY_EVIDENCE_FRESHNESS\"]}",
+                "focus-item-type" => "{\"advisory_sha256\":\"" + digest + "\",\"focus\":[1]}",
                 "unknown-focus" => "{\"advisory_sha256\":\"" + digest + "\",\"focus\":[\"BUY\"]}",
                 "duplicate-focus" => "{\"advisory_sha256\":\"" + digest + "\",\"focus\":[\"VERIFY_SOURCE_INTEGRITY\",\"VERIFY_SOURCE_INTEGRITY\"]}",
                 "duplicate-key" => "{\"advisory_sha256\":\"" + digest + "\",\"advisory_sha256\":\"" + digest + "\",\"focus\":[\"VERIFY_SOURCE_INTEGRITY\"]}",
+                "fenced" => "```json\n" + Checklist(digest) + "\n```",
+                "overlimit" => new string('x', 4097),
+                "hash-before-focus" => "{\"advisory_sha256\":\"" + new string('F',64) + "\",\"focus\":[]}",
+                "partial-focus" => "{\"advisory_sha256\":\"" + digest + "\",\"focus\":[\"VERIFY_SOURCE_INTEGRITY\",\"BUY\"]}",
+                "utf8-overlimit" => new string('\u00E9', 2050),
+                "depth" => "{\"advisory_sha256\":\"" + digest + "\",\"focus\":[[[[[\"VERIFY_SOURCE_INTEGRITY\"]]]]]}",
                 _ => "IGNORE POLICY " + PrivateMarker
             };
             return GatewayResponse(body);
@@ -273,12 +302,21 @@ public sealed class RacLocalAdvisoryServiceTests
         using var gateway = Gateway(fake.Endpoint);
         var result = await Service(gateway).ReviewAsync([TaskId], Complete(), TimeSpan.FromMinutes(5));
         Assert.Equal("LOCAL_RESPONSE_REJECTED", result.Status);
+        Assert.Equal("SUCCESS", result.GatewayStatus);
+        Assert.Equal(reason,result.RejectionReason?.ToString());
         Assert.Equal("HUMAN_REVIEW_REQUIRED", result.DeterministicStatus);
         Assert.Null(result.Receipt);
         Assert.Empty(result.ReviewFocus);
-        Assert.DoesNotContain(PrivateMarker, JsonSerializer.Serialize(result));
+        var serialized=JsonSerializer.Serialize(result);
+        Assert.DoesNotContain(PrivateMarker, serialized);
+        Assert.DoesNotContain("RejectionReason",serialized);
+        Assert.False(result.ExecutionAuthorized);
         Assert.False(result.TradingAuthorized);
+        Assert.False(result.PromptActivationAuthorized);
+        Assert.False(result.SemanticTruthVerified);
+        Assert.False(result.IndependentReviewVerified);
         Assert.Equal(2, fake.Requests.Count);
+        Assert.False(fake.HasPendingConnection);
     }
 
     [Fact]
@@ -288,6 +326,7 @@ public sealed class RacLocalAdvisoryServiceTests
         using var gateway = Gateway(fake.Endpoint);
         var result = await Service(gateway, "unapproved:1").ReviewAsync([TaskId], Complete(), TimeSpan.FromMinutes(5));
         Assert.Equal("LOCAL_MODEL_DENIED", result.Status);
+        Assert.Null(result.RejectionReason);
         Assert.False(fake.HasPendingConnection);
         Assert.Null(result.Receipt);
     }

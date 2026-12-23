@@ -61,6 +61,8 @@ try
     {
         if (answer.Receipt is not null || answer.ReviewFocus.Count != 0)
             throw new InvalidOperationException("Rejected checklist exposed partial receipt or content.");
+        if (answer.Status == "LOCAL_RESPONSE_REJECTED" && answer.RejectionReason is { } reason)
+            Console.WriteLine($"REJECTION_REASON={reason}");
         Console.WriteLine("NO_ACCEPTED_CHECKLIST; no retry, no warm-up, no authority.");
         return 3;
     }

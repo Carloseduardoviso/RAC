@@ -212,6 +212,7 @@ public sealed class RacAnaLocalChecklistHttpTests
             Assert.Equal("LOCAL_RESPONSE_REJECTED", json.RootElement.GetProperty("status").GetString());
             Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("receipt").ValueKind);
             Assert.DoesNotContain("execute", raw, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("rejectionReason", raw, StringComparison.OrdinalIgnoreCase);
         }
         Assert.Equal(3, fake.RequestCount);
         Assert.Equal(0, api.Database.Calls);

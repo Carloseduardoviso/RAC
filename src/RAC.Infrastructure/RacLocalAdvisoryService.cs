@@ -24,6 +24,13 @@ public sealed class RacLocalAdvisoryService
     public sealed record LocalReceipt(RacPromptClaimReview.Manifest Manifest, string ManifestSha256,
         string ResponseSha256, DateTimeOffset ProducedUtc, string ModelTag, int PromptTokens, int OutputTokens);
 
+    // Closed local diagnostic only; never includes response values or model text.
+    public enum ResponseRejectionReason
+    {
+        GatewayContract, ResponseLimit, MalformedJson, ObjectShape, DuplicateProperty,
+        HashShape, HashMismatch, FocusShape, FocusCode, DuplicateFocus
+    }
+
     public sealed record Result(string Status, string DeterministicStatus, string AdvisorySha256,
         IReadOnlyList<string> ReviewFocus, LocalReceipt? Receipt, string? GatewayStatus)
     {
@@ -33,6 +40,8 @@ public sealed class RacLocalAdvisoryService
         public bool SemanticTruthVerified => false;
         public bool IndependentReviewVerified => false;
         public int ExternalTokens => 0;
+        [System.Text.Json.Serialization.JsonIgnore]
+        public ResponseRejectionReason? RejectionReason { get; internal init; }
     }
 
     public RacLocalAdvisoryService(RacLocalOllamaGateway gateway, string model, TimeProvider? clock = null)
@@ -85,8 +94,9 @@ public sealed class RacLocalAdvisoryService
         var reviews = RacAnaEvidenceBatch.Review(ids, scoped, frozen, maxAge);
         var advisory = RacAnaAdvisory.Summarize(reviews);
         var advisoryHash = RacAnaAdvisoryFingerprint.Compute(advisory);
-        Result Deny(string status, string? gatewayStatus = null) =>
-            new(status, advisory.Status, advisoryHash, [], null, gatewayStatus);
+        Result Deny(string status, string? gatewayStatus = null, ResponseRejectionReason? rejectionReason = null) =>
+            new(status, advisory.Status, advisoryHash, [], null, gatewayStatus)
+            { RejectionReason = rejectionReason };
 
         // The existing deterministic decision always wins. A complete-looking plain-text
         // report is not enough for local checklist generation: require typed envelopes
@@ -132,8 +142,11 @@ public sealed class RacLocalAdvisoryService
 
         if (completion.Model != model || completion.ModelDigest != modelDigest ||
             completion.PromptTokens is null || completion.OutputTokens is null ||
-            completion.Text is null || !TryChecklist(completion.Text, advisoryHash, out var checklist))
-            return Deny("LOCAL_RESPONSE_REJECTED", completion.Status);
+            completion.Text is null)
+            return Deny("LOCAL_RESPONSE_REJECTED", completion.Status, ResponseRejectionReason.GatewayContract);
+        var rejection = ChecklistRejection(completion.Text, advisoryHash, out var checklist);
+        if (rejection is not null)
+            return Deny("LOCAL_RESPONSE_REJECTED", completion.Status, rejection);
 
         // Retain only manifest-bound receipt hashes and allowlisted checklist codes.
         // A checklist is not a claim inventory or independent review; do not call
@@ -167,32 +180,46 @@ public sealed class RacLocalAdvisoryService
         return true;
     }
 
-    private static bool TryChecklist(string response, string advisoryHash, out IReadOnlyList<string> checklist)
+    // A rejection category classifies only the first failing original rule.
+    // Never expose parsed values, key names, exception details or partial codes.
+    private static ResponseRejectionReason? ChecklistRejection(string response, string advisoryHash,
+        out IReadOnlyList<string> checklist)
     {
         checklist = [];
         if (response.Length > 4096 || Encoding.UTF8.GetByteCount(response) > 4096)
-            return false;
+            return ResponseRejectionReason.ResponseLimit;
         try
         {
             using var document = JsonDocument.Parse(response, new JsonDocumentOptions { MaxDepth = 4 });
             var root = document.RootElement;
-            if (!UniqueObject(root) || root.EnumerateObject().Count() != 2 ||
-                !root.TryGetProperty("advisory_sha256", out var hash) || hash.ValueKind != JsonValueKind.String ||
-                hash.GetString() != advisoryHash || !root.TryGetProperty("focus", out var focus) ||
-                focus.ValueKind != JsonValueKind.Array || focus.GetArrayLength() is < 1 or > 3)
-                return false;
+            if (root.ValueKind != JsonValueKind.Object)
+                return ResponseRejectionReason.ObjectShape;
+            if (!UniqueObject(root))
+                return ResponseRejectionReason.DuplicateProperty;
+            if (root.EnumerateObject().Count() != 2 || !root.TryGetProperty("advisory_sha256", out var hash))
+                return ResponseRejectionReason.ObjectShape;
+            if (hash.ValueKind != JsonValueKind.String)
+                return ResponseRejectionReason.HashShape;
+            if (hash.GetString() != advisoryHash)
+                return ResponseRejectionReason.HashMismatch;
+            if (!root.TryGetProperty("focus", out var focus))
+                return ResponseRejectionReason.ObjectShape;
+            if (focus.ValueKind != JsonValueKind.Array || focus.GetArrayLength() is < 1 or > 3)
+                return ResponseRejectionReason.FocusShape;
             var codes = new List<string>();
             foreach (var item in focus.EnumerateArray())
             {
                 if (item.ValueKind != JsonValueKind.String || item.GetString() is not { } code ||
-                    !AllowedFocus.Contains(code) || codes.Contains(code, StringComparer.Ordinal))
-                    return false;
+                    !AllowedFocus.Contains(code))
+                    return ResponseRejectionReason.FocusCode;
+                if (codes.Contains(code, StringComparer.Ordinal))
+                    return ResponseRejectionReason.DuplicateFocus;
                 codes.Add(code);
             }
             checklist = Array.AsReadOnly(codes.ToArray());
-            return true;
+            return null;
         }
-        catch (JsonException) { return false; }
+        catch (JsonException) { return ResponseRejectionReason.MalformedJson; }
     }
 
     private static bool UniqueObject(JsonElement element) => element.ValueKind == JsonValueKind.Object &&
