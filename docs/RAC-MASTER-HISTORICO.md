@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 367; registros extraidos: 4222.
+Documentos: 368; registros extraidos: 4223.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2181,6 +2181,10 @@ Documentos: 367; registros extraidos: 4222.
 - L11: ## Resultado da execucao autorizada
 - L14: - Execucao efetiva unica, CPU12/23%, RAM11,17GiB, container 8b9f33..., limites/isolamento verificados, UID e loopback-only, teste TEST-NET de conexao recusada. Falha offline_pip_exit_1, exit1, OOM=false, 4,19s. FixtureStarted=True Cleanup=True; container removido, nenhum Graphify extract executado. Nenhum log raw/PII, acesso ao RAC ou instalacao host. Consentimento da execucao consumido; 15.02 nao homologada.
 - L16: - Diagnostico novo separado, hash F4E814957380FDBC139C1E8D6A932EDA3A4BEFFE0D9C2431AE7E846946B5FECE: usar TMPDIR/TMP/TEMP em /work/pip-tmp dentro do mesmo tmpfs256MiB, sem ampliar RAM; medir espaco/permissoes e categorizar NO_SPACE/PERMISSION/HASH/WHEEL_COMPAT/RESOLUTION/UNKNOWN/TIMEOUT/LOG_BOUND sem log raw. Parse AST e 6/6 fixtures classificadoras aprovados em seco, sem pip/container. Nova execucao requer autorizacao explicita e janela exclusiva. Graphify operacional e fontes autenticadas Brain pendentes.
+
+## [docs/ETAPA-15-GRAPHIFY-REENSAIO-OFFLINE.md](../docs/ETAPA-15-GRAPHIFY-REENSAIO-OFFLINE.md)
+
+- L1: # 15.02 - Graphify corrigido: reensaio offline
 
 ## [docs/ETAPA-15-INDICE-TECNICO-PROJETOS.md](../docs/ETAPA-15-INDICE-TECNICO-PROJETOS.md)
 
