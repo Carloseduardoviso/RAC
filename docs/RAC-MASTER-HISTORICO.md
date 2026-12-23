@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 316; registros extraidos: 3876.
+Documentos: 318; registros extraidos: 3891.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1662,6 +1662,16 @@ Documentos: 316; registros extraidos: 3876.
 - L31: - [ ] 13.25 Ativação progressiva de modelos homologados, substituição controlada, monitoramento de drift, rollback e aprovação humana; nenhuma autorização de ordens REAL/TESTNET concedida.
 - L33: ## Critérios de aceite
 
+## [docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md](../docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md)
+
+- L1: # Etapa 13 - Smoke opt-in do modelo local existente
+- L5: ## Protocolo (preparado, nao executado)
+- L8: - Sem argumentos (ou argumentos desconhecidos): exit 2, sem conexao. --verify-gates: tres cenarios sintéticos bloqueados, teste com listener sentinela em porta efemera loopback, verifica zero socket. --run-synthetic-local --confirm-pinned-model: repete gate e autoriza uma unica inferencia consultiva com fixture sintetica identica a API. O gateway confere /tags, usa limite fixo 10s/1024 ctx/128 output, nenhum fallback/retry/aquecimento; resposta e descartada apos extrair checklist/recibo validado. Saida apenas status, duracao, contagens, digests; nenhum prompt bruto, dados do usuario ou credencial.
+- L10: - Build offline usando apenas cache local de pacotes, -m:2. Rodar default off e verify-gates antes da unica execucao live. Exit 0 somente checklist valido (live) ou gates negativos OK (verify); exit 2 disabled; exit 3 rejeicao/indisponibilidade/cancelamento sem checklist; exit 1 violacao de contrato. Recebimento timeout/rejeicao e evidencias de falha fechada, nao homologacao de inferencia.
+- L11: - Nenhuma verificacao real de owner/session/API/Web, verdade semantica, custodia independente ou autorizacao financeira.
+- L15: ## Resultado efetivo - 22/12/2026 22:10 (UTC-04)
+- L21: - Evidencia: log local stage13-ollama-local-smoke-20261222.log. O timeout comprova falha fechada, NAO adequacao do modelo, isolamento permanente de rede ou homologacao integral. Proximo gate: avaliar modelo local compativel com recursos e orcamento existente, com aprovacao de download/instalacao se necessario; repetir apenas em ensaio novo explicitamente autorizado.
+
 ## [docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md](../docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md)
 
 - L1: # Etapa 14.11 - Exposicao cambial de caixa liquidado (incremento isolado)
@@ -1732,6 +1742,17 @@ Documentos: 316; registros extraidos: 3876.
 - L13: - Guard CPU RED 8/40%, GREEN 47/40%, Homologation 42/46%; RAM livre >9GB. Logs locais RAC-Stage14-Web-RED.log, RAC-Stage14-Web-DOM-GREEN.log, RAC-Stage14-Web-Proxy-RED.log, RAC-Stage14-Web-GREEN.log, RAC-Stage14-Web-REGRESSION.log, RAC-Stage14-Web-FINAL.log.
 - L14: - DOM VM confirma carga apenas sessao owner, nenhuma consulta real, submit JSON SYNTHETIC_PAPER, CSRF/no-store, entradas validas e negativas de stress, USD opcional, status/flags/identidades rigorosos, erro/malformed/outage e stale-response sem resultado. Proxy Web processo real + HTTP backend ficticio loopback confirma cookie isolado, POST literal e bloqueio de query/case/escape/GET/PUT/DELETE, CSRF/JSON e corpo >16KiB declarado ou chunked sem forwarding. API real foi validada na Etapa14 anterior, nao executada nesta frente; fixtures DOM/HTTP nao sao homologacao integrada ou revisao visual do browser.
 - L15: - Program Web alteracao localizada (post literal e buffer dedicado de simulacao), index/app apenas link autorizado; nenhum outro proxy, API, banco, worker, credencial, risco ou ambiente operacional modificado. Integracao com alteracoes paralelas de Program/nav precisa preservar ambas e rerodar regressao. Nenhum push/deploy ou chamada externa. Metas persistentes, multi-meta UI, dados autorizados e homologacao continuam pendentes.
+
+## [docs/ETAPA-15-GRAFO-API-OWNER.md](../docs/ETAPA-15-GRAFO-API-OWNER.md)
+
+- L1: # Etapa 15.16/22/25 - API de consulta de grafo owner-only
+- L5: ## Incremento tecnico
+- L14: ## Evidencia de implementacao e revisao
+- L16: - RED Release -m:2: restore local e build aprovados, 6/6 testes HTTP falharam como esperado com endpoint ainda inexistente (404), DOTNET_EXIT=1, 34,9464s. Guard CPU 34%/17%, RAM acima de 9GB.
+- L17: - GREEN Release -m:2: 6 aprovados, 0 reprovados, 0 ignorados, DOTNET_EXIT=0, 36,1790s. Guard CPU 26%/20%, RAM acima de 9GB. Fixture SQL GUID LocalDB e HTTP loopback, classe executada isoladamente.
+- L18: - Regressoes em cinco comandos separados --no-build --no-restore -m:2, serializados: RacOrganizationDepartmentHttpTests, RacOrganizationSuccessionPreviewHttpTests, RacAuthorizationFallbackHttpTests, RacLogoutSessionHttpTests e RacPasswordSessionHttpTests. 5/5 aprovados, exit0 cada, sem recompilar. Guard 20%/20%, RAM acima de 9GB. Consulta filtrada do LocalDB somente pelo prefixo de teste confirmou BRAIN_HTTP_DISPOSABLE_DATABASES_REMAINING=0. Logs RAC-stage15-graph-api-red.log, RAC-stage15-graph-api-green.log e RAC-stage15-graph-api-regression.log no TEMP local; parametros EF aparecem mascarados, testes usam identidade e senha exclusivamente sinteticas.
+- L19: - Evidencias HTTP: anonimo 401, operador/revisor 403, owner 200 com DTO allowlist e todos flags false; query nao canonica/alias/duplicacao/extra/overflow de limite 400; escopo desconhecido/inativo 403 e excesso de membros 503 sem truncar. Schema anterior e retirada sintetica de tabela apos migration 503 vazio; SQL fault durante validacao de cookie tambem 503 vazio. Sessao revogada/expirada/role alterado 401. Respostas da rota nesses cenarios no-store. Rotas adjacentes de departamentos e auth/me preservam status; regressao de autorizacao fallback/logout/password/succession aprovada. Fixture prova nenhum pedido financeiro ou mudanca de atribuicao.
+- L20: - Revisao de seguranca: middleware apenas para metadata de endpoint selecionada, antes de autenticacao, fixa no-store on-starting inclusive challenge/forbid, retorna 503 generico apenas se resposta ainda nao iniciou e caller nao cancelou; OperationCanceledException nao capturada (inspecao de codigo). Handler RawTarget canonico e limitado, recusa corpo GET, DTO sem reasons livre, usa reader existente e revalidacao owner/session em SQL. Facade individual, sem exposicao de outros internals. Nenhum acesso a memoria privada, nenhum registro DI/worker, nova permissao, schema, grant, credencial, execucao ou operacao real. Integracao em codigo somente; nenhum deploy, Graphify, UI, memoria persistente ou homologacao operacional.
 
 ## [docs/ETAPA-15-GRAFO-REGISTRO-ISOLADO.md](../docs/ETAPA-15-GRAFO-REGISTRO-ISOLADO.md)
 
