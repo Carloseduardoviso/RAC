@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 321; registros extraidos: 3929.
+Documentos: 322; registros extraidos: 3939.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1227,6 +1227,19 @@ Documentos: 321; registros extraidos: 3929.
 - L19: - Homologacao efetiva no banco principal: Ana/Rebeca/Carlos ainda REGISTERED, credenciais nao emitidas e Testnet desligada antes da publicacao.
 - L23: ## Publicacao e verificacao no host principal
 - L29: - Validacao via sessao administrativa real no navegador e homologacao operacional de ativacao temporaria continuam pendentes.
+
+## [docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md](../docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md)
+
+- L1: # RAC University - painel de curriculo individual (08.16.06 e 16.03)
+- L5: ## Fronteiras
+- L8: - DTO exatamente vinculado ao ID solicitado, estado, funcao, digest canonical RAC:TRAINING_PLAN:V1 e modulos V1 de ordem e vocabulario definidos. O proxy verifica o digest recalculado para o plano declarado, nao autenticidade de treinamento ou evidencia. O contrato explicito de modulos e flags por V1 fail-closed exige atualizacao coordenada em caso de mudanca da politica. Competencia desconhecida so pode retornar EXECUTOR_HOMOLOGATION_REQUIRED sem modulos. Nenhuma declaracao, memoria privada, credencial ou metadado de outro membro. Flags trainingVerified, certificationAuthorized, activationAuthorized, tradingAuthorized sempre falsas.
+- L10: - Layout responsivo em CSS, controle por teclado/outline, skip link, labels, 44px, status aria-live, overflow wrap. DOM sintético automatizado e HTTP fixture; nao afirmar teste de navegador/dispositivo real quando nao executado.
+- L12: ## Evidencia
+- L13: - RED: restore somente cache local e Web Release build aprovados (exit 0, sem erros/avisos). 7/7 testes Node falharam pelo script ausente (6 DOM) e literal HTTP retornando 404 em vez de 200 (fixture proxy); NODE_EXIT=1, duracao total 976,96 ms, CPU 19/14%, RAM 10,23/10,27 GiB. stage08-16-university-web-red-20261222.log.
+- L14: - GREEN: Web Release, Debug e Homologation build exit 0, zero avisos/erros. 7/7 aprovados, zero falhas/ignorados, NODE_EXIT=0, 16.4479 s; CPU 8/9%, RAM 10,43/10,46 GiB. stage08-16-university-web-green-20261222.log. HTTP fixture sintetico comprova cookie unico e escopo, status sem body privado, DTO e hash consistentes, rejeicoes variadas, limite 8 KiB, atraso superior ao budget e cancelamento real a montante, resposta da pagina. DOM comprova revalidacao, negativa anonima/operador, consulta canonica, pendentes sem modulos, resposta adulterada rejeitada, invalidacao em mudanca/pagehide e timeout.
+- L15: - Regressao adjacente: 41/41 aprovados, zero falhas/ignorados, NODE_EXIT=0, 87,2229 s, CPU 11/22%, RAM 10,45/10,41 GiB. 11 arquivos Node selecionados (Brain proxy/DOM, Department, Succession, Checklist, Broker, Catalog, Paper, Patrimonial, Scientific). stage08-16-university-web-regression-20261222.log. Bateria nao representa todos os proxies do repositorio.
+- L16: - Revisao de contrato encontrou restricao adicional incorreta: TrainingPolicy admite funcao composta por A-Z, 0-9 e _ em qualquer posicao; o proxy/UI inicialmente exigiam letra inicial. RED adicional com funcao 2027_NEW_LEADER (desconhecida, pendente e sem modulos): 5 passaram, 2 falharam, proxy 503 em vez de 200 e DOM nao exibiu estado pendente; NODE_EXIT=1. Corrigidas somente as expressoes de funcao para reproduzir a sintaxe da API, sem relaxar status, modulos canonicos, hash ou flags. GREEN final 7/7, 0 falhas/ign, NODE_EXIT=0, 16,5025 s; Release/Debug/Homologation todos exit0 e zero avisos/erros, CPU12/15%, RAM10,95/10,95 GiB. Logs stage08-16-university-web-role-red-20261222.log e stage08-16-university-web-role-green-20261222.log. 48 testes distintos (7 novos + 41 regressoes); nao somar repeticoes nem alegar suite total.
+- L18: ## Pendencias reais
 
 ## [docs/ETAPA-08-17-HOMOLOGACAO-AGENTES.md](../docs/ETAPA-08-17-HOMOLOGACAO-AGENTES.md)
 
