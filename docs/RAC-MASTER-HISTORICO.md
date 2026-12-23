@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 358; registros extraidos: 4181.
+Documentos: 358; registros extraidos: 4182.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2215,6 +2215,7 @@ Documentos: 358; registros extraidos: 4181.
 - L61: ## Testes TDD preparados
 - L71: ## Evidencia tecnica do incremento
 - L94: ## Revisao adicional de isolamento e limpeza LocalDB
+- L114: ## Regressao apos integracao na main
 
 ## [docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md](../docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md)
 

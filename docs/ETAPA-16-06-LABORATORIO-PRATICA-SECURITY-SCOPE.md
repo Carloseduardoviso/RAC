@@ -111,3 +111,6 @@ aprovados; corrigida conversao no assert. GREEN final 39/39
 regressoes V1, comunicacao e arquitetura. Confirmados zero
 bancos de laboratorio restantes no master LocalDB.
 Nao executados novamente CLI operacional/modelo ou dados reais.
+## Regressao apos integracao na main
+
+Commits isolados 111e653 e c9a76a7 integrados com patch equivalente d265536 e 546534f; cronograma a1a996f. Regressao do checkout principal PID9648, Release, 103/103 aprovados, zero falhas/ignorados, 11 s de testes, DOTNET_EXIT=0. Filtros LabSecurityScope, V1, comunicacao, arquitetura e gateway/advisory local; log stage-main-security-lab-20261223.log. Dois avisos de outros testes preexistentes. Nenhuma nova chamada ao modelo ou execucao de agentes operacionais. O laboratorio e sintetico, nao certificacao nem revisao humana independente.
