@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 347; registros extraidos: 4077.
+Documentos: 348; registros extraidos: 4097.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -230,6 +230,8 @@ Documentos: 347; registros extraidos: 4077.
 - L339: - Processo 25344, exit 0: 31 testes aprovados, zero falhas e zero ignorados, 31 s de testes (RacRecoveryObjectiveAssessmentTests, RacBackupMonitorTests, RacBackupPreflightTests). Compilacao aprovada com dois avisos em testes de outras etapas. Evidencia de regressao isolada, sem homologacao operacional de RTO/RPO, custodia ou sessao autenticada.
 - L341: ## Regressao de checkpoint e autenticacao - 2026-12-23
 - L342: - Processo 27812, exit 0: nove testes aprovados, zero falhas e zero ignorados, 12 s de testes (RacCheckpointRecoveryDrillSqlTests, AuthenticationModelTests, RacDataProtectionTests). Nao comprova sessao operacional apos reinicio nem RTO integral.
+- L344: ## Regressao HTTP de sessoes - 2026-12-23
+- L345: - Processo 17860, exit 0: tres testes aprovados, zero falhas e zero ignorados, 15 s (RacLogoutSessionHttpTests, RacPasswordSessionHttpTests, RacAuthorizationFallbackHttpTests). Evidencia isolada, sem homologacao de sessao operacional apos cutover.
 
 ## [docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md](../docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md)
 
@@ -253,6 +255,27 @@ Documentos: 347; registros extraidos: 4077.
 - L12: ## Evidencia reproduzida
 - L15: - GREEN Release, dotnet test -m:2, processos 13040 e log stage02-objectives-green-20261222.log: 24 aprovados, 0 falhas, 0 ignorados; 47,3292 s suite, exit 0. Inclui 13 casos unitarios de limites e falhas de integridade/seguranca, teste novo SQL e dez regressoes de recuperacao existentes.
 - L19: ## Limites e pendencias
+
+## [docs/ETAPA-02-17-RECUPERACAO-COMPOSICAO-ISOLADA.md](../docs/ETAPA-02-17-RECUPERACAO-COMPOSICAO-ISOLADA.md)
+
+- L1: # Etapa 02.17 - Protocolo de recuperacao da composicao isolada
+- L5: ## Inventario observado
+- L8: - Worker nao e imagem/projeto separado: Rac.Api.Services.RacWorker e RacPaperMonitoringWorker sao AddHostedService da API. RacWorker chama Tick a cada 2s, mas pausado retorna sem gravar; nao existe heartbeat observavel desse tick na imagem. Monitor PAPER independente chama ObserveAsync no startup e a cada 60s, mesmo com conta pausada, gravando PaperMonitorSamples; esse e o criterio observavel de worker.
+- L9: - As imagens API/Web sao anteriores ao HEAD, portanto a prova sera apenas dessas versoes e nao da versao HEAD. Schema gerado exclusivamente pelo commit API 30d8e9ab0c19d1fde29be2692b26fd3c9d674b00, pois a API recusa migrations pendentes; nao usar schema de HEAD nem copiar banco real.
+- L12: ## Schema e guards validados
+- L18: ## Protocolo da janela exclusiva (pendente)
+- L20: 1. Runner cria rede GUID interna, SQL volume proprio e identidades sinteticas (segredo apenas processo/artefatos temporarios). Schema revisado por SQLCMD dentro do container SQL descartavel; perfil antigo runtime limitado, sem DDL, segredo nunca de ambiente real; TrustServerCertificate=true apenas aqui (nao prova TLS/custodia).
+- L21: 2. API/Web com endpoint SQL interno, flags/estado operacao false. Verificar /api/health da API e Web proxy; conta PAPER pausada, zero fills/posicoes/TestnetOrders, monitor sample real persistido e checkpoint simulacao tick0 com SHA do StateJson.
+- L22: 3. Criar marcador sintético comprometido 1, backup CHECKSUM/VERIFYONLY, SHA do backup; marcador comprometido 2 depois do backup. Comecar Stopwatch monotonic antes de remover somente tres containers do ensaio primario. Restaurar em novo SQL volume, VERIFYONLY + RESTORE CHECKSUM; marker 1 restaurado, marker 2 ausente, checkpoint de simulacao igual. Remapear identidade sintetica, iniciar API e Web da mesma imagem, confirmar flags false por health e query. Aguardar novo PaperMonitorSample ID maior que baseline preservado, pausado; confirmar zero ordens/posicoes/fills e checkpoint intacto.
+- L23: 4. RPO local do intervalo entre marcadores comprometidos (horarios UTC do proprio SQL), nao estimativa global/perda de host. RTO monotonic da simulacao de perda ate SQL restore + identidade + API + Web + sample worker (reportar cada subtempo); Worker principal tick NAO comprovado. Limpeza e guarda de evidencias sem segredos; nenhuma alteracao operacional nova. Nao alegar homologacao total nem custodia independente.
+- L29: ## Primeira tentativa e correcao de transporte
+- L35: ## Segunda tentativa e schema corrigido offline
+- L43: ## Terceira tentativa autorizada e limite da evidencia
+- L49: ## Diagnostico LocalDB descartavel (sem quarta composicao)
+- L55: ## Diagnostico .NET e validacao completa do schema em LocalDB
+- L65: ## Quarta tentativa autorizada (schema validado LocalDB)
+- L71: ## Diagnostico causal das opcoes de sessao e novo schema pinado
+- L79: ## Quinta tentativa - recuperacao tecnica da composicao comprovada
 
 ## [docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md](../docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md)
 
