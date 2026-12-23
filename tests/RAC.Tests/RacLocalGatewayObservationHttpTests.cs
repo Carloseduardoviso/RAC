@@ -20,7 +20,7 @@ namespace RAC.Tests;
 // Uses the existing serial meter collection, so each synthetic host owns its
 // measurement window and cannot accidentally observe a different test's calls.
 [Collection("Stage13GatewayObservation")]
-public sealed class RacLocalGatewayObservationHttpTests
+public sealed partial class RacLocalGatewayObservationHttpTests
 {
     private const string Path = "/api/ana/local-gateway/diagnostic-metrics";
     private const string Enabled = "Specialists:AnaAdvisory:LocalGatewayObservationEnabled";
