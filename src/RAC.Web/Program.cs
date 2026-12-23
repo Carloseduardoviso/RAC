@@ -34,6 +34,7 @@ app.UseStaticFiles();
 RacLocalChecklistWebProxy.Map(app);
 RacBrainDepartmentGraphWebProxy.Map(app);
 RacBrainDepartmentGraphReceiptWebProxy.Map(app);
+RacBrainLessonReferenceNominationWebProxy.Map(app);
 RacUniversityCurriculumWebProxy.Map(app);
 
 var getRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

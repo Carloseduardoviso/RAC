@@ -9,6 +9,7 @@ let authorized=false,busy=false,generation=0,pending=null,expiryTimer=null,snaps
 
 function notice(message){$('notice').textContent=message}
 function updateControls(){
+    const nominationLink=$('nominationLink');if(nominationLink)nominationLink.hidden=!authorized;
     $('consult').disabled=!authorized||busy;
     $('compareReceipt').disabled=!authorized||busy;
     $('departmentId').disabled=!authorized;

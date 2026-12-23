@@ -81,7 +81,7 @@ internal static class RacBrainDepartmentGraphReceiptWebProxy
 
     // Cookie names are case-sensitive. Reject duplicate or ambiguous spellings
     // rather than silently choosing one. Never copy caller Cookie headers whole.
-    private static bool TrySession(HttpRequest request,out string session)
+    internal static bool TrySession(HttpRequest request,out string session)
     {
         session="";
         foreach(var header in request.Headers.Cookie)

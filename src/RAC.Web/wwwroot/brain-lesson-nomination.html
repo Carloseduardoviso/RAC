@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC Brain | Indicação de referência</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
+*{box-sizing:border-box}body{max-width:960px;margin:auto;padding:clamp(12px,4vw,24px)}
+a{color:#9dd5ff}a,button{min-height:44px;display:inline-flex;align-items:center}
+a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-180%);background:#101827;padding:10px}.skip:focus{transform:none}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header>*{min-width:0;overflow-wrap:anywhere}
+.panel{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;overflow-wrap:anywhere}
+.controls,dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:end}
+label{display:block;margin-bottom:6px}
+input,button{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;color:#edf2f8;font:inherit;min-height:44px}
+input:not([type=checkbox]){background:#111e2d;width:100%;min-width:0}button{background:#195f96;cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}
+dl>div{min-width:0;background:#111e2d;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
+.ack{display:flex;align-items:center;gap:10px;margin:16px 0}.ack input{width:24px;min-height:44px;flex-shrink:0}
+.warning{color:#ffd18b}[hidden]{display:none!important}
+</style></head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><div><h1>RAC Brain | Indicar referência para revisão de lição</h1>
+<p>Indicação explícita do proprietário. Não é aprovação de lição.</p></div><a href="/brain-department-graph.html">Voltar ao Brain</a></header>
+<main id="main" tabindex="-1"><section class="panel">
+<h2>Selecionar referência já revisada</h2>
+<p class="warning">O registro é somente uma indicação para revisão posterior, sem validação científica, sem compartilhamento de conteúdo e sem autorização de execução ou negociação.</p>
+<p>Copie manualmente o ID da decisão humana e o digest do pacote aceito para revisão posterior no histórico da revisão científica. Não copie conteúdo da fonte, justificativas ou dados privados.</p>
+<a id="reviewLink" href="/scientific-review.html" hidden>Abrir revisão científica</a>
+<div class="controls">
+<div><label for="decisionId">ID da decisão (UUID minúsculo)</label><input id="decisionId" maxlength="36" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="packetDigest">SHA-256 do pacote (64 caracteres maiúsculos)</label><input id="packetDigest" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<button id="preview" type="button" disabled>Consultar referência</button></div>
+<p id="notice" role="status" aria-live="polite" aria-atomic="true">Verificando sessão...</p></section>
+<section class="panel" id="summary" hidden><h2>Prévia e situação</h2>
+<dl><div><dt>Situação</dt><dd id="nominationStatus"></dd></div><div><dt>Digest dos metadados (não do conteúdo)</dt><dd id="metadataDigest"></dd></div><div><dt>Indicação registrada (UTC)</dt><dd id="nominatedUtc"></dd></div></dl>
+<label class="ack" for="ack"><input id="ack" type="checkbox" disabled>Confirmo a indicação desta referência somente para revisão posterior. Não autorizo compartilhamento, validação de lição ou execução.</label>
+<button id="nominate" type="button" disabled>Registrar indicação</button>
+<p>Se o registro não for confirmado, consulte novamente antes de repetir. O digest da prévia não comprova a autenticidade do conteúdo.</p>
+</section></main><script src="/brain-lesson-nomination.js" defer></script></body></html>

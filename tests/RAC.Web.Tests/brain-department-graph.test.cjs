@@ -25,7 +25,7 @@ function element(tag='div'){
 }
 function harness(queue){
     assert.ok(fs.existsSync(page),'consultive Brain Web script is missing');
-    const ids=['departmentId','memberLimit','consult','notice','summary','department','snapshotDigest','nodeCount','relationCount','members','provenance','memberFilter','compareReceipt','receiptSummary','receiptScope','receiptStatus','receiptCurrent','receiptPrevious'];
+    const ids=['departmentId','memberLimit','consult','notice','summary','department','snapshotDigest','nodeCount','relationCount','members','provenance','memberFilter','compareReceipt','receiptSummary','receiptScope','receiptStatus','receiptCurrent','receiptPrevious','nominationLink'];
     const fields=Object.fromEntries(ids.map(id=>[id,element()]));
     const calls=[],events={},timers=new Map();let timerId=0;
     const context=vm.createContext({document:{getElementById:id=>fields[id],createElement:tag=>element(tag)},
@@ -40,7 +40,7 @@ const input=h=>{h.fields.departmentId.value='research-a';h.fields.memberLimit.va
 const consult=async h=>{input(h);await h.fields.consult.events.click()};
 test('owner graph consultation displays typed metadata and provenance, member filtering local, hidden navigation link',async()=>{
     const h=harness([response(owner),response(owner),response(fixture())]);await h.initial;
-    assert.deepEqual(h.calls.map(c=>c.url),['/api/auth/me']);await consult(h);
+    assert.deepEqual(h.calls.map(c=>c.url),['/api/auth/me']);assert.equal(h.fields.nominationLink.hidden,false);await consult(h);
     assert.deepEqual(h.calls.map(c=>c.url),['/api/auth/me','/api/auth/me',route+'?departmentId=research-a&limit=20']);
     assert.equal(h.fields.summary.hidden,false);assert.match(words(h.fields.members),/agent-daniel/);
     assert.match(words(h.fields.members),/MEMBER_OF/);assert.match(words(h.fields.provenance),/REGISTRY/);
@@ -57,11 +57,11 @@ test('owner graph consultation displays typed metadata and provenance, member fi
 });
 test('anonymous and operators cannot query; invalid inputs clear and do not fetch',async()=>{
     for(const identity of [response({},401),response({role:'Operator',canViewWallet:true}),response({role:'Administrator',canViewWallet:false})]){
-        const h=harness([identity]);await h.initial;await consult(h);assert.equal(h.calls.length,1);cleared(h);
+        const h=harness([identity]);await h.initial;await consult(h);assert.equal(h.calls.length,1);assert.equal(h.fields.nominationLink.hidden,true);cleared(h);
     }
     for(const [id,limit] of [['Research','20'],['research%2Da','20'],['a'.repeat(81),'20'],['research_a','20'],['research-a','0'],['research-a','501'],['research-a','01'],['a&limit=20','20']]){
         const h=harness([response(owner)]);await h.initial;h.fields.departmentId.value=id;h.fields.memberLimit.value=limit;await h.fields.consult.events.click();
-        assert.equal(h.calls.length,1);cleared(h);
+        assert.equal(h.calls.length,1);assert.equal(h.fields.nominationLink.hidden,false);cleared(h);
     }
 });
 test('unknown, cross-scope, malicious or authority-promoting responses fail closed',async()=>{
@@ -76,7 +76,7 @@ test('unknown, cross-scope, malicious or authority-promoting responses fail clos
 });
 test('failed refresh deauthorizes stale data and pagehide aborts pending consultation',async()=>{
     const h=harness([response(owner),response(owner),response(fixture()),response({},401)]);await h.initial;await consult(h);
-    await consult(h);cleared(h);
+    await consult(h);cleared(h);assert.equal(h.fields.nominationLink.hidden,true);
     let complete;const deferred=new Promise(r=>complete=r);
     const p=harness([response(owner),response(owner),()=>deferred,response({},401)]);await p.initial;
     const pending=consult(p);for(let i=0;i<10&&p.calls.length<3;i++)await Promise.resolve();
