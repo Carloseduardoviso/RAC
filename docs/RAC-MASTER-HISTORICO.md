@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 352; registros extraidos: 4130.
+Documentos: 353; registros extraidos: 4135.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1623,6 +1623,14 @@ Documentos: 352; registros extraidos: 4130.
 - L25: - Logs locais stage11-web-red-20261222.log, stage11-web-green-20261222.log, stage11-web-regression-20261222.log. Nenhum banco, API operacional, consulta externa, deploy, grants ou ordem financeira. 11.01/11.19 parciais; schema/ACL/fonte autorizada e homologacao independente pendentes.
 - L27: ## Revisao P2: deadline integral do catalogo
 - L33: - Regressao: Debug e Homologation -m:2 build0; Node suite serial 32/32, zero falhas/skip, 54,75s, exit0. Logs stage11-web-deadline-red.log, stage11-web-deadline-green.log, stage11-web-deadline-regression.log. Testes exclusivamente loopback; nenhuma alteracao operacional.
+
+## [docs/ETAPA-11-02-CVM-DIAGNOSTICO-DUPLICIDADE.md](../docs/ETAPA-11-02-CVM-DIAGNOSTICO-DUPLICIDADE.md)
+
+- L1: # Etapa 11.02/11.07 - subtipo fechado de duplicidade CVM
+- L5: ## Desenho sem novos dados
+- L16: ## TDD offline preparado
+- L20: ## Evidencia offline executada
+- L23: - GREEN: CPU42/37 RAM10541760/10715248 KiB, Release -m:2 serial, 81/82 aprovados (10 novos e 71 regressoes), 1 skip live real por opt-in ausente, zero falhas, exit0, suite3.7718s. Avisos anteriores CS8620 University e xUnit2031 Archive. Log stage11-cvm-duplicate-green.log.
 
 ## [docs/ETAPA-11-02-CVM-DIAGNOSTICO-SEGURO.md](../docs/ETAPA-11-02-CVM-DIAGNOSTICO-SEGURO.md)
 
