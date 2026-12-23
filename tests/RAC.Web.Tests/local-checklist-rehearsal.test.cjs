@@ -8,6 +8,7 @@ const {spawn}=require('node:child_process');
 const {once}=require('node:events');
 
 const route='/api/ana/local-checklist/rehearsal';
+const readiness='/api/ana/local-checklist/readiness';
 const baseUrl='http://127.0.0.1:';
 const flags=['executionAuthorized','tradingAuthorized','promptActivationAuthorized','semanticTruthVerified','independentReviewVerified'];
 const digest='A'.repeat(64);
@@ -69,6 +70,16 @@ async function webFixture(enabled){
   if(mode==='unavailable'){res.writeHead(503,{'Content-Type':'application/json'});res.end('{"error":"PRIVATE_SERVER_DETAIL"}');return}
   if(mode==='non-json'){res.writeHead(200,{'Content-Type':'text/html'});res.end('<b>PRIVATE_PAYLOAD</b>');return}
   if(mode==='oversized'){res.writeHead(200,{'Content-Type':'application/json'});res.write('x'.repeat(17000));res.end();return}
+  if(req.url===readiness){
+   const dto=readinessDto(mode==='busy'?'BUSY':mode==='unverified'?'MODEL_UNVERIFIED':'MODEL_REPORTED_MATCH');
+   if(mode==='unsafe')dto.inferenceVerified=true;
+   if(mode==='unknown')dto.model='https://private.example/model';
+   if(mode==='unexpected')dto.raw='PRIVATE_PAYLOAD';
+   const json=JSON.stringify(dto);
+   res.writeHead(mode==='busy'?429:mode==='unverified'?503:200,{'Content-Type':'application/json','Set-Cookie':'private=spoof'});
+   res.end(mode==='duplicate'?json.slice(0,-1)+',"status":"MODEL_REPORTED_MATCH"}':json);
+   return;
+  }
   const input=JSON.parse(body);
   const dto=upstream(input.scenario);
   if(mode==='unsafe')dto.tradingAuthorized=true;
@@ -350,5 +361,102 @@ test('client abort cancels backend stream without manufacturing a response', {ti
   for(let i=0;i<100&&f.slowClosed()===0;i++)await new Promise(r=>setTimeout(r,30));
   assert.equal(f.slowClosed(),1,'upstream cancellation propagated promptly');
   assert.equal(responseSeen,false,'client abort is not a completed response');
+ }finally{req?.destroy();await f.close()}
+});
+
+function readinessDto(status='MODEL_REPORTED_MATCH'){
+ const match=status==='MODEL_REPORTED_MATCH';
+ return {status,model:match?'qwen2.5-coder:1.5b':null,modelReportedMatch:match,provider:'OLLAMA_LOCAL',
+  externalTokens:0,inferenceVerified:false,licenseVerified:false,serverAttested:false,executionAuthorized:false,tradingAuthorized:false};
+}
+test('readiness literal manual GET validates strict metadata and delegates owner only', {timeout:60000}, async()=>{
+ const f=await webFixture('true');
+ try{
+  const valid=await call(f.base,readiness,'GET',owner);
+  assert.equal(valid.status,200);
+  assert.equal(valid.headers['cache-control'],'no-store');
+  assert.deepEqual(JSON.parse(valid.body),readinessDto());
+  assert.equal(valid.headers['set-cookie'],undefined);
+  assert.equal(f.calls[0].url,readiness);
+  assert.equal(f.calls[0].method,'GET');
+  assert.equal(f.calls[0].headers.cookie,'RAC.Session=owner-fixture');
+  assert.equal(f.calls[0].headers.authorization,undefined);
+  assert.equal(f.calls[0].headers['x-owner-id'],undefined);
+  assert.equal(f.calls[0].headers['x-rac-csrf'],'1');
+  assert.equal(f.calls[0].body,'');
+  const before=f.calls.length;
+  for(const target of [readiness+'?',readiness+'?model=override',readiness+'/',readiness.replace('readiness','%72eadiness')])
+   assert.equal((await call(f.base,target,'GET',owner)).status,404);
+  assert.equal((await call(f.base,readiness,'GET',{'X-RAC-CSRF':'1'})).status,401);
+  assert.equal((await call(f.base,readiness,'GET',{...owner,Cookie:'RAC.Session=owner-fixture; RAC.Session=spoof'})).status,401);
+  assert.equal((await call(f.base,readiness,'GET',{...owner,'X-RAC-CSRF':['1','1']})).status,403);
+  assert.equal((await call(f.base,readiness,'GET',{...owner,'Content-Length':'1'},'x')).status,400);
+  assert.equal(f.calls.length,before);
+  assert.equal((await call(f.base,readiness,'GET',{...owner,Cookie:'RAC.Session=operator-fixture'})).status,403);
+  for(const mode of ['redirect','non-json','oversized','unsafe','unknown','unexpected','duplicate']){
+   f.setMode(mode);const res=await call(f.base,readiness,'GET',owner);
+   assert.equal(res.status,502,mode);assert.equal(res.headers['cache-control'],'no-store');
+   assert.doesNotMatch(res.body,/PRIVATE_|private.example/);assert.equal(res.headers.location,undefined);
+  }
+  for(const [mode,status,code] of [['busy','BUSY',429],['unverified','MODEL_UNVERIFIED',503]]){
+   f.setMode(mode);const res=await call(f.base,readiness,'GET',owner);
+   assert.equal(res.status,code);assert.deepEqual(JSON.parse(res.body),readinessDto(status));
+  }
+  const page=await call(f.base,'/local-checklist-rehearsal.html');
+  assert.match(page.body,/id="localReadinessSubmit"[^>]*disabled/);
+ }finally{await f.close()}
+});
+test('readiness default off prevents upstream request', {timeout:20000}, async()=>{
+ const f=await webFixture();
+ try{
+  const res=await call(f.base,readiness,'GET',owner);
+  assert.equal(res.status,503);assert.equal(res.headers['cache-control'],'no-store');assert.equal(f.calls.length,0);
+ }finally{await f.close()}
+});
+test('browser readiness only manual, no POST, rejects unsafe metadata and clears at session/pagehide',async()=>{
+ const f=browserFixture();await f.tick();
+ assert.equal(f.calls.filter(x=>x.url===readiness).length,0);
+ const btn=f.get('localReadinessSubmit');
+ assert.equal(btn.disabled,false);
+ f.responses.push(f.reply(readinessDto()));
+ await btn.listeners.click();
+ const req=f.calls.find(x=>x.url===readiness);
+ assert.equal(req.init.method,'GET');assert.equal(req.init.body,undefined);
+ assert.equal(req.init.headers['X-RAC-CSRF'],'1');
+ assert.equal(req.init.cache,'no-store');assert.equal(req.init.redirect,'error');
+ assert.match(f.get('localReadinessResult').children.map(x=>x.textContent).join(' '),/qwen2.5-coder:1.5b/);
+ assert.equal(f.calls.filter(x=>x.url===route).length,0);
+ f.responses.push(f.reply({...readinessDto(),serverAttested:true}));
+ await btn.listeners.click();
+ assert.equal(f.get('localReadinessResult').hidden,true);
+ f.responses.push(f.reply(readinessDto('BUSY'),429));
+ await btn.listeners.click();
+ assert.match(f.get('localReadinessResult').children.map(x=>x.textContent).join(' '),/ocupad/i);
+ let resolve;f.responses.push(new Promise(r=>resolve=r));
+ const pending=btn.listeners.click();await f.tick();f.listeners.pagehide();resolve(f.reply(readinessDto()));await pending;
+ assert.equal(f.get('localReadinessResult').hidden,true);assert.equal(btn.disabled,true);
+ const nonowner=browserFixture({role:'Operator',canViewWallet:false});await nonowner.tick();
+ await nonowner.get('localReadinessSubmit').listeners.click();assert.equal(nonowner.calls.filter(x=>x.url===readiness).length,0);
+});
+test('readiness deadline includes body; caller abort closes separate request', {timeout:30000}, async()=>{
+ const f=await webFixture('true');
+ let req;
+ try{
+  f.setMode('slow-response');
+  const start=Date.now();
+  const response=await call(f.base,readiness,'GET',owner);
+  assert.equal(response.status,503);assert.ok(Date.now()-start>=13000&&Date.now()-start<18000);
+  assert.equal(response.headers['cache-control'],'no-store');
+  assert.doesNotMatch(response.body,/PRIVATE_/);
+  for(let i=0;i<50&&f.slowClosed()===0;i++)await new Promise(r=>setTimeout(r,50));
+  assert.equal(f.slowClosed(),1);
+  const url=new URL(f.base);let seen=false;
+  req=http.request({hostname:url.hostname,port:url.port,path:readiness,method:'GET',headers:owner},res=>{seen=true;res.resume()});
+  req.on('error',()=>{});req.end();
+  for(let i=0;i<100&&f.calls.length<2;i++)await new Promise(r=>setTimeout(r,30));
+  assert.equal(f.calls.length,2);
+  req.destroy();
+  for(let i=0;i<100&&f.slowClosed()<2;i++)await new Promise(r=>setTimeout(r,30));
+  assert.equal(f.slowClosed(),2);assert.equal(seen,false);
  }finally{req?.destroy();await f.close()}
 });

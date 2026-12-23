@@ -28,6 +28,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <p role="status" aria-live="polite" aria-atomic="true" id="localChecklistStatus">Verificando sessão administrativa...</p>
 </section>
 <section class="panel" id="localChecklistPanel" hidden aria-labelledby="checklist-title">
+<section aria-labelledby="readiness-title">
+<h2 id="readiness-title">Consultar metadados do modelo local aprovado</h2>
+<p>Consulta manual sem infer&ecirc;ncia, sem carregamento do modelo e sem confirma&ccedil;&atilde;o de qualidade, licen&ccedil;a ou identidade do servidor.</p>
+<button type="button" id="localReadinessSubmit" disabled>Consultar modelo local</button>
+<p id="localReadinessStatus" role="status" aria-live="polite"></p>
+<div id="localReadinessResult" aria-live="polite" aria-atomic="true" hidden></div>
+</section>
 <h2 id="checklist-title">Selecione um cenário sintético</h2>
 <form id="localChecklistForm">
 <p><label for="localChecklistScenario">Cenário de ensaio</label><br>

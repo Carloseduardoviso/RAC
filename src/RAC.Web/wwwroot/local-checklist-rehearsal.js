@@ -9,6 +9,9 @@
   const status = $('localChecklistStatus');
   const result = $('localChecklistResult');
   const refresh = $('localChecklistRefreshSession');
+  const readinessButton = $('localReadinessSubmit');
+  const readinessStatus = $('localReadinessStatus');
+  const readinessResult = $('localReadinessResult');
   const scenarios = Object.freeze({
     COMPLETE_DECLARED: ['LOCAL_REVIEW_CHECKLIST','HUMAN_REVIEW_REQUIRED'],
     RISK_NOTICE: ['DETERMINISTIC_BLOCKED','RISK_REVIEW_REQUIRED'],
@@ -43,6 +46,7 @@
   }
   function update() {
     panel.hidden = !owner;
+    readinessButton.disabled = !owner || busy;
     scenario.disabled = !owner;
     confirm.disabled = !owner;
     button.disabled = !owner || busy || !confirm.checked || !Object.hasOwn(scenarios,scenario.value);
@@ -54,6 +58,7 @@
     busy = false;
     confirm.checked = false;
     clearResult();
+    clearReadiness();
     update();
   }
   function setOwner(allowed) {
@@ -129,6 +134,78 @@
     status.textContent = 'Ensaio sintético concluído. Resultado somente consultivo.';
   }
 
+  const readinessFlags = ['inferenceVerified','licenseVerified','serverAttested','executionAuthorized','tradingAuthorized'];
+  const readinessKeys = ['status','model','modelReportedMatch','provider','externalTokens',...readinessFlags];
+  const readinessStates = Object.freeze({
+    BUSY:'Serviço ocupado; consulte manualmente mais tarde.',
+    INVALID_RESPONSE:'Resposta de metadados inválida.',
+    UNAVAILABLE:'Serviço local indisponível.',
+    CANCELLED:'Consulta cancelada.',
+    MODEL_DENIED:'Modelo não autorizado pela configuração.',
+    MODEL_UNVERIFIED:'Correspondência declarada não confirmada.',
+    TIMEOUT:'Prazo da consulta excedido.'
+  });
+  function clearReadiness() {
+    readinessResult.replaceChildren();
+    readinessResult.hidden = true;
+    readinessStatus.textContent = '';
+  }
+  function validReadiness(data,httpStatus) {
+    if (!exactKeys(data,readinessKeys) || data.provider !== 'OLLAMA_LOCAL' || data.externalTokens !== 0 ||
+      readinessFlags.some(flag=>data[flag] !== false)) return false;
+    if (httpStatus === 200) return data.status === 'MODEL_REPORTED_MATCH' &&
+      data.modelReportedMatch === true && typeof data.model === 'string' &&
+      /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}:[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}(?![\s\S])/.test(data.model) &&
+      !data.model.toLowerCase().includes('cloud');
+    return data.model === null && data.modelReportedMatch === false &&
+      (httpStatus === 429 ? data.status === 'BUSY' : httpStatus === 502 ? data.status === 'INVALID_RESPONSE' :
+       httpStatus === 503 && ['UNAVAILABLE','CANCELLED','MODEL_DENIED','MODEL_UNVERIFIED','TIMEOUT'].includes(data.status));
+  }
+  function renderReadiness(data,httpStatus) {
+    if (!validReadiness(data,httpStatus)) throw new Error('invalid readiness');
+    const lines = [httpStatus === 200
+      ? 'Modelo informado pelo servidor local: ' + data.model + '. Correspondência declarada com a configuração.'
+      : readinessStates[data.status],
+      'Inferência, qualidade, licença e identidade do servidor não verificadas.',
+      'Tokens externos: 0. Execução: não. Negociação: não.'];
+    readinessResult.replaceChildren(...lines.map(line=>{
+      const p=document.createElement('p');p.textContent=line;return p;
+    }));
+    readinessResult.hidden=false;
+    readinessStatus.textContent='Consulta exclusivamente informativa. Nenhuma autorização operacional.';
+  }
+  readinessButton.addEventListener('click', async()=>{
+    if (!owner || busy) return;
+    const current=++generation;
+    busy=true;
+    confirm.checked=false;
+    clearReadiness();
+    update();
+    const abort=new AbortController();
+    controller=abort;
+    readinessStatus.textContent='Consultando sessão e metadados do modelo...';
+    try {
+      if (!await readIdentity(abort.signal)) { if(current===generation)setOwner(false);return; }
+      if (current!==generation || !owner) return;
+      const response=await fetch('/api/ana/local-checklist/readiness',{
+        method:'GET',credentials:'same-origin',cache:'no-store',redirect:'error',signal:abort.signal,
+        headers:{'X-RAC-CSRF':'1'}
+      });
+      if(current!==generation || !owner)return;
+      if(response.status===401 || response.status===403){setOwner(false);return;}
+      const data=await response.json();
+      if(current!==generation || !owner)return;
+      if(!await readIdentity(abort.signal)){if(current===generation)setOwner(false);return;}
+      if(current!==generation || !owner)return;
+      renderReadiness(data,response.status);
+    } catch {
+      if(current!==generation || !owner)return;
+      clearReadiness();
+      readinessStatus.textContent='Consulta indisponível ou resposta inválida. Não haverá nova tentativa automática.';
+    } finally {
+      if(current===generation){busy=false;controller=null;update();}
+    }
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!owner || busy || !confirm.checked || !Object.hasOwn(scenarios,scenario.value)) return;
@@ -137,6 +214,7 @@
     busy = true;
     confirm.checked = false;
     clearResult();
+    clearReadiness();
     update();
     const abort = new AbortController();
     controller = abort;

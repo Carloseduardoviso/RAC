@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http.Features;
 internal static class RacLocalChecklistWebProxy
 {
     private const string Path = "/api/ana/local-checklist/rehearsal";
+    private const string ReadinessPath = "/api/ana/local-checklist/readiness";
     private const string Flag = "RacWeb:LocalChecklistRehearsal:Enabled";
     private const string Mode = "SYNTHETIC_PAPER";
     private const int MaximumRequestBytes = 256;
@@ -38,8 +39,90 @@ internal static class RacLocalChecklistWebProxy
         var enabledAtStartup = Enabled(app.Configuration);
         app.MapPost(Path, (HttpContext context, IHttpClientFactory factory, IConfiguration configuration) =>
             ForwardAsync(context, factory, configuration, enabledAtStartup));
+        app.MapGet(ReadinessPath, (HttpContext context, IHttpClientFactory factory, IConfiguration configuration) =>
+            ForwardReadinessAsync(context, factory, configuration, enabledAtStartup));
     }
 
+    // Readiness is a separate, literal, bodyless GET. It never forwards a
+    // caller-selected model/endpoint and does not change the rehearsal POST.
+    private static async Task<IResult> ForwardReadinessAsync(HttpContext context,IHttpClientFactory factory,
+        IConfiguration configuration,bool enabledAtStartup)
+    {
+        context.Response.Headers.CacheControl="no-store";
+        if(context.Request.Path.Value!=ReadinessPath||context.Request.QueryString.HasValue||
+           context.Features.Get<IHttpRequestFeature>()?.RawTarget!=ReadinessPath)
+            return Results.NotFound();
+        if(context.Request.ContentLength is >0||
+           context.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody==true)
+            return Results.BadRequest();
+        if(!RacBrainDepartmentGraphReceiptWebProxy.TrySession(context.Request,out var session))
+            return Results.Unauthorized();
+        var csrf=context.Request.Headers["X-RAC-CSRF"];
+        if(csrf.Count!=1||csrf[0]!="1")return Results.StatusCode(403);
+        if(!enabledAtStartup||!Enabled(configuration))return Results.StatusCode(503);
+        var reload=configuration.GetReloadToken();
+        var caller=context.RequestAborted;
+        using var budget=CancellationTokenSource.CreateLinkedTokenSource(caller);
+        budget.CancelAfter(TotalDeadline);
+        var ct=budget.Token;
+        using var request=new HttpRequestMessage(HttpMethod.Get,ReadinessPath);
+        request.Headers.TryAddWithoutValidation("Cookie","RAC.Session="+session);
+        request.Headers.TryAddWithoutValidation("X-RAC-CSRF","1");
+        try
+        {
+            using var upstream=await factory.CreateClient("RAC.Api")
+                .SendAsync(request,HttpCompletionOption.ResponseHeadersRead,ct);
+            ct.ThrowIfCancellationRequested();
+            var status=(int)upstream.StatusCode;
+            if(status is 401 or 403)return Results.StatusCode(status);
+            if(status is not (200 or 429 or 502 or 503))return Results.StatusCode(502);
+            const int maximumBytes=2048;
+            if(!string.Equals(upstream.Content.Headers.ContentType?.MediaType,"application/json",StringComparison.OrdinalIgnoreCase)||
+               upstream.Content.Headers.ContentEncoding.Count>0||upstream.Content.Headers.ContentLength>maximumBytes)
+                return Results.StatusCode(502);
+            var bytes=new byte[maximumBytes+1];
+            try
+            {
+                await using var stream=await upstream.Content.ReadAsStreamAsync(ct);
+                var count=await ReadBoundedAsync(stream,bytes,ct);
+                ct.ThrowIfCancellationRequested();
+                if(count>maximumBytes)return Results.StatusCode(502);
+                using var doc=JsonDocument.Parse(bytes.AsMemory(0,count),new JsonDocumentOptions{MaxDepth=4});
+                if(!ValidReadiness(doc.RootElement,status))return Results.StatusCode(502);
+                ct.ThrowIfCancellationRequested();
+                if(reload.HasChanged||!Enabled(configuration))return Results.StatusCode(503);
+                return Results.Json(doc.RootElement.Clone(),statusCode:status);
+            }
+            catch(JsonException){return Results.StatusCode(502);}
+            finally{Array.Clear(bytes);}
+        }
+        catch(HttpRequestException) when(!caller.IsCancellationRequested){return Results.StatusCode(503);}
+        catch(IOException) when(!caller.IsCancellationRequested){return Results.StatusCode(503);}
+        catch(OperationCanceledException) when(!caller.IsCancellationRequested){return Results.StatusCode(503);}
+    }
+
+    private static readonly string[] ReadinessFlags=
+        ["inferenceVerified","licenseVerified","serverAttested","executionAuthorized","tradingAuthorized"];
+    private static bool ValidReadiness(JsonElement root,int status)
+    {
+        if(!ExactKeys(root,["status","model","modelReportedMatch","provider","externalTokens",..ReadinessFlags])||
+           String(root,"provider")!="OLLAMA_LOCAL"||!Integer(root.GetProperty("externalTokens"),0,out _)||
+           ReadinessFlags.Any(key=>root.GetProperty(key).ValueKind!=JsonValueKind.False))
+            return false;
+        var state=String(root,"status");
+        if(status==200)
+        {
+            var model=String(root,"model");
+            return state=="MODEL_REPORTED_MATCH"&&root.GetProperty("modelReportedMatch").ValueKind==JsonValueKind.True&&
+                model is not null&&!model.Contains("cloud",StringComparison.OrdinalIgnoreCase)&&
+                System.Text.RegularExpressions.Regex.IsMatch(model,@"\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}:[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\z",
+                    System.Text.RegularExpressions.RegexOptions.CultureInvariant|System.Text.RegularExpressions.RegexOptions.NonBacktracking);
+        }
+        return root.GetProperty("model").ValueKind==JsonValueKind.Null&&
+            root.GetProperty("modelReportedMatch").ValueKind==JsonValueKind.False&&
+            (status==429?state=="BUSY":status==502?state=="INVALID_RESPONSE":
+                state is "UNAVAILABLE" or "CANCELLED" or "MODEL_DENIED" or "MODEL_UNVERIFIED" or "TIMEOUT");
+    }
     private static bool Enabled(IConfiguration config) =>
         string.Equals(config[Flag], "true", StringComparison.OrdinalIgnoreCase);
 
