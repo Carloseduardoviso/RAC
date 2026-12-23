@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 350; registros extraidos: 4111.
+Documentos: 350; registros extraidos: 4115.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1877,6 +1877,10 @@ Documentos: 350; registros extraidos: 4111.
 - L9: ## Evidencia offline
 - L12: - GREEN CPU14/9 RAM9350412/9333288 KiB, Release -m:2 serial, 82/82 aprovados, zero falhas/skip, suite8.7299s, dotnet exit0. Filtros RacLocalAdvisoryServiceTests, RacLocalOllamaGatewayTests, RacAnaLocalChecklistHttpTests, MasterArchitectureGuardTests; avisos preexistentes CS8620 University e xUnit2031 Archive. Log stage13-fixed-schema-green.log.
 - L15: - DLL Release isolada compilada SHA256 9925BEB71B2017DD6C6EF4270CD6074894A8CA9D4025FC214DD06DEC041B4D72; RAC.Infrastructure.dll copiada ao output SHA256 D2BA48D2D2B4FC1CBE3047B2227721CCA1C6BC272A7E056DC1E1392DBCE29FEA. Artefatos nao submetidos ao Git. Qualquer ensaio futuro exige autorizacao especifica e guard seguro; esta implementacao nao comprova que o modelo real respeita o schema. Homologacao real pendente.
+- L17: ## Ensaio funcional local autorizado - 2026-12-23 09:20 UTC-04
+- L19: - Worktree aa9bc97ee0314242ac694e89f6aae6af1f4f48be limpa, patch equivalente na main f7e5d91. Regressao main: 82/82, zero falhas, exit0, 11,3668 s (stage13-main-fixed-schema-20261223.log). DLL smoke SHA256 9925BEB71B2017DD6C6EF4270CD6074894A8CA9D4025FC214DD06DEC041B4D72; infraestrutura D2BA48D2D2B4FC1CBE3047B2227721CCA1C6BC272A7E056DC1E1392DBCE29FEA.
+- L20: - Preflight CPU13/7%, RAM10,46 GiB, listener loopback, modelos fixados original e pequeno, nenhum residente inicial; node MSBuild ocioso verificado. Pre-carga vazia unica 7837ms e contexto1024 confirmado. Tres gates ZERO_SOCKET aprovados.
+- L22: - Ensaio funcional aprovado para este checklist sintetico consultivo; parser confirmou hash, estrutura, codigos e limites. Nao prova qualidade semantica, sustentacao do prazo ou revisao independente; flags execution/trading/prompt activation/semantic truth/independent review permaneceram falsas, nenhum retry, dado real, ordem, deploy ou alteracao operacional. Demais requisitos da etapa 13 precisam de evidencia propria.
 
 ## [docs/ETAPA-13-LOCAL-CHECKLIST-JSON-MODE.md](../docs/ETAPA-13-LOCAL-CHECKLIST-JSON-MODE.md)
 
