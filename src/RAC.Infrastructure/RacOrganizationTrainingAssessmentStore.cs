@@ -108,6 +108,11 @@ public sealed class RacOrganizationTrainingAssessmentStore(IDbContextFactory<Rac
                 throw new UnauthorizedAccessException("Training plan unavailable.");
             if(RacOrganizationTrainingPolicy.Assess(plan,observations,now).Status is "INVALID_PLAN" or "INVALID_EVIDENCE")
                 throw new ArgumentException("Invalid training declaration.");
+            // The authenticated intake must never accept a known simulation as
+            // practical evidence. Existing V1 audit rows and structural reads
+            // are unchanged; an unknown digest still proves no origin.
+            if(RacCompetencyTrainingReview.ContainsKnownSimulationArtifact(plan,observations))
+                throw new ArgumentException("Invalid training declaration.");
             // Preserve the bounded owner practice reader's invariant. All
             // current declarations must be intact before any new write/token.
             currentDeclarations=await db.OrganizationTrainingAssessments.AsNoTracking()

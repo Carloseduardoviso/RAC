@@ -583,4 +583,82 @@ public sealed class RacUniversityPracticeEvidenceHttpTests
         using var owner=await fixture.LoginAsync(RacRoles.Administrator);
         await Expect(owner,GapPath+"?memberId=daniel",HttpStatusCode.ServiceUnavailable);
     }
+
+    private static string[] KnownSyntheticDigests(RacOrganizationTrainingPolicy.Plan plan)
+    {
+        var v1=RacOrganizationTrainingExercise.Run(plan);
+        var v2=RacOrganizationTrainingExerciseV2.Run(plan);
+        var v3=RacOrganizationTrainingExerciseV3.Run(plan);
+        var v4=RacOrganizationTrainingExerciseV4.Run(plan);
+        var v5=RacOrganizationTrainingExerciseV5.Run(plan);
+        return new[]{v1.InputSha256,v1.ResultSha256,v1.EvidenceSha256,v2.InputSha256,v2.ResultSha256,v2.EvidenceSha256,
+            v3.InputSha256,v3.ResultSha256,v3.EvidenceSha256,v4.InputSha256,v4.ResultSha256,v4.EvidenceSha256,
+            v5.InputSha256,v5.ResultSha256,v5.EvidenceSha256};
+    }
+
+    [Fact]
+    public async Task Intake_rejects_known_current_catalog_artifacts_without_partial_capture()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=await Fixture.CreateAsync();using var reviewer=await f.LoginAsync(RacRoles.RiskReviewer);
+        var plan=RacOrganizationTrainingPolicy.Create(Selected,"MARKET_DISCOVERY");
+        var known=KnownSyntheticDigests(plan);
+        Assert.Equal(15,known.Length);
+        // Both positive and negative declarations are not practice if the
+        // evidence is an exact known deterministic artifact, regardless of module.
+        foreach(var digest in known)
+        {
+            await Post(reviewer,Payload(digest:digest),HttpStatusCode.BadRequest);
+            await Post(reviewer,Payload(module:OtherModule,passed:false,digest:digest),HttpStatusCode.BadRequest);
+        }
+        var observed=DateTimeOffset.UtcNow.AddMinutes(-1).UtcDateTime.ToString("O");
+        var mixed=JsonSerializer.Serialize(new{memberId=Selected,planId=plan.PlanId,captureAcknowledged=true,
+            observations=new[]{
+                new{moduleId=Module,evidenceSha256=new string('B',64),passed=true,observedUtc=observed},
+                new{moduleId=OtherModule,evidenceSha256=known[0],passed=false,observedUtc=observed}}});
+        await Post(reviewer,mixed,HttpStatusCode.BadRequest);
+        await using var db=f.Context();Assert.Empty(await db.OrganizationTrainingAssessments.ToListAsync());
+        Assert.Empty(await db.AgentCredentials.ToListAsync());Assert.Empty(await db.AgentTasks.ToListAsync());
+        Assert.Empty(await db.Orders.ToListAsync());Assert.Empty(await db.TestnetOrders.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Intake_known_digest_guard_preserves_legacy_rows_and_unverified_other_digests()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=await Fixture.CreateAsync();using var reviewer=await f.LoginAsync(RacRoles.RiskReviewer);
+        using var owner=await f.LoginAsync(RacRoles.Administrator);
+        var plan=RacOrganizationTrainingPolicy.Create(Selected,"MARKET_DISCOVERY");
+        var known=KnownSyntheticDigests(plan);
+        var recorded=DateTimeOffset.UtcNow.AddMinutes(-1);
+        var observed=recorded.AddSeconds(-10);
+        var observation=new RacOrganizationTrainingPolicy.Observation(Module,known[0],true,observed,plan.PlanId);
+        var legacy=RacOrganizationTrainingDeclarationIntegrity.Create(plan,f.ReviewerId,[observation],recorded);
+        await using(var db=f.Context())
+        {
+            db.OrganizationTrainingAssessments.Add(new RacOrganizationTrainingAssessmentRecord{
+                AssessmentSha256=legacy.AssessmentSha256,MemberId=Selected,PlanId=plan.PlanId,SubmittedById=f.ReviewerId,
+                AssessmentStatus=legacy.AssessmentStatus,VerificationStatus="DECLARED_UNVERIFIED",
+                EvidenceJson=legacy.EvidenceJson,RecordedUtc=recorded});
+            await db.SaveChangesAsync();
+        }
+        await AssertReport(owner,f,Selected,"MARKET_DISCOVERY",Module,1,1,1,0,"DECLARED_PASSED_ONLY",true);
+        var body=Payload(digest:new string('B',64),passed:false);
+        var receipt=Receipt(await Post(reviewer,body,HttpStatusCode.OK),"RETRAINING_REQUIRED");
+        Assert.True(receipt.Created);
+        var replay=Receipt(await Post(reviewer,body,HttpStatusCode.OK),"RETRAINING_REQUIRED");
+        Assert.False(replay.Created);Assert.Equal(receipt.Hash,replay.Hash);
+        // No retroactive rewrite or evidence promotion, but a new authenticated
+        // submission of the known synthetic reference is rejected even as a retry.
+        await Post(reviewer,Payload(digest:known[0],observed:observed.UtcDateTime.ToString("O")),HttpStatusCode.BadRequest);
+        await AssertReport(owner,f,Selected,"MARKET_DISCOVERY",Module,2,2,1,1,"MIXED_DECLARATIONS",true);
+        await using var check=f.Context();
+        var rows=await check.OrganizationTrainingAssessments.AsNoTracking().ToArrayAsync();
+        Assert.Equal(2,rows.Length);
+        var preserved=rows.Single(x=>x.AssessmentSha256==legacy.AssessmentSha256);
+        Assert.Equal(legacy.EvidenceJson,preserved.EvidenceJson);
+        Assert.Equal(recorded,preserved.RecordedUtc);
+        Assert.All(rows,x=>Assert.Equal("DECLARED_UNVERIFIED",x.VerificationStatus));
+        Assert.Empty(await check.TestnetOrders.ToListAsync());
+    }
 }

@@ -61,8 +61,7 @@ public static class RacCompetencyTrainingReview
         // rejecting their aggregate digests if presented as practical evidence.
         var catalogs=RunCatalogs(plan);
         var catalogDetails=DescribeCatalog(plan,catalogs).ToDictionary(x=>x.ModuleId,StringComparer.Ordinal);
-        var simulationHashes=catalogs.SelectMany(x=>new[]{x.InputSha256,x.ResultSha256,x.EvidenceSha256})
-            .ToHashSet(StringComparer.Ordinal);
+        var simulationHashes=KnownSimulationHashes(catalogs);
         var otherHashes=criteria.Select(x=>x.CriterionSha256).Concat(observations.Select(x=>x.EvidenceSha256))
             .Concat(reviews.Select(x=>x.ReviewSha256)).ToHashSet(StringComparer.Ordinal);
         if(nominations.Any(n=>otherHashes.Contains(n.NominationSha256)||simulationHashes.Contains(n.NominationSha256)))
@@ -134,6 +133,21 @@ public static class RacCompetencyTrainingReview
             "RETRAINING_REQUIRED":"COMPETENCY_REVIEW_INCOMPLETE";
         return new(status,assessment.Status,Array.AsReadOnly(gaps.ToArray()),ready?assessment.ValidUntilUtc:null);
     }
+
+    // Reject only exact known aggregate hashes of the current canonical plan.
+    // Absence from this finite set does not authenticate a declaration, nor
+    // detect wrapped/transformed or other historical plan artifacts.
+    public static bool ContainsKnownSimulationArtifact(RacOrganizationTrainingPolicy.Plan plan,
+        IReadOnlyList<RacOrganizationTrainingPolicy.Observation> observations)
+    {
+        ArgumentNullException.ThrowIfNull(observations);
+        var hashes=KnownSimulationHashes(RunCatalogs(plan));
+        return observations.Any(x=>hashes.Contains(x.EvidenceSha256));
+    }
+
+    private static HashSet<string> KnownSimulationHashes(Catalog[] catalogs)
+        =>catalogs.SelectMany(x=>new[]{x.InputSha256,x.ResultSha256,x.EvidenceSha256})
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     // Scope-only catalog description for the owner University read projection.
     // No roster, evidence or reviewed competency claim is needed to describe a floor.
