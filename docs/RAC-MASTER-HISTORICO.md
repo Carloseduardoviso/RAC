@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 358; registros extraidos: 4182.
+Documentos: 361; registros extraidos: 4202.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -294,6 +294,14 @@ Documentos: 358; registros extraidos: 4182.
 - L20: - Rollback para CA A/leaf A, restart descartavel, CA B rejeitada e CA A novamente aprovada pelo gate v2. RAC_SQLCLIENT_CERTIFICATE_ROLLBACK_OK. Ambos os certificados verificados previamente por OpenSSL para o hostname sintetico.
 - L21: - DISPOSABLE_CLEANUP_COMPLETED, TLS_DRILL_OK, verificacao independente por label GUID 9dfdf527b4034b5a870b059c1ff98def: redes 0, containers 0, volumes com label 0, pasta temporaria ausente. As imagens nao declaram volumes e todos os containers tiveram mounts vazios antes de iniciar. Nenhum residuo atribuivel identificado. Aviso benigno de rehash do bundle de CA, sem falha dos clientes.
 - L23: ## Escopo de aceite
+
+## [docs/ETAPA-02-17-UPGRADE-PERFIL-V2-59.md](../docs/ETAPA-02-17-UPGRADE-PERFIL-V2-59.md)
+
+- L1: # Etapa 02.17 - Versao explicita do plano forward SQL 49→59
+- L7: ## Novo inventario e restricoes
+- L18: ## Evidencia tecnica
+- L26: - COMMIT_HISTORY=59 FORWARD=10 PROFILE_V2=true CATALOG_OUTBOX_DENIED=true SESSION_CRUD=true
+- L32: ## Reproducao e fronteira operacional
 
 ## [docs/ETAPA-02-17-UPGRADE-PERFIL-V2-PLANO.md](../docs/ETAPA-02-17-UPGRADE-PERFIL-V2-PLANO.md)
 
@@ -2158,6 +2166,27 @@ Documentos: 358; registros extraidos: 4182.
 - L43: - GREEN Release: 18 testes aprovados, zero falhas/ignorados, DOTNET_EXIT=0 (7,84s), inclui quatro novos e regressoes RacCollectiveEvidenceClassification, RacCollectiveMemoryReview, RacCollectiveMemoryAuthorizationInspection e RacOrganizationHierarchy. Log stage15-brain-graph-red-20261222.log / stage15-brain-graph-green-20261222.log.
 - L44: - Fixtures inteiramente sinteticas: relacao DECLARED_FACT e INFERENCE preservadas, duplicatas exatas idempotentes e digest independente de ordenacao; envelope de outro agente/departamento mesmo adulterado nao altera SHA/status/saida do escopo visivel; endpoint oculto nao aparece; expiracao, digest alterado, colisao de fonte, tipos conflitantes e relacao incompatível omitem declaracoes/arestas, sem conceder autoridade. ID com texto livre e escopo OWNER recusados. Limites 10.000 envelopes, 1.000 claims por tipo/envelope e 100.000 claims do escopo. Nenhum documento privado coletado.
 - L45: - Entrega isolada parcial 15.01/04/16/19/25/27. Adaptador Graphify, origem realmente verificada, integracao SQL/Git, persistencia/retencao, autenticacao e ACL operacional, UI/RAG e homologacao integrada continuam pendentes. Sem trigger/worker/API, schema, install, segredo, ordem, deploy ou push. Suite global aguardando consolidacao, nao declarar etapa 15 integral.
+
+## [docs/ETAPA-15-LICAO-REFERENCIA-INDICACAO.md](../docs/ETAPA-15-LICAO-REFERENCIA-INDICACAO.md)
+
+- L1: # Etapa 15.16/17/20/27 — indicação autenticada de referência para revisão de lição
+- L5: ## Fonte e contrato
+- L13: - Migration aditiva code-only 20261223143414_BrainLessonReferenceNomination, 59ª, mantida exclusivamente em worktree isolada até coordenação da atualização 49→58. Guard append-only EF e trigger SQL INSTEAD OF UPDATE/DELETE; downgrade com retenção bloqueado. Perfil SQL v2 já detecta triggers convencionais TR_<table>_AppendOnly ao reaplicar e verifica DENY object+column. Nenhum script/profile/upgrade pin existente alterado, nenhum grant/migration operacional aplicado. Novo release requer atualizar plano/versionamento e provar ACL numa nova homologação isolada.
+- L15: ## Critérios ainda pendentes
+- L19: ## Evidências isoladas
+- L23: - Primeira GREEN: 16/22 pass, 6 asserts de ordem ordinal incorreta na lista esperada de campos do teste (nominatedUtc precede nominationChanged). Corrigido teste, sem afrouxar DTO. Acrescentadas verificações UPDATE SQL e downgrade não vazio.
+- L24: - GREEN final 22/22 aprovados, zero falhas/ignorados, DOTNET_EXIT=0, Release -m:2/serial, guard CPU15/15%, RAM10,09 GiB; inclui 7 HTTP novos e 15 regressões de grafo/recibo Brain, autorização coletiva e permissão runtime SQL v2 dinâmica. Casos: preview puro, captura/replay uma linha, DTO exato/sem sentinela, 401/403/CSRF/400/409, metadata drift, revisão negativa ou revisor desabilitado, concorrência/owner revogado, cap500 sem evicção, schema antigo, trigger UPDATE/DELETE e rollback não vazio recusados. Consulta exclusiva ao catálogo LocalDB após execução: 0 bancos RAC_BRAIN_NOMINATION_TEST_ e 0 RAC_NOMINATION_DESIGN_ remanescentes.
+- L25: - Branch principal e artefatos de upgrade 49→58 não alterados. Commit detached não deve ser integrado sem coordenar nova versão de schema/ACL e homologação.
+
+## [docs/ETAPA-15-LICAO-REFERENCIA-WEB.md](../docs/ETAPA-15-LICAO-REFERENCIA-WEB.md)
+
+- L1: # Etapa 15.16/17/20/22 — interface de indicação de referência (não lição)
+- L9: - Fonte de verdade continua API e registros persistidos. Interface não demonstra consentimento a redistribuição, revisão independente, prática real ou origem autenticada; integração de lição University requer essas etapas.
+- L13: ## Evidências isoladas
+- L15: - GREEN Release: build exit0, zero avisos/erros; guard CPU21/19%, RAM10,19 GiB. Node serial: 17/17 aprovados (novo proxy, 4 DOM novos, 12 regressões Brain), zero falhas, NODE_EXIT=0, 139,5s. Proxy real Web + backend HTTP sintético local: consulta/captura estritas, cookie único/CSRF, sem forwarding de headers/dados privados, invalid input e 401/403/409, redirects/encoding/oversize/DTO adulterado, hash e flags, POST lento deadline 45s e abort cancelam upstream. Nenhuma chamada ao RAC real.
+- L16: - Regressão do link owner explicitamente adicionada à harness Brain: 14/14 DOM após corrigir expectativa do teste para seleção inválida de owner ainda autorizado; hide para anônimo/operador, show para owner e hide em falha de sessão. Sem alteração de implementação após suite combinada.
+- L17: - Smoke adicional no Web compilado: HTML e JS novos acessíveis em HTTP loopback (status200), controls iniciais desativados/link oculto, zero chamadas ao backend sintético ao carregar arquivos; 1/1. Total 18 testes distintos aprovados (17 combinados + smoke), 14 DOM reexecutados. Não é teste visual real/browser nem homologação de dados operacionais.
+- L18: - Commit local dependerá do commit/migration59 já isolado e coordenação de upgrade. Não alterar versão de schema ou ACL neste incremento Web.
 
 ## [docs/ETAPA-15-RAC-BRAIN.md](../docs/ETAPA-15-RAC-BRAIN.md)
 
