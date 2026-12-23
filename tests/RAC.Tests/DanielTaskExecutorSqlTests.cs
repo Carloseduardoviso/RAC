@@ -9,11 +9,25 @@ public sealed class DanielTaskExecutorSqlTests
     {
         public RacDbContext CreateDbContext()=>new(options);
     }
-    private sealed class Handler(bool empty=false,bool complete=false):HttpMessageHandler
+    private sealed class Handler(bool empty=false,bool complete=false,int universe=0):HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
         {
             Assert.Equal(HttpMethod.Get,request.Method);
+            // Fictional, size-matched provider universe. Only ABC is a research candidate.
+            if(universe>0)
+            {
+                var symbols=Enumerable.Range(0,universe).Select(i=>i==0?"ABCUSDT":$"SIM{i:D4}USDT").ToArray();
+                var now=DateTimeOffset.UtcNow;
+                var payload=request.RequestUri!.AbsolutePath.EndsWith("exchangeInfo")
+                    ? System.Text.Json.JsonSerializer.Serialize(new {symbols=symbols.Select(symbol=>new {symbol,status="TRADING",quoteAsset="USDT",isSpotTradingAllowed=true})})
+                    : System.Text.Json.JsonSerializer.Serialize(symbols.Take(complete?universe:universe-1).Select((symbol,i)=>new
+                    {
+                        symbol,lowPrice="100",highPrice="103",quoteVolume=i==0?"2000000":"1",bidPrice="101",askPrice="101.1",
+                        closeTime=(!complete && i==1?now.AddMinutes(-3):!complete && i==2?now.AddMinutes(3):now).ToUnixTimeMilliseconds()
+                    }));
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(payload)});
+            }
             var body=request.RequestUri!.AbsolutePath.EndsWith("exchangeInfo")
                 ? """{"symbols":[{"symbol":"ABCUSDT","status":"TRADING","quoteAsset":"USDT","isSpotTradingAllowed":true},{"symbol":"MISSINGUSDT","status":"TRADING","quoteAsset":"USDT","isSpotTradingAllowed":true}]}"""
                 : """[{"symbol":"ABCUSDT","lowPrice":"100","highPrice":"103","quoteVolume":"2000000","bidPrice":"101","askPrice":"101.1","closeTime":TIME}]"""
@@ -23,7 +37,7 @@ public sealed class DanielTaskExecutorSqlTests
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(body)});
         }
     }
-    [Theory] [InlineData(false,false)] [InlineData(true,false)] [InlineData(false,true)] public async Task ExecutesResearchAndPublishesReport(bool empty,bool complete)
+    [Theory] [InlineData(false,false,0)] [InlineData(true,false,0)] [InlineData(false,true,0)] [InlineData(false,true,538)] [InlineData(false,true,541)] [InlineData(false,false,538)] [InlineData(false,false,541)] public async Task ExecutesResearchAndPublishesReport(bool empty,bool complete,int universe)
     {
         if(!OperatingSystem.IsWindows()) return;
         var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(
@@ -35,7 +49,7 @@ public sealed class DanielTaskExecutorSqlTests
             var factory=new Factory(options);
             var tasks=new RacAgentTaskStore(factory);
             var task=await tasks.EnqueueAsync("rebeca","daniel","MARKET_DISCOVERY",default);
-            using var http=new HttpClient(new Handler(empty,complete));
+            using var http=new HttpClient(new Handler(empty,complete,universe));
             var executor=new DanielTaskExecutor(factory,new DanielBinancePublicClient(http),tasks,
                 new DanielDiscoveryStore(factory),new DanielDiscoveryReporter(factory));
             Assert.True(await executor.ExecuteNextAsync(default));
@@ -45,7 +59,24 @@ public sealed class DanielTaskExecutorSqlTests
             Assert.Equal(empty?0:1,(await check.DanielDiscoveries.SingleAsync()).CandidateCount);
             var snapshot=(await check.DanielDiscoveries.SingleAsync()).ResearchSnapshotJson!;
             Assert.Contains("DANIEL_COVERAGE_V1",snapshot);
-            if(!complete) Assert.Contains("MISSINGUSDT",snapshot);
+            if(!complete && universe==0) Assert.Contains("MISSINGUSDT",snapshot);
+            if(universe>0)
+            {
+                using var coverage=System.Text.Json.JsonDocument.Parse(snapshot);
+                var root=coverage.RootElement;
+                Assert.Equal(universe,root.GetProperty("ExpectedMarkets").GetInt32());
+                var decisions=root.GetProperty("Snapshot").GetProperty("Decisions");
+                Assert.Equal(complete?universe:universe-3,decisions.GetArrayLength());
+                Assert.Equal(complete?0:1,root.GetProperty("MissingTickers").GetArrayLength());
+                Assert.Equal(complete?0:2,root.GetProperty("RejectedTickers").GetArrayLength());
+                Assert.False(root.GetProperty("TradingAuthorized").GetBoolean());
+                if(!complete)
+                {
+                    Assert.Equal($"SIM{universe-1:D4}USDT",root.GetProperty("MissingTickers")[0].GetString());
+                    Assert.Equal(new[]{"SIM0001USDT","SIM0002USDT"},root.GetProperty("RejectedTickers").EnumerateArray().Select(x=>x.GetString()));
+                    Assert.All(root.GetProperty("RejectionReasons").EnumerateArray(),x=>Assert.Equal("STALE_OR_FUTURE_DATA",x.GetProperty("Value").GetString()));
+                }
+            }
             var report=await check.AgentMessages.SingleAsync();
             using var json=System.Text.Json.JsonDocument.Parse(report.Content);
             Assert.Equal(empty?"NO_VALID_OBSERVATIONS":complete?"RESEARCH_CANDIDATES_AVAILABLE":"PARTIAL_COVERAGE",json.RootElement.GetProperty("CoverageStatus").GetString());
@@ -102,9 +133,13 @@ public sealed class DanielTaskExecutorSqlTests
                 Assert.Equal(2,await completed.AgentMessages.CountAsync());
                 Assert.Equal(2,(await completed.AgentTasks.SingleAsync(x=>x.Id==interrupted.Id)).Attempts);
                 Assert.False(await completed.TestnetOrders.AnyAsync());
+                Assert.False(await completed.Orders.AnyAsync());
+                Assert.False(await completed.PaperFills.AnyAsync());
             }
             else await Assert.ThrowsAsync<InvalidOperationException>(()=>reader.ReadAsync(task.Id,DateTimeOffset.UtcNow,default));
             Assert.False(await check.TestnetOrders.AnyAsync());
+            Assert.False(await check.Orders.AnyAsync());
+            Assert.False(await check.PaperFills.AnyAsync());
             Assert.Equal(task.Id,(await check.AgentMessages.SingleAsync(x=>x.Sender=="daniel")).CorrelationId);
         }
         finally
