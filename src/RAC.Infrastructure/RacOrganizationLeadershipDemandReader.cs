@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RAC.Application;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -31,18 +32,40 @@ public sealed class RacOrganizationLeadershipDemandReader(IDbContextFactory<RacD
     }
 
     internal static async Task<(Snapshot Snapshot,string EvidenceJson)> ReadWithinTransactionAsync(
-        RacDbContext db,int maxDirectReports,int maxOutstandingTasks,CancellationToken ct)
+        RacDbContext db,int maxDirectReports,int maxOutstandingTasks,CancellationToken ct,int? boundedSourceRows=null)
     {
         if(maxDirectReports<=0 || maxDirectReports>MaxSnapshotRows)throw new ArgumentOutOfRangeException(nameof(maxDirectReports));
         if(maxOutstandingTasks<=0)throw new ArgumentOutOfRangeException(nameof(maxOutstandingTasks));
-        if(db.Database.CurrentTransaction is null)throw new InvalidOperationException("A consistent leadership evidence transaction is required.");
-        var registry=await db.OrganizationMembers.AsNoTracking().OrderBy(x=>x.Id).Take(MaxSnapshotRows+1).ToListAsync(ct);
-        var outstanding=await db.AgentTasks.AsNoTracking().Where(x=>x.Status=="Pending"||x.Status=="Running")
-            .GroupBy(x=>new {x.Leader,x.Specialist})
-            .Select(g=>new {g.Key.Leader,g.Key.Specialist,Count=g.LongCount()})
-            .OrderBy(x=>x.Leader).ThenBy(x=>x.Specialist).Take(MaxSnapshotRows+1).ToListAsync(ct);
-        var reservations=await db.OrganizationComputeReservations.AsNoTracking().OrderBy(x=>x.MemberId).Take(MaxSnapshotRows+1).ToListAsync(ct);
-        if(registry.Count>MaxSnapshotRows||outstanding.Count>MaxSnapshotRows||reservations.Count>MaxSnapshotRows)
+        if(db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel!=System.Data.IsolationLevel.Serializable)
+            throw new InvalidOperationException("A consistent leadership evidence transaction is required.");
+        if(boundedSourceRows is <1 or >MaxSnapshotRows)throw new ArgumentOutOfRangeException(nameof(boundedSourceRows));
+        var cap=boundedSourceRows??MaxSnapshotRows;
+        var queue=db.AgentTasks.AsNoTracking().Where(x=>x.Status=="Pending"||x.Status=="Running");
+        int? expectedRows=boundedSourceRows.HasValue?await queue.Take(cap+1).CountAsync(ct):null;
+        if(expectedRows>cap)throw new InvalidOperationException("Leadership outstanding rows exceed capacity.");
+        // Exact SQL grouping preserves raw case and length, then merges statuses
+        // only after validation. The final V1 JSON has the original route shape.
+        var grouped=await queue.GroupBy(x=>new{
+                Leader=EF.Functions.Collate(x.Leader,"Latin1_General_100_BIN2"),
+                Specialist=EF.Functions.Collate(x.Specialist,"Latin1_General_100_BIN2"),
+                Status=EF.Functions.Collate(x.Status,"Latin1_General_100_BIN2"),
+                LeaderBytes=EF.Functions.DataLength(x.Leader),SpecialistBytes=EF.Functions.DataLength(x.Specialist),
+                StatusBytes=EF.Functions.DataLength(x.Status)})
+            .Select(g=>new{g.Key.Leader,g.Key.Specialist,g.Key.Status,g.Key.LeaderBytes,g.Key.SpecialistBytes,g.Key.StatusBytes,Count=g.LongCount()})
+            .Take(cap+1).ToArrayAsync(ct);
+        if(grouped.Length>cap||grouped.Any(x=>x.Status is not ("Pending" or "Running")||
+            x.LeaderBytes!=x.Leader.Length*2||x.SpecialistBytes!=x.Specialist.Length*2||x.StatusBytes!=x.Status.Length*2)||
+            (expectedRows.HasValue&&grouped.Sum(x=>x.Count)!=expectedRows.Value))
+            throw new InvalidOperationException("Leadership outstanding route aggregate inconsistent.");
+        var outstanding=grouped.GroupBy(x=>(x.Leader,x.Specialist))
+            .Select(g=>new{g.Key.Leader,g.Key.Specialist,Count=g.Sum(x=>x.Count)}).ToArray();
+        // Names are required by the existing hierarchy validator, but never
+        // included in the persisted evidence or response.
+        var registry=await db.OrganizationMembers.AsNoTracking().OrderBy(x=>x.Id).Take(cap+1)
+            .Select(x=>new{x.Id,x.Name,x.Role,x.ReportsTo,x.State,x.Essential}).ToArrayAsync(ct);
+        var reservations=await db.OrganizationComputeReservations.AsNoTracking().OrderBy(x=>x.MemberId).Take(cap+1)
+            .Select(x=>new{x.MemberId,x.Units}).ToArrayAsync(ct);
+        if(registry.Length>cap||outstanding.Length>cap||reservations.Length>cap)
             throw new InvalidOperationException("Leadership evidence capacity exceeded.");
         RacOrganizationHierarchy.Validate(registry.Select(x=>new RacOrganization.Agent(x.Id,x.Name,x.Role,x.ReportsTo)));
         var byId=registry.ToDictionary(x=>x.Id,StringComparer.Ordinal);
