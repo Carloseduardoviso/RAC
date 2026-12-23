@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 318; registros extraidos: 3891.
+Documentos: 321; registros extraidos: 3929.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -981,6 +981,24 @@ Documentos: 318; registros extraidos: 3891.
 - L303: - Integracoes Ana, Rebeca e Carlos possuem preflight de memoria individual opt-in e sao consultivas. Pendente homologacao no computador principal, ativacao supervisionada e verificacao operacional do reinicio/autenticacao; nao realizar trading real.
 - L304: - Regressao completa confirmada: 860 testes aprovados, 6 ignorados, 0 falhas, total 866; execucao exit 0. Release sem erros/avisos.
 
+## [docs/ETAPA-08-16-MATRIZ-FECHAMENTO-UNIVERSITY.md](../docs/ETAPA-08-16-MATRIZ-FECHAMENTO-UNIVERSITY.md)
+
+- L1: # Etapas 08 e 16 - matriz de fechamento por requisito e proximo incremento
+- L7: ## Etapa 08 - pesquisa (historico)
+- L27: ## Etapa 08.16 - organizacao historica e expansao
+- L55: ### Subetapas historicas adicionais
+- L56: - 08.17: ETAPA-08-17-HOMOLOGACAO-AGENTES registra 21 testes e HTTP anonimo; sessao real, credenciais e comunicacao pendentes.
+- L57: - 08.18: rotas de homologacao temporaria, lease e revogacao implementados; implantacao e prova autentica distintas.
+- L58: - 08.19: deploy controlado registrado em 03/12 com versao 121d225 e rollback. Nao atesta implantacao atual.
+- L59: - 08.20: expiracao automatica de tres lideres comprovada historicamente em RAC_Isolated em 03/12; sem verificacao Bearer real e isolamento de memoria. Preservar evidencia sem repetir ativacao nem expor segredo.
+- L61: ## Etapa 16 - evolucao organizacional
+- L97: ## Incremento prioritario: University (16.03, apoio a 08.16.06)
+- L102: ### Evidencia da API University (22/12/2026)
+- L104: - RED Release: restore somente cache local, RESTORE_EXIT=0; seis testes novos falharam pela rota ausente (HTTP 404 em vez de 401, 400, 200 ou 503), DOTNET_EXIT=1, 37,3423 segundos de testes; CPU 30/17%, RAM 9,98/10,04 GiB. Log stage08-16-university-red-20261222.log.
+- L105: - GREEN Release: 24/24 aprovados, zero falhas/ignorados, DOTNET_EXIT=0, 56,3866 segundos. Seis testes novos e regressoes Brain HTTP, Succession HTTP, TrainingReader/Policy, CompetencyCertification e filtro RacAuthenticationTests; serial xUnit MaxParallelThreads=1. CPU 26/42%, RAM 9,14/9,14 GiB. Log stage08-16-university-green-20261222.log. A fixture University GREEN usa DataProtection efemera, identidades/credenciais sinteticas, LocalDB GUID isolado, ledger de migracao alterado somente no teste negativo e falha SQL artificial somente na fixture. Consulta somente leitura ao catalogo LocalDB confirmou zero bancos RAC_UNIVERSITY_HTTP_TEST_ remanescentes.
+- L106: - Curriculo de Daniel e especialista virtual pendente conferido com modulos esperados e PlanId da politica canonica. Papel persistido conflitante de fundador rejeitado em 503. Autoridade de sessao logada existente, owner e sessao rechecados no mesmo snapshot. Middleware global apenas chama a fronteira escopada; outras rotas passam inalteradas. Nenhuma inscricao, declaracao, treino, certificacao, ativacao ou operacao financeira feita pela API. Acesso apenas ao curriculo escolhido, sem materializar nomes, senha, memoria, historico, evidencias ou credencial do banco.
+- L107: - Testes focados nao comprovam a suite integral da main pos-merge. Ainda faltam configuracao Web consultiva com proxy de escopo explicito, licoes do Brain validadas e homologacao independente dos requisitos. Nenhum checklist, porcentagem, migration operacional, flag, segredo, deployment ou push alterado.
+
 ## [docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md](../docs/ETAPA-08-16-ORGANIZACAO-DINAMICA.md)
 
 - L1: # Etapa 08.16 — Organização dinâmica de agentes e especialistas
@@ -1444,6 +1462,16 @@ Documentos: 318; registros extraidos: 3891.
 - L27: ## Revisao P2: deadline integral do catalogo
 - L33: - Regressao: Debug e Homologation -m:2 build0; Node suite serial 32/32, zero falhas/skip, 54,75s, exit0. Logs stage11-web-deadline-red.log, stage11-web-deadline-green.log, stage11-web-deadline-regression.log. Testes exclusivamente loopback; nenhuma alteracao operacional.
 
+## [docs/ETAPA-11-02-CVM-METADADOS-CADASTRAIS.md](../docs/ETAPA-11-02-CVM-METADADOS-CADASTRAIS.md)
+
+- L1: # Etapa 11.02/11.07 - evidencias cadastrais CVM (incremento isolado)
+- L5: ## Fonte oficial verificada em 22/12/2026
+- L12: ## Desenho e limites
+- L16: ## Plano de testes
+- L20: ## Evidencia tecnica isolada
+- L23: - GREEN: CPU 19/21, RAM 10145136/10114828 KiB; Release -m:2, 45/45 testes aprovados (17 CVM e 28 regressao catalogo, Binance e broker public), zero falhas/skip, dotnet exit0, 4.9149 s suite. Unico aviso xUnit2031 anterior em RacInstrumentCatalogArchiveSqlTests.cs, sem novo aviso. Log stage11-cvm-green.log.
+- L25: - Ainda falta homologar encoding/schema/dominio da fonte em ambiente autorizado, CNPJ alfanumerico, validacao de B3/FII e vinculacao oficial de instrumento, fonte e licenciamento apropriados. Nenhum CSV real, DB, operacao financeira, deploy ou push. Etapas 11.02/11.07 permanecem parciais.
+
 ## [docs/ETAPA-11-INVENTARIO-TECNICO.md](../docs/ETAPA-11-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 11 - Inventario tecnico multiativos e carteiras
@@ -1671,6 +1699,12 @@ Documentos: 318; registros extraidos: 3891.
 - L11: - Nenhuma verificacao real de owner/session/API/Web, verdade semantica, custodia independente ou autorizacao financeira.
 - L15: ## Resultado efetivo - 22/12/2026 22:10 (UTC-04)
 - L21: - Evidencia: log local stage13-ollama-local-smoke-20261222.log. O timeout comprova falha fechada, NAO adequacao do modelo, isolamento permanente de rede ou homologacao integral. Proximo gate: avaliar modelo local compativel com recursos e orcamento existente, com aprovacao de download/instalacao se necessario; repetir apenas em ensaio novo explicitamente autorizado.
+- L22: ## Modelo menor autorizado - 22/12/2026 22:18 (UTC-04)
+- L26: - Ensaio unico em 23/12/2026 02:18:51.0104667Z; CPU24/27%, RAM9,01GiB, listener local/pins conferidos, zero modelos residentes. LOCAL_INFERENCE_UNAVAILABLE / TIMEOUT aos 10038 ms, exit3, nenhum checklist, recibo ou efeito. Pos-teste ambos modelos intactos; zero residentes, RAM9,12GiB.
+- L28: - Logs locais stage13-ollama-small-pull-20261222.log e stage13-ollama-small-smoke-20261222.log. Falha fechada tecnicamente comprovada nos dois modelos; homologacao da resposta local pendente. Nova estrategia de inicializacao/ensaio exige desenho, revisao e autorizacao; nao aumentar timeout ou mudar configuracao operacional para mascarar falha.
+- L29: ## Pre-carregamento isolado autorizado - 22/12/2026 22:25 (UTC-04)
+- L31: - Coordenador autorizou uma etapa de inicializacao de ate 90s, independente da inferencia que permaneceu limitada a 10s. CPU20/23 e RAM9,58GiB; listener loopback, pins conferidos, zero modelos residentes. Envio unico de prompt vazio ao modelo pequeno, resposta vazia done_reason=load em 35242 ms; /ps confirmou digest.
+- L33: - Log stage13-ollama-small-warm-20261222.log. Inicializacao isolada aprovada, mas inferencia ainda nao homologada. Uma nova medicao com modelo ja residente e contexto correto requer aprovacao especifica.
 
 ## [docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md](../docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md)
 
@@ -1763,6 +1797,19 @@ Documentos: 318; registros extraidos: 3891.
 - L17: - GREEN Release -m:2: 20 aprovados, 0 reprovados, 0 ignorados, DOTNET_EXIT=0, 37,3418s. Oito novos cases e regressoes RacBrainKnowledgeGraph, RacOrganizationDepartmentStoreSql, RacDepartmentPolicy e RacDepartmentPolicyBoundary. Guard CPU 29%/43%, RAM acima de 9GB. VSTest executou a classe de regressao do registro em paralelo com a classe nova, bancos GUID independentes. Para certificar SQL serial, repetidos exclusivamente os oito casos da classe nova em Release --no-build --no-restore -m:2: 8/8 aprovados, DOTNET_EXIT=0, 25,8982s; guard 46%/17%, RAM acima de 10GB. Consulta filtrada somente prefixo fixture confirmou BRAIN_DISPOSABLE_DATABASES_REMAINING=0. Logs RAC-stage15-registry-red.log, RAC-stage15-registry-green.log e RAC-stage15-registry-serial.log no TEMP.
 - L19: - Revisao de seguranca: leitor interno, principal de pipeline RacSession existente exigido, revalida somente Enabled/Role e existencia de sessao vigente no mesmo SQL Serializable antes da consulta e antes de concluir. Nao autentica ticket, nao expõe endpoint, nao acessa password hash, memoria, nomes, evento/restricoes privadas. Projecoes SQL tipadas, escopo exato, Take(limit+1) para denegar excesso (max 500); left join verifica referencias de membros e collation, rejeita inconsistencia. Hash vincula somente projecao declarada e validade de um minuto, nao credencial nem autorizacao. AuthorizationVerified, OriginContentVerified, ExecutionAuthorized e TradingAuthorized sempre false. Alteracao minima no grafo: novo tipo REGISTRY, sem mudar regras anteriores. SQL permanece autoridade e grafo e reconstruivel.
 - L20: - Sem alteracao de schema, DI, endpoint, grant, identidade, credencial, memoria privada, instalacao Graphify, chamada externa, execucao de agente ou operacao financeira. Integracao futura ao pipeline autenticado existente, verificacao de fonte, retencao e homologacao independente permanecem pendentes. Suite integral reservada a integracao; 15.04/11/16/25 incrementadas tecnicamente.
+
+## [docs/ETAPA-15-GRAFO-WEB.md](../docs/ETAPA-15-GRAFO-WEB.md)
+
+- L1: # Etapa 15 - revisao por requisito e painel departamental consultivo
+- L45: ## Incremento proposto
+- L65: - TDD: testes de DOM e HTTP loopback com fixtures inteiramente sinteticas; nenhum
+- L70: ## Evidencia de preparacao
+- L75: ## Resultado efetivo e revisao
+- L77: - RED DOM: cinco testes falharam pelo script ausente, NODE_EXIT=1. Sintaxe dos dois testes aprovada.
+- L79: - GREEN: Release exit 0 (0 avisos, 0 erros), cinco testes DOM e um HTTP aprovados, zero falhas/ignorados; NODE_EXIT=0. Log stage15-brain-web-green-20261222.log. HTTP 46,089s incluindo fluxo lento de 52s interrompido pelo prazo total de 45s e cancelamento do caller.
+- L80: - Regressao final: configuracoes Debug, Homologation e Release exit 0; todos os 46 testes Node Web aprovados, zero falhas/cancelados/ignorados, NODE_EXIT=0, 138,828s, serial. Inclui 0 e 500 membros (1 e 501 nos), limite/cross-scope, duplicatas, headers spoofados, status 401/403, redirect, corpo excessivo anunciado/chunked, tipo invalido, conexao interrompida, DTO desconhecido, flags false, streaming, abort, expiracao, filtro local, bfcache e testes de rotas existentes. Log stage15-brain-web-regression-20261222.log.
+- L82: - Pagina responsiva, links de navegacao ocultos por padrao e visiveis para administrador com canViewWallet; sessao reavaliada antes de cada GET. Nenhum dado no HTML inicial. TextContent, filtro local, limpeza em falha/expiracao/pagehide e invalidacao de consulta pendente; nenhum token, persistencia no navegador, acesso a memoria privada ou efeito operacional. Contagens e hashes representam a resposta validada, nao comprovam origem ou aceite independente.
+- L83: - Integracao tecnica parcial de 15.22 e defesa adicional 15.25; sem prova de mapa institucional multi-fonte, impacto de mudancas, Graphify/RAG ou navegacao autenticada no ambiente operacional. Nao foi feito deploy, migration, push, consulta de registros reais ou uso de credenciais reais. Nenhum requisito foi marcado integralmente homologado.
 
 ## [docs/ETAPA-15-INVENTARIO-TECNICO.md](../docs/ETAPA-15-INVENTARIO-TECNICO.md)
 
