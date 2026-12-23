@@ -1,0 +1,64 @@
+﻿# Etapa 13 - Plano de execucao das 25 subetapas (23/12/2026)
+
+Base edf488f. Coordenador solicitou implementar e concluir as 25 entregas
+do escopo original [ETAPA-13](ETAPA-13-IA-GRATUITA-INDEPENDENTE.md).
+Esta matriz e um plano de trabalho e nao um aceite. O documento original
+e seus criterios permanecem intactos. Nao ha percentual integral verificavel.
+
+## Abordagem
+
+Reutilizar o gateway local, checklist, painel, pesquisa, memoria,
+observabilidade e recuperacao ja existentes. Seis frentes com worktrees
+isoladas, integracoes por incrementos pequenos com testes e revisao antes
+de commit local na main. Priorizar um caminho que funcione pelo ponto de
+entrada existente em vez de novos modulos isolados sem consumidor; quando
+a integracao depender de componente externo, registrar explicitamente
+a lacuna e validar o contrato separadamente. Nao substituir a aplicacao
+por uma nova arquitetura nem duplicar componentes existentes.
+
+Local First: zero tokens externos; nenhum fallback pago, egress
+nao autorizado, credencial, operacao REAL/Testnet, mudanca de risco,
+migracao operacional, deploy, push ou download/execucao de modelo
+adicional sem autorizacao apropriada. Sintetico significa dados de
+laboratorio e nao prova de rentabilidade, licenca, custodia, relevancia
+semantica ou aprovacao independente. Maximo dois builds simultaneos,
+CPU <80% em duas amostras, RAM >=5 GiB, restore cache-only e -m:2;
+testes de modelo/container reais isolados e autorizados em separado.
+
+## Matriz de trabalho
+
+| ID | Foco | Evidencia atual / lacuna inicial | Primeiro aceite tecnico a comprovar |
+|---|---|---|---|
+| 13.01 | Multimodelo | Gateway permite pins; runtime restringe a um modelo | Cadastro permitido de mais de um modelo local e selecao sem fallback; disponibilidade/licenca real separadas |
+| 13.02 | Cadastro Web | Readiness owner-only e painel de consulta ja integrados | Registro/versionamento e consulta autenticada sem segredo/endpoint arbitrario |
+| 13.03 | Gateway | Loopback, schema, single-flight e prazo comprovados | Roteamento deterministico por tarefa, qualidade/latencia/capacidade declaradas; recusas sem socket |
+| 13.04 | Conselho | Revisao coletiva documental ja existente | Integrar divergencias e evidencias com abstenção, autoridade real separada |
+| 13.05 | RAG local | Grafo e memoria metadata-only | Retrieval local por vetor com escopo, proveniencia, integridade e limites; nenhum texto de outro escopo |
+| 13.06 | Conhecimento | Catalogo e politica de uso parcial | Licenca, frescor, origem e instrucoes nao confiaveis tratados como dados |
+| 13.07 | Reforco | Pesquisa/backtest existentes, loop RL nao comprovado | Aprendizado limitado em ambiente ficticio e avaliacao fora da amostra |
+| 13.08 | Evolutivo | Evolucao de catalogo nao e otimizacao de estrategia | Busca limitada, reproduzivel, sem codigo arbitrario/promoção |
+| 13.09 | Bayesiana | Protocolo cientifico e holdout; sem busca Bayesiana | Planejador deterministico com orcamento, cronologia, custo pareado, controle holdout |
+| 13.10 | Fatores | Momentum e painel fundamental existentes | Fatores calculados e comparaveis em dados ficticios, sem sinal/ordem |
+| 13.11 | Rotacao | Nenhum contrato completo comprovado | Comparacao setorial simulada com custo, risco, abstenção |
+| 13.12 | Alternativos | Catalogo fontes existente, sem gate on-chain | Observacao autorizada declarada, origem, timestamp, qualidade/refusa |
+| 13.13 | Sentimento | Evidencias de noticia, sem screen local completo | Incerteza declarada, deduplicacao e concentracao; abstenção |
+| 13.14 | Macro | Vintage e as-of existentes | Contexto macro com identidade/unidade e validade, sem vazamento futuro |
+| 13.15 | Gêmeo digital | Simulacao patrimonial e replay parciais | Reconciliar posicao, eventos e custos ficticios, sem conta real |
+| 13.16 | Champion/challenger | Shadow comparison, protocolo cientifico | Ledger virtual e benchmark liquido comparaveis, controle de testes |
+| 13.17 | Explicabilidade | Checklist/manifest e foco fixo | Evidencia, versao, incerteza e resultados sem alegar verdade |
+| 13.18 | Anomalias | Protecoes separadas | Reconciliar metricas, detectar amostras incompletas/anomalas |
+| 13.19 | Recursos/custos | Meter e capacidade separados | Observacao limitada, tokens externos zero, custo nao inferido sem medida |
+| 13.20 | Disponibilidade | Fail-closed e readiness | Degradacao segura e disponibilidade declarada; HA real separada |
+| 13.21 | Recuperacao | Recuperacao SQL geral; sem fila IA comprovada | Persistencia/idempotencia/recuperacao em fixture; sem fila operacional |
+| 13.22 | Observabilidade | Meter com sinais finitos | Agregador local com dimensoes limitadas, sem prompt ou segredo; exportacao operacional separada |
+| 13.23 | Seguranca | Loopback, pin, parser, bloqueios | Evidencias do perfil de seguranca/licenca/egress, bloqueio de drift |
+| 13.24 | Homologacao | Smoke local 4,609 s; checklist schema | Comparacao pareada reproduzivel, isolamento, qualidade, custos e concorrencia; homologacao real separada |
+| 13.25 | Ativacao | Sem ativacao automatica | Preflight de substituicao/rollback consultivo, aceite humano independente exigido |
+
+## Encerramento
+
+Para cada subetapa registrar artefatos, testes, falhas, limites e commit
+real; diferenciar implementado, testado sinteticamente, validado real
+isolado e homologado. Uma fixture nao muda o checklist original. Integrar
+e executar regressao conjunta antes de relatar o lote. Nenhum indicador
+financeiro ou resultado independente pode ser inventado.
