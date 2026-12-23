@@ -49,7 +49,10 @@ public sealed class RacLocalOllamaGateway : IDisposable
     private readonly TimeSpan deadline;
     private readonly int contextTokens;
     private readonly int outputTokens;
-    private int active;
+    // Single instance, monotonic degraded state after an ambiguous generation.
+    // Recreating the process is not proof of server quiescence.
+    private const int Idle=0, Active=1, Indeterminate=2;
+    private int capacityState;
 
     public sealed record Result(string Status, string Model, string? ModelDigest, string? Text,
         int? PromptTokens, int? OutputTokens, TimeSpan Duration)
@@ -135,7 +138,8 @@ public sealed class RacLocalOllamaGateway : IDisposable
         ReadinessResult Fail(string status)=>new(status,null);
         if(cancellationToken.IsCancellationRequested)return Fail("CANCELLED");
         if(model is null||!models.TryGetValue(model,out var digest))return Fail("MODEL_DENIED");
-        if(Interlocked.CompareExchange(ref active,1,0)!=0)return Fail("BUSY");
+        var previous=Interlocked.CompareExchange(ref capacityState,Active,Idle);
+        if(previous!=Idle)return Fail(previous==Indeterminate?"UNAVAILABLE":"BUSY");
         try
         {
             using var budget=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -152,7 +156,7 @@ public sealed class RacLocalOllamaGateway : IDisposable
         catch(IOException){return Fail("UNAVAILABLE");}
         catch(ObjectDisposedException){return Fail("UNAVAILABLE");}
         catch(JsonException){return Fail("INVALID_RESPONSE");}
-        finally{Volatile.Write(ref active,0);}
+        finally{Volatile.Write(ref capacityState,Idle);}
     }
 
     public Task<Result> GenerateAsync(string model, string prompt, CancellationToken cancellationToken = default)
@@ -199,7 +203,10 @@ public sealed class RacLocalOllamaGateway : IDisposable
         if (model is null || !models.TryGetValue(model, out var digest)) return Fail("MODEL_DENIED");
         if (string.IsNullOrWhiteSpace(prompt) || prompt.Length > MaxPromptBytes ||
             Encoding.UTF8.GetByteCount(prompt) > MaxPromptBytes) return Fail("PROMPT_DENIED");
-        if (Interlocked.CompareExchange(ref active, 1, 0) != 0) return Fail("BUSY");
+        var previous=Interlocked.CompareExchange(ref capacityState,Active,Idle);
+        if(previous!=Idle)return Fail(previous==Indeterminate?"UNAVAILABLE":"BUSY");
+        var dispatchPossible=false;
+        var terminalReported=false;
         try
         {
             using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -221,11 +228,20 @@ public sealed class RacLocalOllamaGateway : IDisposable
                 Content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(payload))
             };
             generation.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+            // From this boundary cancellation of the client does not establish
+            // that the server stopped executing; deny any further socket if
+            // a structurally terminal response cannot be established.
+            token.ThrowIfCancellationRequested();
+            dispatchPossible=true;
             using var answer = await ReadJsonAsync(generation, token);
             var root = answer.RootElement;
-            if (!UniqueObject(root) || HasRemote(root) ||
-                !StringEquals(root, "model", model) ||
-                !root.TryGetProperty("done", out var done) || done.ValueKind != JsonValueKind.True ||
+            // A complete bounded response from the matching non-remote model
+            // with one done:true marker is terminal in the reported protocol.
+            // This is not independent attestation of the host. Semantic/output
+            // policy failures after that marker still reject the result.
+            terminalReported=UniqueObject(root)&&!HasRemote(root)&&StringEquals(root,"model",model)&&
+                root.TryGetProperty("done",out var done)&&done.ValueKind==JsonValueKind.True;
+            if (!terminalReported ||
                 !root.TryGetProperty("response", out var response) || response.ValueKind != JsonValueKind.String ||
                 string.IsNullOrWhiteSpace(response.GetString()) ||
                 !TryTokenCount(root, "eval_count", out var produced) || produced > outputTokens ||
@@ -242,7 +258,11 @@ public sealed class RacLocalOllamaGateway : IDisposable
         catch (IOException) { return Fail("UNAVAILABLE"); }
         catch (ObjectDisposedException) { return Fail("UNAVAILABLE"); }
         catch (JsonException) { return Fail("INVALID_RESPONSE"); }
-        finally { Volatile.Write(ref active, 0); }
+        finally
+        {
+            // One atomic release, never expose idle between active and degraded.
+            Volatile.Write(ref capacityState,dispatchPossible&&!terminalReported?Indeterminate:Idle);
+        }
     }
 
     private async Task<JsonDocument> ReadJsonAsync(HttpRequestMessage request, CancellationToken token)

@@ -7,7 +7,7 @@ using RAC.Infrastructure;
 
 namespace RAC.Tests;
 
-public sealed class RacLocalOllamaGatewayTests
+public sealed partial class RacLocalOllamaGatewayTests
 {
     private const string Model = "qwen2.5:3b";
     private static readonly string Digest = new('a', 64);
@@ -415,6 +415,7 @@ public sealed class RacLocalOllamaGatewayTests
         readonly CancellationTokenSource stop = new();
         public readonly List<string> Requests = [];
         public readonly TaskCompletionSource Accepted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public readonly TaskCompletionSource GenerationAccepted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public string Endpoint { get; }
         public Task Completion { get; }
         public bool HasPendingConnection => listener.Pending();
@@ -448,11 +449,14 @@ public sealed class RacLocalOllamaGatewayTests
                     request.Append(body);
                     Requests.Add(request.ToString());
                     Accepted.TrySetResult();
+                    if(request.ToString().StartsWith("POST /api/generate ",StringComparison.Ordinal))GenerationAccepted.TrySetResult();
                     if (response == "stall") { await Task.Delay(Timeout.Infinite, stop.Token); continue; }
-                    var bytes = Encoding.UTF8.GetBytes(response);
+                    var truncated=response.StartsWith("truncated:",StringComparison.Ordinal);
+                    var bytes = Encoding.UTF8.GetBytes(truncated?response[10..]:response);
+                    var declaredLength=bytes.Length+(truncated?16:0);
                     var headers = response.StartsWith("redirect:", StringComparison.Ordinal)
                         ? "HTTP/1.1 302 Found\r\nLocation: " + response[9..] + "\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-                        : $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {bytes.Length}\r\nConnection: close\r\n\r\n";
+                        : $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {declaredLength}\r\nConnection: close\r\n\r\n";
                     await stream.WriteAsync(Encoding.ASCII.GetBytes(headers), stop.Token);
                     if (!response.StartsWith("redirect:", StringComparison.Ordinal))
                         await stream.WriteAsync(bytes, stop.Token);
