@@ -1,0 +1,25 @@
+# Stage 13 - local AI lifecycle review (13.20, 13.23-25)
+
+Goal: bind a local model change or rollback proposal to existing paired workload comparison and bounded, declared verification evidence. This can request human review but does not authorize activation, rollback, fallback, deployment, inference or orders.
+
+Existing gateway already rejects non-loopback targets, unpinned model/digest, redirects, proxy and paid fallback; it has a real small model smoke but does not attest server image, egress, availability, licensing, safety beyond fixed schema. Existing workload audit validates paired samples and equivalence. Existing recovery/infra audits are synthetically declared. No live AI task queue or autonomous recovery is demonstrated for 13.21.
+
+## Design
+
+Application-only RacLocalAiLifecyclePreflight consumes existing RacWorkloadBenchmarkRun and calls RacWorkloadEfficiencyAudit.Compare. Model profile digest binds exact model/image/configuration SHA256, no endpoint, private data, text, credentials or source body. Both profiles distinct. Frozen policy includes explicit declared author, bounded age, p95 ceiling, relative regression tolerance, CPU and allocation ceilings. Exact six declared evidence controls per profile with independent artifact digests and timestamps in frozen/current window; unknown/incomplete/stale/failed/drifted controls and missing/nonzero external token count prevent eligibility. The baseline is separately evaluated so rollback review is proposed only to a healthy declared previous profile; no automatic fallback. Candidate paired benchmark must be comparable, pinned to exact configured profiles and satisfy the same thresholds. No benchmark of semantic truth is implied: output fingerprint equivalence is only a workload contract.
+
+Review declaration is distinct from policy author, bound to canonical immutable inputs and phase, after all observations and before assessment; stale, invalid or rejection blocks. All decisions are consultative; zero authorization flags even when declared evidence/review are structurally accepted. Evidence hash excludes evaluation as-of to support later re-evaluation of the same immutable material; freshness and current verdict recomputed each time.
+
+## Files and tests
+
+- tests/RAC.Tests/RacLocalAiLifecyclePreflightTests.cs: deterministic synthetic inputs, fail before implementation, verify exact review-required and fail-closed outcomes, benchmark mismatches/latency/unknown resources, source/license/egress/recovery control set, drift and rollback limits, canonical fingerprint, no permission flags.
+- src/RAC.Application/RacLocalAiLifecyclePreflight.cs: small bounded evaluator using existing workload comparison; no gateway/controller/DI edits.
+- docs/ETAPA-13-LIFECYCLE-PREFLIGHT-PLANO.md: scope, evidence and remaining gaps.
+
+No product activation, model download, service/container, external access, egress attestation, SQL or private data. Require actual test execution and review before integration. 13.20/23/24/25 remain operationally partial; integration into runtime/panel and independently authenticated evidence remain separate, as do 13.21 durable AI queue/recovery work, actual model licenses/egress, hardware benchmarking and controlled activation.
+## Evidencias executadas - 2026-12-23
+
+- RED PID33600, CPU75/44%, RAM9894596/9920996 KiB, 1 outro processo pesado observado. Restore cache local exit0, Release -m:2, exit1 CS0234/CS0246 somente porque ainda nao existia o contrato. Log stage13-lifecycle-red.log.
+- GREEN guard PID26008, CPU32/100%, bloqueou antes do build; nenhuma limitacao relaxada. Nova janela PID19128 CPU16/43%, RAM9756020/9781980 KiB, HEAVY0.
+- GREEN Release -m:2 e filtro RacLocalAiLifecyclePreflightTests, RacWorkloadEfficiencyAuditTests, RacRecoveryObjectiveAssessmentTests, RacInfrastructureFaultDomainAssessmentTests e RacPromptClaimReviewTests: 55/55, zero falhas/ignorados, 574ms de testes, DOTNET_EXIT=0. Avisos preexistentes CS8620 UniversityFormationDemand e xUnit2031 InstrumentCatalogArchive. Log stage13-lifecycle-green.log. 22 casos novos verificam cobertura, drift/profile, custos externos nulos, autenticacao nao comprovada, rollback consultivo, controles conflitantes, benchmark e revisao congelada que expira.
+- Codigo novo apenas em RacLocalAiLifecyclePreflight.cs (Application), testes novos RacLocalAiLifecyclePreflightTests.cs, sem DI/controller/gateway. Integra chamada de RacWorkloadEfficiencyAudit.Compare real, copia e canonicaliza observacoes, revisa limites absolutos/relativos, comparabilidade, tempo, output SHA e CPU/alocacao. Perfil anterior avaliado separadamente, degradacao/rollback/retencao sao mensagens de revisao, sem efeito operacional. Hash material nao e atestado de autoria ou verdade; avaliacao posterior revalida frescor e reviewer declarado. Nenhum download/modelo/Ollama/SQL/servico externo/ordem real ou Testnet acessado. Nenhuma aprovacao real de licenca/egress/HA/recuperacao/ativacao ou homologacao integral das subetapas.
