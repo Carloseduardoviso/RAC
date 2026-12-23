@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const route='/api/admin/brain/department-graph';
+const receiptRoute='/api/admin/brain/department-graph-receipt';
 const flags=['authorizationVerified','originContentVerified','executionAuthorized','tradingAuthorized'];
 const graphKeys=['scope','status','nodes','relations','snapshotSha256',...flags];
 const proofKeys=['sourceId','originType','originReference','originSha256','bundleSha256','observedUtc','expiresUtc'];
@@ -9,12 +10,15 @@ let authorized=false,busy=false,generation=0,pending=null,expiryTimer=null,snaps
 function notice(message){$('notice').textContent=message}
 function updateControls(){
     $('consult').disabled=!authorized||busy;
+    $('compareReceipt').disabled=!authorized||busy;
     $('departmentId').disabled=!authorized;
     $('memberLimit').disabled=!authorized;
 }
 function clear(){
     if(expiryTimer!==null){clearTimeout(expiryTimer);expiryTimer=null}
-    snapshot=null;$('summary').hidden=true;
+    snapshot=null;$('summary').hidden=true;$('receiptSummary').hidden=true;
+    $('receiptScope').textContent='\u2014';$('receiptStatus').textContent='\u2014';
+    $('receiptCurrent').replaceChildren();$('receiptPrevious').replaceChildren();
     $('members').replaceChildren();$('provenance').replaceChildren();
     $('memberFilter').value='';
     for(const id of ['department','snapshotDigest','nodeCount','relationCount'])$(id).textContent='\u2014';
@@ -98,6 +102,31 @@ function validate(data,id,limit){
     }
     return members.size===0?proof:null;
 }
+function receiptUtc(value){
+    // Date.parse collapses the API's seven fractional digits to milliseconds.
+    // Canonical UTC strings retain tick precision for receipt ordering.
+    if(!Number.isFinite(epoch(value)))return null;
+    const match=/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,7}))?(?:Z|\+00:00)$/.exec(value);
+    if(!match)return null;
+    const normalized=match[1]+'.'+(match[2]||'').padEnd(7,'0')+'Z';
+    return normalized==='0001-01-01T00:00:00.0000000Z'?null:normalized;
+}
+function validStamp(value,max){
+    return exact(value,['originSha256','memberCount','observedUtc'])&&digest(value.originSha256)&&
+        Number.isInteger(value.memberCount)&&value.memberCount>=0&&value.memberCount<=max&&receiptUtc(value.observedUtc)!==null;
+}
+function validateReceipt(data,id,limit){
+    if(!exact(data,['scope','status','current','receipt','receiptChanged',...flags])||
+        !exact(data.scope,['kind','id'])||data.scope.kind!=='DEPARTMENT'||data.scope.id!==id||
+        data.receiptChanged!==false||flags.some(flag=>data[flag]!==false)||!validStamp(data.current,limit))return false;
+    const now=Date.now(),observed=epoch(data.current.observedUtc);
+    if(observed>now||now-observed>=60000)return false;
+    if(data.status==='NO_RECEIPT')return data.receipt===null;
+    if(!['MATCH','CHANGED'].includes(data.status)||!validStamp(data.receipt,500)||receiptUtc(data.receipt.observedUtc)>receiptUtc(data.current.observedUtc))return false;
+    return data.status==='MATCH'
+        ?data.receipt.originSha256===data.current.originSha256&&data.receipt.memberCount===data.current.memberCount
+        :data.receipt.originSha256!==data.current.originSha256;
+}
 function node(tag,text){
     const item=document.createElement(tag);if(text!==undefined)item.textContent=String(text);return item;
 }
@@ -170,7 +199,53 @@ async function consult(){
         }
     }finally{finish(operation)}
 }
+function showStamp(parent,value){
+    const dl=node('dl');
+    for(const [label,field] of [['SHA-256 da origem declarada',value.originSha256],['Membros (contagem)',value.memberCount],['Observado (UTC)',value.observedUtc]]){
+        const row=node('div');row.appendChild(node('dt',label));row.appendChild(node('dd',field));dl.appendChild(row);
+    }
+    parent.appendChild(dl);
+}
+function renderReceipt(data){
+    const labels={NO_RECEIPT:'Nenhum recibo registrado',MATCH:'Digest e contagem coincidem',CHANGED:'Origem declarada mudou'};
+    $('receiptScope').textContent=data.scope.id;
+    $('receiptStatus').textContent=data.status+' \u2014 '+labels[data.status];
+    showStamp($('receiptCurrent'),data.current);
+    if(data.receipt===null)$('receiptPrevious').appendChild(node('p','Nenhum recibo registrado.'));
+    else showStamp($('receiptPrevious'),data.receipt);
+    const remaining=epoch(data.current.observedUtc)+60000-Date.now();
+    if(remaining<=0){clear();notice('Observação expirada. Consulte novamente.');return}
+    $('receiptSummary').hidden=false;
+    notice('Comparação carregada. Somente leitura, nenhum recibo foi capturado.');
+    expiryTimer=setTimeout(()=>{clear();notice('Observação expirada. Consulte novamente.')},remaining);
+}
+async function compareReceipt(){
+    if(!authorized||busy)return;
+    const id=$('departmentId').value,rawLimit=$('memberLimit').value;
+    clear();
+    if(!canonicalId(id)||!/^[1-9][0-9]{0,2}$/.test(rawLimit)||Number(rawLimit)>500){
+        notice('Consulta inválida. Use ID canônico e limite de 1 a 500.');return;
+    }
+    const operation=begin(50000),limit=Number(rawLimit);
+    notice('Verificando sessão e consultando comparação...');
+    try{
+        await verify(operation.controller.signal);
+        if(operation.current!==generation)return;
+        if(operation.controller.signal.aborted)throw error(503);
+        const data=await read(receiptRoute+'?departmentId='+id+'&limit='+rawLimit,operation.controller.signal);
+        if(operation.current!==generation)return;
+        if(operation.controller.signal.aborted)throw error(503);
+        if(!validateReceipt(data,id,limit))throw Error('invalid receipt comparison');
+        renderReceipt(data);
+    }catch(e){
+        if(operation.current===generation){
+            clear();if(e?.status===401||e?.status===403)authorized=false;
+            notice(message(e));
+        }
+    }finally{finish(operation)}
+}
 $('consult').addEventListener('click',consult);
+$('compareReceipt').addEventListener('click',compareReceipt);
 $('memberFilter').addEventListener('input',renderMembers);
 for(const id of ['departmentId','memberLimit'])$(id).addEventListener('input',()=>{
     invalidate();notice('Consulta alterada. Consulte novamente.');

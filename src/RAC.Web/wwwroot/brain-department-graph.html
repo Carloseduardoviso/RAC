@@ -30,6 +30,7 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <div><label for="departmentId">ID do departamento</label><input id="departmentId" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="help" disabled></div>
 <div><label for="memberLimit">Limite de membros</label><input id="memberLimit" value="20" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="help" disabled></div>
 <button id="consult" type="button" disabled>Consultar grafo</button>
+<button id="compareReceipt" type="button" disabled>Comparar recibo</button>
 </div><p id="notice" role="status" aria-live="polite" aria-atomic="true">Verificando sessão...</p></section>
 <section id="summary" class="panel" aria-labelledby="summary-title" hidden><h2 id="summary-title">Mapa consultivo de metadados</h2>
 <p>Este mapa mostra o cadastro departamental selecionado. Relações MEMBER_OF são fatos declarados pelo registro; não representam permissões efetivas, verdade independente, memória privada ou autorização de negociação.</p>
@@ -39,4 +40,12 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <ul class="members" id="members"></ul>
 <h3>Proveniência declarada do registro</h3><div id="provenance"></div>
 <p>Após expirar, o mapa será limpo. O hash identifica o snapshot consultado, mas não comprova o conteúdo da origem. Sem autorização de execução ou negociação.</p>
+</section>
+<section id="receiptSummary" class="panel" aria-labelledby="receipt-title" hidden>
+<h2 id="receipt-title">Comparação do recibo departamental</h2>
+<p>Somente leitura. Esta consulta nunca captura nem atualiza um recibo. O resultado compara a origem declarada do cadastro no momento da observação com o último recibo existente; não comprova autenticidade da fonte ou aprovação independente.</p>
+<dl><div><dt>Departamento</dt><dd id="receiptScope">—</dd></div><div><dt>Situação da comparação</dt><dd id="receiptStatus">—</dd></div></dl>
+<h3>Observação atual do cadastro</h3><div id="receiptCurrent"></div>
+<h3>Último recibo registrado</h3><div id="receiptPrevious"></div>
+<p>O recibo guarda apenas digest, contagem de membros e horário da observação, sem IDs históricos de membros. Não representa autorização de execução ou negociação. A consulta será limpa quando a observação atual expirar.</p>
 </section></main><script src="/brain-department-graph.js" defer></script></body></html>
