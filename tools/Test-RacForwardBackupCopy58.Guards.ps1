@@ -162,4 +162,15 @@ foreach($case in @(
  if((Classify-CopyReadyResult $case[0] $case[1]) -cne $case[2]){throw 'Readiness category drift.'}
 }
 Pass 'closed readiness classification and exact SELECT1 receipt'
+$restoreSource=[IO.File]::ReadAllText($runner)
+$restoreMatch=[regex]::Match($restoreSource,'(?ms)\$restore=@"\s*(?<sql>.*?)^"@')
+if(!$restoreMatch.Success){throw 'Restore batch missing.'}
+$restoreSql=$restoreMatch.Groups['sql'].Value
+$targetSafety='(?s)RESTORE DATABASE .*?MOVE .*?;\s*IF DB_ID\(N''\$db''\) IS NULL OR DB_ID\(N''RAC_Isolated''\) IS NOT NULL.*?;\s*IF NOT EXISTS\s*\(\s*SELECT 1 FROM sys\.databases\s*WHERE database_id=DB_ID\(N''\$db''\) AND name COLLATE Latin1_General_100_BIN2=N''\$db''\s*AND state_desc=N''ONLINE'' AND is_trustworthy_on=0\s*AND is_db_chaining_on=0 AND is_broker_enabled=0\s*\)\s*THROW 51090,''Restored target safety guard'',1;\s*PRINT ''RAC_COPY_RESTORED_CHECKSUM_OK'''
+if($restoreSql -notmatch $targetSafety -or $restoreSql -match '(?i)ALTER\s+DATABASE'){throw 'Restored target safety guard drift.'}
+Pass 'restore target exact identity and ONLINE trust chaining broker gates, no settings mutation'
+$restoreCall=$restoreSource.IndexOf("Invoke-Sql 'master' 'restore.sql'")
+$targetCall=$restoreSource.IndexOf("Invoke-Sql "+'$db'+" 'upgrade.sql'")
+if($restoreCall -lt 0 -or $targetCall -le $restoreCall -or $restoreSql -notmatch "PRINT 'RAC_COPY_BASELINE_DBCC_OK'"){throw 'Restore safety order drift.'}
+Pass 'master safety and DBCC precede any target upgrade connection'
 Write-Output "GUARDS=$passed"

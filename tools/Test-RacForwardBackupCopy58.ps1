@@ -306,6 +306,13 @@ RESTORE DATABASE [$db] FROM DISK=N'$remote' WITH CHECKSUM,
  MOVE N'RAC_Isolated' TO N'/var/opt/mssql/data/$db.mdf',
  MOVE N'RAC_Isolated_log' TO N'/var/opt/mssql/data/$db.ldf';
 IF DB_ID(N'$db') IS NULL OR DB_ID(N'RAC_Isolated') IS NOT NULL THROW 51090,'Restored target guard',1;
+IF NOT EXISTS (
+ SELECT 1 FROM sys.databases
+ WHERE database_id=DB_ID(N'$db') AND name COLLATE Latin1_General_100_BIN2=N'$db'
+ AND state_desc=N'ONLINE' AND is_trustworthy_on=0
+ AND is_db_chaining_on=0 AND is_broker_enabled=0
+)
+ THROW 51090,'Restored target safety guard',1;
 PRINT 'RAC_COPY_RESTORED_CHECKSUM_OK';
 DBCC CHECKDB ([$db]) WITH NO_INFOMSGS, ALL_ERRORMSGS;
 PRINT 'RAC_COPY_BASELINE_DBCC_OK';
