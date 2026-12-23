@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 322; registros extraidos: 3939.
+Documentos: 323; registros extraidos: 3951.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1800,6 +1800,21 @@ Documentos: 322; registros extraidos: 3939.
 - L18: - Regressoes em cinco comandos separados --no-build --no-restore -m:2, serializados: RacOrganizationDepartmentHttpTests, RacOrganizationSuccessionPreviewHttpTests, RacAuthorizationFallbackHttpTests, RacLogoutSessionHttpTests e RacPasswordSessionHttpTests. 5/5 aprovados, exit0 cada, sem recompilar. Guard 20%/20%, RAM acima de 9GB. Consulta filtrada do LocalDB somente pelo prefixo de teste confirmou BRAIN_HTTP_DISPOSABLE_DATABASES_REMAINING=0. Logs RAC-stage15-graph-api-red.log, RAC-stage15-graph-api-green.log e RAC-stage15-graph-api-regression.log no TEMP local; parametros EF aparecem mascarados, testes usam identidade e senha exclusivamente sinteticas.
 - L19: - Evidencias HTTP: anonimo 401, operador/revisor 403, owner 200 com DTO allowlist e todos flags false; query nao canonica/alias/duplicacao/extra/overflow de limite 400; escopo desconhecido/inativo 403 e excesso de membros 503 sem truncar. Schema anterior e retirada sintetica de tabela apos migration 503 vazio; SQL fault durante validacao de cookie tambem 503 vazio. Sessao revogada/expirada/role alterado 401. Respostas da rota nesses cenarios no-store. Rotas adjacentes de departamentos e auth/me preservam status; regressao de autorizacao fallback/logout/password/succession aprovada. Fixture prova nenhum pedido financeiro ou mudanca de atribuicao.
 - L20: - Revisao de seguranca: middleware apenas para metadata de endpoint selecionada, antes de autenticacao, fixa no-store on-starting inclusive challenge/forbid, retorna 503 generico apenas se resposta ainda nao iniciou e caller nao cancelou; OperationCanceledException nao capturada (inspecao de codigo). Handler RawTarget canonico e limitado, recusa corpo GET, DTO sem reasons livre, usa reader existente e revalidacao owner/session em SQL. Facade individual, sem exposicao de outros internals. Nenhum acesso a memoria privada, nenhum registro DI/worker, nova permissao, schema, grant, credencial, execucao ou operacao real. Integracao em codigo somente; nenhum deploy, Graphify, UI, memoria persistente ou homologacao operacional.
+
+## [docs/ETAPA-15-GRAFO-RECIBO.md](../docs/ETAPA-15-GRAFO-RECIBO.md)
+
+- L1: # Etapa 15.19/20 - recibo mínimo da origem departamental e comparação
+- L7: ## Contrato e escopo
+- L35: - TDD 6 testes HTTP: mudança real da atribuição fixture, replay, ausência
+- L40: ## 15.02/03 - descoberta separada, nenhuma execução externa
+- L52: - Instalado declarado 0.9.67, publicação de 23/09/2026, commit
+- L65: - Candidato mais recente observado: 0.9.132 de 20/12/2026, commit
+- L86: ## Resultado efetivo
+- L88: - RED: restore offline 0, build Release aprovado, seis testes HTTP falharam com NotFound correspondente à rota ausente, DOTNET_EXIT=1, 33,9721 s. Log stage15-brain-receipt-red-20261222.log.
+- L89: - GREEN: seis testes HTTP aprovados, zero falhas/ignorados, DOTNET_EXIT=0, 40,2716 s. Log stage15-brain-receipt-green-20261222.log.
+- L90: - Regressão final: 42 testes .NET aprovados, zero falhas/ignorados, DOTNET_EXIT=0, 1,8035 min, Release -m:2, xUnit serial. Inclui sete testes da rota/receipt, grafo/reader, organização, University, autenticação, migrations instrument archive/outbox. Log stage15-brain-receipt-regression-20261222.log.
+- L93: - Revisão: mesma fonte SQL e digest do grafo existente, Serializable mantém escopo/source durante leitura/captura, revalidação persistida de owner/session antes do commit, app lock com retorno negativo fail closed. GET no tracking, nenhum write; POST exige CSRF; sem corpo e sem IDs de identidade enviados pelo cliente. DTO explícito e no-store nos endpoints selecionados, falhas SQL/schema genéricas, sem fallback. Não houve exposição de nomes, membros históricos, papéis, memória privada, credenciais ou autorização financeira; não se alterou código Web, grants, schema operacional, containers ou dados reais.
+- L94: - Entrega parcial 15.19/20/25: recibo mínimo corrente, não índice/grafo persistente completo, nem política temporal/backup/homologação integral. 15.02/03 continuam sem execução ou instalação do Graphify nesta tarefa.
 
 ## [docs/ETAPA-15-GRAFO-REGISTRO-ISOLADO.md](../docs/ETAPA-15-GRAFO-REGISTRO-ISOLADO.md)
 

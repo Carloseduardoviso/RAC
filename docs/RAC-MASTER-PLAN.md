@@ -1,7 +1,7 @@
 # RAC Master Plan — Cronograma Mestre Integrado
 Data: 2026-12-09. Referência central de planejamento; documentos de origem preservam requisitos e evidências. [Inventário integral das expansões](RAC-MASTER-INVENTARIO.md).
 
-## Situacao consolidada das etapas 01 a 44 — 2026-12-22, 22:41 UTC-04:00
+## Situacao consolidada das etapas 01 a 44 — 2026-12-22, 22:49 UTC-04:00
 
 **Situacao atual de referencia.** Os registros historicos abaixo preservam a sequencia das entregas; esta tabela distingue o encerramento tecnico de um escopo comprovado da homologacao integral de uma etapa. Revisoes/ensaios isolados nao autorizam deploy, ativacao, ordens REAL/Testnet ou mudanca de risco.
 
@@ -23,7 +23,7 @@ Encerramentos tecnicos registrados: **01 (revisao de fundacao), 03 (16/16), 05 (
 | 12 | Crescimento de capital | Parcial | — | Painel PAPER somente leitura integrado; evidências de tesouraria, revisão independente e homologação pendentes | [Evidência](ETAPA-12-17-WEB-RESUMO-CAPITAL-PAPER.md) |
 | 13 | IA gratuita e independente | Parcial | - | Dois modelos locais testados; carga isolada aprovada, inferencia timeout 10s; sem checklist aceito. | [Evidencia](ETAPA-13-OLLAMA-LOCAL-SMOKE.md) |
 | 14 | Inteligência patrimonial | Parcial | — | Painel de simulação sintética integrado; fontes reais e validação independente pendentes | [Evidência](ETAPA-14-SIMULACAO-WEB-TECNICO.md) |
-| 15 | RAC Brain | Parcial | - | Reader SQL, API e Web owner-only de grafo integrados; indice persistente, fontes, ACL e aceite operacional pendentes. | [Evidencia](ETAPA-15-GRAFO-WEB.md) |
+| 15 | RAC Brain | Parcial | - | API/Web owner-only e recibo minimo de grafo/digest integrados; migration code-only. Indice integral, fontes, Graphify e aceite operacional pendentes. | [Evidencia](ETAPA-15-GRAFO-RECIBO.md) |
 | 16 | Evolucao organizacional | Parcial | - | API e Web University consultivas integradas; pratica, certificacao e evidencias independentes pendentes. | [Evidencia](ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md) |
 | 17 | Inteligência operacional | Parcial | — | Medição e integração de capacidade, execução supervisionada e homologação | [Evidencia](ETAPA-17-25-26-PLANEJAMENTO-CARGA.md) |
 | 18 | Governança e autonomia | Parcial | — | Identidade, independência e ata persistente, sem ampliar autorizações | [Evidencia](ETAPA-18-INVENTARIO-TECNICO.md) |
