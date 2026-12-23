@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 381; registros extraidos: 4295.
+Documentos: 390; registros extraidos: 4357.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1972,6 +1972,67 @@ Documentos: 381; registros extraidos: 4295.
 - L41: - Primeira compilacao GREEN revelou CS7036 na fixture por argumento moeda ausente em RacTreasuryCommitment; fixture corrigida para BRL. CPU guard 80% adiou retomada; nova execucao iniciou a 52%, sem alterar codigo de producao.
 - L42: - GREEN final RAC-Stage12-GREEN2.log: Release -m:2, 19/19 aprovados (5 novos e 14 regressoes existentes, incluindo LocalDB descartavel), zero falhas/ignorados, exit 0. Nenhuma suite geral concorrente. Integracao futura deve limitar e validar entradas/projecoes antes de expor a API.
 
+## [docs/ETAPA-13-04-06-MEMORIA-RETRIEVAL-ISOLADO.md](../docs/ETAPA-13-04-06-MEMORIA-RETRIEVAL-ISOLADO.md)
+
+- L1: # Etapa 13.04–06 — plano de integração consultiva da memória e pesquisa local
+- L5: ## Escopo e lacunas
+- L7: - 13.04: a política RacCollectiveMemoryReview já exige três líderes, pareceres
+- L11: - 13.05: RacBrainKnowledgeGraph e RacCognitiveMemoryConsolidation já particionam
+- L15: - 13.06: ResearchAbstractUsagePolicy já exige escopo do resumo e licença
+- L21: ## Incremento aprovado para desenvolvimento
+- L49: ## Não concluído por este incremento
+- L57: ## Evidências executadas (23/12/2026)
+
+## [docs/ETAPA-13-09-DESENHO-BAYESIANO-SINTETICO.md](../docs/ETAPA-13-09-DESENHO-BAYESIANO-SINTETICO.md)
+
+- L1: # Etapa 13.07-11 - plano do primeiro incremento de pesquisa local
+- L3: - 13.07: ha simulacao/backtest e gates independentes, mas nenhum aprendizado por reforco verificado.
+- L4: - 13.08: catalogo evolutivo e protocolo familiar existentes nao sao algoritmo evolutivo de busca. Genealogia/limites/preservacao pendentes.
+- L5: - 13.09: ResearchExperimentPlan fixa matriz permitida, ResearchExperimentIdentity identifica cada configuracao, RacScientificFamilyProtocol controla familia e gate humano; RacBlockResampling descreve incerteza. Lacuna: desenho adaptativo bayesiano com orcamento e separacao treino/holdout.
+- L6: - 13.10: pesquisa momentum/reversao existe e RacFundamentalPanelAudit verifica comparabilidade temporal; fatores de demonstrativos e provas independentes pendentes.
+- L7: - 13.11: metadata de classes/setor/roster historico e custos para pesquisa rotacional ainda sem comprovacao; nao alterar carteira.
+- L11: ## Evidencia tecnica verificada (23/12/2026)
+- L14: - GREEN PID19824, CPU5/17%, RAM10441816/10421068 KiB, 24/24 aprovados, zero falhas/ignorados, suite5.9174s, exit0. Seis testes novos e 18 regressoes (ScientificFamilyProtocol, BlockResampling, ExperimentIdentity). Log stage13-bayes-green.log.
+- L15: - GREEN final PID34036, CPU53/41%, RAM9393904/9282696 KiB, 26/26 aprovados, zero falhas/ignorados, suite3.0025s, exit0. Oito novos testes, 18 regressoes. Log stage13-bayes-final.log. Testes do projeto completo compilados; suite total nao executada nesta worktree, reservada ao coordenador na integracao. Nao houve restore de rede.
+- L16: - Somente simbolo ficticio SIMUSDT: identidade real ou parametro nao catalogado recusados. Pares de custo catalogados 0.05/0.20 de slippage, orcamento maximo 12 tentativas/24 avaliacoes de custo. Utilidade sintetica generica limitada a [-1,1], minimo do par. Sem calculo de retorno ou performance real. Janela congelada antes do treino, ate366 dias de treino, holdout posterior ate90 dias. A selecao retorna nada antes do treino fechado ou a partir do inicio do holdout; todos os registros exigem janela declarada identica e disponibilidade observavel antes do holdout e do asOf; tempos de conclusao estritamente posteriores a disponibilidade da tentativa anterior. Os hashes sao canonicamente vinculados, sem comprovar autenticacao ou veracidade da declaracao.
+- L17: - Kernel fixo entre configuracoes do mesmo template (distancias escaladas por candle60/fast8/slow24/threshold1), prior N(0,1) e ruido 0.25, zero covariancia entre templates. Cholesky de K+ruido*I sem inversao explicita, posterior finita e variancia [0,1], aquisicao UCB=media+desvio, comparacao arredondada em 12 casas e desempate ID ordinal. Teste analitico de uma observacao, prior de outro template, oito controles incluindo 12 tentativas/24 avaliacoes declaradas com reproducao deterministica, budget e guarda de tempo/evidencia/documento, adulteracao do par, candidato oportunista, alteracao de protocolo, duplicidade e falta de hash. Os resultados nao sao estimativa de retorno, confianca calibrada ou recomendacao. Computacao local sem IO.
+- L18: - Flags ExecutionAuthorized, TradingAuthorized, PromotionAuthorized, ScientificValidated, IndependentEvidenceAuthenticated, HoldoutEvaluated permanecem falsas. O proximo ID e apenas hipotese de experimento ficticio, nao operacao/estrategia aprovada.
+- L19: - Nao foi acionado motor de backtest, runner arbitrario, rede, SQL, modelo real, dados/contas reais, ordem ou rota de execucao. Nenhuma configuracao, dependencia paga, migracao, deploy ou push. 13.09 recebe um incremento tecnico de desenho sequencial sintetico; integracao com runner limitado, custodia/autenticacao, validacao independente, comparacao metodologica e homologacao permanecem pendentes. 13.07,08,10,11 continuam com suas lacunas, sem porcentagem artificial.
+
+## [docs/ETAPA-13-10-FATORES-FUNDAMENTAIS-SINTETICOS.md](../docs/ETAPA-13-10-FATORES-FUNDAMENTAIS-SINTETICOS.md)
+
+- L1: # 13.10 — indicadores fundamentalistas declarativos, experimento sintético
+- L4: ## Escopo e contrato
+- L18: ## Próximas lacunas 13.07/08/11
+- L19: - 13.07: aprendizado por reforço isolado com ambiente e recompensa sintética, budget/seed/versionamento pré-declarados, sem otimizar carteira real. Validação prospectiva e revisão independente continuam exigidas.
+- L20: - 13.08: genealogia/versionamento e evolução de hipóteses via catálogo permitido, busca determinística limitada e holdout fechado; laboratório, custódia/provas de independência pendentes.
+- L21: - 13.11: cadastro temporal de setor/classe e composição histórica (identidade de emissor, eventos e fontes autenticadas), turnover e custos, critérios de abstenção; nenhum cálculo de rotação operacional neste incremento.
+- L24: ## Evidência técnica local (23/12/2026)
+- L26: - RED PID 15152: restore 0, compilação exit 1, CS0246 esperado por classe inexistente, testes escritos antes do código.
+- L27: - GREEN PID 33356: exit 0, 32/32 aprovados (7 novos testes fundamentais, 25 regressões selecionadas de painel/catálogo), 5,2767 s de execução. Sem chamadas externas, base de dados, preço de mercado, execução financeira ou autorização.
+- L29: - Homologação integral 13.10 permanece pendente: pesquisa independente e universo/fontes autenticados, validação fora de amostra, fatores de valuation/mercado e comparabilidade de custos. A evidência sintética não prova rentabilidade, adequação financeira nem autorização de carteira.
+
+## [docs/ETAPA-13-12-14-CONTEXTO-SINTETICO-PLANO.md](../docs/ETAPA-13-12-14-CONTEXTO-SINTETICO-PLANO.md)
+
+- L1: # 13.12-14 synthetic research context gate - implemented isolated synthetic increment
+- L25: ## Evidence 2026-12-23
+- L32: - The isolated increment is implemented/tested, not operational homologation.
+
+## [docs/ETAPA-13-15-16-BENCHMARK-SINTETICO-PLANO.md](../docs/ETAPA-13-15-16-BENCHMARK-SINTETICO-PLANO.md)
+
+- L1: # 13.15-16 synthetic portfolio benchmark - implemented isolated synthetic increment
+- L27: ## Evidence 2026-12-23
+
+## [docs/ETAPA-13-17-19-22-OBSERVACAO-GATEWAY.md](../docs/ETAPA-13-17-19-22-OBSERVACAO-GATEWAY.md)
+
+- L1: # Etapa 13.17–19 / 13.22 — observacao local e reconciliacao de metricas
+- L5: ## Escopo e seguranca
+- L11: - Razoes fechadas distinguem contrato invalido, valor/etiqueta invalido, divergencia de contagens e falha do gateway observada. Sem alerta financeiro, mudanca de risco ou acao. SourceAuthenticated, ExternalEgressAttested, ExecutionAuthorized e TradingAuthorized sempre false; ObservedMonetaryCost sempre null.
+- L12: - Stage17 RacOperationalResourcePolicy e Stage22 RacCorporateCostAttribution permanecem responsaveis por limites/reconciliacao declarados; nenhum custo, GPU, CPU, energia ou reserva foi inferido de tokens. Nao substitui explicabilidade de pareceres individuais/uncertainty, anomalias de mercado, captura operacional autenticada, hardware/custos medidos ou Grafana/Prometheus/Loki/Tempo/OpenTelemetry integrados. Subetapas 13.17–19/22 continuam parciais; nenhuma ativacao ou homologacao integral.
+- L14: ## Evidencia
+- L16: - RED PID35984: CPU49/27 RAM10206700/10184248 KiB, restore apenas cache local, Release -m:2. Exit1 CS0246 tipo RacLocalGatewayObservation inexistente no novo teste; log stage13-observation-red.log.
+- L17: - GREEN PID14652: CPU59/33 RAM10468352/10479548 KiB, Release -m:2, 123/123 aprovados, zero falhas/ignorados, suite 3s, total39,70s, exit0. 10 casos novos (observacao real do Meter BCL existente com dados sinteticos, no data, status inesperado, par de tokens ausente, duracao invalida, instrumento estranho/duplicado, concorrencia e descarte) e regressoes gateway/advisory/HTTP/arquitetura/custo/capacidade. Log stage13-observation-green.log.
+
 ## [docs/ETAPA-13-ANA-CHECKLIST-LOCAL-ISOLADO.md](../docs/ETAPA-13-ANA-CHECKLIST-LOCAL-ISOLADO.md)
 
 - L1: # Etapa 13 - Integracao consultiva Ana / inferencia local isolada
@@ -2059,6 +2120,15 @@ Documentos: 381; registros extraidos: 4295.
 - L31: - [ ] 13.25 Ativação progressiva de modelos homologados, substituição controlada, monitoramento de drift, rollback e aprovação humana; nenhuma autorização de ordens REAL/TESTNET concedida.
 - L33: ## Critérios de aceite
 
+## [docs/ETAPA-13-LIFECYCLE-PREFLIGHT-PLANO.md](../docs/ETAPA-13-LIFECYCLE-PREFLIGHT-PLANO.md)
+
+- L1: # Stage 13 - local AI lifecycle review (13.20, 13.23-25)
+- L7: ## Design
+- L13: ## Files and tests
+- L20: ## Evidencias executadas - 2026-12-23
+- L24: - GREEN Release -m:2 e filtro RacLocalAiLifecyclePreflightTests, RacWorkloadEfficiencyAuditTests, RacRecoveryObjectiveAssessmentTests, RacInfrastructureFaultDomainAssessmentTests e RacPromptClaimReviewTests: 55/55, zero falhas/ignorados, 574ms de testes, DOTNET_EXIT=0. Avisos preexistentes CS8620 UniversityFormationDemand e xUnit2031 InstrumentCatalogArchive. Log stage13-lifecycle-green.log. 22 casos novos verificam cobertura, drift/profile, custos externos nulos, autenticacao nao comprovada, rollback consultivo, controles conflitantes, benchmark e revisao congelada que expira.
+- L25: - Codigo novo apenas em RacLocalAiLifecyclePreflight.cs (Application), testes novos RacLocalAiLifecyclePreflightTests.cs, sem DI/controller/gateway. Integra chamada de RacWorkloadEfficiencyAudit.Compare real, copia e canonicaliza observacoes, revisa limites absolutos/relativos, comparabilidade, tempo, output SHA e CPU/alocacao. Perfil anterior avaliado separadamente, degradacao/rollback/retencao sao mensagens de revisao, sem efeito operacional. Hash material nao e atestado de autoria ou verdade; avaliacao posterior revalida frescor e reviewer declarado. Nenhum download/modelo/Ollama/SQL/servico externo/ordem real ou Testnet acessado. Nenhuma aprovacao real de licenca/egress/HA/recuperacao/ativacao ou homologacao integral das subetapas.
+
 ## [docs/ETAPA-13-LOCAL-CHECKLIST-DIAGNOSTICO-SEGURO.md](../docs/ETAPA-13-LOCAL-CHECKLIST-DIAGNOSTICO-SEGURO.md)
 
 - L1: # Etapa 13 - diagnostico fechado da rejeicao de checklist local
@@ -2127,6 +2197,25 @@ Documentos: 381; registros extraidos: 4295.
 - L35: ## Medicao com contexto 1024 - 23/12/2026 07:22 (UTC-04)
 - L38: - Processo 31424: carga vazia com num_ctx=1024 em 5705 ms, done_reason=load, resposta vazia e /ps confirmou digest e contexto 1024. Tres gates ZERO_SOCKET aprovados (risco, relato malformado, incompleto).
 - L40: - Inicializacao e latencia comprovadas neste ensaio; conformidade do checklist ainda pendente. Proxima analise offline do contrato/gateway e diagnostico seguro, sem nova inferencia ate autorizacao especifica.
+
+## [docs/ETAPA-13-PLANO-EXECUCAO-25.md](../docs/ETAPA-13-PLANO-EXECUCAO-25.md)
+
+- L1: # Etapa 13 - Plano de execucao das 25 subetapas (23/12/2026)
+- L8: ## Abordagem
+- L28: ## Matriz de trabalho
+- L58: ## Encerramento
+- L66: ## Entregas registradas em 23/12 14h59
+- L79: ## Entregas registradas em 23/12 15h05
+
+## [docs/ETAPA-13-ROTEAMENTO-MULTIMODELO-DECLARADO.md](../docs/ETAPA-13-ROTEAMENTO-MULTIMODELO-DECLARADO.md)
+
+- L1: # Etapa 13.01-03 - registro e roteamento multimodelo declarados
+- L10: ## Contrato implementado
+- L39: ## Verificacao planejada
+- L49: ## Evidencia de verificacao isolada
+- L51: - RED: PID 31132, 17 testes; 7 falhas esperadas e 10 controles aprovados.
+- L52: - GREEN inicial: PID 25800, 116 aprovados, zero falhas ou ignorados.
+- L53: - GREEN final: PID 34308, Release .NET 10, 117 aprovados, zero falhas ou
 
 ## [docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md](../docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md)
 

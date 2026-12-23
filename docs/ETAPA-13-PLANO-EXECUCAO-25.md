@@ -76,3 +76,15 @@ Testes sobrepostos nao devem ser somados como regressoes unicas.
 Todos os incrementos preservam Local First, zero tokens externos previstos
 e flags de autorizacao falsas. Nenhuma subetapa teve homologacao operacional
 integral declarada. Outras frentes seguem em RED/GREEN conforme recursos.
+## Entregas registradas em 23/12 15h05
+
+| Escopo | Incremento integrado | Testes isolados | Pendencia |
+|---|---|---|---|
+| 13.12-14 | 96b44f2, contexto sintetico de dados alternativos/sentimento/macro, frescor do periodo e da revisao | 21/21 | Fontes autenticadas, inferencia local e integracao macro operacional |
+| 13.20/23-25 | 000e107, preflight consultivo de ciclo de vida, comparacao e degradacao/rollback | 55/55 | Queue 13.21, medidas/controles autenticados, recuperacao e homologacao real |
+| 13.15-16 | 1cc7300, conciliacao virtual exata, caixa liquidado, marks e benchmark comum | 18/18 | Motor digital twin e evidencia cientifica independente |
+| 13.10 | 4fa1622, sete fatores contabeis dimensionless em painel ficticio point-in-time | 32/32 | Fatores de mercado/valor, dados reais verificados e validacao independente |
+
+Frentes de cadastro Web e diagnostico de metricas em RED/GREEN; preflight
+persistido de memoria, fila AI, aprendizado por reforco, evolucao e rotacao
+seguem na fila. Nenhuma evidencia sintética constitui aceite operacional.
