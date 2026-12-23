@@ -12,8 +12,9 @@ public sealed class MasterArchitectureGuardTests
     private const string History = "src/RAC.HistoryResearch/RAC.HistoryResearch.csproj";
     private const string Tests = "tests/RAC.Tests/RAC.Tests.csproj";
     private const string Master = "tools/RAC.MasterCli/RAC.MasterCli.csproj";
+    private const string LocalSmoke = "tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj";
     private static readonly string[] Known = [Domain, Application, Infrastructure, Api, Web, History, Tests,
-        Master, "tools/RAC.AdminSetup/RAC.AdminSetup.csproj", "tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
+        Master, LocalSmoke, "tools/RAC.AdminSetup/RAC.AdminSetup.csproj", "tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
         "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj", "tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
 
     private sealed class Fixture : IDisposable
@@ -119,6 +120,20 @@ public sealed class MasterArchitectureGuardTests
         Assert.False(report.LiteralGraphCompliant);
         Assert.Contains("UNEVALUATED_PROJECT_CONSTRUCT:" + Application, report.Findings);
         Assert.Contains("UNEVALUATED_BUILD_EXTENSION:src/Directory.Build.targets", report.Findings);
+    }
+
+    [Fact]
+    public void LocalChecklistSmokeMayDependOnlyOnInfrastructure()
+    {
+        using var f = new Fixture();
+        f.Project(LocalSmoke, """<ProjectReference Include="../../src/RAC.Infrastructure/RAC.Infrastructure.csproj"/>""");
+        var report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.True(report.LiteralGraphCompliant, string.Join("\n", report.Findings));
+        Assert.Contains(report.Edges, e => e.Source == LocalSmoke && e.Target == Infrastructure);
+        f.Project(LocalSmoke, """<ProjectReference Include="../../src/RAC.Api/RAC.Api.csproj"/>""");
+        report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.False(report.LiteralGraphCompliant);
+        Assert.Contains("FORBIDDEN_REFERENCE:" + LocalSmoke + "->" + Api, report.Findings);
     }
 
     [Fact]
