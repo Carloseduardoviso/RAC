@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 410; registros extraidos: 4508.
+Documentos: 413; registros extraidos: 4525.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -383,6 +383,14 @@ Documentos: 410; registros extraidos: 4508.
 - L9: - RED CPU22/20 RAM9926880/9946044 KiB, restore cache0, Release -m:2, 2/2 testes (checkout e positivo fixture) falharam exatamente UNCLASSIFIED_PROJECT:tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj; dotnet exit1, suite5.0873s. Log stage02-architecture-classify-red.log.
 - L10: - GREEN CPU19/18 RAM9388468/9357888 KiB, Release -m:2, 51/51 aprovados (3 novos, 48 regressoes), zero falhas/skip, suite serial58.7024s, exit0. Filtros MasterArchitectureGuardTests, MasterProjectGraphTests (incl. comparison/index), MasterDeclaredDependencyInventoryTests, MasterDependencyCoverageTests, MasterDependencyInventoryTests. Log stage02-architecture-classify-green.log.
 - L11: - Revisao: diff de producao exatamente uma entrada policy, demais mudancas fixture/doc. Git fixture isolado local, nenhuma leitura de fonte de commits historicos, DB/migration/recuperacao/modelo/deploy/ordem, sem autorizar build avaliado ou uso operacional. Revalidacao da main apos integracao pela coordenacao.
+
+## [docs/ETAPA-02-LOCALDB-DESENVOLVIMENTO-61.md](../docs/ETAPA-02-LOCALDB-DESENVOLVIMENTO-61.md)
+
+- L1: # Atualizacao LocalDB de desenvolvimento - 2026-12-23
+- L5: - Baseline 11/61, ultimo 20261123200920_PaperChainDecisionMvp1518, 50 pendentes; nenhuma desconhecida e zero outras sessoes.
+- L6: - Main 281079c: regressao .NET 2438 testes, 2422 aprovados, 16 ignorados, zero falhas, exit0, 22,18 minutos. Web em aacf3dd: Release/Debug/Homologation e 112/112.
+- L8: - Ensaio GUID: 50 migrations, 61/61, EF exit0, DBCC e contagens aprovados. Segundo backup verificado imediatamente antes da aplicacao no RAC de desenvolvimento.
+- L9: - RAC desenvolvimento: 50 migrations aplicadas, 61/61, EF exit0, DBCC e contagens preexistentes sem reducao. Leitura independente final: PENDING=0 UNKNOWN=0, ultima 20261223160000_LocalModelDraftRevision, clone removido (0 restante).
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
@@ -2005,6 +2013,11 @@ Documentos: 410; registros extraidos: 4508.
 - L41: - Primeira compilacao GREEN revelou CS7036 na fixture por argumento moeda ausente em RacTreasuryCommitment; fixture corrigida para BRL. CPU guard 80% adiou retomada; nova execucao iniciou a 52%, sem alterar codigo de producao.
 - L42: - GREEN final RAC-Stage12-GREEN2.log: Release -m:2, 19/19 aprovados (5 novos e 14 regressoes existentes, incluindo LocalDB descartavel), zero falhas/ignorados, exit 0. Nenhuma suite geral concorrente. Integracao futura deve limitar e validar entradas/projecoes antes de expor a API.
 
+## [docs/ETAPA-13-02-CADASTRO-RASCUNHOS-AUDITADOS.md](../docs/ETAPA-13-02-CADASTRO-RASCUNHOS-AUDITADOS.md)
+
+- L1: # 13.02 - historico SQL de rascunhos locais, sem ativacao
+- L38: ## Evidencia isolada
+
 ## [docs/ETAPA-13-04-06-MEMORIA-RETRIEVAL-ISOLADO.md](../docs/ETAPA-13-04-06-MEMORIA-RETRIEVAL-ISOLADO.md)
 
 - L1: # Etapa 13.04–06 — plano de integração consultiva da memória e pesquisa local
@@ -2015,6 +2028,19 @@ Documentos: 410; registros extraidos: 4508.
 - L21: ## Incremento aprovado para desenvolvimento
 - L49: ## Não concluído por este incremento
 - L57: ## Evidências executadas (23/12/2026)
+
+## [docs/ETAPA-13-04-06-PREFLIGHT-OWNER-HTTP-PLANO.md](../docs/ETAPA-13-04-06-PREFLIGHT-OWNER-HTTP-PLANO.md)
+
+- L1: # 13.04-06: owner-only knowledge preflight consumer (test-first plan)
+- L5: ## Audit
+- L12: ## Proposed implementation (after RED)
+- L15: ## RED cases written
+- L17: 1. Synthetic knowledge and recorded council with CC0 publication metadata; exact projection of fixed blockers, no private values, all six false authority flags, no mutations.
+- L18: 2. Anonymous, operator and risk reviewer denied; synthetic authenticated RacAgent bearer cannot cross owner boundary.
+- L19: 3. Exact canonical GUID only, unknown scope returns unavailable, malformed/duplicate parameters rejected, revoked owner session denied.
+- L21: ## Isolated validation
+- L23: - GREEN PID9628: 35/35 passing, zero failures/skipped, three new HTTP plus 32 existing Brain, scoped retrieval and persisted knowledge regressions. xUnit 65.15s, process88.54s; CPU15/28%, RAM >=8.7GiB, zero other logical dotnet sessions. Serial SQL test fixtures. Both exact disposable LocalDB prefixes inspected after completion and zero matching catalogs remain.
+- L24: - Owner path proves read-only metadata diagnostic with synthetic source, recorded review and declared CC0 license; nonowner and active synthetic agent bearer denied, canonical GUID aliases rejected and revoked owner rejected. No memory ID or private source in response; all retrieval flags remain false. No operational SQL, model or external retrieval, deployment, rights or ACL grant; no 13.04-06 checkbox changed.
 
 ## [docs/ETAPA-13-04-06-PREFLIGHT-PERSISTENCIA-PLANO.md](../docs/ETAPA-13-04-06-PREFLIGHT-PERSISTENCIA-PLANO.md)
 
