@@ -328,3 +328,9 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 
 ## Rejeicao de adulteracao criptografica - 2026-12-22
 - Processo 35196, exit 0, 61.96s: REJECTED_header, REJECTED_kdf, REJECTED_truncated, REJECTED_cipher, REJECTED_tag, SYNTHETIC_TAMPER_CLEANUP_OK. Cinco casos negativos aprovados, sem criacao de chave de destino ou alteracao operacional.
+
+## Disparo natural e restore do backup agendado - 2026-12-23
+- Verificacao somente leitura: RAC-SQL-Backup-Daily iniciou 02:00:01 e RAC-SQL-Backup-Monitor 02:30:01 (UTC-04), LastTaskResult=0 em ambos; proximos disparos 24/12 nos horarios originais. Nenhum disparo manual ou mudanca de agendamento.
+- Backup cifrado de 02:00:05, 55730240 bytes: SHA-256 recalculado igual ao sidecar; SUCCESS nos logs de backup/monitor para o mesmo artefato e HMAC_AND_AES_DECRYPTION confirmado.
+- Restore drill do arquivo produzido naturalmente (processo 8980): RESTORE VERIFYONLY CHECKSUM, RESTORE 36906 paginas em 3,345 s, DBCC CHECKDB aprovado, 65 tabelas, Orders=4 historicas, TestnetOrders=0, banco descartavel removido (DB_ID NULL), RESTORE_DRILL_OK e exit 0. Rotina completa de restore local 7,877 s. API apos teste ok, SIMULACAO_LOCAL, realOrdersEnabled=false e testnetOrderEnabled=false. Nenhuma ordem ou alteracao no banco original.
+- Fechada a pendencia de disparo natural e recuperabilidade local deste backup. Duracao do restore SQL nao comprova RTO integral de API/Web/Worker; seguem pendentes RPO efetivo em incidente, perda de host, custodia/renovacao independente, sessao autenticada apos cutover, destinatario externo e aceite formal. Sem marcacao de homologacao integral.

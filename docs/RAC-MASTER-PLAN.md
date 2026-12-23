@@ -10,7 +10,7 @@ Encerramentos tecnicos registrados: **01 (revisao de fundacao), 03 (16/16), 05 (
 | Etapa | Nome | Desenvolvimento / teste | Progresso comprovado | Pendencia ou limite de homologacao | Fonte |
 |---|---|---|---|---|---|
 | 01 | Fundação | Revisão técnica concluída | 14/14 (revisão, não checklist original) | Escopo histórico original, aceite independente e homologação integral | [Evidencia](ETAPA-01-FUNDACAO-REVISAO.md) |
-| 02 | Segurança e recuperação | Parcial | — | Backup/monitor em horário natural, RTO/RPO operacional e custódia independente | [Evidencia](ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md) |
+| 02 | Seguranca e recuperacao | Parcial; agendamento natural, monitor e restore local comprovados | - | RTO/RPO integral, custodia independente, sessao autenticada e alertas externos | [Evidencia](ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md) |
 | 03 | Integração e monitoramento | Concluída tecnicamente (simulação local) | 16/16 (100%) | Homologação operacional distribuída e carga real, se aplicáveis | [Evidencia](ETAPA-03-ENCERRAMENTO.md) |
 | 04 | Paper Trading | Desenvolvimento técnico atendido; homologação pendente | 15/17 (88,24%) | 04.16 estratégia homologada; 04.17 PAPER sustentado. Rede recuperada, trava preservada | [Evidência](ETAPA-04-07-MONITORAMENTO-MINUTO.md) |
 | 05 | Binance Spot Testnet | Concluída tecnicamente (Testnet fictícia isolada) | 16/16 (100%) | Release operacional e aceite independente de negociação não concedidos | [Evidencia](ETAPA-05-06-HOMOLOGACAO-ISOLADA.md) |
