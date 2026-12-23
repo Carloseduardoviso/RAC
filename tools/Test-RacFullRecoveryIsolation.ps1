@@ -11,7 +11,7 @@ $PinnedApi='sha256:1ab07043a5b8a32ca3f9fbfcc6d68ac71be38583821fc1550b77ce7b8aa6d
 $PinnedWeb='sha256:0e1e0095bb5a72054dd2a88bf0e9c35e0c8be76f2f816e3d3b10f2f6690c9ff1'
 $PinnedSql='sha256:4525e3efac9f3e241cb003bb2ff2a82818b502f37e12049d788b1a9fa7e13b7f'
 $PinnedSchema='30d8e9ab0c19d1fde29be2692b26fd3c9d674b00'
-$PinnedSchemaSha256='F7DE44CF38BD0BD3316A9338F923F6FCA529EA0679F0888A1BAD8F0ECE2614E0'
+$PinnedSchemaSha256='4F44A2C3D4603A079655D3D8494937B630FAF522C06E24624E7B0F2515BF07B1'
 if (!$Execute) {
  [pscustomobject]@{Mode='PLAN_ONLY';Api=$PinnedApi;Web=$PinnedWeb;Sql=$PinnedSql;Schema=$PinnedSchema;
  Worker='RacPaperMonitoringWorker in API';Network='internal only, no published ports';RealOrders=$false;TestnetOrders=$false}

@@ -7,6 +7,14 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using RAC.Infrastructure;
 
+if (args is ["--verify-session-options"])
+    return BatchDiagnostic.VerifySessionOffline();
+if (args is ["--diagnose-session-qi-off", "--confirm-localdb-guid"])
+    return await BatchDiagnostic.RunWriteFixture(BatchDiagnostic.SessionMode.QuotedIdentifierOff);
+if (args is ["--diagnose-session-preamble", "--confirm-localdb-guid"])
+    return await BatchDiagnostic.RunWriteFixture(BatchDiagnostic.SessionMode.PreambleOverride);
+if (args is ["--diagnose-session-required", "--confirm-localdb-guid"])
+    return await BatchDiagnostic.RunWriteFixture(BatchDiagnostic.SessionMode.Required);
 if (args is ["--verify-batch-diagnostic"])
     return BatchDiagnostic.VerifyOffline();
 if (args is ["--probe-localdb-master"])
@@ -97,6 +105,7 @@ foreach (var batch in Regex.Split(script, @"(?im)^\s*GO\s*(?:--[^\r\n]*)?\r?$"))
         return 1;
     }
 }
+script = BatchDiagnostic.BuildRequiredPreamble() + script;
 var bytes = Encoding.UTF8.GetBytes(script);
 using (var output = new FileStream("rac-drill-schema.sql", FileMode.CreateNew, FileAccess.Write, FileShare.None))
     output.Write(bytes);

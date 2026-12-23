@@ -6,7 +6,7 @@ using Microsoft.Data.SqlClient;
 
 internal static class BatchDiagnostic
 {
-    private const string SchemaSha = "F7DE44CF38BD0BD3316A9338F923F6FCA529EA0679F0888A1BAD8F0ECE2614E0";
+    private const string SchemaSha = "4F44A2C3D4603A079655D3D8494937B630FAF522C06E24624E7B0F2515BF07B1";
     private const string IdsSha = "C95E2AD89DEDE90F85F71C847B18C311A4A903EF901C7BECD7AE2FFF421C0358";
     private const string Instance = @"(localdb)\MSSQLLocalDB";
     private sealed record Batch(int Ordinal, int StartLine, string Id, string Text);
@@ -126,7 +126,7 @@ internal static class BatchDiagnostic
             (directory.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new InvalidOperationException("Expected pinned schema checkout.");
         var file = new FileInfo(Path.Combine(directory.FullName, "rac-drill-schema.sql"));
-        if (!file.Exists || (file.Attributes & FileAttributes.ReparsePoint) != 0 || file.Length != 45998)
+        if (!file.Exists || (file.Attributes & FileAttributes.ReparsePoint) != 0 || file.Length != 46633)
             throw new InvalidOperationException("Pinned schema artifact missing.");
         var bytes = File.ReadAllBytes(file.FullName);
         if (Convert.ToHexString(SHA256.HashData(bytes)) != SchemaSha)
@@ -207,7 +207,80 @@ internal static class BatchDiagnostic
         }
     }
 
-    internal static async Task<int> RunWriteFixture()
+    internal enum SessionMode { Default, QuotedIdentifierOff, Required, PreambleOverride }
+
+    // SQL Server requires these seven session settings for filtered/computed
+    // indexes. The negative fixture changes only QUOTED_IDENTIFIER.
+    private static string SessionSetup(SessionMode mode)
+    {
+        var quoted = mode switch
+        {
+            SessionMode.QuotedIdentifierOff or SessionMode.PreambleOverride => "OFF",
+            SessionMode.Required => "ON",
+            _ => throw new InvalidOperationException("Explicit session mode required.")
+        };
+        return "SET ANSI_NULLS ON; SET ANSI_PADDING ON; SET ANSI_WARNINGS ON; " +
+            "SET ARITHABORT ON; SET CONCAT_NULL_YIELDS_NULL ON; SET QUOTED_IDENTIFIER " + quoted +
+            "; SET NUMERIC_ROUNDABORT OFF;";
+    }
+    private const string SessionProperties = "SELECT CONCAT(" +
+        "CONVERT(int,SESSIONPROPERTY('ANSI_NULLS')),','," +
+        "CONVERT(int,SESSIONPROPERTY('ANSI_PADDING')),','," +
+        "CONVERT(int,SESSIONPROPERTY('ANSI_WARNINGS')),','," +
+        "CONVERT(int,SESSIONPROPERTY('ARITHABORT')),','," +
+        "CONVERT(int,SESSIONPROPERTY('CONCAT_NULL_YIELDS_NULL')),','," +
+        "CONVERT(int,SESSIONPROPERTY('QUOTED_IDENTIFIER')),','," +
+        "CONVERT(int,SESSIONPROPERTY('NUMERIC_ROUNDABORT')));";
+    private static string ExpectedSession(SessionMode mode) => mode switch
+    {
+        SessionMode.QuotedIdentifierOff or SessionMode.PreambleOverride => "1,1,1,1,1,0,0",
+        SessionMode.Required => "1,1,1,1,1,1,0",
+        _ => throw new InvalidOperationException("Explicit session mode required.")
+    };
+    private static void AssertSession(SessionMode mode, string? actual)
+    {
+        if (actual != ExpectedSession(mode))
+            throw new InvalidOperationException("SQL session property mismatch.");
+    }
+    internal static string BuildRequiredPreamble() =>
+        SessionSetup(SessionMode.Required) + Environment.NewLine +
+        "IF (" + SessionProperties.TrimEnd(';') + ") <> N'" + ExpectedSession(SessionMode.Required) +
+        "' THROW 51006, 'Synthetic recovery SQL session options mismatch.', 1;" + Environment.NewLine;
+
+    internal static int VerifySessionOffline()
+    {
+        var negative = SessionSetup(SessionMode.QuotedIdentifierOff);
+        var positive = SessionSetup(SessionMode.Required);
+        if (negative.Replace("QUOTED_IDENTIFIER OFF", "QUOTED_IDENTIFIER ON", StringComparison.Ordinal) != positive ||
+            !positive.Contains("NUMERIC_ROUNDABORT OFF", StringComparison.Ordinal))
+            throw new InvalidOperationException("Session fixture differs outside QI.");
+        Console.WriteLine("PASS exact seven required session settings; QI only negative difference");
+        AssertSession(SessionMode.QuotedIdentifierOff, "1,1,1,1,1,0,0");
+        AssertSession(SessionMode.Required, "1,1,1,1,1,1,0");
+        Console.WriteLine("PASS expected session property tuples");
+        AssertSession(SessionMode.PreambleOverride, "1,1,1,1,1,0,0");
+        var preamble = BuildRequiredPreamble();
+        if (!preamble.StartsWith(positive + Environment.NewLine, StringComparison.Ordinal) ||
+            !preamble.Contains("SESSIONPROPERTY('QUOTED_IDENTIFIER')", StringComparison.Ordinal) ||
+            !preamble.Contains("THROW 51006", StringComparison.Ordinal) ||
+            Regex.IsMatch(preamble, @"(?im)^\s*GO\s*$"))
+            throw new InvalidOperationException("Required preamble boundary mismatch.");
+        Console.WriteLine("PASS preamble verifies exact required tuple without new GO batch");
+        void Reject(Action action, string label)
+        {
+            try { action(); }
+            catch (InvalidOperationException) { Console.WriteLine("PASS " + label); return; }
+            throw new InvalidOperationException("Expected rejection: " + label);
+        }
+        Reject(() => AssertSession(SessionMode.Required, "1,1,1,1,1,0,0"), "required rejects QI OFF");
+        Reject(() => AssertSession(SessionMode.QuotedIdentifierOff, "1,1,1,1,1,1,0"), "negative rejects QI ON");
+        Reject(() => AssertSession(SessionMode.Required, "1,1,1,1,1,1,1"), "required rejects NUMERIC_ROUNDABORT ON");
+        Reject(() => SessionSetup(SessionMode.Default), "default has no explicit mutation");
+        Reject(() => AssertSession(SessionMode.Required, null), "missing session properties rejected");
+        return 0;
+    }
+
+    internal static async Task<int> RunWriteFixture(SessionMode sessionMode = SessionMode.Default)
     {
         // Requires explicit approval outside the CLI. No user-supplied DB/instance.
         if (!OperatingSystem.IsWindows()) return 2;
@@ -252,6 +325,15 @@ internal static class BatchDiagnostic
                 throw new InvalidOperationException("Expected new empty GUID DB.");
             await Execute(connection, $"EXEC sys.sp_addextendedproperty @name=N'RacDrillOwner',@value=N'{run}';");
             marked = true;
+            if (sessionMode != SessionMode.Default)
+            {
+                phase = "SESSION_OPTIONS";
+                await AssertOwned();
+                await Execute(connection, SessionSetup(sessionMode));
+                var properties = await Scalar(connection, SessionProperties) as string;
+                AssertSession(sessionMode, properties);
+                Console.WriteLine($"SESSION_MODE={sessionMode} FLAGS={properties}");
+            }
             foreach (var batch in batches)
             {
                 phase = $"APPLY_BATCH_{batch.Ordinal}";
@@ -264,6 +346,12 @@ internal static class BatchDiagnostic
                     return 3;
                 }
                 completed++;
+                if (sessionMode == SessionMode.PreambleOverride && batch.Ordinal == 1)
+                {
+                    var afterPreamble = await Scalar(connection, SessionProperties) as string;
+                    AssertSession(SessionMode.Required, afterPreamble);
+                    Console.WriteLine($"SESSION_PREAMBLE_FLAGS={afterPreamble}");
+                }
                 Console.WriteLine($"BATCH_OK ordinal={batch.Ordinal} migration={batch.Id}");
             }
             phase = "VERIFY_HISTORY";
