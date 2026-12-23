@@ -140,6 +140,8 @@ async function refresh() {
   if (checklistLink) checklistLink.hidden = true;
   const brainGraphLink = document.getElementById("brainGraphLink");
   if (brainGraphLink) brainGraphLink.hidden = true;
+  const universityLink = document.getElementById("universityLink");
+  if (universityLink) universityLink.hidden = true;
   $('rebecaReview').hidden = true;
   $('departmentPanel').hidden = true;
   clearToken();
@@ -152,6 +154,7 @@ async function refresh() {
     setSuccessionPreviewOwner(true);
     if (checklistLink) checklistLink.hidden = identity.canViewWallet !== true;
     if (brainGraphLink) brainGraphLink.hidden = identity.canViewWallet !== true;
+    if (universityLink) universityLink.hidden = identity.canViewWallet !== true;
     void refreshDepartments();
     $('rebecaReview').hidden = false;
     current = data.agents || [];

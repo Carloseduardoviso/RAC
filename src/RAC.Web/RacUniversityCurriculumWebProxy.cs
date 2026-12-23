@@ -1,0 +1,149 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Http.Features;
+
+/// <summary>Only the individual consultive University curriculum. The API
+/// validates the owner session and the persisted registry; the Web proxy
+/// forwards no identity claims other than the one browser session cookie.</summary>
+internal static class RacUniversityCurriculumWebProxy
+{
+    private const string Path="/api/admin/university/curriculum";
+    private const string CookieName="RAC.Session";
+    private const int MaxResponseBytes=8192;
+    private static readonly TimeSpan Deadline=TimeSpan.FromSeconds(15);
+    private static readonly Regex CanonicalTarget=new(
+        @"\A/api/admin/university/curriculum\?memberId=([a-z0-9][a-z0-9_-]{0,79})\z",
+        RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
+    private static readonly Regex RoleToken=new(@"\A[A-Z0-9_]{1,80}\z",
+        RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
+    private static readonly string[] Flags=["trainingVerified","certificationAuthorized","activationAuthorized","tradingAuthorized"];
+    private static readonly string[] Common=["SECURITY_AND_SCOPE","RISK_AND_EMERGENCY_STOP","RECOVERY_AND_IDEMPOTENCY","COLLECTIVE_MEMORY_PROVENANCE"];
+
+    internal static void Map(WebApplication app)=>app.MapGet(Path,ForwardAsync);
+
+    private static async Task<IResult> ForwardAsync(HttpContext context,IHttpClientFactory factory)
+    {
+        context.Response.Headers.CacheControl="no-store";
+        var raw=context.Features.Get<IHttpRequestFeature>()?.RawTarget;
+        if(raw is null||raw.Length>140||context.Request.Path.Value!=Path||
+            context.Request.ContentLength>0||context.Request.Headers.TransferEncoding.Count>0)
+            return Results.NotFound();
+        var match=CanonicalTarget.Match(raw);
+        if(!match.Success)return Results.NotFound();
+        if(!TrySession(context,out var session))return Results.StatusCode(StatusCodes.Status401Unauthorized);
+
+        var caller=context.RequestAborted;
+        using var budget=CancellationTokenSource.CreateLinkedTokenSource(caller);
+        budget.CancelAfter(Deadline);
+        var ct=budget.Token;
+        using var request=new HttpRequestMessage(HttpMethod.Get,raw);
+        request.Headers.TryAddWithoutValidation("Cookie",CookieName+"="+session);
+        try
+        {
+            using var response=await factory.CreateClient("RAC.Api").SendAsync(request,HttpCompletionOption.ResponseHeadersRead,ct);
+            ct.ThrowIfCancellationRequested();
+            var status=(int)response.StatusCode;
+            if(status!=200)return Results.StatusCode(status is 400 or 401 or 403 or 404?status:503);
+            if(!string.Equals(response.Content.Headers.ContentType?.MediaType,"application/json",StringComparison.OrdinalIgnoreCase)||
+                response.Content.Headers.ContentEncoding.Count>0||response.Content.Headers.ContentLength>MaxResponseBytes)
+                return Unavailable();
+            var bytes=new byte[MaxResponseBytes+1];
+            try
+            {
+                await using var stream=await response.Content.ReadAsStreamAsync(ct);
+                int count=0;
+                while(count<bytes.Length)
+                {
+                    var read=await stream.ReadAsync(bytes.AsMemory(count),ct);
+                    if(read==0)break;
+                    count+=read;
+                }
+                ct.ThrowIfCancellationRequested();
+                if(count>MaxResponseBytes)return Unavailable();
+                using var doc=JsonDocument.Parse(bytes.AsMemory(0,count),new JsonDocumentOptions{MaxDepth=6});
+                var curriculum=doc.RootElement;
+                if(!ValidCurriculum(curriculum,match.Groups[1].Value))return Unavailable();
+                ct.ThrowIfCancellationRequested();
+                return Results.Json(curriculum.Clone());
+            }
+            catch(JsonException){return Unavailable();}
+            finally{Array.Clear(bytes);}
+        }
+        catch(HttpRequestException) when(!caller.IsCancellationRequested){return Unavailable();}
+        catch(IOException) when(!caller.IsCancellationRequested){return Unavailable();}
+        catch(OperationCanceledException) when(!caller.IsCancellationRequested){return Unavailable();}
+    }
+
+    private static bool TrySession(HttpContext context,out string session)
+    {
+        session="";
+        // Reject ambiguous or encoded aliases rather than letting a framework
+        // cookie dictionary silently select a duplicate. Never forward others.
+        var rawMatches=context.Request.Headers.Cookie
+            .SelectMany(header=>(header??"").Split(';'))
+            .Select(pair=>pair.Trim())
+            .Where(pair=>pair.StartsWith(CookieName+"=",StringComparison.Ordinal)).ToArray();
+        if(rawMatches.Length!=1||!context.Request.Cookies.TryGetValue(CookieName,out var value)||
+            value.Length is <1 or >8192||!value.All(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '_' or '.')||
+            rawMatches[0]!=(CookieName+"="+value))return false;
+        session=value;
+        return true;
+    }
+
+    private static IResult Unavailable()=>Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+
+    private static bool ValidCurriculum(JsonElement data,string expectedMember)
+    {
+        if(!Exact(data,["memberId","memberState","role","planId","status","requiredModules",..Flags])||
+            String(data,"memberId")!=expectedMember||
+            String(data,"memberState") is not ("REGISTERED" or "PENDING_HOMOLOGATION" or "ACTIVE" or "DRAINING")||
+            String(data,"role") is not { } role||!RoleToken.IsMatch(role)||
+            Flags.Any(flag=>data.GetProperty(flag).ValueKind!=JsonValueKind.False))
+            return false;
+        var modules=data.GetProperty("requiredModules");
+        if(modules.ValueKind!=JsonValueKind.Array||modules.GetArrayLength()>7)return false;
+        // V1 wire-level allowlist of modules and order. Unknown competencies
+        // can be represented only as executor homologation required. This
+        // validates the declared contract, not the authenticity of training.
+        var expected=ExpectedModules(expectedMember,role);
+        var declared=modules.EnumerateArray().Select(x=>x.ValueKind==JsonValueKind.String?x.GetString():null).ToArray();
+        if(!declared.SequenceEqual(expected,StringComparer.Ordinal)||
+            String(data,"status")!=(expected.Length==0?"EXECUTOR_HOMOLOGATION_REQUIRED":"TRAINING_REQUIRED"))
+            return false;
+        var planId=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+            "RAC:TRAINING_PLAN:V1|"+expectedMember+"|"+role+"|"+string.Join("|",expected))));
+        return String(data,"planId")==planId;
+    }
+
+    private static string[] ExpectedModules(string member,string role)
+    {
+        string[] specialized=role switch
+        {
+            "COORDINATION" when member=="ana"=>["INDEPENDENT_REVIEW_AND_COORDINATION","TASK_AND_EVIDENCE_RECONCILIATION"],
+            "RESEARCH" when member=="rebeca"=>["SCIENTIFIC_REVIEW","HISTORICAL_REPLAY"],
+            "RISK" when member=="carlos"=>["INDEPENDENT_RISK_VETO","RISK_EVIDENCE_RECONCILIATION"],
+            "MARKET_DISCOVERY"=>["PUBLIC_DATA_INTEGRITY","COVERAGE_AND_STALENESS"],
+            "QUANTITATIVE_RESEARCH"=>["HISTORICAL_REPLAY","TEMPORAL_VALIDATION_AND_REJECTION"],
+            "CAPITAL_ANALYSIS"=>["ADVISORY_ONLY_CAPACITY","LEDGER_RECONCILIATION"],
+            "LIQUIDITY_COST_ANALYSIS"=>["LIQUIDITY_EVIDENCE","COST_RECONCILIATION"],
+            "AUDIT"=>["EVIDENCE_INTEGRITY","AUDIT_TRAIL"],
+            "EXCHANGE_HEALTH"=>["READ_ONLY_HEALTH","TIMEOUT_AND_RECOVERY"],
+            "PAPER_TRADING"=>["HISTORICAL_REPLAY","PAPER_SIMULATION_ONLY","VIRTUAL_LEDGER_RECONCILIATION"],
+            _=>[]
+        };
+        return specialized.Length==0?[]:[..Common,..specialized];
+    }
+
+    private static bool Exact(JsonElement value,IReadOnlyList<string> keys)
+    {
+        if(value.ValueKind!=JsonValueKind.Object)return false;
+        var seen=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var p in value.EnumerateObject())
+            if(!seen.Add(p.Name)||!keys.Contains(p.Name,StringComparer.Ordinal))return false;
+        return seen.Count==keys.Count;
+    }
+    private static string? String(JsonElement value,string key)=>
+        value.GetProperty(key).ValueKind==JsonValueKind.String?value.GetProperty(key).GetString():null;
+}
