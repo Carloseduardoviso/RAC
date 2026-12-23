@@ -235,4 +235,110 @@ public sealed class RacBrainDepartmentGraphHttpTests
         await using(var db=fixture.Context())await db.Database.ExecuteSqlRawAsync("DROP TABLE rac.UserSessions");
         await Expect(owner,Request,HttpStatusCode.ServiceUnavailable);
     }
+
+    private const string KnowledgePreflightPath="/api/admin/brain/knowledge-preflight";
+    private static string KnowledgeTarget(Guid id)=>KnowledgePreflightPath+"?memoryId="+id.ToString("D");
+    private static async Task<Guid> SeedKnowledgePreflightAsync(Fixture fixture)
+    {
+        var now=DateTimeOffset.UtcNow.AddMinutes(-2);
+        const string doi="10.1234/synthetic-knowledge-private-marker";
+        const string url="https://creativecommons.org/publicdomain/zero/1.0/";
+        await using var db=fixture.Context();
+        db.ResearchPublications.Add(new ResearchPublicationRecord{Doi=doi,Title="private-synthetic-title",AuthorsJson="[]",DiscoveredUtc=now});
+        var knowledge=new ResearchKnowledgeRecord{Doi=doi,Category="METHOD",Term="Audit",Evidence="private-synthetic-evidence",ExtractedUtc=now};
+        db.ResearchKnowledge.Add(knowledge);
+        db.ResearchLicenses.Add(new ResearchLicenseRecord{Doi=doi,Url=url,ContentVersion="vor",ObservedUtc=now,
+            EvidenceHash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new[]{url,"vor"})))});
+        await db.SaveChangesAsync();
+        using var service=fixture.App.Services.CreateScope();
+        var factory=service.ServiceProvider.GetRequiredService<IDbContextFactory<RacDbContext>>();
+        var memory=await new RacCollectiveMemoryStore(factory).RegisterAsync("rebeca",knowledge.Id,null,default);
+        var reviews=new RacCollectiveMemoryReviewStore(factory);
+        await reviews.RecordAsync(new(memory,"ana","synthetic-review-a",true),default);
+        await reviews.RecordAsync(new(memory,"rebeca","synthetic-review-b",true),default);
+        await reviews.RecordAsync(new(memory,"carlos","synthetic-review-c",true),default);
+        return memory;
+    }
+
+    [Fact]
+    public async Task Knowledge_preflight_owner_sees_only_fixed_blockers_never_retrieval()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        var memory=await SeedKnowledgePreflightAsync(fixture);
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        using var response=await owner.GetAsync(KnowledgeTarget(memory));
+        Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var json=await response.Content.ReadAsStringAsync();using var doc=JsonDocument.Parse(json);
+        var root=doc.RootElement;
+        Assert.Equal(new[]{"blockers","canPersistEmbedding","canRetrieve","licenseMetadataState","licenseVerified","recordedReviewState",
+            "reviewerIdentityVerified","scopeVerified","sourceKind","status","tradingAuthorized"},
+            root.EnumerateObject().Select(x=>x.Name).OrderBy(x=>x,StringComparer.Ordinal).ToArray());
+        Assert.Equal("RETRIEVAL_BLOCKED",root.GetProperty("status").GetString());
+        Assert.Equal("KNOWLEDGE",root.GetProperty("sourceKind").GetString());
+        Assert.Equal("REVIEW_COMPLETE",root.GetProperty("recordedReviewState").GetString());
+        Assert.Equal("DECLARED_CC0_METADATA",root.GetProperty("licenseMetadataState").GetString());
+        Assert.Equal(new[]{"SCOPE_ACL_REQUIRED","ABSTRACT_RIGHTS_REQUIRED","AUTHENTICATED_REVIEW_REQUIRED","EMBEDDING_RECEIPT_REQUIRED"},
+            root.GetProperty("blockers").EnumerateArray().Select(x=>x.GetString()).ToArray());
+        foreach(var flag in new[]{"canPersistEmbedding","canRetrieve","licenseVerified","reviewerIdentityVerified","scopeVerified","tradingAuthorized"})
+            Assert.False(root.GetProperty(flag).GetBoolean());
+        foreach(var marker in new[]{memory.ToString(),fixture.OwnerId.ToString(),"private-synthetic-title","private-synthetic-evidence",
+            "synthetic-review-a","10.1234/synthetic-knowledge-private-marker","https://creativecommons.org","sourceSha256","vector"})
+            Assert.DoesNotContain(marker,json,StringComparison.OrdinalIgnoreCase);
+        await using var db=fixture.Context();
+        Assert.Equal(1,await db.CollectiveMemory.CountAsync());
+        Assert.Equal(3,await db.CollectiveMemoryReviews.CountAsync());
+        Assert.Equal(1,await db.ResearchLicenses.CountAsync());
+        Assert.False(await db.TestnetOrders.AnyAsync());
+    }
+    [Fact]
+    public async Task Knowledge_preflight_owner_boundary_denies_other_users_and_agent_bearer()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        var target=KnowledgeTarget(Guid.NewGuid());
+        using(var anon=fixture.Client())await Expect(anon,target,HttpStatusCode.Unauthorized);
+        using(var op=await fixture.LoginAsync(RacRoles.Operator))await Expect(op,target,HttpStatusCode.Forbidden);
+        using(var risk=await fixture.LoginAsync(RacRoles.RiskReviewer))await Expect(risk,target,HttpStatusCode.Forbidden);
+        using var scope=fixture.App.Services.CreateScope();
+        var factory=scope.ServiceProvider.GetRequiredService<IDbContextFactory<RacDbContext>>();
+        // Disposable fixture only: active temporary homologation of a synthetic
+        // leader and its generated synthetic credential, never operational.
+        await new RacAgentHomologationStore(factory).StartAsync("ana",15,default);
+        var credentials=new RacAgentCredentialStore(factory);
+        var issued=await credentials.IssueAsync("ana",1,default);
+        Assert.NotNull(await credentials.AuthenticateAsync(issued.Token,default));
+        using var agent=fixture.Client();
+        agent.DefaultRequestHeaders.Authorization=new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer",issued.Token);
+        await Expect(agent,target,HttpStatusCode.Unauthorized);
+    }
+    [Fact]
+    public async Task Knowledge_preflight_canonical_guid_and_revoked_owner_are_fail_closed()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        var id=Guid.Parse("abcdef12-3456-4789-abcd-ef1234567890");var target=KnowledgeTarget(id);
+        foreach(var invalid in new[]{KnowledgePreflightPath,KnowledgeTarget(Guid.Empty),target+"&memoryId="+Guid.NewGuid(),
+            target+"&scope=department",KnowledgePreflightPath+"?memoryId="+id.ToString("N"),
+            KnowledgePreflightPath+"?memoryId="+id.ToString("D").ToUpperInvariant(),target.Replace("abcdef","%61bcdef"),
+            target.Replace("/api","/API")})
+            await Expect(owner,invalid,HttpStatusCode.BadRequest);
+        using(var reply=await owner.GetAsync(target))
+        {
+            Assert.Equal(HttpStatusCode.OK,reply.StatusCode);Assert.True(reply.Headers.CacheControl?.NoStore);
+            using var doc=JsonDocument.Parse(await reply.Content.ReadAsStringAsync());
+            Assert.Equal("UNAVAILABLE",doc.RootElement.GetProperty("sourceKind").GetString());
+            Assert.Equal("RETRIEVAL_BLOCKED",doc.RootElement.GetProperty("status").GetString());
+            Assert.False(doc.RootElement.GetProperty("canRetrieve").GetBoolean());
+            Assert.Contains("SOURCE_METADATA_UNAVAILABLE",doc.RootElement.GetProperty("blockers").EnumerateArray().Select(x=>x.GetString()));
+        }
+        await using(var db=fixture.Context())
+        {
+            var session=await db.UserSessions.SingleAsync(x=>x.UserId==fixture.OwnerId);
+            db.UserSessions.Remove(session);await db.SaveChangesAsync();
+        }
+        await Expect(owner,target,HttpStatusCode.Unauthorized);
+    }
 }

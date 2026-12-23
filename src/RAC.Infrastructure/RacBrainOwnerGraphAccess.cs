@@ -32,4 +32,24 @@ public static class RacBrainOwnerGraphAccess
         ArgumentNullException.ThrowIfNull(factory);
         return new RacBrainDepartmentGraphReceiptStore(factory).CompareAsync(authenticatedOwner,departmentId,limit,true,ct);
     }
+    // Purpose-specific diagnostic bridge: no scope/rights grant, no raw source,
+    // IDs, hashes or embeddings. Caller must use existing owner authentication.
+    public sealed record KnowledgePreflight(string SourceKind,string RecordedReviewState,string LicenseMetadataState,
+        IReadOnlyList<string> Blockers)
+    {
+        public bool ScopeVerified=>false;
+        public bool LicenseVerified=>false;
+        public bool ReviewerIdentityVerified=>false;
+        public bool CanPersistEmbedding=>false;
+        public bool CanRetrieve=>false;
+        public bool TradingAuthorized=>false;
+    }
+
+    public static async Task<KnowledgePreflight> ReadKnowledgePreflightAsync(IDbContextFactory<RacDbContext> factory,
+        ClaimsPrincipal authenticatedOwner,Guid memoryId,CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        var result=await new RacPersistedKnowledgePreflight(factory).InspectAsync(authenticatedOwner,memoryId,ct);
+        return new(result.SourceKind,result.RecordedReviewState,result.LicenseMetadataState,result.Blockers);
+    }
 }

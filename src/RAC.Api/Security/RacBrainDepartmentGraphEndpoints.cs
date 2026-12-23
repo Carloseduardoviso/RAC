@@ -24,6 +24,8 @@ internal static partial class RacBrainDepartmentGraphEndpoints
 
     internal static void MapRacBrainDepartmentGraph(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet(KnowledgePreflightPath,ReadKnowledgePreflightAsync).WithMetadata(new BoundaryMetadata())
+            .RequireAuthorization("RacWalletOwner");
         endpoints.MapGet(Path,ReadAsync).WithMetadata(new BoundaryMetadata())
             .RequireAuthorization("RacWalletOwner");
         endpoints.MapMethods(NominationPath,["GET","POST"],NominationAsync).WithMetadata(new BoundaryMetadata())
