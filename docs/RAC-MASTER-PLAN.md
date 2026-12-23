@@ -1,7 +1,7 @@
 # RAC Master Plan — Cronograma Mestre Integrado
 Data: 2026-12-09. Referência central de planejamento; documentos de origem preservam requisitos e evidências. [Inventário integral das expansões](RAC-MASTER-INVENTARIO.md).
 
-## Situacao consolidada das etapas 01 a 44 — 2026-12-22, 22:49 UTC-04:00
+## Situacao consolidada das etapas 01 a 44 — 2026-12-22, 23:23 UTC-04:00
 
 **Situacao atual de referencia.** Os registros historicos abaixo preservam a sequencia das entregas; esta tabela distingue o encerramento tecnico de um escopo comprovado da homologacao integral de uma etapa. Revisoes/ensaios isolados nao autorizam deploy, ativacao, ordens REAL/Testnet ou mudanca de risco.
 
@@ -16,15 +16,15 @@ Encerramentos tecnicos registrados: **01 (revisao de fundacao), 03 (16/16), 05 (
 | 05 | Binance Spot Testnet | Concluída tecnicamente (Testnet fictícia isolada) | 16/16 (100%) | Release operacional e aceite independente de negociação não concedidos | [Evidencia](ETAPA-05-06-HOMOLOGACAO-ISOLADA.md) |
 | 06 | Agentes especialistas | Concluída tecnicamente (operação isolada) | 19/19 (100%) | Não implica credenciais dos 21 agentes, sessão de painel ou negociação | [Evidencia](ETAPA-05-06-HOMOLOGACAO-ISOLADA.md) |
 | 07 | Pesquisa e estratégias | Parcial; pesquisa técnica isolada validada | 19/20 (95%) | 07.19 janela prospectiva V2 Jan–Jun/2027; 07.20 cobertura parcial por dados antigos | [Evidência](ETAPA-04-07-MONITORAMENTO-MINUTO.md) |
-| 08 | Aprendizado, agentes e organizacao | Parcial | - | API e Web University consultivas integradas; licoes Brain, pratica e evidencias independentes pendentes. | [Evidencia](ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md) |
+| 08 | Aprendizado, agentes e organizacao | Parcial | - | API/Web University e consulta de pratica declarada integradas; UI pratica, licoes Brain e provas independentes pendentes. | [Evidencia](ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md) |
 | 09 | Ativação controlada da revisão de capital | Validação técnica isolada concluída | 24/24 testes (não percentual de requisitos) | Ativação, observação sustentada e aceite operacional | [Evidencia](ETAPA-09-REVISAO-CAPITAL-CICLOS-ISOLADOS.md) |
 | 10 | Multicorretoras | Parcial | — | Vínculo privado, adaptadores e critérios AC reais; diagnóstico de cache não comprova conexão | [Evidencia](ETAPA-10-DIAGNOSTICO-CACHE-PUBLICO-TECNICO.md) |
-| 11 | Multiativos | Parcial | - | Leitor cadastral CVM integrado com 45 testes isolados; fonte real, B3/FII e ACL operacional pendentes. | [Evidencia](ETAPA-11-02-CVM-METADADOS-CADASTRAIS.md) |
+| 11 | Multiativos | Parcial | - | Leitor CVM testado offline; consulta publica real rejeitada sem importar dados, diagnostico/formato e B3/FII/ACL pendentes. | [Evidencia](ETAPA-11-02-CVM-SMOKE-OPT-IN.md) |
 | 12 | Crescimento de capital | Parcial | — | Painel PAPER somente leitura integrado; evidências de tesouraria, revisão independente e homologação pendentes | [Evidência](ETAPA-12-17-WEB-RESUMO-CAPITAL-PAPER.md) |
 | 13 | IA gratuita e independente | Parcial | - | Dois modelos locais testados; carga isolada aprovada, inferencia timeout 10s; sem checklist aceito. | [Evidencia](ETAPA-13-OLLAMA-LOCAL-SMOKE.md) |
 | 14 | Inteligência patrimonial | Parcial | — | Painel de simulação sintética integrado; fontes reais e validação independente pendentes | [Evidência](ETAPA-14-SIMULACAO-WEB-TECNICO.md) |
-| 15 | RAC Brain | Parcial | - | API/Web owner-only e recibo minimo de grafo/digest integrados; migration code-only. Indice integral, fontes, Graphify e aceite operacional pendentes. | [Evidencia](ETAPA-15-GRAFO-RECIBO.md) |
-| 16 | Evolucao organizacional | Parcial | - | API e Web University consultivas integradas; pratica, certificacao e evidencias independentes pendentes. | [Evidencia](ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md) |
+| 15 | RAC Brain | Parcial | - | API e Web grafo/recibo minimo integrados (consulta somente leitura); indice integral, fontes, Graphify e aceite operacional pendentes. | [Evidencia](ETAPA-15-RECIBO-WEB.md) |
+| 16 | Evolucao organizacional | Parcial | - | University API/Web e consulta de pratica declarada integradas; prova pratica independente e certificacao pendentes. | [Evidencia](ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md) |
 | 17 | Inteligência operacional | Parcial | — | Medição e integração de capacidade, execução supervisionada e homologação | [Evidencia](ETAPA-17-25-26-PLANEJAMENTO-CARGA.md) |
 | 18 | Governança e autonomia | Parcial | — | Identidade, independência e ata persistente, sem ampliar autorizações | [Evidencia](ETAPA-18-INVENTARIO-TECNICO.md) |
 | 19 | Inteligência adaptativa | Parcial | — | Fontes custodiadas, validação independente e integração de análises | [Evidencia](ETAPA-19-INVENTARIO-TECNICO.md) |

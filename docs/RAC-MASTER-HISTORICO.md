@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 323; registros extraidos: 3951.
+Documentos: 326; registros extraidos: 3974.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1228,6 +1228,17 @@ Documentos: 323; registros extraidos: 3951.
 - L23: ## Publicacao e verificacao no host principal
 - L29: - Validacao via sessao administrativa real no navegador e homologacao operacional de ativacao temporaria continuam pendentes.
 
+## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md)
+
+- L1: # RAC University - evidencias declaradas de pratica por modulo V1
+- L5: ## Contrato implementado e validado isoladamente
+- L8: - Apos verificar envelope V1 canonico, extrair somente se modulo selecionado possui observacao Pass/Fail no JSON de declaracao. Contar declaracoes distintas, uma observacao por modulo por envelope; nao inferir cronologia ou suplantar declaracao negativa com positiva. declarationCount, moduleDeclarationCount, declaredPassedCount, declaredFailedCount, moduleStatus NO_DECLARATION | DECLARED_PASSED_ONLY | DECLARED_FAILED_ONLY | MIXED_DECLARATIONS. declarationIntegrityVerified=false se nenhuma declaracao atual; true somente todas estruturalmente verificadas, mesmo que modulo selecionado nao tenha observacao. Isso nao autentica autoria, origem externa, treinamento, revisao independente ou validade temporal da pratica.
+- L11: ## Testes e evidencias
+- L14: - RED Release: restore do cache local e build das dependencias concluidos. 7/7 testes falharam pela rota inexistente (HTTP 404 em vez do contrato), DOTNET_EXIT=1, 38,5440 s. CPU 41/39%, RAM 9,63/9,62 GiB. stage08-16-practice-red-20261222.log.
+- L15: - GREEN Release, -m:2, xUnit.MaxParallelThreads=1, opt-ins live removidos: 31/31 aprovados, zero falhas/ignorados, DOTNET_EXIT=0, 1,1826 min. Sete testes novos e 24 regressoes de curriculo, assessment/idempotencia, integridade declaracao, politica/reader, certificacao e succession preview. CPU37/25%, RAM9,39/9,42 GiB. stage08-16-practice-green-20261222.log. Consulta read-only ao catalogo LocalDB confirmou zero bancos RAC_UNIVERSITY_PRACTICE_TEST_ remanescentes.
+- L16: - Testes atuais confirmam 4 declaracoes (3 do modulo, 2 positivas/1 negativa) e coexistencia de declaracao completa sem autorizar. Outro membro e plano historico nao contaminam; cap 100 retorna contagem completa e 101 retorna 503; JSON alterado/oversized, schema anterior e falha SQL retornam 503 generico; 401 revogacao/expiracao/rebaixamento; input/membro/modulo indevidos negados; sem ator, texto, hash de evidencia, referencia de memoria ou dados privados no response. Nenhuma escrita pela rota, nenhuma migration nova, nenhum acesso operacional. Helper de curriculo existente extraido para reaproveitamento no mesmo snapshot transacional; middleware escopado University continua aplicavel. Suite completa da main pos-integracao permanece a cargo do coordenador.
+- L17: ## Pendencias
+
 ## [docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md](../docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md)
 
 - L1: # RAC University - painel de curriculo individual (08.16.06 e 16.03)
@@ -1484,6 +1495,16 @@ Documentos: 323; registros extraidos: 3951.
 - L20: ## Evidencia tecnica isolada
 - L23: - GREEN: CPU 19/21, RAM 10145136/10114828 KiB; Release -m:2, 45/45 testes aprovados (17 CVM e 28 regressao catalogo, Binance e broker public), zero falhas/skip, dotnet exit0, 4.9149 s suite. Unico aviso xUnit2031 anterior em RacInstrumentCatalogArchiveSqlTests.cs, sem novo aviso. Log stage11-cvm-green.log.
 - L25: - Ainda falta homologar encoding/schema/dominio da fonte em ambiente autorizado, CNPJ alfanumerico, validacao de B3/FII e vinculacao oficial de instrumento, fonte e licenciamento apropriados. Nenhum CSV real, DB, operacao financeira, deploy ou push. Etapas 11.02/11.07 permanecem parciais.
+
+## [docs/ETAPA-11-02-CVM-SMOKE-OPT-IN.md](../docs/ETAPA-11-02-CVM-SMOKE-OPT-IN.md)
+
+- L1: # Etapa 11.02/11.07 - smoke CVM publico explicitamente opt-in
+- L5: ## Seguranca e evidencias
+- L9: ## Execucao planejada
+- L15: ## Evidencia offline e consulta real unica autorizada
+- L17: - Offline: CPU 23/11 RAM 10956040/10883136 KiB; restore cache local exit0; Release -m:2 compilou, 27/28 aprovados (10 contratos e 17 reader), 1 skip intencional real pela ausencia do consentimento, zero falhas, exit0; suite 5.3353s. Unico aviso anterior xUnit2031 ArchiveSqlTests. Log stage11-cvm-smoke-offline.log.
+- L18: - Consulta unica autorizada pelo proprietario: CPU 17/11 RAM 11879888/11931604 KiB; sem novo build/restore, filtro exato do unico teste LIVE, opt-in process-only, ONE_ATTEMPT_STARTED uma vez e PROCESS_CONSENT_REMOVED em finally. Resultado tecnico REJECTED, 1/1 teste falhou (976 ms; suite 2.9017 s), dotnet exit1. Log stage11-cvm-smoke-live.log.
+- L20: - O reader/projecao rejeitou a evidencia real segundo seu contrato estrito. A categoria REJECTED nao identifica coluna, registro ou causa especifica; nao presumir encoding, schema, CNPJ ou duplicidade como causa comprovada. Testes sinteticos aprovados nao homologam a fonte real. Manter 11.02/11.07 parciais e homologacao CVM pendente. Proximo passo sugerido: codigos de diagnostico de motivo fixos e nao identificaveis, validar por fixtures offline antes de nova consulta unica especificamente autorizada. Nao ampliar parser, ignorar registros ou trilhar caminhos alternativos para forcar aceite.
 
 ## [docs/ETAPA-11-INVENTARIO-TECNICO.md](../docs/ETAPA-11-INVENTARIO-TECNICO.md)
 
@@ -1884,6 +1905,17 @@ Documentos: 323; registros extraidos: 3951.
 - L36: - [ ] 15.30 Ativação controlada por módulo, com aprovação, monitoramento e reversão; sem autorização de ordens REAL/TESTNET, alteração de limites, instalação ou código autônomo em produção.
 - L38: ## Tecnologias candidatas
 - L42: ## Aceite e prioridade
+
+## [docs/ETAPA-15-RECIBO-WEB.md](../docs/ETAPA-15-RECIBO-WEB.md)
+
+- L1: # Etapa 15.22 - consumidor Web somente leitura do recibo mínimo Brain
+- L8: ## Contrato
+- L44: ## Resultado efetivo
+- L46: - RED DOM: nove testes, cinco existentes aprovados e quatro novos falharam pela ação/estado de comparação ausentes, DOM_EXIT=1. Restore offline e Release baseline exit 0; RED HTTP fixture esperava 200, retornou 404, HTTP_EXIT=1. Log stage15-receipt-web-red-20261222.log.
+- L47: - GREEN inicial: build Release exit 0 (zero erros/avisos), dez testes DOM/HTTP aprovados, zero falhas/ignorados, NODE_EXIT=0, 46,718s, incluindo prazo total interrompendo stream de 52s e cancelamento do caller. Log stage15-receipt-web-green-20261222.log.
+- L48: - Revisão adicional: Date.parse arredonda observações de sete casas para milissegundos; um recibo posterior de um tick poderia parecer simultâneo na validação DOM. RED específico reproduziu renderização indevida, NODE_EXIT=1, log stage15-receipt-web-precision-red-20261222.log. Correção normaliza UTC em sete casas para ordenação lexicográfica e recusa data default, mantendo Date.parse apenas para validade e expiração. Novo DOM 10/10 aprovado; proxy já compara DateTimeOffset com precisão total e recebeu fixtures de tick/default.
+- L49: - Regressão final: build Debug, Homologation e Release exit 0, todos os 59 testes Node Web aprovados, zero falhas/cancelados/ignorados, NODE_EXIT=0, 202,957s, execução serial. Inclui 10 DOM Brain, proxy receipt novo e regressão de rotas/painéis existentes, University e Edge. Log stage15-receipt-web-regression-20261222.log.
+- L52: - Entrega técnica parcial 15.22/25, não homologação integral de 15. Não houve consulta de dados reais, captura de recibo operacional, Graphify, migration operacional, deploy, push ou operações financeiras. Captura continua endpoint explícito API, não habilitada pela Web.
 
 ## [docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md](../docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md)
 
