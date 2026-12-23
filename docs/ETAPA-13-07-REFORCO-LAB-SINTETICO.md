@@ -1,0 +1,20 @@
+# 13.07 — laboratório de aprendizado por reforço não financeiro
+
+Base 4fa1622. O replay operacional 41 reproduz snapshots históricos, o FixedHoldoutReplay avalia decisões congeladas e ResearchExperimentReplay executa regras preexistentes. Não existe loop tabular de aprendizagem por reforço no histórico auditado. Este incremento não modifica aqueles componentes.
+
+## Contrato e plano TDD
+
+Ambiente fixo, fechado e sem ativos: corredor de quatro posições 0–3, estado terminal 3; ação 0 move para trás (limitado a 0), ação 1 avança. Recompensa de -1 por transição não terminal, +10 ao atingir terminal. Início em uma das três posições não terminais; máximo 8 transições por episódio. Sem rollback para promover políticas, sem mercado, saldo, I/O, serviços, recomendações ou ações reais.
+
+- Q-learning tabular, 3×2 células inicializadas em zero, taxa de aprendizagem 0,5, desconto 0,9. Epsilon fixo 25%, desempate determinístico na ação 0; PRNG local xorshift32 com sementes positivas explícitas e operações unsigned. A atualização usa somente recompensa e próximo estado da transição atual; terminal não tem bootstrap. A recompensa acumulada é uma pontuação do brinquedo, não retorno financeiro.
+- Protocolo pré-declarado: ordem Declare <= TrainStart < TrainEnd < HoldoutStart < HoldoutEnd, horizonte máximo 365 dias, 1–512 episódios treino, 1–128 holdout, sementes distintas e não nulas. Congelamento em TrainEnd inclusive até HoldoutStart exclusivo. A execução do treino não consome PRNG/episódios de holdout. Hash do traço de treino inclui apenas eventos de treino e sua semente; hash de congelamento vincula todo protocolo, instante, traço, células ordenadas e total de visitas.
+- Evaluate só a partir de HoldoutEnd, primeiro valida o protocolo e reconstrói o treino determinístico limitado para rejeitar adulteração da política, contagens, traço, ordem, congelamento e digest. Não recalibra o treino pelos resultados de holdout. Holdout usa novos estados iniciais gerados por semente diferente, pareados para política congelada gulosa e baseline aleatório fixo (PRNG separado, derivado deterministicamente), sem explorar/atualizar Q. Sem seleção entre candidatos ou tuning.
+- Evidência inclui hashes da política, sequência de estados iniciais e métricas agregadas (contagens de sucesso, recompensa média, tamanho da amostra), mantém instruções de autorização, execução, ranking, promoção e negociação desativadas. A identidade de quem declarou o protocolo, a custódia e a existência cronológica do ensaio não são autenticadas pelo hash; não alegar validação prospectiva real.
+- Cancelamento checado antes do trabalho e por episódio. Operações e memória limitadas. Testes: aprendizagem efetiva e melhora relativa ao baseline sintético; reprodutibilidade/imutabilidade; seed/count holdout invisíveis ao treino; orçamento pequeno não pré-programa resposta; janelas inválidas; adulteração; limite de episódios/seed/cancelamento.
+
+Pendências para homologação 13.07: protocolo prospectivo realmente pré-registrado com custódia e revisão independente; representatividade do ambiente e comparação confirmatória em janela externa. Nenhum desses critérios é substituído pela navegação fictícia.
+
+## Evidências locais de 23/12/2026
+- RED PID 21608: restore cache-local exit 0; compilação exit 1, CS0234/CS0246 esperados porque classe não existia. Sete testes escritos primeiro.
+- GREEN PID 29472: Release .NET 10, -m:2, 30/30 aprovados (7 novos, 23 regressões de replay e busca bayesiana), exit 0, 6,2100 s. Política aprendida completou os 60 episódios fictícios e teve recompensa média maior que baseline aleatório pré-fixado. Mesmo seed reproduz células/hash, seed de holdout não altera treino; adulteração e calendário inválido rejeitados.
+- Revisão local: transferência bootstrapping terminal zero, limite de passos/episódios, arredondamento decimal fixo de 12 casas, política congelada reconstruída antes da avaliação, sem atualização por holdout. Sem chamadas externas ou efeitos operacionais. Evidência sintética de capacidade técnica, não validação prospectiva autenticada, sem autorização financeira.
