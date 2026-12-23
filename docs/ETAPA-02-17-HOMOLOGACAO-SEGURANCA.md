@@ -340,3 +340,6 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 
 ## Regressao de checkpoint e autenticacao - 2026-12-23
 - Processo 27812, exit 0: nove testes aprovados, zero falhas e zero ignorados, 12 s de testes (RacCheckpointRecoveryDrillSqlTests, AuthenticationModelTests, RacDataProtectionTests). Nao comprova sessao operacional apos reinicio nem RTO integral.
+
+## Regressao HTTP de sessoes - 2026-12-23
+- Processo 17860, exit 0: tres testes aprovados, zero falhas e zero ignorados, 15 s (RacLogoutSessionHttpTests, RacPasswordSessionHttpTests, RacAuthorizationFallbackHttpTests). Evidencia isolada, sem homologacao de sessao operacional apos cutover.
