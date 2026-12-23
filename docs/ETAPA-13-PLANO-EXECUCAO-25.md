@@ -62,3 +62,17 @@ real; diferenciar implementado, testado sinteticamente, validado real
 isolado e homologado. Uma fixture nao muda o checklist original. Integrar
 e executar regressao conjunta antes de relatar o lote. Nenhum indicador
 financeiro ou resultado independente pode ser inventado.
+
+## Entregas registradas em 23/12 14h59
+
+| Escopo | Incremento integrado | Testes isolados | Pendencia |
+|---|---|---|---|
+| 13.01-03 | dd7a47d, registro imutavel e roteamento declarado por tarefa, pin unico, reload fail closed | 117/117 | Painel completo de cadastro, medidas reais, licenca e disponibilidade |
+| 13.04-06 | 963f135, composicao de grafo/memoria/licenca/conselho e recuperacao vetorial declarada | 58/58 | Geracao/persistencia de embeddings, ACL de recuperacao, fontes e pareceres autenticados |
+| 13.09 | 2e74a45, desenho GP-UCB sintetico e orcamento/holdout | 26/26 | Runner de pesquisa, custodia e validacao independente |
+| 13.17-19/22 | 1f77c55, observacao limitada do Meter e formato Prometheus | 123/123 | Wiring protegido, medidas fisicas/custo, explicabilidade individual e coleta operacional |
+
+Testes sobrepostos nao devem ser somados como regressoes unicas.
+Todos os incrementos preservam Local First, zero tokens externos previstos
+e flags de autorizacao falsas. Nenhuma subetapa teve homologacao operacional
+integral declarada. Outras frentes seguem em RED/GREEN conforme recursos.
