@@ -11,6 +11,8 @@ internal static class RacCollectiveQuantitativeIdentity
     {
         try
         {
+            // A recomputed digest for an unregistered engine is not supported evidence.
+            ResearchEngineCatalog.Resolve(record.EngineVersion);
             var parameters=JsonSerializer.Deserialize<ResearchBacktestParameters.Experiment>(record.ParametersJson);
             if(parameters is null) return false;
             var row=new ResearchExperimentPlan.Row(record.Symbol,parameters);

@@ -8,6 +8,8 @@ public sealed class ResearchQuantitativeExecutionStore(IDbContextFactory<RacDbCo
 {
     public async Task<bool> SaveAsync(ResearchExperimentPlan.Row row,string sourceSha256,DateOnly month,string engineVersion,ResearchExperimentReplay.Result result,DateTimeOffset now,CancellationToken ct)
     {
+        // Namespace syntax is not evidence that the engine can be reproduced.
+        ResearchEngineCatalog.Resolve(engineVersion);
         var id=ResearchExperimentExecutionIdentity.Create(row,sourceSha256,month,engineVersion);
         if(month>=new DateOnly(now.UtcDateTime.Year,now.UtcDateTime.Month,1)||result.NetPct< -100||result.DrawdownPct<0||result.DrawdownPct>100||result.Trades<0||result.Wins<0||result.Wins>result.Trades||result.Costs<0||result.ProfitFactor<0)
             throw new ArgumentException("Invalid historical result.");
