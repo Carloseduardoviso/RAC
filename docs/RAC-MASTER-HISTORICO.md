@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 363; registros extraidos: 4209.
+Documentos: 367; registros extraidos: 4222.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -283,6 +283,10 @@ Documentos: 363; registros extraidos: 4209.
 - L71: ## Diagnostico causal das opcoes de sessao e novo schema pinado
 - L79: ## Quinta tentativa - recuperacao tecnica da composicao comprovada
 
+## [docs/ETAPA-02-17-REINICIO-API-SESSAO.md](../docs/ETAPA-02-17-REINICIO-API-SESSAO.md)
+
+- L1: # 02.17 - Reinicio controlado da API em simulacao
+
 ## [docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md](../docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md)
 
 - L1: # Etapa 02.17 - Ensaio TLS isolado, perfil runtime v2, renovacao e rollback
@@ -482,6 +486,18 @@ Documentos: 363; registros extraidos: 4209.
 - L24: - RED reteste no-build PID26128, CPU8/13%, RAM10,00 GiB, 11/11 falhas esperadas, exit1, 11,6775 s; parser aceitou tres cotacoes estruturais invalidas, Classify aceitou tres motivos invalidos e quatro formas malformadas, fixture SQL mostrou dados stale/future/invalid persistidos na particao aceita. Log stage07-coverage-hardening-red-retest-20261223.log.
 - L26: - GREEN final PID28600, CPU14/16%, RAM10,49 GiB, quatro nodes ociosos, zero builds ativos antes da execucao; Release -m:2, testes seriais, 69/69 aprovados (12 novos), zero falhas/ignorados, 40,0998 s suite, exit0. Log stage07-coverage-hardening-green-20261223.log. Escolha explicita de classes Daniel, Gabriel/Rebeca e RacDynamicCollectiveSqlTests, LivePublicDiscoveryHomologation excluido e opt-in RAC_DANIEL_LIVE_PROBE=0. Fakes locais e bancos LocalDB GUID descartaveis com finally cleanup; nenhuma chamada real de rede ou banco operacional nos testes. Avisos preexistentes CS8620 University e xUnit2031 Archive, nenhum novo aviso nos arquivos alterados.
 - L28: - Resultado: hardening 07.20 implementado e testado offline; nao torna o universo da fonte mais fresco e nao comprova cobertura real integral. 04 continua 15/17, 07 continua 19/20; nenhuma negociacao, implantacao, migration operacional, push, desbloqueio ou aprovacao independente.
+
+## [docs/ETAPA-07-20-METRICAS-FRESCOR.md](../docs/ETAPA-07-20-METRICAS-FRESCOR.md)
+
+- L1: # Etapa 07.20 - metricas agregadas de frescor (apoio ao monitoramento 03)
+- L5: ## Lacuna e desenho
+- L8: - Reutilizar a infraestrutura BCL Meter local, sem coletor/exporter/armazenamento/configuracao. Instrumento Histogram<double> rac.daniel.ticker.duration em ms, medicao Stopwatch monotonicamente desde o pedido ticker/24hr incluindo espera compartilhada, transporte e buffer/decodificacao; nao mistura exchangeInfo, parser ou SQL. Tag outcome completed/failed literal. Conclusao da transferencia nao equivale a aceitacao dos dados.
+- L9: - Contar timestamps da fonte efetivamente avaliados no parser (apos universo e faixa de preco existente, antes do guard de idade), bucket future, 0_30s, 30_60s, 60_90s, 90_120s, 120_300s, 300_900s, over_900s. Uma soma por bucket nao vazio somente se parser conclui a cobertura, incluindo timestamps validos depois rejeitados por outros campos; nao denominar cotacoes aceitas nem afirmar autenticidade. Sem timestamp absoluto, indicacao de ativo, corpo, credencial ou header.
+- L11: - TDD fake HTTP: duas requisicoes originais, tags finitas, idades agregadas, cobertura intacta, falha ticker sem retry, falha exchangeInfo sem metrica ticker, resposta duplicada sem idades parciais, listener que lanca excecao. Sem chamadas externas, novo coletor ou deploy. Sem homologacao integral 04/07.
+- L13: ## Evidencia executada e revisao
+- L15: - RED PID18124, CPU1/13%, RAM10,33 GiB, sete nodes ociosos verificados, zero heavy no preflight; restore exclusivamente cache NuGet local exit0. Release 5 testes, 4 falhas esperadas por ausencia dos instrumentos e 1 aprovado (nenhuma tentativa ticker nao deve emitir), exit1, 4,8549 s. Log stage07-freshness-metrics-red-20261223.log.
+- L16: - GREEN PID16348, CPU8/7%, RAM9,66 GiB, sete nodes ociosos e um outro slot heavy; Release -m:2, serial, 74/74 aprovados (5 novos +69 regressoes da cobertura e vinculo Daniel/Gabriel/Rebeca), zero falhas/ignorados, exit0, 34,6740 s suite. Log stage07-freshness-metrics-green-20261223.log. Dois avisos preexistentes University CS8620/Archive xUnit2031, nenhum novo. LivePublicDiscoveryHomologation explicitamente excluido, opt-in 0; HTTP fake e LocalDB GUID descartavel nos testes da regressao.
+- L20: ## Entrega e limites
 
 ## [docs/ETAPA-07-20-MONITORAMENTO-24H.md](../docs/ETAPA-07-20-MONITORAMENTO-24H.md)
 
@@ -1689,6 +1705,10 @@ Documentos: 363; registros extraidos: 4209.
 - L20: ## Evidencia offline executada
 - L23: - GREEN: CPU42/37 RAM10541760/10715248 KiB, Release -m:2 serial, 81/82 aprovados (10 novos e 71 regressoes), 1 skip live real por opt-in ausente, zero falhas, exit0, suite3.7718s. Avisos anteriores CS8620 University e xUnit2031 Archive. Log stage11-cvm-duplicate-green.log.
 
+## [docs/ETAPA-11-02-CVM-DIAGNOSTICO-EXATO.md](../docs/ETAPA-11-02-CVM-DIAGNOSTICO-EXATO.md)
+
+- L1: # 11.02 - Diagnostico CVM de duplicidade exata
+
 ## [docs/ETAPA-11-02-CVM-DIAGNOSTICO-SEGURO.md](../docs/ETAPA-11-02-CVM-DIAGNOSTICO-SEGURO.md)
 
 - L1: # Etapa 11.02/11.07 - diagnostico CVM sem detalhes de registros
@@ -1981,6 +2001,11 @@ Documentos: 363; registros extraidos: 4209.
 - L27: - A correcao de contrato JSON continua validada offline; o ensaio nao produziu resposta a validar no prazo de 10 s. A latencia anterior sem JSON nao e comparavel como prova de regressao, pois carga do host e modo diferem. A proxima investigacao deve distinguir tempo de processamento do host/modelo e limite de geracao em ensaio isolado expressamente autorizado. Nao elevar prazo operacional, modificar modelo ou marcar homologacao para contornar timeout.
 - L29: ## Diagnostico isolado autorizado de 30 s - 2026-12-23 09:09 UTC-04
 - L33: - A diferenca de carga e estado do modelo impede concluir que a latencia foi resolvida. Proximo incremento: formato estruturado via schema fixo, conservando a validacao independente e o prazo de 10 s. Novo ensaio live somente com autorizacao especifica.
+
+## [docs/ETAPA-13-LOCAL-CHECKLIST-READINESS-WEB.md](../docs/ETAPA-13-LOCAL-CHECKLIST-READINESS-WEB.md)
+
+- L1: # Etapa 13 — consulta Web de prontidão declarada do modelo local
+- L24: ## Evidência local
 
 ## [docs/ETAPA-13-MODEL-READINESS-ISOLADO.md](../docs/ETAPA-13-MODEL-READINESS-ISOLADO.md)
 

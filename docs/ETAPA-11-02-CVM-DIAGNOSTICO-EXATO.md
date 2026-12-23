@@ -1,0 +1,5 @@
+# 11.02 - Diagnostico CVM de duplicidade exata
+
+23/12/2026: uma unica leitura publica autorizada do cadastro oficial, usando o cliente restrito e o commit de ensaio 498a19f. Duracao da verificacao 753 ms, resultado REJECTED / DuplicateExact, teste de aceite intencionalmente nao aprovado (exit 1). Nenhuma repeticao, nenhum registro ou CSV persistido, contagem/hash/timestamps retornados nulos, flags financeiras false.
+
+A primeira duplicidade encontrada possui os mesmos seis campos semanticos cadastrados. Nao prova igualdade de bytes nem de todos os campos originais; nao classifica as duplicidades restantes. A politica atual rejeitou integralmente a fonte. Proposta separada: tolerar apenas duplicata semanticamente identica de seis campos e mesmo par de identidade/codigo; preservar limites sobre linhas brutas e rejeitar integralmente qualquer conflito, identidade invalida, divergencia ou fonte vencida. A proposta aguarda decisao. Registro publico CVM nao prova listagem, liquidez, precos, lotes, negociabilidade nem autorizacao de operacao.
