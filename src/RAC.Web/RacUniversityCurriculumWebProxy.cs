@@ -12,7 +12,14 @@ internal static partial class RacUniversityCurriculumWebProxy
     private const string Path="/api/admin/university/curriculum";
     private const string PracticePath="/api/admin/university/practice-evidence";
     private const string FormationPath="/api/admin/university/formation-demand";
-    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab, SyntheticLabCatalog, CompetencyGap }
+    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab, SyntheticLabCatalog, CompetencyGap, LessonReference }
+    private const string LessonReferencePath="/api/admin/university/lesson-reference";
+    private const string LessonReferenceModule="COLLECTIVE_MEMORY_PROVENANCE";
+    private static readonly string[] LessonReferenceFlags=["activationAuthorized","certificationAuthorized","independentReviewVerified",
+        "lessonValidated","practiceVerified","sharingAuthorized","sourceContentVerified","tradingAuthorized"];
+    private static readonly Regex LessonReferenceTarget=new(
+        @"\A/api/admin/university/lesson-reference\?memberId=([a-z0-9][a-z0-9_-]{0,79})&moduleId=COLLECTIVE_MEMORY_PROVENANCE&decisionId=([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})&packetDigest=([A-F0-9]{64})\z",
+        RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
     private const string CompetencyGapPath="/api/admin/university/competency-gap";
     private static readonly string[] CompetencyFlags=["practiceVerified","independentReviewVerified","certificationAuthorized",
         "careerAuthorized","activationAuthorized","tradingAuthorized"];
@@ -42,6 +49,12 @@ internal static partial class RacUniversityCurriculumWebProxy
 
     internal static void Map(WebApplication app)
     {
+        app.MapGet(LessonReferencePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.LessonReference));
+        app.MapMethods(LessonReferencePath,["HEAD","POST","PUT","DELETE","PATCH","OPTIONS"],(HttpContext context)=>
+        {
+            context.Response.Headers.CacheControl="no-store";
+            return Results.NotFound();
+        });
         app.MapGet(CompetencyGapPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.CompetencyGap));
         app.MapGet(Path,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Curriculum));
         app.MapGet(PracticePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Practice));
@@ -58,6 +71,7 @@ internal static partial class RacUniversityCurriculumWebProxy
         var raw=context.Features.Get<IHttpRequestFeature>()?.RawTarget;
         var (path,pattern,maxLength)=consultation switch
         {
+            Consultation.LessonReference=>(LessonReferencePath,LessonReferenceTarget,320),
             Consultation.CompetencyGap=>(CompetencyGapPath,CompetencyGapTarget,160),
             Consultation.Practice=>(PracticePath,PracticeCanonicalTarget,240),
             Consultation.Formation=>(FormationPath,FormationCanonicalTarget,100),
@@ -67,10 +81,12 @@ internal static partial class RacUniversityCurriculumWebProxy
         };
         if(raw is null||raw.Length>maxLength||context.Request.Path.Value!=path||
             context.Request.ContentLength>0||context.Request.Headers.TransferEncoding.Count>0||
-            ((consultation is Consultation.SyntheticLabCatalog or Consultation.CompetencyGap)&&context.Request.Headers.ContentEncoding.Count>0))
+            ((consultation is Consultation.SyntheticLabCatalog or Consultation.CompetencyGap or Consultation.LessonReference)&&context.Request.Headers.ContentEncoding.Count>0))
             return Results.NotFound();
         var match=pattern.Match(raw);
         if(!match.Success)return Results.NotFound();
+        if(consultation==Consultation.LessonReference&&
+            (!Guid.TryParseExact(match.Groups[2].Value,"D",out var decision)||decision==Guid.Empty))return Results.NotFound();
         var unit=0;
         if(consultation==Consultation.Formation&&(!int.TryParse(match.Groups[1].Value,out unit)||unit is <1 or >1000))return Results.NotFound();
         if(!TrySession(context,out var session))return Results.StatusCode(StatusCodes.Status401Unauthorized);
@@ -86,7 +102,8 @@ internal static partial class RacUniversityCurriculumWebProxy
             using var response=await factory.CreateClient("RAC.Api").SendAsync(request,HttpCompletionOption.ResponseHeadersRead,ct);
             ct.ThrowIfCancellationRequested();
             var status=(int)response.StatusCode;
-            if(status!=200)return Results.StatusCode(status is 400 or 401 or 403 or 404?status:503);
+            if(status!=200)return Results.StatusCode((status is 400 or 401 or 403 or 404||
+                consultation==Consultation.LessonReference&&status==409)?status:503);
             if(!string.Equals(response.Content.Headers.ContentType?.MediaType,"application/json",StringComparison.OrdinalIgnoreCase)||
                 response.Content.Headers.ContentEncoding.Count>0||response.Content.Headers.ContentLength>MaxResponseBytes)
                 return Unavailable();
@@ -107,6 +124,7 @@ internal static partial class RacUniversityCurriculumWebProxy
                 var curriculum=doc.RootElement;
                 var valid=consultation switch
                 {
+                    Consultation.LessonReference=>ValidLessonReference(curriculum,match.Groups[1].Value),
                     Consultation.CompetencyGap=>ValidCompetencyGap(curriculum,match.Groups[1].Value),
                     Consultation.Practice=>ValidPractice(curriculum,match.Groups[1].Value,match.Groups[2].Value),
                     Consultation.Formation=>ValidFormation(curriculum,unit),
@@ -185,6 +203,25 @@ internal static partial class RacUniversityCurriculumWebProxy
     {
         count=0;var value=data.GetProperty(name);
         return value.ValueKind==JsonValueKind.Number&&value.TryGetInt64(out count)&&count>=0&&count<=max;
+    }
+
+    private static bool ValidLessonReference(JsonElement data,string member)
+    {
+        if(!Exact(data,["memberId","moduleId","planId","status","referenceNominationVerified",..LessonReferenceFlags])||
+            String(data,"memberId")!=member||String(data,"moduleId")!=LessonReferenceModule||
+            String(data,"status")!="REFERENCE_CANDIDATE_REVIEW_REQUIRED"||
+            data.GetProperty("referenceNominationVerified").ValueKind!=JsonValueKind.True||
+            LessonReferenceFlags.Any(flag=>data.GetProperty(flag).ValueKind!=JsonValueKind.False)||
+            String(data,"planId") is not {Length:64} planId||!planId.All(c=>c is >= '0' and <= '9' or >= 'A' and <= 'F'))return false;
+        // The API does not reveal a role in this projection. Require a valid
+        // possible V1 plan here; the browser binds its current exact plan.
+        string[] roles=[..FormationRoles,"COORDINATION","RESEARCH","RISK","PAPER_TRADING"];
+        return roles.Any(role=>
+        {
+            var modules=ExpectedModules(member,role);
+            return modules.Contains(LessonReferenceModule,StringComparer.Ordinal)&&planId==Convert.ToHexString(
+                SHA256.HashData(Encoding.UTF8.GetBytes("RAC:TRAINING_PLAN:V1|"+member+"|"+role+"|"+string.Join("|",modules))));
+        });
     }
 
     private static bool ValidCompetencyGap(JsonElement data,string member)

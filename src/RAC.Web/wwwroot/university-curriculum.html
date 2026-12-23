@@ -56,6 +56,17 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 </dl><p class="warning">Lições e prática não validadas. Certificação, ativação e negociação não autorizadas.</p>
 <p>Esta consulta é somente leitura e apresenta metadados agregados, sem identificar ator, referência ou hash de evidência.</p></div>
 </section>
+<section id="lessonReferencePanel" class="panel" hidden aria-labelledby="lessonReferenceHeading">
+<h3 id="lessonReferenceHeading">Refer&#234;ncia para revis&#227;o de li&#231;&#227;o</h3>
+<p>Somente o m&#243;dulo COLLECTIVE_MEMORY_PROVENANCE do curr&#237;culo atual. Informe uma decis&#227;o e o SHA-256 do pacote j&#225; indicado pelo propriet&#225;rio no Brain. Nenhum conte&#250;do ser&#225; consultado, distribu&#237;do ou validado.</p>
+<div class="controls">
+<div><label for="lessonDecisionId">Identificador da decis&#227;o</label><input id="lessonDecisionId" maxlength="36" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="lessonPacketDigest">SHA-256 do pacote</label><input id="lessonPacketDigest" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+<button type="button" id="lessonReferenceConsult" disabled>Consultar indica&#231;&#227;o</button></div>
+<p id="lessonReferenceNotice" role="status" aria-live="polite"></p>
+<div id="lessonReferenceResult" hidden><dl><div><dt>Estado consultivo</dt><dd id="lessonReferenceStatus">-</dd></div></dl>
+<p class="warning">Conte&#250;do, li&#231;&#227;o, pr&#225;tica, revis&#227;o independente e certifica&#231;&#227;o n&#227;o verificados. Compartilhamento, ativa&#231;&#227;o e negocia&#231;&#227;o n&#227;o autorizados.</p></div>
+</section>
 <section id="competencyPanel" class="panel" hidden aria-labelledby="competencyHeading">
 <h3 id="competencyHeading">Lacunas de competência</h3>
 <p>Consulta individual do currículo atual. Os casos sintéticos são apenas um mínimo documental; declarações não comprovam execução, revisão independente nem certificação.</p>

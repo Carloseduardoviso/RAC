@@ -23,6 +23,11 @@ function practiceSelectionValid(){
         currentCurriculum.modules.includes($('practiceModule').value);
 }
 function controls(){
+    if($('lessonReferencePanel')){
+        const scoped=authorized&&lessonScopeValid();
+        $('lessonDecisionId').disabled=!scoped;$('lessonPacketDigest').disabled=!scoped;
+        $('lessonReferenceConsult').disabled=!scoped||busy||!lessonInputValid();
+    }
     if($('competencyConsult'))$('competencyConsult').disabled=!authorized||busy||!currentCurriculum||$('memberId').value!==currentCurriculum.memberId;
     if($('labCatalogVersion'))$('labCatalogVersion').disabled=!authorized||currentCurriculum===null;
     if($('labConsult'))$('labConsult').disabled=!authorized||busy||!labSelectionValid();
@@ -40,6 +45,7 @@ function clearPractice(){
 function clear(){
     currentCurriculum=null;$('practicePanel').hidden=true;$('practiceModule').replaceChildren();$('practiceModule').value='';
     clearPractice();
+    if($('lessonReferencePanel')){$('lessonReferencePanel').hidden=true;clearLessonReference(true)}
     if($('competencyPanel')){$('competencyPanel').hidden=true;clearCompetency()}
     if($('labPanel')){$('labPanel').hidden=true;clearLab()}
     $('summary').hidden=true;$('modules').replaceChildren();
@@ -111,6 +117,7 @@ function render(data){
         const item=document.createElement('li');item.textContent=module;$('modules').appendChild(item);
     }
     currentCurriculum={memberId:data.memberId,role:data.role,planId:data.planId,planStatus:data.status,modules:[...data.requiredModules]};
+    if($('lessonReferencePanel')){$('lessonReferencePanel').hidden=!lessonScopeValid();clearLessonReference(true)}
     if($('competencyPanel')){$('competencyPanel').hidden=false;clearCompetency()}
     if($('labPanel')){$('labPanel').hidden=false;clearLab()}
     const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Selecione o módulo';
@@ -353,6 +360,62 @@ async function consultCompetency(){
     }catch(e){
         if(operation.current===generation){clear();if(e?.status===401||e?.status===403)authorized=false;notice(failure(e));}
     }finally{finish(operation)}
+}
+const lessonReferenceRoute='/api/admin/university/lesson-reference';
+const lessonReferenceModule='COLLECTIVE_MEMORY_PROVENANCE';
+const lessonReferenceFlags=['activationAuthorized','certificationAuthorized','independentReviewVerified','lessonValidated',
+    'practiceVerified','sharingAuthorized','sourceContentVerified','tradingAuthorized'];
+function lessonScopeValid(){
+    return currentCurriculum!==null&&$('memberId').value===currentCurriculum.memberId&&
+        currentCurriculum.modules.includes(lessonReferenceModule);
+}
+function lessonInputValid(){
+    const id=$('lessonDecisionId').value,digest=$('lessonPacketDigest').value;
+    return id.length===36&&digest.length===64&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)&&
+        id!=='00000000-0000-0000-0000-000000000000'&&/^[A-F0-9]{64}$/.test(digest);
+}
+function clearLessonReference(inputs){
+    if(!$('lessonReferencePanel'))return;
+    $('lessonReferenceResult').hidden=true;$('lessonReferenceStatus').textContent='-';
+    $('lessonReferenceNotice').textContent='';
+    if(inputs){$('lessonDecisionId').value='';$('lessonPacketDigest').value=''}
+}
+function validLessonReference(data,curriculum){
+    return labExact(data,['memberId','moduleId','planId','status','referenceNominationVerified',...lessonReferenceFlags])&&
+        data.memberId===curriculum.memberId&&data.moduleId===lessonReferenceModule&&data.planId===curriculum.planId&&
+        data.status==='REFERENCE_CANDIDATE_REVIEW_REQUIRED'&&data.referenceNominationVerified===true&&
+        lessonReferenceFlags.every(flag=>data[flag]===false);
+}
+async function consultLessonReference(){
+    if(!authorized||busy||!lessonScopeValid()||!lessonInputValid()){controls();return}
+    const curriculum=currentCurriculum,id=$('lessonDecisionId').value,digest=$('lessonPacketDigest').value;
+    clearLessonReference(true);const operation=begin(20000);
+    $('lessonReferenceNotice').textContent='Verificando sess\u00e3o e refer\u00eancia...';
+    try{
+        await verify(operation.controller.signal);if(!isCurrent(operation))return;
+        const data=await read(lessonReferenceRoute+'?memberId='+curriculum.memberId+'&moduleId='+lessonReferenceModule+
+            '&decisionId='+id+'&packetDigest='+digest,operation.controller.signal);
+        if(!isCurrent(operation))return;
+        if(currentCurriculum!==curriculum||!lessonScopeValid()||!validLessonReference(data,curriculum))
+            throw Error('invalid lesson reference');
+        $('lessonReferenceStatus').textContent='REFERENCE_CANDIDATE_REVIEW_REQUIRED';
+        $('lessonReferenceResult').hidden=false;
+        $('lessonReferenceNotice').textContent='Refer\u00eancia indicada para revis\u00e3o. Conte\u00fado, li\u00e7\u00e3o, pr\u00e1tica e certifica\u00e7\u00e3o n\u00e3o verificados.';
+    }catch(e){
+        if(operation.current===generation){
+            clearLessonReference(true);
+            if(e?.status===401||e?.status===403){authorized=false;clear();notice(failure(e))}
+            else $('lessonReferenceNotice').textContent=e?.status===409
+                ?'Nenhuma indica\u00e7\u00e3o vigente confirmada. Nenhum dado exibido.'
+                :'Refer\u00eancia indispon\u00edvel. Nenhum dado exibido.';
+        }
+    }finally{finish(operation)}
+}
+if($('lessonReferencePanel')){
+    $('lessonReferenceConsult').addEventListener('click',consultLessonReference);
+    for(const input of ['lessonDecisionId','lessonPacketDigest'])$(input).addEventListener('input',()=>{
+        stop();clearLessonReference(false);controls();
+    });
 }
 if($('competencyConsult'))$('competencyConsult').addEventListener('click',consultCompetency);
 if($('labConsult'))$('labConsult').addEventListener('click',consultLab);
