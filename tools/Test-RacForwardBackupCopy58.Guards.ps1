@@ -1,0 +1,165 @@
+#Requires -Version 5.1
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version Latest
+$root=Split-Path -Parent $PSScriptRoot
+$runner=Join-Path $PSScriptRoot 'Test-RacForwardBackupCopy58.ps1'
+$module=Join-Path $PSScriptRoot 'RacForwardBackupCopySql.psm1'
+$artifact=Join-Path $env:LOCALAPPDATA 'RAC-Viso-Audit\stage02-forward-49-to-58-A2E54F3E674378F44C22B716EC9A19FA26597B3E7D2446D5064D6F345C0222B9.sql'
+$role=Join-Path $root 'deploy\sql\runtime-role.sql';$probe=Join-Path $root 'src\RAC.Infrastructure\RacSqlRuntimePermissionProbe.cs'
+$passed=0
+function Pass([string]$Name){$script:passed++;Write-Output "PASS $Name"}
+function Reject([scriptblock]$Body,[string]$Name){$rejected=$false;try{& $Body|Out-Null}catch{$rejected=$true};if(!$rejected){throw "Expected rejection: $Name"};Pass $Name}
+foreach($path in @($runner,$module)){
+ $tokens=$null;$errors=$null;$ast=[Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
+ if(@($errors).Count -ne 0){throw 'Parser failure.'}
+}
+Pass 'PowerShell parser'
+$plan=& $runner
+if($plan.Mode -ne 'PLAN_ONLY' -or $plan.Target -ne 58 -or $plan.ForwardMigrations -ne 9 -or $plan.Network -ne 'none' -or $plan.PublishedPorts -ne 0 -or $plan.OperationalSql){throw 'Plan scope.'}
+Pass 'default plan no execution'
+Import-Module $module -Force
+$run='0123456789abcdef0123456789abcdef';$database="RAC_UpgradeCopy_$run"
+$sql=New-RacCopyUpgradeSql -Run $run -Database $database -ForwardPath $artifact -RolePath $role -ProbePath $probe
+if($sql -isnot [string] -or ([regex]::Matches($sql,'(?im)^[ \t]*GO[ \t]*\r?$')).Count -ne 56){throw 'Batch boundary drift.'}
+Pass '56 explicit SQL batches'
+if(([regex]::Matches($sql,'INSERT INTO \[__EFMigrationsHistory\]')).Count -ne 18 -or $sql.Contains('20261223143414_BrainLessonReferenceNomination')){throw 'Forward marker drift.'}
+Pass 'nine exact migrations rollback plus commit, no 59'
+if(([regex]::Matches($sql,'DECLARE @profileOwnTransaction')).Count -ne 2 -or ([regex]::Matches($sql,'Copy outer transaction escaped')).Count -ne 18 -or ([regex]::Matches($sql,'Copy profile transaction escaped')).Count -ne 2){throw 'Transaction guard drift.'}
+Pass 'outer transaction guards for all migration and role batches'
+if($sql -notmatch 'RAC_COPY_ROLLBACK_49_ACL_COUNTS_OK' -or $sql -notmatch 'RAC_COPY_COMMIT_58_PROFILE_COUNTS_OK' -or $sql -notmatch 'Copy rollback ACL changed' -or $sql -notmatch 'COUNT_BIG\(\*\)' -or $sql -notmatch '@probeOutcome=CASE WHEN IS_ROLEMEMBER'){throw 'Proof guard drift.'}
+Pass 'exact role/probe aggregate and rollback guards'
+Reject { New-RacCopyUpgradeSql -Run $run -Database 'RAC_Isolated' -ForwardPath $artifact -RolePath $role -ProbePath $probe } 'operational database rejected'
+Reject { New-RacCopyUpgradeSql -Run 'unsafe' -Database 'RAC_UpgradeCopy_unsafe' -ForwardPath $artifact -RolePath $role -ProbePath $probe } 'non-GUID target rejected'
+Reject { New-RacCopyUpgradeSql -Run $run -Database $database -ForwardPath $role -RolePath $role -ProbePath $probe } 'wrong forward SHA rejected'
+Reject { New-RacCopyUpgradeSql -Run $run -Database $database -ForwardPath $artifact -RolePath $artifact -ProbePath $probe } 'wrong role SHA rejected'
+Reject { New-RacCopyUpgradeSql -Run $run -Database $database -ForwardPath $artifact -RolePath $role -ProbePath $artifact } 'wrong probe SHA rejected'
+# Verify actual Windows ACL functions with one synthetic text file; no backup/key/Docker.
+$tokens=$null;$errors=$null;$ast=[Management.Automation.Language.Parser]::ParseFile($runner,[ref]$tokens,[ref]$errors)
+$functions=@('New-PrivateDir','Assert-PrivateDir','Assert-PrivateFile','Assert-Regular')
+foreach($fn in $functions){
+ $node=$ast.Find({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn},$true)
+ if(!$node){throw 'Function missing.'}
+ . ([scriptblock]::Create($node.Extent.Text))
+}
+$run=[guid]::NewGuid().ToString('N')
+$privateDir=Join-Path $env:LOCALAPPDATA "RAC-Viso-PrivateCopy-ACLTEST-$run"
+$currentSid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+$allowedSids=@(@($currentSid.Value,'S-1-5-18','S-1-5-32-544')|Select-Object -Unique)
+$dirMade=$false
+try{
+ New-PrivateDir
+ Assert-PrivateDir
+ $file=Join-Path $privateDir 'synthetic.txt'
+ [IO.File]::WriteAllText($file,'synthetic only')
+ $null=Assert-PrivateFile $file
+ Pass 'actual private directory and inherited file ACL'
+}finally{
+ if($dirMade -and (Test-Path -LiteralPath $privateDir)){
+  $marker=Join-Path $privateDir 'owner.marker'
+  if(!(Test-Path -LiteralPath $marker) -or [IO.File]::ReadAllText($marker) -cne $run){throw 'Synthetic cleanup marker missing.'}
+  if(Test-Path -LiteralPath (Join-Path $privateDir 'synthetic.txt')){Remove-Item -LiteralPath (Join-Path $privateDir 'synthetic.txt') -Force}
+  Remove-Item -LiteralPath $marker -Force
+  [IO.Directory]::Delete($privateDir,$false)
+ }
+}
+if(Test-Path -LiteralPath $privateDir){throw 'Synthetic private temp residue.'}
+Pass 'synthetic temp cleanup'
+
+foreach($fn in @('Classify-CopyProcess','Assert-IdleWorkers','Assert-Container','Assert-OwnedContainer','Assert-Volume','Original-Snapshot')){
+ $node=$ast.Find({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn},$true)
+ if(!$node){throw 'Guard function missing.'}
+ . ([scriptblock]::Create($node.Extent.Text))
+}
+foreach($case in @(
+ @('testhost.exe','testhost.dll','ACTION'),
+ @('node.exe','node --test tests.js','ACTION'),
+ @('dotnet.exe','dotnet test','ACTION'),
+ @('dotnet.exe','dotnet MSBuild.dll /nodemode:1','IDLE_WORKER'),
+ @('MSBuild.exe','MSBuild /nodemode:1 C:\RAC-Viso-Worktrees\Other','ACTION'),
+ @('VBCSCompiler.exe','VBCSCompiler -pipename:fixture','IDLE_WORKER'),
+ @('node.exe','node harmless-background.js','IGNORE')
+)){
+ if((Classify-CopyProcess $case[0] $case[1]) -cne $case[2]){throw 'Process classification drift.'}
+}
+Pass 'active test/build and idle worker classification'
+$a=@{'1'=[pscustomobject]@{Cpu=1.0;Start=42}}
+$b=@{'1'=[pscustomobject]@{Cpu=1.05;Start=42}}
+Assert-IdleWorkers $a $b
+Reject {Assert-IdleWorkers $a @{'1'=[pscustomobject]@{Cpu=1.15;Start=42}}} 'active worker CPU delta rejected'
+Reject {Assert-IdleWorkers $a @{'1'=[pscustomobject]@{Cpu=1.0;Start=43}}} 'worker PID reuse rejected'
+Reject {Assert-IdleWorkers $a @{}} 'worker set drift rejected'
+# Mock all Docker metadata. No CLI call, resources created or service accessed.
+$run='0123456789abcdef0123456789abcdef';$containerId='a'*64
+$name="rac-upgrade-copy-$run";$volume="rac-upgrade-copy-data-$run"
+$image='sha256:'+'b'*64;$labelKey='rac.forwardcopy.run'
+$script:mockLimits='3221225472 2000000000 false false'
+$script:mockNetwork='{"none":{}}';$script:mockPorts='{}';$script:mockMount=$volume
+$script:mockOriginalNames=@('rac-isolated-sql-1','rac-isolated-api-1','rac-isolated-web-1','rac-isolated-proxy-1','rac-isolated-grafana-1','rac-isolated-prometheus-1','rac-isolated-blackbox-1','rac-isolated-container-metrics-1','rac-isolated-alertmanager-1')
+$script:mockOriginalIds=@(1..9|ForEach-Object{($_.ToString('x'))*64})
+$script:mockStart='2026-12-23T10:00:00Z';$script:mockCoreHealth='healthy'
+function Invoke-CopyDocker([string[]]$Arguments){[pscustomobject]@{Code=0;Lines=$script:mockOriginalIds}}
+function Invoke-CopyShell([string]$Container,[string]$Command,[switch]$Bash){
+ [pscustomobject]@{Code=0;Lines=@('HTTP/1.1 200 OK','{"status":"ok","environment":"SIMULACAO_LOCAL","realOrdersEnabled":false,"testnetOrderEnabled":false}')}
+}
+function DockerText([string[]]$Arguments){
+ $format=$Arguments[3]
+ switch -Wildcard ($format){
+ '{{.Id}} {{.Name}} {{.Image}}'{return "$containerId /$name $image"}
+ '{{.HostConfig.NetworkMode}}'{return 'none'}
+ '{{json .Config.Labels}}'{return '{"rac.forwardcopy.run":"'+$run+'"}'}
+ '{{.HostConfig.Memory}}*'{return $script:mockLimits}
+ '{{json .HostConfig.Binds}}'{return 'null'}
+ '{{json .NetworkSettings.Networks}}'{return $script:mockNetwork}
+ '{{json .HostConfig.PortBindings}}'{return $script:mockPorts}
+ '{{json .Mounts}}'{return '[{"Type":"volume","Name":"'+$script:mockMount+'","Destination":"/var/opt/mssql"}]'}
+ '{{.Name}}'{return $volume}
+ '{{json .Labels}}'{return '{"rac.forwardcopy.run":"'+$run+'"}'}
+ '{{.Id}} {{.Name}} {{.Image}} {{.State.StartedAt}}*'{
+  $i=[Array]::IndexOf($script:mockOriginalIds,$Arguments[4])
+  if($i -lt 0){throw 'Mock ID missing.'}
+  $n=$script:mockOriginalNames[$i];$status=if($i -lt 3){$script:mockCoreHealth}else{'none'}
+  return "$($Arguments[4]) /$n $image $script:mockStart true $status"
+ }
+ default{throw 'Unexpected mocked format.'}
+ }
+}
+Assert-Container;Pass 'exact isolated resource metadata accepted'
+$script:mockLimits='3221225473 2000000000 false false'
+Assert-OwnedContainer;Pass 'cleanup identity valid despite isolation drift'
+Reject {Assert-Container} 'container memory cap drift rejected'
+$script:mockLimits='3221225472 2000000000 false false'
+$script:mockNetwork='{"external":{}}';Reject {Assert-Container} 'network attachment rejected';$script:mockNetwork='{"none":{}}'
+$script:mockPorts='{"1433/tcp":[{}]}';Reject {Assert-Container} 'published port rejected';$script:mockPorts='{}'
+$script:mockMount='unowned';Reject {Assert-Container} 'foreign volume rejected';$script:mockMount=$volume
+$before=Original-Snapshot
+if(($before -split ';').Count -ne 9){throw 'Snapshot not all nine.'}
+$script:mockStart='2026-12-23T10:01:00Z';$after=Original-Snapshot
+if($before -ceq $after){throw 'Restart drift not captured.'}
+Pass 'all nine IDs/images/start timestamps snapshot and restart drift'
+$script:mockCoreHealth='unhealthy';Reject {Original-Snapshot} 'core unhealthy rejected';$script:mockCoreHealth='healthy'
+$script:mockOriginalIds=@($script:mockOriginalIds|Select-Object -First 8)
+Reject {Original-Snapshot} 'missing project container rejected'
+
+foreach($fn in @('Get-CopyReadyCommand','Classify-CopyReadyResult')){
+ $node=$ast.Find({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn},$true)
+ . ([scriptblock]::Create($node.Extent.Text))
+}
+$command=Get-CopyReadyCommand
+if($command -notmatch '-S tcp:127\.0\.0\.1,1433 ' -or $command -match '-S localhost' -or $command -notmatch 'SELECT 1;'){throw 'Readiness endpoint drift.'}
+Pass 'explicit fixed TCP loopback readiness'
+foreach($case in @(
+ @(0,@('1'),'READY'),
+ @(0,@('unexpected'),'INVALID_RESPONSE'),
+ @(0,@('1','unexpected'),'INVALID_RESPONSE'),
+ @(1,@('Sqlcmd: Error: login timeout expired'),'TIMEOUT'),
+ @(1,@('Sqlcmd: Error: TCP Provider connection refused'),'NETWORK_UNAVAILABLE'),
+ @(1,@('Login failed for user'),'AUTH_REJECTED'),
+ @(1,@('SSL Provider certificate error'),'TLS_REJECTED'),
+ @(1,@('sh: command not found'),'TRANSPORT_ERROR'),
+ @(124,@(),'TIMEOUT'),
+ @(1,@('unrecognized failure'),'CLIENT_FAILURE')
+)){
+ if((Classify-CopyReadyResult $case[0] $case[1]) -cne $case[2]){throw 'Readiness category drift.'}
+}
+Pass 'closed readiness classification and exact SELECT1 receipt'
+Write-Output "GUARDS=$passed"
