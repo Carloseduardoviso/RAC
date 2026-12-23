@@ -49,7 +49,7 @@ public sealed partial class RacSecurityScopeTrainingLab:IAsyncDisposable
         {
             // Only a confirmed database created by this instance can be
             // removed. No force-disconnect, guessed names or recovery retry.
-            try{if(lab.created)await lab.DropOwnedAsync(requireSentinel:false,CancellationToken.None);}
+            try{if(lab.created)await lab.DropOwnedAsync(requireSentinel:lab.sentinelCommitted,CancellationToken.None);}
             finally{CryptographicOperations.ZeroMemory(lab.custodyKey);}
             throw;
         }

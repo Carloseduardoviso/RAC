@@ -11,6 +11,32 @@ public sealed partial class RacSecurityScopeTrainingLab
     private static readonly string[] Tables=["TrainingCriterion","TrainingExecutionClaim","TrainingResult","TrainingFixtureReview"];
     private static readonly JsonSerializerOptions JsonOptions=new(){MaxDepth=8,AllowDuplicateProperties=false};
     private const int MaxPayloadChars=4000;
+    private int? databaseId;
+    private bool sentinelCommitted;
+
+    internal static bool IsOwnedDatabase(int? localDb,bool exactCatalog,int? expectedId,int? actualId)
+        =>localDb==1&&exactCatalog&&expectedId is >4&&expectedId==actualId;
+
+    private async Task<(int? LocalDb,string Catalog,int? Id)> ReadIdentityAsync(
+        SqlConnection connection,bool master,CancellationToken ct)
+    {
+        await using var cmd=connection.CreateCommand();
+        cmd.CommandText=master
+            ?"SELECT CONVERT(int,SERVERPROPERTY('IsLocalDB')),DB_NAME(),CONVERT(int,DB_ID(@name))"
+            :"SELECT CONVERT(int,SERVERPROPERTY('IsLocalDB')),DB_NAME(),CONVERT(int,DB_ID())";
+        if(master)cmd.Parameters.Add("@name",SqlDbType.NVarChar,128).Value=DatabaseName;
+        await using var reader=await cmd.ExecuteReaderAsync(ct);
+        if(!await reader.ReadAsync(ct))throw Denied();
+        return (reader.IsDBNull(0)?null:reader.GetInt32(0),reader.GetString(1),
+            reader.IsDBNull(2)?null:reader.GetInt32(2));
+    }
+
+    private async Task RequireOwnedIdentityAsync(SqlConnection connection,bool master,CancellationToken ct)
+    {
+        var identity=await ReadIdentityAsync(connection,master,ct);
+        if(!IsOwnedDatabase(identity.LocalDb,identity.Catalog==(master?"master":DatabaseName),
+            databaseId,identity.Id))throw Denied();
+    }
     private sealed record Envelope<T>(T Value,string Sha256) where T:class;
 
     private SqlConnection Connection(bool master=false)
@@ -29,13 +55,21 @@ public sealed partial class RacSecurityScopeTrainingLab
         await using(var master=Connection(master:true))
         {
             await master.OpenAsync(ct);
+            var before=await ReadIdentityAsync(master,true,ct);
+            if(before.LocalDb!=1||before.Catalog!="master"||before.Id is not null)throw Denied();
             await using var cmd=master.CreateCommand();
             cmd.CommandText="CREATE DATABASE ["+DatabaseName+"]";
             await cmd.ExecuteNonQueryAsync(ct);
+            // If identity capture itself fails, ownership remains ambiguous:
+            // no cleanup based only on a name or successful CREATE response.
+            var after=await ReadIdentityAsync(master,true,ct);
+            if(!IsOwnedDatabase(after.LocalDb,after.Catalog=="master",after.Id,after.Id))throw Denied();
+            databaseId=after.Id;
             created=true;
         }
         await using var db=Connection();
         await db.OpenAsync(ct);
+        await RequireOwnedIdentityAsync(db,false,ct);
         await using var tx=(SqlTransaction)await db.BeginTransactionAsync(IsolationLevel.Serializable,ct);
         await ExecuteSqlAsync(db,tx,"CREATE TABLE dbo.LabIdentity(LabId uniqueidentifier NOT NULL PRIMARY KEY);",ct);
         foreach(var table in Tables)
@@ -64,6 +98,7 @@ public sealed partial class RacSecurityScopeTrainingLab
                 AS BEGIN SET NOCOUNT ON; THROW 51080, 'Disposable lab custody is append-only.', 1; END;
                 """,ct);
         await tx.CommitAsync(ct);
+        sentinelCommitted=true;
     }
 
     private async Task<SqlConnection> OpenOwnedAsync(CancellationToken ct)
@@ -75,7 +110,7 @@ public sealed partial class RacSecurityScopeTrainingLab
     }
     private async Task RequireSentinelAsync(SqlConnection db,CancellationToken ct)
     {
-        if(db.Database!=DatabaseName)throw Denied();
+        await RequireOwnedIdentityAsync(db,false,ct);
         await using var cmd=db.CreateCommand();
         cmd.CommandText="SELECT TOP(2) LabId FROM dbo.LabIdentity";
         await using var reader=await cmd.ExecuteReaderAsync(ct);
@@ -84,19 +119,40 @@ public sealed partial class RacSecurityScopeTrainingLab
     private async Task DropOwnedAsync(bool requireSentinel,CancellationToken ct)
     {
         if(!created)return;
-        if(requireSentinel)
+        await using(var db=Connection())
         {
-            await using var db=Connection();
-            await db.OpenAsync(ct);await RequireSentinelAsync(db,ct);
+            await db.OpenAsync(ct);
+            await RequireOwnedIdentityAsync(db,false,ct);
+            if(requireSentinel)await RequireSentinelAsync(db,ct);
+            else
+            {
+                await using var empty=db.CreateCommand();
+                empty.CommandText="SELECT COUNT(*) FROM sys.objects WHERE is_ms_shipped=0";
+                if(Convert.ToInt32(await empty.ExecuteScalarAsync(ct))!=0)throw Denied();
+            }
         }
-        // No SINGLE_USER/forced rollback: if external interference prevents
-        // drop, surface the failure rather than terminating other sessions.
+        // No SINGLE_USER/forced rollback. Verify again in the same command
+        // as DROP to narrow the identity/ownership check-to-use window.
         await using var master=Connection(master:true);
         await master.OpenAsync(ct);
+        await RequireOwnedIdentityAsync(master,true,ct);
         await using var cmd=master.CreateCommand();
-        cmd.CommandText="DROP DATABASE ["+DatabaseName+"]";
+        var ownership=requireSentinel
+            ?$"IF (SELECT COUNT(*) FROM [{DatabaseName}].dbo.LabIdentity)<>1 OR NOT EXISTS(SELECT 1 FROM [{DatabaseName}].dbo.LabIdentity WHERE LabId=@lab) THROW 51081,'Lab ownership uncertain.',1;"
+            :$"IF EXISTS(SELECT 1 FROM [{DatabaseName}].sys.objects WHERE is_ms_shipped=0) THROW 51081,'Lab not empty.',1;";
+        cmd.CommandText=$"""
+            IF ISNULL(CONVERT(int,SERVERPROPERTY('IsLocalDB')),0)<>1 OR DB_NAME()<>N'master'
+                OR ISNULL(DB_ID(@name),0)<>@id THROW 51081,'Lab ownership uncertain.',1;
+            {ownership}
+            DROP DATABASE [{DatabaseName}];
+            IF DB_ID(@name) IS NOT NULL THROW 51081,'Lab cleanup not confirmed.',1;
+            """;
+        cmd.Parameters.Add("@name",SqlDbType.NVarChar,128).Value=DatabaseName;
+        cmd.Parameters.Add("@id",SqlDbType.Int).Value=databaseId!.Value;
+        if(requireSentinel)cmd.Parameters.Add("@lab",SqlDbType.UniqueIdentifier).Value=labId;
         await cmd.ExecuteNonQueryAsync(ct);
         created=false;
+        databaseId=null;
     }
 
     private static async Task ExecuteSqlAsync(SqlConnection db,SqlTransaction tx,string sql,CancellationToken ct)

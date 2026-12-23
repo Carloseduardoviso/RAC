@@ -90,3 +90,24 @@ Build ainda nao autorizado na preparacao; nenhum criterio marcado.
   pratica autentica, custodia permanente, nem certificacao.
 - Nenhuma chamada de modelo, rede externa, agente, migration
   operacional, ordem ou alteracao de dados RAC.
+
+## Revisao adicional de isolamento e limpeza LocalDB
+
+O guard confirma SERVERPROPERTY('IsLocalDB')=1, catalogo exato
+e DB_ID de usuario (>4), capturado em master imediatamente apos
+CREATE, antes de tratar o banco como proprio. Abertura do fixture,
+inicializacao, uso e cleanup revalidam identidade. Cleanup exige
+sentinel do lab; se a inicializacao nao tiver confirmado commit,
+somente aceita o DB_ID capturado e nenhum objeto de usuario.
+Sem ID capturado, sentinel incorreto, schema residual ou identidade
+incerta, interrompe sem force-disconnect. O batch DROP revalida
+LocalDB, DB_ID e sentinel/vazio e exige DB_ID NULL ao terminar.
+Nao constitui prova contra administrador privilegiado concorrente.
+
+RED CS0117 guard ausente. Primeiro GREEN 24/25: falha de assert
+comparando DB_ID boxed Int16 vs Int32, guard e recusa nonempty
+aprovados; corrigida conversao no assert. GREEN final 39/39
+(7,1026s), zero falhas/ignorados; inclui 10 novos casos,
+regressoes V1, comunicacao e arquitetura. Confirmados zero
+bancos de laboratorio restantes no master LocalDB.
+Nao executados novamente CLI operacional/modelo ou dados reais.

@@ -139,4 +139,55 @@ public sealed class RacSecurityScopeTrainingLabTests
         Assert.Equal(0,await Rows(lab.DatabaseName,"TrainingResult"));
         Assert.Equal(0,await Rows(lab.DatabaseName,"TrainingFixtureReview"));
     }
+    [Theory]
+    [InlineData(1,true,7,7,true)]
+    [InlineData(0,true,7,7,false)]
+    [InlineData(null,true,7,7,false)]
+    [InlineData(1,false,7,7,false)]
+    [InlineData(1,true,7,8,false)]
+    [InlineData(1,true,null,7,false)]
+    [InlineData(1,true,7,null,false)]
+    [InlineData(1,true,1,1,false)]
+    public void Ownership_requires_localdb_exact_catalog_and_captured_user_database_id(
+        int? localDb,bool exactCatalog,int? expectedId,int? actualId,bool allowed)
+    {
+        Assert.Equal(allowed,RacSecurityScopeTrainingLab.IsOwnedDatabase(localDb,exactCatalog,expectedId,actualId));
+    }
+
+    [Fact]
+    public async Task Captured_identity_mismatch_blocks_operation_and_cleanup_without_dropping_fixture()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var lab=await RacSecurityScopeTrainingLab.CreateAsync(default);
+        var name=lab.DatabaseName;
+        var id=Convert.ToInt32(await Scalar("master","SELECT DB_ID(@name)",new SqlParameter("@name",name)));
+        var field=typeof(RacSecurityScopeTrainingLab).GetField("databaseId",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        Assert.Equal(id,field!.GetValue(lab));
+        try
+        {
+            field.SetValue(lab,id+1);
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>lab.InspectAsync(default));
+            var drop=typeof(RacSecurityScopeTrainingLab).GetMethod("DropOwnedAsync",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(drop);
+            var failure=(Task)drop!.Invoke(lab,new object[]{true,CancellationToken.None})!;
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>failure);
+            Assert.Equal(id,Convert.ToInt32(await Scalar("master","SELECT DB_ID(@name)",new SqlParameter("@name",name))));
+        }
+        finally {field.SetValue(lab,id);}
+        await lab.DisposeAsync();
+        Assert.Equal(DBNull.Value,await Scalar("master","SELECT DB_ID(@name)",new SqlParameter("@name",name)));
+    }
+
+    [Fact]
+    public async Task Unestablished_sentinel_cleanup_refuses_nonempty_fixture()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var lab=await RacSecurityScopeTrainingLab.CreateAsync(default);
+        var drop=typeof(RacSecurityScopeTrainingLab).GetMethod("DropOwnedAsync",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+        Assert.NotNull(drop);
+        var failure=(Task)drop!.Invoke(lab,new object[]{false,CancellationToken.None})!;
+        await Assert.ThrowsAsync<InvalidOperationException>(()=>failure);
+        Assert.Equal(5,await Scalar(lab.DatabaseName,"SELECT COUNT(*) FROM sys.tables WHERE schema_id=SCHEMA_ID('dbo')"));
+    }
 }
