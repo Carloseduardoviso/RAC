@@ -32,6 +32,7 @@ var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 RacLocalChecklistWebProxy.Map(app);
+RacBrainDepartmentGraphWebProxy.Map(app);
 
 var getRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {

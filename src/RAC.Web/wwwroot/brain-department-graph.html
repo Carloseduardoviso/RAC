@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC | Grafo departamental do Brain</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
+*{box-sizing:border-box}body{max-width:1100px;margin:auto;padding:clamp(12px,4vw,24px)}
+a{color:#9dd5ff}a,button{min-height:44px;display:inline-flex;align-items:center}a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-180%);background:#101827;padding:10px}
+.skip:focus{transform:none}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header>*{min-width:0;overflow-wrap:anywhere}
+.panel{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;overflow-wrap:anywhere}
+.controls,dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}
+label{display:block;margin-bottom:6px}
+input,button{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;color:#edf2f8;font:inherit;min-height:44px}
+input{background:#111e2d;width:100%;min-width:0}button{background:#195f96;cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}
+dl>div,li{min-width:0;background:#111e2d;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
+.root{margin:1rem auto;padding:14px;border:2px solid #73b6e7;border-radius:12px;max-width:500px;text-align:center;background:#111e2d}
+.members{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;list-style:none;padding:0}
+.members li{border-top:3px solid #73b6e7}.members p{margin:.4rem 0}
+[hidden]{display:none!important}
+</style></head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><div><h1>RAC Brain | Grafo departamental</h1><p>Registro institucional consultivo. Somente leitura.</p></div><a href="/agent-admin.html">Voltar à administração de agentes</a></header>
+<main id="main" tabindex="-1">
+<section class="panel" aria-labelledby="query-title"><h2 id="query-title">Consultar departamento</h2>
+<p id="help">Use um ID departamental canônico (letras minúsculas, dígitos e hífen) e limite de 1 a 500 membros. Não há truncamento: se o departamento exceder este limite, a consulta será recusada.</p>
+<div class="controls">
+<div><label for="departmentId">ID do departamento</label><input id="departmentId" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="help" disabled></div>
+<div><label for="memberLimit">Limite de membros</label><input id="memberLimit" value="20" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="help" disabled></div>
+<button id="consult" type="button" disabled>Consultar grafo</button>
+</div><p id="notice" role="status" aria-live="polite" aria-atomic="true">Verificando sessão...</p></section>
+<section id="summary" class="panel" aria-labelledby="summary-title" hidden><h2 id="summary-title">Mapa consultivo de metadados</h2>
+<p>Este mapa mostra o cadastro departamental selecionado. Relações MEMBER_OF são fatos declarados pelo registro; não representam permissões efetivas, verdade independente, memória privada ou autorização de negociação.</p>
+<dl><div><dt>Snapshot SHA-256</dt><dd id="snapshotDigest">—</dd></div><div><dt>Nós</dt><dd id="nodeCount">—</dd></div><div><dt>Relações</dt><dd id="relationCount">—</dd></div></dl>
+<div class="root"><strong>Departamento (DEPARTMENT)</strong><p id="department">—</p></div>
+<h3>Membros (AGENT) ligados ao departamento</h3><label for="memberFilter">Filtrar membros localmente pelo ID</label><input id="memberFilter" maxlength="86" autocomplete="off" spellcheck="false">
+<ul class="members" id="members"></ul>
+<h3>Proveniência declarada do registro</h3><div id="provenance"></div>
+<p>Após expirar, o mapa será limpo. O hash identifica o snapshot consultado, mas não comprova o conteúdo da origem. Sem autorização de execução ou negociação.</p>
+</section></main><script src="/brain-department-graph.js" defer></script></body></html>
