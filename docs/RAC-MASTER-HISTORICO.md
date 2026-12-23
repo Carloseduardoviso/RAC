@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 390; registros extraidos: 4357.
+Documentos: 404; registros extraidos: 4466.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1408,6 +1408,10 @@ Documentos: 390; registros extraidos: 4357.
 - L23: ## Publicacao e verificacao no host principal
 - L29: - Validacao via sessao administrativa real no navegador e homologacao operacional de ativacao temporaria continuam pendentes.
 
+## [docs/ETAPA-08-16-PLANO-INTEGRADO.md](../docs/ETAPA-08-16-PLANO-INTEGRADO.md)
+
+- L1: # Etapas 08 e 16 - execucao conjunta (23/12/2026 15h23)
+
 ## [docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA.md)
 
 - L1: # RAC University — captura explícita de demanda de liderança (08.16.14 / 16.05)
@@ -1983,6 +1987,43 @@ Documentos: 390; registros extraidos: 4357.
 - L49: ## Não concluído por este incremento
 - L57: ## Evidências executadas (23/12/2026)
 
+## [docs/ETAPA-13-04-06-PREFLIGHT-PERSISTENCIA-PLANO.md](../docs/ETAPA-13-04-06-PREFLIGHT-PERSISTENCIA-PLANO.md)
+
+- L1: # Stage 13.04–06: owner-only persisted knowledge preflight (TDD plan)
+- L4: ## Evidence from the source audit
+- L12: ## Contract under test
+- L17: ## Test-first checks
+- L18: 1. Existing source, CC0 metadata, unanimous recorded council = declared-only blockers remain; no embedded/quoted secret markers in output; no changes.
+- L19: 2. Unknown/missing source and no license -> explicit unavailable states.
+- L20: 3. Incorrect principal, wrong session/role, disabled user, expired/revoked session -> unauthorized before evidence queries.
+- L21: 4. Future/stale/tampered/conflicting license row -> metadata rejected; no rights inferred.
+- L22: 5. Dissent/pending council -> no candidate readiness; no authority.
+- L23: 6. Pre-cancelled token -> cancellation and no data mutation.
+- L24: 7. Exact synthetic LocalDB GUID-named catalog only; migrations on disposable database solely fixture setup; no live SQL, no credentials or private text. Windows test should not silently bypass proof; run in local Windows environment. RED expected missing class. GREEN filter isolated plus existing council/provenance/graph regressions serial when granted heavy slot. Review query counts and SQL scope. No master change until validation.
+- L26: ## Isolated validation (Windows RDC, base 963f135)
+- L29: - Final GREEN PID 17760: Release, 32 passed, zero failures/skipped (9 new plus 23 regressions). 38.66 s test execution, 55.83 s process; fresh CPU 25/69%, RAM >=8.5 GiB, one other logical dotnet job, max two build hosts and serial test assemblies.
+- L30: - Added command interceptor regression: confirms both actual provenance SELECTs and rejects selecting Evidence, ResultJson, ParametersJson without logging SQL or data. Existing provenance reader now projects only fields in existing metadata result.
+- L32: - Technical increment only: source metadata reconciliation is not custody proof, CC0 declaration is not abstract permission, recorded council is not authenticated review. Neither embeddings nor retrieval can be authorized; no model, financial actions, runtime registration or endpoint added. Full Stage13.04-06 implementation/homologation remains pending.
+
+## [docs/ETAPA-13-07-REFORCO-LAB-SINTETICO.md](../docs/ETAPA-13-07-REFORCO-LAB-SINTETICO.md)
+
+- L1: # 13.07 — laboratório de aprendizado por reforço não financeiro
+- L5: ## Contrato e plano TDD
+- L13: - Cancelamento checado antes do trabalho e por episódio. Operações e memória limitadas. Testes: aprendizagem efetiva e melhora relativa ao baseline sintético; reprodutibilidade/imutabilidade; seed/count holdout invisíveis ao treino; orçamento pequeno não pré-programa resposta; janelas inválidas; adulteração; limite de episódios/seed/cancelamento.
+- L17: ## Evidências locais de 23/12/2026
+- L18: - RED PID 21608: restore cache-local exit 0; compilação exit 1, CS0234/CS0246 esperados porque classe não existia. Sete testes escritos primeiro.
+- L19: - GREEN PID 29472: Release .NET 10, -m:2, 30/30 aprovados (7 novos, 23 regressões de replay e busca bayesiana), exit 0, 6,2100 s. Política aprendida completou os 60 episódios fictícios e teve recompensa média maior que baseline aleatório pré-fixado. Mesmo seed reproduz células/hash, seed de holdout não altera treino; adulteração e calendário inválido rejeitados.
+
+## [docs/ETAPA-13-08-EVOLUCAO-LAB-SINTETICO.md](../docs/ETAPA-13-08-EVOLUCAO-LAB-SINTETICO.md)
+
+- L1: # 13.08 — pesquisa evolutiva em laboratório não financeiro
+- L5: ## Plano TDD e contrato
+- L8: - PRNG xorshift32 local; 1ª população sorteada uniformemente com reposição. IDs sequenciais; cada avaliação conta mesmo para duplicata ou elite. A partir da geração seguinte, ordenação somente interna por fitness desc e ID asc; 1 elite copiada do melhor anterior, demais filhos gerados com dois pais distintos sorteados dentre a metade superior da geração anterior, cruzamento de um ponto de 1–7 (bits baixos de A, altos de B), e mutação de exatamente um bit sorteado 0–7. Nenhum reuso de score cache que diminua orçamento. Sem parada por resultado, testes de muitos seeds ou adaptação retrospectiva.
+- L10: - Cancelamento antes do trabalho e a cada geração. Resultado readonly, todos flags de holdout, avaliação de mercado, ranking, execução arbitrária de código, promoção, execução financeira e negociação false. Seis testes RED pré-implementação: evolução/fitness/orçamento, reconstrução exata da genealogia, seeds/offset, orçamento pequeno, adulteração, cronologia/limites/cancelamento.
+- L14: ## Evidência local de 23/12/2026
+- L15: - RED PID21656, cache-local restore exit 0, compilação exit 1 CS0234/CS0246 esperados por classe ausente; 6 testes primeiro.
+- L16: - GREEN PID6692, .NET 10 Release -m:2, 27/27 aprovados (6 novos e 21 regressões de reforço, Bayes e protocolo científico), exit 0, 6,0465 s. Fitness do brinquedo melhorou sobre população inicial fixture, orçamento 64/64 consumido de forma rastreável, elite e descendentes reconstruídos, adversariais de alterações/cronologia/limites aprovados.
+
 ## [docs/ETAPA-13-09-DESENHO-BAYESIANO-SINTETICO.md](../docs/ETAPA-13-09-DESENHO-BAYESIANO-SINTETICO.md)
 
 - L1: # Etapa 13.07-11 - plano do primeiro incremento de pesquisa local
@@ -2023,6 +2064,16 @@ Documentos: 390; registros extraidos: 4357.
 - L1: # 13.15-16 synthetic portfolio benchmark - implemented isolated synthetic increment
 - L27: ## Evidence 2026-12-23
 
+## [docs/ETAPA-13-15-16-TRACE-SHADOW-PLANO.md](../docs/ETAPA-13-15-16-TRACE-SHADOW-PLANO.md)
+
+- L1: # RAC 13.15–16 — deterministic SHADOW trace seam (implemented isolated trace increment)
+- L4: ## Existing execution paths and scope
+- L9: ## Implemented additive seam
+- L16: ## Test-first verification
+- L22: ## Acceptance limits
+- L25: ## Evidence 2026-12-23
+- L27: - GREEN PID 19688: 30 approved, no failures or skips, 7 new and 23 focused regression tests.
+
 ## [docs/ETAPA-13-17-19-22-OBSERVACAO-GATEWAY.md](../docs/ETAPA-13-17-19-22-OBSERVACAO-GATEWAY.md)
 
 - L1: # Etapa 13.17–19 / 13.22 — observacao local e reconciliacao de metricas
@@ -2032,6 +2083,35 @@ Documentos: 390; registros extraidos: 4357.
 - L14: ## Evidencia
 - L16: - RED PID35984: CPU49/27 RAM10206700/10184248 KiB, restore apenas cache local, Release -m:2. Exit1 CS0246 tipo RacLocalGatewayObservation inexistente no novo teste; log stage13-observation-red.log.
 - L17: - GREEN PID14652: CPU59/33 RAM10468352/10479548 KiB, Release -m:2, 123/123 aprovados, zero falhas/ignorados, suite 3s, total39,70s, exit0. 10 casos novos (observacao real do Meter BCL existente com dados sinteticos, no data, status inesperado, par de tokens ausente, duracao invalida, instrumento estranho/duplicado, concorrencia e descarte) e regressoes gateway/advisory/HTTP/arquitetura/custo/capacidade. Log stage13-observation-green.log.
+
+## [docs/ETAPA-13-17-19-RESUMO-LOCAL.md](../docs/ETAPA-13-17-19-RESUMO-LOCAL.md)
+
+- L1: # Etapa 13.17–19 — resumo diagnóstico local
+- L5: ## Entrega técnica
+- L13: ## Evidências
+- L17: ## Pendências
+
+## [docs/ETAPA-13-21-CHECKLIST-QUEUE-PLANO.md](../docs/ETAPA-13-21-CHECKLIST-QUEUE-PLANO.md)
+
+- L1: # 13.21 - fila duravel exclusiva do checklist local (plano)
+- L5: ## Contrato e limite
+- L8: - CreatedUtc, UpdatedUtc, status (Pending/Running/Completed/Failed), Attempts, LeaseId/LeaseUntilUtc, CompletionLeaseId/ReceiptSha256, rowversion. Estado e digests verificados tambem em CHECK SQL; conclusao somente com recibo e lease de conclusao. Digest e declarativo, nao valida autenticidade ou resposta real.
+- L9: - Enqueue por chave com transacao serializable (key-range e limite maximo 100 pendentes/em execucao); retorno idempotente de chave+request igual preserva lease e status, conflito rejeitado. Claim por chave exata, uma concessao por CAS. Reusar RacTaskLifecycle para transicoes puras (identidade exclusivamente interna; nenhuma RacAgentTaskRecord). Lease cinco minutos, maximo tres tentativas, recuperar expirados em lote maximo 100. Relogio via TimeProvider UTC, rejeitar retrocesso. Sem chamada real ou automatic recovery service.
+- L10: - Complete atomico na mesma linha com lease corrente e digest, preserva recibo e lease de conclusao para replay exato apos retorno perdido; stale/foreign/conflicting rejeita. Nenhum RacAgentMessage ou efeito de negocio. Resultado explicitamente ExecutionAuthorized/TradingAuthorized=false.
+- L13: - Historico nao descartado automaticamente; limite de pendencias nao constitui politica de retencao. ACL/custodia, backup/restore fisico, monitoramento real, disparo/consumo autorizado e homologacao operacional ainda pendentes.
+- L15: ## TDD
+- L18: ## Evidencia tecnica isolada
+- L19: - RED PID 5272: restore cache-only exit 0, compilacao teste exit 1 (CS0246 esperado, adaptador inexistente).
+- L20: - GREEN PID 25388: Release, 41/41 aprovados, 0 falhas, 0 ignorados, 45 s. Sete testes novos LocalDB e 34 regressoes dirigidas de AgentTasks/outbox/lifecycle. CPU 45/27, memoria livre >9 GiB, max2 MSBuild e threads de teste limitadas.
+- L21: - Migration upgrade/downgrade descartavel, modelo sem mudancas pendentes, bloqueio de rollback com historico e replay verificados. DBs de teste descartadas pelo fixture; consulta de metadados LocalDB master com prefixo exato RAC_LOCAL_CHECKLIST_TEST_* retornou 0.
+- L23: - 13.21 permanece parcialmente atendida: backup/restore fisico de fila, servico automatico, integracao autorizada e homologacao operacional nao foram exercitados.
+
+## [docs/ETAPA-13-22-OBSERVACAO-HTTP-ISOLADA.md](../docs/ETAPA-13-22-OBSERVACAO-HTTP-ISOLADA.md)
+
+- L1: # Etapa 13.22 — observação HTTP local, isolada
+- L3: ## Entrega técnica parcial
+- L12: ## Evidências
+- L18: ## Limites de homologação
 
 ## [docs/ETAPA-13-ANA-CHECKLIST-LOCAL-ISOLADO.md](../docs/ETAPA-13-ANA-CHECKLIST-LOCAL-ISOLADO.md)
 
@@ -2072,6 +2152,11 @@ Documentos: 390; registros extraidos: 4357.
 - L21: - Validacao real do proxy em processo Web isolado, API e sessao exclusivamente simuladas por fixtures localhost; nenhuma inferencia Ollama operacional, login real, persistencia, credencial real, ordem ou deploy. Regressoes DOM e render Edge sintetico existentes aprovados.
 - L22: - Resultado tecnico parcial: sem homologacao de sessao owner/modelo/host reais, sem verificacao independente da semantica ou ativacao de prompt. O host e a API devem manter seus flags separados desativados ate aprovacao.
 - L24: ## Endurecimento adicional P2: deadline integral
+
+## [docs/ETAPA-13-CADASTRO-DECLARADO-CONSULTIVO.md](../docs/ETAPA-13-CADASTRO-DECLARADO-CONSULTIVO.md)
+
+- L1: # Etapa 13.02 - cadastro local declarado, consulta administrativa
+- L33: ## Testes isolados
 
 ## [docs/ETAPA-13-GATEWAY-LOCAL-ISOLADO.md](../docs/ETAPA-13-GATEWAY-LOCAL-ISOLADO.md)
 
@@ -2206,6 +2291,7 @@ Documentos: 390; registros extraidos: 4357.
 - L58: ## Encerramento
 - L66: ## Entregas registradas em 23/12 14h59
 - L79: ## Entregas registradas em 23/12 15h05
+- L91: ## Entregas registradas em 23/12 15h28
 
 ## [docs/ETAPA-13-ROTEAMENTO-MULTIMODELO-DECLARADO.md](../docs/ETAPA-13-ROTEAMENTO-MULTIMODELO-DECLARADO.md)
 
@@ -2478,6 +2564,20 @@ Documentos: 390; registros extraidos: 4357.
 - L49: - Regressão final: build Debug, Homologation e Release exit 0, todos os 59 testes Node Web aprovados, zero falhas/cancelados/ignorados, NODE_EXIT=0, 202,957s, execução serial. Inclui 10 DOM Brain, proxy receipt novo e regressão de rotas/painéis existentes, University e Edge. Log stage15-receipt-web-regression-20261222.log.
 - L52: - Entrega técnica parcial 15.22/25, não homologação integral de 15. Não houve consulta de dados reais, captura de recibo operacional, Graphify, migration operacional, deploy, push ou operações financeiras. Captura continua endpoint explícito API, não habilitada pela Web.
 
+## [docs/ETAPA-16-03-08-COMPETENCIA-REVISAO-DECLARADA.md](../docs/ETAPA-16-03-08-COMPETENCIA-REVISAO-DECLARADA.md)
+
+- L1: # Stage 16.03-08: scoped competency review increment
+- L5: ## Existing implementation audit
+- L7: - 16.03: RAC University curriculum and formation-demand API/Web; Brain lesson nomination is declaration, not validation.
+- L8: - 16.04: canonical role-specific curriculum, practice declaration integrity, owner-only practice counts, synthetic V1-V5 policy rehearsals, dedicated disposable security-scope lab. No genuine agent exercise proof.
+- L9: - 16.05: role plans define common and specialist modules; specialization exercises V1-V5 cover part of roles.
+- L10: - 16.06: RacCompetencyCertification already verifies declared criterion, observations, review bindings, expiry, policy change and revocation; no authenticated practical/reviewer proof or authority; not yet called by runtime.
+- L11: - 16.07: succession policy and read-only preview, with separate continuity constraints; no promotion authorization or integration from competency certification.
+- L12: - 16.08: declared policy change/expiry/revocation and failed evidence trigger retraining in base evaluator; no automated suspension or recertification program.
+- L14: ## Increment
+- L21: ## Evidence
+- L23: - GREEN PID 32552: Release 59/59 passed, zero failed/skipped (9 new, 50 regression), xUnit 7.12s, process 37.04s; CPU 26/14%, RAM >=8.5 GiB, zero other logical dotnet jobs. Guard aborts PID 10712/36192 before restore/tests when CPU reached 81/80%. No DB, model, external access, privileges, activation, orders or runtime change.
+
 ## [docs/ETAPA-16-06-LABORATORIO-PRATICA-SECURITY-SCOPE.md](../docs/ETAPA-16-06-LABORATORIO-PRATICA-SECURITY-SCOPE.md)
 
 - L1: # 16.04 / 16.06 — Plano do ensaio isolado Security and Scope
@@ -2488,9 +2588,53 @@ Documentos: 390; registros extraidos: 4357.
 - L94: ## Revisao adicional de isolamento e limpeza LocalDB
 - L114: ## Regressao apos integracao na main
 
+## [docs/ETAPA-16-09-11-GUARDIAN-COBERTURA-PLANO.md](../docs/ETAPA-16-09-11-GUARDIAN-COBERTURA-PLANO.md)
+
+- L1: # 16.09-11 - Guardian: preflight de cobertura independente declarada
+- L5: ## Incremento consultivo e sintetico
+- L8: - Digest canonico ordenado de plano e evidencia, sem texto livre, payload, credenciais, saldo nem comandos. Revisao de terceiro declarado distinta de autor e produtores, digest vinculado exato, artefato distinto, posterior as capturas, atual e aprovado. Nenhum dado autentica a pessoa, custodia ou populaçao completa. Mesmo cobertura valida retorna somente DECLARED_COVERAGE_READY_FOR_HUMAN_REVIEW.
+- L11: ## TDD
+- L14: ## Demais lacunas desta frente
+- L17: ## Evidencia de implementacao
+- L18: - RED PID16644: cache-only restore 0; teste exit1 CS0234/CS0246 esperado (preflight ausente).
+- L19: - GREEN PID32028: CPU73/43, RAM livre ~9 GiB, HEAVY0. Build Release e 23/23 testes aprovados, 0 falhas/ignorados, 540 ms (oito novos + 15 regressoes filtradas).
+- L21: - A cobertura esperada nao e inventario autenticado, valores declarados/recomputados nao sao mediçoes independentes verificadas pela aplicacao, e nenhuma revisao declara autoridade real. 16.09-11 continuam parciais ate coleta, custodia, integracao Guardian, revisao independente e homologacao PAPER.
+- L23: ## Reuso com Etapa 08
+- L24: - 08.05-08.09 e 08.10-15: reproduzir evidencias, gates, resultados negativos, hipoteses rastreaveis e ciclo de pesquisa; o preflight detecta omissao, leakage e divergencia declarada, nao substitui os ensaios historicos nem validacao prospectiva.
+- L25: - 08.16.07/11/16/18/19: metricas e criterios auditaveis, privilegio minimo, segregacao/revisao independente, desempenho e conformidade; reusar o diagnostico Guardian, preservar os gates existentes.
+- L26: - 08.16.12/22/23: continuidade, veto independente, SQL/PAPER e aceite anterior a ativacao; representam criterios externos ao preflight. Nenhuma mudanca em hierarquia, delegacao, privilegios ou ambiente autorizada por este resultado.
+
 ## [docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md](../docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md)
 
 - L1: # 16.13 — Inventario de declaracoes de dependencia por commit
+
+## [docs/ETAPA-16-18-19-WAR-ROOM-TRIAGEM.md](../docs/ETAPA-16-18-19-WAR-ROOM-TRIAGEM.md)
+
+- L1: # Etapas 16.18–19 — War Room, triagem consultiva
+- L10: ## Evidências
+- L14: ## Mapa de dependências 16.18–24 / etapa 08
+- L16: - 16.18: painel de segurança e alertas de custódia são bases; triagem integrada parcialmente, faltam fontes autorizadas de serviços, corretoras, agentes, Brain e correlação de incidentes.
+- L17: - 16.19: PaperStopRecovery, PaperRecoveryApproval e RacRecoveryObjectiveAssessment existentes; coordenação operacional de runbooks, isolamento, reconciliação e recuperação autorizada ainda requerem validação, não são executados pelo painel.
+- L18: - 16.20/21: RacLeadershipPerformance, GabrielPerformanceAnalysis, PaperPerformanceMath e políticas de competências/treinamento são bases; desempenho líquido, custo/amostra por papel/departamento, benchmark independente e recomendações verificadas permanecem pendentes.
+- L19: - 16.22: comunicação, tarefas, credenciais e outbox versionado/SQL atômico já existentes. Entrega operacional, limites e rastreio Brain ainda precisam ser comprovados.
+- L20: - 16.23/24: integração MCP local e avaliação A2A sem benefício comprovado; não instalar nem duplicar mensageria sem evidências de necessidade e escopo.
+- L21: - Compartilhamento com 08.16.07/10/11/19/20/22: desempenho, sincronização do escritório, auditoria, liderança e continuidade organizacional precisam usar fontes/cadastros e painéis já existentes. Não duplicar heartbeat nem cadastro da equipe; a triagem não controla credenciais, promoção, agentes ou tarefas.
+- L22: - 08.17–20: homologação, ativação controlada, estados/expiração operacionais e respectivos resultados exigem evidências distintas. As verificações sintéticas deste incremento não homologam agentes nem alteram os controles atuais.
+
+## [docs/ETAPA-16-25-26-ALPHA-EVIDENCIA-SINTETICA.md](../docs/ETAPA-16-25-26-ALPHA-EVIDENCIA-SINTETICA.md)
+
+- L1: # 16.25–26 — integração de evidências sintéticas do laboratório Alpha
+- L5: ## Plano TDD
+- L7: - ProtocolHash liga ID, manifesto fictício, declaração UTC, semente, folds com identificadores canônicos e janelas, domínio e método fixos. Assess exige hash esperado independente fornecido pelo chamador. Cada recibo usa hash do protocolo, hash treino e holdout declarados distintos, congelamento >= fim treino e < início holdout, disponibilidade >= fim holdout. Duplicatas/confli­tos de hash em qualquer domínio ou fase falham, não atestam ausência de duplicação semântica nos dados.
+- L8: - Antes do fechamento da família não examinar recibos, não gerar métricas. Depois do fechamento ignorar recibo indisponível no cutoff antes de validar seu payload; regressão de disponibilidade não deve influenciar hash. Falha em qualquer fold/domínio conhecido ou inválido bloqueia; incompletude mantém cinco linhas e nenhum número, sem cherry-picking de uma família. Limites de entrada e validação de montantes.
+- L9: - Cada amostra tem utilidade bruta de candidato e benchmark em [-1,1] e custos normal/stress [0,1], stress >= normal para cada lado. Diferença pareada líquida = (utilidade candidato - custo candidato) - (utilidade benchmark - custo benchmark). Use médias descritivas de ambos os níveis e critério de rejeição stress não positivo, não classifique nem escolha ativos/hipóteses. Reutilizar RacBlockResampling.Analyze para as diferenças stress agrupadas nos 10 folds ×3, 100 replicações e seed derivada do protocolo/domínio, nunca quantis como intervalo de confiança validado. Canonicalizar valores G29 antes da chamada e observações UTC; hash inclui payload conhecido normalizado e identidade dos resultados. Sem teste inferencial/multiplicidade nesta visão descritiva: preserve flag MultiplicityCorrected=false (protocolo real existente continua exigido), sem alegar superioridade, causalidade, independência, validação prospectiva, vantagem líquida real ou homologação.
+- L10: - Seis testes previamente escritos: completude com custos positivos e inversão sob stress, abstenção da família incompleta, cutoff e invisibilidade de futuro, adulteração/overlap/duplicidade/custos, invariância ordenação/UTC e hash, identidade/janelas/protocolo inválidos.
+- L14: ## Evidências de 23/12/2026
+- L15: - RED PID12664: cache local restore exit 0; compilação exit 1 CS0234/CS0246 por classe ausente. Seis testes escritos antes.
+- L16: - Primeira execução GREEN PID16452: produto compilado, teste exit 1 devido à resolução C# de Domain para namespace RAC.Domain. Corrigido apenas alias do enum nos testes, sem alterar critérios. Duas guardas CPU impediram execução em outros momentos.
+- L17: - GREEN PID13460: Release .NET 10 -m:2, 23/23 aprovados (6 Alpha, 17 regressões de block resampling, família científica e walk-forward), exit 0, 5,7072 s. Demonstrado em fixture 50 recibos, 150 observações sintéticas, inversão diagnóstica de diferença em stress de liquidez, abstenção integral família faltante, rejeições temporais/duplicidade/protocolo. Sem IO, alteração operacional, modelo ou ordens.
+- L18: - Revisão local: snapshots filtram disponibilidade antes do conteúdo; limites explícitos de entradas, domínios, janelas e amostras; custeio pareado; algoritmo existente RacBlockResampling; flags científicas e financeiras false. Não é evidência de lucro real ou homologação.
+- L19: - Relação 08.01–15: reutiliza ideias verificáveis de 08.01 catálogo, 08.03–05 reprodutibilidade/hash, 08.06–09 janelas/gates/hipóteses/resultados negativos e compromisso temporal descritivo de 08.10–11. Não substitui memória persistida 08.02, coletor real 08.11, parecer independente 08.12, rentabilidade prospectiva 08.13, qualificação/continuidade PAPER 08.14–15. Consultada matriz ETAPA-08-16-MATRIZ-FECHAMENTO-UNIVERSITY.md; sem marcar checklist ou alterar calendário.
 
 ## [docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md](../docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md)
 
@@ -2534,6 +2678,13 @@ Documentos: 390; registros extraidos: 4357.
 - L38: ## Incremento 16.06/08 - avaliacao consultiva de competencia e reciclagem
 - L43: - RED Release: restore cache local aprovado; CS0246 RacCompetencyCertification ausente, exit 1. GREEN Release: 24 aprovados, zero falhas/ignorados, exit 0, 5,64 s; oito novos testes e regressoes de TrainingPolicy, TrainingExercise e LeadershipPolicy. Guard CPU <80% e RAM >=5 GB antes de iniciar; inicio GREEN apos duas amostras 43/60%.
 - L44: - Testes cobrem declaracoes completas, simulacao nao qualificada, falhas em criterios, versao de politica, validade, autorevisao/referencia incorreta/revisao ausente, pre-declaracao e cronologia, revogacao, rejeicao e hash deterministico. Integração autentica e revogacao real pendentes. Nao houve execucao de agente, concessao de permissao, ordens ou mudancas operacionais.
+
+## [docs/ETAPA-16-PLANO-EXECUCAO-30.md](../docs/ETAPA-16-PLANO-EXECUCAO-30.md)
+
+- L1: # Etapa 16 - Plano de execucao das 30 subetapas (23/12/2026)
+- L8: ## Abordagem e limites
+- L23: ## Matriz de trabalho
+- L61: ## Desenvolvimento conjunto 08/16 autorizado em 23/12 15h23
 
 ## [docs/ETAPA-17-24-COLETA-RECURSOS.md](../docs/ETAPA-17-24-COLETA-RECURSOS.md)
 
