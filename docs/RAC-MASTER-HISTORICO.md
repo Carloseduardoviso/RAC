@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 404; registros extraidos: 4466.
+Documentos: 410; registros extraidos: 4508.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -636,6 +636,21 @@ Documentos: 404; registros extraidos: 4466.
 - L17: - Registros parciais nao constituem uma matriz completa nem validacao independente.
 - L18: - SHA256 verifica integridade, nao autenticidade independente da fonte.
 - L21: ## Proximo incremento
+
+## [docs/ETAPA-08-03-05-FRONTEIRA-MOTOR-PLANO.md](../docs/ETAPA-08-03-05-FRONTEIRA-MOTOR-PLANO.md)
+
+- L1: # RAC 08.03/08.05 — accepted research engine namespace boundary
+- L4: ## 08.01–15 mapping at 423754c
+- L5: - 08.01 ETAPA-08-01-CATALOGO-EXPERIMENTOS: planned catalog, 21 targeted tests, 288 legacy /480 expanded identities. No executed evidence.
+- L6: - 08.02–04 quantitative memory (2880 synthetic results, idempotency/recovery), engine/catalog, manifest V2 result digest. Isolated SQL proofs, not independent authenticity or current operational deployment.
+- L7: - 08.05 historical archive replay 144/144 matching stored executions via dedicated research DB read-only; no independent prospective approval.
+- L8: - 08.06–07 exact official V1/V2 window and consultative gates, 42 focused tests. No artificial shortened profitability window.
+- L9: - 08.08 negative outcomes retained; no qualified economic evidence. 08.09 diagnostic hypothesis backlog 17 focused tests, no parameter promotion.
+- L10: - 08.10 separate V2 freeze and identity verified, 08.11 collector recovery/future independent evidence scheduling, 08.12 consultative human evidence binding; 08.13 profitability/independent evidence still pending. 08.14–15 technical consultation/Ana safe refusal verified with 0/12 independent evidence at original checkpoint, PAPER stopped due no qualified strategy (18 targeted tests). These historical docs are evidence scope only, not new runtime status.
+- L11: - 16.01–02 Stage16-CounterfactualLab separate pending test plan integrates pure SHADOW trace/resampling. It is not ResearchExperimentReplay REPLAY_V1 and cannot substitute historical or prospective records or enter the existing release gate.
+- L13: ## Concrete provenance/versioning gap
+- L17: ## Implemented test-first change
+- L25: ## Evidence 2026-12-23
 
 ## [docs/ETAPA-08-03-ENCERRAMENTO.md](../docs/ETAPA-08-03-ENCERRAMENTO.md)
 
@@ -1522,6 +1537,16 @@ Documentos: 404; registros extraidos: 4466.
 - L1: # Etapas 08.16.06 / 16.03 — Exercicios V5 de guardas sinteticas
 - L8: ## 16 casos sinteticos
 
+## [docs/ETAPA-08-16-UNIVERSITY-LACUNAS-COMPETENCIA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-LACUNAS-COMPETENCIA-WEB.md)
+
+- L1: # RAC University: consultative competency gap (08 + 16)
+- L5: ## Design / evidence
+- L8: - GET /api/admin/university/competency-gap?memberId=... with existing RacWalletOwner and owner/session recheck within Serializable transaction, exact target, no request body or encoded alias, fail-closed schema/registry/integrity, no-store. Result bounded 8192 bytes, all six authority flags false. Executor with no canonical modules remains homologation required.
+- L10: - No deployment, new permission, actual training or certification, model or source retrieval, production data/database/migration, financial action. Actual authenticated practical evidence, independent reviewers and rights, objective practical criteria, authenticated loss/expiry/revocation, approved career and succession controls and end-to-end operational homologation remain pending; no requirement checked off.
+- L12: ## Isolated validation
+- L14: - GREEN Release PID25752: 34/34 tests passed, zero failure/skips (4 new owner-route tests and 30 regressions including practice scope/integrity and competency assessment); xUnit 72.94s; process 103.94s. CPU53/38%, free RAM >=8.7GiB, one other logical dotnet session; serial LocalDB fixture. Exact prefix-only catalog inspection verified zero disposable fixture DB after RED and GREEN (PIDs17272 and10248). No live SQL.
+- L15: - Web GREEN PID5772: 25/25 Node tests passed, zero failures/skips (4 new, 21 regressions). Includes actual isolated Web proxy HTTP fixture and browser DOM event tests (explicit click, exact schema, scope, authority flags, stale response). CPU29/11%, RAM >=8.8GiB, zero other logical dotnet jobs; process24.91s. Existing proxy streamed deadline passed. No real user session or deployed-browser validation claimed.
+
 ## [docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md](../docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md)
 
 - L1: # RAC University - painel de curriculo individual (08.16.06 e 16.03)
@@ -1558,6 +1583,10 @@ Documentos: 404; registros extraidos: 4466.
 - L6: - Imagens API/Web Release compiladas; rollback preservado nas tags pre-homologation-20261203.
 - L9: - HTTPS localhost:15443: health, agent-admin.html e agent-admin.js 200; admin anonimo e POST start anonimo 401; agents/me pelo proxy 404. JS publicado contem rota homologation/start.
 - L11: - Nenhuma ativacao ou emissao operacional realizada. Homologacao autenticada com sessao administrativa real permanece pendente; nao acessar segredos do navegador nem contornar autenticacao.
+
+## [docs/ETAPA-08-20-EXPIRACAO-ATOMICA-LEASE.md](../docs/ETAPA-08-20-EXPIRACAO-ATOMICA-LEASE.md)
+
+- L1: # 08.20 - limpeza de expiracao atomica em homologacao temporaria
 
 ## [docs/ETAPA-08-20-EXPIRACAO-OPERACIONAL-AGENTES.md](../docs/ETAPA-08-20-EXPIRACAO-OPERACIONAL-AGENTES.md)
 
@@ -2053,11 +2082,30 @@ Documentos: 404; registros extraidos: 4466.
 - L27: - GREEN PID 33356: exit 0, 32/32 aprovados (7 novos testes fundamentais, 25 regressões selecionadas de painel/catálogo), 5,2767 s de execução. Sem chamadas externas, base de dados, preço de mercado, execução financeira ou autorização.
 - L29: - Homologação integral 13.10 permanece pendente: pesquisa independente e universo/fontes autenticados, validação fora de amostra, fatores de valuation/mercado e comparabilidade de custos. A evidência sintética não prova rentabilidade, adequação financeira nem autorização de carteira.
 
+## [docs/ETAPA-13-11-ROTACAO-DIAGNOSTICO-SINTETICO.md](../docs/ETAPA-13-11-ROTACAO-DIAGNOSTICO-SINTETICO.md)
+
+- L1: # 13.11 — diagnóstico de rotação por setor/classe sintética
+- L5: ## Contrato TDD
+- L10: - Sete testes escritos antes do produto: custo com movimento intra-setor; limites; ausência/conservação/reclassificação; cutoff/futuro; conflitos/catalog; invariância de ordem/UTC/decimais e mudança de protocolo; rejeição de roster real, datas e limites.
+- L14: ## Evidências locais de 23/12/2026
+- L15: - RED PID16860: cache NuGet local restore exit 0; compilação exit 1 CS0234/CS0246 por classe ausente. Sete testes pré-código.
+- L16: - GREEN PID23012: .NET 10 Release -m:2, 34/34 aprovados (7 novos, 27 regressões de fatores, catálogo e benchmark sintético), exit 0, 5,6482 s. Guarda anterior CPU impediu início. Fixture comprovou movimento bruto 0,60, giro unilateral 0,30 e custos hipotéticos normal 0,006/stress 0,012 sobre massa abstrata; movimento líquido de setor 0,10 não substitui giro individual.
+- L17: - Revisão local: reutiliza resolução de classe temporal, filtra disponibilidade por foto, não assume transações/retornos, abstenções por conservação, reclassificação, incompletude, conflitos e limites; flags de autorização e risco false. Nenhuma fonte externa, credencial, posição de mercado, recomendação, operação ou alteração operacional. Evidência técnica sintética, não homologação 13.11.
+
 ## [docs/ETAPA-13-12-14-CONTEXTO-SINTETICO-PLANO.md](../docs/ETAPA-13-12-14-CONTEXTO-SINTETICO-PLANO.md)
 
 - L1: # 13.12-14 synthetic research context gate - implemented isolated synthetic increment
 - L25: ## Evidence 2026-12-23
 - L32: - The isolated increment is implemented/tested, not operational homologation.
+
+## [docs/ETAPA-13-14-12-08-CONTEXTO-CAPITAL-PLANO.md](../docs/ETAPA-13-14-12-08-CONTEXTO-CAPITAL-PLANO.md)
+
+- L1: # 13.14 / 12.08 — synthetic macro context for hypothetical capital projection
+- L4: ## Verified code and rationale
+- L9: ## Implemented pure composition
+- L16: ## TDD verification
+- L20: ## Evidence 2026-12-23
+- L24: - Code review and git diff check; existing modules, API, SQL, models, runtime and master unchanged. No financial operations, no source authentication or actual global FX/events acceptance. Operational homologation remains pending.
 
 ## [docs/ETAPA-13-15-16-BENCHMARK-SINTETICO-PLANO.md](../docs/ETAPA-13-15-16-BENCHMARK-SINTETICO-PLANO.md)
 
@@ -2635,6 +2683,18 @@ Documentos: 404; registros extraidos: 4466.
 - L17: - GREEN PID13460: Release .NET 10 -m:2, 23/23 aprovados (6 Alpha, 17 regressões de block resampling, família científica e walk-forward), exit 0, 5,7072 s. Demonstrado em fixture 50 recibos, 150 observações sintéticas, inversão diagnóstica de diferença em stress de liquidez, abstenção integral família faltante, rejeições temporais/duplicidade/protocolo. Sem IO, alteração operacional, modelo ou ordens.
 - L18: - Revisão local: snapshots filtram disponibilidade antes do conteúdo; limites explícitos de entradas, domínios, janelas e amostras; custeio pareado; algoritmo existente RacBlockResampling; flags científicas e financeiras false. Não é evidência de lucro real ou homologação.
 - L19: - Relação 08.01–15: reutiliza ideias verificáveis de 08.01 catálogo, 08.03–05 reprodutibilidade/hash, 08.06–09 janelas/gates/hipóteses/resultados negativos e compromisso temporal descritivo de 08.10–11. Não substitui memória persistida 08.02, coletor real 08.11, parecer independente 08.12, rentabilidade prospectiva 08.13, qualificação/continuidade PAPER 08.14–15. Consultada matriz ETAPA-08-16-MATRIZ-FECHAMENTO-UNIVERSITY.md; sem marcar checklist ou alterar calendário.
+
+## [docs/ETAPA-16-27-ISOLAMENTO-AMBIENTES-PLANO.md](../docs/ETAPA-16-27-ISOLAMENTO-AMBIENTES-PLANO.md)
+
+- L1: # 16.27 / 08.16.12 e 23 - preflight de fronteiras declaradas
+- L5: ## Escopo
+- L8: - Área gravável deve corresponder exatamente a seu próprio propósito. Nenhum acesso entre ambientes, ordens externas, dados reais ou egress. Somente dados sintéticos ou sintéticos com cache público de leitura; DR exige RESTORE_SYNTHETIC_COPY, origem sintética habilitada distinta do DR, hashes distintos origem e destino, digest de linhagem independente, limites RPO/RTO positivos congelados e evidência temporal limitada. Não conectar fonte externa nem executar restauração.
+- L9: - Reutilizar RacRecoveryObjectiveAssessment.Assess para validar RPO, RTO, integridade, motor pausado, trava de risco e zero ordens declarados. Não inferir disponibilidade/HA nem homologação operacional; Stage33 é referência complementar, não repetir análise de topologia no contrato de isolamento.
+- L12: ## Testes
+- L15: ## Aceite e limites
+- L18: ## Evidencia tecnica isolada
+- L19: - RED PID24252: restore cache-only exit0, teste exit1 CS0234/CS0246 esperado, CPU37/52 RAM>8 GiB, uma sessao concorrente.
+- L20: - GREEN PID33196: Release, 36/36 aprovados, zero falhas/ignorados, 396 ms (nove casos novos + 27 regressoes dirigidas). CPU48/27 RAM>8 GiB HEAVY1. Quatro avisos de teste preexistentes, sem falhas.
 
 ## [docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md](../docs/ETAPA-16-EVOLUCAO-ORGANIZACIONAL.md)
 
