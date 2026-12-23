@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 349; registros extraidos: 4105.
+Documentos: 349; registros extraidos: 4107.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1882,6 +1882,8 @@ Documentos: 349; registros extraidos: 4105.
 - L23: ## Ensaio JSON local autorizado - 2026-12-23 09:05 UTC-04
 - L26: - Pre-carga vazia unica 7489 ms, contexto 1024 confirmado. Tres gates ZERO_SOCKET aprovados; uma inferencia sintetica no modo JSON retornou LOCAL_INFERENCE_UNAVAILABLE, GATEWAY=TIMEOUT, 10130 ms, SMOKE_EXIT=3. Sem checklist aceito, receipt, foco, autoridade, retry, resposta bruta ou ordens. Log stage13-json-live-20261223.log.
 - L27: - A correcao de contrato JSON continua validada offline; o ensaio nao produziu resposta a validar no prazo de 10 s. A latencia anterior sem JSON nao e comparavel como prova de regressao, pois carga do host e modo diferem. A proxima investigacao deve distinguir tempo de processamento do host/modelo e limite de geracao em ensaio isolado expressamente autorizado. Nao elevar prazo operacional, modificar modelo ou marcar homologacao para contornar timeout.
+- L29: ## Diagnostico isolado autorizado de 30 s - 2026-12-23 09:09 UTC-04
+- L33: - A diferenca de carga e estado do modelo impede concluir que a latencia foi resolvida. Proximo incremento: formato estruturado via schema fixo, conservando a validacao independente e o prazo de 10 s. Novo ensaio live somente com autorizacao especifica.
 
 ## [docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md](../docs/ETAPA-13-OLLAMA-LOCAL-SMOKE.md)
 
