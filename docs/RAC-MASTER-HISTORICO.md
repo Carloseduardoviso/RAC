@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 345; registros extraidos: 4055.
+Documentos: 345; registros extraidos: 4060.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -226,6 +226,8 @@ Documentos: 345; registros extraidos: 4055.
 - L332: ## Disparo natural e restore do backup agendado - 2026-12-23
 - L335: - Restore drill do arquivo produzido naturalmente (processo 8980): RESTORE VERIFYONLY CHECKSUM, RESTORE 36906 paginas em 3,345 s, DBCC CHECKDB aprovado, 65 tabelas, Orders=4 historicas, TestnetOrders=0, banco descartavel removido (DB_ID NULL), RESTORE_DRILL_OK e exit 0. Rotina completa de restore local 7,877 s. API apos teste ok, SIMULACAO_LOCAL, realOrdersEnabled=false e testnetOrderEnabled=false. Nenhuma ordem ou alteracao no banco original.
 - L336: - Fechada a pendencia de disparo natural e recuperabilidade local deste backup. Duracao do restore SQL nao comprova RTO integral de API/Web/Worker; seguem pendentes RPO efetivo em incidente, perda de host, custodia/renovacao independente, sessao autenticada apos cutover, destinatario externo e aceite formal. Sem marcacao de homologacao integral.
+- L338: ## Regressao de objetivos e monitoramento - 2026-12-23
+- L339: - Processo 25344, exit 0: 31 testes aprovados, zero falhas e zero ignorados, 31 s de testes (RacRecoveryObjectiveAssessmentTests, RacBackupMonitorTests, RacBackupPreflightTests). Compilacao aprovada com dois avisos em testes de outras etapas. Evidencia de regressao isolada, sem homologacao operacional de RTO/RPO, custodia ou sessao autenticada.
 
 ## [docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md](../docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md)
 
@@ -1839,6 +1841,9 @@ Documentos: 345; registros extraidos: 4055.
 - L29: ## Pre-carregamento isolado autorizado - 22/12/2026 22:25 (UTC-04)
 - L31: - Coordenador autorizou uma etapa de inicializacao de ate 90s, independente da inferencia que permaneceu limitada a 10s. CPU20/23 e RAM9,58GiB; listener loopback, pins conferidos, zero modelos residentes. Envio unico de prompt vazio ao modelo pequeno, resposta vazia done_reason=load em 35242 ms; /ps confirmou digest.
 - L33: - Log stage13-ollama-small-warm-20261222.log. Inicializacao isolada aprovada, mas inferencia ainda nao homologada. Uma nova medicao com modelo ja residente e contexto correto requer aprovacao especifica.
+- L35: ## Medicao com contexto 1024 - 23/12/2026 07:22 (UTC-04)
+- L38: - Processo 31424: carga vazia com num_ctx=1024 em 5705 ms, done_reason=load, resposta vazia e /ps confirmou digest e contexto 1024. Tres gates ZERO_SOCKET aprovados (risco, relato malformado, incompleto).
+- L40: - Inicializacao e latencia comprovadas neste ensaio; conformidade do checklist ainda pendente. Proxima analise offline do contrato/gateway e diagnostico seguro, sem nova inferencia ate autorizacao especifica.
 
 ## [docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md](../docs/ETAPA-14-11-EXPOSICAO-CAMBIAL-CAIXA.md)
 
