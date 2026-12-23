@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 372; registros extraidos: 4233.
+Documentos: 373; registros extraidos: 4239.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1727,6 +1727,15 @@ Documentos: 372; registros extraidos: 4233.
 - L17: - GREEN: CPU 24/20 RAM 10324684/10334148 KiB, Release -m:2, 71/72 aprovados (16 novos diagnosticos, 55 regressoes reader/contrato/catalogo/Binance/broker), 1 skip live intencional, zero falhas, exit0, suite 3.6276s. Unico warning xUnit2031 anterior ArchiveSqlTests. Log stage11-cvm-diagnostic-green.log.
 - L19: - A leitura real anterior permaneceu REJECTED sem causa determinada. Nenhuma nova leitura foi executada, nenhum registro/CSV/PII foi coletado, nenhum DB/DI/operacao. Nova consulta unica requer autorizacao separada e somente diagnostico agregado. Homologacao CVM segue pendente.
 - L21: ## Consulta diagnostica autorizada - 2026-12-23 09:28 UTC-04
+
+## [docs/ETAPA-11-02-CVM-DIAGNOSTICO-SINTAXE.md](../docs/ETAPA-11-02-CVM-DIAGNOSTICO-SINTAXE.md)
+
+- L1: # Etapa 11.02/11.07 - diagnostico fechado de sintaxe CVM
+- L5: ## Contrato
+- L11: ## Evidencia tecnica
+- L13: - RED: guard CPU 19/16%, RAM 8023928/8026620 KiB, restore local exit0; compilacao falhou CS1061 em CsvSyntaxDetail ausente (esperado), teste exit1. Log stage11-cvm-syntax-diagnosis-red.log.
+- L14: - GREEN: guard CPU 14/6%, RAM 8773796/8774044 KiB, Release -m:2, testes seriais; 100/101 aprovados, zero falha, 1 skip de smoke real default OFF, exit0, 34.8813s. Doze novos testes (11 cenarios e regressao schema/CSV valido) aprovados, alem de CVM, catalogo e Binance public. Avisos preexistentes CS8620 University e xUnit2031 Archive. Log stage11-cvm-syntax-diagnosis-green.log.
+- L16: - Revisao: diff mantem predicados de rejeicao e limites exatos, excecao sem dados, projeção agregada restringe chaves JSON, dados sinteticos. Sem ingressao em DB, consulta publica real, mudanca de operacao, deploy, ordem, risco ou push. Etapa 11.02/11.07 ainda parcial.
 
 ## [docs/ETAPA-11-02-CVM-IDEMPOTENCIA-EXATA.md](../docs/ETAPA-11-02-CVM-IDEMPOTENCIA-EXATA.md)
 
