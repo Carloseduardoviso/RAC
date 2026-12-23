@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 334; registros extraidos: 4015.
+Documentos: 336; registros extraidos: 4030.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1274,6 +1274,13 @@ Documentos: 334; registros extraidos: 4015.
 - L12: - GREEN final: 14/14 distintos (7 testes novos + 7 regressao University existente), zero falhas/ignorados, NODE_EXIT=0, 33,148 s. Web Release, Debug, Homologation todos exit0, zero avisos/erros, guard CPU12/19%, RAM10,83/10,82 GiB. stage08-16-practice-web-green-20261222.log. Dois proxies HTTP sinteticos comprovaram contrato literal, leitura limitada, erros sem corpo privado, prazo total de 15s em stream e abort a montante. Testes DOM cobrem selecao exclusiva de modulo, zero/pratica mista, integridade declarada, revalidacao de sessao, planId stale, adulteracao de contagens/flags e limpeza/cancelamento. Alteracao no harness anterior somente IDs dos elementos novos, sem afrouxar assercoes. Nenhuma execucao de navegador visual real ou suite total pos-integracao nesta rodada.
 - L14: ## Pendencias
 
+## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md)
+
+- L1: # RAC University — laboratório especializado V2 (08.16.06 / 16.04 / 16.05 / 16.21)
+- L3: ## Desenvolvimento funcional
+- L32: ## Evidência
+- L38: ## Pendências
+
 ## [docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md](../docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md)
 
 - L1: # RAC University - painel de curriculo individual (08.16.06 e 16.03)
@@ -1924,6 +1931,20 @@ Documentos: 334; registros extraidos: 4015.
 - L80: - Regressao final: configuracoes Debug, Homologation e Release exit 0; todos os 46 testes Node Web aprovados, zero falhas/cancelados/ignorados, NODE_EXIT=0, 138,828s, serial. Inclui 0 e 500 membros (1 e 501 nos), limite/cross-scope, duplicatas, headers spoofados, status 401/403, redirect, corpo excessivo anunciado/chunked, tipo invalido, conexao interrompida, DTO desconhecido, flags false, streaming, abort, expiracao, filtro local, bfcache e testes de rotas existentes. Log stage15-brain-web-regression-20261222.log.
 - L82: - Pagina responsiva, links de navegacao ocultos por padrao e visiveis para administrador com canViewWallet; sessao reavaliada antes de cada GET. Nenhum dado no HTML inicial. TextContent, filtro local, limpeza em falha/expiracao/pagehide e invalidacao de consulta pendente; nenhum token, persistencia no navegador, acesso a memoria privada ou efeito operacional. Contagens e hashes representam a resposta validada, nao comprovam origem ou aceite independente.
 - L83: - Integracao tecnica parcial de 15.22 e defesa adicional 15.25; sem prova de mapa institucional multi-fonte, impacto de mudancas, Graphify/RAG ou navegacao autenticada no ambiente operacional. Nao foi feito deploy, migration, push, consulta de registros reais ou uso de credenciais reais. Nenhum requisito foi marcado integralmente homologado.
+
+## [docs/ETAPA-15-INDICE-TECNICO-PROJETOS.md](../docs/ETAPA-15-INDICE-TECNICO-PROJETOS.md)
+
+- L1: # Etapa 15.21/26 — índice técnico local reconstruível por commit
+- L5: ## Contrato
+- L6: - CLI: reconstruir-indice-projetos --commit <sha40> e consultar-indice-projetos --commit <sha40>. Gramática exata, sem argumento de caminho/ref/branch, commit literal SHA-1 minúsculo validado antes de procurar raiz. Reutiliza grafo literal de metadados Git pinado, sem MSBuild, Graphify ou leitura de blobs de código. Nenhum job automático ou evento criado.
+- L7: - Índice exclusivamente técnico e descartável sob obj/rac-brain-project-index/index.json (ignorado pelo Git; limpeza de build pode apagá-lo). Envelope canônico RAC_PROJECT_INDEX_V1, uma versão corrente, <=256KiB, contendo commit, digest da projeção literal, IDs canônicos de projetos e arestas allowlisted. Nenhum dado privado, memória ou arquivo operacional.
+- L8: - Consulta sem escrita: se ausente, não cria diretório/lock. Projeta Git novamente e compara bytes exatos com o índice, sem confiar em hash autodeclarado, sem parsear conteúdo não confiável. Se íntegro, entrega o grafo verificado; não promete melhoria de desempenho nem autenticidade de origem. Índice inválido, fora do limite, commit distinto/ausente, grafo não literal/incompleto retornam INDEX_UNAVAILABLE, exit 2, sem digest, nós ou arestas. Seletor inválido exit 1.
+- L12: ## Evidências
+- L13: - RED: 4 testes novos antes da implementação, restore cache local exit0, CS0103 esperado MasterProjectIndex inexistente, exit1.
+- L14: - GREEN: Release, 34/34 aprovados, exit0, guard CPU21/11%, RAM livre 9,75 GiB. Inclui 4 testes de índice (ausência, replay, mudança e dirty checkout; corrupção/oversize/recuperação e invalidez sem substituir bytes; concorrência; gramática e destino inseguro), mais 30 regressões de grafo literal, comparação, arquitetura e dependências. Dois avisos anteriores de outros testes, nenhuma falha.
+- L15: - CLI compilada em worktree isolada, commit a86a9ca5748b5085e65225f03b1d24566953330d: consulta sem índice exit2 e nenhuma criação; reconstrução e consulta exit0, 13 nós/17 arestas, 2603 bytes, digest 25FFA8C2AB6ADC42B6D75DEE7959EC355352A61D9049A2D73E39458B0E003234. Replay exit0, Changed=false e timestamp preservado. Commit inexistente exit2 e bytes intactos. Corrupção sintética explícita no índice descartável, leitura exit2 sem conteúdo; reconstrução exit0, bytes originais restaurados. Nenhuma autorização de deployment/trading.
+- L16: - Teste real adicional no mesmo worktree: junction Windows no caminho de índice apontando apenas para diretório sintético próprio vazio, consulta e reconstrução exit2 INDEX_UNAVAILABLE; junction não seguida, destino vazio, índice original restaurado com hash idêntico. Exclusão apenas da junction própria e destino vazio. Sem reparse operacional alterado.
+- L17: - Restam jobs por evento Git/autorizados, monitoramento de atraso, retenção/histórico de versões e integração do índice institucional. Backup operacional, RPO/RTO e homologação completa não demonstrados. Graphify não instalado/executado nesta rodada.
 
 ## [docs/ETAPA-15-INVENTARIO-TECNICO.md](../docs/ETAPA-15-INVENTARIO-TECNICO.md)
 
