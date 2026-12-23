@@ -1,8 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const route='/api/admin/university/curriculum';
+const practiceRoute='/api/admin/university/practice-evidence';
 const flags=['trainingVerified','certificationAuthorized','activationAuthorized','tradingAuthorized'];
 const keys=['memberId','memberState','role','planId','status','requiredModules',...flags];
+const practiceFlags=['lessonValidated','practiceVerified','certificationAuthorized','activationAuthorized','tradingAuthorized'];
+const practiceKeys=['memberId','moduleId','planId','declarationCount','moduleDeclarationCount','declaredPassedCount','declaredFailedCount','moduleStatus','declarationIntegrityVerified','status',...practiceFlags];
 const common=['SECURITY_AND_SCOPE','RISK_AND_EMERGENCY_STOP','RECOVERY_AND_IDEMPOTENCY','COLLECTIVE_MEMORY_PROVENANCE'];
 const specialized={
     MARKET_DISCOVERY:['PUBLIC_DATA_INTEGRITY','COVERAGE_AND_STALENESS'],
@@ -13,12 +16,26 @@ const specialized={
     EXCHANGE_HEALTH:['READ_ONLY_HEALTH','TIMEOUT_AND_RECOVERY'],
     PAPER_TRADING:['HISTORICAL_REPLAY','PAPER_SIMULATION_ONLY','VIRTUAL_LEDGER_RECONCILIATION']
 };
-let authorized=false,busy=false,generation=0,active=null;
+let authorized=false,busy=false,generation=0,active=null,currentCurriculum=null;
 function notice(text){$('notice').textContent=text}
-function controls(){$('consult').disabled=!authorized||busy;$('memberId').disabled=!authorized}
+function practiceSelectionValid(){
+    return currentCurriculum!==null&&$('memberId').value===currentCurriculum.memberId&&
+        currentCurriculum.modules.includes($('practiceModule').value);
+}
+function controls(){
+    $('consult').disabled=!authorized||busy;$('memberId').disabled=!authorized;
+    $('practiceModule').disabled=!authorized||!currentCurriculum?.modules.length;
+    $('practiceConsult').disabled=!authorized||busy||!practiceSelectionValid();
+}
+function clearPractice(){
+    $('practiceResult').hidden=true;$('practiceNotice').textContent='';
+    for(const id of ['practiceDeclarationCount','practiceModuleCount','practicePassedCount','practiceFailedCount','practiceModuleStatus','practiceIntegrity','practiceStatus'])$(id).textContent='-';
+}
 function clear(){
+    currentCurriculum=null;$('practicePanel').hidden=true;$('practiceModule').replaceChildren();$('practiceModule').value='';
+    clearPractice();
     $('summary').hidden=true;$('modules').replaceChildren();
-    for(const id of ['curriculumMember','curriculumRole','curriculumState','curriculumStatus','curriculumPlanId'])$(id).textContent='—';
+    for(const id of ['curriculumMember','curriculumRole','curriculumState','curriculumStatus','curriculumPlanId'])$(id).textContent='-';
 }
 function stop(){
     generation++;
@@ -85,6 +102,16 @@ function render(data){
     for(const module of data.requiredModules){
         const item=document.createElement('li');item.textContent=module;$('modules').appendChild(item);
     }
+    currentCurriculum={memberId:data.memberId,planId:data.planId,modules:[...data.requiredModules]};
+    const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Selecione o módulo';
+    $('practiceModule').replaceChildren(placeholder);
+    for(const module of currentCurriculum.modules){
+        const option=document.createElement('option');option.value=module;option.textContent=module;
+        $('practiceModule').appendChild(option);
+    }
+    $('practiceModule').value='';
+    $('practicePanel').hidden=currentCurriculum.modules.length===0;
+    if(currentCurriculum.modules.length)$('practiceNotice').textContent='Selecione um módulo para consultar declarações.';
     $('summary').hidden=false;
     notice(data.status==='EXECUTOR_HOMOLOGATION_REQUIRED'
         ?'Executor requer homologação. Nenhum módulo prático ou competência verificada.'
@@ -118,6 +145,58 @@ async function consult(){
         }
     }finally{finish(operation)}
 }
+function validPractice(data,curriculum,module){
+    if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==practiceKeys.length||
+        !practiceKeys.every(k=>Object.hasOwn(data,k))||data.memberId!==curriculum.memberId||data.moduleId!==module||
+        data.planId!==curriculum.planId||data.status!=='AUTHENTICATED_EVIDENCE_REQUIRED'||
+        practiceFlags.some(flag=>data[flag]!==false))return false;
+    for(const key of ['declarationCount','moduleDeclarationCount','declaredPassedCount','declaredFailedCount']){
+        if(!Number.isInteger(data[key])||data[key]<0||data[key]>100)return false;
+    }
+    const {declarationCount:d,moduleDeclarationCount:m,declaredPassedCount:p,declaredFailedCount:f}=data;
+    const expected=p===0&&f===0?'NO_DECLARATION':p>0&&f>0?'MIXED_DECLARATIONS':p>0?'DECLARED_PASSED_ONLY':'DECLARED_FAILED_ONLY';
+    return p+f===m&&m<=d&&data.declarationIntegrityVerified===(d>0)&&data.moduleStatus===expected;
+}
+function renderPractice(data){
+    $('practiceDeclarationCount').textContent=String(data.declarationCount);
+    $('practiceModuleCount').textContent=String(data.moduleDeclarationCount);
+    $('practicePassedCount').textContent=String(data.declaredPassedCount);
+    $('practiceFailedCount').textContent=String(data.declaredFailedCount);
+    $('practiceModuleStatus').textContent=data.moduleStatus;
+    $('practiceIntegrity').textContent=data.declarationIntegrityVerified
+        ?'Integridade interna das declarações conferida; origem e prática não verificadas.'
+        :'Sem declarações no plano atual; nenhuma integridade comprovada.';
+    $('practiceStatus').textContent=data.status;
+    $('practiceResult').hidden=false;
+    $('practiceNotice').textContent='Contagem de declarações. Prática e lições não validadas; certificação não autorizada.';
+}
+async function consultPractice(){
+    if(!authorized||busy||!practiceSelectionValid()){clearPractice();controls();return}
+    const curriculum=currentCurriculum,module=$('practiceModule').value;
+    clearPractice();
+    const operation=begin(20000);
+    $('practiceNotice').textContent='Verificando sessão e consultando declarações...';
+    try{
+        await verify(operation.controller.signal);
+        if(!isCurrent(operation))return;
+        const data=await read(practiceRoute+'?memberId='+curriculum.memberId+'&moduleId='+module,operation.controller.signal);
+        if(!isCurrent(operation))return;
+        if(currentCurriculum!==curriculum||$('practiceModule').value!==module||$('memberId').value!==curriculum.memberId||
+            !validPractice(data,curriculum,module))throw Error('invalid practice declaration report');
+        renderPractice(data);
+    }catch(e){
+        if(operation.current===generation){
+            clear();if(e?.status===401||e?.status===403)authorized=false;
+            notice(failure(e));
+        }
+    }finally{finish(operation)}
+}
+$('practiceConsult').addEventListener('click',consultPractice);
+$('practiceModule').addEventListener('change',()=>{
+    if(currentCurriculum)stop();
+    clearPractice();controls();
+    if(currentCurriculum)$('practiceNotice').textContent='Módulo alterado. Consulte as declarações novamente.';
+});
 $('consult').addEventListener('click',consult);
 $('memberId').addEventListener('input',()=>{invalidate();notice('Identidade alterada. Consulte novamente.')});
 window.addEventListener('pagehide',()=>{

@@ -25,7 +25,7 @@ function element(tag='div'){
 }
 function harness(queue){
     assert.ok(fs.existsSync(page),'RAC University Web script is missing');
-    const ids=['memberId','consult','notice','summary','curriculumMember','curriculumRole','curriculumState','curriculumStatus','curriculumPlanId','modules'];
+    const ids=['memberId','consult','notice','summary','curriculumMember','curriculumRole','curriculumState','curriculumStatus','curriculumPlanId','modules','practicePanel','practiceModule','practiceConsult','practiceNotice','practiceResult','practiceDeclarationCount','practiceModuleCount','practicePassedCount','practiceFailedCount','practiceModuleStatus','practiceIntegrity','practiceStatus'];
     const fields=Object.fromEntries(ids.map(id=>[id,element()]));
     const calls=[],events={},timers=new Map();let timerId=0;
     const context=vm.createContext({document:{getElementById:id=>fields[id],createElement:tag=>element(tag)},

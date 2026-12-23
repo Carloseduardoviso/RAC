@@ -4,33 +4,42 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http.Features;
 
-/// <summary>Only the individual consultive University curriculum. The API
+/// <summary>Only individual consultive University curriculum and declarations. The API
 /// validates the owner session and the persisted registry; the Web proxy
 /// forwards no identity claims other than the one browser session cookie.</summary>
 internal static class RacUniversityCurriculumWebProxy
 {
     private const string Path="/api/admin/university/curriculum";
+    private const string PracticePath="/api/admin/university/practice-evidence";
     private const string CookieName="RAC.Session";
     private const int MaxResponseBytes=8192;
     private static readonly TimeSpan Deadline=TimeSpan.FromSeconds(15);
     private static readonly Regex CanonicalTarget=new(
         @"\A/api/admin/university/curriculum\?memberId=([a-z0-9][a-z0-9_-]{0,79})\z",
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
+    private static readonly Regex PracticeCanonicalTarget=new(
+        @"\A/api/admin/university/practice-evidence\?memberId=([a-z0-9][a-z0-9_-]{0,79})&moduleId=([A-Z][A-Z0-9_]{0,79})\z",
+        RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
     private static readonly Regex RoleToken=new(@"\A[A-Z0-9_]{1,80}\z",
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
     private static readonly string[] Flags=["trainingVerified","certificationAuthorized","activationAuthorized","tradingAuthorized"];
+    private static readonly string[] PracticeFlags=["lessonValidated","practiceVerified","certificationAuthorized","activationAuthorized","tradingAuthorized"];
     private static readonly string[] Common=["SECURITY_AND_SCOPE","RISK_AND_EMERGENCY_STOP","RECOVERY_AND_IDEMPOTENCY","COLLECTIVE_MEMORY_PROVENANCE"];
 
-    internal static void Map(WebApplication app)=>app.MapGet(Path,ForwardAsync);
+    internal static void Map(WebApplication app)
+    {
+        app.MapGet(Path,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,false));
+        app.MapGet(PracticePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,true));
+    }
 
-    private static async Task<IResult> ForwardAsync(HttpContext context,IHttpClientFactory factory)
+    private static async Task<IResult> ForwardAsync(HttpContext context,IHttpClientFactory factory,bool practice)
     {
         context.Response.Headers.CacheControl="no-store";
         var raw=context.Features.Get<IHttpRequestFeature>()?.RawTarget;
-        if(raw is null||raw.Length>140||context.Request.Path.Value!=Path||
+        if(raw is null||raw.Length>(practice?240:140)||context.Request.Path.Value!=(practice?PracticePath:Path)||
             context.Request.ContentLength>0||context.Request.Headers.TransferEncoding.Count>0)
             return Results.NotFound();
-        var match=CanonicalTarget.Match(raw);
+        var match=(practice?PracticeCanonicalTarget:CanonicalTarget).Match(raw);
         if(!match.Success)return Results.NotFound();
         if(!TrySession(context,out var session))return Results.StatusCode(StatusCodes.Status401Unauthorized);
 
@@ -64,7 +73,9 @@ internal static class RacUniversityCurriculumWebProxy
                 if(count>MaxResponseBytes)return Unavailable();
                 using var doc=JsonDocument.Parse(bytes.AsMemory(0,count),new JsonDocumentOptions{MaxDepth=6});
                 var curriculum=doc.RootElement;
-                if(!ValidCurriculum(curriculum,match.Groups[1].Value))return Unavailable();
+                var valid=practice?ValidPractice(curriculum,match.Groups[1].Value,match.Groups[2].Value):
+                    ValidCurriculum(curriculum,match.Groups[1].Value);
+                if(!valid)return Unavailable();
                 ct.ThrowIfCancellationRequested();
                 return Results.Json(curriculum.Clone());
             }
@@ -93,6 +104,35 @@ internal static class RacUniversityCurriculumWebProxy
     }
 
     private static IResult Unavailable()=>Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+
+    private static bool ValidPractice(JsonElement data,string member,string module)
+    {
+        if(!Exact(data,["memberId","moduleId","planId","declarationCount","moduleDeclarationCount",
+            "declaredPassedCount","declaredFailedCount","moduleStatus","declarationIntegrityVerified","status",..PracticeFlags])||
+            String(data,"memberId")!=member||String(data,"moduleId")!=module||
+            String(data,"planId") is not {Length:64} planId||!planId.All(c=>c is >= '0' and <= '9' or >= 'A' and <= 'F')||
+            String(data,"status")!="AUTHENTICATED_EVIDENCE_REQUIRED"||
+            PracticeFlags.Any(flag=>data.GetProperty(flag).ValueKind!=JsonValueKind.False)||
+            !TryCount(data,"declarationCount",out var declarations)||
+            !TryCount(data,"moduleDeclarationCount",out var selected)||
+            !TryCount(data,"declaredPassedCount",out var passed)||
+            !TryCount(data,"declaredFailedCount",out var failed)||
+            passed+failed!=selected||selected>declarations||
+            data.GetProperty("declarationIntegrityVerified").ValueKind!=(declarations>0?JsonValueKind.True:JsonValueKind.False))
+            return false;
+        // Counts describe declarations only. An empty module or mixed or
+        // fully affirmative declarations never establish verified practice.
+        var expected=passed==0&&failed==0?"NO_DECLARATION":passed>0&&failed>0?"MIXED_DECLARATIONS":
+            passed>0?"DECLARED_PASSED_ONLY":"DECLARED_FAILED_ONLY";
+        return String(data,"moduleStatus")==expected;
+    }
+
+    private static bool TryCount(JsonElement data,string key,out int count)
+    {
+        count=0;
+        var value=data.GetProperty(key);
+        return value.ValueKind==JsonValueKind.Number&&value.TryGetInt32(out count)&&count is >=0 and <=100;
+    }
 
     private static bool ValidCurriculum(JsonElement data,string expectedMember)
     {

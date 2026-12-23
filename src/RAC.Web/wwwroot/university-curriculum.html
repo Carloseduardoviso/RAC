@@ -5,13 +5,13 @@
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
 *{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}
 a{color:#9dd5ff}a,button{min-height:44px;display:inline-flex;align-items:center}
-a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
 .skip{position:absolute;left:12px;top:12px;transform:translateY(-180%);background:#101827;padding:10px}.skip:focus{transform:none}
 header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header>*{min-width:0;overflow-wrap:anywhere}
 .panel{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;overflow-wrap:anywhere}
 .controls,dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
-label{display:block;margin-bottom:6px}input,button{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;color:#edf2f8;font:inherit;min-height:44px}
-input{background:#111e2d;width:100%;min-width:0}button{background:#195f96;cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}
+label{display:block;margin-bottom:6px}input,select,button{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;color:#edf2f8;font:inherit;min-height:44px}
+input,select{background:#111e2d;width:100%;min-width:0}button{background:#195f96;cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}
 dl>div,li{min-width:0;background:#111e2d;border-radius:8px;padding:12px;overflow-wrap:anywhere}
 dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 .modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;padding-left:0;list-style:none}
@@ -34,5 +34,23 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 </dl><h3>Módulos requeridos</h3><ul id="modules" class="modules"></ul>
 <p>Quando o executor exige homologação, a lista de módulos permanece vazia. A identificação do plano não autentica evidências de execução de treinamento.</p>
 <p class="warning">Treinamento e certificação não verificados. Ativação e negociação não autorizadas. Nenhuma ação é realizada nesta consulta.</p>
-<p>O currículo não inclui lições privadas do Brain, evidências individuais nem credenciais.</p></section>
+<p>O currículo não inclui lições privadas do Brain, conteúdo de evidências individuais nem credenciais.</p>
+<section id="practicePanel" class="panel" hidden aria-labelledby="practiceHeading">
+<h3 id="practiceHeading">Declarações de prática por módulo</h3>
+<p>Consulte somente um módulo do plano atual. As contagens não comprovam execução de treinamento, autenticidade da fonte ou aprovação independente.</p>
+<div class="controls"><div><label for="practiceModule">Módulo do currículo atual</label>
+<select id="practiceModule" disabled><option value="">Selecione o módulo</option></select></div>
+<button type="button" id="practiceConsult" disabled>Consultar declarações</button></div>
+<p id="practiceNotice" role="status" aria-live="polite"></p>
+<div id="practiceResult" hidden><dl>
+<div><dt>Declarações do plano atual</dt><dd id="practiceDeclarationCount">-</dd></div>
+<div><dt>Declarações sobre este módulo</dt><dd id="practiceModuleCount">-</dd></div>
+<div><dt>Resultados declarados positivos</dt><dd id="practicePassedCount">-</dd></div>
+<div><dt>Resultados declarados negativos</dt><dd id="practiceFailedCount">-</dd></div>
+<div><dt>Estado das declarações do módulo</dt><dd id="practiceModuleStatus">-</dd></div>
+<div><dt>Integridade interna</dt><dd id="practiceIntegrity">-</dd></div>
+<div><dt>Evidência autenticada necessária</dt><dd id="practiceStatus">-</dd></div>
+</dl><p class="warning">Lições e prática não validadas. Certificação, ativação e negociação não autorizadas.</p>
+<p>Esta consulta é somente leitura e apresenta metadados agregados, sem identificar ator, referência ou hash de evidência.</p></div>
+</section></section>
 </main><script src="/university-curriculum.js" defer></script></body></html>
