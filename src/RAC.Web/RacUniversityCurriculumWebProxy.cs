@@ -11,6 +11,8 @@ internal static class RacUniversityCurriculumWebProxy
 {
     private const string Path="/api/admin/university/curriculum";
     private const string PracticePath="/api/admin/university/practice-evidence";
+    private const string FormationPath="/api/admin/university/formation-demand";
+    private enum Consultation { Curriculum, Practice, Formation }
     private const string CookieName="RAC.Session";
     private const int MaxResponseBytes=8192;
     private static readonly TimeSpan Deadline=TimeSpan.FromSeconds(15);
@@ -20,6 +22,12 @@ internal static class RacUniversityCurriculumWebProxy
     private static readonly Regex PracticeCanonicalTarget=new(
         @"\A/api/admin/university/practice-evidence\?memberId=([a-z0-9][a-z0-9_-]{0,79})&moduleId=([A-Z][A-Z0-9_]{0,79})\z",
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
+    private static readonly Regex FormationCanonicalTarget=new(
+        @"\A/api/admin/university/formation-demand\?capacityPerSpecialist=([1-9][0-9]{0,3})\z",
+        RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
+    private static readonly string[] FormationFlags=["availabilityVerified","registrationAuthorized","trainingAuthorized",
+        "certificationAuthorized","activationAuthorized","tradingAuthorized"];
+    private static readonly string[] FormationRoles=["AUDIT","CAPITAL_ANALYSIS","EXCHANGE_HEALTH","LIQUIDITY_COST_ANALYSIS","MARKET_DISCOVERY","QUANTITATIVE_RESEARCH"];
     private static readonly Regex RoleToken=new(@"\A[A-Z0-9_]{1,80}\z",
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
     private static readonly string[] Flags=["trainingVerified","certificationAuthorized","activationAuthorized","tradingAuthorized"];
@@ -28,19 +36,28 @@ internal static class RacUniversityCurriculumWebProxy
 
     internal static void Map(WebApplication app)
     {
-        app.MapGet(Path,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,false));
-        app.MapGet(PracticePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,true));
+        app.MapGet(Path,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Curriculum));
+        app.MapGet(PracticePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Practice));
+        app.MapGet(FormationPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Formation));
     }
 
-    private static async Task<IResult> ForwardAsync(HttpContext context,IHttpClientFactory factory,bool practice)
+    private static async Task<IResult> ForwardAsync(HttpContext context,IHttpClientFactory factory,Consultation consultation)
     {
         context.Response.Headers.CacheControl="no-store";
         var raw=context.Features.Get<IHttpRequestFeature>()?.RawTarget;
-        if(raw is null||raw.Length>(practice?240:140)||context.Request.Path.Value!=(practice?PracticePath:Path)||
+        var (path,pattern,maxLength)=consultation switch
+        {
+            Consultation.Practice=>(PracticePath,PracticeCanonicalTarget,240),
+            Consultation.Formation=>(FormationPath,FormationCanonicalTarget,100),
+            _=>(Path,CanonicalTarget,140)
+        };
+        if(raw is null||raw.Length>maxLength||context.Request.Path.Value!=path||
             context.Request.ContentLength>0||context.Request.Headers.TransferEncoding.Count>0)
             return Results.NotFound();
-        var match=(practice?PracticeCanonicalTarget:CanonicalTarget).Match(raw);
+        var match=pattern.Match(raw);
         if(!match.Success)return Results.NotFound();
+        var unit=0;
+        if(consultation==Consultation.Formation&&(!int.TryParse(match.Groups[1].Value,out unit)||unit is <1 or >1000))return Results.NotFound();
         if(!TrySession(context,out var session))return Results.StatusCode(StatusCodes.Status401Unauthorized);
 
         var caller=context.RequestAborted;
@@ -73,8 +90,12 @@ internal static class RacUniversityCurriculumWebProxy
                 if(count>MaxResponseBytes)return Unavailable();
                 using var doc=JsonDocument.Parse(bytes.AsMemory(0,count),new JsonDocumentOptions{MaxDepth=6});
                 var curriculum=doc.RootElement;
-                var valid=practice?ValidPractice(curriculum,match.Groups[1].Value,match.Groups[2].Value):
-                    ValidCurriculum(curriculum,match.Groups[1].Value);
+                var valid=consultation switch
+                {
+                    Consultation.Practice=>ValidPractice(curriculum,match.Groups[1].Value,match.Groups[2].Value),
+                    Consultation.Formation=>ValidFormation(curriculum,unit),
+                    _=>ValidCurriculum(curriculum,match.Groups[1].Value)
+                };
                 if(!valid)return Unavailable();
                 ct.ThrowIfCancellationRequested();
                 return Results.Json(curriculum.Clone());
@@ -95,7 +116,11 @@ internal static class RacUniversityCurriculumWebProxy
         var rawMatches=context.Request.Headers.Cookie
             .SelectMany(header=>(header??"").Split(';'))
             .Select(pair=>pair.Trim())
-            .Where(pair=>pair.StartsWith(CookieName+"=",StringComparison.Ordinal)).ToArray();
+            .Where(pair=>
+            {
+                var separator=pair.IndexOf('=');
+                return separator>0&&string.Equals(Uri.UnescapeDataString(pair[..separator].Trim()),CookieName,StringComparison.OrdinalIgnoreCase);
+            }).ToArray();
         if(rawMatches.Length!=1||!context.Request.Cookies.TryGetValue(CookieName,out var value)||
             value.Length is <1 or >8192||!value.All(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '_' or '.')||
             rawMatches[0]!=(CookieName+"="+value))return false;
@@ -104,6 +129,45 @@ internal static class RacUniversityCurriculumWebProxy
     }
 
     private static IResult Unavailable()=>Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+
+    private static bool ValidFormation(JsonElement data,int unit)
+    {
+        if(!Exact(data,["capacityPerSpecialist","status","gaps",..FormationFlags])||
+            !BoundedNumber(data,"capacityPerSpecialist",1000,out var declared)||declared!=unit||
+            String(data,"status")!="DECLARED_CAPACITY_ASSUMPTION"||
+            FormationFlags.Any(flag=>data.GetProperty(flag).ValueKind!=JsonValueKind.False))
+            return false;
+        var gaps=data.GetProperty("gaps");
+        if(gaps.ValueKind!=JsonValueKind.Array||gaps.GetArrayLength()>FormationRoles.Length)return false;
+        string? previous=null;long allTasks=0,allMembers=0;
+        foreach(var gap in gaps.EnumerateArray())
+        {
+            if(!Exact(gap,["role","pendingTasks","plannedCapacity","pendingCandidates","estimatedMissingAgents","requiredModules"])||
+                String(gap,"role") is not { } role||!FormationRoles.Contains(role,StringComparer.Ordinal)||
+                (previous is not null&&StringComparer.Ordinal.Compare(previous,role)>=0)||
+                !BoundedNumber(gap,"pendingTasks",10000,out var pending)||pending<1||
+                !BoundedNumber(gap,"plannedCapacity",10000*unit,out var planned)||planned<unit||planned%unit!=0||
+                !BoundedNumber(gap,"pendingCandidates",10000,out var candidates)||
+                !BoundedNumber(gap,"estimatedMissingAgents",10000,out var missing)||missing<1||
+                missing!=Math.Max(0,(Math.Max(0,pending-planned)+unit-1)/unit-candidates))return false;
+            allTasks+=pending;allMembers+=planned/unit+candidates;
+            if(allTasks>10000||allMembers>10000)return false;
+            var modules=gap.GetProperty("requiredModules");
+            // Specialist branch is independent of identity; no individual plan.
+            var expected=ExpectedModules("",role);
+            if(modules.ValueKind!=JsonValueKind.Array||modules.GetArrayLength()!=expected.Length||
+                !modules.EnumerateArray().Select(x=>x.ValueKind==JsonValueKind.String?x.GetString():null)
+                    .SequenceEqual(expected,StringComparer.Ordinal))return false;
+            previous=role;
+        }
+        return true;
+    }
+
+    private static bool BoundedNumber(JsonElement data,string name,int max,out long count)
+    {
+        count=0;var value=data.GetProperty(name);
+        return value.ValueKind==JsonValueKind.Number&&value.TryGetInt64(out count)&&count>=0&&count<=max;
+    }
 
     private static bool ValidPractice(JsonElement data,string member,string module)
     {

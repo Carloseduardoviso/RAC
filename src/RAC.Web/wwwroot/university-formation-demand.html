@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC University | Demanda de formação</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}
+a{color:#9dd5ff}a,button{min-height:44px;display:inline-flex;align-items:center}
+a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-180%);background:#101827;padding:10px}.skip:focus{transform:none}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header>*{min-width:0;overflow-wrap:anywhere}
+.panel{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;overflow-wrap:anywhere}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+label{display:block;margin-bottom:6px}input,button{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;color:#edf2f8;font:inherit;min-height:44px}
+input{background:#111e2d;width:100%;min-width:0}button{background:#195f96;cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}
+#gaps{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+#gaps>li{min-width:0;background:#111e2d;border-left:4px solid #73b6e7;border-radius:8px;padding:14px;overflow-wrap:anywhere}
+#gaps h3,#gaps h4{margin-top:0}#gaps ul{padding-left:20px}.warning{color:#ffd18b}[hidden]{display:none!important}
+</style></head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><div><h1>RAC University | Demanda de formação</h1><p>Planejamento consultivo por competência. Somente leitura.</p></div><a href="/university-curriculum.html">Voltar ao currículo</a></header>
+<main id="main" tabindex="-1"><section class="panel">
+<h2>Consultar lacunas sob uma hipótese</h2>
+<p>O acesso requer administrador autorizado. A capacidade unitária declarada é apenas uma hipótese de tarefas por especialista. Não comprova disponibilidade, atividade, competência ou autorização.</p>
+<div class="controls"><div><label for="capacity">Capacidade unitária declarada (1 a 1000)</label>
+<input id="capacity" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" value="1" disabled></div>
+<button type="button" id="consult" disabled>Consultar demanda</button></div>
+<p id="notice" role="status" aria-live="polite">Verificando sessão...</p></section>
+<section class="panel" id="result" hidden><h2>Lacunas estimadas de competências</h2>
+<p id="assumption"></p><ul id="gaps"></ul>
+<p>Somente lacunas positivas após descontar candidatos pendentes. Ausência de lacuna não comprova capacidade efetiva nem ausência de demanda.</p>
+<p class="warning">Disponibilidade não verificada. Registro, treinamento, certificação, ativação e negociação não autorizados. Nenhum candidato, agente ou plano individual é criado por esta consulta.</p>
+<p>São exibidas somente contagens agregadas e modelos de módulos por competência, sem identidades, descrições de tarefas ou evidências privadas.</p>
+</section></main><script src="/university-formation-demand.js" defer></script></body></html>

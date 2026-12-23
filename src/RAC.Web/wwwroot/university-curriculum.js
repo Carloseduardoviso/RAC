@@ -23,6 +23,7 @@ function practiceSelectionValid(){
         currentCurriculum.modules.includes($('practiceModule').value);
 }
 function controls(){
+    if($('formationLink'))$('formationLink').hidden=!authorized;
     $('consult').disabled=!authorized||busy;$('memberId').disabled=!authorized;
     $('practiceModule').disabled=!authorized||!currentCurriculum?.modules.length;
     $('practiceConsult').disabled=!authorized||busy||!practiceSelectionValid();
