@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 350; registros extraidos: 4122.
+Documentos: 351; registros extraidos: 4126.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1313,6 +1313,13 @@ Documentos: 350; registros extraidos: 4122.
 - L3: ## Incremento 08.16.03 / 16.05
 - L25: ## Evidências
 - L34: ## Limites
+
+## [docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA.md](../docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA.md)
+
+- L1: # Etapas 08.16.06 / 16.03 / 16.06 — Entrada humana de declaracao de pratica
+- L8: ## Contrato
+- L32: ## Criterios restantes
+- L48: ## Evidencias
 
 ## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md)
 
