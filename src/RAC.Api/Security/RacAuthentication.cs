@@ -128,6 +128,7 @@ public static class RacAuthentication
     {
         app.UseRouting();
         app.UseRacBrainGraphBoundary();
+        app.UseRacUniversityBoundary();
         app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();

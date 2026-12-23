@@ -110,6 +110,7 @@ public static class RacAgentAuthentication
     {
         endpoints.MapRacOrganizationSuccessionPreview();
         endpoints.MapRacBrainDepartmentGraph();
+        endpoints.MapRacUniversityCurriculum();
         endpoints.MapGet("/api/agents/me/coordination/review", async (HttpContext context, CancellationToken ct) =>
         {
             context.Response.Headers.CacheControl = "no-store";
