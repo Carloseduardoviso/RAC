@@ -1,0 +1,182 @@
+using System.Diagnostics;
+using System.Text.Json;
+using RAC.MasterCli;
+
+namespace RAC.Tests;
+
+public sealed class MasterProjectGraphTests
+{
+    private const string Domain="src/RAC.Domain/RAC.Domain.csproj";
+    private const string Application="src/RAC.Application/RAC.Application.csproj";
+    private const string Infrastructure="src/RAC.Infrastructure/RAC.Infrastructure.csproj";
+    private const string Api="src/RAC.Api/RAC.Api.csproj";
+    private const string Web="src/RAC.Web/RAC.Web.csproj";
+    private static readonly string[] Known=[Domain,Application,Infrastructure,Api,Web,
+        "src/RAC.HistoryResearch/RAC.HistoryResearch.csproj","tests/RAC.Tests/RAC.Tests.csproj",
+        "tools/RAC.MasterCli/RAC.MasterCli.csproj","tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj",
+        "tools/RAC.AdminSetup/RAC.AdminSetup.csproj","tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
+        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj","tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
+
+    private sealed class Fixture:IDisposable
+    {
+        public string Root{get;}=Path.Combine(Path.GetTempPath(),"rac-pinned-project-graph-"+Guid.NewGuid().ToString("N"));
+        public Fixture()
+        {
+            Directory.CreateDirectory(Root);
+            Git(["init","--quiet","--object-format=sha1"]);
+            foreach(var project in Known)Write(project,"<Project Sdk=\"Microsoft.NET.Sdk\"/>");
+            Write("RAC.slnx","<Solution>"+string.Concat(Known.Select(p=>$"<Project Path=\"{p}\"/>"))+"</Solution>");
+            Project(Application,"""<ProjectReference Include="../RAC.Domain/RAC.Domain.csproj"/>""");
+            Project(Infrastructure,"""<ProjectReference Include="../RAC.Application/RAC.Application.csproj"/>""");
+            Project(Api,"""<ProjectReference Include="../RAC.Infrastructure/RAC.Infrastructure.csproj"/>""");
+        }
+        public void Write(string relative,string data)
+        {
+            var target=Path.Combine(Root,relative);Directory.CreateDirectory(Path.GetDirectoryName(target)!);File.WriteAllText(target,data);
+        }
+        public void Project(string path,string items)=>Write(path,$"<Project><ItemGroup>{items}</ItemGroup></Project>");
+        public string Commit()
+        {
+            Git(["add","--all"]);
+            return CommitIndex();
+        }
+        public string CommitIndex()
+        {
+            Git(["-c","user.name=Fixture","-c","user.email=fixture@example.invalid","-c","commit.gpgsign=false",
+                "-c","core.hooksPath="+(OperatingSystem.IsWindows()?"NUL":"/dev/null"),
+                "commit","--quiet","-m","synthetic fixture"]);
+            return Git(["rev-parse","HEAD"]);
+        }
+        public string Git(string[] args,string? stdin=null)
+        {
+            var start=new ProcessStartInfo("git"){
+                WorkingDirectory=Root,UseShellExecute=false,RedirectStandardInput=stdin is not null,
+                RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true
+            };
+            foreach(var key in start.Environment.Keys.Where(x=>x.StartsWith("GIT_",StringComparison.OrdinalIgnoreCase)).ToArray())
+                start.Environment.Remove(key);
+            start.Environment["GIT_CONFIG_NOSYSTEM"]="1";
+            start.Environment["GIT_CONFIG_GLOBAL"]=OperatingSystem.IsWindows()?"NUL":"/dev/null";
+            start.Environment["GIT_TERMINAL_PROMPT"]="0";
+            start.Environment["GIT_ALLOW_PROTOCOL"]="";
+            foreach(var arg in args)start.ArgumentList.Add(arg);
+            using var process=Process.Start(start)??throw new InvalidOperationException();
+            if(stdin is not null){process.StandardInput.Write(stdin);process.StandardInput.Close();}
+            var output=process.StandardOutput.ReadToEndAsync();var error=process.StandardError.ReadToEndAsync();
+            if(!process.WaitForExit(10000)){process.Kill(true);throw new TimeoutException("git fixture timeout");}
+            Assert.Equal(0,process.ExitCode);return output.GetAwaiter().GetResult().Trim();
+        }
+        public void Dispose()
+        {
+            var pending = new Stack<string>();
+            pending.Push(Root);
+            while (pending.TryPop(out var dir))
+            {
+                foreach (var entry in Directory.EnumerateFileSystemEntries(dir))
+                {
+                    var attrs = File.GetAttributes(entry);
+                    if ((attrs & FileAttributes.ReparsePoint) != 0)
+                        throw new InvalidOperationException("Unexpected fixture link.");
+                    if ((attrs & FileAttributes.Directory) != 0)
+                        pending.Push(entry);
+                    else if ((attrs & FileAttributes.ReadOnly) != 0)
+                        File.SetAttributes(entry, attrs & ~FileAttributes.ReadOnly);
+                }
+            }
+            Directory.Delete(Root, true);
+        }
+    }
+
+    [Fact]
+    public void Pinned_commit_graph_is_deterministic_ignores_dirty_checkout_and_supports_direct_reverse_query()
+    {
+        using var f=new Fixture();
+        // A source blob is intentionally bigger than the metadata limit and
+        // must not be opened as part of the literal project graph.
+        f.Write("src/RAC.Domain/private-sentinel.cs",new string('X',1_100_000)+"PRIVATE_BODY_SENTINEL");
+        var first=f.Commit();
+        var full=MasterProjectGraph.Query(f.Root,first);
+        Assert.True(full.CommitVerified);Assert.True(full.ProjectDiscoveryComplete);Assert.True(full.LiteralGraphCompliant);
+        Assert.Equal("LITERAL_GRAPH",full.Status);
+        Assert.Equal(first,full.CommitId);Assert.Equal(13,full.Nodes.Count);Assert.Equal(3,full.Edges.Count);
+        Assert.Contains(full.Edges,e=>e.Source==Application&&e.Target==Domain);
+        Assert.False(full.EvaluatedBuildGraphVerified);Assert.False(full.DeploymentAuthorized);Assert.False(full.TradingAuthorized);
+        Assert.Matches("^[0-9A-F]{64}$",full.GraphSha256!);
+        Assert.DoesNotContain("PRIVATE_BODY_SENTINEL",JsonSerializer.Serialize(full));
+        Assert.DoesNotContain("private-sentinel",JsonSerializer.Serialize(full));
+        f.Project(Application,"""<ProjectReference Include="../outside-private.csproj"/>""");
+        var replay=MasterProjectGraph.Query(f.Root,first);
+        Assert.Equal(full.GraphSha256,replay.GraphSha256);Assert.Equal(full.Edges,replay.Edges);
+        var local=MasterProjectGraph.Query(f.Root,first,Application);
+        Assert.Equal(Application,local.Project);Assert.Equal(full.GraphSha256,local.GraphSha256);
+        Assert.Equal(new[]{Application,Domain,Infrastructure}.OrderBy(x=>x,StringComparer.Ordinal),local.Nodes);
+        Assert.Equal(2,local.Edges.Count);Assert.Contains(local.Edges,e=>e.Source==Application&&e.Target==Domain);
+        Assert.Contains(local.Edges,e=>e.Source==Infrastructure&&e.Target==Application);
+        f.Project(Api,"""<ProjectReference Include="../RAC.Infrastructure/RAC.Infrastructure.csproj"/><ProjectReference Include="../RAC.Domain/RAC.Domain.csproj"/>""");
+        f.Project(Application,"""<ProjectReference Include="../RAC.Domain/RAC.Domain.csproj"/>""");
+        var second=f.Commit();
+        var changed=MasterProjectGraph.Query(f.Root,second);
+        Assert.NotEqual(first,second);Assert.NotEqual(full.GraphSha256,changed.GraphSha256);
+        Assert.Equal(4,changed.Edges.Count);Assert.Contains(changed.Edges,e=>e.Source==Api&&e.Target==Domain);
+        Assert.Equal(full.GraphSha256,MasterProjectGraph.Query(f.Root,first).GraphSha256);
+    }
+
+    [Fact]
+    public void Invalid_commit_and_project_queries_are_rejected_without_parsing_paths_or_branch_aliases()
+    {
+        using var f=new Fixture();var commit=f.Commit();
+        foreach(var sha in new[]{"HEAD",commit[..12],commit.ToUpperInvariant(),commit+"^{commit}","--help","a;other"})
+            Assert.Throws<ArgumentException>(()=>MasterProjectGraph.Query(f.Root,sha));
+        Assert.Throws<InvalidDataException>(()=>MasterProjectGraph.Query(f.Root,new string('0',40)));
+        foreach(var project in new[]{"../outside.csproj","src/rac.domain/RAC.Domain.csproj","C:/private/sentinel.csproj",Domain+";"+Application})
+            Assert.Throws<ArgumentException>(()=>MasterProjectGraph.Query(f.Root,commit,project));
+        Assert.Throws<ArgumentException>(()=>MasterProjectGraph.Command(f.Root,["grafo-projetos","--commit",commit,"--extra","private"]));
+        var query=MasterProjectGraph.Command(f.Root,["grafo-projetos","--commit",commit,"--projeto",Domain]);
+        Assert.Equal(Domain,query.Project);
+    }
+
+    [Fact]
+    public void Unknown_project_metadata_and_unsafe_git_modes_are_incomplete_without_partial_graph_or_path_leak()
+    {
+        using var f=new Fixture();
+        f.Write("tools/private-sentinel/Unknown.csproj","<Project/>");
+        var unknown=f.Commit();
+        var result=MasterProjectGraph.Query(f.Root,unknown);
+        Assert.True(result.CommitVerified);Assert.False(result.ProjectDiscoveryComplete);
+        Assert.Equal("INCOMPLETE_METADATA",result.Status);Assert.Empty(result.Nodes);Assert.Empty(result.Edges);Assert.Null(result.GraphSha256);
+        Assert.DoesNotContain("private-sentinel",JsonSerializer.Serialize(result));
+        File.Delete(Path.Combine(f.Root,"tools/private-sentinel/Unknown.csproj"));f.Commit();
+        var oid=f.Git(["hash-object","-w","--stdin"],"C:/private/sentinel-target.csproj");
+        f.Git(["update-index","--add","--cacheinfo","120000,"+oid+","+Domain]);
+        var link=f.CommitIndex();var unsafeMode=MasterProjectGraph.Query(f.Root,link);
+        Assert.Equal("INCOMPLETE_METADATA",unsafeMode.Status);Assert.Empty(unsafeMode.Edges);
+        Assert.DoesNotContain("sentinel-target",JsonSerializer.Serialize(unsafeMode));
+    }
+
+    [Fact]
+    public void Conditional_and_extension_metadata_are_not_evaluated_or_falsely_verified()
+    {
+        using var f=new Fixture();
+        f.Project(Application,"""<ProjectReference Include="../RAC.Domain/RAC.Domain.csproj" Condition="'$(Flag)' == 'true'"/>""");
+        // Presence alone matters; content is intentionally over the maximum
+        // blob size and contains a sentinel, so fetching it would fail.
+        f.Write("Directory.Build.props",new string('Z',1_100_000)+"PRIVATE_EXTENSION_SENTINEL");
+        var commit=f.Commit();var report=MasterProjectGraph.Query(f.Root,commit);
+        Assert.True(report.CommitVerified);Assert.True(report.ProjectDiscoveryComplete);
+        Assert.False(report.LiteralGraphCompliant);Assert.Equal("LITERAL_GRAPH_LIMITED",report.Status);
+        Assert.Contains("UNEVALUATED_PROJECT_CONSTRUCT:"+Application,report.Findings);
+        Assert.Contains("UNEVALUATED_BUILD_EXTENSION:Directory.Build.props",report.Findings);
+        Assert.DoesNotContain(report.Edges,e=>e.Source==Application);
+        Assert.DoesNotContain("PRIVATE_EXTENSION_SENTINEL",JsonSerializer.Serialize(report));
+        Assert.False(report.EvaluatedBuildGraphVerified);
+    }
+
+    [Fact]
+    public void Oversize_metadata_fails_closed_before_returning_any_edges()
+    {
+        using var f=new Fixture();f.Write(Domain,new string('X',1_100_000));
+        var commit=f.Commit();var report=MasterProjectGraph.Query(f.Root,commit);
+        Assert.Equal("INCOMPLETE_METADATA",report.Status);Assert.Empty(report.Edges);Assert.Empty(report.Nodes);Assert.Null(report.GraphSha256);
+        Assert.False(report.ProjectDiscoveryComplete);
+    }
+}

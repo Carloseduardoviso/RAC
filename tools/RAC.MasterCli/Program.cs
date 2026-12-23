@@ -2,7 +2,17 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | validar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | grafo-projetos | validar.");
+    // Strict dedicated grammar: do not let the generic CLI options parser
+    // accept duplicate, reordered or arbitrary selectors for pinned metadata.
+    if(args[0]=="grafo-projetos")
+    {
+        var graphRoot=FindRoot(AppContext.BaseDirectory);
+        var graph=MasterProjectGraph.Command(graphRoot,args);
+        Console.WriteLine(JsonSerializer.Serialize(graph,ImprovementRegistry.JsonOptions));
+        if(!graph.ProjectDiscoveryComplete||!graph.LiteralGraphCompliant)Environment.ExitCode=2;
+        return;
+    }
     var values=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     for(int i=1;i<args.Length;i++) {
         if(!args[i].StartsWith("--",StringComparison.Ordinal))

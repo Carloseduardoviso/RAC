@@ -1,4 +1,4 @@
-﻿using System.Xml;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace RAC.MasterCli;
@@ -34,6 +34,8 @@ public static class MasterArchitectureGuard
         ["tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj"] = [Domain, Application, Infrastructure],
         ["tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"] = [Domain, Application, Infrastructure]
     };
+
+    internal static string[] KnownProjects()=>Policy.Keys.OrderBy(x=>x,StringComparer.Ordinal).ToArray();
 
     public sealed record Edge(string Source, string Target);
     public sealed record Report(bool ProjectDiscoveryComplete, bool LiteralGraphCompliant,
@@ -169,7 +171,7 @@ public static class MasterArchitectureGuard
         return true;
     }
 
-    private static bool SafeRoot(string root)
+    internal static bool SafeRoot(string root)
     {
         if (root.StartsWith(@"\\", StringComparison.Ordinal)) return false;
         try
