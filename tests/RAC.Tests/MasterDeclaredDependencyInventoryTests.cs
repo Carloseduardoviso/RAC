@@ -207,4 +207,123 @@ public sealed class MasterDeclaredDependencyInventoryTests
         Assert.Null(r.InventorySha256);
         Assert.DoesNotContain("PRIVATE_SENTINEL",JsonSerializer.Serialize(r),StringComparison.OrdinalIgnoreCase);
     }
+
+    private const string CachedApi="src/RAC.Api/obj/project.assets.json";
+    private const string GraphFixture="""
+        {
+          "version":3,
+          "targets":{
+            "net10.0":{
+              "Fixture.Package/1.2.3":{"type":"package","dependencies":{"Fixture.Dependency":"2.0.0"}},
+              "Fixture.Dependency/2.0.0":{"type":"package"},
+              "RAC.Application/1.0.0":{"type":"project","dependencies":{"Fixture.Package":"1.2.3"}}
+            }
+          },
+          "libraries":{
+            "Fixture.Package/1.2.3":{"type":"package","path":"PRIVATE_PACKAGE_PATH","files":["PRIVATE_FILE"]},
+            "Fixture.Dependency/2.0.0":{"type":"package","sha512":"PRIVATE_INTEGRITY_SENTINEL"},
+            "RAC.Application/1.0.0":{"type":"project","path":"PRIVATE_PROJECT_PATH","msbuildProject":"PRIVATE_MSBUILD_PATH"}
+          },
+          "packageFolders":{"PRIVATE_FOLDER":{}},
+          "project":{"restore":{"projectName":"RAC.Api","projectPath":"PRIVATE_RESTORE_PATH","sources":{"https://PRIVATE_SOURCE":{}}},
+            "frameworks":{"net10.0":{"dependencies":{"Fixture.Package":{"target":"Package","version":"[1.2.3, )"}}}}},
+          "logs":[{"message":"PRIVATE_LOG"}]
+        }
+        """;
+
+    [Fact]
+    public void Cache_graph_projects_only_resolved_target_nodes_edges_and_no_provenance_claim()
+    {
+        using var f=new Fixture();
+        f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
+        var commit=f.Commit();f.Write(CachedApi,GraphFixture);
+        var before=f.Git(["status","--porcelain"]);
+        var report=MasterResolvedCacheGraph.Query(f.Root,commit,Api);
+        Assert.Equal("CACHE_TARGET_GRAPH_OBSERVED",report.Status);
+        Assert.Equal(commit,report.ComparisonCommit);Assert.True(report.ComparisonCommitVerified);
+        Assert.True(report.CacheGraphObserved);Assert.True(report.DirectDeclarationsMatch);
+        Assert.Equal(Api,report.Project);Assert.Equal(1,report.TargetCount);Assert.Equal(2,report.PackageNodeCount);
+        Assert.Equal(1,report.ProjectNodeCount);Assert.Equal(2,report.EdgeCount);
+        var target=Assert.Single(report.Targets);Assert.Equal("net10.0",target.Target);
+        var direct=Assert.Single(target.Nodes,x=>x.DirectDeclared);Assert.Equal("Fixture.Package",direct.Name);
+        Assert.Equal("1.2.3",direct.Version);Assert.Equal("PACKAGE",direct.Kind);
+        var dependency=Assert.Single(target.Edges,x=>x.FromName=="Fixture.Package");
+        Assert.Equal("Fixture.Dependency",dependency.ToName);Assert.Equal("2.0.0",dependency.ToVersion);
+        var project=Assert.Single(target.Nodes,x=>x.Kind=="PROJECT");Assert.Equal("RAC.Application",project.Name);
+        Assert.False(project.DirectDeclared);
+        Assert.False(report.ArtifactCommitBindingVerified);Assert.False(report.FreshnessVerified);
+        Assert.False(report.PackageIntegrityVerified);Assert.False(report.LicensesVerified);Assert.False(report.VulnerabilitiesVerified);
+        Assert.False(report.RuntimeGraphVerified);Assert.False(report.DeploymentAuthorized);Assert.False(report.TradingAuthorized);
+        Assert.Matches("^[0-9A-F]{64}$",report.ProjectionSha256!);
+        var json=JsonSerializer.Serialize(report);Assert.DoesNotContain("PRIVATE_",json);Assert.DoesNotContain(f.Root,json);
+        Assert.Equal(json,JsonSerializer.Serialize(MasterResolvedCacheGraph.Query(f.Root,commit,Api)));
+        Assert.Equal(before,f.Git(["status","--porcelain"]));
+    }
+
+    [Fact]
+    public void Cache_graph_digest_is_order_independent_and_ignores_unprojected_metadata()
+    {
+        using var f=new Fixture();f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
+        var commit=f.Commit();f.Write(CachedApi,GraphFixture);
+        var first=MasterResolvedCacheGraph.Query(f.Root,commit,Api);
+        var root=System.Text.Json.Nodes.JsonNode.Parse(GraphFixture)!.AsObject();
+        foreach(var key in new[]{"targets","libraries"})
+        {
+            var obj=root[key]!.AsObject();
+            if(key=="targets")obj=obj["net10.0"]!.AsObject();
+            var values=obj.Reverse().Select(x=>(x.Key,x.Value!.DeepClone())).ToArray();
+            obj.Clear();foreach(var (k,v) in values)obj[k]=v;
+        }
+        root["packageFolders"]=System.Text.Json.Nodes.JsonNode.Parse("""{"ANOTHER_PRIVATE_FOLDER":{}}""");
+        f.Write(CachedApi,root.ToJsonString());
+        var replay=MasterResolvedCacheGraph.Query(f.Root,commit,Api);
+        Assert.True(first.CacheGraphObserved);Assert.Equal(JsonSerializer.Serialize(first),JsonSerializer.Serialize(replay));
+    }
+
+    [Fact]
+    public void Cache_graph_rejects_incomplete_or_ambiguous_metadata_without_partial_projection()
+    {
+        using var f=new Fixture();f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
+        var commit=f.Commit();
+        foreach(var invalid in new[]{
+            GraphFixture.Replace("\"version\":3","\"version\":9"),
+            GraphFixture.Replace("\"version\":3","\"version\":3,\"version\":3"),
+            GraphFixture.Replace("\"Fixture.Dependency\":\"2.0.0\"","\"Missing.Dependency\":\"2.0.0\""),
+            GraphFixture.Replace("\"Fixture.Dependency\":\"2.0.0\"","\"Fixture.Dependency\":{}"),
+            GraphFixture.Replace("\"Fixture.Dependency/2.0.0\":{\"type\":\"package\"}","\"Fixture.Dependency/2.0.0\":{\"type\":\"package\",\"dependencies\":{\"Fixture.Package\":\"1.2.3\"}}"),
+            GraphFixture.Replace("\"Fixture.Dependency/2.0.0\":{\"type\":\"package\"}","\"Fixture.Dependency/2.0.0\":{\"type\":\"package\"},\"fixture.dependency/2.0.0\":{\"type\":\"package\"}"),
+            GraphFixture.Replace("RAC.Application/1.0.0","UNKNOWN_PROJECT/1.0.0"),
+            GraphFixture.Replace("Fixture.Package/1.2.3","Fixture.Package/9.9.9"),
+            GraphFixture.Replace("\"type\":\"project\",\"path\"","\"type\":\"package\",\"path\""),
+            GraphFixture.Replace("\"projectName\":\"RAC.Api\"","\"projectName\":\"PRIVATE_OTHER\""),
+            GraphFixture.Replace("net10.0","PRIVATE_PATH/../../x"),
+            GraphFixture.Replace("\"Fixture.Package\":{\"target\":\"Package\",\"version\":\"[1.2.3, )\"}","\"Unlisted.Package\":{\"target\":\"Package\",\"version\":\"[1.2.3, )\"}"),
+            new string('x',1_048_577)})
+        {
+            f.Write(CachedApi,invalid);
+            var report=MasterResolvedCacheGraph.Query(f.Root,commit,Api);
+            Assert.False(report.CacheGraphObserved);Assert.False(report.DirectDeclarationsMatch);
+            Assert.Null(report.ProjectionSha256);Assert.Empty(report.Targets);
+            Assert.Equal(0,report.TargetCount);Assert.Equal(0,report.EdgeCount);
+            Assert.DoesNotContain("PRIVATE_",JsonSerializer.Serialize(report));
+        }
+    }
+
+    [Fact]
+    public void Cache_graph_missing_is_distinct_from_complete_empty_target_and_selector_is_fixed()
+    {
+        using var f=new Fixture();var commit=f.Commit();
+        var missing=MasterResolvedCacheGraph.Query(f.Root,commit,Domain);
+        Assert.False(missing.CacheGraphObserved);Assert.Equal("CACHE_METADATA_MISSING",missing.Status);
+        f.Write("src/RAC.Domain/obj/project.assets.json","""
+            {"version":3,"targets":{"net10.0":{}},"libraries":{},
+             "project":{"restore":{"projectName":"RAC.Domain"},"frameworks":{"net10.0":{}}}}
+            """);
+        var empty=MasterResolvedCacheGraph.Command(f.Root,["grafo-dependencias-cache","--commit",commit,"--project",Domain]);
+        Assert.True(empty.CacheGraphObserved);Assert.True(empty.DirectDeclarationsMatch);Assert.Equal(1,empty.TargetCount);
+        Assert.Equal(0,empty.PackageNodeCount);Assert.Equal(0,empty.ProjectNodeCount);Assert.Equal(0,empty.EdgeCount);
+        Assert.Throws<ArgumentException>(()=>MasterResolvedCacheGraph.Query(f.Root,commit,"../PRIVATE_PATH.csproj"));
+        Assert.Throws<ArgumentException>(()=>MasterResolvedCacheGraph.Command(f.Root,["grafo-dependencias-cache","--project",Domain,"--commit",commit]));
+        Assert.Throws<ArgumentException>(()=>MasterResolvedCacheGraph.Query(f.Root,"HEAD",Domain));
+    }
 }
