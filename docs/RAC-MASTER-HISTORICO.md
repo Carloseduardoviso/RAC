@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 348; registros extraidos: 4097.
+Documentos: 349; registros extraidos: 4102.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -288,6 +288,14 @@ Documentos: 348; registros extraidos: 4097.
 - L20: - Rollback para CA A/leaf A, restart descartavel, CA B rejeitada e CA A novamente aprovada pelo gate v2. RAC_SQLCLIENT_CERTIFICATE_ROLLBACK_OK. Ambos os certificados verificados previamente por OpenSSL para o hostname sintetico.
 - L21: - DISPOSABLE_CLEANUP_COMPLETED, TLS_DRILL_OK, verificacao independente por label GUID 9dfdf527b4034b5a870b059c1ff98def: redes 0, containers 0, volumes com label 0, pasta temporaria ausente. As imagens nao declaram volumes e todos os containers tiveram mounts vazios antes de iniciar. Nenhum residuo atribuivel identificado. Aviso benigno de rehash do bundle de CA, sem falha dos clientes.
 - L23: ## Escopo de aceite
+
+## [docs/ETAPA-02-FULL-RECOVERY-ARQUITETURA.md](../docs/ETAPA-02-FULL-RECOVERY-ARQUITETURA.md)
+
+- L1: # Integracao etapas 02/34 - classificar ferramenta FullRecoverySchema
+- L7: ## Evidencia offline
+- L9: - RED CPU22/20 RAM9926880/9946044 KiB, restore cache0, Release -m:2, 2/2 testes (checkout e positivo fixture) falharam exatamente UNCLASSIFIED_PROJECT:tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj; dotnet exit1, suite5.0873s. Log stage02-architecture-classify-red.log.
+- L10: - GREEN CPU19/18 RAM9388468/9357888 KiB, Release -m:2, 51/51 aprovados (3 novos, 48 regressoes), zero falhas/skip, suite serial58.7024s, exit0. Filtros MasterArchitectureGuardTests, MasterProjectGraphTests (incl. comparison/index), MasterDeclaredDependencyInventoryTests, MasterDependencyCoverageTests, MasterDependencyInventoryTests. Log stage02-architecture-classify-green.log.
+- L11: - Revisao: diff de producao exatamente uma entrada policy, demais mudancas fixture/doc. Git fixture isolado local, nenhuma leitura de fonte de commits historicos, DB/migration/recuperacao/modelo/deploy/ordem, sem autorizar build avaliado ou uso operacional. Revalidacao da main apos integracao pela coordenacao.
 
 ## [docs/ETAPA-03-14-LIMITES-OFICIAIS.md](../docs/ETAPA-03-14-LIMITES-OFICIAIS.md)
 
