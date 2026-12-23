@@ -6,7 +6,7 @@ using RAC.Domain;
 
 namespace RAC.Tests;
 
-public sealed class PaperStrategyLineageTests
+public sealed partial class PaperStrategyLineageTests
 {
     private static readonly DateTimeOffset FreezeTime=new(2026,12,22,0,0,0,TimeSpan.Zero);
     private static readonly DateTimeOffset Reviewed=new(2027,7,1,0,0,0,TimeSpan.Zero);
