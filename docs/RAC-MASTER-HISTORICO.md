@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 341; registros extraidos: 4044.
+Documentos: 342; registros extraidos: 4045.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1244,6 +1244,10 @@ Documentos: 341; registros extraidos: 4044.
 ## [docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-API.md](../docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-API.md)
 
 - L1: # Etapas 08.16.06 / 16.03 — API University de catalogos sinteticos V3/V4
+
+## [docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-WEB.md)
+
+- L1: # Etapas 08.16.06 / 16.03 — University Web: catalogos sinteticos V3/V4
 
 ## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md)
 
