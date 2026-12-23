@@ -12,7 +12,7 @@ if(!$Execute){
 if($env:COMPUTERNAME -cne 'DESKTOP-MI73RHO' -or (Split-Path -Leaf $root) -cne 'Stage02-ForwardBackupCopy58'){throw 'Approved checkout/host required.'}
 $run=[guid]::NewGuid().ToString('N');$name="rac-sql2022-principal-$run"
 $labelKey='rac.sqlprincipal.run';$label="$labelKey=$run"
-$containerId=$null;$operationalBefore=$null;$originalVerified=$false;$success=$false;$cleanup=$false
+$containerId=$null;$operationalBefore=$null;$originalVerified=$false;$ready=$false;$success=$false;$cleanup=$false
 $script:stage='PREFLIGHT'
 function Stage([string]$s){$script:stage=$s;Write-Output "STAGE=$s"}
 function Classify-CopyProcess([string]$Name,[string]$CommandLine){
@@ -117,6 +117,18 @@ function Classify-CopyReadyResult([int]$ExitCode,[string[]]$Lines){
  return 'CLIENT_FAILURE'
 }
 
+function Get-PrincipalReceiptResult([int]$ExitCode,[string[]]$Lines){
+ $expected=@('RAC_15517_RUNTIME_VALID','RAC_15517_RUNTIME_ORPHAN_RED','RAC_15517_RUNTIME_DISABLED_GREEN','RAC_15517_OWNER_ORPHAN_METADATA','RAC_15517_OWNER_ORPHAN_RED','RAC_15517_RUNTIME_WITH_ORPHAN_OWNER','RAC_15517_OWNER_GREEN')
+ $safe=@($Lines|ForEach-Object{$_.Trim()}|Where-Object{$_ -cin $expected})
+ $unknown=@($Lines|ForEach-Object{$_.Trim()}|Where-Object{$_ -cmatch '\ARAC_15517_' -and $_ -cnotin $expected})
+ $numbers=@($Lines|ForEach-Object{if($_ -match '\bMsg\s+([0-9]+),'){$Matches[1]}}|Select-Object -Unique)
+ $ok=$ExitCode -eq 0 -and $numbers.Count -eq 0 -and $unknown.Count -eq 0 -and ($safe -join ';') -ceq ($expected -join ';')
+ [pscustomobject]@{Success=$ok;Receipts=$safe;Numbers=$numbers}
+}
+function Get-PrincipalExitCode([bool]$Success,[bool]$Cleanup){
+ if(!$Success -or !$Cleanup){return 3}
+ return 0
+}
 function Assert-ReadinessOwned{
  if($containerId -cnotmatch '\A[0-9a-f]{64}\z'){throw 'Synthetic container ID missing.'}
  $identity=(DockerText @('container','inspect','--format','{{.Id}} {{.Name}} {{.Image}}',$containerId)).Trim()
@@ -172,12 +184,12 @@ try{
   $reply=Invoke-CopyShell $containerId $readyCmd -AllowFailure -TimeoutSeconds ([math]::Min(8,$remaining))
   $category=Classify-CopyReadyResult $reply.Code $reply.Lines
   if($category -cne $lastCategory){Write-Output "SYNTHETIC_READY_CATEGORY=$category ATTEMPT=$attempt";$lastCategory=$category}
-  if($category -eq 'READY'){$success=$true;break}
+  if($category -eq 'READY'){$ready=$true;break}
   if($category -notin @('TIMEOUT','NETWORK_UNAVAILABLE')){throw 'Synthetic terminal readiness category.'}
   if($clock.Elapsed.TotalSeconds -lt 180){Start-Sleep -Seconds 2}
  }
  Write-Output "SYNTHETIC_READY_ATTEMPTS=$attempt ELAPSED_MS=$($clock.ElapsedMilliseconds) LAST_CATEGORY=$lastCategory"
- if(!$success){throw 'Synthetic readiness deadline.'}
+ if(!$ready){throw 'Synthetic readiness deadline.'}
  Write-Output 'SQL2022_NUMERIC_SELECT1_OK'
  Stage 'SYNTHETIC_PRINCIPAL'
  Guard 5242880
@@ -191,14 +203,12 @@ try{
  $sqlEncoded=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($sql))
  $cmd='export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; printf %s '+$sqlEncoded+' | base64 -d | /opt/mssql-tools18/bin/sqlcmd -S tcp:127.0.0.1,1433 -U sa -C -b -V 11 -r 1 -h -1 -W -l 15 -t 90 -d master'
  $result=Invoke-CopyShell $containerId $cmd -AllowFailure -TimeoutSeconds 120
- $safe=@($result.Lines|ForEach-Object{$_.Trim()}|Where-Object{$_ -cmatch '\ARAC_15517_[A-Z0-9_]+\z'})
- $numbers=@($result.Lines|ForEach-Object{if($_ -match '\bMsg\s+([0-9]+),'){$Matches[1]}}|Select-Object -Unique)
- foreach($receipt in $safe){Write-Output $receipt}
- if($result.Code -ne 0 -or $numbers.Count -ne 0){Write-Output "SQL_EXIT=$($result.Code) SQL_NUMBERS=$($numbers -join ',')";throw 'Synthetic principal probe failed.'}
- $expected=@('RAC_15517_RUNTIME_VALID','RAC_15517_RUNTIME_ORPHAN_RED','RAC_15517_RUNTIME_DISABLED_GREEN','RAC_15517_OWNER_ORPHAN_METADATA','RAC_15517_OWNER_ORPHAN_RED','RAC_15517_RUNTIME_WITH_ORPHAN_OWNER','RAC_15517_OWNER_GREEN')
- if(($safe -join ';') -cne ($expected -join ';')){throw 'Synthetic receipt drift.'}
+ $receiptResult=Get-PrincipalReceiptResult $result.Code $result.Lines
+ foreach($receipt in $receiptResult.Receipts){Write-Output $receipt}
+ if(!$receiptResult.Success){Write-Output "SQL_EXIT=$($result.Code) SQL_NUMBERS=$($receiptResult.Numbers -join ',')";throw 'Synthetic principal probe failed or receipt drift.'}
  $success=$true
 }catch{
+ $success=$false
  Write-Output "SYNTHETIC_FAILED stage=$script:stage type=$($_.Exception.GetType().Name)"
 }finally{
  Stage 'CLEANUP'
@@ -218,4 +228,4 @@ try{
  $cleanup=$failures.Count -eq 0
  Write-Output "SYNTHETIC_END run=$run success=$success cleanup=$cleanup originalIdsAndHealthUnchanged=$originalVerified cleanupBlocks=$($failures -join ',')"
 }
-if(!$success -or !$cleanup){exit 3}
+exit (Get-PrincipalExitCode $success $cleanup)

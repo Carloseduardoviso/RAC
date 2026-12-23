@@ -25,4 +25,22 @@ if(($receipts -join ';') -cne ($expected -join ';')){throw 'Receipt order'}
 if($sql -notmatch 'DROP LOGIN \[Runtime___GUID__\]' -or $sql -notmatch '@error<>15517' -or $sql -notmatch '@ownerError<>15517' -or $sql -notmatch 'ALTER LOGIN \[Runtime___GUID__\] DISABLE' -or $sql -notmatch 'SID=''\+@sid' -or $sql -notmatch 'EXCEPT SELECT.*sys.database_permissions'){throw 'Evidence classes drift'}
 if($sql -notmatch 'BACKUP DATABASE \[Fixture___GUID__\].*COPY_ONLY,CHECKSUM,INIT;' -or $sql -notmatch 'DROP DATABASE \[Fixture___GUID__\];' -or $sql -notmatch 'RESTORE DATABASE \[Fixture___GUID__\].*WITH CHECKSUM;' -or $sql -notmatch 'ALTER AUTHORIZATION ON DATABASE::\[Fixture___GUID__\] TO \[sa\];'){throw 'Owner fixture scope'}
 if($sql -notmatch 'name COLLATE Latin1_General_100_BIN2=N''Fixture___GUID__''' -or $sql -notmatch 'is_trustworthy_on=0 AND is_db_chaining_on=0 AND is_broker_enabled=0'){throw 'Restore target guard'}
-Write-Output 'GUARDS=10 STATIC_ONLY=True'
+if($r -notmatch 'if\(\$category -eq ''READY''\)\{\$ready=\$true;break\}' -or $r -notmatch 'if\(!\$ready\)\{throw ''Synthetic readiness deadline\.' -or $r -notmatch '\$success=\$true\s*\}catch\{\s*\$success=\$false'){throw 'READY/catch success state regression'}
+foreach($fn in @('Get-PrincipalReceiptResult','Get-PrincipalExitCode')){
+ $node=$ast.Find({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn},$true)
+ if(!$node){throw 'Receipt/exit helper missing.'}
+ . ([scriptblock]::Create($node.Extent.Text))
+}
+$ready=$true;$cleanup=$true
+$reply=Get-PrincipalReceiptResult 16 @('RAC_15517_RUNTIME_VALID','RAC_15517_UNREVIEWED_VALUE','Msg 15517, Level 16, State 1, Line 1')
+if($reply.Success -or ($reply.Receipts -join ';') -cne 'RAC_15517_RUNTIME_VALID' -or ($reply.Numbers -join ';') -cne '15517' -or (Get-PrincipalExitCode $reply.Success $cleanup) -eq 0){throw 'SQL failed after READY must exit nonzero, no untrusted receipt'}
+$reply=Get-PrincipalReceiptResult 0 ($expected+@('RAC_15517_UNREVIEWED_VALUE'))
+if($reply.Success -or $reply.Receipts.Count -ne 7){throw 'Unknown protocol marker must fail closed'}
+foreach($lines in @(@($expected[0]),@($expected[0]+$expected[0]),@($expected[6..0]))){
+ $reply=Get-PrincipalReceiptResult 0 $lines
+ if($reply.Success -or (Get-PrincipalExitCode $reply.Success $cleanup) -eq 0){throw 'Incomplete/duplicate/out of order receipts must fail'}
+}
+$reply=Get-PrincipalReceiptResult 0 $expected
+if(!$reply.Success -or (Get-PrincipalExitCode $reply.Success $cleanup) -ne 0 -or (Get-PrincipalExitCode $reply.Success $false) -eq 0){throw 'Exact success plus cleanup required'}
+if($r -notmatch 'exit \(Get-PrincipalExitCode \$success \$cleanup\)'){throw 'Runner exit code seam missing'}
+Write-Output 'GUARDS=16 STATIC_ONLY=True'
