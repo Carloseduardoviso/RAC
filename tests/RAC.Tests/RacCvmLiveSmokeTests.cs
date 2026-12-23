@@ -35,7 +35,7 @@ public sealed class RacCvmLiveSmokeTests(ITestOutputHelper output)
 internal sealed record RacCvmLiveEvidence(string Result,string SourceUrl,string Attribution,string License,
     DateTimeOffset? ArtifactLastModifiedUtc,DateTimeOffset? AvailableUtc,string? SourceEvidenceSha256,
     int? Total,int? Active,int? Cancelled,int? Other,string? FailureReason,
-    int? RawRowCount,int? ExactDuplicateCount,string? SemanticEvidenceSha256)
+    int? RawRowCount,int? ExactDuplicateCount,string? SemanticEvidenceSha256,string? CsvSyntaxDetail=null)
 {
     public bool ListingVerified=>false;
     public bool TradingAuthorized=>false;
@@ -92,7 +92,7 @@ internal static class RacCvmLiveSmoke
                 snapshot.AvailableUtc,snapshot.SourceEvidenceSha256,snapshot.Companies.Count,active,cancelled,other,null,
                 snapshot.RawRowCount,snapshot.ExactDuplicateCount,snapshot.SemanticEvidenceSha256);
         }
-        catch(CvmEvidenceFormatException ex){return Failure("REJECTED",ex.Reason);}
+        catch(CvmEvidenceFormatException ex){return Failure("REJECTED",ex.Reason,ex.CsvSyntaxDetail);}
         catch(CvmEvidenceUnavailableException ex){return Failure("UNAVAILABLE",ex.Reason);}
         catch(FormatException){return Failure("REJECTED",CvmEvidenceFailureReason.Unknown);}
         catch(InvalidOperationException){return Failure("UNAVAILABLE",CvmEvidenceFailureReason.Unknown);}
@@ -100,6 +100,7 @@ internal static class RacCvmLiveSmoke
         catch(Exception){return Failure("ERROR",CvmEvidenceFailureReason.Unknown);}
     }
 
-    private static RacCvmLiveEvidence Failure(string status,CvmEvidenceFailureReason? reason=null)
-        =>new(status,Source,"CVM","ODbL",null,null,null,null,null,null,null,reason?.ToString(),null,null,null);
+    private static RacCvmLiveEvidence Failure(string status,CvmEvidenceFailureReason? reason=null,
+        CvmCsvSyntaxDetail? detail=null)
+        =>new(status,Source,"CVM","ODbL",null,null,null,null,null,null,null,reason?.ToString(),null,null,null,detail?.ToString());
 }

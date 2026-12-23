@@ -174,7 +174,7 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
             if(rawRowCount==MaximumRows)throw Invalid(CvmEvidenceFailureReason.Limit);
             rawRowCount++;
             var row=ReadRow(bytes,ref pos,keep,headers.Count);
-            if(row.Count!=headers.Count)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
+            if(row.Count!=headers.Count)throw InvalidSyntax(CvmCsvSyntaxDetail.MissingColumns);
             var cnpj=NormalizeCnpj(row[indexes[0]]!);
             var codeText=row[indexes[1]]!;
             if(codeText.Length is <1 or >7||codeText.Any(c=>c is <'0' or >'9')||
@@ -199,7 +199,7 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
             byCnpj.Add(cnpj,entry);
             seenCode.Add(code);
         }
-        if(byCnpj.Count==0)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
+        if(byCnpj.Count==0)throw InvalidSyntax(CvmCsvSyntaxDetail.NoData);
         return (Array.AsReadOnly(byCnpj.Values.OrderBy(x=>x.Cnpj,StringComparer.Ordinal).ToArray()),
             rawRowCount,exactDuplicateCount);
     }
@@ -245,7 +245,7 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
         var result=new List<string?>();
         while(true)
         {
-            if(result.Count>=maxColumns)throw Invalid(keep is null?CvmEvidenceFailureReason.HeaderSchema:CvmEvidenceFailureReason.CsvSyntax);
+            if(result.Count>=maxColumns)throw keep is null?Invalid(CvmEvidenceFailureReason.HeaderSchema):InvalidSyntax(CvmCsvSyntaxDetail.ExcessColumns);
             var builder=keep is null||keep[result.Count] ? new StringBuilder():null;
             var quoted=pos<bytes.Length&&bytes[pos]=='"';
             if(quoted)pos++;
@@ -263,26 +263,31 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
                 else if(!quoted&&(c is ';' or '\r' or '\n'))break;
                 else
                 {
-                    if(!quoted&&c=='"')throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
+                    if(!quoted&&c=='"')throw InvalidSyntax(CvmCsvSyntaxDetail.UnexpectedQuote);
                     pos++;
                 }
                 if(++count>4096)throw Invalid(CvmEvidenceFailureReason.Limit);
                 if(char.IsControl(c)&&!(quoted&&c is '\r' or '\n'))
-                    throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
+                    throw InvalidSyntax(c switch
+                    {
+                        '\t'=>CvmCsvSyntaxDetail.Tab,
+                        >= '\u0080' and <= '\u009f'=>CvmCsvSyntaxDetail.C1Control,
+                        _=>CvmCsvSyntaxDetail.AsciiControl
+                    });
                 builder?.Append(c);
             }
-            if(!closed)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
+            if(!closed)throw InvalidSyntax(CvmCsvSyntaxDetail.UnterminatedQuote);
             result.Add(builder?.ToString());
             if(pos==bytes.Length)return result;
             if(bytes[pos]==';'){pos++;continue;}
             if(bytes[pos]=='\r')
             {
                 pos++;
-                if(pos==bytes.Length||bytes[pos]!='\n')throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
+                if(pos==bytes.Length||bytes[pos]!='\n')throw InvalidSyntax(CvmCsvSyntaxDetail.BareCr);
                 pos++;return result;
             }
             if(bytes[pos]=='\n'){pos++;return result;}
-            throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
+            throw InvalidSyntax(CvmCsvSyntaxDetail.AfterQuote);
         }
     }
 
@@ -322,5 +327,6 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
 
     private static CvmEvidenceUnavailableException Unavailable(CvmEvidenceFailureReason reason)=>new(reason);
     private static CvmEvidenceFormatException Invalid(CvmEvidenceFailureReason reason)=>new(reason);
+    private static CvmEvidenceFormatException InvalidSyntax(CvmCsvSyntaxDetail detail)=>new(CvmEvidenceFailureReason.CsvSyntax,detail);
     public void Dispose()=>http.Dispose();
 }

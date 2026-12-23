@@ -69,7 +69,7 @@ public sealed class RacCvmLiveSmokeContractTests
         Assert.False(evidence.ListingVerified);
         Assert.False(evidence.TradingAuthorized);
         using var json=JsonDocument.Parse(JsonSerializer.Serialize(evidence));
-        Assert.Equal(new[]{"Active","ArtifactLastModifiedUtc","Attribution","AvailableUtc","Cancelled","ExactDuplicateCount","FailureReason",
+        Assert.Equal(new[]{"Active","ArtifactLastModifiedUtc","Attribution","AvailableUtc","Cancelled","CsvSyntaxDetail","ExactDuplicateCount","FailureReason",
             "License","ListingVerified","Other","RawRowCount","Result","SemanticEvidenceSha256","SourceEvidenceSha256","SourceUrl","Total","TradingAuthorized"},
             json.RootElement.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("12345678000195",json.RootElement.GetRawText());
