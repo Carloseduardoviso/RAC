@@ -17,3 +17,19 @@ Runner separado, default PLAN_ONLY. Reaproveita exatamente as funcoes de isolame
 Mesmo que as classes sejam reproduzidas, a causa da tentativa real continua hipotese ate diagnostico especifico atraves de metadados agregados/phase receipts em nova copia devidamente autorizada. Nao pular probe, alterar identidades ou configuracoes de seguranca operacionais.
 
 Revisao do runner: RED offline exit1 reproduziu a atribuicao prematura de success em READY. GREEN 16/16, exit0: readiness usa estado separado, catch redefine success=false, apenas sete receipts exatos em ordem com exit SQL0 e sem numeros/markers desconhecidos permitem success, e cleanup obrigatorio para exit0. Testes simulam falha SQL15517 depois de READY, receipt desconhecido/duplicado/incompleto/desordenado e cleanup falho. Apenas marcadores explicitamente allowlisted sao impressos. O caso owner permanece fail-closed: se dbo nao ficar orfao apos restore, ou runtime desativado nao resolver, ou o erro nao for 15517, o ensaio aborta e nao executa ramo GREEN seguinte; nenhuma inferencia sobre a copia real. SQL fixture pinado permanece inalterado e ainda nao executado.
+
+## Ensaio sintetico real aprovado
+
+PID20736, GUID cb9252781e7648fab56ec0c3abbd225b, exit0. Preflight CPU24/9/7, RAM8839244/8854984/8835072KB, disco160GB e zero acoes/idle workers; SQL_READY numerico em 2 tentativas (6.721s). Pos-alocacao CPU8/25/12, RAM8711416/8699580/8710572KB, zero acoes. Sete receipts obrigatorios completos e em ordem:
+
+- RAC_15517_RUNTIME_VALID
+- RAC_15517_RUNTIME_ORPHAN_RED (15517 exato)
+- RAC_15517_RUNTIME_DISABLED_GREEN (mesmo SID sintetico, login desativado, denies e ACL/membership preservados)
+- RAC_15517_OWNER_ORPHAN_METADATA
+- RAC_15517_OWNER_ORPHAN_RED (15517 exato)
+- RAC_15517_RUNTIME_WITH_ORPHAN_OWNER (runtime mapeado funciona mesmo dbo orfao)
+- RAC_15517_OWNER_GREEN
+
+SYNTHETIC_END success=True cleanup=True originalIdsAndHealthUnchanged=True cleanupBlocks vazio. Verificacao independente label GUID containers0 volumes0. O backup foi integralmente sintetico, efemero, no filesystem isolado; backup natural, principal/SID real, SQL original e credenciais operacionais nao acessados.
+
+Conclusao: as duas classes de erro foram reproduzidas de forma independente. No caso real anterior, o primeiro batch chama explicitamente EXECUTE AS USER do runtime antes do receipt baseline; o resultado sintetico torna a hipotese de login runtime ausente fortemente consistente, pois owner orfao sozinho nao impediu o runtime mapeado no fixture. Ainda nao confirma metadados/identidade da copia real. Uma futura copia, somente com nova autorizacao, pode validar classificador booleano SID/authentication type sem expor SID, principal alvo fixo e role intacta; apenas se orphan SQL INSTANCE for comprovado na copia, considerar mapeamento efemero mesmo SID com login desativado e sem server role em instancia GUID. Se qualquer precondicao faltar, falhar fechado. Sem rebind/owner/trust/roles operacionais nem alegacao de homologacao.
