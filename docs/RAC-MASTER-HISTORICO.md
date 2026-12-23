@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 339; registros extraidos: 4039.
+Documentos: 341; registros extraidos: 4044.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1241,6 +1241,10 @@ Documentos: 339; registros extraidos: 4039.
 - L3: ## 08.16.14 / 16.05, incremento Web
 - L32: ## Evidências
 
+## [docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-API.md](../docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-API.md)
+
+- L1: # Etapas 08.16.06 / 16.03 — API University de catalogos sinteticos V3/V4
+
 ## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md)
 
 - L1: # RAC University - demanda consultiva de formacao (08.16.03 / 16.05)
@@ -1298,6 +1302,13 @@ Documentos: 339; registros extraidos: 4039.
 - L2: ## 08.16.06 / 16.04 / 16.05 / 16.21
 - L31: ## Evidências
 - L36: ## Pendências
+
+## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V4-AUDITORIA.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V4-AUDITORIA.md)
+
+- L1: # RAC University — laboratório V4 de auditoria e coordenação
+- L2: ## 08.16.06 / 16.04 / 16.05 / 16.21
+- L33: ## Evidências
+- L38: ## Pendências
 
 ## [docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md](../docs/ETAPA-08-16-UNIVERSITY-WEB-ISOLADO.md)
 
