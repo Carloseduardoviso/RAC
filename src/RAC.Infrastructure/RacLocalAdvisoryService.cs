@@ -12,7 +12,8 @@ namespace RAC.Infrastructure;
 /// </summary>
 public sealed class RacLocalAdvisoryService
 {
-    private const string PromptVersion = "ana-review-checklist-v1";
+    // Version binds the fixed JSON-generation protocol; prompt text is unchanged.
+    private const string PromptVersion = "ana-review-checklist-v2-json";
     private static readonly HashSet<string> AllowedFocus = new(StringComparer.Ordinal)
     {
         "VERIFY_SOURCE_INTEGRITY", "VERIFY_RECONCILIATION", "VERIFY_ASSUMPTIONS", "VERIFY_EVIDENCE_FRESHNESS"
@@ -130,7 +131,7 @@ public sealed class RacLocalAdvisoryService
             Array.AsReadOnly(new[] { new RacPromptClaimReview.Source("ana-advisory-summary", advisoryHash, frozen) }));
         var manifestHash = RacPromptClaimReview.CreateManifestHash(manifest);
 
-        var completion = await gateway.GenerateAsync(model, prompt, cancellationToken);
+        var completion = await gateway.GenerateChecklistJsonAsync(model, prompt, cancellationToken);
         if (completion.Status != "SUCCESS")
             return Deny("LOCAL_INFERENCE_UNAVAILABLE", completion.Status);
         if (cancellationToken.IsCancellationRequested)

@@ -57,6 +57,12 @@ public sealed class RacLocalOllamaGatewayTests
         Assert.Equal(2, server.Requests.Count);
         Assert.StartsWith("GET /api/tags ", server.Requests[0]);
         Assert.StartsWith("POST /api/generate ", server.Requests[1]);
+        // The generic public gateway path keeps its original exact wire shape.
+        var generic = server.Requests[1];
+        using var payload = System.Text.Json.JsonDocument.Parse(generic[generic.IndexOf('{')..]);
+        Assert.Equal(new[]{"model","options","prompt","stream"},
+            payload.RootElement.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
+        Assert.False(payload.RootElement.TryGetProperty("format",out _));
         Assert.Contains("\"stream\":false", server.Requests[1]);
         Assert.Contains("\"num_predict\":64", server.Requests[1]);
         Assert.Contains("\"num_ctx\":512", server.Requests[1]);

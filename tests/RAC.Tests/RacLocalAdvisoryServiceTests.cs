@@ -86,7 +86,28 @@ public sealed class RacLocalAdvisoryServiceTests
         Assert.Equal(new[] { "VERIFY_SOURCE_INTEGRITY", "VERIFY_RECONCILIATION" }, result.ReviewFocus);
         Assert.Equal(2, fake.Requests.Count);
 
-        var prompt = Prompt(fake.Requests[1]);
+        // JSON mode is an exact wire contract scoped to the checklist consumer.
+        var rawRequest = fake.Requests[1];
+        var separator = rawRequest.IndexOf("\r\n\r\n", StringComparison.Ordinal);
+        using var payload = JsonDocument.Parse(rawRequest[(separator + 4)..]);
+        var wire = payload.RootElement;
+        Assert.True(wire.TryGetProperty("format", out var format), "Checklist must explicitly request JSON mode.");
+        Assert.Equal(JsonValueKind.String, format.ValueKind);
+        Assert.Equal("json", format.GetString());
+        Assert.Equal(new[]{"format","model","options","prompt","stream"},
+            wire.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(Model, wire.GetProperty("model").GetString());
+        Assert.False(wire.GetProperty("stream").GetBoolean());
+        var options = wire.GetProperty("options");
+        Assert.Equal(new[]{"num_ctx","num_predict"},options.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(1024, options.GetProperty("num_ctx").GetInt32());
+        Assert.Equal(128, options.GetProperty("num_predict").GetInt32());
+        var prompt = Prompt(rawRequest);
+        Assert.Equal("Suggest only a checklist for independent human review. Do not propose actions, trades, commands, or claims.\n" +
+            "Return exactly a JSON object with keys advisory_sha256 and focus; echo the hash exactly. " +
+            "Focus must be an array of 1 to 3 distinct codes from VERIFY_SOURCE_INTEGRITY, VERIFY_RECONCILIATION, " +
+            "VERIFY_ASSUMPTIONS, VERIFY_EVIDENCE_FRESHNESS. No additional text or fields.\n" +
+            FormattableString.Invariant($"advisory_sha256={result.AdvisorySha256}\ndeterministic_status=HUMAN_REVIEW_REQUIRED\nreview_count=1\nevidence_count={deterministic.EvidenceIds.Count}"),prompt);
         Assert.DoesNotContain(PrivateMarker, prompt);
         Assert.DoesNotContain(TaskId.ToString(), prompt, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(SourceId.ToString(), prompt, StringComparison.OrdinalIgnoreCase);
@@ -95,7 +116,9 @@ public sealed class RacLocalAdvisoryServiceTests
         var receipt = Assert.IsType<RacLocalAdvisoryService.LocalReceipt>(result.Receipt);
         Assert.Equal(Hash(prompt), receipt.Manifest.PromptSha256);
         Assert.Equal(Digest.ToUpperInvariant(), receipt.Manifest.ModelSha256);
-        Assert.Equal("ana-review-checklist-v1", receipt.Manifest.PromptVersion);
+        Assert.Equal("ana-review-checklist-v2-json", receipt.Manifest.PromptVersion);
+        Assert.NotEqual(RacPromptClaimReview.CreateManifestHash(receipt.Manifest with {PromptVersion="ana-review-checklist-v1"}),
+            receipt.ManifestSha256);
         Assert.Equal(receipt.ManifestSha256, RacPromptClaimReview.CreateManifestHash(receipt.Manifest));
         Assert.Equal(result.AdvisorySha256, Assert.Single(receipt.Manifest.Sources).SourceSha256);
         Assert.Equal(Hash(responseText!), receipt.ResponseSha256);
@@ -303,6 +326,9 @@ public sealed class RacLocalAdvisoryServiceTests
         var result = await Service(gateway).ReviewAsync([TaskId], Complete(), TimeSpan.FromMinutes(5));
         Assert.Equal("LOCAL_RESPONSE_REJECTED", result.Status);
         Assert.Equal("SUCCESS", result.GatewayStatus);
+        var generation = fake.Requests[1];
+        using var request = JsonDocument.Parse(generation[(generation.IndexOf("\r\n\r\n",StringComparison.Ordinal)+4)..]);
+        Assert.Equal("json",request.RootElement.GetProperty("format").GetString());
         Assert.Equal(reason,result.RejectionReason?.ToString());
         Assert.Equal("HUMAN_REVIEW_REQUIRED", result.DeterministicStatus);
         Assert.Null(result.Receipt);
@@ -389,6 +415,28 @@ public sealed class RacLocalAdvisoryServiceTests
         Assert.Empty(invalid.ReviewFocus);
     }
 
+    [Fact]
+    public async Task UnsupportedJsonModeRefusesWithoutUnformattedRetryOrReceipt()
+    {
+        await using var fake = new FakeServer(_ => Tags, request =>
+        {
+            using var payload = JsonDocument.Parse(request[(request.IndexOf("\r\n\r\n",StringComparison.Ordinal)+4)..]);
+            Assert.Equal("json",payload.RootElement.GetProperty("format").GetString());
+            return "format-unsupported";
+        });
+        using var gateway = Gateway(fake.Endpoint);
+        var result = await Service(gateway).ReviewAsync([TaskId], Complete(), TimeSpan.FromMinutes(5));
+        Assert.Equal("LOCAL_INFERENCE_UNAVAILABLE", result.Status);
+        Assert.Equal("UNAVAILABLE",result.GatewayStatus);
+        Assert.Null(result.Receipt);
+        Assert.Null(result.RejectionReason);
+        Assert.Empty(result.ReviewFocus);
+        Assert.False(result.ExecutionAuthorized);
+        Assert.False(result.TradingAuthorized);
+        Assert.Equal(2,fake.Requests.Count);
+        Assert.False(fake.HasPendingConnection);
+    }
+
     private sealed class TestClock(DateTimeOffset frozen, DateTimeOffset produced) : TimeProvider
     {
         private int calls;
@@ -438,6 +486,15 @@ public sealed class RacLocalAdvisoryServiceTests
                     FirstRequest.TrySetResult();
                     var response = respond(raw);
                     if (response == "stall") { await Task.Delay(Timeout.Infinite, stop.Token); continue; }
+                    if (response == "format-unsupported")
+                    {
+                        const string rejected = "{}";
+                        var rejectedBytes = Encoding.UTF8.GetBytes(rejected);
+                        var rejectedHeader = $"HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\nContent-Length: {rejectedBytes.Length}\r\nConnection: close\r\n\r\n";
+                        await stream.WriteAsync(Encoding.ASCII.GetBytes(rejectedHeader), stop.Token);
+                        await stream.WriteAsync(rejectedBytes, stop.Token);
+                        continue;
+                    }
                     var bytes = Encoding.UTF8.GetBytes(response);
                     var header = $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {bytes.Length}\r\nConnection: close\r\n\r\n";
                     await stream.WriteAsync(Encoding.ASCII.GetBytes(header), stop.Token);

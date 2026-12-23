@@ -85,7 +85,16 @@ public sealed class RacLocalOllamaGateway : IDisposable
     internal string? GetApprovedModelDigest(string model) =>
         model is not null && models.TryGetValue(model, out var digest) ? digest : null;
 
-    public async Task<Result> GenerateAsync(string model, string prompt, CancellationToken cancellationToken = default)
+    public Task<Result> GenerateAsync(string model, string prompt, CancellationToken cancellationToken = default)
+        => GenerateCoreAsync(model, prompt, checklistJson: false, cancellationToken);
+
+    // Fixed protocol only for the internal consultative checklist consumer.
+    // The public generic path never accepts a caller-specified format or schema.
+    internal Task<Result> GenerateChecklistJsonAsync(string model, string prompt, CancellationToken cancellationToken)
+        => GenerateCoreAsync(model, prompt, checklistJson: true, cancellationToken);
+
+    private async Task<Result> GenerateCoreAsync(string model, string prompt, bool checklistJson,
+        CancellationToken cancellationToken)
     {
         var stopwatch = Stopwatch.StartNew();
         Result Fail(string status) => new(status, models.ContainsKey(model ?? "") ? model! : "",
@@ -106,15 +115,15 @@ public sealed class RacLocalOllamaGateway : IDisposable
             {
                 if (!ModelVerified(tags.RootElement, model, digest)) return Fail("MODEL_UNVERIFIED");
             }
+            var options = new { num_ctx = contextTokens, num_predict = outputTokens };
+            // Native JSON mode constrains syntax only. The checklist service
+            // still strictly verifies the entire untrusted response; no fallback.
+            object payload = checklistJson
+                ? new { model, prompt, stream = false, format = "json", options }
+                : new { model, prompt, stream = false, options };
             using var generation = new HttpRequestMessage(HttpMethod.Post, "/api/generate")
             {
-                Content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(new
-                {
-                    model,
-                    prompt,
-                    stream = false,
-                    options = new { num_ctx = contextTokens, num_predict = outputTokens }
-                }))
+                Content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(payload))
             };
             generation.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
             using var answer = await ReadJsonAsync(generation, token);
