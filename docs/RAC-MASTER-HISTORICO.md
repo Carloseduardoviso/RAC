@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 380; registros extraidos: 4291.
+Documentos: 381; registros extraidos: 4295.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -532,6 +532,13 @@ Documentos: 380; registros extraidos: 4291.
 ## [docs/ETAPA-07-11-13-REGRESSAO-INTEGRADA.md](../docs/ETAPA-07-11-13-REGRESSAO-INTEGRADA.md)
 
 - L1: # Regressao integrada 07.20, 11.02 e 13 (23/12/2026)
+
+## [docs/ETAPA-07-20-ENSAIO-UNIVERSO-SINTETICO.md](../docs/ETAPA-07-20-ENSAIO-UNIVERSO-SINTETICO.md)
+
+- L1: # 07.20 - Ensaio integrado do universo sintetico
+- L5: ## Escopo
+- L39: ## Resultado
+- L54: ## Limites
 
 ## [docs/ETAPA-07-20-HARDENING-COBERTURA.md](../docs/ETAPA-07-20-HARDENING-COBERTURA.md)
 
