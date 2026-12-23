@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 354; registros extraidos: 4140.
+Documentos: 355; registros extraidos: 4152.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -435,6 +435,21 @@ Documentos: 354; registros extraidos: 4140.
 - L12: ## Limites da homologacao
 - L15: - Endpoint de publicacao depende de servico opcional. Revisao local em 2026-12-19: quando o publicador ou monitor nao esta registrado, requisicao autorizada e valida retorna HTTP 503; acesso anonimo retorna 401 e usuario sem papel retorna 403. Testes HTTP e de registro focados: 13 aprovados. Implantacao e homologacao operacional permanecem pendentes.
 - L18: ## Etapa 07 - selecao dinamica em pesquisa
+
+## [docs/ETAPA-07-20-HARDENING-COBERTURA.md](../docs/ETAPA-07-20-HARDENING-COBERTURA.md)
+
+- L1: # Etapa 07.20 - hardening fail-closed da cobertura
+- L5: ## Diagnostico e desenho
+- L14: ## Plano TDD
+- L16: 1. RED em DanielCoverageHardeningTests: tres cotacoes invalidas vs volume baixo valido; tres snapshots historicos com motivos invalidos; cinco formas malformadas (incluindo Reason duplicado); fixture SQL LocalDB GUID descartavel com bid/exchange crossing, futuro/vencido, limite inclusivo de 120s, volume baixo e particao preservada/idempotente, mercado unsupported recusado, lote totalmente invalido classificado sem observacoes.
+- L17: 2. GREEN minimal nas tres classes Parser, Store, Classifier. Classificacao antiga de contagens testada com snapshots reais de fixture, preservando legacy unknown.
+- L18: 3. Regressao serial de parser, cliente, ranking, snapshot, Store/Executor SQL, Classify, revisao Rebeca/Gabriel e linkage; nenhum fixture live/externo. Guard de recursos, vaga da coordenacao liberada antes de executar build/teste. Nenhuma migration aplicada fora de LocalDB descartavel.
+- L19: 4. Registrar RED/GREEN e limites, commit local somente apos validacao. Homologacao 04/07 permanece condicionada a evidencia independente real e cobertura autentica integral.
+- L21: ## Evidencias de implementacao e verificacao
+- L23: - RED inicial: guard CPU42/64%, RAM10,12 GiB, quatro nodes ociosos verificados e zero heavy; restore exclusivamente cache NuGet local exit0, build Release concluido. Wrapper PowerShell Stop interrompeu captura no primeiro stderr esperado do xUnit, sem prova integral.
+- L24: - RED reteste no-build PID26128, CPU8/13%, RAM10,00 GiB, 11/11 falhas esperadas, exit1, 11,6775 s; parser aceitou tres cotacoes estruturais invalidas, Classify aceitou tres motivos invalidos e quatro formas malformadas, fixture SQL mostrou dados stale/future/invalid persistidos na particao aceita. Log stage07-coverage-hardening-red-retest-20261223.log.
+- L26: - GREEN final PID28600, CPU14/16%, RAM10,49 GiB, quatro nodes ociosos, zero builds ativos antes da execucao; Release -m:2, testes seriais, 69/69 aprovados (12 novos), zero falhas/ignorados, 40,0998 s suite, exit0. Log stage07-coverage-hardening-green-20261223.log. Escolha explicita de classes Daniel, Gabriel/Rebeca e RacDynamicCollectiveSqlTests, LivePublicDiscoveryHomologation excluido e opt-in RAC_DANIEL_LIVE_PROBE=0. Fakes locais e bancos LocalDB GUID descartaveis com finally cleanup; nenhuma chamada real de rede ou banco operacional nos testes. Avisos preexistentes CS8620 University e xUnit2031 Archive, nenhum novo aviso nos arquivos alterados.
+- L28: - Resultado: hardening 07.20 implementado e testado offline; nao torna o universo da fonte mais fresco e nao comprova cobertura real integral. 04 continua 15/17, 07 continua 19/20; nenhuma negociacao, implantacao, migration operacional, push, desbloqueio ou aprovacao independente.
 
 ## [docs/ETAPA-07-DESENVOLVIMENTO.md](../docs/ETAPA-07-DESENVOLVIMENTO.md)
 
