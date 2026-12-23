@@ -72,14 +72,20 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
             var content=response.Content.Headers;
             var media=content.ContentType?.MediaType;
             var charset=content.ContentType?.CharSet;
-            if(response.StatusCode!=HttpStatusCode.OK||response.RequestMessage?.RequestUri!=SourceUri||
-                response.RequestMessage.Method!=HttpMethod.Get||
+            if(response.StatusCode!=HttpStatusCode.OK)
+                throw Unavailable(CvmEvidenceFailureReason.HttpStatus);
+            if(response.RequestMessage?.RequestUri!=SourceUri||response.RequestMessage.Method!=HttpMethod.Get||
                 !(string.Equals(media,"text/csv",StringComparison.OrdinalIgnoreCase)||
                   string.Equals(media,"application/octet-stream",StringComparison.OrdinalIgnoreCase))||
-                charset is not null&&!string.Equals(charset.Trim('"'),"iso-8859-1",StringComparison.OrdinalIgnoreCase)||
-                content.ContentEncoding.Count!=0||content.ContentLength is <=0 or >MaximumBytes||
-                content.LastModified is not { } modified)
-                throw Unavailable();
+                content.ContentLength is <=0)
+                throw Unavailable(CvmEvidenceFailureReason.HttpMetadata);
+            if(charset is not null&&!string.Equals(charset.Trim((char)34),"iso-8859-1",StringComparison.OrdinalIgnoreCase)||
+                content.ContentEncoding.Count!=0)
+                throw Unavailable(CvmEvidenceFailureReason.UnsupportedEncoding);
+            if(content.ContentLength>MaximumBytes)
+                throw Unavailable(CvmEvidenceFailureReason.Limit);
+            if(content.LastModified is not { } modified)
+                throw Unavailable(CvmEvidenceFailureReason.Freshness);
             modified=modified.ToUniversalTime();
             ValidateFreshness(modified,clock.GetUtcNow());
             int length=0;
@@ -92,9 +98,10 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
                     length+=read;
                 }
             }
-            if(length==0||length>MaximumBytes||
-                content.ContentLength is { } expected&&expected!=length)
-                throw Unavailable();
+            if(length>MaximumBytes)
+                throw Unavailable(CvmEvidenceFailureReason.Limit);
+            if(length==0||content.ContentLength is { } expected&&expected!=length)
+                throw Unavailable(CvmEvidenceFailureReason.HttpMetadata);
             var available=clock.GetUtcNow().ToUniversalTime();
             ValidateFreshness(modified,available);
             var rows=Parse(bytes.AsSpan(0,length),DateOnly.FromDateTime(modified.UtcDateTime),deadline.Token);
@@ -103,11 +110,12 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
             // HTTP Last-Modified is artifact metadata, not verified publication time.
             return new(Source,"ODbL","CVM",modified,available,digest,rows);
         }
-        catch(Exception ex) when(!ct.IsCancellationRequested&&
-            ex is HttpRequestException or IOException or OperationCanceledException)
+        catch(Exception ex) when(ex is HttpRequestException or IOException or OperationCanceledException)
         {
-            // No response contents or transport exception included in caller-visible detail.
-            throw Unavailable();
+            // Caller cancel is not a transport or deadline failure. No raw exception escapes.
+            ct.ThrowIfCancellationRequested();
+            throw Unavailable(deadline.IsCancellationRequested
+                ? CvmEvidenceFailureReason.Deadline : CvmEvidenceFailureReason.Transport);
         }
         finally
         {
@@ -119,7 +127,7 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
     {
         if(lastModified==default||observed==default||lastModified>observed||
             observed-lastModified>TimeSpan.FromDays(7))
-            throw Unavailable();
+            throw Unavailable(CvmEvidenceFailureReason.Freshness);
     }
 
     private static IReadOnlyList<CvmCompanyRegistryEntry> Parse(ReadOnlySpan<byte> bytes,DateOnly artifactDate,
@@ -129,7 +137,7 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
         var headers=ReadRow(bytes,ref pos,null,KnownColumns.Count);
         if(headers.Count!=headers.Distinct(StringComparer.Ordinal).Count()||
             headers.Any(x=>x is null||!KnownColumns.Contains(x))||
-            Required.Any(x=>!headers.Contains(x,StringComparer.Ordinal)))throw Invalid();
+            Required.Any(x=>!headers.Contains(x,StringComparer.Ordinal)))throw Invalid(CvmEvidenceFailureReason.HeaderSchema);
         // Only required fields are materialized for data rows. Other columns
         // are syntax-checked and immediately discarded, including quoted PII.
         var keep=headers.Select(x=>Required.Contains(x,StringComparer.Ordinal)).ToArray();
@@ -140,25 +148,26 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
         while(pos<bytes.Length)
         {
             ct.ThrowIfCancellationRequested();
-            if(rows.Count==MaximumRows)throw Invalid();
+            if(rows.Count==MaximumRows)throw Invalid(CvmEvidenceFailureReason.Limit);
             var row=ReadRow(bytes,ref pos,keep,headers.Count);
-            if(row.Count!=headers.Count)throw Invalid();
+            if(row.Count!=headers.Count)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
             var cnpj=NormalizeCnpj(row[indexes[0]]!);
             var codeText=row[indexes[1]]!;
             if(codeText.Length is <1 or >7||codeText.Any(c=>c is <'0' or >'9')||
-                !int.TryParse(codeText,NumberStyles.None,CultureInfo.InvariantCulture,out var code)||code<=0||
-                !seenCnpj.Add(cnpj)||!seenCode.Add(code))throw Invalid();
+                !int.TryParse(codeText,NumberStyles.None,CultureInfo.InvariantCulture,out var code)||code<=0)
+                throw Invalid(CvmEvidenceFailureReason.Identity);
+            if(!seenCnpj.Add(cnpj)||!seenCode.Add(code))throw Invalid(CvmEvidenceFailureReason.Duplicate);
             var status=row[indexes[2]]!;
             if(status.Length is <1 or >40||status!=status.Trim()||
                 status.Any(c=>!(char.IsLetterOrDigit(c)||c is ' ' or '-' or '/' or '(' or ')' or '.')))
-                throw Invalid();
+                throw Invalid(CvmEvidenceFailureReason.Status);
             var registered=Date(row[indexes[3]]!,artifactDate);
             var started=Date(row[indexes[4]]!,artifactDate);
             var cancelled=Date(row[indexes[5]]!,artifactDate);
-            if(started<registered||cancelled<registered)throw Invalid();
+            if(started<registered||cancelled<registered)throw Invalid(CvmEvidenceFailureReason.Date);
             rows.Add(new(cnpj,code,status,registered,started,cancelled));
         }
-        if(rows.Count==0)throw Invalid();
+        if(rows.Count==0)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
         return Array.AsReadOnly(rows.OrderBy(x=>x.Cnpj,StringComparer.Ordinal).ToArray());
     }
 
@@ -170,7 +179,7 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
         var result=new List<string?>();
         while(true)
         {
-            if(result.Count>=maxColumns)throw Invalid();
+            if(result.Count>=maxColumns)throw Invalid(keep is null?CvmEvidenceFailureReason.HeaderSchema:CvmEvidenceFailureReason.CsvSyntax);
             var builder=keep is null||keep[result.Count] ? new StringBuilder():null;
             var quoted=pos<bytes.Length&&bytes[pos]=='"';
             if(quoted)pos++;
@@ -188,25 +197,26 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
                 else if(!quoted&&(c is ';' or '\r' or '\n'))break;
                 else
                 {
-                    if(!quoted&&c=='"')throw Invalid();
+                    if(!quoted&&c=='"')throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
                     pos++;
                 }
-                if(++count>4096||char.IsControl(c)&&!(quoted&&c is '\r' or '\n'))
-                    throw Invalid();
+                if(++count>4096)throw Invalid(CvmEvidenceFailureReason.Limit);
+                if(char.IsControl(c)&&!(quoted&&c is '\r' or '\n'))
+                    throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
                 builder?.Append(c);
             }
-            if(!closed)throw Invalid();
+            if(!closed)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
             result.Add(builder?.ToString());
             if(pos==bytes.Length)return result;
             if(bytes[pos]==';'){pos++;continue;}
             if(bytes[pos]=='\r')
             {
                 pos++;
-                if(pos==bytes.Length||bytes[pos]!='\n')throw Invalid();
+                if(pos==bytes.Length||bytes[pos]!='\n')throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
                 pos++;return result;
             }
             if(bytes[pos]=='\n'){pos++;return result;}
-            throw Invalid();
+            throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
         }
     }
 
@@ -214,7 +224,7 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
     {
         if(value.Length==0)return null;
         if(!DateOnly.TryParseExact(value,"yyyy-MM-dd",CultureInfo.InvariantCulture,
-            DateTimeStyles.None,out var date)||date>artifactDate||date.Year<1800)throw Invalid();
+            DateTimeStyles.None,out var date)||date>artifactDate||date.Year<1800)throw Invalid(CvmEvidenceFailureReason.Date);
         return date;
     }
 
@@ -225,10 +235,10 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
             normalized=value.Replace(".","",StringComparison.Ordinal).Replace("/","",StringComparison.Ordinal)
                 .Replace("-","",StringComparison.Ordinal);
         else if(value.Length==14)normalized=value;
-        else throw Invalid();
+        else throw Invalid(CvmEvidenceFailureReason.Identity);
         // Numeric CNPJ only until a separately reviewed alphanumeric format.
         if(normalized.Length!=14||normalized.Any(c=>c is <'0' or >'9')||
-            normalized.All(c=>c==normalized[0]))throw Invalid();
+            normalized.All(c=>c==normalized[0]))throw Invalid(CvmEvidenceFailureReason.Identity);
         for(int digit=12;digit<14;digit++)
         {
             int sum=0;
@@ -239,12 +249,12 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
                 if(++weight>9)weight=2;
             }
             var remainder=sum%11;
-            if(normalized[digit]-'0'!=(remainder<2?0:11-remainder))throw Invalid();
+            if(normalized[digit]-'0'!=(remainder<2?0:11-remainder))throw Invalid(CvmEvidenceFailureReason.Identity);
         }
         return normalized;
     }
 
-    private static InvalidOperationException Unavailable()=>new("CVM issuer evidence unavailable.");
-    private static FormatException Invalid()=>new("Invalid CVM issuer evidence format.");
+    private static CvmEvidenceUnavailableException Unavailable(CvmEvidenceFailureReason reason)=>new(reason);
+    private static CvmEvidenceFormatException Invalid(CvmEvidenceFailureReason reason)=>new(reason);
     public void Dispose()=>http.Dispose();
 }

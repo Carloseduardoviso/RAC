@@ -95,7 +95,7 @@ public sealed class RacCvmCompanyRegistryTests
     public async Task Unknown_duplicate_or_missing_header_fails_closed(string header)
     {
         using var client=Client(Response(Bytes(header+"\r\n"+Row1),Now.AddDays(-1)),out _);
-        await Assert.ThrowsAsync<FormatException>(()=>client.ReadAsync(CancellationToken.None));
+        await Assert.ThrowsAnyAsync<FormatException>(()=>client.ReadAsync(CancellationToken.None));
     }
 
     [Theory]
@@ -110,7 +110,7 @@ public sealed class RacCvmCompanyRegistryTests
     public async Task Malformed_record_rejects_entire_snapshot_without_row_echo(string row)
     {
         using var client=Client(Response(Bytes(Csv(Row2,row)),Now.AddDays(-1)),out _);
-        var ex=await Assert.ThrowsAsync<FormatException>(()=>client.ReadAsync(CancellationToken.None));
+        var ex=await Assert.ThrowsAnyAsync<FormatException>(()=>client.ReadAsync(CancellationToken.None));
         Assert.DoesNotContain(row,ex.Message);
     }
 
@@ -121,7 +121,7 @@ public sealed class RacCvmCompanyRegistryTests
             Row2.Replace("12346","12345")})
         {
             using var client=Client(Response(Bytes(Csv(Row1,duplicate)),Now.AddDays(-1)),out _);
-            await Assert.ThrowsAsync<FormatException>(()=>client.ReadAsync(CancellationToken.None));
+            await Assert.ThrowsAnyAsync<FormatException>(()=>client.ReadAsync(CancellationToken.None));
         }
     }
 
@@ -137,7 +137,7 @@ public sealed class RacCvmCompanyRegistryTests
             Response(Bytes(Csv(Row1)),Now.AddDays(-1),status:HttpStatusCode.TooManyRequests)})
         {
             using var client=Client(response,out var handler);
-            await Assert.ThrowsAsync<InvalidOperationException>(()=>client.ReadAsync(CancellationToken.None));
+            await Assert.ThrowsAnyAsync<InvalidOperationException>(()=>client.ReadAsync(CancellationToken.None));
             Assert.Equal(1,handler.Calls);
         }
     }
@@ -146,7 +146,7 @@ public sealed class RacCvmCompanyRegistryTests
     public async Task Oversize_declared_and_streamed_are_rejected_without_partial_rows()
     {
         using(var client=Client(Response(new byte[4*1024*1024+1],Now.AddDays(-1)),out _))
-            await Assert.ThrowsAsync<InvalidOperationException>(()=>client.ReadAsync(CancellationToken.None));
+            await Assert.ThrowsAnyAsync<InvalidOperationException>(()=>client.ReadAsync(CancellationToken.None));
         var handler=new Handler((_,_)=>{
             var response=new HttpResponseMessage(HttpStatusCode.OK){Content=new StreamContent(new NonSeeking(new byte[4*1024*1024+1]))};
             response.Content.Headers.ContentType=new MediaTypeHeaderValue("text/csv");
@@ -154,7 +154,7 @@ public sealed class RacCvmCompanyRegistryTests
             return Task.FromResult(response);
         });
         using var streamed=new CvmCompanyRegistryClient(handler,new FixtureClock());
-        await Assert.ThrowsAsync<InvalidOperationException>(()=>streamed.ReadAsync(CancellationToken.None));
+        await Assert.ThrowsAnyAsync<InvalidOperationException>(()=>streamed.ReadAsync(CancellationToken.None));
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class RacCvmCompanyRegistryTests
             return Task.FromResult(response);
         });
         using var client=new CvmCompanyRegistryClient(handler,new FixtureClock(),TimeSpan.FromMilliseconds(100));
-        await Assert.ThrowsAsync<InvalidOperationException>(()=>client.ReadAsync(CancellationToken.None));
+        await Assert.ThrowsAnyAsync<InvalidOperationException>(()=>client.ReadAsync(CancellationToken.None));
         using var caller=new CancellationTokenSource(TimeSpan.FromMilliseconds(10));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>client.ReadAsync(caller.Token));
     }

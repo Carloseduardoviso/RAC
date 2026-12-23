@@ -34,7 +34,7 @@ public sealed class RacCvmLiveSmokeTests(ITestOutputHelper output)
 // companies, identifiers, individual statuses, names or source CSV/body.
 internal sealed record RacCvmLiveEvidence(string Result,string SourceUrl,string Attribution,string License,
     DateTimeOffset? ArtifactLastModifiedUtc,DateTimeOffset? AvailableUtc,string? SourceEvidenceSha256,
-    int? Total,int? Active,int? Cancelled,int? Other)
+    int? Total,int? Active,int? Cancelled,int? Other,string? FailureReason)
 {
     public bool ListingVerified=>false;
     public bool TradingAuthorized=>false;
@@ -67,7 +67,7 @@ internal static class RacCvmLiveSmoke
                 snapshot.SourceEvidenceSha256 is not {Length:64}||
                 snapshot.SourceEvidenceSha256.Any(c=>c is not (>= '0' and <= '9' or >= 'A' and <= 'F'))||
                 snapshot.Companies is not {Count:>=1 and <=10000}||
-                snapshot.Companies.Any(x=>x is null))return Failure("REJECTED");
+                snapshot.Companies.Any(x=>x is null))return Failure("REJECTED",CvmEvidenceFailureReason.Projection);
             int active=0,cancelled=0,other=0;
             foreach(var item in snapshot.Companies)
             {
@@ -80,14 +80,16 @@ internal static class RacCvmLiveSmoke
                 }
             }
             return new("ACCEPTED",Source,"CVM","ODbL",snapshot.ArtifactLastModifiedUtc,
-                snapshot.AvailableUtc,snapshot.SourceEvidenceSha256,snapshot.Companies.Count,active,cancelled,other);
+                snapshot.AvailableUtc,snapshot.SourceEvidenceSha256,snapshot.Companies.Count,active,cancelled,other,null);
         }
-        catch(FormatException){return Failure("REJECTED");}
-        catch(InvalidOperationException){return Failure("UNAVAILABLE");}
+        catch(CvmEvidenceFormatException ex){return Failure("REJECTED",ex.Reason);}
+        catch(CvmEvidenceUnavailableException ex){return Failure("UNAVAILABLE",ex.Reason);}
+        catch(FormatException){return Failure("REJECTED",CvmEvidenceFailureReason.Unknown);}
+        catch(InvalidOperationException){return Failure("UNAVAILABLE",CvmEvidenceFailureReason.Unknown);}
         catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
-        catch(Exception){return Failure("ERROR");}
+        catch(Exception){return Failure("ERROR",CvmEvidenceFailureReason.Unknown);}
     }
 
-    private static RacCvmLiveEvidence Failure(string status)=>new(status,Source,"CVM","ODbL",
-        null,null,null,null,null,null,null);
+    private static RacCvmLiveEvidence Failure(string status,CvmEvidenceFailureReason? reason=null)
+        =>new(status,Source,"CVM","ODbL",null,null,null,null,null,null,null,reason?.ToString());
 }

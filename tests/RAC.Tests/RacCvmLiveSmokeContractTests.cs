@@ -30,6 +30,7 @@ public sealed class RacCvmLiveSmokeContractTests
         },CancellationToken.None);
         Assert.Equal(0,calls);
         Assert.Equal("NOT_RUN",evidence.Result);
+        Assert.Null(evidence.FailureReason);
         Assert.Null(evidence.Total);
         Assert.Null(evidence.SourceEvidenceSha256);
     }
@@ -44,6 +45,7 @@ public sealed class RacCvmLiveSmokeContractTests
         },CancellationToken.None);
         Assert.Equal(1,calls);
         Assert.Equal("ACCEPTED",evidence.Result);
+        Assert.Null(evidence.FailureReason);
         Assert.Equal(3,evidence.Total);
         Assert.Equal(1,evidence.Active);
         Assert.Equal(1,evidence.Cancelled);
@@ -57,7 +59,7 @@ public sealed class RacCvmLiveSmokeContractTests
         Assert.False(evidence.ListingVerified);
         Assert.False(evidence.TradingAuthorized);
         using var json=JsonDocument.Parse(JsonSerializer.Serialize(evidence));
-        Assert.Equal(new[]{"Active","ArtifactLastModifiedUtc","Attribution","AvailableUtc","Cancelled",
+        Assert.Equal(new[]{"Active","ArtifactLastModifiedUtc","Attribution","AvailableUtc","Cancelled","FailureReason",
             "License","ListingVerified","Other","Result","SourceEvidenceSha256","SourceUrl","Total","TradingAuthorized"},
             json.RootElement.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("12345678000195",json.RootElement.GetRawText());
@@ -80,6 +82,7 @@ public sealed class RacCvmLiveSmokeContractTests
             },CancellationToken.None);
             Assert.Equal(1,calls);
             Assert.Equal(status,evidence.Result);
+            Assert.Equal("Unknown",evidence.FailureReason);
             Assert.Null(evidence.Total);
             Assert.Null(evidence.AvailableUtc);
             Assert.Null(evidence.SourceEvidenceSha256);
@@ -103,6 +106,7 @@ public sealed class RacCvmLiveSmokeContractTests
             var evidence=await RacCvmLiveSmoke.RunAsync(RacCvmLiveSmoke.Consent,_=>Task.FromResult(invalid),
                 CancellationToken.None);
             Assert.Equal("REJECTED",evidence.Result);
+            Assert.Equal("Projection",evidence.FailureReason);
             Assert.Null(evidence.Total);
             Assert.Equal(Source,evidence.SourceUrl);
             Assert.DoesNotContain("unexpected",JsonSerializer.Serialize(evidence));
