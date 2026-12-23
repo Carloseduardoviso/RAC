@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http.Features;
 /// <summary>Only individual consultive University curriculum and declarations. The API
 /// validates the owner session and the persisted registry; the Web proxy
 /// forwards no identity claims other than the one browser session cookie.</summary>
-internal static class RacUniversityCurriculumWebProxy
+internal static partial class RacUniversityCurriculumWebProxy
 {
     private const string Path="/api/admin/university/curriculum";
     private const string PracticePath="/api/admin/university/practice-evidence";
@@ -39,6 +39,7 @@ internal static class RacUniversityCurriculumWebProxy
         app.MapGet(Path,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Curriculum));
         app.MapGet(PracticePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Practice));
         app.MapGet(FormationPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Formation));
+        app.MapPost(LeadershipReceiptPath,ForwardLeadershipCaptureAsync);
     }
 
     private static async Task<IResult> ForwardAsync(HttpContext context,IHttpClientFactory factory,Consultation consultation)

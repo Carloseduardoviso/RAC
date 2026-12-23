@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC University | Recibo de liderança</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}
+a{color:#9dd5ff}a,button{min-height:44px;display:inline-flex;align-items:center}
+a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-180%);background:#101827;padding:10px}.skip:focus{transform:none}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header>*{min-width:0;overflow-wrap:anywhere}
+.panel{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;overflow-wrap:anywhere}
+.controls,dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+label{display:block;margin-bottom:6px}input,button{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;color:#edf2f8;font:inherit;min-height:44px}
+input:not([type=checkbox]){background:#111e2d;width:100%;min-width:0}button{background:#195f96;cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}
+.confirm{display:flex;gap:12px;align-items:center;margin:16px 0;min-height:44px}.confirm input{width:24px;min-width:24px;min-height:24px}
+dl>div{min-width:0;background:#111e2d;border-radius:8px;padding:12px;overflow-wrap:anywhere}dt{color:#c2d1e0}dd{margin:5px 0 0}
+.warning{color:#ffd18b}[hidden]{display:none!important}
+</style></head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><div><h1>RAC University | Recibo de demanda de liderança</h1><p>Captura consultiva, explícita e limitada.</p></div><a href="/university-curriculum.html">Voltar ao currículo</a></header>
+<main id="main" tabindex="-1"><section class="panel">
+<h2>Registrar evidência de demanda sob limites declarados</h2>
+<p>A captura registra um recibo imutável dos metadados do cadastro, fila aberta e reserva de capacidade. Os limites declarados são hipóteses de planejamento, não políticas autorizadas nem disponibilidade comprovada.</p>
+<div class="controls"><div><label for="direct">Máximo declarado de subordinados (1 a 1000)</label><input id="direct" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" value="5" disabled></div>
+<div><label for="outstanding">Máximo declarado de tarefas abertas (1 a 1000)</label><input id="outstanding" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" value="10" disabled></div></div>
+<label class="confirm" for="ack"><input id="ack" type="checkbox" disabled>Autorizo esta captura explícita de evidência consultiva, sob os limites informados.</label>
+<button type="button" id="capture" disabled>Registrar recibo consultivo</button>
+<p id="notice" role="status" aria-live="polite">Verificando sessão...</p>
+<p class="warning">Não registra agente, proposta, treinamento, certificação, ativação, ordem ou autorização financeira. Uma falha após o envio pode deixar a situação não confirmada; não há repetição automática.</p>
+</section><section class="panel" id="result" hidden>
+<h2>Recibo confirmado</h2><dl>
+<div><dt>Identidade do conteúdo (SHA-256)</dt><dd id="digest"></dd></div>
+<div><dt>Registro</dt><dd id="created"></dd></div>
+<div><dt>Quantidade de líderes</dt><dd id="leaderCount"></dd></div>
+<div><dt>Tarefas abertas</dt><dd id="taskCount"></dd></div>
+<div><dt>Líderes acima dos limites declarados</dt><dd id="overloadCount"></dd></div>
+<div><dt>Limites declarados</dt><dd id="thresholds"></dd></div>
+<div><dt>Estado</dt><dd id="status"></dd></div>
+</dl><p>O identificador comprova correspondência de conteúdo, não autoria, aprovação independente ou capacidade efetiva. Apenas contagens e identificador são exibidos, sem identidades, nomes, descrições ou dados privados.</p>
+<p class="warning">Disponibilidade não verificada. Registro, treinamento, certificação, ativação e negociação não autorizados.</p></section></main>
+<script src="/university-leadership-receipt.js" defer></script></body></html>
