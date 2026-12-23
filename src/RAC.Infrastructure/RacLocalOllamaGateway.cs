@@ -63,15 +63,11 @@ public sealed class RacLocalOllamaGateway : IDisposable
     public RacLocalOllamaGateway(string endpoint, IReadOnlyDictionary<string, string> approvedModels,
         TimeSpan deadline, int contextTokens, int outputTokens)
     {
-        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
-            uri.Scheme != Uri.UriSchemeHttp || uri.Host is not ("127.0.0.1" or "[::1]") ||
-            uri.Port <= 0 || uri.AbsolutePath != "/" || !string.IsNullOrEmpty(uri.UserInfo) ||
-            !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) ||
-            (endpoint != $"http://{uri.Host}:{uri.Port}" && endpoint != $"http://{uri.Host}:{uri.Port}/"))
+        if (!ValidEndpoint(endpoint) || !Uri.TryCreate(endpoint, UriKind.Absolute, out var uri))
             throw new ArgumentException("Expected canonical HTTP numeric loopback with explicit port.", nameof(endpoint));
         ArgumentNullException.ThrowIfNull(approvedModels);
         if (approvedModels.Count is < 1 or > 16 || approvedModels.Any(p =>
-                !IsAllowedModelName(p.Key) || p.Value is null || !DigestPattern.IsMatch(p.Value)))
+                !ValidPin(p.Key,p.Value)))
             throw new ArgumentException("A bounded explicit model and digest allowlist is required.", nameof(approvedModels));
         if (deadline <= TimeSpan.Zero || deadline > TimeSpan.FromMinutes(2) ||
             contextTokens is < 256 or > 8192 || outputTokens is < 1 or > 1024 ||
@@ -100,6 +96,16 @@ public sealed class RacLocalOllamaGateway : IDisposable
             Timeout = Timeout.InfiniteTimeSpan
         };
     }
+
+    internal static bool ValidEndpoint(string? endpoint) =>
+        Uri.TryCreate(endpoint,UriKind.Absolute,out var uri)&&
+        uri.Scheme==Uri.UriSchemeHttp&&uri.Host is ("127.0.0.1" or "[::1]")&&
+        uri.Port>0&&uri.AbsolutePath=="/"&&string.IsNullOrEmpty(uri.UserInfo)&&
+        string.IsNullOrEmpty(uri.Query)&&string.IsNullOrEmpty(uri.Fragment)&&
+        (endpoint==$"http://{uri.Host}:{uri.Port}"||endpoint==$"http://{uri.Host}:{uri.Port}/");
+
+    internal static bool ValidPin(string model,string? digest)=>
+        IsAllowedModelName(model)&&digest is not null&&DigestPattern.IsMatch(digest);
 
     private static bool IsAllowedModelName(string model) =>
         model is not null && ModelName.IsMatch(model) &&

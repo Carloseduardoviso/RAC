@@ -3142,6 +3142,69 @@ namespace RAC.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RAC.Infrastructure.RacLocalModelDraftRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EndpointSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SnapshotJson")
+                        .IsRequired()
+                        .HasMaxLength(8192)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerId", "Revision")
+                        .IsUnique();
+
+                    b.ToTable("LocalModelDraftRevisions", "rac_ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_LocalModelDraftRevisions_Digests", "DATALENGTH([RequestSha256])=64 AND [RequestSha256] NOT LIKE '%[^0-9A-F]%' AND DATALENGTH([EndpointSha256])=64 AND [EndpointSha256] NOT LIKE '%[^0-9A-F]%'");
+
+                            t.HasCheckConstraint("CK_LocalModelDraftRevisions_Json", "ISJSON([SnapshotJson])=1 AND DATALENGTH([SnapshotJson]) BETWEEN 4 AND 16384");
+
+                            t.HasCheckConstraint("CK_LocalModelDraftRevisions_State", "[Revision] BETWEEN 1 AND 256 AND ([Operation]='CREATE' AND DATALENGTH([Operation])=6 OR [Operation] IN ('REPLACE','ARCHIVE') AND DATALENGTH([Operation])=7) AND DATEPART(TZOFFSET,[RecordedUtc])=0 AND [Id]<>'00000000-0000-0000-0000-000000000000' AND [OwnerId]<>'00000000-0000-0000-0000-000000000000' AND [RequestId]<>'00000000-0000-0000-0000-000000000000'");
+
+                            t.HasTrigger("TR_LocalModelDraftRevisions_AppendOnly");
+                        });
+                });
+
             modelBuilder.Entity("RAC.Infrastructure.RacAgentEventOutboxCheckpointRecord", b =>
                 {
                     b.Property<byte[]>("StreamSha256")

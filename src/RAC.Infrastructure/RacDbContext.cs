@@ -142,6 +142,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
         BrokerAccountMetadataModel.Configure(model);
         RacAgentEventOutboxCheckpointModel.Configure(model);
         RacLocalChecklistJobModel.Configure(model);
+        RacLocalModelDraftModel.Configure(model);
         RacInstrumentArchiveModel.Configure(model);
         model.Entity<RacImprovementEvidenceIntegrityRecord>(e =>
         {
