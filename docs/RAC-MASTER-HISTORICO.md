@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 343; registros extraidos: 4047.
+Documentos: 344; registros extraidos: 4051.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1248,6 +1248,13 @@ Documentos: 343; registros extraidos: 4047.
 ## [docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-WEB.md)
 
 - L1: # Etapas 08.16.06 / 16.03 — University Web: catalogos sinteticos V3/V4
+
+## [docs/ETAPA-08-16-UNIVERSITY-CATALOGO-V5-CONSUMIDOR.md](../docs/ETAPA-08-16-UNIVERSITY-CATALOGO-V5-CONSUMIDOR.md)
+
+- L1: # Etapas 08/16 — consumidor University V5 e lacunas remanescentes
+- L15: ## Inventario de lacunas — sem marcar aceite
+- L69: ### Modulos especializados sem exercicio de laboratorio neste ciclo
+- L78: ## Evidencias do consumidor
 
 ## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md)
 
