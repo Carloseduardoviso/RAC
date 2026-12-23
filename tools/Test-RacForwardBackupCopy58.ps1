@@ -182,7 +182,7 @@ function Assert-PrivateFile([string]$Path){
 }
 function Write-Sql([string]$File,[string]$Sql){
  Assert-PrivateDir
- if($File -notin @('restore.sql','upgrade.sql','checkdb.sql')){throw 'SQL file guard.'}
+ if($File -notin @('restore.sql','principal.sql','upgrade.sql','checkdb.sql')){throw 'SQL file guard.'}
  $path=Join-Path $privateDir $File
  if(Test-Path -LiteralPath $path){throw 'SQL file exists.'}
  [IO.File]::WriteAllText($path,$Sql,[Text.UTF8Encoding]::new($false))
@@ -209,7 +209,7 @@ function Classify-CopyReadyResult([int]$ExitCode,[string[]]$Lines){
 function Invoke-Sql([string]$Database,[string]$File,[string[]]$Expected){
  Assert-Container
  if($Database -cne 'master' -and $Database -cne $db){throw 'SQL database guard.'}
- if($File -notin @('restore.sql','upgrade.sql','checkdb.sql')){throw 'SQL file guard.'}
+ if($File -notin @('restore.sql','principal.sql','upgrade.sql','checkdb.sql')){throw 'SQL file guard.'}
  $cmd='export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S tcp:127.0.0.1,1433 -U sa -C -b -V 11 -r 1 -h -1 -W -l 15 -t 180 -d '+$Database+' -i /tmp/'+$File
  $result=Invoke-CopyShell $containerId $cmd -AllowFailure
  $safe=@($result.Lines|ForEach-Object{$_.Trim()}|Where-Object{$_ -cmatch '\ARAC_COPY_[A-Z0-9_]+\z'})
@@ -237,6 +237,7 @@ try{
  Stage 'PREFLIGHT_SQL_PLAN'
  Import-Module (Join-Path $PSScriptRoot 'RacForwardBackupCopySql.psm1') -Force
  $upgrade=New-RacCopyUpgradeSql -Run $run -Database $db -ForwardPath $artifact -RolePath (Join-Path $root 'deploy\sql\runtime-role.sql') -ProbePath (Join-Path $root 'src\RAC.Infrastructure\RacSqlRuntimePermissionProbe.cs')
+ $principal=New-RacCopyPrincipalMappingSql -Run $run -Database $db
  Stage 'PREFLIGHT_ORIGINAL'
  $operationalBefore=Original-Snapshot
  Stage 'ISOLATION_SETUP'
@@ -320,6 +321,9 @@ PRINT 'RAC_COPY_BASELINE_DBCC_OK';
  Write-Sql 'restore.sql' $restore
  Invoke-Sql 'master' 'restore.sql' @('RAC_COPY_RESTORED_CHECKSUM_OK','RAC_COPY_BASELINE_DBCC_OK')
  Invoke-CopyDocker @('exec','-u','0',$containerId,'rm','--',$remote)|Out-Null
+ Stage 'PRIVATE_PRINCIPAL_MAPPING'
+ Write-Sql 'principal.sql' $principal
+ Invoke-Sql 'master' 'principal.sql' @('RAC_COPY_RUNTIME_ORPHAN_MAPPED_OK')
  Stage 'TRANSACTIONAL_UPGRADE_58'
  Write-Sql 'upgrade.sql' $upgrade
  Invoke-Sql $db 'upgrade.sql' @('RAC_COPY_BASELINE_49_OK','RAC_COPY_ROLLBACK_49_ACL_COUNTS_OK','RAC_COPY_COMMIT_58_PROFILE_COUNTS_OK','RAC_COPY_UPGRADE_OK')
@@ -360,7 +364,7 @@ PRINT 'RAC_COPY_TARGET_DBCC_OK';
    if([IO.File]::ReadAllText($marker) -cne $run){throw 'Private marker mismatch.'}
    foreach($f in @(Get-ChildItem -LiteralPath $privateDir -Force)){
     if($f.Name -eq 'owner.marker'){continue}
-    if($f.Name -notin @('copy.bak.enc','copy.bak','restore.sql','upgrade.sql','checkdb.sql') -and $f.Name -cnotmatch '\Acopy\.bak\.enc\.verify\.[0-9a-f]{32}\.tmp\z'){throw 'Unexpected temp member.'}
+    if($f.Name -notin @('copy.bak.enc','copy.bak','restore.sql','principal.sql','upgrade.sql','checkdb.sql') -and $f.Name -cnotmatch '\Acopy\.bak\.enc\.verify\.[0-9a-f]{32}\.tmp\z'){throw 'Unexpected temp member.'}
     $null=Assert-PrivateFile $f.FullName
     Remove-Item -LiteralPath $f.FullName -Force
    }

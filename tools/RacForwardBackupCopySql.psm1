@@ -19,6 +19,58 @@ function Get-PinnedText([string]$Path,[string]$Hash) {
 function Assert-RacCopyTarget([string]$Run,[string]$Database) {
  if($Run -cnotmatch '\A[0-9a-f]{32}\z' -or $Database -cne "RAC_UpgradeCopy_$Run"){throw 'Expected exact GUID copy target.'}
 }
+function New-RacCopyPrincipalMappingSql {
+ [CmdletBinding()]
+ param([Parameter(Mandatory=$true)][string]$Run,[Parameter(Mandatory=$true)][string]$Database)
+ Assert-RacCopyTarget $Run $Database
+ $login="RacCopyLogin_$Run"
+ @"
+SET NOCOUNT ON; SET XACT_ABORT ON;
+IF DB_NAME()<>N'master' OR DB_ID(N'$Database')<=4 OR DB_ID(N'RAC_Isolated') IS NOT NULL
+ OR (SELECT COUNT(*) FROM sys.databases WHERE database_id>4)<>1
+ OR NOT EXISTS(SELECT 1 FROM sys.databases WHERE database_id=DB_ID(N'$Database') AND name COLLATE Latin1_General_100_BIN2=N'$Database'
+ AND state_desc=N'ONLINE' AND is_trustworthy_on=0 AND is_db_chaining_on=0 AND is_broker_enabled=0)
+ THROW 51100,'Private mapping target guard',1;
+DECLARE @sid varbinary(85),@pid int,@ownerSid varbinary(85),@dboSid varbinary(85),@loginPid int;
+SELECT @ownerSid=owner_sid FROM sys.databases WHERE database_id=DB_ID(N'$Database');
+SELECT @dboSid=sid FROM [$Database].sys.database_principals WHERE principal_id=1 AND name=N'dbo';
+IF (SELECT COUNT(*) FROM [$Database].sys.database_principals WHERE name=N'rac_api_runtime')<>1
+ THROW 51101,'Private runtime identity count guard',1;
+SELECT @sid=sid,@pid=principal_id FROM [$Database].sys.database_principals
+ WHERE name COLLATE Latin1_General_100_BIN2=N'rac_api_runtime' AND type='S' AND authentication_type_desc='INSTANCE';
+IF @sid IS NULL OR @pid IS NULL OR @pid<=4 OR DATALENGTH(@sid)<>16 OR @ownerSid IS NULL OR @dboSid IS NULL OR @sid=@ownerSid OR @sid=@dboSid
+ OR (SELECT COUNT(*) FROM [$Database].sys.database_principals WHERE sid=@sid)<>1
+ OR NOT EXISTS(SELECT 1 FROM [$Database].sys.database_role_members m JOIN [$Database].sys.database_principals r ON r.principal_id=m.role_principal_id
+ WHERE m.member_principal_id=@pid AND r.name COLLATE Latin1_General_100_BIN2=N'rac_runtime' AND r.type='R')
+ THROW 51101,'Private SQL INSTANCE runtime identity guard',1;
+IF EXISTS(SELECT 1 FROM sys.server_principals WHERE sid=@sid OR name IN(N'rac_api_runtime',N'$login')) OR SUSER_SNAME(@sid) IS NOT NULL
+ THROW 51102,'Private runtime must be orphaned without collision',1;
+SELECT principal_id,name,type,authentication_type,sid,owning_principal_id,default_schema_name INTO #MappingPrincipals FROM [$Database].sys.database_principals;
+SELECT class,major_id,minor_id,grantee_principal_id,grantor_principal_id,type,state INTO #MappingAcl FROM [$Database].sys.database_permissions;
+SELECT role_principal_id,member_principal_id INTO #MappingMembership FROM [$Database].sys.database_role_members;
+DECLARE @password nvarchar(80)=N'Rac!'+CONVERT(varchar(64),CRYPT_GEN_RANDOM(32),2)+N'a9';
+IF LEN(@password)<>70 THROW 51103,'Private login random generator guard',1;
+DECLARE @create nvarchar(max)=N'CREATE LOGIN [$login] WITH PASSWORD='+QUOTENAME(@password,'''')+N', CHECK_POLICY=ON, SID='+CONVERT(varchar(170),@sid,1);
+EXEC sys.sp_executesql @create;
+ALTER LOGIN [$login] DISABLE;
+SET @password=NULL; SET @create=NULL;
+SELECT @loginPid=principal_id FROM sys.server_principals WHERE name COLLATE Latin1_General_100_BIN2=N'$login' AND type='S' AND sid=@sid AND is_disabled=1;
+IF @loginPid IS NULL OR (SELECT COUNT(*) FROM sys.server_principals WHERE sid=@sid)<>1
+ OR EXISTS(SELECT 1 FROM sys.server_role_members WHERE member_principal_id=@loginPid)
+ OR EXISTS(SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id=@loginPid AND NOT(class=100 AND major_id=0 AND permission_name='CONNECT SQL' AND state='G'))
+ THROW 51103,'Private disabled login permission guard',1;
+IF EXISTS(SELECT * FROM #MappingPrincipals EXCEPT SELECT principal_id,name,type,authentication_type,sid,owning_principal_id,default_schema_name FROM [$Database].sys.database_principals)
+ OR EXISTS(SELECT principal_id,name,type,authentication_type,sid,owning_principal_id,default_schema_name FROM [$Database].sys.database_principals EXCEPT SELECT * FROM #MappingPrincipals)
+ OR EXISTS(SELECT * FROM #MappingAcl EXCEPT SELECT class,major_id,minor_id,grantee_principal_id,grantor_principal_id,type,state FROM [$Database].sys.database_permissions)
+ OR EXISTS(SELECT class,major_id,minor_id,grantee_principal_id,grantor_principal_id,type,state FROM [$Database].sys.database_permissions EXCEPT SELECT * FROM #MappingAcl)
+ OR EXISTS(SELECT * FROM #MappingMembership EXCEPT SELECT role_principal_id,member_principal_id FROM [$Database].sys.database_role_members)
+ OR EXISTS(SELECT role_principal_id,member_principal_id FROM [$Database].sys.database_role_members EXCEPT SELECT * FROM #MappingMembership)
+ OR NOT EXISTS(SELECT 1 FROM sys.databases WHERE database_id=DB_ID(N'$Database') AND owner_sid=@ownerSid
+ AND state_desc=N'ONLINE' AND is_trustworthy_on=0 AND is_db_chaining_on=0 AND is_broker_enabled=0)
+ THROW 51104,'Private database principal or ACL drift',1;
+PRINT 'RAC_COPY_RUNTIME_ORPHAN_MAPPED_OK';
+"@
+}
 function New-RacCopyUpgradeSql {
  [CmdletBinding()]
  param([Parameter(Mandatory=$true)][string]$Run,[Parameter(Mandatory=$true)][string]$Database,[Parameter(Mandatory=$true)][string]$ForwardPath,[Parameter(Mandatory=$true)][string]$RolePath,[Parameter(Mandatory=$true)][string]$ProbePath)
@@ -176,4 +228,4 @@ GO
  }
  $initial,(& $makeApply $true),(& $makeApply $false),"IF @@TRANCOUNT<>0 THROW 51097,'Copy transaction not closed',1;","PRINT 'RAC_COPY_UPGRADE_OK';",'GO' -join $nl
 }
-Export-ModuleMember -Function Assert-RacCopyTarget,New-RacCopyUpgradeSql
+Export-ModuleMember -Function Assert-RacCopyTarget,New-RacCopyUpgradeSql,New-RacCopyPrincipalMappingSql

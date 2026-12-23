@@ -173,4 +173,21 @@ $restoreCall=$restoreSource.IndexOf("Invoke-Sql 'master' 'restore.sql'")
 $targetCall=$restoreSource.IndexOf("Invoke-Sql "+'$db'+" 'upgrade.sql'")
 if($restoreCall -lt 0 -or $targetCall -le $restoreCall -or $restoreSql -notmatch "PRINT 'RAC_COPY_BASELINE_DBCC_OK'"){throw 'Restore safety order drift.'}
 Pass 'master safety and DBCC precede any target upgrade connection'
+$run='0123456789abcdef0123456789abcdef';$database="RAC_UpgradeCopy_$run"
+$mapping=New-RacCopyPrincipalMappingSql -Run $run -Database $database
+Reject {New-RacCopyPrincipalMappingSql -Run $run -Database 'RAC_Isolated'} 'mapping rejects operational database'
+Reject {New-RacCopyPrincipalMappingSql -Run 'unsafe' -Database 'RAC_UpgradeCopy_unsafe'} 'mapping rejects non-GUID'
+if($mapping -notmatch 'DB_NAME\(\)<>N''master''' -or $mapping -notmatch "name COLLATE Latin1_General_100_BIN2=N'$database'" -or $mapping -notmatch 'state_desc=N''ONLINE'' AND is_trustworthy_on=0' -or $mapping -notmatch 'is_db_chaining_on=0 AND is_broker_enabled=0'){throw 'Mapping identity/safety guard drift.'}
+Pass 'mapping exact master GUID target and restrictive flags'
+if($mapping -notmatch 'name COLLATE Latin1_General_100_BIN2=N''rac_api_runtime''' -or $mapping -notmatch 'type=''S'' AND authentication_type_desc=''INSTANCE''' -or $mapping -notmatch 'DATALENGTH\(@sid\)<>16' -or $mapping -notmatch 'COUNT\(\*\).*?sid=@sid\)<>1' -or $mapping -notmatch '@sid=@ownerSid' -or $mapping -notmatch '@sid=@dboSid' -or $mapping -notmatch 'rac_runtime'){throw 'Orphan type/cardinality/owner/role guard drift.'}
+Pass 'mapping missing wrong type ambiguous SID owner collision and role checks'
+if($mapping -notmatch 'sys.server_principals WHERE sid=@sid OR name' -or $mapping -notmatch 'SUSER_SNAME\(@sid\) IS NOT NULL' -or $mapping -notmatch "RacCopyLogin_$run"){throw 'Mapping pre-existing SID/name collision guard drift.'}
+Pass 'mapping rejects any existing SID or known-name collision'
+if($mapping -notmatch 'CRYPT_GEN_RANDOM\(32\)' -or $mapping -notmatch 'CHECK_POLICY=ON, SID=' -or $mapping -notmatch "ALTER LOGIN \[RacCopyLogin_$run\] DISABLE" -or $mapping -notmatch 'is_disabled=1' -or $mapping -notmatch 'sys.server_role_members' -or $mapping -notmatch "permission_name='CONNECT SQL' AND state='G'" -or $mapping -match '(?im)^\s*(GRANT|DENY|ALTER USER|ALTER AUTHORIZATION|ALTER DATABASE)\b'){throw 'Disabled least privilege mapping drift.'}
+Pass 'mapping random password same SID disabled no explicit grants or server roles'
+if($mapping -notmatch 'EXCEPT SELECT' -or ([regex]::Matches($mapping,'EXCEPT SELECT')).Count -ne 6 -or $mapping -notmatch 'RAC_COPY_RUNTIME_ORPHAN_MAPPED_OK' -or $mapping -match '(?im)^\s*SELECT\s+@sid\b(?!\s*=)|PRINT\s+@|RAISERROR'){throw 'Mapping preservation or output drift.'}
+Pass 'mapping principal/role/ACL unchanged and no SID/password output'
+$mapCall=$restoreSource.IndexOf("Invoke-Sql 'master' 'principal.sql'")
+if($mapCall -le $restoreCall -or $mapCall -ge $targetCall -or $restoreSource -notmatch "Invoke-Sql 'master' 'principal.sql' @\('RAC_COPY_RUNTIME_ORPHAN_MAPPED_OK'\)") {throw 'Mapping before target probe order drift.'}
+Pass 'mapping receipt required after restore DBCC and before target upgrade'
 Write-Output "GUARDS=$passed"
