@@ -281,6 +281,7 @@ if (lucasEnabled)
 }
 
 RAC.Api.RacAnaAdvisoryRegistration.AddRacAnaAdvisory(builder.Services,builder.Configuration);
+builder.Services.AddRacLocalModelDraftManagement(builder.Configuration);
 RAC.Api.RacLocalGatewayObservationEndpoints.AddRacLocalGatewayObservation(builder.Services,builder.Configuration);
 RAC.Api.RacResearchCustodyStatusRegistration.AddRacResearchCustodyStatus(builder.Services,builder.Configuration);
 RAC.Api.RacResearchCustodyMonitorRegistration.AddRacResearchCustodyMonitor(builder.Services,builder.Configuration);
@@ -291,6 +292,7 @@ RAC.Api.RacResearchCustodyIncidentRegistration.AddRacResearchCustodyIncidents(bu
 var app = builder.Build();
 app.UseRacSecurity();
 app.MapRacAuthentication();
+app.MapRacLocalModelDraftManagement();
 app.MapBrokerAccountMetadataEndpoints();
 app.MapRacPatrimonialSimulation();
 app.MapRacPaperCapitalReviewEndpoint();
