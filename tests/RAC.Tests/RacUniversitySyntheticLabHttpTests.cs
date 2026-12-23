@@ -257,7 +257,7 @@ public sealed class RacUniversitySyntheticLabHttpTests
         Exact(root,"memberId","planId","planStatus","version","mode","modules","simulationSha256","agentExecutionVerified",
             "trainingApproved","certificationAuthorized","activationAuthorized","tradingAuthorized");
         var plan=RacOrganizationTrainingPolicy.Create(member,role);
-        var expected=version==3?V3(plan):V4(plan);
+        var expected=version switch{3=>V3(plan),4=>V4(plan),5=>V5(plan),_=>throw new ArgumentException()};
         Assert.Equal(member,root.GetProperty("memberId").GetString());
         Assert.Equal(plan.PlanId,root.GetProperty("planId").GetString());
         Assert.Equal(plan.Status,root.GetProperty("planStatus").GetString());
@@ -292,6 +292,8 @@ public sealed class RacUniversitySyntheticLabHttpTests
         {var r=RacOrganizationTrainingExerciseV3.Run(p);return(r.EvidenceSha256,r.Modules);}
         static (string Hash,IReadOnlyList<RacOrganizationTrainingExercise.Module> Modules) V4(RacOrganizationTrainingPolicy.Plan p)
         {var r=RacOrganizationTrainingExerciseV4.Run(p);return(r.EvidenceSha256,r.Modules);}
+        static (string Hash,IReadOnlyList<RacOrganizationTrainingExercise.Module> Modules) V5(RacOrganizationTrainingPolicy.Plan p)
+        {var r=RacOrganizationTrainingExerciseV5.Run(p);return(r.EvidenceSha256,r.Modules);}
     }
 
     [Fact]
@@ -316,7 +318,7 @@ public sealed class RacUniversitySyntheticLabHttpTests
         if(!OperatingSystem.IsWindows())return;
         await using var fixture=await Fixture.CreateAsync();using var owner=await fixture.LoginAsync(RacRoles.Administrator);
         foreach(var target in new[]{CatalogPath,CatalogPath+"?memberId=rebeca",Catalog("rebeca",1),Catalog("rebeca",2),
-            Catalog("rebeca",5),Catalog("rebeca",3)+"&version=4",Catalog("rebeca",3)+"&planId=old",
+            Catalog("rebeca",6),Catalog("rebeca",3)+"&version=4",Catalog("rebeca",3)+"&planId=old",
             CatalogPath+"?version=3&memberId=rebeca",CatalogPath+"?memberId=rebeca&version=%33",
             CatalogPath+"?memberId=rebeca&version=03",CatalogPath+"?memberId=Rebeca&version=3",
             CatalogPath+"?memberId=rebeca&Version=3",Catalog("rebeca",3)+"&input=fixture",
@@ -354,5 +356,26 @@ public sealed class RacUniversitySyntheticLabHttpTests
             await Expect(owner,Catalog("ana",4),HttpStatusCode.ServiceUnavailable);
         }
         await NoWrites(fixture);
+    }
+
+    [Fact]
+    public async Task V5_catalog_owner_diagnostic_guards_without_trade_records_or_values()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        using(var anon=fixture.Client())await Expect(anon,Catalog("carlos",5),HttpStatusCode.Unauthorized);
+        using(var op=await fixture.LoginAsync(RacRoles.Operator))await Expect(op,Catalog("market-btc",5),HttpStatusCode.Forbidden);
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        var a=await AssertCatalog(owner,"carlos","RISK",5,2);
+        Assert.Equal(a,await AssertCatalog(owner,"carlos","RISK",5,2));
+        var paper=await AssertCatalog(owner,"market-btc","PAPER_TRADING",5,2);
+        foreach(var hidden in new[]{"GrossPnlBrl","RealizedNetPnlBrl","FillCount","PositionCount","PriceBrl","Quantity","TradeId"})
+            Assert.DoesNotContain(hidden,paper,StringComparison.OrdinalIgnoreCase);
+        await AssertCatalog(owner,"rebeca","RESEARCH",5,0);
+        await Expect(owner,Catalog("market-btc",5)+"&version=4",HttpStatusCode.BadRequest);
+        await Expect(owner,Catalog("unknown-fixture",5),HttpStatusCode.Forbidden);
+        await NoWrites(fixture);
+        await using(var db=fixture.Context())await db.UserSessions.Where(x=>x.UserId==fixture.OwnerId).ExecuteDeleteAsync();
+        await Expect(owner,Catalog("carlos",5),HttpStatusCode.Unauthorized);
     }
 }

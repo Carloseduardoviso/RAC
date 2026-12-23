@@ -11,12 +11,12 @@ internal static partial class RacUniversityCurriculumWebProxy
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
     private const string SyntheticLabCatalogPath="/api/admin/university/synthetic-lab-catalog";
     private static readonly Regex SyntheticLabCatalogCanonicalTarget=new(
-        @"\A/api/admin/university/synthetic-lab-catalog\?memberId=([a-z0-9][a-z0-9_-]{0,79})&version=([34])\z",
+        @"\A/api/admin/university/synthetic-lab-catalog\?memberId=([a-z0-9][a-z0-9_-]{0,79})&version=([345])\z",
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
     private static readonly string[] LabFlags=["agentExecutionVerified","trainingApproved","certificationAuthorized","activationAuthorized","tradingAuthorized"];
     private static readonly string[] LabRoles=["COORDINATION","RESEARCH","RISK","MARKET_DISCOVERY","QUANTITATIVE_RESEARCH","CAPITAL_ANALYSIS",
         "LIQUIDITY_COST_ANALYSIS","AUDIT","EXCHANGE_HEALTH","PAPER_TRADING"];
-    // V2/V3/V4 wire contracts only, never execute a policy in the proxy. Unknown
+    // V2/V3/V4/V5 wire contracts only, never execute a policy in the proxy. Unknown
     // catalog data fail closed rather than displaying arbitrary text.
     private static readonly Dictionary<string,string[]> LabCases=new(StringComparer.Ordinal)
     {
@@ -45,6 +45,15 @@ internal static partial class RacUniversityCurriculumWebProxy
         ["INDEPENDENT_REVIEW_AND_COORDINATION"]=["COORD_DECLARATION_ONLY=DECLARED_UNVERIFIED||False|False|False|False","COORD_INTERNAL_REVIEWER=SCREENING_BLOCKED|REVIEWER_NOT_INDEPENDENT|False|False|False|False","COORD_DOCUMENTATION_REQUIRED=SCREENING_BLOCKED|DOCUMENTATION_MISSING|False|False|False|False","COORD_DUPLICATE_CONSENSUS=AMBIGUOUS|False|False|False"],
         ["TASK_AND_EVIDENCE_RECONCILIATION"]=["REPORTING_COMPLETE_FIXTURE=3|0|0","EXCLUDE_FOREIGN_STALE_FUTURE_REPORTS=1|2|0","CONFLICTING_REPORTS_DETECTED=4|0|1","CORRELATION_BATCH_DEDUPLICATED=2|1|2|2|1"]
     };
+    private static readonly Dictionary<string,string[]> LabCasesV5=new(StringComparer.Ordinal)
+    {
+        ["INDEPENDENT_RISK_VETO"]=["DECLARED_VETO_REQUIRES_REVIEW=RISK_REVIEW_REQUIRED|False","MISSING_REVIEW_EVIDENCE=INCOMPLETE_REVIEW|False","CONFLICTING_REVIEW_EVIDENCE=INCOMPLETE_REVIEW|False","NO_REVIEW_EVIDENCE=INCOMPLETE_REVIEW|False"],
+        ["RISK_EVIDENCE_RECONCILIATION"]=["CORRELATED_RISK_NOTICE=RISK_REVIEW_REQUIRED|True|1|False","FOREIGN_RISK_NOTICE_EXCLUDED=INCOMPLETE_REVIEW|False|0|False","STALE_RISK_NOTICE_EXCLUDED=INCOMPLETE_REVIEW|False|0|False","FUTURE_RISK_NOTICE_EXCLUDED=INCOMPLETE_REVIEW|False|0|False"],
+        ["PAPER_SIMULATION_ONLY"]=["PAPER_PAUSED_TESTNET_DISABLED=OK||False","PAPER_LOCK_DIAGNOSTIC=CRITICAL|PAPER_RISK_LOCK|False","UNEXPECTED_TESTNET_DIAGNOSTIC=CRITICAL|TESTNET_UNEXPECTEDLY_ENABLED|False","STALE_PAPER_MONITOR=ATTENTION|PAPER_CYCLE_STALE,MONITOR_SAMPLE_STALE|False"],
+        ["VIRTUAL_LEDGER_RECONCILIATION"]=["EMPTY_LEDGER_NOT_RETURN=NO_CLOSED_TRADES|NO_REALIZED_RETURN","LEDGER_READ_CAP=INCOMPLETE_LEDGER|LEDGER_READ_LIMIT_EXCEEDED","MISSING_OPEN_ENTRY=INCONSISTENT_LEDGER|OPEN_POSITION_LEDGER_MISMATCH","POSITION_READ_CAP=INCONSISTENT_LEDGER|POSITION_LIMIT_INCONSISTENT"]
+    };
+    private static readonly HashSet<string> LabOutcomesV5=new(LabCasesV5.Values.SelectMany(x=>x).Select(x=>x[(x.IndexOf('=')+1)..])
+        .Concat(["REJECTED_ARGUMENT","REJECTED_INVALID_OPERATION","UNEXPECTED_MONETARY_RESULT"]),StringComparer.Ordinal);
     private static readonly HashSet<string> LabOutcomesV3=VersionedOutcomes(LabCasesV3);
     private static readonly HashSet<string> LabOutcomesV4=VersionedOutcomes(LabCasesV4);
     private static HashSet<string> VersionedOutcomes(Dictionary<string,string[]> entries)=>new(
@@ -53,9 +62,9 @@ internal static partial class RacUniversityCurriculumWebProxy
 
     private static bool ValidSyntheticLab(JsonElement root,string member,string version)
     {
-        if(version is not ("2" or "3" or "4"))return false;
-        var catalog=version switch{"3"=>LabCasesV3,"4"=>LabCasesV4,_=>LabCases};
-        var outcomes=version switch{"3"=>LabOutcomesV3,"4"=>LabOutcomesV4,_=>LabOutcomes};
+        if(version is not ("2" or "3" or "4" or "5"))return false;
+        var catalog=version switch{"3"=>LabCasesV3,"4"=>LabCasesV4,"5"=>LabCasesV5,_=>LabCases};
+        var outcomes=version switch{"3"=>LabOutcomesV3,"4"=>LabOutcomesV4,"5"=>LabOutcomesV5,_=>LabOutcomes};
         if(!Exact(root,["memberId","planId","planStatus","version","mode","modules","simulationSha256",..LabFlags])||
             String(root,"memberId")!=member||String(root,"version")!="RAC_TRAINING_EXERCISE_V"+version||
             String(root,"mode")!="EXERCISE_SIMULATION_ONLY"||

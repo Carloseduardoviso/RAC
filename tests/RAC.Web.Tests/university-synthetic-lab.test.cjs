@@ -102,3 +102,19 @@ test('version change aborts old V3 result; wrong version and private result reje
     const p=harness([response(owner),response(owner),response(catalogPlan('miguel')),response(owner),response(bad)]);await p.initial;await load(p,'miguel');
     p.fields.labCatalogVersion.value='4';p.fields.labCatalogVersion.events.change();await run(p);clear(p);
 });
+
+test('V5 requires manual selection, displays guard scope, rejects monetary and stale versions',async()=>{
+    const member='market-btc',d=catalogReport(member,5);
+    const h=harness([response(owner),response(owner),response(catalogPlan(member)),response(owner),response(d),response(owner),response(catalogReport(member,5))]);
+    await h.initial;await load(h,member);assert.equal(h.calls.length,3);
+    const selector=h.fields.labCatalogVersion;selector.value='5';selector.events.change();
+    assert.equal(h.calls.length,3);assert.equal(h.fields.labConsult.disabled,false);
+    await run(h);assert.equal(h.fields.labResult.hidden,false);assert.equal(h.fields.labVersion.textContent,'RAC_TRAINING_EXERCISE_V5');
+    assert.equal(h.calls.at(-1).url,route+'-catalog?memberId='+member+'&version=5');
+    assert.match(h.fields.labNotice.textContent,/conciliacao de trades/i);assert.match(h.fields.labNotice.textContent,/veto independente/i);
+    selector.value='4';selector.events.change();clear(h);assert.equal(h.calls.length,5);await run(h);clear(h);
+    const bad=catalogReport(member,5);bad.modules.at(-1).cases[0].realizedNetPnlBrl=100;
+    const p=harness([response(owner),response(owner),response(catalogPlan(member)),response(owner),response(bad)]);
+    await p.initial;await load(p,member);p.fields.labCatalogVersion.value='5';p.fields.labCatalogVersion.events.change();await run(p);clear(p);
+    const html=fs.readFileSync(path.join(root,'university-curriculum.html'),'utf8');assert.match(html,/<option value="5">/);
+});

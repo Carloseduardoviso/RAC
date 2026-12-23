@@ -45,12 +45,18 @@ test('synthetic lab proxy exact GET, owner cookie, strict bounded catalog and de
         assert.equal(r.headers['set-cookie'],undefined);assert.deepEqual(JSON.parse(r.body),report());
         assert.equal(calls.at(-1).url,target);assert.equal(calls.at(-1).method,'GET');assert.equal(calls.at(-1).headers.cookie,'RAC.Session=owner-fixture');
         assert.equal(calls.at(-1).headers.authorization,undefined);assert.equal(calls.at(-1).headers['x-owner-id'],undefined);assert.equal(calls.at(-1).body,'');
-        for(const [id,version] of [['rebeca',3],['gabriel',3],['miguel',4],['ana',4]]){
+        for(const [id,version] of [['rebeca',3],['gabriel',3],['miguel',4],['ana',4],['carlos',5],['market-btc',5]]){
             const url=route+'-catalog?memberId='+id+'&version='+version;
             r=await call(base,url);assert.equal(r.status,200,'versioned catalog unavailable');
             assert.equal(r.headers['cache-control'],'no-store');assert.deepEqual(JSON.parse(r.body),catalogReport(id,version));
             assert.equal(calls.at(-1).url,url);assert.equal(calls.at(-1).headers.cookie,'RAC.Session=owner-fixture');
         }
+        const v5Target=route+'-catalog?memberId=market-btc&version=5';
+        for(const bad of [d=>d.version='RAC_TRAINING_EXERCISE_V4',d=>d.modules.at(-1).cases[0].observed='PRICE_PRIVATE',
+            d=>d.modules.at(-1).cases[0].realizedNetPnlBrl=100,d=>d.certificationAuthorized=true]){
+            mutate=bad;r=await call(base,v5Target);assert.equal(r.status,503);assert.doesNotMatch(r.body,/PRIVATE|realized/i);
+        }mutate=null;
+        r=await call(base,v5Target.replace('=5','=6'));assert.equal(r.status,404);
         const catalogTarget=route+'-catalog?memberId=ana&version=4';
         for(const url of [catalogTarget.replace('=4','=2'),catalogTarget.replace('=4','=%34'),catalogTarget+'&version=3',
             route+'-catalog?version=4&memberId=ana',catalogTarget+'&planId=old']){
