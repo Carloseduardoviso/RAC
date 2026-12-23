@@ -27,7 +27,7 @@ public static class RacAuthentication
     private static byte[] PasswordVersion(string passwordHash) =>
         SHA256.HashData(Encoding.UTF8.GetBytes(passwordHash));
 
-    private static bool MatchesPasswordVersion(ClaimsPrincipal? principal, string passwordHash)
+    internal static bool MatchesPasswordVersion(ClaimsPrincipal? principal, string passwordHash)
     {
         var claim = principal?.FindFirstValue(PasswordVersionClaim);
         if (claim is null || claim.Length != 44)
@@ -131,6 +131,7 @@ public static class RacAuthentication
         app.UseRacUniversityBoundary();
         app.UseRacLocalModelDraftBoundary();
         app.UseRacLocalChecklistQueueDiagnosticBoundary();
+        RacAnaLocalChecklistEndpoints.UseSessionBoundary(app);
         app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();

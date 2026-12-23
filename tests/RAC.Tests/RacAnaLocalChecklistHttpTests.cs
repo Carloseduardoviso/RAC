@@ -326,10 +326,11 @@ public sealed partial class RacAnaLocalChecklistHttpTests
     private static Task<HttpResponseMessage> Post(HttpClient http, string body, string path = Path) =>
         http.PostAsync(path, new StringContent(body, Encoding.UTF8, "application/json"));
 
-    private sealed class ApiFixture(WebApplication app, NeverDbFactory database) : IAsyncDisposable
+    private sealed class ApiFixture(WebApplication app, NeverDbFactory database, SessionFixture session) : IAsyncDisposable
     {
         public WebApplication App { get; } = app;
         public NeverDbFactory Database { get; } = database;
+        public SessionFixture Session { get; } = session;
         public IConfiguration Configuration => App.Configuration;
 
         public static async Task<ApiFixture> StartAsync(string endpoint, string? enabled, string? digest = null, IReadOnlyDictionary<string,string?>? settings = null)
@@ -353,14 +354,17 @@ public sealed partial class RacAnaLocalChecklistHttpTests
             builder.Services.PostConfigure<CookieAuthenticationOptions>(RacAuthentication.Scheme,
                 options => options.Events.OnValidatePrincipal = _ => Task.CompletedTask);
             builder.Services.AddRacAnaAdvisory(builder.Configuration);
+            var session = new SessionFixture();
+            Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.RemoveAll<IRacAnaChecklistSessionVerifier>(builder.Services);
+            builder.Services.AddSingleton<IRacAnaChecklistSessionVerifier>(session);
             var app = builder.Build();
             app.UseRacSecurity();
             app.MapRacAnaAdvisories();
             await app.StartAsync();
-            return new(app, database);
+            return new(app, database, session);
         }
 
-        public HttpClient Client(string? role, string? id = null)
+        public HttpClient Client(string? role, string? id = null, Action<List<Claim>>? editClaims = null)
         {
             var client = new HttpClient { BaseAddress = new Uri(App.Urls.Single()) };
             client.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader, "1");
@@ -368,11 +372,15 @@ public sealed partial class RacAnaLocalChecklistHttpTests
             {
                 var options = App.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
                     .Get(RacAuthentication.Scheme);
-                var identity = new ClaimsIdentity(new[]
+                var claims = new List<Claim>
                 {
-                    new Claim(ClaimTypes.NameIdentifier, id ?? FixtureOwner.ToString("D")),
-                    new Claim(ClaimTypes.Role, role)
-                }, RacAuthentication.Scheme);
+                    new(ClaimTypes.NameIdentifier, id ?? FixtureOwner.ToString("D")),
+                    new(ClaimTypes.Role, role), new(ClaimTypes.Name, FixtureName),
+                    new("rac:session-id", FixtureSession.ToString("D")),
+                    new("rac:password-version", FixturePasswordVersion)
+                };
+                editClaims?.Invoke(claims);
+                var identity = new ClaimsIdentity(claims, RacAuthentication.Scheme);
                 var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), RacAuthentication.Scheme);
                 client.DefaultRequestHeaders.TryAddWithoutValidation("Cookie",
                     options.Cookie.Name + "=" + options.TicketDataFormat.Protect(ticket));
@@ -408,6 +416,9 @@ public sealed partial class RacAnaLocalChecklistHttpTests
         public bool HasSecondModel { get; set; }
         public string? LastGeneratedModel { get; private set; }
         public bool HoldTags { get; set; }
+        public bool HoldGenerate { get; set; }
+        public TaskCompletionSource GenerateReceived { get; }=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource ReleaseGenerate { get; }=new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource TagReceived { get; }=new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource ReleaseTags { get; }=new(TaskCreationOptions.RunContinuationsAsynchronously);
         public bool ReplyWithUnsafeField { get; set; }
@@ -435,6 +446,8 @@ public sealed partial class RacAnaLocalChecklistHttpTests
             {
                 Interlocked.Increment(ref fixture.requests);
                 Interlocked.Increment(ref fixture.generates);
+                fixture.GenerateReceived.TrySetResult();
+                if(fixture.HoldGenerate)await fixture.ReleaseGenerate.Task.WaitAsync(request.HttpContext.RequestAborted);
                 using var doc = await JsonDocument.ParseAsync(request.Body);
                 var prompt = doc.RootElement.GetProperty("prompt").GetString()!;
                 fixture.LastGeneratedModel=doc.RootElement.GetProperty("model").GetString();

@@ -2,6 +2,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using RAC.Api.Security;
 using RAC.Application;
 using RAC.Domain;
@@ -10,7 +12,7 @@ using RAC.Infrastructure;
 namespace RAC.Api;
 
 /// <summary>Owner-only synthetic rehearsal of the local Ana checklist adapter.
-/// Deliberately no SQL, worker, real message reader, arbitrary prompt or financial operation.
+/// Only read-only owner session verification; no worker, real message reader, arbitrary prompt or financial operation.
 /// </summary>
 internal static class RacAnaLocalChecklistEndpoints
 {
@@ -30,6 +32,7 @@ internal static class RacAnaLocalChecklistEndpoints
     };
 
     private sealed record Request(string Mode, string Scenario);
+    private sealed class SessionBoundaryMetadata { }
 
     internal static bool Enabled(IConfiguration config) =>
         string.Equals(config[Prefix + "Enabled"], "true", StringComparison.OrdinalIgnoreCase);
@@ -43,24 +46,53 @@ internal static class RacAnaLocalChecklistEndpoints
         var registry = RacLocalChecklistModelRegistry.Read(configuration);
         if (registry is null) return;
         services.TryAddSingleton(_ => new Runtime(endpoint, registry));
+        services.TryAddScoped<IRacAnaChecklistSessionVerifier,RacAnaChecklistSessionVerifier>();
     }
 
     internal static void MapRacAnaLocalChecklist(IEndpointRouteBuilder app)
     {
-        app.MapPost(Path, RehearseAsync).RequireAuthorization("RacWalletOwner");
-        app.MapGet(ReadinessPath, ReadinessAsync).RequireAuthorization("RacWalletOwner");
-        app.MapGet(RegistryPath, RegistryView).RequireAuthorization("RacWalletOwner");
+        app.MapPost(Path, RehearseAsync).WithMetadata(new SessionBoundaryMetadata()).RequireAuthorization("RacWalletOwner");
+        app.MapGet(ReadinessPath, ReadinessAsync).WithMetadata(new SessionBoundaryMetadata()).RequireAuthorization("RacWalletOwner");
+        app.MapGet(RegistryPath, RegistryView).WithMetadata(new SessionBoundaryMetadata()).RequireAuthorization("RacWalletOwner");
     }
 
-    private static bool IsExactOwner(HttpContext http)
+    private static bool IsExactOwner(HttpContext http)=>RacAnaChecklistSessionVerifier.ExactOwner(http.User) is not null;
+
+    private static bool SessionUnavailable(Exception ex)=>ex is SqlException or TimeoutException or InvalidOperationException or DbUpdateException or OperationCanceledException;
+
+    internal static void UseSessionBoundary(IApplicationBuilder app)
     {
-        var identities=http.User.Identities.Where(i=>i.IsAuthenticated &&
-            i.AuthenticationType==RacAuthentication.Scheme).ToArray();
-        if(identities.Length!=1)return false;
-        var ids=identities[0].FindAll(ClaimTypes.NameIdentifier).ToArray();
-        var roles=identities[0].FindAll(ClaimTypes.Role).ToArray();
-        return ids.Length==1&&Guid.TryParseExact(ids[0].Value,"D",out var owner)&&owner!=Guid.Empty&&
-            roles.Length==1&&roles[0].Value==RacRoles.Administrator;
+        app.Use(async (context,next)=>
+        {
+            if(context.GetEndpoint()?.Metadata.GetMetadata<SessionBoundaryMetadata>() is null){await next(context);return;}
+            context.Response.Headers.CacheControl="no-store";
+            context.Response.OnStarting(()=>{context.Response.Headers.CacheControl="no-store";return Task.CompletedTask;});
+            try{await next(context);}
+            catch(Exception ex) when(SessionUnavailable(ex)&&!context.Response.HasStarted&&!context.RequestAborted.IsCancellationRequested)
+            {
+                context.Response.Clear();context.Response.StatusCode=StatusCodes.Status503ServiceUnavailable;
+                context.Response.Headers.CacheControl="no-store";
+            }
+        });
+    }
+
+    private static async Task<IResult?> SessionFenceAsync(HttpContext http,CancellationToken ct)
+    {
+        if(!IsExactOwner(http))return Results.Unauthorized();
+        using var budget=CancellationTokenSource.CreateLinkedTokenSource(ct);
+        budget.CancelAfter(TimeSpan.FromSeconds(5));
+        try
+        {
+            var verifier=http.RequestServices.GetService<IRacAnaChecklistSessionVerifier>();
+            if(verifier is null)return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+            var current=await verifier.IsCurrentAsync(http.User,budget.Token);
+            budget.Token.ThrowIfCancellationRequested();
+            return current?null:Results.Unauthorized();
+        }
+        catch(Exception ex) when(SessionUnavailable(ex)&&!ct.IsCancellationRequested)
+        {
+            return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
     }
 
     private static Runtime? ResolveRuntime(HttpContext http,IConfiguration configuration)
@@ -77,7 +109,7 @@ internal static class RacAnaLocalChecklistEndpoints
 
     // Consultative declaration only. The runtime constructor validates the exact
     // endpoint and selected pin but the registry view performs no local network I/O.
-    private static IResult RegistryView(HttpContext http,IConfiguration configuration)
+    private static async Task<IResult> RegistryView(HttpContext http,IConfiguration configuration,CancellationToken ct)
     {
         http.Response.Headers.CacheControl="no-store";
         if(!IsExactOwner(http))return Results.Unauthorized();
@@ -92,6 +124,7 @@ internal static class RacAnaLocalChecklistEndpoints
         var runtime=ResolveRuntime(http,configuration);
         if(runtime is null)return Unavailable();
         var projection=runtime.RegistryProjection();
+        if(await SessionFenceAsync(http,ct) is { } denied)return denied;
         if(!IsExactOwner(http))return Results.Unauthorized();
         if(reload.HasChanged||!runtime.Matches(configuration))return Unavailable();
         return Results.Json(projection);
@@ -114,11 +147,10 @@ internal static class RacAnaLocalChecklistEndpoints
         var reload=configuration.GetReloadToken();
         var runtime=ResolveRuntime(http,configuration);
         if(runtime is null)return ReadinessUnavailable();
+        if(await SessionFenceAsync(http,ct) is { } denied)return denied;
+        if(reload.HasChanged||!runtime.Matches(configuration))return ReadinessUnavailable();
         var result=await runtime.ProbeAsync(ct);
-        // Authentication/session validation occurs at request ingress via RacSession.
-        // Recheck the exact captured principal and current configuration before exposing
-        // a positive metadata result; do not make a second independent session decision.
-        if(!IsExactOwner(http))return Results.Unauthorized();
+        if(await SessionFenceAsync(http,ct) is { } revoked)return revoked;
         if(reload.HasChanged||!runtime.Matches(configuration))return ReadinessUnavailable();
         var code=result.Status switch
         {
@@ -175,8 +207,10 @@ internal static class RacAnaLocalChecklistEndpoints
         var reload=configuration.GetReloadToken();
         var runtime=ResolveRuntime(http,configuration);
         if(runtime is null)return Unavailable();
+        if(await SessionFenceAsync(http,ct) is { } denied)return denied;
+        if(reload.HasChanged||!runtime.Matches(configuration))return Unavailable();
         var result = await runtime.RunAsync(request.Scenario, ct);
-        if(!IsExactOwner(http))return Results.Unauthorized();
+        if(await SessionFenceAsync(http,ct) is { } revoked)return revoked;
         if(reload.HasChanged||!runtime.Matches(configuration))return Unavailable();
         var statusCode = result.Status switch
         {
