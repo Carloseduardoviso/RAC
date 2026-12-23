@@ -4,7 +4,8 @@ namespace RAC.Infrastructure;
 internal enum CvmEvidenceFailureReason
 {
     Unknown=0, HeaderSchema, CsvSyntax, Identity, Duplicate, Date, Status, Limit,
-    UnsupportedEncoding, HttpStatus, HttpMetadata, Freshness, Transport, Deadline, Projection
+    UnsupportedEncoding, HttpStatus, HttpMetadata, Freshness, Transport, Deadline, Projection,
+    DuplicateExact, DuplicateIdentity, DuplicateCode, DuplicateCrossKey, DuplicatePairConflict
 }
 
 internal sealed class CvmEvidenceFormatException(CvmEvidenceFailureReason reason)

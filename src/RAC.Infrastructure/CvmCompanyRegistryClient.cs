@@ -156,19 +156,59 @@ internal sealed class CvmCompanyRegistryClient : IDisposable
             if(codeText.Length is <1 or >7||codeText.Any(c=>c is <'0' or >'9')||
                 !int.TryParse(codeText,NumberStyles.None,CultureInfo.InvariantCulture,out var code)||code<=0)
                 throw Invalid(CvmEvidenceFailureReason.Identity);
-            if(!seenCnpj.Add(cnpj)||!seenCode.Add(code))throw Invalid(CvmEvidenceFailureReason.Duplicate);
-            var status=row[indexes[2]]!;
-            if(status.Length is <1 or >40||status!=status.Trim()||
-                status.Any(c=>!(char.IsLetterOrDigit(c)||c is ' ' or '-' or '/' or '(' or ')' or '.')))
-                throw Invalid(CvmEvidenceFailureReason.Status);
-            var registered=Date(row[indexes[3]]!,artifactDate);
-            var started=Date(row[indexes[4]]!,artifactDate);
-            var cancelled=Date(row[indexes[5]]!,artifactDate);
-            if(started<registered||cancelled<registered)throw Invalid(CvmEvidenceFailureReason.Date);
-            rows.Add(new(cnpj,code,status,registered,started,cancelled));
+            var repeatedCnpj=seenCnpj.Contains(cnpj);
+            var repeatedCode=seenCode.Contains(code);
+            if(repeatedCnpj||repeatedCode)
+            {
+                // Preserve total rejection. Classify only already parsed six-field
+                // evidence and the bounded existing rows, without retaining a duplicate.
+                var reason=ClassifyDuplicate(repeatedCnpj,repeatedCode,rows,row,indexes,cnpj,code,artifactDate);
+                ct.ThrowIfCancellationRequested();
+                throw Invalid(reason);
+            }
+            seenCnpj.Add(cnpj);
+            seenCode.Add(code);
+            rows.Add(ReadEntry(row,indexes,cnpj,code,artifactDate));
         }
         if(rows.Count==0)throw Invalid(CvmEvidenceFailureReason.CsvSyntax);
         return Array.AsReadOnly(rows.OrderBy(x=>x.Cnpj,StringComparer.Ordinal).ToArray());
+    }
+
+    private static CvmEvidenceFailureReason ClassifyDuplicate(bool repeatedCnpj,bool repeatedCode,
+        IReadOnlyList<CvmCompanyRegistryEntry> rows,List<string?> row,int[] indexes,string cnpj,int code,DateOnly artifactDate)
+    {
+        if(!repeatedCode)return CvmEvidenceFailureReason.DuplicateIdentity;
+        if(!repeatedCnpj)return CvmEvidenceFailureReason.DuplicateCode;
+        // At most one scan of the bounded existing list, because the caller
+        // always rejects the entire artifact immediately after this diagnostic.
+        var previous=rows.FirstOrDefault(item=>item.Cnpj==cnpj&&item.CvmCode==code);
+        if(previous is null)return CvmEvidenceFailureReason.DuplicateCrossKey;
+        try
+        {
+            var current=ReadEntry(row,indexes,cnpj,code,artifactDate);
+            // Semantic equality of the six retained fields only, not byte equality
+            // of the full source row or discarded contact fields.
+            return previous==current?CvmEvidenceFailureReason.DuplicateExact:CvmEvidenceFailureReason.DuplicatePairConflict;
+        }
+        catch(CvmEvidenceFormatException)
+        {
+            // Malformed repeated metadata cannot prove equality or conflict.
+            // Keep the original duplicate rejection precedence and generic code.
+            return CvmEvidenceFailureReason.Duplicate;
+        }
+    }
+
+    private static CvmCompanyRegistryEntry ReadEntry(List<string?> row,int[] indexes,string cnpj,int code,DateOnly artifactDate)
+    {
+        var status=row[indexes[2]]!;
+        if(status.Length is <1 or >40||status!=status.Trim()||
+            status.Any(c=>!(char.IsLetterOrDigit(c)||c is ' ' or '-' or '/' or '(' or ')' or '.')))
+            throw Invalid(CvmEvidenceFailureReason.Status);
+        var registered=Date(row[indexes[3]]!,artifactDate);
+        var started=Date(row[indexes[4]]!,artifactDate);
+        var cancelled=Date(row[indexes[5]]!,artifactDate);
+        if(started<registered||cancelled<registered)throw Invalid(CvmEvidenceFailureReason.Date);
+        return new(cnpj,code,status,registered,started,cancelled);
     }
 
     // Strict semicolon CSV, Latin-1 per reviewed fixture. Quoted delimiters,

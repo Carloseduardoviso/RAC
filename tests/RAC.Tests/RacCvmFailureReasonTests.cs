@@ -39,7 +39,7 @@ public sealed class RacCvmFailureReasonTests
     [InlineData("CNPJ_CIA;CD_CVM;SIT;DT_REG;DT_INI_SIT;DT_CANCEL;UNKNOWN",Valid,nameof(CvmEvidenceFailureReason.HeaderSchema))]
     [InlineData(Header,"12.345.678/0001-95;12345;ATIVO;2018-01-01;2018-01-01;;\"orphan",nameof(CvmEvidenceFailureReason.CsvSyntax))]
     [InlineData(Header,"12.345.678/0001-96;12345;ATIVO;2018-01-01;2018-01-01;;SYNTHETIC_PRIVATE_FIELD",nameof(CvmEvidenceFailureReason.Identity))]
-    [InlineData(Header,"12.345.678/0001-95;12345;ATIVO;2018-01-01;2018-01-01;;x\r\n"+Valid,nameof(CvmEvidenceFailureReason.Duplicate))]
+    [InlineData(Header,"12.345.678/0001-95;12345;ATIVO;2018-01-01;2018-01-01;;x\r\n"+Valid,"DuplicateExact")]
     [InlineData(Header,"12.345.678/0001-95;12345;ATIVO;2026-02-30;2018-01-01;;SYNTHETIC_PRIVATE_FIELD",nameof(CvmEvidenceFailureReason.Date))]
     [InlineData(Header,"12.345.678/0001-95;12345;<>SYNTHETIC_PRIVATE_FIELD;2018-01-01;2018-01-01;;x",nameof(CvmEvidenceFailureReason.Status))]
     public async Task Format_failure_classifies_rule_without_identifying_row_or_value(string header,string row,
@@ -54,6 +54,57 @@ public sealed class RacCvmFailureReasonTests
         Assert.Null(ex.InnerException);
         Assert.Empty(ex.Data);
         Assert.Equal(1,handler.Calls);
+    }
+
+    [Theory]
+    [InlineData("exact","DuplicateExact")]
+    [InlineData("normalized-exact","DuplicateExact")]
+    [InlineData("identity","DuplicateIdentity")]
+    [InlineData("code","DuplicateCode")]
+    [InlineData("cross-key","DuplicateCrossKey")]
+    [InlineData("pair-status","DuplicatePairConflict")]
+    [InlineData("pair-date","DuplicatePairConflict")]
+    [InlineData("pair-invalid-status","Duplicate")]
+    [InlineData("pair-invalid-date","Duplicate")]
+    [InlineData("invalid-identity-before-duplicate","Identity")]
+    public async Task Duplicate_subtype_is_bounded_semantic_and_never_returns_partial_snapshot(string scenario,string reason)
+    {
+        const string second="98.765.432/0001-98;12346;ATIVO;2018-01-01;2018-01-01;;SYNTHETIC_PRIVATE_FIELD";
+        var repeat=scenario switch
+        {
+            "exact"=>Valid.Replace("SYNTHETIC_PRIVATE_FIELD","DIFFERENT_IGNORED_CONTACT"),
+            "normalized-exact"=>Valid.Replace("12.345.678/0001-95","12345678000195").Replace(";12345;",";0012345;"),
+            "identity"=>Valid.Replace(";12345;",";12346;"),
+            "code"=>second.Replace(";12346;",";12345;"),
+            "cross-key"=>second+"\r\n"+Valid.Replace(";12345;",";12346;"),
+            "pair-status"=>Valid.Replace("ATIVO","CANCELADO"),
+            "pair-date"=>Valid.Replace("2018-01-01","2019-01-01"),
+            "pair-invalid-status"=>Valid.Replace("ATIVO","<>SYNTHETIC_PRIVATE_FIELD"),
+            "pair-invalid-date"=>Valid.Replace("2018-01-01","2026-02-30"),
+            _=>Valid.Replace(";12345;",";0;")
+        };
+        var handler=Handler(Response(Header+"\r\n"+Valid+"\r\n"+repeat+"\r\n"));
+        using var client = new CvmCompanyRegistryClient(handler,new Clock());
+        var evidence=await RacCvmLiveSmoke.RunAsync(RacCvmLiveSmoke.Consent,client.ReadAsync,CancellationToken.None);
+        Assert.Equal(1,handler.Calls);
+        Assert.Equal("REJECTED",evidence.Result);
+        Assert.Equal(reason,evidence.FailureReason);
+        Assert.Null(evidence.Total);
+        Assert.Null(evidence.Active);
+        Assert.Null(evidence.Cancelled);
+        Assert.Null(evidence.Other);
+        Assert.Null(evidence.SourceEvidenceSha256);
+        Assert.Null(evidence.ArtifactLastModifiedUtc);
+        Assert.Null(evidence.AvailableUtc);
+        Assert.False(evidence.ListingVerified);
+        Assert.False(evidence.TradingAuthorized);
+        var report=JsonSerializer.Serialize(evidence);
+        Assert.DoesNotContain("SYNTHETIC_PRIVATE_FIELD",report);
+        Assert.DoesNotContain("DIFFERENT_IGNORED_CONTACT",report);
+        Assert.DoesNotContain("12.345.678/0001-95",report);
+        Assert.DoesNotContain("12345678000195",report);
+        Assert.DoesNotContain("98765432000198",report);
+        Assert.DoesNotContain("12345",report);
     }
 
     [Fact]
