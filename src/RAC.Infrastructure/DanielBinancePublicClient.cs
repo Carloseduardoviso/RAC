@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using RAC.Application;
 namespace RAC.Infrastructure;
 
@@ -18,8 +19,27 @@ public sealed class DanielBinancePublicClient(HttpClient http)
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(30));
             var info=await GetAsync("exchangeInfo",timeout.Token);
-            var tickers=await GetAsync("ticker/24hr",timeout.Token);
-            return DanielBinanceMarketParser.ParseCoverage(info,tickers,DateTimeOffset.UtcNow);
+            var tickerStarted=Stopwatch.GetTimestamp();
+            TimeSpan? tickerDuration=null;
+            try
+            {
+                var tickers=await GetAsync("ticker/24hr",timeout.Token);
+                // Freeze the existing receive-time boundary before any listener
+                // callback; duration covers the existing GET and decoding only.
+                var receivedUtc=DateTimeOffset.UtcNow;
+                tickerDuration=Stopwatch.GetElapsedTime(tickerStarted);
+                var ages=new DanielTimestampAgeCounts();
+                var coverage=DanielBinanceMarketParser.ParseCoverage(info,tickers,receivedUtc,ages);
+                // No partial age counts from a malformed/incomplete parse.
+                try { DanielMarketCoverageMetrics.RecordAges(ages); } catch { }
+                return coverage;
+            }
+            finally
+            {
+                // Observation only. Neither a failing listener nor transport
+                // failure must alter the existing control flow, gate or retry policy.
+                try { DanielMarketCoverageMetrics.RecordTickerDuration(tickerDuration ?? Stopwatch.GetElapsedTime(tickerStarted),tickerDuration.HasValue); } catch { }
+            }
         }
         finally { gate.Release(); }
     }

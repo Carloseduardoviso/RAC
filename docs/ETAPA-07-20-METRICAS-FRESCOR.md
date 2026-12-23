@@ -1,0 +1,22 @@
+# Etapa 07.20 - metricas agregadas de frescor (apoio ao monitoramento 03)
+
+Data 2026-12-23. Base 30753a8. Nenhuma alteracao de fonte, criterio, configuracao ou ambiente operacional.
+
+## Lacuna e desenho
+
+- Janela de 24 coletas naturais iniciadas 22/12 15:00 UTC ate 23/12 14:00 UTC: 12.554/12.942 observacoes na particao aceita (incluindo uma historica expirada), 388 rejeicoes STALE_OR_FUTURE_DATA em 97 mercados, zero ausentes; nenhum parecer vinculado. A causa dominante de insuficiencia de frescor permanece; rejeitados nao persistem timestamp nem tempo de transporte, logo nao ha prova individual de atraso da fonte, relogio, cache intermediario ou transferencia.
+- Reutilizar a infraestrutura BCL Meter local, sem coletor/exporter/armazenamento/configuracao. Instrumento Histogram<double> rac.daniel.ticker.duration em ms, medicao Stopwatch monotonicamente desde o pedido ticker/24hr incluindo espera compartilhada, transporte e buffer/decodificacao; nao mistura exchangeInfo, parser ou SQL. Tag outcome completed/failed literal. Conclusao da transferencia nao equivale a aceitacao dos dados.
+- Contar timestamps da fonte efetivamente avaliados no parser (apos universo e faixa de preco existente, antes do guard de idade), bucket future, 0_30s, 30_60s, 60_90s, 90_120s, 120_300s, 300_900s, over_900s. Uma soma por bucket nao vazio somente se parser conclui a cobertura, incluindo timestamps validos depois rejeitados por outros campos; nao denominar cotacoes aceitas nem afirmar autenticidade. Sem timestamp absoluto, indicacao de ativo, corpo, credencial ou header.
+- Capturar instante de recebimento e duracao antes de callbacks de metricas. Nenhum pedido adicional, retry, cache, mudanca em timeout, 120 s, regras de parsing, cooldown ou universo. Parser publico continua sem emissao direta; cliente real emite apos parse completo. Excecoes dos listeners nao mudam comportamento.
+- TDD fake HTTP: duas requisicoes originais, tags finitas, idades agregadas, cobertura intacta, falha ticker sem retry, falha exchangeInfo sem metrica ticker, resposta duplicada sem idades parciais, listener que lanca excecao. Sem chamadas externas, novo coletor ou deploy. Sem homologacao integral 04/07.
+
+## Evidencia executada e revisao
+
+- RED PID18124, CPU1/13%, RAM10,33 GiB, sete nodes ociosos verificados, zero heavy no preflight; restore exclusivamente cache NuGet local exit0. Release 5 testes, 4 falhas esperadas por ausencia dos instrumentos e 1 aprovado (nenhuma tentativa ticker nao deve emitir), exit1, 4,8549 s. Log stage07-freshness-metrics-red-20261223.log.
+- GREEN PID16348, CPU8/7%, RAM9,66 GiB, sete nodes ociosos e um outro slot heavy; Release -m:2, serial, 74/74 aprovados (5 novos +69 regressoes da cobertura e vinculo Daniel/Gabriel/Rebeca), zero falhas/ignorados, exit0, 34,6740 s suite. Log stage07-freshness-metrics-green-20261223.log. Dois avisos preexistentes University CS8620/Archive xUnit2031, nenhum novo. LivePublicDiscoveryHomologation explicitamente excluido, opt-in 0; HTTP fake e LocalDB GUID descartavel nos testes da regressao.
+- Fixture mediu exatamente os dois GETs existentes, histograma unico, oito buckets agregados para nove timestamps validamente avaliados; idade invalida e ticker fora do universo nao contados; cinco rejeicoes stale/future preservadas. Rejeicao de ticker sem retry, exchangeInfo sem metrica ticker, resposta duplicada sem metrica de idade parcial, listener com excecao preserva resultado/flags/requisicoes.
+- Revisao diff: guard original de 120 s intacto, sem mudanca de endpoint, cooldown, timeout, parser publico ou particao persistida. Captura receivedUtc antes de callback, intervalo monotonicamente medido e congelado antes do parsing; instrumentacao e apenas tentativa/diagnostico. Buckets usam limites superiores inclusivos; futuro <0, stale >120 s. Tags somente outcome (completed/failed) e bucket listado; nenhuma informacao identificadora. Nenhuma chamada externa real, instalacao, novo coletor, registro SQL, ligacao OpenTelemetry, deploy ou operacao financeira.
+
+## Entrega e limites
+
+Evidencia complementar da etapa 07.20 e observabilidade da etapa 03 (ver [hardening cobertura](ETAPA-07-20-HARDENING-COBERTURA.md) e [encerramento tecnico 03](ETAPA-03-ENCERRAMENTO.md)). Instrumentacao local preparada e testada, nao esta ativa no runtime 30d8e9a nem foi configurado consumidor real. Nao prova correcao da fonte, SLA, cache intermediario, relogio do provedor, cobertura integral ou homologacao completa. 07 permanece 19/20, 04 15/17.

@@ -17,6 +17,9 @@ public static class DanielBinanceMarketParser
         return ParseCoverage(exchangeInfo,tickers,receivedUtc).Observations;
     }
     public static DanielMarketCoverage ParseCoverage(string exchangeInfo,string tickers,DateTimeOffset receivedUtc)
+        => ParseCoverage(exchangeInfo,tickers,receivedUtc,null);
+
+    internal static DanielMarketCoverage ParseCoverage(string exchangeInfo,string tickers,DateTimeOffset receivedUtc,DanielTimestampAgeCounts? ages)
     {
         using var info=JsonDocument.Parse(exchangeInfo);
         using var prices=JsonDocument.Parse(tickers);
@@ -41,6 +44,7 @@ public static class DanielBinanceMarketParser
             var high=Number(ticker,"highPrice");
             if(low<=0 || high<low) { rejected.Add(symbol,"INVALID_PRICE_RANGE"); continue; }
             var observed=DateTimeOffset.FromUnixTimeMilliseconds(ticker.GetProperty("closeTime").GetInt64());
+            ages?.Observe(receivedUtc-observed);
             if(observed>receivedUtc || receivedUtc-observed>TimeSpan.FromMinutes(2)) { rejected.Add(symbol,"STALE_OR_FUTURE_DATA"); continue; }
             var volume=Number(ticker,"quoteVolume");
             var bid=Number(ticker,"bidPrice");
