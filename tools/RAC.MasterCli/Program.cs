@@ -2,9 +2,18 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | grafo-projetos | comparar-grafo-projetos | validar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | grafo-projetos | comparar-grafo-projetos | consultar-indice-projetos | reconstruir-indice-projetos | validar.");
     // Strict dedicated grammar: do not let the generic CLI options parser
     // accept duplicate, reordered or arbitrary selectors for pinned metadata.
+    if(args[0] is "consultar-indice-projetos" or "reconstruir-indice-projetos")
+    {
+        var (rebuildIndex,indexCommit)=MasterProjectIndex.ParseArguments(args);
+        var indexRoot=FindRoot(AppContext.BaseDirectory);
+        var index=rebuildIndex?MasterProjectIndex.Rebuild(indexRoot,indexCommit):MasterProjectIndex.Read(indexRoot,indexCommit);
+        Console.WriteLine(JsonSerializer.Serialize(index,ImprovementRegistry.JsonOptions));
+        if(!index.GitSourceVerified)Environment.ExitCode=2;
+        return;
+    }
     if(args[0]=="comparar-grafo-projetos")
     {
         var (baseCommit,targetCommit)=MasterProjectGraphCompare.ParseArguments(args);

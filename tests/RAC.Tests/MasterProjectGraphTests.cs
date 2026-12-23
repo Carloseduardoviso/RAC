@@ -23,6 +23,7 @@ public sealed class MasterProjectGraphTests
         public Fixture()
         {
             Directory.CreateDirectory(Root);
+            File.WriteAllText(Path.Combine(Root,".gitignore"),"obj/"+Environment.NewLine);
             Git(["init","--quiet","--object-format=sha1"]);
             foreach(var project in Known)Write(project,"<Project Sdk=\"Microsoft.NET.Sdk\"/>");
             Write("RAC.slnx","<Solution>"+string.Concat(Known.Select(p=>$"<Project Path=\"{p}\"/>"))+"</Solution>");
@@ -245,5 +246,93 @@ public sealed class MasterProjectGraphTests
         var reverse=MasterProjectGraphCompare.Query(f.Root,conditional,first);
         Assert.False(reverse.ComparisonComplete);Assert.Null(reverse.BaseGraphSha256);Assert.Null(reverse.TargetGraphSha256);
         Assert.Empty(reverse.AddedEdges);Assert.Empty(reverse.RemovedEdges);Assert.Empty(reverse.AffectedProjects);
+    }
+    [Fact]
+    public void Index_rebuild_query_replay_and_change_use_pinned_source_and_no_extra_versions()
+    {
+        using var f=new Fixture();
+        var first=f.Commit();
+        var missing=MasterProjectIndex.Read(f.Root,first);
+        Assert.Equal("INDEX_UNAVAILABLE",missing.Status);Assert.Empty(missing.Edges);
+        Assert.False(Directory.Exists(Path.Combine(f.Root,"obj","rac-brain-project-index")));
+        var rebuilt=MasterProjectIndex.Rebuild(f.Root,first);
+        Assert.Equal("INDEX_VERIFIED",rebuilt.Status);Assert.True(rebuilt.Changed);
+        Assert.True(rebuilt.GitSourceVerified);Assert.Equal(3,rebuilt.Edges.Count);
+        Assert.False(rebuilt.DeploymentAuthorized);Assert.False(rebuilt.TradingAuthorized);
+        var file=Path.Combine(f.Root,"obj","rac-brain-project-index","index.json");
+        var bytes=File.ReadAllBytes(file);
+        var time=File.GetLastWriteTimeUtc(file);
+        var replay=MasterProjectIndex.Rebuild(f.Root,first);
+        Assert.False(replay.Changed);
+        Assert.Equal(bytes,File.ReadAllBytes(file));Assert.Equal(time,File.GetLastWriteTimeUtc(file));
+        f.Project(Api,"""<ProjectReference Include="../RAC.Domain/RAC.Domain.csproj"/>""");
+        var read=MasterProjectIndex.Read(f.Root,first);
+        Assert.Equal("INDEX_VERIFIED",read.Status);Assert.False(read.Changed);
+        Assert.Equal(rebuilt.GraphSha256,read.GraphSha256);
+        var second=f.Commit();
+        // Git fixture must not stage the cache.
+        var update=MasterProjectIndex.Rebuild(f.Root,second);
+        Assert.True(update.Changed);Assert.NotEqual(rebuilt.GraphSha256,update.GraphSha256);
+        Assert.Contains(update.Edges,e=>e.Source==Api&&e.Target==Domain);
+        Assert.Equal("INDEX_UNAVAILABLE",MasterProjectIndex.Read(f.Root,first).Status);
+        Assert.Equal("INDEX_VERIFIED",MasterProjectIndex.Read(f.Root,second).Status);
+        Assert.Single(Directory.GetFiles(Path.GetDirectoryName(file)!,"*.json"));
+    }
+
+    [Fact]
+    public void Index_tampering_even_with_plausible_digest_requires_explicit_recovery_and_failed_rebuild_preserves_bytes()
+    {
+        using var f=new Fixture();var first=f.Commit();
+        MasterProjectIndex.Rebuild(f.Root,first);
+        var file=Path.Combine(f.Root,"obj","rac-brain-project-index","index.json");
+        var intact=File.ReadAllBytes(file);
+        var forged=System.Text.Encoding.UTF8.GetString(intact)
+            .Replace("RAC.Infrastructure/RAC.Infrastructure.csproj","RAC.Domain/RAC.Domain.csproj",StringComparison.Ordinal);
+        Assert.NotEqual(System.Text.Encoding.UTF8.GetString(intact),forged);
+        File.WriteAllText(file,forged);
+        var invalid=MasterProjectIndex.Read(f.Root,first);
+        Assert.Equal("INDEX_UNAVAILABLE",invalid.Status);Assert.Empty(invalid.Edges);Assert.Null(invalid.GraphSha256);
+        Assert.Equal(forged,File.ReadAllText(file));
+        Assert.Equal("INDEX_UNAVAILABLE",MasterProjectIndex.Rebuild(f.Root,new string('0',40)).Status);
+        Assert.Equal(forged,File.ReadAllText(file));
+        Assert.True(MasterProjectIndex.Rebuild(f.Root,first).Changed);
+        Assert.Equal(intact,File.ReadAllBytes(file));
+        File.WriteAllText(file,new string('X',300_000));
+        Assert.Empty(MasterProjectIndex.Read(f.Root,first).Edges);
+        Assert.True(MasterProjectIndex.Rebuild(f.Root,first).Changed);
+        Assert.Equal(intact,File.ReadAllBytes(file));
+    }
+
+    [Fact]
+    public async Task Index_concurrent_rebuilds_are_bounded_and_retain_one_valid_snapshot_without_mixed_output()
+    {
+        using var f=new Fixture();var first=f.Commit();
+        f.Project(Api,"""<ProjectReference Include="../RAC.Domain/RAC.Domain.csproj"/>""");
+        var second=f.Commit();
+        var results=await Task.WhenAll(Enumerable.Range(0,4).Select(i=>Task.Run(()=>
+            MasterProjectIndex.Rebuild(f.Root,i%2==0?first:second))));
+        Assert.All(results,result=>Assert.Contains(result.Status,new[]{"INDEX_VERIFIED","INDEX_UNAVAILABLE"}));
+        Assert.Contains(results,x=>x.Status=="INDEX_VERIFIED");
+        var left=MasterProjectIndex.Read(f.Root,first);
+        var right=MasterProjectIndex.Read(f.Root,second);
+        Assert.Single(new[]{left,right},x=>x.Status=="INDEX_VERIFIED");
+        Assert.Single(new[]{left,right},x=>x.Status=="INDEX_UNAVAILABLE");
+        var files=Directory.GetFiles(Path.Combine(f.Root,"obj","rac-brain-project-index"));
+        Assert.DoesNotContain(files,p=>Path.GetFileName(p).EndsWith(".tmp",StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Index_rejects_invalid_grammar_and_unsafe_destination_without_writing_or_reading_other_files()
+    {
+        using var f=new Fixture();var first=f.Commit();
+        var missing=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
+        Assert.Throws<ArgumentException>(()=>MasterProjectIndex.Rebuild(missing,"HEAD"));
+        Assert.Throws<ArgumentException>(()=>MasterProjectIndex.Command(missing,
+            ["consultar-indice-projetos","--commit",first,"--path","outside"]));
+        var dir=Path.Combine(f.Root,"obj","rac-brain-project-index");
+        Directory.CreateDirectory(dir);
+        Directory.CreateDirectory(Path.Combine(dir,"index.json"));
+        Assert.Equal("INDEX_UNAVAILABLE",MasterProjectIndex.Rebuild(f.Root,first).Status);
+        Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(dir,"index.json")));
     }
 }
