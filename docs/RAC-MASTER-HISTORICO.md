@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 425; registros extraidos: 4593.
+Documentos: 426; registros extraidos: 4603.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2785,6 +2785,19 @@ Documentos: 425; registros extraidos: 4593.
 ## [docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md](../docs/ETAPA-16-13-INVENTARIO-DEPENDENCIAS-DECLARADAS.md)
 
 - L1: # 16.13 — Inventario de declaracoes de dependencia por commit
+
+## [docs/ETAPA-16-15-16-CI-QUALITY-EVIDENCIA.md](../docs/ETAPA-16-15-16-CI-QUALITY-EVIDENCIA.md)
+
+- L1: # Etapa 16.15/16 - contrato consultivo de CI e escopo de qualidade
+- L5: ## Incremento isolado
+- L8: - Binding esperado e declarado separadamente in memory: request/proposta/digest, projeto GitLab, MR IID, pipeline ID, commit SHA-1 canonico em minusculas, digest de artefato SHA-256 maiusculo, chave Sonar e analise. Igualdade exata, valores limitados e nao nulos; IDs positivos. Nao autentica origem, artefato, conta, projeto ou identidade.
+- L9: - Recibos normalizados declarados, nao schemas/API de provedores. Ambos devem repetir o binding exatamente; pipeline e Quality Gate/seguranca/cobertura tem status explicito aprovado, analise exclusivamente MergeRequest. Pendencias, escopo geral/branch, status desconhecido, drift ou pedido stale nao recebem correspondente. Achados fixos sem refletir entrada.
+- L11: - TDD: criar testes de correspondencia, drift de todos os campos em ambos recibos, escopos diferentes, status incompletos, ausencia, stale e tokens invalidos/longos; RED antes da implementacao; GREEN + regressao preflight/transicao pura. Sem SQL, rede, credencial, branch de provedor, MR, CI, Quality Gate real, merge ou deploy. Guardas de recursos e cache-only.
+- L13: ## Limites
+- L16: ## Evidencia tecnica isolada (23/12/2026)
+- L18: - RED PID23652: restore cache-only exit0; build falhou CS0234 pela ausencia do contrato esperado; exit1, 59,91s; nenhum teste operacional.
+- L19: - GREEN PID30252: restore cache-only exit0, build Release; 38/38 testes aprovados, zero falhas/ignorados, 5,3013s testes e 33,30s processo; 22 novos casos e 16 regressivos (preflight e politica de transicao). Guardas CPU15/10%, RAM8354128/8360104KiB, HEAVY0. Cinco avisos preexistentes de outras classes; nenhum aviso novo.
+- L21: - Regressao integral da main e homologacao independente nao executadas nesta worktree; fluxo atual do leitor persistido permanece no overload original. Nao declarar 16.15/16 finalizadas.
 
 ## [docs/ETAPA-16-18-19-WAR-ROOM-TRIAGEM.md](../docs/ETAPA-16-18-19-WAR-ROOM-TRIAGEM.md)
 
