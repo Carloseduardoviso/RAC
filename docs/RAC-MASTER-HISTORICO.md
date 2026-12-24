@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 431; registros extraidos: 4631.
+Documentos: 434; registros extraidos: 4653.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2088,6 +2088,37 @@ Documentos: 431; registros extraidos: 4631.
 - L19: - Release PID19364: build aprovado, 0 avisos e 0 erros; 4/5 testes iniciais, fixture DOM corrigida para nao compartilhar objeto mutavel entre cenarios adversariais.
 - L20: - GREEN PID25296: 21/21 testes, zero falhas/ignorados, 118,83s (5 novos e 16 regressoes); somente backend loopback e DOM VM.
 - L22: - Pendente: regressao integrada, homologacao operacional independente e validacao de sessao real; nenhum modelo ativado, nenhuma consulta SQL ou alteracao operacional realizada.
+
+## [docs/ETAPA-13-04-06-ACL-RECEIPTS-PLANO.md](../docs/ETAPA-13-04-06-ACL-RECEIPTS-PLANO.md)
+
+- L1: # 13.04-06 — persistent source ACL declaration and authenticated local review receipt (test-first)
+- L5: ## Existing evidence boundary
+- L9: - RacSession cookie middleware authenticates the user and checks current username, role, password version and unexpired session. Internal store cannot authenticate a cookie or establish legal reviewer independence. It must accept only a previously authenticated principal from that boundary; revalidate role, enabled state, username, password version, exact session binding in one Serializable transaction before read/write and at commit. Synthetic fixture principals are not real credentials.
+- L11: ## Proposed isolated implementation contract
+- L15: - ReviewAsync(reviewer, Review(declarationId, memoryId, rightsEvidenceSha256, custodyEvidenceSha256, approved), ct): local authenticated submission from exactly selected reviewer; unexpired declaration/actor/session and fresh source fingerprint; matching digests only; one immutable response (approve/reject); reject stale/revoked/foreign/conflicting evidence. Reviewer role/session recheck at commit. Does not independently certify rights, reviewer independence or content authenticity.
+- L20: ## Acceptance and remaining independent evidence
+- L23: ## Isolated evidence (2026-12-23)
+- L28: - Minimal temporal revalidation at response boundary; GREEN PID19948: 42/42 (10 ACL, 32 preflight/authorization regressions), zero failed/skipped; exit 0, 55s test duration, 83.15s total; fixture count 0 after. Compilation produced only unrelated existing test warnings.
+
+## [docs/ETAPA-13-04-06-ACL-TRANSPORTE-ISOLADO.md](../docs/ETAPA-13-04-06-ACL-TRANSPORTE-ISOLADO.md)
+
+- L1: # 13.04–06 — isolated inert receipt transport
+- L6: - Registration gate starts default-off, permanently revoked upon reload or changed flag. Require gate before transaction and immediately before commit, then before response. If dispatch/commit outcome uncertain never retry automatically. Existing internal store remains authoritative for session, exact source binding, append-only validation; public minimal facade maps only fixed receipt and conflict outcomes. All six authority flags remain false. No new grants.
+- L7: - RED: real loopback ASP.NET Core cookie auth test with disposable GUID LocalDB demonstrates missing transport; store gate test ensures rollback if revoked after save before commit.
+- L8: - GREEN: implement minimal facade, gate and routes, rerun HTTP lifecycle and ACL store/preflight regressions serially. Confirm fixture cleanup and no tracked config/migration/schema modifications.
+- L11: ## Candidate evidence (2026-12-23, Porto Velho)
+- L13: - RED PID19016: cache-only restore exit 0, compile failed as expected (CS1061 three absent transport extensions, CS1501 missing commit-gate overload); exit 1.
+- L15: - Actual loopback cookie login, owner/reviewer boundaries, exact binding, private receipt projection and six false flags, CSRF, strict duplicate/unknown JSON, canonical route/query, size/content-type, manual acknowledgement, owner session revocation, observed flag revocation/non-resumption, and complete append-only inert lifecycle covered. SQL gate revoked at precommit causes rollback. Startup reload-token checks implemented; the test specifically exercised current-flag changes, not an external configuration-file reload event. Once commit begins a later revocation may leave an inert local receipt with uncertain response, not authority; never automatically retry.
+- L16: - No operational registration, grant, migration/model/config change, live source/rights access or proof, embedding, retrieval, model call or financial effect. No full-project regression rerun here; targeted regression only. Candidate requires independent code review and explicit operational adoption before use.
+
+## [docs/ETAPA-13-04-06-LOCALDB-ACL-62.md](../docs/ETAPA-13-04-06-LOCALDB-ACL-62.md)
+
+- L1: # Etapa 13.04-06 - ACL declarativa: LocalDB 62 e transporte inerte
+- L4: - Regressao completa anterior main 15e6157: 2530 testes aprovados, 16 ignorados, zero falhas, 22,4082 min. Manifesto de 61 migrations, quatro grafos de cache, sete verificadores mestre e guardas offline de upgrade aprovados.
+- L5: - Commit local 70dc711 (origem feb143c1): oito blobs identicos. 22/22 testes focados aprovados e build Release API com 0 avisos/erros.
+- L7: - Banco RAC de desenvolvimento: 62/62, EF exit0, PENDING=0 UNKNOWN=0, DBCC aprovado, contagens anteriores exatas, duas tabelas vazias e dois triggers append-only habilitados. Clone removido; backups preservados fora do Git. Sem dados de linhas exportados.
+- L8: - Commit local 7f58d17 (origem 1041a4b): seis blobs identicos. Regressao de transporte na main 25/25, zero falhas ou ignorados. Escopo de declaracao/consulta/revisao/revogacao local, CSRF, sessao/roles, gate default-off. Nenhum Program mapping, flag, grant, origem real, retrieval, embedding ou autoridade ativado.
+- L9: - Desenvolvimento e teste local nao comprovam direitos/custodia/autorizacao independente; adotacao operacional, fontes e embeddings continuam pendentes. Nenhuma migration operacional, Docker, ordem, credencial, deploy ou push executados. Ensaio de copia SQL2022 49-59 ainda aguarda Docker.
 
 ## [docs/ETAPA-13-04-06-MEMORIA-RETRIEVAL-ISOLADO.md](../docs/ETAPA-13-04-06-MEMORIA-RETRIEVAL-ISOLADO.md)
 
