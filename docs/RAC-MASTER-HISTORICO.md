@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 436; registros extraidos: 4671.
+Documentos: 436; registros extraidos: 4672.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -242,6 +242,7 @@ Documentos: 436; registros extraidos: 4671.
 - L356: - Transacao SQL (PID2880, log stage02-agentmessages-acl-20261223.log) baseline SELECT/INSERT/UPDATE/DELETE=1/1/1/1. DENY UPDATE,DELETE no objeto para rac_runtime e DENY UPDATE por cada uma das sete colunas, seguindo contrato v2 sem aplicar restante do perfil. EXECUTE AS USER Runtime revalidou 1/1/0/0 e 7/7 colunas negadas antes do COMMIT; SQL_EXIT=0. Pos-commit consulta independente 1/1/0/0, sete colunas negadas. API/SQL IDs preservados, health SIMULACAO_LOCAL flags real/Testnet false. Nenhum DML, alteracao de schema, restart ou deploy.
 - L357: - Reversibilidade: antes nao havia ACL de objeto/coluna UPDATE/DELETE para role/usuario; em caso de regressao, revisar e remover exclusivamente denies introduzidos por esta transacao mediante procedimento operacional autorizado, mantendo grants de schema originais e verificando health. Nao relaxar sem evidencia.
 - L358: - P1 pontual encerrado operacionalmente neste escopo. Nao equivale ao perfil v2 integral, ainda com 5 objetos ausentes e 9 migrations posteriores; alertas externos, sessao autenticada pos-cutover, custodia independente/host e aceite formal pendentes. Nenhuma marcacao integral de homologacao.
+- L360: ## Consolidacao de evidencias e criterios remanescentes - 2026-12-24
 
 ## [docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md](../docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md)
 

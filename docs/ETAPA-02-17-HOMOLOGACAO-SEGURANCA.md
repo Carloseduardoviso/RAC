@@ -356,3 +356,20 @@ A ausencia de copia offsite nao deve bloquear a estabilizacao do RAC em simulaca
 - Transacao SQL (PID2880, log stage02-agentmessages-acl-20261223.log) baseline SELECT/INSERT/UPDATE/DELETE=1/1/1/1. DENY UPDATE,DELETE no objeto para rac_runtime e DENY UPDATE por cada uma das sete colunas, seguindo contrato v2 sem aplicar restante do perfil. EXECUTE AS USER Runtime revalidou 1/1/0/0 e 7/7 colunas negadas antes do COMMIT; SQL_EXIT=0. Pos-commit consulta independente 1/1/0/0, sete colunas negadas. API/SQL IDs preservados, health SIMULACAO_LOCAL flags real/Testnet false. Nenhum DML, alteracao de schema, restart ou deploy.
 - Reversibilidade: antes nao havia ACL de objeto/coluna UPDATE/DELETE para role/usuario; em caso de regressao, revisar e remover exclusivamente denies introduzidos por esta transacao mediante procedimento operacional autorizado, mantendo grants de schema originais e verificando health. Nao relaxar sem evidencia.
 - P1 pontual encerrado operacionalmente neste escopo. Nao equivale ao perfil v2 integral, ainda com 5 objetos ausentes e 9 migrations posteriores; alertas externos, sessao autenticada pos-cutover, custodia independente/host e aceite formal pendentes. Nenhuma marcacao integral de homologacao.
+
+## Consolidacao de evidencias e criterios remanescentes - 2026-12-24
+
+Etapa 02.17 permanece parcial. Os registros abaixo separam alvos e escopos; nao substituem a homologacao independente.
+
+| Criterio / alvo | Estado verificavel | Evidencia e limite |
+| --- | --- | --- |
+| RAC_Isolated, seguranca local | Comprovado no escopo instalado | TLS, runtime dedicado, ACL P1 e agendador natural registrados acima; sessao apos restart confirmada pelo proprietario em [ensaio separado](ETAPA-02-17-REINICIO-API-SESSAO.md). |
+| Composicao descartavel, baseline 38 | Recuperacao tecnica aprovada | [Ensaio de composicao](ETAPA-02-17-RECUPERACAO-COMPOSICAO-ISOLADA.md): RPO sintetico 2,462979 s e RTO 85,267 s ate amostra PAPER; atividade do Worker principal nao observada, sem prova de perda total do host ou de autenticacao real. |
+| Copia natural SQL Server 2022, baseline 49 ate 59 | Aprovada | [Oito recibos, rollback, DBCC e limpeza](ETAPA-02-17-UPGRADE-COPIA-BACKUP-59-PLANO.md); banco e nove servicos originais preservados. |
+| LocalDB de desenvolvimento RAC | 62/62 migrations aplicadas | [Validacao LocalDB](ETAPA-13-04-06-LOCALDB-ACL-62.md); alvo distinto, nao equivale ao RAC_Isolated nem ao upgrade da copia SQL2022. |
+| Copia natural SQL2022, baseline 49 ate 62 | Preparada, nao executada | [Plano offline](ETAPA-02-17-UPGRADE-PERFIL-V2-62-OFFLINE.md), 68 guardas aprovadas; ensaio real aguarda autorizacao especifica. |
+| Recuperacao em host independente e custodia | Nao comprovadas | Copia offsite deferida para simulacao local em 22/12; ferramentas existentes Copy-RacBackupOffsite.ps1, Export-RacBackupRecovery.ps1 e Restore-RacBackupRecovery.ps1 conferidas em main, blobs iguais aos commits 713a539/32a99a9. Nenhum destino independente consultado, configurado ou usado. |
+| Alerta externo | Nao comprovado | [Entrega sintetica interna](ETAPA-02-17-ENTREGA-ALERTA-SINTETICA.md) firing/resolved aprovada, sem destinatario externo real. |
+| Upgrade operacional atual e aceite | Pendentes | Exigem aprovacao especifica, perfil e esquema compativeis, backup/rollback e verificacao autenticada do ambiente alvo; aceite humano formal nao registrado. |
+
+Nao confundir a medicao de checkpoint sintetico ou restauracao SQL com RPO/RTO integral de incidente. Para encerramento integral, registrar recuperacao independente quando aplicavel, autenticacao API/Web e Worker principal em escopo nao financeiro, recibo de alerta no destinatario aprovado e aceite formal. Nenhuma ordem real ou Testnet autorizada.
