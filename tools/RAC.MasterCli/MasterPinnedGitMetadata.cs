@@ -46,6 +46,31 @@ internal sealed class MasterPinnedGitMetadata
         {throw Unavailable();}
     }
 
+    // Names and Git tree object IDs only. No migration blobs, SQL or EF are
+    // read/executed. Full tree metadata catches case aliases at any parent.
+    internal IReadOnlyDictionary<string,string> ReadMigrationTree(string commit)
+    {
+        const string directory="src/RAC.Infrastructure/Migrations";
+        var paths=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        var raw=Text(Run(["ls-tree","--full-tree","-r","-z",commit],MaximumTreeBytes));
+        if(raw.Length==0||raw[^1]!='\0')throw Unavailable();
+        var entries=raw.Split('\0');
+        if(entries.Length-1>MaximumEntries)throw Unavailable();
+        foreach(var entry in entries.SkipLast(1))
+        {
+            var separator=entry.IndexOf('\t');
+            if(separator<=0)throw Unavailable();
+            var path=entry[(separator+1)..];
+            if(!path.StartsWith(directory+"/",StringComparison.OrdinalIgnoreCase)&&
+                !string.Equals(path,directory,StringComparison.OrdinalIgnoreCase))continue;
+            var header=entry[..separator].Split(' ');
+            if(!path.StartsWith(directory+"/",StringComparison.Ordinal)||
+                header.Length!=3||header[0]!="100644"||header[1]!="blob"||
+                !IsObjectId(header[2])||!paths.TryAdd(path[(directory.Length+1)..],header[2])||
+                paths.Count>1025)throw Unavailable();
+        }
+        return paths;
+    }
     internal Projection Read(string commit,string[] known)
     {
         var expected=new HashSet<string>(known,StringComparer.Ordinal){"RAC.slnx"};

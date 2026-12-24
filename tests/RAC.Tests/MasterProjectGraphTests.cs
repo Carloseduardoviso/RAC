@@ -89,6 +89,99 @@ public sealed class MasterProjectGraphTests
         }
     }
 
+    private const string Migrations="src/RAC.Infrastructure/Migrations/";
+    private const string MigrationOne="20260101000000_First";
+    private const string LegacyMigration="20261122170000_SpotActivityLedger";
+
+    private static void WriteMigration(Fixture f,string id)
+    {
+        f.Write(Migrations+id+".cs","BODY_PRIVATE_SENTINEL"+new string('x',1_100_000));
+        f.Write(Migrations+id+".Designer.cs","DESIGNER_PRIVATE_SENTINEL");
+    }
+    private static void WriteSnapshot(Fixture f)=>f.Write(Migrations+"RacDbContextModelSnapshot.cs","SNAPSHOT_PRIVATE_SENTINEL");
+
+    [Fact]
+    public void Pinned_migration_manifest_reports_only_tree_metadata_and_replays_dirty_checkout()
+    {
+        using var f=new Fixture();
+        WriteMigration(f,MigrationOne);
+        f.Write(Migrations+LegacyMigration+".cs","LEGACY_PRIVATE_SENTINEL");
+        WriteSnapshot(f);
+        var commit=f.Commit();
+        var result=MasterMigrationManifest.Query(f.Root,commit);
+        Assert.True(result.CommitVerified);Assert.True(result.ManifestComplete);
+        Assert.Equal("MIGRATION_METADATA_ONLY",result.Status);
+        Assert.Equal(commit,result.CommitId);Assert.Matches("^[0-9A-F]{64}$",result.ManifestSha256!);
+        Assert.Equal(new[]{MigrationOne,LegacyMigration},result.Migrations.Select(x=>x.MigrationId));
+        Assert.Matches("^[0-9a-f]{40}$",result.Migrations[0].MigrationBlob);
+        Assert.Matches("^[0-9a-f]{40}$",result.Migrations[0].DesignerBlob!);
+        Assert.Null(result.Migrations[1].DesignerBlob);
+        Assert.Matches("^[0-9a-f]{40}$",result.ModelSnapshotBlob!);
+        Assert.False(result.EfDiscoveryVerified);Assert.False(result.DatabaseSchemaVerified);
+        Assert.False(result.SourceContentsVerified);Assert.False(result.ExecutionAuthorized);
+        Assert.DoesNotContain("PRIVATE_SENTINEL",JsonSerializer.Serialize(result));
+        f.Write(Migrations+MigrationOne+".cs","new dirty file");
+        Assert.Equal(result.ManifestSha256,MasterMigrationManifest.Query(f.Root,commit).ManifestSha256);
+        var changed=MasterMigrationManifest.Query(f.Root,f.Commit());
+        Assert.NotEqual(result.ManifestSha256,changed.ManifestSha256);
+        Assert.NotEqual(result.Migrations[0].MigrationBlob,changed.Migrations[0].MigrationBlob);
+        Assert.Equal(result.Migrations[0].DesignerBlob,changed.Migrations[0].DesignerBlob);
+    }
+
+    [Fact]
+    public void Pinned_migration_manifest_fails_closed_on_missing_or_unexpected_files()
+    {
+        using var f=new Fixture();
+        WriteMigration(f,MigrationOne);WriteSnapshot(f);
+        var valid=f.Commit();
+        File.Delete(Path.Combine(f.Root,Migrations+MigrationOne+".Designer.cs"));
+        var missing=f.Commit();
+        AssertIncomplete(MasterMigrationManifest.Query(f.Root,missing));
+        WriteMigration(f,MigrationOne);
+        f.Write(Migrations+"private-sentinel.sql","PRIVATE_SENTINEL");
+        AssertIncomplete(MasterMigrationManifest.Query(f.Root,f.Commit()));
+        File.Delete(Path.Combine(f.Root,Migrations+"private-sentinel.sql"));
+        File.Delete(Path.Combine(f.Root,Migrations+"RacDbContextModelSnapshot.cs"));
+        AssertIncomplete(MasterMigrationManifest.Query(f.Root,f.Commit()));
+        Assert.True(MasterMigrationManifest.Query(f.Root,valid).ManifestComplete);
+    }
+
+    [Fact]
+    public void Pinned_migration_manifest_rejects_bad_dates_or_unsafe_tree_mode_without_disclosure()
+    {
+        using var f=new Fixture();
+        WriteMigration(f,MigrationOne);WriteSnapshot(f);
+        var commit=f.Commit();
+        WriteMigration(f,"20260230000000_ImpossibleDate");
+        AssertIncomplete(MasterMigrationManifest.Query(f.Root,f.Commit()));
+        File.Delete(Path.Combine(f.Root,Migrations+"20260230000000_ImpossibleDate.cs"));
+        File.Delete(Path.Combine(f.Root,Migrations+"20260230000000_ImpossibleDate.Designer.cs"));
+        f.Commit();
+        var oid=f.Git(["hash-object","-w","--stdin"],"C:/private-sentinel");
+        f.Git(["update-index","--add","--cacheinfo","120000,"+oid+","+Migrations+MigrationOne+".cs"]);
+        AssertIncomplete(MasterMigrationManifest.Query(f.Root,f.CommitIndex()));
+    }
+
+    [Fact]
+    public void Pinned_migration_manifest_accepts_only_canonical_commit_grammar()
+    {
+        using var f=new Fixture();
+        WriteMigration(f,MigrationOne);WriteSnapshot(f);
+        var commit=f.Commit();
+        foreach(var sha in new[]{"HEAD",commit[..12],commit.ToUpperInvariant(),commit+"^{commit}"})
+            Assert.Throws<ArgumentException>(()=>MasterMigrationManifest.Query(f.Root,sha));
+        Assert.Throws<InvalidDataException>(()=>MasterMigrationManifest.Query(f.Root,new string('0',40)));
+        Assert.Throws<ArgumentException>(()=>MasterMigrationManifest.Command(f.Root,["inventario-migrations","--commit",commit,"--path","private"]));
+        Assert.True(MasterMigrationManifest.Command(f.Root,["inventario-migrations","--commit",commit]).ManifestComplete);
+    }
+
+    private static void AssertIncomplete(MasterMigrationManifest.Report result)
+    {
+        Assert.True(result.CommitVerified);Assert.False(result.ManifestComplete);
+        Assert.Equal("INCOMPLETE_MIGRATION_METADATA",result.Status);
+        Assert.Empty(result.Migrations);Assert.Null(result.ManifestSha256);Assert.Null(result.ModelSnapshotBlob);
+        Assert.DoesNotContain("private-sentinel",JsonSerializer.Serialize(result));
+    }
     [Fact]
     public void Pinned_commit_graph_is_deterministic_ignores_dirty_checkout_and_supports_direct_reverse_query()
     {
