@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 434; registros extraidos: 4653.
+Documentos: 435; registros extraidos: 4668.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -331,6 +331,20 @@ Documentos: 434; registros extraidos: 4653.
 - L38: ## Preparacao de mapeamento privado de principal apos prova sintetica
 - L46: ## Homologacao tecnica do ensaio forward sobre copia real 49-58: aprovado
 - L57: - RAC_COPY_COMMIT_58_PROFILE_COUNTS_OK: reaplicacao e commit somente na copia, history58/hash, 77 tabelas/12 novas, agregados preexistentes preservados/novas vazias, perfil v2/probe/ACL restritivo; session CRUD sem DDL, catalog/outbox sem acesso runtime.
+
+## [docs/ETAPA-02-17-UPGRADE-COPIA-BACKUP-59-PLANO.md](../docs/ETAPA-02-17-UPGRADE-COPIA-BACKUP-59-PLANO.md)
+
+- L1: # Etapa 02.17 - plano isolado 49-59 sobre copia SQL2022
+- L6: - Mantem todas as salvaguardas do runner 58: preflight CPU/RAM/disco/zero outras acoes, Docker desktop-linux local, imagem ja presente pinada e --pull never, container GUID --network none sem portas/host mount, volume GUID, SA sintetico, identidade/isolamento/ACL, nove servicos originais healthy (core) com IDs/imagem/inicio/health e flags false, copia criptografada DPAPI dentro ACL somente apos guardas, conferencias de hash em memoria e origem, checksum, RESTORE VERIFYONLY/MOVE/DBCC, master e DB GUID com flags seguras, mapeamento efemero SQL INSTANCE orfao com login mesmo SID imediatamente desativado e ACL/membership preservados, nenhum dado/segredo emitido, rollback 49 e reaplicacao/commit59, contagens agregadas preservadas, cleanup por GUID label/ID/diretorio marker.
+- L7: - A decima migration cria rac.BrainLessonReferenceNominations. Role v2 existente detecta trigger append-only e aplica DENY objeto/colunas, sem novo grant operacional. Guardas explicitos antes rollback, antes commit e depois commit: tabela vazia, 78 tabelas, trigger INSTEAD OF UPDATE/DELETE habilitado, duas FKs exatas confiaveis, NO ACTION, colunas de origem/destino exatas, indice MemoryId unico. Sob runtime efetivo SELECT/INSERT permitidos, UPDATE/DELETE/ALTER/CONTROL e UPDATE em todas seis colunas negados. Rollback exige ausencia de todas 13 novas tabelas, history49, ACL/membership e agregados iguais. Recibo alvo RAC_COPY_COMMIT_59_PROFILE_COUNTS_OK.
+- L9: - Executar somente apos liberacao do coordenador, Docker e nove servicos originais confirmados saudaveis, flags REAL/TESTNET false, nenhuma outra tarefa pesada, e revisao dos hashes/guards exatos. Verificar guardas offline primeiro e comparar pin raw do worktree; nao copiar artefatos para novo checkout com terminadores diferentes (falha fechada). Esperar oito marcadores obrigatorios; se qualquer guard, SQL ou cleanup falhar, parar, guardar evidencias, nao repetir automaticamente. Resultado so sera homologacao tecnica da copia 49-59, nunca operacao real.
+- L11: ## 2026-12-24 - diagnostico do startup SQL descartavel
+- L12: - Execucao autorizada PID27476: nove servicos originais e flags preservados, preflight aprovado; TIMEOUT tentativa1, AUTH_REJECTED tentativa2. Stop SQL_READY antes de PROTECTED_COPY, exit3, cleanup e hash origem inalterados. Reconsulta label/container/volume/diretorio zero. Nenhum backup foi decriptado/restaurado.
+- L15: - Novo ensaio de copia real depende de autorizacao especifica. Nao repetir automaticamente nem declarar homologacao.
+- L17: ## 2026-12-24 - ensaio SQL2022 de copia natural aprovado
+- L19: - Copia GUID 4e96e2214ab0455c933dbefcd3e1615f: RESTORE CHECKSUM e DBCC baseline, mapeamento efemero de runtime orfao, baseline49, rollback49 ACL/contagens, commit59 perfil v2/contagens, DBCC final; oito recibos exatos, exit0 em 77,09s.
+- L20: - COPY_END success=True cleanup=True originalBackupUnchanged=True originalIdsAndHealthUnchanged=True. Verificacao independente PID14224: containers0/volumes0/diretorio privado inexistente, nove servicos em execucao, API status ok SIMULACAO_LOCAL flags false. Sem modificacao no backup/banco/servicos originais, sem credencial real emitida, sem 60/61/62, nenhuma ordem/deploy/push.
+- L21: - 46/46 guardas do runner corrigido. Commits isolados bed51b4/c15f7cb integrados a6b104a/c92d275; execucao autorizada apenas no checkout pinado. Ensaio aprovado tecnicamente nesta copia, nao e homologacao operacional nem prova de custodia externa, alertas reais de destino independente, aceite formal ou upgrade 60-62.
 
 ## [docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md](../docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md)
 
@@ -983,6 +997,10 @@ Documentos: 434; registros extraidos: 4653.
 - L25: ## Evidencias de execucao isolada
 - L29: - GREEN PID 18768, 21/21 aprovados, zero falhas/ignorados, restore 0,
 - L37: - git diff --check aprovado. Avisos de nulidade e xUnit preexistentes
+- L46: ## 2026-12-24 - consumidor Web
+- L47: - RED PID29292 cinco falhas esperadas; GREEN PID32892 5/5, Release 0 avisos/erros. Teste adicional de identidade literal; DOM 4/4. Regressao integral no checkout isolado PID5252, 42 arquivos, 133/133 Node, zero falhas/ignorados, NODE_EXIT0; Debug/Homologation builds aprovados.
+- L48: - Commit isolado 4f229cb integrado 4495742, oito blobs exatos. Pagina consultiva vinculada ao curriculo, GET literal e cookie de sessao, datas UTC canonicas ate 366 dias, proxy 4096 bytes/limite tempo, resposta exata e particao de tarefas consistente, custo/aceite nulos e quatro autoridades falsas. Nenhuma consulta automatica de tarefas, escrita, treinamento, ordem, ativacao ou certificacao.
+- L49: - Sem dados de qualidade/custo/aceite independente ou fontes autenticadas; nao fechar requisito integral.
 
 ## [docs/ETAPA-08-16-19-DESEMPENHO-LIDERANCA.md](../docs/ETAPA-08-16-19-DESEMPENHO-LIDERANCA.md)
 

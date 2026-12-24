@@ -42,3 +42,8 @@ desempenho real ou certificacao. Painel Web ainda nao consome esta
 projecao. Nao houve migration ou leitura/escrita de dados operacionais,
 mudanca de privilegio, credencial real, rede externa, ativacao ou deploy.
 Somente avanco tecnico de 08.16.19/16.20, sem fechar requisito integral.
+
+## 2026-12-24 - consumidor Web
+- RED PID29292 cinco falhas esperadas; GREEN PID32892 5/5, Release 0 avisos/erros. Teste adicional de identidade literal; DOM 4/4. Regressao integral no checkout isolado PID5252, 42 arquivos, 133/133 Node, zero falhas/ignorados, NODE_EXIT0; Debug/Homologation builds aprovados.
+- Commit isolado 4f229cb integrado 4495742, oito blobs exatos. Pagina consultiva vinculada ao curriculo, GET literal e cookie de sessao, datas UTC canonicas ate 366 dias, proxy 4096 bytes/limite tempo, resposta exata e particao de tarefas consistente, custo/aceite nulos e quatro autoridades falsas. Nenhuma consulta automatica de tarefas, escrita, treinamento, ordem, ativacao ou certificacao.
+- Sem dados de qualidade/custo/aceite independente ou fontes autenticadas; nao fechar requisito integral.
