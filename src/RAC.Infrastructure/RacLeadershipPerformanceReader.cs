@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RAC.Application;
 
 namespace RAC.Infrastructure;
@@ -32,6 +33,21 @@ public sealed class RacLeadershipPerformanceReader(IDbContextFactory<RacDbContex
     public async Task<TaskEvidence> ReadTaskEvidenceAsync(string leaderId,DateTimeOffset fromUtc,
         DateTimeOffset untilUtc,CancellationToken ct)
     {
+        await using var db=await factory.CreateDbContextAsync(ct);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var result=await ReadTaskEvidenceWithinTransactionAsync(db,leaderId,fromUtc,untilUtc,ct);
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
+    // For callers holding a serializable authentication/data snapshot. This
+    // cannot be used with an implicit/no transaction or a weaker isolation.
+    public static async Task<TaskEvidence> ReadTaskEvidenceWithinTransactionAsync(
+        RacDbContext db,string leaderId,DateTimeOffset fromUtc,DateTimeOffset untilUtc,CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        if(db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel!=System.Data.IsolationLevel.Serializable)
+            throw new InvalidOperationException("Serializable snapshot required.");
         const int maxRows=10000;
         ArgumentException.ThrowIfNullOrWhiteSpace(leaderId);
         if(leaderId!=leaderId.Trim()||leaderId.Length>80||leaderId.Any(char.IsControl))
@@ -40,8 +56,6 @@ public sealed class RacLeadershipPerformanceReader(IDbContextFactory<RacDbContex
         untilUtc=untilUtc.ToUniversalTime();
         if(fromUtc>=untilUtc||untilUtc>DateTimeOffset.UtcNow||untilUtc-fromUtc>TimeSpan.FromDays(366))
             throw new ArgumentException("Invalid evidence period.");
-        await using var db=await factory.CreateDbContextAsync(ct);
-        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
         var members=await db.OrganizationMembers.AsNoTracking().OrderBy(x=>x.Id).Take(maxRows+1).ToListAsync(ct);
         if(members.Count>maxRows)throw new InvalidOperationException("Registry evidence capacity exceeded.");
         RacOrganizationHierarchy.Validate(members.Select(x=>new RacOrganization.Agent(x.Id,x.Name,x.Role,x.ReportsTo)));
@@ -77,7 +91,6 @@ public sealed class RacLeadershipPerformanceReader(IDbContextFactory<RacDbContex
         var result=new TaskEvidence(leaderId,fromUtc,untilUtc,rows.Count,rows.Count(x=>x.Status=="Completed"),
             reports.Count,rows.Count(x=>x.Status=="Failed"),rows.Count(x=>x.Status is "Pending" or "Running"),
             Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(json)));
-        await tx.CommitAsync(ct);
         return result;
     }
 }

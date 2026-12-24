@@ -233,4 +233,89 @@ public sealed class RacUniversityCurriculumHttpTests
         }
         await Expect(owner,Request,HttpStatusCode.ServiceUnavailable);
     }
+    private const string LeadershipEvidencePath="/api/admin/university/leadership-task-evidence";
+    private static string LeadershipEvidenceRequest(string leader="rebeca") =>
+        LeadershipEvidencePath+"?leaderId="+leader+"&from=2020-01-01&until=2020-02-01";
+
+    [Fact]
+    public async Task Leadership_task_evidence_is_owner_only_and_returns_aggregate_snapshot_not_approval()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        using(var anonymous=fixture.Client()) await Expect(anonymous,LeadershipEvidenceRequest(),HttpStatusCode.Unauthorized);
+        using(var op=await fixture.LoginAsync(RacRoles.Operator)) await Expect(op,LeadershipEvidenceRequest(),HttpStatusCode.Forbidden);
+        using(var reviewer=await fixture.LoginAsync(RacRoles.RiskReviewer)) await Expect(reviewer,LeadershipEvidenceRequest(),HttpStatusCode.Forbidden);
+        var completed=Guid.NewGuid();var reported=Guid.NewGuid();
+        var instant=new DateTimeOffset(2020,1,9,12,0,0,TimeSpan.Zero);
+        await using(var db=fixture.Context())
+        {
+            RacAgentTaskRecord Row(Guid id,string leader,string specialist,string state,DateTimeOffset at)=>new()
+                {Id=id,Leader=leader,Specialist=specialist,Description="PRIVATE_SYNTHETIC_TASK",Status=state,UpdatedUtc=at};
+            db.AgentTasks.AddRange(Row(completed,"rebeca","daniel","Completed",instant),
+                Row(Guid.NewGuid(),"rebeca","gabriel","Completed",instant),
+                Row(Guid.NewGuid(),"rebeca","daniel","Failed",instant),
+                Row(Guid.NewGuid(),"rebeca","daniel","Pending",instant),
+                Row(Guid.NewGuid(),"carlos","rafael","Completed",instant),
+                Row(Guid.NewGuid(),"rebeca","daniel","Completed",new(2020,2,1,0,0,0,TimeSpan.Zero)));
+            db.AgentMessages.Add(new RacAgentMessageRecord{Id=reported,CorrelationId=completed,Sender="daniel",
+                Recipient="rebeca",Kind="Report",Content="PRIVATE_SYNTHETIC_REPORT",CreatedUtc=instant});
+            await db.SaveChangesAsync();
+        }
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        using var response=await owner.GetAsync(LeadershipEvidenceRequest());
+        Assert.Equal(HttpStatusCode.OK,response.StatusCode);Assert.True(response.Headers.CacheControl?.NoStore);
+        var json=await response.Content.ReadAsStringAsync();
+        using var doc=JsonDocument.Parse(json);var root=doc.RootElement;
+        Assert.Equal(new[]{"acceptedDeliveries","activationAuthorized","actualComputeCost","completed","completedWithReport","failed","from","independentReviewVerified","leaderId","open","promotionAuthorized","status","taskCount","tradingAuthorized","until"},
+            root.EnumerateObject().Select(p=>p.Name).OrderBy(x=>x,StringComparer.Ordinal).ToArray());
+        Assert.Equal("rebeca",root.GetProperty("leaderId").GetString());
+        Assert.Equal("2020-01-01",root.GetProperty("from").GetString());Assert.Equal("2020-02-01",root.GetProperty("until").GetString());
+        Assert.Equal("CURRENT_TASK_STATE_SNAPSHOT_NOT_INDEPENDENT_REVIEW",root.GetProperty("status").GetString());
+        Assert.Equal(4,root.GetProperty("taskCount").GetInt32());Assert.Equal(2,root.GetProperty("completed").GetInt32());
+        Assert.Equal(1,root.GetProperty("completedWithReport").GetInt32());Assert.Equal(1,root.GetProperty("failed").GetInt32());
+        Assert.Equal(1,root.GetProperty("open").GetInt32());Assert.Equal(JsonValueKind.Null,root.GetProperty("actualComputeCost").ValueKind);
+        Assert.Equal(JsonValueKind.Null,root.GetProperty("acceptedDeliveries").ValueKind);
+        foreach(var flag in new[]{"independentReviewVerified","activationAuthorized","promotionAuthorized","tradingAuthorized"})
+            Assert.False(root.GetProperty(flag).GetBoolean());
+        foreach(var hidden in new[]{"PRIVATE_SYNTHETIC",completed.ToString(),reported.ToString(),"daniel","gabriel","carlos","evidenceSha256"})
+            Assert.DoesNotContain(hidden,json,StringComparison.OrdinalIgnoreCase);
+        await using var check=fixture.Context();Assert.Equal(6,await check.AgentTasks.CountAsync());Assert.Equal(1,await check.AgentMessages.CountAsync());
+        Assert.False(await check.Orders.AnyAsync());Assert.False(await check.TestnetOrders.AnyAsync());
+    }
+
+    [Fact]
+    public async Task Leadership_task_evidence_rejects_aliases_invalid_periods_and_body()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        var path=LeadershipEvidenceRequest();
+        foreach(var target in new[]{path.Replace("leaderId","LeaderId"),path.Replace("rebeca","Rebeca"),path.Replace("rebeca","%72ebeca"),
+            path+"&leaderId=rebeca",path.Replace("2020-01-01","2020-01-1"),path.Replace("2020-02-01","2019-01-01"),
+            path.Replace("2020-02-01","2022-02-01"),path.Replace("2020-01-01","2020-02-01"),path.Replace("2020-01-01","2020-01-32"),
+            path.Replace("2020-02-01","9999-01-01"),path.Replace("2020-01-01","2020-01-01T00:00:00Z"),path.Replace("/api","/API")})
+            await Expect(owner,target,HttpStatusCode.BadRequest);
+        using(var request=new HttpRequestMessage(HttpMethod.Get,path){Content=new StringContent("{}")})
+        using(var response=await owner.SendAsync(request))
+            Assert.Equal(HttpStatusCode.BadRequest,response.StatusCode);
+        await Expect(owner,path,HttpStatusCode.OK);
+        await Expect(owner,Request,HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Leadership_task_evidence_rejects_unknown_leader_malformed_attribution_and_revoked_session()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        await Expect(owner,LeadershipEvidenceRequest("daniel"),HttpStatusCode.ServiceUnavailable);
+        await Expect(owner,LeadershipEvidenceRequest("unknown"),HttpStatusCode.ServiceUnavailable);
+        await using(var db=fixture.Context())
+        {
+            db.AgentTasks.Add(new RacAgentTaskRecord{Id=Guid.NewGuid(),Leader="rebeca",Specialist="rafael",
+                Description="PRIVATE_SYNTHETIC_TASK",Status="Completed",UpdatedUtc=new(2020,1,9,12,0,0,TimeSpan.Zero)});
+            await db.SaveChangesAsync();
+        }
+        await Expect(owner,LeadershipEvidenceRequest(),HttpStatusCode.ServiceUnavailable);
+        await using(var db=fixture.Context())await db.UserSessions.Where(x=>x.UserId==fixture.OwnerId).ExecuteDeleteAsync();
+        await Expect(owner,LeadershipEvidenceRequest(),HttpStatusCode.Unauthorized);
+    }
 }
