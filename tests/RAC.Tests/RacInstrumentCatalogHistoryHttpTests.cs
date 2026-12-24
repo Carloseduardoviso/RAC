@@ -230,6 +230,76 @@ public sealed class RacInstrumentCatalogHistoryHttpTests
     }
 
 
+    [Fact]
+    public async Task Session_changed_after_authentication_cannot_publish_catalog_history()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var f = await Fixture.CreateAsync(Adoption);
+        var observed = DateTimeOffset.UtcNow.AddDays(-2);
+        var first = await f.Store().AppendAsync(Revision(observed), default);
+        Func<Task>? change = null;
+        int afterAuth = 0;
+        await using var app = await f.StartAsync(async () =>
+        {
+            var callback = change;
+            if (callback is null) return;
+            afterAuth++;
+            await callback();
+        });
+        try
+        {
+            foreach (var scenario in new[] { "revoked", "expired", "role", "disabled", "password", "name" })
+            {
+                using var owner = Client(app);
+                await Login(owner, "owner");
+                string route = scenario == "revoked" ? Route : History(observed.AddHours(1), first.ReceiptId);
+                var before = await ReadAsync(owner, route);
+                Assert.Single(before.GetProperty("instruments").EnumerateArray());
+                change = async () =>
+                {
+                    await using var db = f.Db();
+                    var user = await db.Users.SingleAsync(x => x.NormalizedUserName == "OWNER");
+                    switch (scenario)
+                    {
+                        case "revoked":
+                            await db.UserSessions.Where(x => x.UserId == user.Id).ExecuteDeleteAsync();
+                            break;
+                        case "expired":
+                            await db.UserSessions.Where(x => x.UserId == user.Id).ExecuteUpdateAsync(
+                                q => q.SetProperty(x => x.ExpiresUtc, DateTimeOffset.UtcNow.AddMinutes(-1)));
+                            break;
+                        case "role": user.Role = RacRoles.Operator; break;
+                        case "disabled": user.Enabled = false; break;
+                        case "password": user.PasswordHash = new PasswordHasher<RacUser>().HashPassword(user, "rotated-fixture-only"); break;
+                        case "name": user.UserName = "renamed-fixture"; user.NormalizedUserName = "RENAMED-FIXTURE"; break;
+                    }
+                    await db.SaveChangesAsync();
+                };
+                using var denied = await owner.GetAsync(route);
+                change = null;
+                Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+                Assert.True(denied.Headers.CacheControl?.NoStore);
+                string body = await denied.Content.ReadAsStringAsync();
+                Assert.DoesNotContain("DEMO3", body);
+                Assert.DoesNotContain("instruments", body, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("evidenceSha256", body, StringComparison.OrdinalIgnoreCase);
+
+                await using var reset = f.Db();
+                var restored = await reset.Users.SingleAsync(x => x.NormalizedUserName ==
+                    (scenario == "name" ? "RENAMED-FIXTURE" : "OWNER"));
+                restored.UserName = "owner";
+                restored.NormalizedUserName = "OWNER";
+                restored.Role = RacRoles.Administrator;
+                restored.Enabled = true;
+                if (scenario == "password") restored.PasswordHash = new PasswordHasher<RacUser>().HashPassword(restored, Password);
+                await reset.UserSessions.Where(x => x.UserId == restored.Id).ExecuteDeleteAsync();
+                await reset.SaveChangesAsync();
+            }
+            Assert.Equal(6, afterAuth);
+            Assert.Equal(1, await f.CountAsync());
+        }
+        finally { await app.StopAsync(); }
+    }
     private static string Format(DateTimeOffset value) =>
         value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
@@ -295,7 +365,7 @@ public sealed class RacInstrumentCatalogHistoryHttpTests
             catch { await f.DisposeAsync(); throw; }
         }
 
-        public async Task<WebApplication> StartAsync()
+        public async Task<WebApplication> StartAsync(Func<Task>? afterHistoryAuthentication = null)
         {
             var builder = WebApplication.CreateBuilder();
             builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -304,6 +374,16 @@ public sealed class RacInstrumentCatalogHistoryHttpTests
             builder.Services.AddRacAuthentication(true);
             var app = builder.Build();
             app.UseRacSecurity();
+            if (afterHistoryAuthentication is not null)
+                app.Use(async (context, next) =>
+                {
+                    // A deliberately scheduled committed change after the real cookie
+                    // middleware/authorization and before the history handler starts.
+                    if (context.Request.Path.Value == Route && context.User.Identity?.IsAuthenticated == true &&
+                        context.User.IsInRole(RacRoles.Administrator))
+                        await afterHistoryAuthentication();
+                    await next(context);
+                });
             app.MapRacAuthentication();
             app.MapRacInstrumentCatalogHistoryEndpoint();
             await app.StartAsync();

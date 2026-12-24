@@ -1,10 +1,8 @@
 using System.Globalization;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using RAC.Api.Security;
-using RAC.Domain;
 using RAC.Infrastructure;
 
 namespace RAC.Api.Services;
@@ -29,19 +27,34 @@ public static class RacInstrumentCatalogHistoryEndpoint
         IDbContextFactory<RacDbContext> factory, CancellationToken ct)
     {
         http.Response.Headers.CacheControl = "no-store";
-        if (!IsAuthenticatedAdministrator(http.User))
+        if (RacAnaChecklistSessionVerifier.ExactOwner(http.User) is null)
             return Results.Unauthorized();
         if (!TryQuery(http, out var asOf, out var watermark))
             return Results.BadRequest();
         try
         {
-            return Results.Ok(await new RacInstrumentCatalogReviewQuery(factory).ReadAsync(asOf, watermark, ct));
+            var summary = await new RacInstrumentCatalogReviewQuery(factory).ReadAsync(asOf, watermark, ct);
+            // The protected ticket was authenticated at request entry. Before
+            // publishing asynchronously read metadata, verify the very same
+            // owner/session/password version again using existing read access.
+            // No lock spans the catalogue query; the verifier's short transaction
+            // binds user and session atomically and rechecks expiry after commit.
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            budget.CancelAfter(TimeSpan.FromSeconds(5));
+            var current = await new RacAnaChecklistSessionVerifier(factory).IsCurrentAsync(http.User, budget.Token);
+            budget.Token.ThrowIfCancellationRequested();
+            return current ? Results.Ok(summary) : Results.Unauthorized();
         }
         catch (RacInstrumentCatalogReviewQuery.InvalidQueryException)
         {
             return Results.BadRequest();
         }
-        catch (Exception ex) when (ex is SqlException or InvalidDataException or InvalidOperationException
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // The local verification budget expired: suppress the summary.
+            return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+        catch (Exception ex) when (ex is SqlException or InvalidDataException or InvalidOperationException or TimeoutException or DbUpdateException
             or ArgumentException or OverflowException)
         {
             // Unavailable schema/permissions or invalid archive: never reveal
@@ -83,16 +96,5 @@ public static class RacInstrumentCatalogHistoryEndpoint
         asOf = parsedDate.ToUniversalTime();
         watermark = parsedWatermark;
         return true;
-    }
-
-    private static bool IsAuthenticatedAdministrator(ClaimsPrincipal principal)
-    {
-        var identities = principal.Identities.Where(x => x.IsAuthenticated).ToArray();
-        if (identities.Length != 1 || identities[0].AuthenticationType != RacAuthentication.Scheme)
-            return false;
-        var identifiers = identities[0].FindAll(ClaimTypes.NameIdentifier).ToArray();
-        var roles = identities[0].FindAll(ClaimTypes.Role).ToArray();
-        return identifiers.Length == 1 && roles.Length == 1 && roles[0].Value == RacRoles.Administrator &&
-            Guid.TryParseExact(identifiers[0].Value, "D", out var id) && id != Guid.Empty;
     }
 }
