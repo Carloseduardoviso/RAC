@@ -81,4 +81,22 @@ public static class RacImprovementEvidencePreflight
             matched.Length > 0 && matched.All(x => x.Result == "HASH_MATCH_ONLY"),
             false, false, false, false);
     }
+
+    // Explicit optional composition for declared, independently supplied scope.
+    // The current persisted reader has no authenticated source for those inputs
+    // and still uses the original overload. Neither overload grants authority.
+    public static Result Evaluate(
+        RacImprovementTransitionRequestRecord request,
+        IEnumerable<RacImprovementTransitionAttestationRecord> attestations,
+        IEnumerable<RacImprovementEvidenceIntegrityRecord> receipts,
+        string currentProposalDigest, string currentStatus,
+        RacImprovementCiQualityEvidence.Binding? expectedBinding,
+        RacImprovementCiQualityEvidence.GitLabReceipt? ci,
+        RacImprovementCiQualityEvidence.SonarReceipt? sonar)
+    {
+        var baseline = Evaluate(request, attestations, receipts, currentProposalDigest, currentStatus);
+        var quality = RacImprovementCiQualityEvidence.Inspect(request, expectedBinding, ci, sonar,
+            !baseline.Findings.Any(x => x.Code == "STALE_REQUEST"));
+        return baseline with { Findings = [.. baseline.Findings, .. quality] };
+    }
 }
