@@ -190,6 +190,15 @@ function Write-Sql([string]$File,[string]$Sql){
  Assert-Container
  Invoke-CopyDocker @('cp',$path,('{0}:/tmp/{1}' -f $containerId,$File))|Out-Null
 }
+function Get-CopyReadyMarkerCommand {
+ 'if [ ! -r /var/opt/mssql/log/errorlog ]; then echo MARKER_PENDING; exit 0; fi; if grep -Fqi "SQL Server is now ready for client connections" /var/opt/mssql/log/errorlog; then echo MARKER_READY; else rc=$?; if [ "$rc" -eq 1 ]; then echo MARKER_PENDING; else exit "$rc"; fi; fi'
+}
+function Classify-CopyReadyMarkerResult([int]$ExitCode,[string[]]$Lines){
+ if($ExitCode -ne 0){return 'MARKER_ERROR'}
+ $nonEmpty=@($Lines|ForEach-Object{$_.Trim()}|Where-Object{$_})
+ if($nonEmpty.Count -eq 1 -and $nonEmpty[0] -cin @('MARKER_READY','MARKER_PENDING')){return $nonEmpty[0]}
+ return 'INVALID_RESPONSE'
+}
 function Get-CopyReadyCommand {
  'export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S tcp:127.0.0.1,1433 -U sa -C -b -l 3 -t 5 -d master -h -1 -W -Q "SET NOCOUNT ON; SELECT 1;"'
 }
@@ -254,10 +263,20 @@ try{
  Assert-Container
  Invoke-CopyDocker @('start',$containerId)|Out-Null
  Stage 'SQL_READY'
- $ready=$false;$readyCmd=Get-CopyReadyCommand
+ $ready=$false;$readyCmd=Get-CopyReadyCommand;$markerCmd=Get-CopyReadyMarkerCommand;$markerLast=''
  $clock=[Diagnostics.Stopwatch]::StartNew();$attempt=0;$lastCategory=''
  while($clock.Elapsed.TotalSeconds -lt 180){
   Assert-Container
+  $remaining=[int][math]::Floor(180-$clock.Elapsed.TotalSeconds)
+  if($remaining -lt 1){break}
+  $markerReply=Invoke-CopyShell $containerId $markerCmd -AllowFailure -TimeoutSeconds ([math]::Min(8,$remaining))
+  $markerCategory=Classify-CopyReadyMarkerResult $markerReply.Code $markerReply.Lines
+  if($markerCategory -cne $markerLast){Write-Output "SQL_STARTUP_MARKER=$markerCategory";$markerLast=$markerCategory}
+  if('MARKER_READY' -cne $markerCategory){
+   if($markerCategory -cne 'MARKER_PENDING'){throw 'SQL startup marker terminal category.'}
+   if($clock.Elapsed.TotalSeconds -lt 180){Start-Sleep -Seconds 2}
+   continue
+  }
   $remaining=[int][math]::Floor(180-$clock.Elapsed.TotalSeconds)
   if($remaining -lt 1){break}
   $attempt++

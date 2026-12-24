@@ -208,4 +208,30 @@ Pass '13 new table names exactly match hashed 59 artifact'
 $moduleHash=(Get-FileHash -LiteralPath $module).Hash
 if($restoreSource -notmatch [regex]::Escape($moduleHash) -or $restoreSource -notmatch '59 copy SQL module pin changed' -or $restoreSource -notmatch 'TRANSACTIONAL_UPGRADE_59' -or $restoreSource -notmatch 'RAC_COPY_COMMIT_59_PROFILE_COUNTS_OK' -or $restoreSource -match 'TRANSACTIONAL_UPGRADE_58|RAC_COPY_COMMIT_58_PROFILE_COUNTS_OK'){throw 'Runner 59 module or receipt pin drift.'}
 Pass 'runner pins exact module bytes and requires 59 receipt'
+# Startup readiness marker is read from the owned SQL container before attempting login.
+foreach($fn in @('Get-CopyReadyMarkerCommand','Classify-CopyReadyMarkerResult')){
+ $node=$ast.Find({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn},$true)
+ if(!$node){throw "Missing readiness marker function: $fn"}
+ . ([scriptblock]::Create($node.Extent.Text))
+}
+$marker=Get-CopyReadyMarkerCommand
+if($marker -notmatch '/var/opt/mssql/log/errorlog' -or $marker -notmatch 'SQL Server is now ready for client connections' -or $marker -match 'sqlcmd|PASSWORD|SELECT|restore|backup'){throw 'Marker-only command scope'}
+Pass 'marker command reads owned SQL startup status only'
+foreach($case in @(
+ @(0,@('MARKER_READY'),'MARKER_READY'),
+ @(0,@('MARKER_PENDING'),'MARKER_PENDING'),
+ @(0,@('MARKER_READY','unexpected'),'INVALID_RESPONSE'),
+ @(0,@('unexpected'),'INVALID_RESPONSE'),
+ @(1,@('MARKER_READY'),'MARKER_ERROR'),
+ @(124,@(),'MARKER_ERROR')
+)){
+ if((Classify-CopyReadyMarkerResult $case[0] $case[1]) -cne $case[2]){throw 'Marker result category drift'}
+}
+Pass 'marker exact receipt and failure closed'
+$gateStart=$restoreSource.IndexOf("Stage 'SQL_READY'")
+$markerQuery=$restoreSource.IndexOf('$markerReply=Invoke-CopyShell',$gateStart)
+$sqlQuery=$restoreSource.IndexOf('$reply=Invoke-CopyShell',$gateStart)
+$backupStart=$restoreSource.IndexOf("Stage 'PROTECTED_COPY'",$gateStart)
+if($markerQuery -lt $gateStart -or $sqlQuery -le $markerQuery -or $backupStart -le $sqlQuery -or -not $restoreSource.Contains("if('MARKER_READY' -cne "+'$markerCategory)') -or $restoreSource -notmatch 'SQL readiness terminal client category'){throw 'Readiness order or terminal policy drift'}
+Pass 'wait marker before SQL auth and protected copy; terminal auth still fails closed'
 Write-Output "GUARDS=$passed"
