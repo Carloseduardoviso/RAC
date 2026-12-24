@@ -313,4 +313,19 @@ public sealed class RacKnowledgeAuthorizationReceiptStoreSqlTests
             declarationExpires?"EXPIRED":"REVIEWER_UNAVAILABLE");
         await f.AssertNoOperationalEffectsAsync();
     }
+    [Fact]
+    public async Task Revocation_at_transaction_commit_boundary_rolls_back_inert_declaration()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=new Fixture();
+        await f.SeedAsync();
+        var checks=0;
+        await Assert.ThrowsAsync<InvalidOperationException>(()=>f.Store().CreateAsync(
+            f.Owner.Principal(),f.Draft(),default,()=>++checks==1));
+        Assert.Equal(2,checks);
+        await using var db=f.Db();
+        Assert.Empty(await db.Set<RacKnowledgeAclDeclaration>().ToArrayAsync());
+        Assert.Empty(await db.Set<RacKnowledgeAclReceiptEvent>().ToArrayAsync());
+        await f.AssertNoOperationalEffectsAsync();
+    }
 }

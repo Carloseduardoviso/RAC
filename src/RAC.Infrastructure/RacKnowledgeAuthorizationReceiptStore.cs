@@ -11,7 +11,7 @@ namespace RAC.Infrastructure;
 /// <summary>Internal inert metadata declaration audit. Caller authentication is
 /// required; the session-bound principal is revalidated within each transaction.
 /// A local review receipt is not source rights, effective ACL, or verified independent identity.
-/// No DI, endpoint, source content, embeddings or retrieval.</summary>
+/// No operational DI, source content, embeddings or retrieval.</summary>
 internal sealed class RacKnowledgeAuthorizationReceiptStore(IDbContextFactory<RacDbContext> factory,TimeProvider time)
 {
     private const string Awaiting="DECLARED_AWAITING_REVIEW";
@@ -39,7 +39,18 @@ internal sealed class RacKnowledgeAuthorizationReceiptStore(IDbContextFactory<Ra
 
     private DateTimeOffset Now()=>time.GetUtcNow().ToUniversalTime();
     private static UnauthorizedAccessException Denied()=>new("Authorized active RAC session and exact declaration scope required.");
-    private static InvalidOperationException Conflict()=>new("Knowledge declaration is invalid, unavailable, stale or conflicting.");
+    private static readonly object ConflictMarker=new();
+    private static InvalidOperationException Conflict()
+    {
+        var error=new InvalidOperationException("Knowledge declaration is invalid, unavailable, stale or conflicting.");
+        error.Data[ConflictMarker]=ConflictMarker;
+        return error;
+    }
+    internal static bool IsConflict(InvalidOperationException error)=>ReferenceEquals(error.Data[ConflictMarker],ConflictMarker);
+    private static void RequirePermit(Func<bool>? permit)
+    {
+        if(permit is not null&&!permit())throw new InvalidOperationException("Knowledge receipt transport unavailable.");
+    }
     private static bool Hash(string? value)=>value is {Length:64}&&value.All(c=>c is >= '0' and <= '9' or >= 'A' and <= 'F');
 
     private static Actor RequirePrincipal(ClaimsPrincipal principal,string role)
@@ -161,9 +172,10 @@ internal sealed class RacKnowledgeAuthorizationReceiptStore(IDbContextFactory<Ra
         =>new(){Id=Guid.NewGuid(),DeclarationId=row.Id,ActorId=actor.Id,ActorSessionId=actor.SessionId,
             Operation=operation,Approved=approved,RecordedUtc=now};
 
-    internal async Task<Receipt> CreateAsync(ClaimsPrincipal principal,Declaration declaration,CancellationToken ct)
+    internal async Task<Receipt> CreateAsync(ClaimsPrincipal principal,Declaration declaration,CancellationToken ct,Func<bool>? permit=null)
     {
         ct.ThrowIfCancellationRequested();
+        RequirePermit(permit);
         var actor=RequirePrincipal(principal,RacRoles.Administrator);
         var now=Now();
         if(declaration is null||declaration.MemoryId==Guid.Empty||declaration.ReviewerUserId==Guid.Empty||
@@ -189,13 +201,14 @@ internal sealed class RacKnowledgeAuthorizationReceiptStore(IDbContextFactory<Ra
         await db.SaveChangesAsync(ct);
         await RequireActiveAsync(db,actor,Now(),ct);
         if(!await ActiveAccountAsync(db,row.ReviewerId,RacRoles.RiskReviewer,ct)||Now()>=row.ExpiresUtc)throw Conflict();
-        ct.ThrowIfCancellationRequested();await tx.CommitAsync(ct);
+        ct.ThrowIfCancellationRequested();RequirePermit(permit);await tx.CommitAsync(ct);
         return new(row.Id,Awaiting);
     }
 
-    internal async Task<Receipt> ReviewAsync(ClaimsPrincipal principal,Review review,CancellationToken ct)
+    internal async Task<Receipt> ReviewAsync(ClaimsPrincipal principal,Review review,CancellationToken ct,Func<bool>? permit=null)
     {
         ct.ThrowIfCancellationRequested();
+        RequirePermit(permit);
         var actor=RequirePrincipal(principal,RacRoles.RiskReviewer);
         if(review is null||!Hash(review.RightsEvidenceSha256)||!Hash(review.CustodyEvidenceSha256))
             throw new ArgumentException("Invalid knowledge review declaration.");
@@ -214,13 +227,14 @@ internal sealed class RacKnowledgeAuthorizationReceiptStore(IDbContextFactory<Ra
         await RequireActiveAsync(db,actor,Now(),ct);
         if(!await ActiveRecordedSessionAsync(db,row.OwnerId,row.OwnerSessionId,RacRoles.Administrator,Now(),ct)||Now()>=row.ExpiresUtc)
             throw Conflict();
-        ct.ThrowIfCancellationRequested();await tx.CommitAsync(ct);
+        ct.ThrowIfCancellationRequested();RequirePermit(permit);await tx.CommitAsync(ct);
         return new(row.Id,review.Approved?Recorded:Rejected);
     }
 
-    internal async Task<Receipt> InspectAsync(ClaimsPrincipal principal,Guid id,Guid memoryId,CancellationToken ct)
+    internal async Task<Receipt> InspectAsync(ClaimsPrincipal principal,Guid id,Guid memoryId,CancellationToken ct,Func<bool>? permit=null)
     {
         ct.ThrowIfCancellationRequested();
+        RequirePermit(permit);
         var actor=RequirePrincipal(principal,RacRoles.Administrator);
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
@@ -251,13 +265,14 @@ internal sealed class RacKnowledgeAuthorizationReceiptStore(IDbContextFactory<Ra
                     status="REVIEWER_UNAVAILABLE";
             }
         }
-        ct.ThrowIfCancellationRequested();await tx.CommitAsync(ct);
+        ct.ThrowIfCancellationRequested();RequirePermit(permit);await tx.CommitAsync(ct);
         return new(row.Id,status);
     }
 
-    internal async Task<Receipt> RevokeAsync(ClaimsPrincipal principal,Guid id,Guid memoryId,CancellationToken ct)
+    internal async Task<Receipt> RevokeAsync(ClaimsPrincipal principal,Guid id,Guid memoryId,CancellationToken ct,Func<bool>? permit=null)
     {
         ct.ThrowIfCancellationRequested();
+        RequirePermit(permit);
         var actor=RequirePrincipal(principal,RacRoles.Administrator);
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
@@ -269,7 +284,7 @@ internal sealed class RacKnowledgeAuthorizationReceiptStore(IDbContextFactory<Ra
         db.Set<RacKnowledgeAclReceiptEvent>().Add(Event(row,actor,"REVOKE",null,now));
         await db.SaveChangesAsync(ct);
         await RequireActiveAsync(db,actor,Now(),ct);
-        ct.ThrowIfCancellationRequested();await tx.CommitAsync(ct);
+        ct.ThrowIfCancellationRequested();RequirePermit(permit);await tx.CommitAsync(ct);
         return new(row.Id,"REVOKED");
     }
 }
