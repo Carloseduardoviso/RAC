@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 426; registros extraidos: 4603.
+Documentos: 427; registros extraidos: 4610.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2811,6 +2811,16 @@ Documentos: 426; registros extraidos: 4603.
 - L20: - 16.23/24: integração MCP local e avaliação A2A sem benefício comprovado; não instalar nem duplicar mensageria sem evidências de necessidade e escopo.
 - L21: - Compartilhamento com 08.16.07/10/11/19/20/22: desempenho, sincronização do escritório, auditoria, liderança e continuidade organizacional precisam usar fontes/cadastros e painéis já existentes. Não duplicar heartbeat nem cadastro da equipe; a triagem não controla credenciais, promoção, agentes ou tarefas.
 - L22: - 08.17–20: homologação, ativação controlada, estados/expiração operacionais e respectivos resultados exigem evidências distintas. As verificações sintéticas deste incremento não homologam agentes nem alteram os controles atuais.
+
+## [docs/ETAPA-16-23-24-AVALIACAO-MCP-A2A.md](../docs/ETAPA-16-23-24-AVALIACAO-MCP-A2A.md)
+
+- L1: # Etapa 16.23-24 - Avaliacao de interoperabilidade local (23/12/2026)
+- L8: ## Evidencia existente
+- L18: ## Decisao 16.23 - MCP
+- L33: ## Decisao 16.24 - A2A
+- L45: ## Gates para reavaliar
+- L47: - 16.22: habilitar produtor/consumidor somente apos desenho de identidade e menor privilegio, ACL objeto-especifica e teste isolado autorizado.
+- L50: - Executar testes de contrato/isolamento/ataque de dados nao confiaveis e prova real controlada, sem ordem financeira, antes de aceite independente.
 
 ## [docs/ETAPA-16-25-26-ALPHA-EVIDENCIA-SINTETICA.md](../docs/ETAPA-16-25-26-ALPHA-EVIDENCIA-SINTETICA.md)
 
