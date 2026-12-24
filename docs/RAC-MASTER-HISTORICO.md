@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 435; registros extraidos: 4668.
+Documentos: 436; registros extraidos: 4671.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -374,6 +374,12 @@ Documentos: 435; registros extraidos: 4668.
 - L15: - RED PID6564: Release build aprovado, teste inicial Create(61) rejeitou Unsupported explicitly versioned target. Guard CPU/RAM validado. Seed temporario de pin PID15672: Release 0 avisos/0 erros, hash candidato observado e artefato nao gravado; pin fixado e diagnostico temporario removido.
 - L16: - GREEN PID3236: Release build 0 avisos/0 erros; 31/31 guards de forward e 30/30 guards de copia privada aprovados; exit0. Comando inexistente de execucao61 retornou PLAN_ONLY exit2. Comando --generate-forward-61 efetivamente gerou arquivo com 12 batches, hash conferido independentemente. SQL gerado revisado, artefato nao versionado.
 - L17: - Sem nova migration, grant, DML, restauracao, acesso a banco ou copia de backup. Codigo operacional original e dados preservados. A etapa 02.17 ainda exige autorizacao exata para proximo ensaio sobre copia natural, validacao SQL2022 de rollback/commit e perfil de permissoes dos novos objetos; deploy/migrations/restart operacionais, custodia, alertas externos e aceite formal continuam separados.
+
+## [docs/ETAPA-02-17-UPGRADE-PERFIL-V2-62-OFFLINE.md](../docs/ETAPA-02-17-UPGRADE-PERFIL-V2-62-OFFLINE.md)
+
+- L1: # Etapa 02.17 - plano offline 49-62 versionado
+- L6: - RED PID6100 unsupported explicit target62, build0. Pin candidato PID13932 build0, hash observado, nenhum artifact escrito; diagnostico temporario removido. GREEN PID14424 build0, 38 guardas de forward +30 de backup privado aprovadas, 68 totais; comando de execucao62 rejeitado exit2, geracao explicitamente versionada 62 exit0, SHA conferido. Apenas checkout Stage02-ForwardUpgrade62, --generate-forward-62; nenhum comando de execucao62. Sem acesso a backup, banco, rede, segredo ou fonte real.
+- L7: - Restam teste de copia natural 49-62 e verificacao de menor privilegio para novos objetos dbo/rac_ai (sem acesso do runtime enquanto inertes), rollout operacional separado, alertas externos, custodia independente e aceite formal. Execucao 62 nao autorizada por este plano.
 
 ## [docs/ETAPA-02-17-UPGRADE-PERFIL-V2-PLANO.md](../docs/ETAPA-02-17-UPGRADE-PERFIL-V2-PLANO.md)
 
