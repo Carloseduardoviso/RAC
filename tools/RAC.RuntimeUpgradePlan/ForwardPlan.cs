@@ -17,11 +17,15 @@ internal static class ForwardPlan
     internal const string Baseline="20261220142713_OrganizationHumanApprovalDeclarations";
     internal const string Target="20261223030000_BrainDepartmentGraphReceipt";
     internal const string Target59="20261223143414_BrainLessonReferenceNomination";
+    internal const string Target60="20261223150000_LocalChecklistJob";
+    internal const string Target61="20261223160000_LocalModelDraftRevision";
+    internal const string ForwardDigest61="12EFF7929ED74560A6D92271F0C1ECAF2007CFF16D6A657C459A1F2A33609F4C";
+    internal const string CompleteDigest61="C7B8AC5A4A9509D8D7411D76A870ACCF58417D90C6DCDCDCE696BB292ED507EC";
     internal const string ForwardDigest59="E46357E5162690745D5623C914EC6B9AB5B52402902FCD92F1B70720802E6A45";
     internal const string CompleteDigest59="7819F2B1FCD4137D0783571149386D9238BEE7D0DA056DB325BE4C2E0C931028";
     internal static string[] IdsFor(int target)=>target switch
     {
-        58=>ForwardIds,59=>[..ForwardIds,Target59],
+        58=>ForwardIds,59=>[..ForwardIds,Target59],61=>[..ForwardIds,Target59,Target60,Target61],
         _=>throw new InvalidOperationException("Unsupported explicitly versioned target.")
     };
     internal const string BaselineDigest="500E9A580F4EA2A6E574F5AD905418D566120ED3A80EE2FB4263421B66E329BB";
@@ -61,7 +65,9 @@ internal static class ForwardPlan
         [ForwardIds[6]] = ["TABLE:dbo.RacAgentEventOutboxCheckpoint"],
         [ForwardIds[7]] = ["SCHEMA:rac_catalog","SQL:4B4F89DEC4506BF35CF00B5BB7729486A8F245163B9824281ACA4EF1F9929463"],
         [ForwardIds[8]] = ["TABLE:rac.BrainDepartmentGraphReceipts"],
-        [Target59] = ["TABLE:rac.BrainLessonReferenceNominations","INDEX:rac.BrainLessonReferenceNominations.IX_BrainLessonReferenceNominations_MemoryId","SQL:0F1B4188AF6BD74D2D2632E0E4BBA11537F447D2FCC24D5AF7E26C5EF7A59DA4"]
+        [Target59] = ["TABLE:rac.BrainLessonReferenceNominations","INDEX:rac.BrainLessonReferenceNominations.IX_BrainLessonReferenceNominations_MemoryId","SQL:0F1B4188AF6BD74D2D2632E0E4BBA11537F447D2FCC24D5AF7E26C5EF7A59DA4"],
+        [Target60] = ["TABLE:dbo.RacLocalChecklistJob","INDEX:dbo.RacLocalChecklistJob.IX_RacLocalChecklistJob_Status_LeaseUntilUtc"],
+        [Target61] = ["SCHEMA:rac_ai","TABLE:rac_ai.LocalModelDraftRevisions","INDEX:rac_ai.LocalModelDraftRevisions.IX_LocalModelDraftRevisions_OwnerId_RequestId","INDEX:rac_ai.LocalModelDraftRevisions.IX_LocalModelDraftRevisions_OwnerId_Revision","SQL:67C6EFCC72854753ACF68BFC680F6BC1F9421CC2DBFC1E55A45DE0896E0AC207"]
     };
     internal static string HashText(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     internal static string HashIds(IEnumerable<string> ids)=>HashText(string.Join("\n",ids));
@@ -89,10 +95,11 @@ internal static class ForwardPlan
             throw new InvalidOperationException("Exact migration operation inventory mismatch.");
     }
     internal const string SqlDigest="A2E54F3E674378F44C22B716EC9A19FA26597B3E7D2446D5064D6F345C0222B9";
+    internal const string SqlDigest61="008DF6FEF4AB0F49AF6096155785299942E5197261CD329DC32F5F8EB9FA03AB";
     internal const string SqlDigest59="4E3CCCD488972161A9DEC70D209AB13A7DA6D7F78B5BBE8FA6C95628BA4B33DC";
     internal static void VerifySqlDigest(string sql,int target=58)
     {
-        var expected=target switch {58=>SqlDigest,59=>SqlDigest59,_=>throw new InvalidOperationException("Unsupported target.")};
+        var expected=target switch {58=>SqlDigest,59=>SqlDigest59,61=>SqlDigest61,_=>throw new InvalidOperationException("Unsupported target.")};
         if(HashText(sql)!=expected)throw new InvalidOperationException("Pinned forward SQL bytes changed.");
     }
     internal static void ValidateSql(string sql)
@@ -129,10 +136,11 @@ internal static class ForwardPlan
     internal static void VerifyInventory(string[] ids,int target)
     {
         var forward=IdsFor(target);
-        if(ids.Length is not (58 or 59) || (target==59&&ids.Length!=59) ||
+        if(ids.Length is not (58 or 59 or 61) || ids.Length<target ||
            HashIds(ids.Take(49))!=BaselineDigest || HashIds(ids.Skip(49).Take(9))!=ForwardDigest ||
            HashIds(ids.Take(58))!=CompleteDigest || !ids.Skip(49).Take(9).SequenceEqual(ForwardIds,StringComparer.Ordinal) ||
-           (ids.Length==59 && (ids[^1]!=Target59||HashIds(ids)!=CompleteDigest59||HashIds(ids.Skip(49))!=ForwardDigest59)) ||
+           (ids.Length>=59 && (ids[58]!=Target59||HashIds(ids.Take(59))!=CompleteDigest59||HashIds(ids.Skip(49).Take(10))!=ForwardDigest59)) ||
+           (ids.Length==61 && (ids[59]!=Target60||ids[60]!=Target61||HashIds(ids)!=CompleteDigest61||HashIds(ids.Skip(49))!=ForwardDigest61)) ||
            !ids.Skip(49).Take(forward.Length).SequenceEqual(forward,StringComparer.Ordinal))
             throw new InvalidOperationException("Pinned migration inventory mismatch.");
     }
@@ -152,7 +160,14 @@ internal static class ForwardPlan
         var migrator=db.GetService<IMigrator>();
         var historical=SessionPreamble+migrator.GenerateScript(Baseline,Target);
         VerifySqlDigest(historical);
-        var sql=target==58?historical:SessionPreamble+migrator.GenerateScript(Baseline,Target59);
+        var sql=target==58?historical:SessionPreamble+migrator.GenerateScript(Baseline,target==59?Target59:Target61);
+        if(target==61)
+        {
+            var prefix59=SessionPreamble+migrator.GenerateScript(Baseline,Target59);
+            VerifySqlDigest(prefix59,59);
+            if(!sql.StartsWith(prefix59,StringComparison.Ordinal))
+                throw new InvalidOperationException("Historical 59 SQL prefix changed.");
+        }
         if(!sql.StartsWith(historical,StringComparison.Ordinal))
             throw new InvalidOperationException("Historical 58 SQL prefix changed.");
         var batches=ParseBatches(sql,target);
