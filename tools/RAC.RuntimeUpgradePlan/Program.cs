@@ -20,18 +20,19 @@ var target=args switch
     ["--generate-forward"] or ["--verify-disposable-upgrade","--confirm-localdb-guid"]=>58,
     ["--generate-forward-59"] or ["--verify-disposable-upgrade-59","--confirm-localdb-guid"]=>59,
     ["--generate-forward-61"]=>61,
+    ["--generate-forward-62"]=>62,
     _=>0
 };
 if(target!=0)
 {
     var cwd=new DirectoryInfo(Environment.CurrentDirectory);
-    if((target==61?cwd.Name!="Stage02-ForwardUpgrade61":target==59?cwd.Name!="Stage02-ForwardUpgrade59":
+    if((target==62?cwd.Name!="Stage02-ForwardUpgrade62":target==61?cwd.Name!="Stage02-ForwardUpgrade61":target==59?cwd.Name!="Stage02-ForwardUpgrade59":
         cwd.Name is not ("Stage02-ForwardUpgrade" or "Stage02-ForwardUpgrade59")) ||
         (cwd.Attributes&FileAttributes.ReparsePoint)!=0)
         throw new InvalidOperationException("Expected explicitly versioned detached upgrade checkout.");
     var plan=ForwardPlan.Create(target);
     var artifact=Path.Combine(cwd.FullName,$"rac-runtime-forward-49-to-{target}.sql");
-    if(args is ["--generate-forward"] or ["--generate-forward-59"] or ["--generate-forward-61"])
+    if(args is ["--generate-forward"] or ["--generate-forward-59"] or ["--generate-forward-61"] or ["--generate-forward-62"])
     {
         using var file=new FileStream(artifact,FileMode.CreateNew,FileAccess.Write,FileShare.None);
         file.Write(Encoding.UTF8.GetBytes(plan.Sql));
@@ -44,5 +45,5 @@ if(target!=0)
         throw new InvalidOperationException("Forward artifact hash mismatch.");
     return await UpgradeFixture.Run(plan,target);
 }
-Console.WriteLine("PLAN_ONLY: explicit pinned RAC SQL migration targets 49-to-58, 49-to-59 and 49-to-61, no connection. Version 59 requires suffixed commands; default historical commands remain 58. Version 61 supports offline generation only; no 61 execution command or operational DB selector.");
+Console.WriteLine("PLAN_ONLY: explicit pinned RAC SQL migration targets 49-to-58, 49-to-59, 49-to-61 and 49-to-62, no connection. Version 59 requires suffixed commands; default historical commands remain 58. Versions 61 and 62 support offline generation only; no 61/62 execution command or operational DB selector.");
 return 2;

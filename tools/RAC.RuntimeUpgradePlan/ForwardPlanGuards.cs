@@ -4,6 +4,10 @@ internal static class ForwardPlanGuards
 {
     internal static int Verify()
     {
+        var latest62=ForwardPlan.Create(62);
+        if(latest62.Batches.Count!=13 || latest62.Batches[^1].Id!="20261223172000_KnowledgeAclReceipts")
+            throw new InvalidOperationException("Explicit 62 plan mismatch.");
+        Console.WriteLine("PASS explicit offline 49-to-62 plan with 13 reviewed migrations");
         var current=ForwardPlan.Create(61);
         if(current.Batches.Count!=12 || current.Batches[^2].Id!="20261223150000_LocalChecklistJob" ||
             current.Batches[^1].Id!="20261223160000_LocalModelDraftRevision")
@@ -42,7 +46,16 @@ internal static class ForwardPlanGuards
         Reject(()=>ForwardPlan.VerifySqlDigest(current.Sql,59),"61 artifact rejected by historical 59 digest");
         Reject(()=>ForwardPlan.ParseBatches(current.Sql,59),"61 batches rejected by historical 59 target");
         Reject(()=>ForwardPlan.ParseBatches(latest.Sql,61),"59 batches rejected by target61");
-        Reject(()=>ForwardPlan.Create(62),"unreviewed target62 rejected");
+        if(!latest62.Sql.StartsWith(current.Sql,StringComparison.Ordinal) || current.Sha256!=ForwardPlan.SqlDigest61)
+            throw new InvalidOperationException("Historical 61 artifact changed.");
+        Console.WriteLine("PASS historical 61 exact artifact preserved with 62 assembly");
+        ForwardPlan.VerifySqlDigest(latest62.Sql,62);
+        Reject(()=>ForwardPlan.VerifySqlDigest(latest62.Sql+" ",62),"62 exact SQL digest rejects drift");
+        Reject(()=>ForwardPlan.VerifySqlDigest(latest62.Sql,61),"62 artifact rejected by historical 61 digest");
+        Reject(()=>ForwardPlan.ParseBatches(latest62.Sql,61),"62 batches rejected by historical 61 target");
+        Reject(()=>ForwardPlan.ParseBatches(current.Sql,62),"61 batches rejected by target62");
+        Reject(()=>ForwardPlan.Create(63),"unreviewed target63 rejected");
+        Reject(()=>ForwardPlan.VerifyInventory(new string[63],62),"unknown additional migration rejected by target62");
         Reject(()=>ForwardPlan.VerifyInventory(new string[62],61),"unknown additional migration rejected by target61");
         Reject(()=>ForwardPlan.VerifyInventory(new string[60],61),"unknown intermediate assembly rejected by target61");
         Reject(()=>ForwardPlan.Create(60),"unreviewed target60 rejected");
