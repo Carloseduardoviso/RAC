@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 427; registros extraidos: 4610.
+Documentos: 431; registros extraidos: 4631.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -351,6 +351,15 @@ Documentos: 427; registros extraidos: 4610.
 - L18: ## Evidencia tecnica
 - L26: - COMMIT_HISTORY=59 FORWARD=10 PROFILE_V2=true CATALOG_OUTBOX_DENIED=true SESSION_CRUD=true
 - L32: ## Reproducao e fronteira operacional
+
+## [docs/ETAPA-02-17-UPGRADE-PERFIL-V2-61-OFFLINE.md](../docs/ETAPA-02-17-UPGRADE-PERFIL-V2-61-OFFLINE.md)
+
+- L1: # Etapa 02.17 - Geracao offline explicitamente versionada 49→61
+- L5: ## Contrato executavel offline
+- L13: ## Evidencia verificada
+- L15: - RED PID6564: Release build aprovado, teste inicial Create(61) rejeitou Unsupported explicitly versioned target. Guard CPU/RAM validado. Seed temporario de pin PID15672: Release 0 avisos/0 erros, hash candidato observado e artefato nao gravado; pin fixado e diagnostico temporario removido.
+- L16: - GREEN PID3236: Release build 0 avisos/0 erros; 31/31 guards de forward e 30/30 guards de copia privada aprovados; exit0. Comando inexistente de execucao61 retornou PLAN_ONLY exit2. Comando --generate-forward-61 efetivamente gerou arquivo com 12 batches, hash conferido independentemente. SQL gerado revisado, artefato nao versionado.
+- L17: - Sem nova migration, grant, DML, restauracao, acesso a banco ou copia de backup. Codigo operacional original e dados preservados. A etapa 02.17 ainda exige autorizacao exata para proximo ensaio sobre copia natural, validacao SQL2022 de rollback/commit e perfil de permissoes dos novos objetos; deploy/migrations/restart operacionais, custodia, alertas externos e aceite formal continuam separados.
 
 ## [docs/ETAPA-02-17-UPGRADE-PERFIL-V2-PLANO.md](../docs/ETAPA-02-17-UPGRADE-PERFIL-V2-PLANO.md)
 
@@ -967,6 +976,13 @@ Documentos: 427; registros extraidos: 4610.
 - L6: - Teste HTTP real em loopback, SQL descartavel, credenciais temporarias emitidas somente no teste e nao registradas em logs; endpoint exclusivo do teste. Rejeita anonimo, identidade diferente, escopo inexistente, prazo alem do lease e risco revogado; preflight consistente permite apenas submissao a revisao independente, GrantsPermission=false e TradingAuthorized=false. Tarefa permanece pendente, zero ordens.
 - L7: - RED classe inexistente; GREEN 32/32 Homologation, exit 0 (16,08 s). Inclui matriz de competencias, preflight, autenticacao, revogacao e homologacao de agentes. Logs stage08-delegation-red-20261222.log e stage08-delegation-green-20261222.log.
 - L8: - Entrega tecnica parcial: autenticacao e vinculo SQL comprovados. Persistencia de parecer independente, atribuicao efetiva com revalidacao e revogacao em runtime, ampliacao autorizada de competencias e homologacao operacional ainda pendentes. Sem deploy, migration operacional, ordem ou mudanca de risco.
+
+## [docs/ETAPA-08-16-19-16-20-EVIDENCIA-TAREFAS-LIDERANCA.md](../docs/ETAPA-08-16-19-16-20-EVIDENCIA-TAREFAS-LIDERANCA.md)
+
+- L1: # 08.16.19 / 16.20 - evidencia consultiva de tarefas de lideranca
+- L25: ## Evidencias de execucao isolada
+- L29: - GREEN PID 18768, 21/21 aprovados, zero falhas/ignorados, restore 0,
+- L37: - git diff --check aprovado. Avisos de nulidade e xUnit preexistentes
 
 ## [docs/ETAPA-08-16-19-DESEMPENHO-LIDERANCA.md](../docs/ETAPA-08-16-19-DESEMPENHO-LIDERANCA.md)
 
@@ -1823,6 +1839,14 @@ Documentos: 427; registros extraidos: 4610.
 - L22: - GREEN final: CPU 44/100/54/82 exigiu espera; 40/23 consecutivos liberaram. 30/30 aprovados, zero falhas/ignorados/avisos CS, exit 0, 4,6909 s. Seis testes novos usaram LocalDB real, cada um criou banco GUID proprio e descartou em finally; concorrencia de seis conexoes somente no mesmo banco de fixture. Regressoes verificadas: RacInstrumentCatalog 8, RacTreasuryPlanning 4, RacFxCashExposurePlanning 12.
 - L25: - DDL limita nome a prefixo de fixture + 32 hex minusculos, uma transacao com XACT_ABORT; nenhum grant ou permissao criada. Hash e semantico da revisao canonica/colunas, nao hash bruto do JSON, assinatura, custodia autenticada ou prova de tempo. Ordem de commits garantida para writers cooperativos do store pela trava transacional; escritor direto privilegiado pode contornar, requer ACL futura. Trigger nao protege contra ALTER/TRUNCATE/administrador; nao afirmar homologacao operacional.
 
+## [docs/ETAPA-11-01-19-SESSAO-CATALOGO.md](../docs/ETAPA-11-01-19-SESSAO-CATALOGO.md)
+
+- L1: # Etapa 11.01/11.19 - limite de sessao na publicacao do catalogo historico
+- L3: ## Lacuna confirmada e limite da correcao
+- L9: ## Evidencia de regressao isolada
+- L11: - Base f725965. RED 336: restore exclusivamente cache NuGet local exit 0, CPU 44/39, RAM 8040000/8026004 KiB, HEAVY=0, filtro do teste novo. xUnit FAIL esperado e processo exit 1, dois GET 200 no log, incluindo apos revogacao. Log stage11-catalog-session-red-20261223.log; PowerShell terminou ao receber stderr do xUnit (nao gravou marcador secundario de exit).
+- L12: - GREEN 25720 adiado por HEAVY=2, nao compilou nem executou fixtures. GREEN 14924: CPU 25/31, RAM 8069900/8167992 KiB, HEAVY=0; Release -m:2, sem restore/rede, filtro RacInstrumentCatalogHistoryHttpTests|RacInstrumentCatalogTests. 13/13 aprovados (5 HTTP/unit da facade, 8 catalogo), zero falhas/ignorados, exit 0, 32,9223 s. O novo teste usa login real de fixture LocalDB GUID e seis mudancas confirmadas depois da autenticacao (revogacao, expiracao, role, desativacao, versao da senha, nome); atual/historico validos antes, cada alteracao retorna 401/no-store sem instrumento ou digest, contagem de linhas preservada.
+
 ## [docs/ETAPA-11-01-19-WEB-CATALOGO-HISTORICO.md](../docs/ETAPA-11-01-19-WEB-CATALOGO-HISTORICO.md)
 
 - L1: # Etapa 11.01/11.19 — painel Web administrativo de catalogo historico
@@ -2672,6 +2696,15 @@ Documentos: 427; registros extraidos: 4610.
 - L16: - Regressão do link owner explicitamente adicionada à harness Brain: 14/14 DOM após corrigir expectativa do teste para seleção inválida de owner ainda autorizado; hide para anônimo/operador, show para owner e hide em falha de sessão. Sem alteração de implementação após suite combinada.
 - L17: - Smoke adicional no Web compilado: HTML e JS novos acessíveis em HTTP loopback (status200), controls iniciais desativados/link oculto, zero chamadas ao backend sintético ao carregar arquivos; 1/1. Total 18 testes distintos aprovados (17 combinados + smoke), 14 DOM reexecutados. Não é teste visual real/browser nem homologação de dados operacionais.
 - L18: - Commit local dependerá do commit/migration59 já isolado e coordenação de upgrade. Não alterar versão de schema ou ACL neste incremento Web.
+
+## [docs/ETAPA-15-MANIFESTO-MIGRATIONS-COMMIT.md](../docs/ETAPA-15-MANIFESTO-MIGRATIONS-COMMIT.md)
+
+- L1: # Etapa 15.03/05 — manifesto literal de artefatos de migration por commit
+- L8: - CLI: inventario-migrations --commit <sha40>. Seletor SHA-1 completo e
+- L14: - Schema literal RAC_LITERAL_MIGRATION_MANIFEST_V1: commit, object ID do
+- L32: ## Evidencia
+- L36: - GREEN PID 29932: 57/57 aprovados, 0 falhas/ignorados, exit 0; inclui
+- L43: - CLI compilada PID 33948: commit real f725965b64a62fa7e9962b0e7a28253a182932c9,
 
 ## [docs/ETAPA-15-RAC-BRAIN.md](../docs/ETAPA-15-RAC-BRAIN.md)
 
