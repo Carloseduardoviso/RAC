@@ -31,6 +31,7 @@ function controls(){
     if($('competencyConsult'))$('competencyConsult').disabled=!authorized||busy||!currentCurriculum||$('memberId').value!==currentCurriculum.memberId;
     if($('labCatalogVersion'))$('labCatalogVersion').disabled=!authorized||currentCurriculum===null;
     if($('labConsult'))$('labConsult').disabled=!authorized||busy||!labSelectionValid();
+    if($('leadershipTaskEvidenceLink'))$('leadershipTaskEvidenceLink').hidden=!authorized;
     if($('leadershipReceiptLink'))$('leadershipReceiptLink').hidden=!authorized;
     if($('formationLink'))$('formationLink').hidden=!authorized;
     if($('practiceDeclarationLink'))$('practiceDeclarationLink').hidden=!authorized;

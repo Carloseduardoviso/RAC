@@ -12,7 +12,7 @@ internal static partial class RacUniversityCurriculumWebProxy
     private const string Path="/api/admin/university/curriculum";
     private const string PracticePath="/api/admin/university/practice-evidence";
     private const string FormationPath="/api/admin/university/formation-demand";
-    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab, SyntheticLabCatalog, CompetencyGap, LessonReference }
+    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab, SyntheticLabCatalog, CompetencyGap, LessonReference, LeadershipEvidence }
     private const string LessonReferencePath="/api/admin/university/lesson-reference";
     private const string LessonReferenceModule="COLLECTIVE_MEMORY_PROVENANCE";
     private static readonly string[] LessonReferenceFlags=["activationAuthorized","certificationAuthorized","independentReviewVerified",
@@ -49,6 +49,12 @@ internal static partial class RacUniversityCurriculumWebProxy
 
     internal static void Map(WebApplication app)
     {
+        app.MapGet(LeadershipEvidencePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.LeadershipEvidence));
+        app.MapMethods(LeadershipEvidencePath,["HEAD","POST","PUT","DELETE","PATCH","OPTIONS"],(HttpContext context)=>
+        {
+            context.Response.Headers.CacheControl="no-store";
+            return Results.NotFound();
+        });
         app.MapGet(LessonReferencePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.LessonReference));
         app.MapMethods(LessonReferencePath,["HEAD","POST","PUT","DELETE","PATCH","OPTIONS"],(HttpContext context)=>
         {
@@ -71,6 +77,7 @@ internal static partial class RacUniversityCurriculumWebProxy
         var raw=context.Features.Get<IHttpRequestFeature>()?.RawTarget;
         var (path,pattern,maxLength)=consultation switch
         {
+            Consultation.LeadershipEvidence=>(LeadershipEvidencePath,LeadershipEvidenceTarget,180),
             Consultation.LessonReference=>(LessonReferencePath,LessonReferenceTarget,320),
             Consultation.CompetencyGap=>(CompetencyGapPath,CompetencyGapTarget,160),
             Consultation.Practice=>(PracticePath,PracticeCanonicalTarget,240),
@@ -81,16 +88,18 @@ internal static partial class RacUniversityCurriculumWebProxy
         };
         if(raw is null||raw.Length>maxLength||context.Request.Path.Value!=path||
             context.Request.ContentLength>0||context.Request.Headers.TransferEncoding.Count>0||
-            ((consultation is Consultation.SyntheticLabCatalog or Consultation.CompetencyGap or Consultation.LessonReference)&&context.Request.Headers.ContentEncoding.Count>0))
+            ((consultation is Consultation.SyntheticLabCatalog or Consultation.CompetencyGap or Consultation.LessonReference or Consultation.LeadershipEvidence)&&context.Request.Headers.ContentEncoding.Count>0))
             return Results.NotFound();
         var match=pattern.Match(raw);
         if(!match.Success)return Results.NotFound();
         if(consultation==Consultation.LessonReference&&
             (!Guid.TryParseExact(match.Groups[2].Value,"D",out var decision)||decision==Guid.Empty))return Results.NotFound();
+        if(consultation==Consultation.LeadershipEvidence&&!ValidLeadershipPeriod(match.Groups[2].Value,match.Groups[3].Value))return Results.NotFound();
         var unit=0;
         if(consultation==Consultation.Formation&&(!int.TryParse(match.Groups[1].Value,out unit)||unit is <1 or >1000))return Results.NotFound();
         if(!TrySession(context,out var session))return Results.StatusCode(StatusCodes.Status401Unauthorized);
 
+        var limit=consultation==Consultation.LeadershipEvidence?4096:MaxResponseBytes;
         var caller=context.RequestAborted;
         using var budget=CancellationTokenSource.CreateLinkedTokenSource(caller);
         budget.CancelAfter(Deadline);
@@ -105,9 +114,9 @@ internal static partial class RacUniversityCurriculumWebProxy
             if(status!=200)return Results.StatusCode((status is 400 or 401 or 403 or 404||
                 consultation==Consultation.LessonReference&&status==409)?status:503);
             if(!string.Equals(response.Content.Headers.ContentType?.MediaType,"application/json",StringComparison.OrdinalIgnoreCase)||
-                response.Content.Headers.ContentEncoding.Count>0||response.Content.Headers.ContentLength>MaxResponseBytes)
+                response.Content.Headers.ContentEncoding.Count>0||response.Content.Headers.ContentLength>limit)
                 return Unavailable();
-            var bytes=new byte[MaxResponseBytes+1];
+            var bytes=new byte[limit+1];
             try
             {
                 await using var stream=await response.Content.ReadAsStreamAsync(ct);
@@ -119,11 +128,12 @@ internal static partial class RacUniversityCurriculumWebProxy
                     count+=read;
                 }
                 ct.ThrowIfCancellationRequested();
-                if(count>MaxResponseBytes)return Unavailable();
+                if(count>limit)return Unavailable();
                 using var doc=JsonDocument.Parse(bytes.AsMemory(0,count),new JsonDocumentOptions{MaxDepth=6});
                 var curriculum=doc.RootElement;
                 var valid=consultation switch
                 {
+                    Consultation.LeadershipEvidence=>ValidLeadershipEvidence(curriculum,match.Groups[1].Value,match.Groups[2].Value,match.Groups[3].Value),
                     Consultation.LessonReference=>ValidLessonReference(curriculum,match.Groups[1].Value),
                     Consultation.CompetencyGap=>ValidCompetencyGap(curriculum,match.Groups[1].Value),
                     Consultation.Practice=>ValidPractice(curriculum,match.Groups[1].Value,match.Groups[2].Value),

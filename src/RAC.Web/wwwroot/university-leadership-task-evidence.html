@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC University | Estado das tarefas de liderança</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#edf2f8}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}
+a{color:#9dd5ff}a,button{min-height:44px;display:inline-flex;align-items:center}
+a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-180%);background:#101827;padding:10px}.skip:focus{transform:none}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header>*{min-width:0;overflow-wrap:anywhere}
+.panel{background:#1d293a;border:1px solid #40506a;border-radius:12px;padding:clamp(12px,3vw,20px);margin:16px 0;overflow-wrap:anywhere}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+label{display:block;margin-bottom:6px}input,button{padding:10px 14px;border:1px solid #5889ac;border-radius:8px;color:#edf2f8;font:inherit;min-height:44px}
+input{background:#111e2d;width:100%;min-width:0}button{background:#195f96;cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+dl div{background:#111e2d;border-left:4px solid #73b6e7;border-radius:8px;padding:14px}dt{font-weight:600}dd{font-size:1.6rem;margin:0}.warning{color:#ffd18b}[hidden]{display:none!important}
+</style></head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><div><h1>RAC University | Estado das tarefas de liderança</h1><p>Somente leitura. Contagens consultivas.</p></div><a href="/university-curriculum.html">Voltar ao currículo</a></header>
+<main id="main" tabindex="-1"><section class="panel"><h2>Consultar estado das tarefas</h2>
+<p>Requer administrador autorizado. Selecione uma identidade canônica de líder e intervalo UTC encerrado até hoje, com no máximo 366 dias. O início é inclusivo; o fim é exclusivo.</p>
+<div class="controls"><div><label for="leaderId">Identidade do líder (ex.: rebeca)</label><input id="leaderId" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="from">Início (UTC)</label><input id="from" type="date" disabled></div>
+<div><label for="until">Fim exclusivo (UTC)</label><input id="until" type="date" disabled></div>
+<button type="button" id="consult" disabled>Consultar tarefas</button></div><p id="notice" role="status" aria-live="polite">Verificando sessão...</p></section>
+<section class="panel" id="result" hidden><h2>Estado atual no período selecionado</h2><p id="scope"></p>
+<dl><div><dt>Total de tarefas</dt><dd id="taskCount"></dd></div><div><dt>Concluídas</dt><dd id="completed"></dd></div><div><dt>Concluídas com relato registrado</dt><dd id="completedWithReport"></dd></div><div><dt>Falhas</dt><dd id="failed"></dd></div><div><dt>Em aberto</dt><dd id="open"></dd></div></dl>
+<p>O recorte usa a última atualização das tarefas e seus estados atuais. Não é uma série histórica de eventos nem uma avaliação de qualidade. Ausência de registros não comprova ausência de trabalho.</p>
+<p class="warning">Aceites independentes e custo real de computação não verificados. Revisão independente, promoção, ativação e negociação não autorizadas. Nenhum dado é alterado por esta consulta.</p>
+<p>Somente contagens agregadas; sem conteúdo de relatórios, identidade de especialistas, tarefas individuais ou dados privados.</p></section>
+</main><script src="/university-leadership-task-evidence.js" defer></script></body></html>
