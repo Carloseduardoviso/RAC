@@ -73,6 +73,31 @@ internal static class GuidUpgradeTransportGuardTests
         Reject(receipt with { CommitAfter=committed with { AclSha=Sha('0') } },"reject commit ACL drift");
         Reject(receipt with { CommitAfter=committed with { SchemaSha=Sha('0') } },"reject commit schema drift");
         Reject(receipt with { CommitAfter=committed with { OriginalRowsSha=Sha('0') } },"reject postcommit rows drift");
+        // SQL3918 regression: Transaction-owner APPLOCK_MODE is invalid outside a user transaction.
+        int lockQueries=0;
+        Task<string?> QueryExclusive(){lockQueries++;return Task.FromResult<string?>("Exclusive");}
+        Task<string?> QueryMissing(){lockQueries++;return Task.FromResult<string?>("NoLock");}
+        void LockCase(string phase,int count,int state,bool expected,bool reject,Func<Task<string?>> query,int expectedCalls)
+        {
+            int start=lockQueries;bool rejected=false;bool result=false;
+            try{result=GuidUpgradeTransport62.ObserveTransactionLock(phase,count,state,query).GetAwaiter().GetResult();}
+            catch(InvalidOperationException){rejected=true;}
+            if(reject!=rejected||(!reject&&result!=expected)||lockQueries-start!=expectedCalls)
+                throw new InvalidOperationException("Lock observation regression: "+phase);
+            Pass("transaction lock observation "+phase+" "+count+"/"+state+" calls="+expectedCalls);
+        }
+        LockCase("BASELINE",0,0,false,false,QueryExclusive,0);
+        LockCase("AFTER_ROLLBACK",0,0,false,false,QueryExclusive,0);
+        LockCase("AFTER_COMMIT",0,0,false,false,QueryExclusive,0);
+        LockCase("BEFORE_ROLLBACK",1,1,true,false,QueryExclusive,1);
+        LockCase("BEFORE_COMMIT",1,1,true,false,QueryExclusive,1);
+        LockCase("BEFORE_ROLLBACK",1,1,false,true,QueryMissing,1);
+        LockCase("BEFORE_ROLLBACK",0,0,false,true,QueryExclusive,0);
+        LockCase("BEFORE_COMMIT",2,1,false,true,QueryExclusive,0);
+        LockCase("BEFORE_COMMIT",1,-1,false,true,QueryExclusive,0);
+        LockCase("BASELINE",1,1,false,true,QueryExclusive,0);
+        LockCase("AFTER_COMMIT",0,-1,false,true,QueryExclusive,0);
+        LockCase("UNKNOWN",0,0,false,true,QueryExclusive,0);
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,$"GUID_TRANSPORT_PURE_GUARDS={passed}"));
         return 0;
     }

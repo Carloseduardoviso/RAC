@@ -187,6 +187,20 @@ internal static class GuidUpgradeTransport62
         }
         finally{await Exec(c,"REVERT;");}
     }
+    // Transaction-owned application locks may only be observed in an active user transaction (SQL3918).
+    // Idle phases must be demonstrably idle; forward phases must hold the exact exclusive lock.
+    internal static async Task<bool> ObserveTransactionLock(string phase,int count,int state,Func<Task<string?>> query)
+    {
+        if(phase is "BASELINE" or "AFTER_ROLLBACK" or "AFTER_COMMIT")
+        {
+            if(count!=0||state!=0)throw new InvalidOperationException("GUID idle phase contains a transaction.");
+            return false;
+        }
+        if(phase is not ("BEFORE_ROLLBACK" or "BEFORE_COMMIT")||count!=1||state!=1)
+            throw new InvalidOperationException("GUID transaction phase invalid.");
+        if(await query()!="Exclusive")throw new InvalidOperationException("GUID exclusive application lock missing.");
+        return true;
+    }
     private static async Task<GuidTransportCheckpoint> Capture(SqlConnection c,GuidTransportIdentity id,
         string phase,IReadOnlyCollection<string> originalNames,int verifiedBatches,string metadata)
     {
@@ -203,12 +217,16 @@ internal static class GuidUpgradeTransport62
         var metadataPassed=false;
         if(isForward){await Exec(c,metadata);metadataPassed=true;}
         await AssertSame(c,id);
-        return new(phase,id,await Int(c,"SELECT @@TRANCOUNT;"),await Int(c,"SELECT XACT_STATE();"),history.Length,
+        var transactionCount=await Int(c,"SELECT @@TRANCOUNT;");
+        var transactionState=await Int(c,"SELECT XACT_STATE();");
+        var exclusiveLock=await ObserveTransactionLock(phase,transactionCount,transactionState,
+            async () => (await Scalar(c,$"SELECT APPLOCK_MODE('public',N'RAC_GUID_TRANSPORT62_{id.Run}','Transaction');")) as string);
+        return new(phase,id,transactionCount,transactionState,history.Length,
             ForwardPlan.HashIds(history),await Int(c,"SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped=0;"),
             Digest(originalNames.Select(x=>new[]{x,rows[x].ToString(CultureInfo.InvariantCulture)})),
             await Acl(c,false),await Acl(c,true),await Membership(c),await Schema(c),
             extras.Count,extras.Sum(x=>rows[x]),verifiedBatches,runtime,metadataPassed,metadataPassed,metadataPassed,
-            (await Scalar(c,$"SELECT APPLOCK_MODE('public',N'RAC_GUID_TRANSPORT62_{id.Run}','Transaction');")) as string=="Exclusive");
+            exclusiveLock);
     }
     private static void Print(GuidTransportCheckpoint r)=>Console.WriteLine(
         $"GUID_RECEIPT phase={r.Phase} run={r.Identity.Run} databaseId={r.Identity.DatabaseId} session={r.Identity.SessionId} history={r.HistoryCount} historySha={r.HistorySha} tables={r.TableCount} originalRowsSha={r.OriginalRowsSha} aclSha={r.AclSha} externalAclSha={r.ExternalAclSha} membershipSha={r.MembershipSha} schemaSha={r.SchemaSha} txCount={r.TransactionCount} txState={r.TransactionState} newObjects={r.NewObjectCount} newRows={r.NewRows} batches={r.VerifiedBatchCount} profile={r.RuntimeV2} metadataAcl={r.AppendOnlyMetadata} lock={r.ExclusiveLock}");
@@ -281,6 +299,7 @@ internal static class GuidUpgradeTransport62
                 CREATE USER rac_api_runtime WITHOUT LOGIN;
                 ALTER ROLE rac_runtime ADD MEMBER rac_api_runtime;
                 """);
+            phase="BASELINE_CAPTURE";
             var original=(await Counts(c)).Keys.ToArray();var baseHistory=await History(c);
             if(baseHistory.Length!=49||ForwardPlan.HashIds(baseHistory)!=ForwardPlan.BaselineDigest)
                 throw new InvalidOperationException("GUID baseline digest mismatch.");

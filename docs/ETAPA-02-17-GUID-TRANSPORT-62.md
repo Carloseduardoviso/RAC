@@ -17,3 +17,12 @@ Incremento de desenvolvimento em worktree destacada, apos contrato inerte de rec
 RED PID22732: restore cache-only exit0, compilacao esperada exit1 por tipos receipt ausentes (CS0246), zero avisos. Implementacao C# compilou no PID34824 sem avisos, mas pin cru do modulo original rejeitou checkout CRLF (probe cru inalterado). Diagnostico PIDs10840/9072 demonstrou Git blob identica e EOL; corrigido pin exato do checkout. GREEN PID20692: build Release -m:2, 45 guardas puros novos aprovados (receipts ficticios, extracao/dependencias fixadas), regressao do tool 38+30 guardas antigos aprovados, ambos exit0, GREEN_DONE=1. Sem SQL/backup/Docker no preparo.
 
 Execucao do fixture real LocalDB ainda depende de janela exclusiva, recurso >=8 GiB RAM e CPU<80% duas amostras, sem outros SQL/builds, autorizacao do coordenador. Nao equivale a migracao operacional; coletores operacionais, backup fresco e restaure prova, staging/rehearsal imagens e corte ainda precisam implementacao, revisao e verificacao. A homologacao da etapa 02 permanece parcial.
+
+
+### Correção de observação do lock (SQL3918)
+
+- Primeiro ensaio sintético GUID, run 60479fb6771b4eb280d45c9ddde208a8, encerrou com SQL3918, fase SYNTHETIC_LEGACY_ROLE, linha 1; success=False, cleanup=True; verificação independente confirmou ausência da cópia e preservação do RAC de desenvolvimento.
+- A fase anterior incluía Capture BASELINE, cuja leitura incondicional de APPLOCK_MODE com proprietário Transaction fora de transação é incompatível com SQL3918 (Microsoft SQL Server errors 3000–3999). A fase BASELINE_CAPTURE agora é distinta.
+- Observação corrigida: fases ociosas exigem @@TRANCOUNT=0 e XACT_STATE()=0, não consultam APPLOCK_MODE; fases anteriores ao rollback/commit exigem exatamente uma transação íntegra e o lock Exclusive, sem aceitar ausência/nesting/estado condenado/fase desconhecida.
+- RED: PID11420, CS0117 esperado (helper ausente), 1 erro e 0 avisos; GREEN: PID25932, build Release 0 erros/avisos, 57 guards GUID (12 novos), 38 guards forward e 30 guards private-copy aprovados. DLL SHA256 F01D32A3ECFF81372042198BBEA74EC404C91CB36836DA606C4A85C96DEC9444.
+- Não houve nova execução SQL nesta correção. Replay GUID real, sob autorização e recursos adequados, permanece pendente; nenhuma alteração operacional aplicada.
