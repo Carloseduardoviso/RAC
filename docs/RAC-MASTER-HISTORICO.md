@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 438; registros extraidos: 4699.
+Documentos: 439; registros extraidos: 4714.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -66,6 +66,24 @@ Documentos: 438; registros extraidos: 4699.
 - L11: - RED inicial: stage02-alert-delivery-red-20261222.log, runner inexistente, exit 1. Primeira integracao encontrou incompatibilidade do quoting do printf no PowerShell Windows nativo (JSON primitivo n); reproduzida em container sem rede, corrigida com echo. Reteste 3136, exit 0, dois webhooks.
 - L14: - GREEN final: stage02-alert-storage-green-20261222.log, processo 21512, 41,91 s, exit 0. SYNTHETIC_ALERT_DELIVERY_OK: Scope SYNTHETIC_INTERNAL_ONLY; FiringDelivered=true; ResolvedDelivered=true; UnrelatedAlertDiscarded=true; CleanupVerified=true; WebhookCount=2; OperationalHomologation=false.
 - L18: ## Limites
+
+## [docs/ETAPA-02-17-GUID-TRANSPORT-62.md](../docs/ETAPA-02-17-GUID-TRANSPORT-62.md)
+
+- L1: # Etapa 02.17 - transporte transacional e recibos em fixture GUID LocalDB (62)
+- L5: ## Escopo
+- L10: - Aplica os 13 batches revisados sob transacao TSQL externa, XACT_ABORT ON, applock exclusivo de escopo de transacao, mesmo DB ID/sessao/owner e historico apos cada batch; role v2 exato, recibos reais de estado antes de rollback deliberado e antes de commit. A posse do applock garante coordenacao do proprio fixture, nao prova ausencia de escritores externos operacionais.
+- L12: - Recibos de fases BASELINE, BEFORE_ROLLBACK, AFTER_ROLLBACK, BEFORE_COMMIT, AFTER_COMMIT: IDs, contagens, digest de history, inventario, contagens canonicas das tabelas antigas excl. history, objetos novos vazios (17), ACL logica, ACL fora do papel, memberships e schema logico, prova real de probe e metadados ACL, transacao/lock. Antes de commit, validar reapply contra prova rollback; se falhar rollback e nao confirmar. O digest de contagens nao prova igualdade de valores. Schema logico inclui colunas/defaults/computed/indexes/FK/checks/triggers; nao e prova total de schema/data/custodia.
+- L13: - Apos commit somente GUID descartavel, revalida os recibos, DBCC, remove exclusivamente o banco GUID de propriedade comprovada. Falha de identidade deixa cleanup bloqueado, nunca derruba outras conexoes/bancos. Nenhuma alegacao de readiness operacional ou homologacao externa.
+- L15: ## Evidencia de desenvolvimento
+- L22: ### Correção de observação do lock (SQL3918)
+- L24: - Primeiro ensaio sintético GUID, run 60479fb6771b4eb280d45c9ddde208a8, encerrou com SQL3918, fase SYNTHETIC_LEGACY_ROLE, linha 1; success=False, cleanup=True; verificação independente confirmou ausência da cópia e preservação do RAC de desenvolvimento.
+- L26: - Observação corrigida: fases ociosas exigem @@TRANCOUNT=0 e XACT_STATE()=0, não consultam APPLOCK_MODE; fases anteriores ao rollback/commit exigem exatamente uma transação íntegra e o lock Exclusive, sem aceitar ausência/nesting/estado condenado/fase desconhecida.
+- L27: - RED: PID11420, CS0117 esperado (helper ausente), 1 erro e 0 avisos; GREEN: PID25932, build Release 0 erros/avisos, 57 guards GUID (12 novos), 38 guards forward e 30 guards private-copy aprovados. DLL SHA256 F01D32A3ECFF81372042198BBEA74EC404C91CB36836DA606C4A85C96DEC9444.
+- L28: - Não houve nova execução SQL nesta correção. Replay GUID real, sob autorização e recursos adequados, permanece pendente; nenhuma alteração operacional aplicada.
+- L30: ## Ensaio real em LocalDB sintetico descartavel - 2026-12-25
+- L32: - PID18340: falha SQL3918 na captura baseline, consulta APPLOCK_MODE owner Transaction em sessao sem transacao. Fixture GUID60479fb6771b4eb280d45c9ddde208a8 cleanup=True, verificacao independente PID26592 count0; LogLens religado e RAC saudavel. Nada operacional alterado.
+- L34: - Repeticao autorizada PID29608 exit0 90,08s; RAM e CPU aprovadas, sem parar LogLens. GUID fae1b3e75bf3493ea35406407bc21ef4 databaseId15 sessao83. Cinco recibos em ordem: BASELINE49/65, BEFORE_ROLLBACK62/82, AFTER_ROLLBACK49/65, BEFORE_COMMIT62/82, AFTER_COMMIT62/82. Fases forward tx=1/state=1/lock=True, perfil v2 e metadata ACL comprovados, 17 tabelas novas vazias, 13 batches. Rollback confirmou digests identicos de schema, ACL, contagens e memberships; commit manteve contagens antigas, external ACL e memberships. Final success=True cleanup=True SyntheticLocalDbOnly=true; GUID_FIXTURE_EXIT=0; RAC health ok, real/Testnet false, LogLens ambos running.
+- L35: - Verificacao independente PID19940: fixture count0, desenvolvimento RAC presente; main e0d5d20 recebeu os dois commits de transporte com blobs exatos. Nenhum backup natural ou banco operacional acessado neste ensaio. Fixture sintetica LocalDB nao prova cutover operacional, recuperacao de backup novo, startup de imagens ou aceite humano.
 
 ## [docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md](../docs/ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md)
 
