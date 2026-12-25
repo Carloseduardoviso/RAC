@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 437; registros extraidos: 4680.
+Documentos: 438; registros extraidos: 4699.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -369,6 +369,28 @@ Documentos: 437; registros extraidos: 4680.
 - L13: ## Evidencia de desenvolvimento
 - L19: ## Primeira tentativa LocalDB - bloqueio de privilegio antes da copia
 - L24: ## Segunda tentativa LocalDB - RESTORE incompatível, sem migrations
+
+## [docs/ETAPA-02-17-UPGRADE-OPERACIONAL-RECIBOS-PLANO.md](../docs/ETAPA-02-17-UPGRADE-OPERACIONAL-RECIBOS-PLANO.md)
+
+- L1: # Etapa 02.17 - contrato inerte de recibos para manutencao operacional 49-62
+- L3: ## Escopo e limites
+- L9: ## Preflight antecipado, antes da indisponibilidade
+- L12: - API/Web atuais sao imagens historicas, nao HEAD. Preparar e fixar IDs de imagens candidatas, fonte auditada e provas de restore/publish e testes em ambiente descartavel sem egress/ordens. Confirmar compatibilidade com 62 migrations e perfil v2. Reter IDs/imagens e configuracao antigas para rollback. Comparar labels, overrides Compose e configuracao efetiva por servico, valores internamente sem imprimir segredos, mounts/volumes, redes, portas e limites; nao inferir overrides do SQL para API/Web. Nenhum compose down/up geral, prune, --remove-orphans.
+- L13: - Rac.Api Program.cs valida conexao protegida e RacSqlRuntimePermissionProbe quando RequireProtectedRuntime=true; RacPersistentEngine rejeita migrations pendentes. Nova migration RacUserSessions muda o contrato de autenticacao, cookie anterior pode carecer de claim rac:session-id. Prever reautenticacao interativa do proprietario; nunca senha/token por chat.
+- L14: - Worker principal RacWorker e hosted service de API, nao container separado. Tick pausado nao grava; o monitor PAPER grava mesmo pausado. A prova do monitor nao comprova Worker principal; exigir observabilidade independente nao financeira sem liberar risco/ordens. Na ausencia, manter pendente.
+- L17: ## Procedimento candidato, ainda nao implementado
+- L19: 1. Recolher baseline autenticado de alvo, imagens, configuracao/health, flags booleanas false, PaperRunning=false, PaperRiskLocked=true, digests canonicos e contagens de ordens/fills/posicoes/Testnet. Inventariar todos os escritores e tarefas agendadas; fechar ingresso mutavel e quiescer somente API/Web/consumidores RAC aprovados. Confirmar nenhum outro escritor/conexao mutadora; nao parar SQL/proxy/monitor por conveniencia. Se escritor desconhecido, abortar. Usar lock administrativo e revalidar writers.
+- L20: 2. Depois de quiescer, backup novo do alvo, COPY_ONLY/CHECKSUM, RESTORE VERIFYONLY, criptografia/round-trip SHA verificado, restauracao baseline verificada em destino descartavel e manifesto exato. Backup-RacSql.ps1 inclui rotacao automatica de arquivos; nunca apontar a pasta com backups antigos, usar diretorio privado novo da janela com ACL restrita e sem sobrescrita. O backup do ensaio anterior nao e rollback da janela.
+- L21: 3. Ferramenta administrativa nova, separada, ainda precisa implementacao e ensaio isolado: sessao exclusiva, XACT_ABORT ON, BEGIN TRANSACTION externa; lock/identidade verificadas no SQL; 13 batches GO literais fixados pelo artefato SHA 87A06EA2D69E8F3BC9DD88814DE84DEA5E7799B40D2080DE31DD733341C14B23 com 13 IDs exatos, @@TRANCOUNT=1 e XACT_STATE()=1 apos cada batch. Erro fatal sqlcmd -b fecha conexao/transacao; nao alterar identidade runtime, nao importar rotina de mapeamento sintetico. Aplicar perfil v2 e probe exatos, apenas ACL previstas, manter memberships e objetos inertes dbo/rac_ai sem permissoes runtime; conferir metadata append-only/indices/FKs/CHECKs do ensaio. Preservar digest das contagens de todas tabelas antigas excluindo history (mudanca 13 IDs explicitamente verificada), 17 novas vazias, total 82; sem alteracao de ordens/risco. Todos checks **na mesma conexao/transacao antes do COMMIT**; recibos em bom estado nao substituem as verificacoes intratransacao.
+- L22: 4. Qualquer falha pre-commit: rollback nessa sessao, fechar conexao e comprovar 49 IDs, schema/ACL/memberships/contagens/ordens exatos, objetos novos ausentes e DBCC. Nao reabrir writers sem prova. Falha pos-commit e recuperacao distinta: manter escritores fechados; restauracao do backup novo com CHECKSUM, somente procedimento administrativo revisado, sem perda de DML de usuarios; nao automatizar RESTORE WITH REPLACE sobre banco em uso. Mudanca de database_guid apos restore requer nova verificacao do alvo, nao alterar o contrato de rollback transacional.
+- L23: 5. Depois do COMMIT confirmado: DBCC e 62 IDs, ACL/schema no alvo ainda quiescido; substituir somente API/Web by IDs candidatos previamente validados, preservando TLS/mounts DP, conexao protegida, overlays e configuracao. Verificar health, flags boolean false, 401 anonimo e sessao autenticada interativa. Observar provas diferentes dos dois workers em escopo nao financeiro. Nenhuma nova ordem/fill/posicao/Testnet. Ingresso normal somente apos smoke controlado e politica preservada, PAPER travado. Se falhar, acionar recuperacao revisada, sem promessa de rollback instantaneo.
+- L24: 6. Registrar tempos/recibos e revisar. Escopo local nao equivale a producao, alertas externos ou recuperacao independente. Nenhum push ou ativacao financeira.
+- L26: ## Contrato puro fornecido
+- L29: - Assert-RacOperationalBeforeCommit exige mesma execucao/alvo/conexao, transacao aberta/saudavel, 62 IDs/82 tabelas, digest de dados antigos e memberships/ordens preservados, 13 batches verificados, lock administrativo exclusivo, checks reais de objetos e ACL. Nao emite COMMIT.
+- L31: - Assert-RacOperationalReadiness exige 62 IDs, DBCC, imagens candidatas exatas, TLS/DP, API/Web, autenticacao, negativas anonimas, provas distintas dos workers e ordem/risco preservados; retornos inertes nao sao homologacao.
+- L39: ## Preparacao de imagens candidatas - 2026-12-25
+- L42: - API candidata: build inicial falhou NU1301 sem rede. Cache local: 57 nupkgs, SHA512 raw conferido ao sidecar; 129 referencias com contentHash da metadata iguais aos assets. NuGet distingue hash do arquivo assinado e hash de conteudo (NuGet/Home Wiki Nupkg-Metadata-File); nenhuma equivalencia artificial. Contexto de build restrito a arquivos Git do commit ba40a889a5400a1ec1e7a868a301bf32b898e52e; Dockerfiles temporarios para restore local, bases oficiais fixadas por SHA, RUN sem rede, sem push. PID6584 exit0, 91,08 s; API/adminsetup publicados. Imagem API sha256:43d5b6ec27031ff90535165c2cb5eb7f6f10f04ab849dd5a9a95c5258074987d.
+- L44: - Proprietario manteve alerta interno por enquanto e informou nao ter ambiente externo. Entrega externa e recuperacao independente ficam adiadas, risco residual, nao homologadas. Backup local protegido e prova de restauracao ja realizada seguem validos no escopo local; nao realizar transferencias ou configurar credenciais externas.
 
 ## [docs/ETAPA-02-17-UPGRADE-PERFIL-V2-59.md](../docs/ETAPA-02-17-UPGRADE-PERFIL-V2-59.md)
 
