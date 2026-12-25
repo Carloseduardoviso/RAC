@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 
+if(args is ["--verify-guid-transport-guards"]) return GuidUpgradeTransportGuardTests.Verify();
+if(args is ["--verify-guid-transport-62","--confirm-localdb-guid"]) return await GuidUpgradeTransport62.Run();
 if(args is ["--verify-guards"]) return ForwardPlanGuards.Verify();
 if(args is ["--verify-private-backup-copy-guards"]) return PrivateBackupCopyGuards.Verify();
 if(args is [var command,var run,"--confirm-localdb-guid"]&&command is ("--verify-private-localdb-backup-58" or "--verify-private-localdb-instance-58"))
