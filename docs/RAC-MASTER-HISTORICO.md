@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 436; registros extraidos: 4672.
+Documentos: 437; registros extraidos: 4680.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -346,6 +346,17 @@ Documentos: 436; registros extraidos: 4672.
 - L19: - Copia GUID 4e96e2214ab0455c933dbefcd3e1615f: RESTORE CHECKSUM e DBCC baseline, mapeamento efemero de runtime orfao, baseline49, rollback49 ACL/contagens, commit59 perfil v2/contagens, DBCC final; oito recibos exatos, exit0 em 77,09s.
 - L20: - COPY_END success=True cleanup=True originalBackupUnchanged=True originalIdsAndHealthUnchanged=True. Verificacao independente PID14224: containers0/volumes0/diretorio privado inexistente, nove servicos em execucao, API status ok SIMULACAO_LOCAL flags false. Sem modificacao no backup/banco/servicos originais, sem credencial real emitida, sem 60/61/62, nenhuma ordem/deploy/push.
 - L21: - 46/46 guardas do runner corrigido. Commits isolados bed51b4/c15f7cb integrados a6b104a/c92d275; execucao autorizada apenas no checkout pinado. Ensaio aprovado tecnicamente nesta copia, nao e homologacao operacional nem prova de custodia externa, alertas reais de destino independente, aceite formal ou upgrade 60-62.
+
+## [docs/ETAPA-02-17-UPGRADE-COPIA-BACKUP-62-PLANO.md](../docs/ETAPA-02-17-UPGRADE-COPIA-BACKUP-62-PLANO.md)
+
+- L1: # Etapa 02.17 - preparo de ensaio SQL2022 49-62 (sem execucao)
+- L6: - RED PID3032 alvo antigo rejeitado, GREEN PID10976 48/48. RED indices PID23724 rejeita lacuna, GREEN PID18320 49/49 exit0. Testes estruturais, mocks e ACL de arquivo sintetico; nenhum SQL/backup/Docker consultado ou executado nesta preparacao.
+- L7: - Somente prova sintatica/estrutural, nao homologacao SQL2022; realizar ensaio exato sobre copia natural apenas apos autorizacao especifica e verificacao de hashes/recursos/servicos. Nao realizar migrations de operacao, deploy, alertas externos ou custodia por conta deste plano.
+- L9: ## Ensaio autorizado em copia natural SQL2022 - 2026-12-25
+- L11: - Primeiro ensaio PID2904 encerrado antes de acessar backup por insuficiencia de RAM; cleanup=True e backup original preservado. Verificacao independente PID13784 confirmou recursos descartaveis ausentes e nove servicos saudaveis.
+- L13: - PID31756 exit0, 108,33 s incluindo parada/reinicio LogLens, recursos estabilizados e oito recibos em ordem: RESTORED_CHECKSUM, BASELINE_DBCC, RUNTIME_ORPHAN_MAPPED, BASELINE49, ROLLBACK49_ACL_COUNTS, COMMIT62_PROFILE_COUNTS, UPGRADE_OK, TARGET_DBCC. Treze migrations e dezessete tabelas novas, perfil/ACL e contagens aprovados; rollback confirmou baseline49. COPY_END run=6c685eaeed234cf8bfad9165e84c8ad9 success=True cleanup=True originalBackupUnchanged=True originalIdsAndHealthUnchanged=True; COPY62_PROCESS_EXIT=0.
+- L14: - Verificacoes independentes PIDs23364/36744: zero containers/volumes da copia, diretorio privado ausente, LogLens DB/backend novamente running, nove RAC ativos e health ok com ambas flags false. Commit tecnico integrado adee0a7; documento historico inicial preservado.
+- L15: - Homologacao deste ensaio: aprovada exclusivamente para copia descartavel; nenhuma migration operacional do RAC_Isolated, nenhuma ordem, nenhuma alteracao ao backup original. Upgrade operacional, validacao autenticada API/Web/Worker, alertas externos, custodia/host independente quando aplicavel e aceite integral continuam pendentes.
 
 ## [docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md](../docs/ETAPA-02-17-UPGRADE-COPIA-LOCALDB-58.md)
 
