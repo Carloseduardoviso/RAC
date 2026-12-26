@@ -7,6 +7,9 @@ $script:Forward='87A06EA2D69E8F3BC9DD88814DE84DEA5E7799B40D2080DE31DD733341C14B2
 $script:Role='251CF75DBFD728DBD82425902D5ACDFEEE6693AB7341334B935E895D3EE719EF'
 $script:Probe='432671EB142BB5F629E9A0760B7600655B38E9E43200D606E8779838C989BBAB'
 $script:Source='ba40a889a5400a1ec1e7a868a301bf32b898e52e'
+$script:CandidateSource='97924368f34fec4be2e120e8fdaf29f4b506c0f6'
+$script:CandidateApiImage='sha256:9919cc694ddf345f1565d1352fc3db9b454224c6200045c6dabe80252a62f32b'
+$script:CandidateWebImage='sha256:d0e700306929bd8219f742457785a4392252121ff12c04da5d6bb48857f30199'
 function Assert-Fields([hashtable]$r,[string[]]$required) {
  if($null -eq $r -or $r.Count -ne $required.Count){throw 'Receipt field count mismatch.'}
  foreach($k in $required){if(-not ($r.Keys -ccontains $k) -or $null -eq $r[$k]){throw "Receipt missing exact $k."}}
@@ -44,12 +47,13 @@ function Assert-RacOperationalPreflight {
  Assert-Text $r.HostName 'DESKTOP-MI73RHO' 'HostName';Assert-Text $r.DockerContext 'desktop-linux' 'DockerContext'
  Assert-Text $r.Database 'RAC_Isolated' 'Database';if($r.DatabaseId -isnot [int] -or $r.DatabaseId -le 4){throw 'Receipt system database or invalid id.'}
  Assert-Format $r.DatabaseGuid '\A[0-9a-f]{32}\z' 'DatabaseGuid';Assert-Format $r.SqlContainerId '\A[0-9a-f]{64}\z' 'SqlContainerId'
- Assert-Text $r.SourceCommit $script:Source 'SourceCommit';Assert-Text $r.CandidateSourceCommit $script:Source 'CandidateSourceCommit'
+ Assert-Text $r.SourceCommit $script:Source 'SourceCommit';Assert-Text $r.CandidateSourceCommit $script:CandidateSource 'CandidateSourceCommit'
  Assert-Text $r.ForwardSha $script:Forward 'ForwardSha';Assert-Text $r.RoleSha $script:Role 'RoleSha';Assert-Text $r.ProbeSha $script:Probe 'ProbeSha'
  Assert-Text $r.BaselineHistorySha $script:Baseline 'BaselineHistorySha';Assert-Int $r.BaselineCount 49 'BaselineCount';Assert-Int $r.BaselineTableCount 65 'BaselineTableCount'
  Assert-HashFields $r @('BaselineRowsSha','BaselineAclSha','BaselineMembershipSha','BaselineSchemaSha','OrderStateSha','BackupSha')
  $images=@($r.OriginalApiImageId,$r.OriginalWebImageId,$r.CandidateApiImageId,$r.CandidateWebImageId)
  foreach($id in $images){Assert-Format $id '\Asha256:[a-f0-9]{64}\z' 'ImageId'}
+ Assert-Text $r.CandidateApiImageId $script:CandidateApiImage 'CandidateApiImageId';Assert-Text $r.CandidateWebImageId $script:CandidateWebImage 'CandidateWebImageId'
  if(@($images|Select-Object -Unique).Count -ne 4){throw 'Expected distinct pinned rollback and candidate image ids.'}
  Assert-Bools $r @('MaintenanceAuthorized','OriginalHealthy','BaselineDbccPassed','SqlSecurityStateVerified','CandidateImagesRehearsed','RollbackImagesRetained','ServiceSpecificConfigValidated','DedicatedRuntimeMapped','TlsDpProtectionPreserved','WritersInventoried','WritersQuiesced','BackupCopyOnly','BackupChecksum','BackupVerifyOnly','BackupEncrypted','BackupRoundTripVerified','BackupRestoreProcedureValidated','BackupBaselineRestoredAndVerified') $true
  Assert-OrderState $r;Assert-Int $r.OtherWriterSessions 0 'OtherWriterSessions'

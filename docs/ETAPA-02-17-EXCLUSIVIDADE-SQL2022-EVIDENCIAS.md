@@ -45,3 +45,7 @@ comprovada durante janela aprovada, com conexoes e tarefas verificadas.
 Candidatas 62/62 ja aprovadas em startup isolado conforme documento
 ETAPA-02-17-STARTUP-CANDIDATO-62-EVIDENCIAS.md. Migração 49->62 operacional,
 rollback da janela e homologacao externa continuam pendentes.
+
+## Validacao de pins das candidatas
+
+26/12 19h05: migrations do plano ba40a88 identicas no Git ao source candidato 9792436; metadata IDs, UID1654, linux/amd64 e revision conferidos nas duas imagens. Contrato inerte separa a fonte historica do plano e a candidata; exige IDs reais do ensaio aprovado. RED recusou CandidateSourceCommit, GREEN 116/116 guardas puros (5 novas negativas). Sem autorizacao de corte ou mutacao do banco. Leitura do RAC_Isolated: 49 migrations, ONLINE/MULTI_USER, auto stats async desligado, tres sessoes rac_api_runtime, zero transacoes abertas no instante observado. Nao constitui quiescencia. Coordenador autorizou aplicar migrations, ainda dependente de backup, exclusividade e procedimento aprovado.
