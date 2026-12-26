@@ -38,7 +38,20 @@ public static class MasterResolvedCacheGraph
         return Query(root,args[2],args[4]);
     }
 
-    public static Report Query(string root,string commit,string project)
+    internal sealed record PackageClaim(string Name,string Version,bool DirectDeclared,string? Sha512);
+
+    public static Report Query(string root,string commit,string project)=>QueryCore(root,commit,project,null);
+
+    // Claims are available only to the local archive comparison and are
+    // captured from the same strict graph parse, never from a second read.
+    internal static (Report Graph,IReadOnlyList<PackageClaim>? Claims) QueryWithPackageClaims(string root,string commit,string project)
+    {
+        IReadOnlyList<PackageClaim>? claims=null;
+        var graph=QueryCore(root,commit,project,observed=>claims=observed);
+        return (graph,graph.CacheGraphObserved?claims:null);
+    }
+
+    private static Report QueryCore(string root,string commit,string project,Action<IReadOnlyList<PackageClaim>>? observeClaims)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(root);
         var known=MasterArchitectureGuard.KnownProjects();
@@ -70,6 +83,22 @@ public static class MasterResolvedCacheGraph
                 var targets=ReadTargets(doc.RootElement,Path.GetFileNameWithoutExtension(project),
                     known.Select(Path.GetFileNameWithoutExtension).OfType<string>().ToHashSet(StringComparer.Ordinal),direct);
                 if(!MasterProjectCoverage.IsSafeFile(root,relative))return Incomplete("CACHE_METADATA_UNAVAILABLE");
+                if(observeClaims is not null)
+                {
+                    var libraries=doc.RootElement.GetProperty("libraries");
+                    var claims=targets.SelectMany(t=>t.Nodes).Where(n=>n.Kind=="PACKAGE")
+                        .GroupBy(n=>(n.Name,n.Version))
+                        .OrderBy(g=>g.Key.Name,StringComparer.Ordinal).ThenBy(g=>g.Key.Version,StringComparer.Ordinal)
+                        .Select(g=>
+                        {
+                            var library=libraries.GetProperty(g.Key.Name+"/"+g.Key.Version);
+                            var hash=library.TryGetProperty("sha512",out var value)&&value.ValueKind==JsonValueKind.String
+                                ?value.GetString():null;
+                            return new PackageClaim(g.Key.Name,g.Key.Version,g.Any(n=>n.DirectDeclared),hash);
+                        }).ToArray();
+                    observeClaims(Array.AsReadOnly(claims));
+                }
+
                 var digest=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
                 {
                     Schema,ComparisonCommit=commit,Project=project,DeclaredInventorySha256=declared.InventorySha256,Targets=targets

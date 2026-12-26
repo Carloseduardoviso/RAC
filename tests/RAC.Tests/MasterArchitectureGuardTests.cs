@@ -1,4 +1,4 @@
-﻿using RAC.MasterCli;
+using RAC.MasterCli;
 
 namespace RAC.Tests;
 
@@ -16,7 +16,7 @@ public sealed class MasterArchitectureGuardTests
     private const string FullRecovery = "tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj";
     private static readonly string[] Known = [Domain, Application, Infrastructure, Api, Web, History, Tests,
         Master, LocalSmoke, FullRecovery, "tools/RAC.RuntimeUpgradePlan/RAC.RuntimeUpgradePlan.csproj", "tools/RAC.AdminSetup/RAC.AdminSetup.csproj", "tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
-        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj", "tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
+        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj", "tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj", "tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj", "tests/RAC.CandidateBootstrap.Tests/RAC.CandidateBootstrap.Tests.csproj"];
 
     private sealed class Fixture : IDisposable
     {
@@ -173,4 +173,28 @@ public sealed class MasterArchitectureGuardTests
         Assert.Contains(report.Edges, e => e.Source == Api && e.Target == Infrastructure);
         Assert.Contains(report.Edges, e => e.Source == FullRecovery && e.Target == Infrastructure);
     }
+
+    [Fact]
+    public void CandidateBootstrapAndItsStandaloneTestsHaveOnlyExplicitReferenceDirections()
+    {
+        using var f = new Fixture();
+        const string candidate = "tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj";
+        const string candidateTests = "tests/RAC.CandidateBootstrap.Tests/RAC.CandidateBootstrap.Tests.csproj";
+        f.Project(candidate, """<ProjectReference Include="../../src/RAC.Infrastructure/RAC.Infrastructure.csproj"/><ProjectReference Include="../../src/RAC.Api/RAC.Api.csproj"/><FrameworkReference Include="Microsoft.AspNetCore.App"/>""");
+        f.Project(candidateTests, """<ProjectReference Include="../../tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj"/>""");
+        var report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.True(report.LiteralGraphCompliant, string.Join("\n", report.Findings));
+        Assert.Contains(report.Edges, e => e.Source == candidate && e.Target == Infrastructure);
+        Assert.Contains(report.Edges, e => e.Source == candidate && e.Target == Api);
+        Assert.Contains(report.Edges, e => e.Source == candidateTests && e.Target == candidate);
+        f.Project(candidate, """<ProjectReference Include="../../src/RAC.Web/RAC.Web.csproj"/>""");
+        f.Project(candidateTests, """<ProjectReference Include="../../src/RAC.Api/RAC.Api.csproj"/>""");
+        f.Write("tools/UnknownStage34/UnknownStage34.csproj", "<Project/>");
+        report = MasterArchitectureGuard.Inspect(f.Root);
+        Assert.False(report.LiteralGraphCompliant);
+        Assert.Contains("FORBIDDEN_REFERENCE:" + candidate + "->" + Web, report.Findings);
+        Assert.Contains("FORBIDDEN_REFERENCE:" + candidateTests + "->" + Api, report.Findings);
+        Assert.Contains("UNCLASSIFIED_PROJECT:tools/UnknownStage34/UnknownStage34.csproj", report.Findings);
+    }
+
 }

@@ -14,7 +14,7 @@ public sealed class MasterDependencyChangeReviewTests
         "tools/RAC.MasterCli/RAC.MasterCli.csproj","tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj",
         "tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj","tools/RAC.RuntimeUpgradePlan/RAC.RuntimeUpgradePlan.csproj",
         "tools/RAC.AdminSetup/RAC.AdminSetup.csproj","tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
-        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj","tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
+        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj","tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj", "tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj", "tests/RAC.CandidateBootstrap.Tests/RAC.CandidateBootstrap.Tests.csproj"];
 
     private sealed class Fixture:IDisposable
     {

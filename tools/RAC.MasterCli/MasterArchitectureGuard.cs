@@ -28,6 +28,8 @@ public static class MasterArchitectureGuard
         [History] = [Domain, Application, Infrastructure],
         [Tests] = [Domain, Application, Infrastructure, Api, Web, History, Master],
         [Master] = [],
+        ["tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj"] = [Infrastructure, Api],
+        ["tests/RAC.CandidateBootstrap.Tests/RAC.CandidateBootstrap.Tests.csproj"] = ["tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj"],
         ["tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj"] = [Infrastructure],
         ["tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj"] = [Infrastructure],
         ["tools/RAC.RuntimeUpgradePlan/RAC.RuntimeUpgradePlan.csproj"] = [Infrastructure],

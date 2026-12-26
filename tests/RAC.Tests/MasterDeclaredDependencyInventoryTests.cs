@@ -16,7 +16,7 @@ public sealed class MasterDeclaredDependencyInventoryTests
         "src/RAC.HistoryResearch/RAC.HistoryResearch.csproj","tests/RAC.Tests/RAC.Tests.csproj",
         "tools/RAC.MasterCli/RAC.MasterCli.csproj","tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj",FullRecovery,"tools/RAC.RuntimeUpgradePlan/RAC.RuntimeUpgradePlan.csproj",
         "tools/RAC.AdminSetup/RAC.AdminSetup.csproj","tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
-        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj","tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj"];
+        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj","tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj", "tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj", "tests/RAC.CandidateBootstrap.Tests/RAC.CandidateBootstrap.Tests.csproj"];
 
     private sealed class Fixture:IDisposable
     {
@@ -99,7 +99,7 @@ public sealed class MasterDeclaredDependencyInventoryTests
         var a=MasterDeclaredDependencyInventory.Query(f.Root,first);
         Assert.True(a.CommitVerified);Assert.True(a.DeclaredInventoryComplete);
         Assert.Equal("LITERAL_DECLARED_INVENTORY",a.Status);Assert.Equal(first,a.CommitId);
-        Assert.Equal(15,a.Projects.Count);Assert.Equal(1,a.DirectDeclarationCount);
+        Assert.Equal(17,a.Projects.Count);Assert.Equal(1,a.DirectDeclarationCount);
         Assert.Equal("Fixture.Package",a.Projects.Single(p=>p.Project==Api).Packages.Single().PackageId);
         Assert.Equal("1.2.3",a.Projects.Single(p=>p.Project==Api).Packages.Single().DeclaredVersion);
         Assert.Empty(a.Projects.Single(p=>p.Project==Domain).Packages);
@@ -170,7 +170,7 @@ public sealed class MasterDeclaredDependencyInventoryTests
         var current=f.Commit();
         Incomplete(MasterDeclaredDependencyInventory.Query(f.Root,historic));
         var report=MasterDeclaredDependencyInventory.Query(f.Root,current);
-        Assert.True(report.DeclaredInventoryComplete);Assert.Equal(15,report.Projects.Count);
+        Assert.True(report.DeclaredInventoryComplete);Assert.Equal(17,report.Projects.Count);
         Assert.Empty(report.Projects.Single(p=>p.Project==FullRecovery).Packages);
         Assert.False(report.ResolvedPackagesVerified);Assert.False(report.DeploymentAuthorized);
     }
@@ -326,4 +326,137 @@ public sealed class MasterDeclaredDependencyInventoryTests
         Assert.Throws<ArgumentException>(()=>MasterResolvedCacheGraph.Command(f.Root,["grafo-dependencias-cache","--project",Domain,"--commit",commit]));
         Assert.Throws<ArgumentException>(()=>MasterResolvedCacheGraph.Query(f.Root,"HEAD",Domain));
     }
+
+    private static string Digest(byte[] bytes) => Convert.ToBase64String(System.Security.Cryptography.SHA512.HashData(bytes));
+    private static string PackagePath(string cache,string name,string version)
+    {
+        var key=name.ToLowerInvariant();
+        return Path.Combine(cache,key,version,key+"."+version+".nupkg");
+    }
+    private static void PutArchive(string cache,string name,string version,byte[] bytes)
+    {
+        var path=PackagePath(cache,name,version);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path,bytes);
+    }
+    private static string IntegrityFixture(string firstHash,string secondHash)
+    {
+        var root=System.Text.Json.Nodes.JsonNode.Parse(GraphFixture)!.AsObject();
+        var libraries=root["libraries"]!.AsObject();
+        libraries["Fixture.Package/1.2.3"]!["sha512"]=firstHash;
+        libraries["Fixture.Dependency/2.0.0"]!["sha512"]=secondHash;
+        return root.ToJsonString();
+    }
+    private static void AssertIntegrityRefused(MasterCachePackageIntegrity.Report r,string status)
+    {
+        Assert.Equal(status,r.Status);
+        Assert.False(r.ArchiveComparisonComplete);Assert.False(r.ArchiveBytesMatchDeclaredSha512);
+        Assert.Empty(r.Packages);Assert.Null(r.ManifestSha256);
+        Assert.False(r.ArtifactCommitBindingVerified);Assert.False(r.PublisherAuthenticityVerified);
+        Assert.False(r.FreshnessVerified);Assert.False(r.PackageIntegrityVerified);
+        Assert.False(r.LicensesVerified);Assert.False(r.VulnerabilitiesVerified);Assert.False(r.DeploymentAuthorized);Assert.False(r.TradingAuthorized);
+        Assert.DoesNotContain("PRIVATE_",JsonSerializer.Serialize(r),StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Cache_package_integrity_matches_transitive_archive_bytes_without_attesting_release()
+    {
+        using var f=new Fixture();
+        f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
+        var commit=f.Commit();var cache=Path.Combine(f.Root,"obj","synthetic-cache");
+        byte[] first=[1,2,3,4],second=[5,6,7];
+        f.Write(CachedApi,IntegrityFixture(Digest(first),Digest(second)));
+        PutArchive(cache,"Fixture.Package","1.2.3",first);
+        PutArchive(cache,"Fixture.Dependency","2.0.0",second);
+        var gitStatus=f.Git(["status","--porcelain"]);
+        var report=MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache);
+        Assert.Equal("CACHE_ARCHIVE_HASHES_MATCH",report.Status);
+        Assert.True(report.ComparisonCommitVerified);Assert.True(report.CacheGraphObserved);
+        Assert.True(report.ArchiveComparisonComplete);Assert.True(report.ArchiveBytesMatchDeclaredSha512);
+        Assert.Equal(2,report.PackageCount);Assert.Equal(7,report.ArchiveBytes);
+        Assert.Equal("Fixture.Dependency",report.Packages[0].Name);
+        Assert.Equal(Digest(second),report.Packages[0].Sha512);
+        Assert.False(report.Packages[0].DirectDeclared);Assert.True(report.Packages[1].DirectDeclared);
+        Assert.False(report.ArtifactCommitBindingVerified);Assert.False(report.PublisherAuthenticityVerified);
+        Assert.False(report.FreshnessVerified);Assert.False(report.PackageIntegrityVerified);Assert.False(report.LicensesVerified);
+        Assert.False(report.VulnerabilitiesVerified);Assert.False(report.DeploymentAuthorized);Assert.False(report.TradingAuthorized);
+        Assert.Matches("^[A-F0-9]{64}$",report.ManifestSha256!);
+        var json=JsonSerializer.Serialize(report);
+        Assert.DoesNotContain("PRIVATE_",json);Assert.DoesNotContain(f.Root,json);
+        Assert.Equal(json,JsonSerializer.Serialize(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache)));
+        Assert.Equal(gitStatus,f.Git(["status","--porcelain"]));
+        Assert.Throws<ArgumentException>(()=>MasterCachePackageIntegrity.Command(f.Root,["inventario-pacotes-cache","--commit",commit,"--project",Api,"--cache",cache]));
+    }
+
+    [Fact]
+    public void Cache_package_integrity_refuses_missing_mismatch_malformed_and_oversized_without_partial_manifest()
+    {
+        using var f=new Fixture();
+        f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
+        var commit=f.Commit();var cache=Path.Combine(f.Root,"obj","synthetic-cache");
+        byte[] first=[1,2],second=[3,4];
+        PutArchive(cache,"Fixture.Package","1.2.3",first);
+        f.Write(CachedApi,IntegrityFixture(Digest(first),Digest(second)));
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_UNAVAILABLE");
+        PutArchive(cache,"Fixture.Dependency","2.0.0",[8,9]);
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_HASH_MISMATCH");
+        PutArchive(cache,"Fixture.Dependency","2.0.0",second);
+        foreach(var malformed in new[]{"PRIVATE_MALFORMED_HASH"," "+Digest(second),Digest(second).TrimEnd('='),"sha512-"+Digest(second)})
+        {
+            f.Write(CachedApi,IntegrityFixture(Digest(first),malformed));
+            AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_HASH_CLAIMS_INVALID");
+        }
+        f.Write(CachedApi,IntegrityFixture(Digest(first),Digest(second)));
+        using(var file=File.OpenWrite(PackagePath(cache,"Fixture.Dependency","2.0.0")))file.SetLength(64L*1024*1024+1);
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_LIMIT_EXCEEDED");
+    }
+
+    [Fact]
+    public void Cache_package_integrity_uses_only_fixed_tokens_and_refuses_empty_or_invalid_graph()
+    {
+        using var f=new Fixture();
+        f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
+        var commit=f.Commit();var cache=Path.Combine(f.Root,"obj","synthetic-cache");
+        Directory.CreateDirectory(cache);
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_GRAPH_UNAVAILABLE");
+        f.Write(CachedApi,IntegrityFixture(Digest([1]),Digest([2])).Replace("Fixture.Dependency","CON.secret"));
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_HASH_CLAIMS_INVALID");
+        f.Write("src/RAC.Domain/obj/project.assets.json","""
+            {"version":3,"targets":{"net10.0":{}},"libraries":{},
+             "project":{"restore":{"projectName":"RAC.Domain"},"frameworks":{"net10.0":{}}}}
+            """);
+        var empty=MasterCachePackageIntegrity.Query(f.Root,commit,Domain,cache);
+        Assert.Equal("CACHE_GRAPH_NO_PACKAGES",empty.Status);
+        Assert.True(empty.ArchiveComparisonComplete);Assert.False(empty.ArchiveBytesMatchDeclaredSha512);
+        Assert.Equal(0,empty.PackageCount);Assert.Empty(empty.Packages);
+        Assert.Throws<ArgumentException>(()=>MasterCachePackageIntegrity.Query(f.Root,commit,"../PRIVATE_PATH.csproj",cache));
+    }
+
+    [Fact]
+    public void Cache_package_integrity_refuses_reparse_ancestors()
+    {
+        using var f=new Fixture();
+        f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
+        var commit=f.Commit();var cache=Path.Combine(f.Root,"obj","synthetic-cache");
+        var target=Path.Combine(f.Root,"obj","synthetic-target");
+        Directory.CreateDirectory(cache);Directory.CreateDirectory(target);
+        PutArchive(target,"Fixture.Package","1.2.3",[1]);PutArchive(cache,"Fixture.Dependency","2.0.0",[2]);
+        f.Write(CachedApi,IntegrityFixture(Digest([1]),Digest([2])));
+        var reparse=Path.Combine(cache,"fixture.package");
+        if(OperatingSystem.IsWindows())
+        {
+            var start=new ProcessStartInfo("cmd.exe") {UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
+            start.ArgumentList.Add("/d");start.ArgumentList.Add("/c");
+            start.ArgumentList.Add("mklink");start.ArgumentList.Add("/J");start.ArgumentList.Add(reparse);start.ArgumentList.Add(Path.Combine(target,"fixture.package"));
+            using var cmd=Process.Start(start)!;
+            Assert.True(cmd.WaitForExit(10000));Assert.Equal(0,cmd.ExitCode);
+        }
+        else Directory.CreateSymbolicLink(reparse,Path.Combine(target,"fixture.package"));
+        try
+        {
+            AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_UNAVAILABLE");
+        }
+        finally { Directory.Delete(reparse,false); }
+    }
+
 }
