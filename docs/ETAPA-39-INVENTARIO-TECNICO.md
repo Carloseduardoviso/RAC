@@ -4,7 +4,7 @@ Base 0e77d38, 2026-12-22. Referencia: ETAPA-24-43-PLANO-DIRETOR; dependencias 15
 
 | ID | Cobertura e lacuna |
 |---|---|
-| 39.01 | RAC.Web index.html/app.js, carteira/posicoes PAPER, historico, broker-admin (etapa 10). Falta dashboard executivo integrado, multiativo e acessibilidade verificada. |
+| 39.01 | RAC.Web index.html/app.js, carteira/posicoes PAPER, historico, broker-admin (etapa 10) e simulador patrimonial ficticio. Incremento de semantica, foco, grade responsiva e calendarios acessiveis no simulador (12/12 testes Node). Falta dashboard executivo integrado, multiativo e verificacao em navegador/tecnologias assistivas. |
 | 39.02 | Trading floor, agent-admin e paineis de agentes/advisories. Falta Brain/University e organograma integrados com controles de acesso e navegacao assistiva. |
 | 39.03 | improvements, scientific-review, laboratorio/pesquisa no index, Master CLI. Falta integrar Master Plan/competicao/projetos e evidencia de interfaces completas. |
 | 39.04 | risk-security.html, paper-risk-review, ana-advisories, paineis de diagnostico. Incremento: navegacao por teclado, landmark, tabela nomeada e responsividade em pagina somente leitura de seguranca. Falta demais relatorios/alertas integrados e homologacao por perfis. |
@@ -23,3 +23,11 @@ Teste de navegador em loopback serve exclusivamente HTML/JS da pagina e GET simu
 - GREEN regressao Node serial: 10/10 aprovados (1 novo browser +9 testes existentes de pareceres/risco PAPER), zero falhas e ignorados, 2,495s, NODE_EXIT=0, RAC-Stage39-FINAL.log. Guard CPU 20%/27%, RAM 9,24/9,41 GiB, sem testhost.
 - Build Web Release -m:2: 0 avisos, 0 erros, DOTNET_EXIT=0, 7,92s; RAC-Stage39-WEB-BUILD.log. Asset HTML consta na manifest staticwebassets.build.json com fingerprint. Guard CPU 50%/43%, RAM 9,37/9,46 GiB. Nao foi executada suite .NET, deploy ou API real.
 - Checklist mestre permanece inalterado; validacao manual com leitor de tela, contraste integral, dispositivos reais e PWA completa pendentes.
+
+## Incremento 39.01/39.05 — simulador patrimonial ficticio acessivel
+
+26/12/2026, base do incremento 5beebd2. Na pagina existente patrimonial-simulation.html/.js, adicionados skip link e unico main focalizavel, foco visivel, campos/controles com grade limitada ao contenedor e alvos de toque previstos de 44 px; status atomico informa conclusao sem regiao live contendo toda a tabela. Controle cambial indica o grupo que controla. Cada calendario hipotetico tem caption com ID unico e nome por cenario (referencia/estresse), regiao rolavel nomeada focalizavel, cabecalhos com scope col e datas como scope row. Resultados continuam nos mesmos elementos, sem alterar calculo, payload, autorizacao, sessao, endpoints ou flags financeiras.
+
+RED PID24620: 4/6 aprovados; 2 falhas esperadas (ausencia do bypass/main e role da regiao rolavel), NODE_EXIT=1. GREEN PID8580: 12/12 aprovados (6 patrimonial, incluindo 2 novos contratos de markup/DOM simulado, e 6 PWA), 0 falhas/ignorados, 0,56 s, NODE_EXIT=0. Guarda estatica confere IDs unicos e unico main; teste dinamico confirma captions distintas, escopo de cabecalhos e limpeza de resultados, sem chamada adicional. Code review: diff restrito a CSS/semantica/renderizacao, fixture e documento; requisitos de autorizacao e seguranca regressivos mantidos.
+
+Este lote foi exclusivamente Node local leve com fixtures sinteticas, sem browser real, build, teste de leitor de tela, medida real de tamanho/overflow, API operacional, SQL ou deploy. Nao presume conformidade WCAG completa nem homologacao. Permanecem a validacao manual de teclado, responsividade, contraste e tecnologias assistivas, dashboard integrado, multiativos e demais requisitos 39.01-39.06. Checklist mestre inalterado.

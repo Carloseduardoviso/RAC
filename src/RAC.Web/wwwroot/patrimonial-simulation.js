@@ -120,14 +120,21 @@ function render(r){
    detail(card,'Valor real ao final',s.finalReal);detail(card,'Déficit real em relação ao alvo',s.realShortfall);
    detail(card,'Aportes planejados',s.totalPlannedContributions);detail(card,'Custos hipotéticos',s.totalCosts);
    const details=el('details');details.append(el('summary','Ver calendário mensal hipotético'));
-   const wrap=el('div');wrap.className='table-wrap';
+   const wrap=el('div');wrap.className='table-wrap';wrap.tabIndex=0;
+   const captionId='calendar-'+s.id;
+   wrap.setAttribute('role','region');wrap.setAttribute('aria-labelledby',captionId);
    const table=el('table'),head=el('thead'),row=el('tr');
-   for(const title of ['Data','Aporte','Custo','Nominal','Real'])row.append(el('th',title));
+   const caption=el('caption','Calendário mensal hipotético — '+(s.id==='baseline'?'cenário de referência':'cenário de estresse'));
+   caption.id=captionId;table.append(caption);
+   for(const title of ['Data','Aporte','Custo','Nominal','Real']){
+    const th=el('th',title);th.scope='col';row.append(th);
+   }
    head.append(row);table.append(head);
    const body=el('tbody');
    for(const m of s.months){
     const line=el('tr');
-    line.append(el('td',m.contributionDate),el('td',money(m.plannedContribution)),el('td',money(m.cost)),
+    const dateCell=el('th',m.contributionDate);dateCell.scope='row';
+    line.append(dateCell,el('td',money(m.plannedContribution)),el('td',money(m.cost)),
      el('td',money(m.closingNominal)),el('td',money(m.closingReal)));body.append(line);
    }
    table.append(body);wrap.append(table);details.append(wrap);card.append(details);$('goalResults').append(card);

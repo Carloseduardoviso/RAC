@@ -4,6 +4,7 @@ const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
 const script=fs.readFileSync(path.join(__dirname,'../../src/RAC.Web/wwwroot/patrimonial-simulation.js'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../../src/RAC.Web/wwwroot/patrimonial-simulation.html'),'utf8');
 const route='/api/admin/patrimonial-simulation';
 const identity={role:'Administrator',canViewWallet:true};
 const values={brlCash:'1000',reserve:'300',commitment:'200',goalInitial:'400',goalTarget:'1000',
@@ -23,7 +24,7 @@ const reply=(overrides={})=>({mode:'SYNTHETIC_PAPER',status:'SIMULATION_ONLY',..
  scenarios:[scenario('baseline'),scenario('stress')],...noTrading,returnGuaranteed:false}}],findings:[],...overrides});
 function fixture(initial=[{status:200,body:identity}]){
  const elements=new Map(),calls=[],responses=[...initial];
- const element=tag=>({tag,value:'',checked:false,disabled:false,hidden:false,textContent:'',children:[],handlers:{},
+ const element=tag=>({tag,value:'',checked:false,disabled:false,hidden:false,textContent:'',children:[],handlers:{},attrs:{},setAttribute(n,v){this.attrs[n]=String(v)},
  addEventListener(n,f){this.handlers[n]=f},replaceChildren(...v){this.children=v},append(...v){this.children.push(...v)},
  requestSubmit(){return this.handlers.submit({preventDefault(){}})}});
  const get=id=>{if(!elements.has(id)){const e=element('id:'+id);e.value=values[id]??'';elements.set(id,e)}return elements.get(id)};
@@ -101,4 +102,54 @@ test('editing an in-flight scenario clears the prior result and discards the sta
  assert.equal(f.get('resultPanel').hidden,true);
  assert.match(f.get('status').textContent,/alterado/);
  assert.equal(f.get('simulateSubmit').disabled,false);
+});
+
+test('patrimonial entry offers keyboard bypass, named result landmark and bounded responsive fields',()=>{
+ assert.match(html,/<body>\s*<a class="skip-link" href="#main-content">/);
+ assert.match(html,/<main id="main-content" tabindex="-1">/);
+ assert.match(html,/<\/main>\s*<\/body>/);
+ assert.match(html,/\.skip-link:focus\{transform:none\}/);
+ assert.match(html,/main:focus-visible/);
+ assert.match(html,/\.table-wrap:focus-visible/);
+ assert.match(html,/summary:focus-visible/);
+ assert.match(html,/repeat\(auto-fit,minmax\(min\(100%,220px\),1fr\)\)/);
+ assert.match(html,/input:not\(\[type=checkbox\]\),button,summary\{min-height:44px\}/);
+ assert.match(html,/label\.check\{[^}]*min-height:44px/);
+ assert.match(html,/id="includeFx"[^>]*aria-controls="fxFields"/);
+ assert.match(html,/id="status" role="status" aria-live="polite" aria-atomic="true"/);
+ assert.match(html,/id="resultPanel" hidden aria-labelledby="result-title"/);
+ assert.match(html,/<h2 id="result-title">/);
+ assert.doesNotMatch(html,/id="resultPanel"[^>]*aria-live/);
+});
+
+test('each synthetic calendar gets unique visible caption, navigable region and scoped table headers',async()=>{
+ const f=fixture();await settle();
+ f.responses.push({status:200,body:reply()});await f.get('simulationForm').requestSubmit();
+ const cards=f.get('goalResults').children;
+ assert.equal(cards.length,2);
+ const captionIds=[];
+ for(const [i,scenarioId] of ['baseline','stress'].entries()){
+  const details=cards[i].children.find(x=>x.tag==='details');
+  const wrap=details.children.find(x=>x.className==='table-wrap');
+  assert.equal(wrap.attrs.role,'region');
+  assert.equal(wrap.tabIndex,0);
+  const table=wrap.children[0],caption=table.children[0];
+  assert.equal(caption.tag,'caption');
+  assert.equal(caption.id,'calendar-'+scenarioId);
+  assert.equal(wrap.attrs['aria-labelledby'],caption.id);
+  assert.match(caption.textContent,i===0?/referência/:/estresse/);
+  captionIds.push(caption.id);
+  const headings=table.children[1].children[0].children;
+  assert.deepEqual(headings.map(x=>x.textContent),['Data','Aporte','Custo','Nominal','Real']);
+  assert.ok(headings.every(x=>x.tag==='th'&&x.scope==='col'));
+  const dataRows=table.children[2].children;
+  assert.equal(dataRows.length,2);
+  assert.ok(dataRows.every(row=>row.children[0].tag==='th'&&row.children[0].scope==='row'&&row.children.slice(1).every(x=>x.tag==='td')));
+ }
+ assert.equal(new Set(captionIds).size,2);
+ assert.equal(f.calls.length,2);
+ assert.deepEqual(f.calls.map(x=>x.url),['/api/auth/me',route]);
+ f.get('simulationForm').handlers.input();
+ assert.equal(f.get('resultPanel').hidden,true);
+ assert.deepEqual(f.get('goalResults').children,[]);
 });
