@@ -34,4 +34,8 @@ $p=$parameters.Clone();$p.ForwardPath=$parameters.RolePath;$failed=$false;try{Ne
 $baseline=Get-RacOperationalBaselineDigestSql62 -Database 'RAC_Isolated'
 Check ($baseline -match 'ROWS_SHA' -and $baseline -match 'ACL_SHA' -and $baseline -match 'ORDER_STATE_SHA' -and $baseline -notmatch 'ALTER DATABASE') 'baseline collector no DDL target'
 $failed=$false;try{Get-RacOperationalBaselineDigestSql62 -Database 'master'|Out-Null}catch{$failed=$true};Check $failed 'reject arbitrary target'
+Check ($baseline -match 'COUNT_BIG\(\*\) FROM \[rac\]' -and $baseline -match '\[RowCount\]=@n' -and $baseline.IndexOf('Financial count not proved') -lt $baseline.IndexOf('SET @j=N''[]''')) 'independently prove zero before canonicalizing'
+Check ($baseline -match 'IF @n=0 BEGIN' -and $baseline -match 'IF @j IS NOT NULL AND @j<>N''\[\]''' -and $baseline -match 'Financial empty JSON contradiction') 'empty JSON contradiction rejects'
+Check ($baseline -match 'IF @j IS NULL OR ISJSON\(@j,ARRAY\)<>1' -and $baseline -match 'COUNT_BIG\(\*\) FROM OPENJSON\(@j\)\)<>@n') 'nonempty JSON shape and cardinality checked'
+Check ($plan.Baseline -match 'Financial count not proved' -and $plan.BeforeCommit -match 'Financial count not proved' -and $plan.VerifyCommit -match 'Financial count not proved' -and $plan.VerifyRollback -match 'Financial count not proved') 'canonical digest applied baseline rollback pre/postcommit'
 'OPERATIONAL_SQL_PLAN_PURE_TESTS_OK'

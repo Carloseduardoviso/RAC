@@ -91,9 +91,19 @@ WHILE @@FETCH_STATUS=0 BEGIN
  JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
  WHERE i.object_id=OBJECT_ID(N'rac.'+QUOTENAME(@t),N'U') AND i.is_primary_key=1 AND ic.key_ordinal>0;
  IF @pk IS NULL THROW 52003,'Financial primary key absent',1;
- SET @q=N'SELECT @j=(SELECT * FROM [rac].'+QUOTENAME(@t)+N' ORDER BY '+@pk+N' FOR JSON PATH,INCLUDE_NULL_VALUES);';
- SET @j=NULL; EXEC sys.sp_executesql @q,N'@j nvarchar(max) OUTPUT',@j=@j OUTPUT;
- IF @j IS NULL THROW 52003,'Financial digest missing',1;
+ -- SQL Server returns NULL for an empty scalar FOR JSON result. Prove
+ -- emptiness independently and reject contradictions before canonicalizing.
+ SET @q=N'SELECT @n=COUNT_BIG(*) FROM [rac].'+QUOTENAME(@t)+N'; SELECT @j=(SELECT * FROM [rac].'+QUOTENAME(@t)+N' ORDER BY '+@pk+N' FOR JSON PATH,INCLUDE_NULL_VALUES);';
+ SET @n=NULL; SET @j=NULL;
+ EXEC sys.sp_executesql @q,N'@n bigint OUTPUT,@j nvarchar(max) OUTPUT',@n=@n OUTPUT,@j=@j OUTPUT;
+ IF @n IS NULL OR @n<0 OR NOT EXISTS(SELECT 1 FROM #RacOperationalCurrentCounts WHERE SchemaName=N'rac' AND TableName=@t AND [RowCount]=@n) THROW 52003,'Financial count not proved',1;
+ IF @n=0 BEGIN
+  IF @j IS NOT NULL AND @j<>N'[]' THROW 52003,'Financial empty JSON contradiction',1;
+  SET @j=N'[]';
+ END ELSE BEGIN
+  IF @j IS NULL OR ISJSON(@j,ARRAY)<>1 THROW 52003,'Financial nonempty JSON missing',1;
+  IF (SELECT COUNT_BIG(*) FROM OPENJSON(@j))<>@n THROW 52003,'Financial nonempty JSON count mismatch',1;
+ END;
  UPDATE @financial SET Digest=CONVERT(varchar(64),HASHBYTES('SHA2_256',@j),2) WHERE TableName=@t;
  FETCH NEXT FROM racFinance INTO @t;
 END;

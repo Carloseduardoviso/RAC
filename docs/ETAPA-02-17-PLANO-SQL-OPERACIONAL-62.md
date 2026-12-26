@@ -74,3 +74,16 @@ numérico de erro nativo usa canal host e não desaparece em atribuição captur
 nenhuma linha bruta SQL é exposta. Dez testes puros de transporte simulado e
 parser aprovados. A causa não foi presumida; requer novo ensaio autorizado.
 Nenhuma migração operacional aplicada.
+
+Validação diagnóstica no SQL Server original, sem quiescência e somente SELECT/
+tabelas temporárias de sessão: coletor original retornou erro nativo 52003,
+zero digests. SELECT literal comprovou JSON escalar vazio NULL (estático e
+sp_executesql), não array vazio; JSON de uma linha aprovado. Contagem agregada
+dos 18 objetos financeiros: zero tabelas/PK ausentes, cinco vazias.
+O gerador agora comprova COUNT_BIG de cada tabela e exige igualdade à coleta
+de contagens da mesma sessão; somente zero permite NULL ou [] convertido em [].
+Com linhas, exige array JSON válido e OPENJSON COUNT_BIG idêntico, sem aceitar
+NULL/vazio/contradição. Mesma função aplicada baseline/cópia, precommit,
+postcommit e rollback. 30 testes puros do plano; 14/14 casos sintéticos do
+fragmento SQL em variáveis/tabela temporária, zero alterações persistentes.
+Não foi homologada uma baseline operacional, pois a origem não estava quiescida.
