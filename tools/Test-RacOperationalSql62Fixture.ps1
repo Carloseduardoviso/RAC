@@ -8,13 +8,14 @@ $sourceSha='66211AA28D1E3108FCB09022828149ADAB533F5189D6592ABE15058B9657DAC6'
 $forwardSha='87A06EA2D69E8F3BC9DD88814DE84DEA5E7799B40D2080DE31DD733341C14B23'
 $image='sha256:4525e3efac9f3e241cb003bb2ff2a82818b502f37e12049d788b1a9fa7e13b7f'
 $cryptoSha='F6ECC95F30C9BBE9D730A96E66EDB6814D530E90E1F162763DCF629B86B3BDC2'
-$artifact=Join-Path $env:LOCALAPPDATA "RAC-Viso-Audit\stage02-forward-49-to-62-$forwardSha.sql"
 $root=Split-Path -Parent $PSScriptRoot
+$artifact=Join-Path (Split-Path -Parent $root) "stage02-forward-49-to-62-$forwardSha.sql"
 if(!$Execute){
  [pscustomobject]@{Mode='PLAN_ONLY';Target=62;ForwardMigrations=13;BackupSha=$sourceSha;ForwardSha=$forwardSha;Image=$image;Network='none';PublishedPorts=0;OperationalSql=$false}
  return
 }
 if(!$ConfirmSyntheticFixture -or $env:COMPUTERNAME -cne 'DESKTOP-MI73RHO' -or (Split-Path -Leaf $root) -cne 'Stage02-OperationalSql62'){throw 'Unexpected approved checkout/host.'}
+if([IO.Path]::GetFullPath($env:LOCALAPPDATA) -cne 'C:\Users\Carlos Eduardo\AppData\Local'){throw 'Physical local appdata required before fixture resources.'}
 $run=[guid]::NewGuid().ToString('N')
 $db="RAC_Isolated";$restoreCopy="RAC_UpgradeCopy_$run";$name="rac-operational-sql-fixture-$run";$volume="rac-operational-fixture-data-$run"
 $labelKey='rac.operational.synthetic.run';$label="$labelKey=$run"

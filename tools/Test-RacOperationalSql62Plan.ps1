@@ -4,7 +4,7 @@ Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'Test-RacOperationalUpgradeReceiptGuard.ps1') | Out-Null
 Import-Module (Join-Path $PSScriptRoot 'RacOperationalSql62Plan.psm1') -Force
 $root=Split-Path -Parent $PSScriptRoot
-$forward=Join-Path $env:LOCALAPPDATA 'RAC-Viso-Audit\stage02-forward-49-to-62-87A06EA2D69E8F3BC9DD88814DE84DEA5E7799B40D2080DE31DD733341C14B23.sql'
+$forward=Join-Path (Split-Path -Parent $root) 'stage02-forward-49-to-62-87A06EA2D69E8F3BC9DD88814DE84DEA5E7799B40D2080DE31DD733341C14B23.sql'
 $parameters=@{Preflight=$pre;NowUtc=$now;ForwardPath=$forward;RolePath=(Join-Path $root 'deploy/sql/runtime-role.sql');ProbePath=(Join-Path $root 'src/RAC.Infrastructure/RacSqlRuntimePermissionProbe.cs');MetadataModulePath=(Join-Path $PSScriptRoot 'RacForwardBackupCopy62Sql.psm1')}
 function Check([bool]$condition,[string]$name){if(!$condition){throw "FAILED $name"}; Write-Output "PASS $name"}
 $plan=New-RacOperationalSql62Plan @parameters
