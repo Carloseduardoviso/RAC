@@ -8,7 +8,7 @@ Base 0e77d38, 2026-12-22. Referencia: ETAPA-24-43-PLANO-DIRETOR; dependencias 15
 | 39.02 | Trading floor, agent-admin e paineis de agentes/advisories. Falta Brain/University e organograma integrados com controles de acesso e navegacao assistiva. |
 | 39.03 | improvements, scientific-review, laboratorio/pesquisa no index, Master CLI. Falta integrar Master Plan/competicao/projetos e evidencia de interfaces completas. |
 | 39.04 | risk-security.html, paper-risk-review, ana-advisories, paineis de diagnostico. Incremento: navegacao por teclado, landmark, tabela nomeada e responsividade em pagina somente leitura de seguranca. Falta demais relatorios/alertas integrados e homologacao por perfis. |
-| 39.05 | HTML responsivo e viewport existente, sem manifest/service worker PWA localizado. Incremento de acessibilidade mobile no diagnostico. Faltam instalabilidade PWA, politica de cache de dados sensiveis, preferencias, assistente e testes manuais com tecnologias assistivas/permissoes. |
+| 39.05 | HTML responsivo, viewport e incremento de acessibilidade mobile existentes. Manifest/PWA local e aviso offline sem cache de dados: 11/11 testes, Edge em loopback e build Web aprovado ([evidencia](ETAPA-39-05-PWA-SEM-CACHE-PRIVADO.md)). Faltam instalacao efetiva em dispositivo, preferencias, assistente, revisao de seguranca e testes manuais com tecnologias assistivas/permissoes. |
 | 39.06 | Inventario e regressoes isoladas; falta decompor tarefas, responsaveis/estimativas, navegabilidade geral, aceite de seguranca e homologacao. |
 
 ## Incremento 39.04/05
