@@ -27,6 +27,20 @@ if($Mode -eq 'Diagnostic'){
     [pscustomobject]@{Name=$process.Name;PID=$process.ProcessId;ParentPID=$process.ParentProcessId}
    }
  })
+ $snapshot=@(Get-CimInstance Win32_Process)
+ $self=@($snapshot|Where-Object ProcessId -eq $PID)
+ if($self.Count -eq 1){
+  $parent=@($snapshot|Where-Object ProcessId -eq $self[0].ParentProcessId)
+  if($parent.Count -eq 1){
+   $c=[string]$parent[0].CommandLine
+   $wanted='powershell.exe -NoProfile -NonInteractive -File "'+$PSCommandPath+'" -Mode Diagnostic -ExpectedLauncherSha '+$ExpectedLauncherSha
+   $n=[regex]::Matches($c,[regex]::Escape($wanted),[Text.RegularExpressions.RegexOptions]::IgnoreCase).Count
+   $hash=[Security.Cryptography.SHA256]::Create()
+   try{$cHash=[BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($c))).Replace('-','')}finally{$hash.Dispose()}
+   $kids=@($snapshot|Where-Object ParentProcessId -eq $parent[0].ProcessId)
+   [pscustomobject]@{ParentPID=$parent[0].ProcessId;ParentName=$parent[0].Name;ParentClass=(Classify-CopyProcess $parent[0].Name $c);ParentCommandSha=$cHash;CommandLength=$c.Length;ExactInvocationCount=$n;LauncherToken=$c.Contains($PSCommandPath);PinToken=$c.Contains($ExpectedLauncherSha);DiagnosticToken=$c.Contains('-Mode Diagnostic');EncodedToken=($c -match '(?i)-EncodedCommand');ChildCount=$kids.Count;OnlySelf=($kids.Count -eq 1-and $kids[0].ProcessId -eq $PID);AgeGapSeconds=([datetime]$self[0].CreationDate-[datetime]$parent[0].CreationDate).TotalSeconds;BuildTags=(@('testhost','vstest','gradle','jest','vitest','tsc.js','vite.js','npm-cli.js','pnpm.cjs','graphify')|Where-Object{$c.IndexOf($_,[StringComparison]::OrdinalIgnoreCase) -ge 0}) -join ','}|Format-List
+  }
+ }
  # No process exclusion added: only the existing current-PID exclusion.
  "LAUNCHER_DIAGNOSTIC_ACTIONS=$($actions.Count)"
  if($actions.Count){$actions|Format-Table -AutoSize;exit 3}
