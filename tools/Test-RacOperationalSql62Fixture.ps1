@@ -75,6 +75,31 @@ function Guard([long]$MinimumFreeKiB=8388608){
  $c=Read-GuardSample $MinimumFreeKiB;Assert-IdleWorkers $b $c
  Write-Output 'RESOURCE_WINDOW_OK'
 }
+# No resource creation in this window. Recheck the unchanged three-sample
+# guard in full after a transient refusal; never accept partial samples.
+function Wait-FixtureResourceWindow([ValidateRange(1,90)][int]$TimeoutSeconds=90){
+ $clock=[Diagnostics.Stopwatch]::StartNew()
+ while($clock.Elapsed.TotalSeconds -lt $TimeoutSeconds){
+  try{
+   $proof=@(Guard)
+   if($proof.Count -ne 1 -or $proof[0] -cne 'RESOURCE_WINDOW_OK'){throw 'Unexpected resource proof.'}
+   if($clock.Elapsed.TotalSeconds -ge $TimeoutSeconds){throw 'Stable resource window timed out.'}
+   Write-Output $proof[0];return
+  }catch{
+   $reason=switch -CaseSensitive ($_.Exception.Message){
+    'Resource guard.'{'CAPACITY_OR_ACTION';break}
+    'Worker set changed.'{'WORKER_SET_CHANGED';break}
+    'Worker identity changed.'{'WORKER_IDENTITY_CHANGED';break}
+    'Worker not idle.'{'WORKER_NOT_IDLE';break}
+    default{throw}
+   }
+   Write-Host "RESOURCE_WINDOW_RESET=$reason"
+  }
+  $remaining=[int][Math]::Floor(($TimeoutSeconds-$clock.Elapsed.TotalSeconds)*1000)
+  if($remaining -gt 0){Start-Sleep -Milliseconds ([Math]::Min(5000,$remaining))}
+ }
+ throw 'Stable resource window timed out.'
+}
 function Invoke-CopyDocker([string[]]$Arguments,[switch]$AllowFailure){
  $prior=$ErrorActionPreference;$ErrorActionPreference='Continue'
  try{$output=@(& docker --context desktop-linux @Arguments 2>&1|ForEach-Object{[string]$_});$code=$LASTEXITCODE}finally{$ErrorActionPreference=$prior}
@@ -296,7 +321,7 @@ function Invoke-FixtureStageScript([string]$File,[string[]]$Expected){
 
 try{
  Stage 'PREFLIGHT_RESOURCES'
- Guard
+ Wait-FixtureResourceWindow
  Stage 'PREFLIGHT_CONTEXT'
  if((DockerText @('context','inspect','desktop-linux','--format','{{.Endpoints.docker.Host}}')).Trim() -cne 'npipe:////./pipe/dockerDesktopLinuxEngine'){throw 'Local Docker context guard.'}
  Stage 'PREFLIGHT_SOURCE'

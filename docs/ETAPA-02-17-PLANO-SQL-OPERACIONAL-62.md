@@ -87,3 +87,23 @@ NULL/vazio/contradição. Mesma função aplicada baseline/cópia, precommit,
 postcommit e rollback. 30 testes puros do plano; 14/14 casos sintéticos do
 fragmento SQL em variáveis/tabela temporária, zero alterações persistentes.
 Não foi homologada uma baseline operacional, pois a origem não estava quiescida.
+
+Coletor corrigido no original, somente SELECT/tabelas temporárias em sessão,
+retornou SQL exit 0, seis digests válidos, zero linhas extras e nenhum erro.
+A leitura ocorreu sem quiescência: não constitui baseline operacional.
+
+Tentativas 08905a389d964d57af6adfc87443e18d e 884a339de68746ff95f152e98efe123e
+recusadas no preflight de recursos, antes de criar qualquer container, volume
+ou diretório. Memória/CPU acima do mínimo/abaixo do máximo, ACTION=0; no segundo
+ensaio conjunto de candidatos ociosos cresceu 5→7. Os dois novos MSBuild eram
+filhos do Visual Studio (IDE), não de execução fixture. Nenhum processo parado.
+Os nove serviços originais e flags seguras foram observados novamente; nenhum
+recurso descartável restante. O campo originalIdsAndHealthUnchanged=False no
+preflight recusado significa que o snapshot inicial não existia, não alteração
+observada.
+
+Adicionada espera pré-recurso limitada a 90 s, reset completo da janela quando
+o guard original recusa uma amostra. Exige novo conjunto de três amostras
+consecutivas e mesmo limite 8 GiB/CPU<80/ACTION=0/delta ocioso<=0,1; não aceita
+janela expirada nem erro desconhecido. Guard e segundo guard pós-startup
+inalterados. Oito testes puros aprovados. Nenhum processo encerrado.
