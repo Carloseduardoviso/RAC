@@ -239,11 +239,22 @@ function Invoke-Sql([string]$Database,[string]$File,[string[]]$Expected){
 function Invoke-FixtureCrypto([string]$Mode,[string]$ExpectedSha){
  Assert-PrivateDir
  $helper=Assert-Regular (Join-Path $PSScriptRoot 'RacOperationalFixtureCrypto.ps1')
- if((Get-FileHash -LiteralPath $helper.FullName).Hash -cne '3A5E9074246FC0BD9F232EC7BAFAA3CB0A78114F6D296F862504B1B957688BBB'){throw 'Crypto helper pin mismatch.'}
+ if((Get-FileHash -LiteralPath $helper.FullName).Hash -cne '5CD2E2218077ED4CF14568C0F4D86A3056815F442DB32B2B1A417978384BEE5B'){throw 'Crypto helper pin mismatch.'}
  $prior=$ErrorActionPreference;$ErrorActionPreference='Continue'
  try{$result=@(& powershell.exe -NoProfile -NonInteractive -File $helper.FullName -Mode $Mode -RunId $run -ExpectedSha $ExpectedSha 2>&1);$rc=$LASTEXITCODE}
  finally{$ErrorActionPreference=$prior}
- if($rc -ne 0 -or $result.Count -ne 1 -or ([string]$result[0]) -cnotmatch '\AFIXTURE_CRYPTO_OK\|([A-F0-9]{64})\z'){throw 'Private crypto subprocess proof refused.'}
+ if($rc -ne 0 -or $result.Count -ne 1 -or ([string]$result[0]) -cnotmatch '\AFIXTURE_CRYPTO_OK\|([A-F0-9]{64})\z'){
+  $text=($result|ForEach-Object{[string]$_}) -join ' ';$category='UNCLASSIFIED'
+  if($text -match 'Read-only key directory ACL refused'){$category='KEY_DIRECTORY_ACL'}
+  elseif($text -match 'Read-only key file ACL refused'){$category='KEY_FILE_ACL'}
+  elseif($text -match 'Read-only key (path|lease) refused'){$category='KEY_PATH_OR_LEASE'}
+  elseif($text -match 'Fixture marker refused|Adapter fixture ACL refused|Crypto directory ACL refused|fixture input refused'){$category='FIXTURE_ACL_OR_MARKER'}
+  elseif($text -match 'cipher source pin refused|adapter pin refused|helper pin refused'){$category='PIN_MISMATCH'}
+  elseif($text -match 'HMAC mismatch|SHA256 mismatch|decrypt proof refused|ciphertext|encrypted backup length'){$category='AUTHENTICATION_OR_FORMAT'}
+  elseif($text -match 'Unprotect|CryptographicException'){$category='DPAPI'}
+  Write-Host "CRYPTO_HELPER_MODE=$Mode EXIT=$rc CATEGORY=$category"
+  throw 'Private crypto subprocess proof refused.'
+ }
  return $Matches[1]
 }
 function Read-FixtureSql([string]$Database,[string]$File){
@@ -340,12 +351,14 @@ try{
  if($free -notmatch '^\d+$' -or [long]$free -lt 3145728){throw 'Docker volume disk guard.'}
  Guard 5242880
  Stage 'PROTECTED_COPY'
+ Stage 'PROTECTED_COPY_ACL'
  New-PrivateDir
  $encrypted=Join-Path $privateDir 'copy.bak.enc';$plain=Join-Path $privateDir 'copy.bak'
  [IO.File]::Copy($source,$encrypted,$false)
  $null=Assert-PrivateFile $encrypted
  if((Get-FileHash -LiteralPath $encrypted).Hash -ne $sourceSha){throw 'Encrypted copy mismatch.'}
  Assert-Source
+ Stage 'PROTECTED_COPY_DECRYPT'
  $plainSha=Invoke-FixtureCrypto 'SourceDecrypt' $sourceSha
  $null=Assert-PrivateFile $plain
  if($plainSha -notmatch '^[A-Fa-f0-9]{64}$' -or (Get-FileHash -LiteralPath $plain).Hash -ne $plainSha){throw 'Plain copy mismatch.'}

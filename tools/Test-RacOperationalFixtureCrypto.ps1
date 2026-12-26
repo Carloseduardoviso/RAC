@@ -4,7 +4,7 @@ if($PSVersionTable.PSEdition -cne 'Core' -or $env:COMPUTERNAME -cne 'DESKTOP-MI7
 if([IO.Path]::GetFullPath($env:LOCALAPPDATA) -cne 'C:\Users\Carlos Eduardo\AppData\Local'){throw 'Physical local appdata required.'}
 $harness=Join-Path $PSScriptRoot 'Test-RacOperationalSql62Fixture.ps1'
 $helper=Join-Path $PSScriptRoot 'RacOperationalFixtureCrypto.ps1'
-if((Get-FileHash -LiteralPath $helper).Hash -cne '3A5E9074246FC0BD9F232EC7BAFAA3CB0A78114F6D296F862504B1B957688BBB'){throw 'Helper pin refused.'}
+if((Get-FileHash -LiteralPath $helper).Hash -cne '5CD2E2218077ED4CF14568C0F4D86A3056815F442DB32B2B1A417978384BEE5B'){throw 'Helper pin refused.'}
 $t=$null;$e=$null;$ast=[System.Management.Automation.Language.Parser]::ParseFile($harness,[ref]$t,[ref]$e)
 if($e.Count){throw 'Harness parse failed.'}
 foreach($n in @('Assert-Regular','Assert-PrivateDir','New-PrivateDir','Assert-PrivateFile')){
@@ -27,14 +27,14 @@ try {
  try{$result=@(& powershell.exe -NoProfile -NonInteractive -File $helper -Mode SelfTest -RunId $run -ExpectedSha $hash 2>&1);$rc=$LASTEXITCODE}
  finally{$ErrorActionPreference=$prior}
  if($rc -ne 0 -or $result.Count -ne 1 -or ([string]$result[0]) -cne "FIXTURE_CRYPTO_OK|$hash"){throw 'Synthetic helper roundtrip failed.'}
- 'ACL_ATOMIC_CREATE_OWNER_PROTECTED_FILE_AND_PS51_DPAPI_AES_ROUNDTRIP_OK'
+ 'ACL_ATOMIC_CREATE_OWNER_PROTECTED_FILE_AND_PS51_LEGACY_AES_HMAC_DPAPI_TAMPER_ACL_NEGATIVE_OK'
  $passed=$true
 }finally{
  if($dirMade){
   Assert-PrivateDir
   if([IO.File]::ReadAllText((Join-Path $privateDir 'owner.marker')) -cne $run){throw 'Cleanup marker refused.'}
   foreach($f in @(Get-ChildItem -LiteralPath $privateDir -Force)){
-   if($f.Name -cnotin @('owner.marker','synthetic.bin')){throw 'Unexpected test member.'}
+   if($f.Name -cnotin @('owner.marker','synthetic.bin','synthetic.enc','synthetic.round.bin','synthetic.tampered.enc')){throw 'Unexpected test member.'}
    $null=Assert-PrivateFile $f.FullName;Remove-Item -LiteralPath $f.FullName -Force
   }
   [IO.Directory]::Delete($privateDir,$false)

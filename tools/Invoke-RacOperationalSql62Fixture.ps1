@@ -10,7 +10,8 @@ if((Split-Path -Parent $PSScriptRoot) -cne $root -or (Get-Item -LiteralPath $roo
 $harness=Join-Path $PSScriptRoot 'Test-RacOperationalSql62Fixture.ps1'
 $module=Join-Path $PSScriptRoot 'RacOperationalSql62Plan.psm1'
 $crypto=Join-Path $PSScriptRoot 'RacOperationalFixtureCrypto.ps1'
-foreach($pin in @(@($PSCommandPath,$ExpectedLauncherSha),@($harness,'E80E1BC0E7B79D4D606043FD3817A7FFC33C90271105360B71B98B0AF4B7DA09'),@($module,'6FF3FA906AF622FBBDEE0085E002CD2EA1699EE2DDC28390CB94A42BF2532EFD'),@($crypto,'3A5E9074246FC0BD9F232EC7BAFAA3CB0A78114F6D296F862504B1B957688BBB'))){
+$adapter=Join-Path $PSScriptRoot 'RacBackupCryptoReadOnly.psm1'
+foreach($pin in @(@($PSCommandPath,$ExpectedLauncherSha),@($harness,'1B41E197C45B049B9D3FFF76475C71D25802CA8244D93DA2A5250507A610347C'),@($module,'6FF3FA906AF622FBBDEE0085E002CD2EA1699EE2DDC28390CB94A42BF2532EFD'),@($crypto,'5CD2E2218077ED4CF14568C0F4D86A3056815F442DB32B2B1A417978384BEE5B'),@($adapter,'DD7508EA0540AE299D172B6474D4F17106809BD73219176C810D7277951A6E03'))){
  $f=Get-Item -LiteralPath $pin[0]
  if($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or ($f.Directory.Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $f.FullName).Hash -cne $pin[1]){throw 'Launcher/harness/module/crypto pin drift.'}
 }
