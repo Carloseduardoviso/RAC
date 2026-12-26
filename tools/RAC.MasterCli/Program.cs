@@ -2,7 +2,7 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | inventario-dependencias-declaradas | grafo-dependencias-cache | inventario-pacotes-cache | inventario-migrations | grafo-projetos | comparar-grafo-projetos | consultar-indice-projetos | reconstruir-indice-projetos | validar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | inventario-dependencias-declaradas | grafo-dependencias-cache | inventario-pacotes-cache | recibo-escopo-git | inventario-migrations | grafo-projetos | comparar-grafo-projetos | consultar-indice-projetos | reconstruir-indice-projetos | validar.");
     // Strict dedicated grammar: do not let the generic CLI options parser
     // accept duplicate, reordered or arbitrary selectors for pinned metadata.
     if(args[0] is "consultar-indice-projetos" or "reconstruir-indice-projetos")
@@ -23,6 +23,15 @@ try {
         if(!comparison.ComparisonComplete)Environment.ExitCode=2;
         return;
     }
+    if(args[0]=="recibo-escopo-git")
+    {
+        var scopeRoot=FindRoot(AppContext.BaseDirectory);
+        var receipt=MasterChangeScopeReceipt.Command(scopeRoot,args);
+        Console.WriteLine(JsonSerializer.Serialize(receipt,ImprovementRegistry.JsonOptions));
+        if(!receipt.ScopeMatches)Environment.ExitCode=2;
+        return;
+    }
+
     if(args[0]=="inventario-pacotes-cache")
     {
         var cacheRoot=FindRoot(AppContext.BaseDirectory);

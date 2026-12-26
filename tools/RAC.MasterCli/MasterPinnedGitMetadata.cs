@@ -46,6 +46,93 @@ internal sealed class MasterPinnedGitMetadata
         {throw Unavailable();}
     }
 
+    internal sealed record ScopeTreeEntry(string Mode,string ObjectId);
+    internal sealed record ScopeTreeSnapshot(IReadOnlyDictionary<string,ScopeTreeEntry> Files,
+        IReadOnlyDictionary<string,string> Directories);
+
+    // Read the actual commit header rather than a symbolic ref, history walk
+    // or replace/graft-dependent parent projection. Commit content is not
+    // returned; only the exact single direct parent can satisfy the receipt.
+    internal bool IsSingleDirectParent(string candidate,string baseline)
+    {
+        var raw=Run(["cat-file","commit",candidate],64*1024);
+        var end=raw.AsSpan().IndexOf("\n\n"u8);
+        if(end<=0)throw Unavailable();
+        var lines=Text(raw.AsSpan(0,end)).Split('\n');
+        if(lines.Length==0||!lines[0].StartsWith("tree ",StringComparison.Ordinal)||
+            !IsObjectId(lines[0][5..]))throw Unavailable();
+        var parents=new List<string>();int i=1;
+        for(;i<lines.Length&&lines[i].StartsWith("parent ",StringComparison.Ordinal);i++)
+        {
+            var id=lines[i][7..];
+            if(!IsObjectId(id))throw Unavailable();
+            parents.Add(id);
+        }
+        if(lines.Skip(i).Any(x=>x=="parent"||x.StartsWith("parent ",StringComparison.Ordinal)))
+            throw Unavailable();
+        return parents.Count==1&&parents[0]==baseline;
+    }
+
+    // Bounded full recursive tree metadata only. Do not filter by declared
+    // paths: a deletion, mode change or unannounced addition must be visible.
+    // No blob is read; names/aliases outside scope are never emitted.
+    internal ScopeTreeSnapshot ReadScopeTree(string commit)
+    {
+        // -t is mandatory: raw Git plumbing can add empty subtrees that
+        // recursive file-only output omits, even though the tree changed.
+        var raw=Text(Run(["ls-tree","--full-tree","-r","-t","-z",commit],MaximumTreeBytes));
+        if(raw.Length==0)return new(new Dictionary<string,ScopeTreeEntry>(StringComparer.Ordinal),
+            new Dictionary<string,string>(StringComparer.Ordinal));
+        if(raw[^1]!='\0')throw Unavailable();
+        var entries=raw.Split('\0');
+        if(entries.Length-1>MaximumEntries)throw Unavailable();
+        var files=new Dictionary<string,ScopeTreeEntry>(StringComparer.Ordinal);
+        var directories=new HashSet<string>(StringComparer.Ordinal);
+        var explicitDirectories=new Dictionary<string,string>(StringComparer.Ordinal);
+        var aliases=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        foreach(var entry in entries.SkipLast(1))
+        {
+            ct.ThrowIfCancellationRequested();
+            var separator=entry.IndexOf('\t');
+            if(separator<=0)throw Unavailable();
+            var header=entry[..separator].Split(' ');
+            var path=entry[(separator+1)..];
+            var tree=header.Length==3&&header[0]=="040000"&&header[1]=="tree";
+            if(header.Length!=3||!IsObjectId(header[2])||header[2].All(c=>c=='0')||
+                !((header[0] is "100644" or "100755" or "120000")&&header[1]=="blob"||
+                    header[0]=="160000"&&header[1]=="commit"||tree)||
+                path.Length is <1 or >512||path.Contains('\\')||path.Contains(':')||path.Any(char.IsControl))
+                throw Unavailable();
+            var segments=path.Split('/');
+            var prefix="";
+            for(int i=0;i<segments.Length;i++)
+            {
+                var segment=segments[i];
+                if(segment.Length==0||segment is "." or ".."||segment.EndsWith('.')||segment.EndsWith(' '))
+                    throw Unavailable();
+                prefix=prefix.Length==0?segment:prefix+"/"+segment;
+                if(aliases.TryGetValue(prefix,out var canonical)&&canonical!=prefix)throw Unavailable();
+                aliases.TryAdd(prefix,prefix);
+                if(i<segments.Length-1)
+                {
+                    if(files.ContainsKey(prefix))throw Unavailable();
+                    directories.Add(prefix);
+                }
+                else if(tree)
+                {
+                    if(files.ContainsKey(prefix)||!explicitDirectories.TryAdd(path,header[2]))throw Unavailable();
+                }
+                else if(directories.Contains(prefix)||explicitDirectories.ContainsKey(prefix)||
+                    !files.TryAdd(path,new(header[0],header[2])))throw Unavailable();
+            }
+        }
+        // Reject explicit empty trees (or inconsistent omitted tree headers).
+        // Every directory must be the ancestor of some recursive entry.
+        if(!directories.SetEquals(explicitDirectories.Keys))throw Unavailable();
+        return new(files,explicitDirectories);
+    }
+
+
     // Names and Git tree object IDs only. No migration blobs, SQL or EF are
     // read/executed. Full tree metadata catches case aliases at any parent.
     internal IReadOnlyDictionary<string,string> ReadMigrationTree(string commit)
