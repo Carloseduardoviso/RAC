@@ -1,0 +1,57 @@
+# Etapa 02.17 - plano SQL operacional 49 -> 62 revisavel
+
+Escopo: geracao pura em tools/RacOperationalSql62Plan.psm1. Nenhuma conexao, Docker,
+escrita, credencial ou executor operacional. Recibo declarativo nao e autorizacao
+nem prova; fixture separada nao prova o corte operacional. Os artefatos SQL originais,
+guards de copia GUID e transporte LocalDB nao foram alterados.
+
+## Procedimento gerado
+
+- Valida contrato preflight existente, alvo exato RAC_Isolated, database_id e GUID,
+  fonte/IDs de imagens e 13 batches/role/probe/extra ACL pelos SHA fixados.
+  O coletor de digests em SQL retorna somente hex SHA-256, nenhum DML de tabela
+  de usuario; chamadas devem ser vinculadas a sessao/alvo pelo controlador.
+- A ordem Acquire exige MULTI_USER, baseline 49/65, Broker habilitado e vazio,
+  login runtime mapeado e sem privilegios de servidor extra, PAPER parado e
+  travado, Testnet desligada, janela UTC de backup verificado. Antes do ALTER,
+  bloqueia sessao/request/lock/transacao concorrente e obtem applock fixo.
+  Sem KILL, ROLLBACK IMMEDIATE ou conversao de timeout em sucesso.
+- SINGLE_USER WITH NO_WAIT, owner em tabela temporaria pelo GUID/DB_ID/SPID/run,
+  applock fixo de sessao; todas fases revalidam owner/ausencia de concorrentes.
+  Timeout/estado ambiguo exige reter fechamento e diagnostico, nao retry cego.
+- Baseline coleta 6 digests: contagem de todas as tabelas antigas sem history,
+  ACL completa, ACL externa a role runtime, memberships, schema inventariado,
+  e digest de linhas financeiras em ordem de chave primaria dentro do SQL.
+  Formato exclusivo deste coletor (JSON canonico UTF-16+SHA), nao misturar com
+  hashes de outros coletores. Backup restaurado deve produzir todos os digests.
+- Transacao externa XACT_ABORT ON, applock transacional; 13 batches imutaveis
+  em ordem, check @@TRANCOUNT=1/XACT_STATE=1 e prefixo history exato apos cada.
+  Aplica role e probe v2 imutaveis; predicados de metadata e ACL da copia
+  (somente bloco neutro fixado, nao guard/SQL de mapeamento).
+- Precommit verifica 62 history/82 tabelas, 17 objetos esperados vazios,
+  contagens originais, membership/ACL externa/financeiro e flags conservados.
+  Revalida frescor do backup. Salva digests precommit, COMMIT em fase separada
+  com checks repetidos. Postcommit compara todos digests ao precommit e DBCC;
+  release MULTI_USER somente apos prova 62 ou rollback 49.
+- Rollback transacional preserva baseline e exige DBCC; pre-DDL recovery
+  separada permite provar 49 inalterado e liberar apenas na mesma sessao.
+  Se sessao perdida/commit desconhecido ou prova falhar, nao reiniciar
+  API antiga nem restaurar WITH REPLACE sem plano revisado.
+- Controlador futuro deve autenticar target/backup/recibos, autenticar cadeia
+  Compose por servico, manter escritores fechados, verificar recursos, entregar
+  SQL em uma unica sessao por rodada, verificar resultados exatos e todos erros
+  inclusive timeout, e classificar o resultado antes de reiniciar servicos.
+  Nenhum seletor de execucao operacional foi adicionado.
+
+## Teste
+
+Test-RacOperationalSql62Plan.ps1: RED por ausencia do modulo, GREEN 26 guardas
+puros. Test-RacOperationalSql62Fixture.ps1: modo padrao inerte, dupla confirmacao,
+checkout/host/pinos, container+volume GUID separados sem rede/portas/binds,
+nega ID SQL operacional, compara RAC original antes/depois. Fonte historica
+criptografada 23/12 ja autorizada, fixture recuperada em servidor descartavel
+com nome RAC_Isolated apenas nesse container; login sintetico secreto gerado no
+SQL, Broker vazio, backup novo da fixture COPY_ONLY/CHECKSUM, roundtrip criptografado
+e restauracao verificada, compara seis digests antes de rollback 49 e commit 62.
+O teste nao exporta recibo como operacional nem habilita ordens.
+Validacao de engine pendente ate execucao revisada; nao declarar etapa homologada.
