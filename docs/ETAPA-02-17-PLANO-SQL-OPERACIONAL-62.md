@@ -107,3 +107,31 @@ o guard original recusa uma amostra. Exige novo conjunto de três amostras
 consecutivas e mesmo limite 8 GiB/CPU<80/ACTION=0/delta ocioso<=0,1; não aceita
 janela expirada nem erro desconhecido. Guard e segundo guard pós-startup
 inalterados. Oito testes puros aprovados. Nenhum processo encerrado.
+
+### Ensaio descartável integral aprovado
+
+Run 6ae3aa38d1e94a98b8f303d1853eb1b8, sessão 58933, pin de código aacd8b1,
+launcher B439B1590906D00F0A96791EF2E6A1AC7165A6618A8C3184E9B3103DCDFD77D6.
+Duas janelas aprovadas de primeira, ACTION=0, sete workers ociosos estáveis,
+RAM >=9.8 milhões KiB, CPU 7–38. SQL_READY tentativa 1, 6440 ms.
+Backup histórico autenticado e decifrado sem alterar chave/ACL original,
+RESTORE checksum e DBCC aprovados. Identidade fixture/role/Broker e seis
+digests aprovados. Fresh fixture COPY_ONLY/CHECKSUM/VERIFYONLY, criptografia e
+roundtrip, restauração separada e DBCC, seis digests idênticos:
+RAC_COPY_FRESH_BACKUP_VERIFIED, RAC_COPY_FRESH_RESTORE_DBCC_OK,
+RAC_FIXTURE_FRESH_BACKUP_ROUNDTRIP_AND_6_DIGESTS_OK.
+
+Round rollback: RAC_OPERATIONAL_EXCLUSIVE_OWNER_OK, BASELINE_49_OK,
+BATCH_1_OK a BATCH_13_OK, PRECOMMIT_62_OK, ROLLBACK_49_OK (duas provas),
+MULTI_USER_OK. Round commit: EXCLUSIVE_OWNER_OK, BASELINE_49_OK, BATCH_1_OK
+a BATCH_13_OK, PRECOMMIT_62_OK (duas provas), COMMIT_62_OK,
+POSTCOMMIT_62_OK (duas provas), MULTI_USER_OK.
+RAC_OPERATIONAL_SQL_SYNTHETIC_FIXTURE_49_TO_62_OK; exit 0, success=True,
+cleanup=True, originalBackupUnchanged=True, originalIdsAndHealthUnchanged=True,
+cleanupBlocks vazio. O banco e os nove serviços originais foram preservados.
+
+Aprova a mecânica do SQL transacional e da recuperação em fixture privada, não
+aplicação operacional. Não houve parada de serviços, migração, alteração de
+Broker/ACL/login ou ordem no original. A mudança operacional ainda requer
+quiescência real, backup novo e restauração comprovada, observação de sessão/
+locks e candidato/rollback sob janela controlada e recibos reais.
