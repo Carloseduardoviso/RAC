@@ -14,7 +14,7 @@ if(!$Execute){
  [pscustomobject]@{Mode='PLAN_ONLY';Target=62;ForwardMigrations=13;BackupSha=$sourceSha;ForwardSha=$forwardSha;Image=$image;Network='none';PublishedPorts=0;OperationalSql=$false}
  return
 }
-if(!$ConfirmSyntheticFixture -or $env:COMPUTERNAME -cne 'DESKTOP-MI73RHO' -or (Split-Path -Leaf $root) -cne 'Stage02-OperationalSql62'){throw 'Unexpected approved checkout/host.'}
+if($PSVersionTable.PSEdition -cne 'Core' -or $PSVersionTable.PSVersion.Major -lt 7 -or !$ConfirmSyntheticFixture -or $env:COMPUTERNAME -cne 'DESKTOP-MI73RHO' -or (Split-Path -Leaf $root) -cne 'Stage02-OperationalSql62'){throw 'Unexpected approved checkout/host.'}
 if([IO.Path]::GetFullPath($env:LOCALAPPDATA) -cne 'C:\Users\Carlos Eduardo\AppData\Local'){throw 'Physical local appdata required before fixture resources.'}
 $run=[guid]::NewGuid().ToString('N')
 $db="RAC_Isolated";$restoreCopy="RAC_UpgradeCopy_$run";$name="rac-operational-sql-fixture-$run";$volume="rac-operational-fixture-data-$run"
@@ -116,7 +116,7 @@ function New-PrivateDir {
    [Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
   $acl.AddAccessRule($rule)
  }
- [IO.Directory]::CreateDirectory($privateDir,$acl)|Out-Null
+ [IO.FileSystemAclExtensions]::Create([IO.DirectoryInfo]::new($privateDir),$acl)
  $script:dirMade=$true
  Assert-PrivateDir
  [IO.File]::WriteAllText((Join-Path $privateDir 'owner.marker'),$run,[Text.UTF8Encoding]::new($false))
@@ -158,7 +158,11 @@ function Original-Snapshot {
  $lines=@();$seen=@();$apiId=$null
  foreach($id in $ids){
   if($id -cnotmatch '\A[0-9a-f]{64}\z'){throw 'Original ID invalid.'}
-  $state=(DockerText @('container','inspect','--format','{{.Id}} {{.Name}} {{.Image}} {{.State.StartedAt}} {{.State.Running}} {{if index .State \"Health\"}}{{(index .State \"Health\").Status}}{{else}}none{{end}}',$id)).Trim()
+  $identity=(DockerText @('container','inspect','--format','{{.Id}} {{.Name}} {{.Image}}',$id)).Trim()
+  $stateMeta=(DockerText @('container','inspect','--format','{{.State.StartedAt}} {{.State.Running}}',$id)).Trim()
+  $stateJson=(DockerText @('container','inspect','--format','{{json .State}}',$id))|ConvertFrom-Json -DateKind String
+  $status=if($stateJson.PSObject.Properties.Name -contains 'Health'){$stateJson.Health.Status}else{'none'}
+  $state="$identity $stateMeta $status"
   $parts=$state.Split(' ')
   if($parts.Count -ne 6 -or $parts[0] -cne $id -or $parts[2] -cnotmatch '\Asha256:[0-9a-f]{64}\z' -or $parts[4] -cne 'true'){throw 'Original service identity/running guard.'}
   $n=$parts[1].TrimStart('/')
@@ -232,6 +236,16 @@ function Invoke-Sql([string]$Database,[string]$File,[string[]]$Expected){
  $safe|Write-Output
 }
 # Synthetic-only. Never execute against a live container.
+function Invoke-FixtureCrypto([string]$Mode,[string]$ExpectedSha){
+ Assert-PrivateDir
+ $helper=Assert-Regular (Join-Path $PSScriptRoot 'RacOperationalFixtureCrypto.ps1')
+ if((Get-FileHash -LiteralPath $helper.FullName).Hash -cne '3A5E9074246FC0BD9F232EC7BAFAA3CB0A78114F6D296F862504B1B957688BBB'){throw 'Crypto helper pin mismatch.'}
+ $prior=$ErrorActionPreference;$ErrorActionPreference='Continue'
+ try{$result=@(& powershell.exe -NoProfile -NonInteractive -File $helper.FullName -Mode $Mode -RunId $run -ExpectedSha $ExpectedSha 2>&1);$rc=$LASTEXITCODE}
+ finally{$ErrorActionPreference=$prior}
+ if($rc -ne 0 -or $result.Count -ne 1 -or ([string]$result[0]) -cnotmatch '\AFIXTURE_CRYPTO_OK\|([A-F0-9]{64})\z'){throw 'Private crypto subprocess proof refused.'}
+ return $Matches[1]
+}
 function Read-FixtureSql([string]$Database,[string]$File){
  Assert-Container
  if($Database -cnotin @($db,$restoreCopy) -or $File -cnotin @('identity.sql','digest.sql','copydigest.sql')){throw 'Fixture read scope.'}
@@ -332,12 +346,7 @@ try{
  $null=Assert-PrivateFile $encrypted
  if((Get-FileHash -LiteralPath $encrypted).Hash -ne $sourceSha){throw 'Encrypted copy mismatch.'}
  Assert-Source
- Import-Module $crypto.FullName -Force
- # Hold a read-sharing lease; no bytes read here. It prevents removal or overwrite
- # of the existing DPAPI file while the approved module opens it internally.
- $lease=[IO.File]::Open($key.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
- try{$plainSha=Test-RacBackupEncryptedFile -Path $encrypted -OriginalSha256 '' -RestoreDestination $plain}
- finally{$lease.Dispose()}
+ $plainSha=Invoke-FixtureCrypto 'SourceDecrypt' $sourceSha
  $null=Assert-PrivateFile $plain
  if($plainSha -notmatch '^[A-Fa-f0-9]{64}$' -or (Get-FileHash -LiteralPath $plain).Hash -ne $plainSha){throw 'Plain copy mismatch.'}
  Assert-Container
@@ -421,11 +430,7 @@ PRINT 'RAC_COPY_FRESH_BACKUP_VERIFIED';
  $freshSha=(Get-FileHash -LiteralPath $freshPlain).Hash
  $remoteSha=((DockerText @('exec',$containerId,'sha256sum',$freshRemote)).Trim() -split '\s+')[0]
  if($remoteSha -ne $freshSha){throw 'Fresh fixture backup SHA mismatch.'}
- $lease=[IO.File]::Open($key.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
- try{
-  Protect-RacBackupFile -Source $freshPlain -Destination $freshEnc
-  $roundSha=Test-RacBackupEncryptedFile -Path $freshEnc -OriginalSha256 $freshSha -RestoreDestination $freshRound
- }finally{$lease.Dispose()}
+ $roundSha=Invoke-FixtureCrypto 'FreshRoundtrip' $freshSha
  $null=Assert-PrivateFile $freshEnc;$null=Assert-PrivateFile $freshRound
  if($roundSha -ne $freshSha -or (Get-FileHash -LiteralPath $freshRound).Hash -ne $freshSha){throw 'Fresh encrypted fixture round trip failed.'}
  $freshEncSha=(Get-FileHash -LiteralPath $freshEnc).Hash
