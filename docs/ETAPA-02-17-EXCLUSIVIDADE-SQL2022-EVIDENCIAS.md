@@ -49,3 +49,47 @@ rollback da janela e homologacao externa continuam pendentes.
 ## Validacao de pins das candidatas
 
 26/12 19h05: migrations do plano ba40a88 identicas no Git ao source candidato 9792436; metadata IDs, UID1654, linux/amd64 e revision conferidos nas duas imagens. Contrato inerte separa a fonte historica do plano e a candidata; exige IDs reais do ensaio aprovado. RED recusou CandidateSourceCommit, GREEN 116/116 guardas puros (5 novas negativas). Sem autorizacao de corte ou mutacao do banco. Leitura do RAC_Isolated: 49 migrations, ONLINE/MULTI_USER, auto stats async desligado, tres sessoes rac_api_runtime, zero transacoes abertas no instante observado. Nao constitui quiescencia. Coordenador autorizou aplicar migrations, ainda dependente de backup, exclusividade e procedimento aprovado.
+
+## Prova nativa Microsoft.Data.SqlClient - 26/12 19h09
+
+Probe 6.1.1, publish 52 arquivos, manifesto SHA256
+9B2F2F6D4CC37090F760D3DC70C7CB5B366D670B725962EFF9054D698D4A0679.
+DLL 9B1533F731CC93D3F8C21F2DEAFDE22107E224B2E3778CB5D69234E00A16A614.
+9 classificacoes puras aprovadas. SQL Server 2022 descartavel sem rede;
+cliente Linux em namespace de rede do SQL descartavel, sem host ports,
+sem bind/volumes, UID1654, cap-drop ALL, senha sintetica. Primeira
+tentativa de criacao bloqueada por template Docker len(null), recurso
+exato removido sem iniciar. Segunda tentativa usou verificacao JSON dos
+campos nulos e terminou com cleanup verdadeiro, RAC_SAME verdadeiro,
+restantes 0, exit3. Provas: preflight identificou escritor concorrente e
+recusou; ALTER direta NO_WAIT concorrente retornou -2 (timeout), dado
+baseline preservado; apos liberar concorrente, SINGLE_USER adquirido,
+segundo cliente recusado com codigos **4060, 18456**, sessao proprietaria
+preservada; rollback, commit controlado e liberacao MULTI_USER confirmados.
+Nao declarar aprovado o criterio negativo nativo da prova anterior.
+Nao repetir este caso; o procedimento deve recusar concorrencia ANTES
+do ALTER e abortar qualquer resultado ambíguo. Nenhuma migracao real.
+
+## Baseline operacional somente leitura - 26/12
+
+- RAC_Isolated: 49 migrations, SHA
+  500E9A580F4EA2A6E574F5AD905418D566120ED3A80EE2FB4263421B66E329BB,
+  65 tabelas incluindo historico. Runtime mapeado ao login rac_api_runtime
+  habilitado e membro de rac_runtime (1). Trustworthy e chaining desligados,
+  auto stats async desligado; ONLINE/MULTI_USER. Service Broker habilitado,
+  nenhuma fila/servico de usuario, conversa ou transmissao. Esta configuracao
+  difere da copia restaurada com broker desabilitado: preservar o estado
+  original, nao desabilitar nem inferir que a copia substitui o alvo.
+- Tres sessoes runtime presentes, zero transacoes abertas no instante de
+  leitura, nao quiescencia. Revisar tarefas agendadas antes da janela.
+- API rollback image sha256:1ab07043a5b8a32ca3f9fbfcc6d68ac71be38583821fc1550b77ce7b8aa6ddc7,
+  Web rollback sha256:0e1e0095bb5a72054dd2a88bf0e9c35e0c8be76f2f816e3d3b10f2f6690c9ff1.
+  Tags antigas correspondem aos IDs. Cadeias Compose das instancias
+  API (10 arquivos), Web (5) e SQL (3) existem, montagens de protecao
+  esperadas observadas (3 API/2 SQL). Nao reproduzir Compose a partir
+  da cadeia API para Web ou SQL. Nenhum conteudo de segredo exibido.
+- Autorizacao de Carlos para todas as migrations (26/12 19h03).
+  Antes do corte, falta coletor/runner operacional separado, verificacao
+  exata da configuracao candidata e rollback, quiescencia, novo backup
+  verificado/restaurado, recibos de integridade e ensaio integral do
+  procedimento. Nao reutilizar flags ou recibos sinteticos como aceites.
