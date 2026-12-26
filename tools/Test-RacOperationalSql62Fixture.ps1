@@ -262,7 +262,11 @@ function Read-FixtureSql([string]$Database,[string]$File){
  if($Database -cnotin @($db,$restoreCopy) -or $File -cnotin @('identity.sql','digest.sql','copydigest.sql')){throw 'Fixture read scope.'}
  $cmd='export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S tcp:127.0.0.1,1433 -U sa -C -b -V 11 -r 1 -h -1 -W -s "|" -l 15 -t 120 -d '+$Database+' -i /tmp/'+$File
  $result=Invoke-CopyShell $containerId $cmd -AllowFailure
- if($result.Code -ne 0 -or ($result.Lines -join ' ') -match '(?i)timeout|timed out|Msg\s+\d+[, ]|SQL Server Error'){$nums=@($result.Lines|ForEach-Object{if($_ -match '\bMsg\s+([0-9]+),'){$Matches[1]}}|Select-Object -Unique);Write-Output \"SQL_EXIT=$($result.Code) SQL_NUMBERS=$($nums -join ',')\";throw 'Fixture read failed.'}
+ $nums=@($result.Lines|ForEach-Object{if($_ -match '\bMsg\s+([0-9]+),'){$Matches[1]}}|Select-Object -Unique)
+ if($result.Code -ne 0 -or $nums.Count -or ($result.Lines -join ' ') -match '(?i)timeout|timed out|Msg\s+\d+[, ]|SQL Server Error'){
+  Write-Host "FIXTURE_READ_FILE=$File SQL_EXIT=$($result.Code) SQL_NUMBERS=$($nums -join ',')"
+  throw 'Fixture read failed.'
+ }
  @($result.Lines|ForEach-Object{$_.Trim()}|Where-Object{$_})
 }
 function Parse-Digests([string[]]$Lines){
@@ -405,23 +409,27 @@ PRINT 'RAC_COPY_RUNTIME_ORPHAN_MAPPED_OK';
 "@
  Write-Sql 'principal.sql' $principal
  Invoke-Sql 'master' 'principal.sql' @('RAC_COPY_RUNTIME_ORPHAN_MAPPED_OK')
- Stage 'FIXTURE_BASELINE_DIGESTS'
+ Stage 'FIXTURE_IDENTITY_READ'
  $identity=@"
 SET NOCOUNT ON;
-IF DB_NAME()<>N'RAC_Isolated' OR DB_ID()<=4 OR NOT EXISTS(SELECT 1 FROM sys.databases WHERE database_id=DB_ID() AND user_access_desc='MULTI_USER' AND is_broker_enabled=1 AND is_auto_update_stats_async_on=0)
- OR EXISTS(SELECT 1 FROM sys.dm_exec_sessions WHERE session_id<>@@SPID AND is_user_process=1 AND database_id=DB_ID())
- OR EXISTS(SELECT 1 FROM sys.service_queues WHERE is_ms_shipped=0) OR EXISTS(SELECT 1 FROM sys.conversation_endpoints) OR EXISTS(SELECT 1 FROM sys.transmission_queue)
- OR EXISTS(SELECT 1 FROM rac.PaperAccounts WHERE Running<>0 OR RiskLocked<>1) OR NOT EXISTS(SELECT 1 FROM rac.PaperAccounts)
- OR EXISTS(SELECT 1 FROM rac.TestnetExecutionStates WHERE Enabled<>0) THROW 52102,'Fixture baseline state',1;
+IF DB_NAME()<>N'RAC_Isolated' OR DB_ID()<=4 OR NOT EXISTS(SELECT 1 FROM sys.databases WHERE database_id=DB_ID() AND user_access_desc='MULTI_USER' AND is_broker_enabled=1 AND is_auto_update_stats_async_on=0) THROW 52102,'Fixture baseline identity',1;
+IF EXISTS(SELECT 1 FROM sys.dm_exec_sessions WHERE session_id<>@@SPID AND is_user_process=1 AND database_id=DB_ID()) THROW 52112,'Fixture competing sessions',1;
+IF EXISTS(SELECT 1 FROM sys.service_queues WHERE is_ms_shipped=0) OR EXISTS(SELECT 1 FROM sys.conversation_endpoints) OR EXISTS(SELECT 1 FROM sys.transmission_queue) THROW 52113,'Fixture broker not empty',1;
+IF EXISTS(SELECT 1 FROM rac.PaperAccounts WHERE Running<>0 OR RiskLocked<>1) OR NOT EXISTS(SELECT 1 FROM rac.PaperAccounts) THROW 52114,'Fixture PAPER not paused and locked',1;
+IF EXISTS(SELECT 1 FROM rac.TestnetExecutionStates WHERE Enabled<>0) THROW 52115,'Fixture Testnet enabled',1;
 SELECT CONCAT('FIXTURE_ID|',DB_ID(),'|',LOWER(REPLACE(CONVERT(varchar(36),database_guid),'-',''))) FROM sys.database_recovery_status WHERE database_id=DB_ID();
 "@
  Write-Sql 'identity.sql' $identity
  $idLines=@(Read-FixtureSql $db 'identity.sql')
+ Stage 'FIXTURE_IDENTITY_PARSE'
  if($idLines.Count -ne 1 -or $idLines[0] -cnotmatch '\AFIXTURE_ID\|([0-9]+)\|([a-f0-9]{32})\z'){throw 'Fixture DB identity missing.'}
  $dbId=[int]$Matches[1];$dbGuid=$Matches[2];if($dbId -le 4){throw 'Fixture system database.'}
  $quiesced=[DateTimeOffset]::UtcNow
+ Stage 'FIXTURE_DIGEST_READ'
  Write-Sql 'digest.sql' (Get-RacOperationalBaselineDigestSql62 -Database $db)
- $base=Parse-Digests @(Read-FixtureSql $db 'digest.sql')
+ $digestLines=@(Read-FixtureSql $db 'digest.sql')
+ Stage 'FIXTURE_DIGEST_PARSE'
+ $base=Parse-Digests $digestLines
  Stage 'FRESH_FIXTURE_BACKUP'
  $backStarted=[DateTimeOffset]::UtcNow
  $freshRemote="/var/opt/mssql/data/fresh-fixture-$run.bak"

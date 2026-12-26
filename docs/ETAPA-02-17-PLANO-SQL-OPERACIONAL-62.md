@@ -55,3 +55,22 @@ SQL, Broker vazio, backup novo da fixture COPY_ONLY/CHECKSUM, roundtrip criptogr
 e restauracao verificada, compara seis digests antes de rollback 49 e commit 62.
 O teste nao exporta recibo como operacional nem habilita ordens.
 Validacao de engine pendente ate execucao revisada; nao declarar etapa homologada.
+
+### Ensaio descartável 26/12: ecf9052f8fc24e4eb04b8c4547a801f0
+
+As duas janelas de recursos foram aprovadas; SQL pronto na primeira tentativa (6542 ms).
+O adaptador DPAPI/AES/HMAC somente leitura autenticou e decifrou a cópia histórica,
+sem alterar ACL/chave de origem. RESTORE VERIFYONLY/CHECKSUM, restauração e DBCC
+na instância descartável aprovados. SID de runtime remapeado e Broker habilitado
+somente na fixture. Ensaio interrompido antes de backup novo, digest comprovado e
+DDL, na fase FIXTURE_BASELINE_DIGESTS, por RuntimeException; causa SQL ainda não
+comprovada. Cleanup=True, originalBackupUnchanged=True,
+originalIdsAndHealthUnchanged=True, cleanupBlocks vazio, exit 1.
+
+Separadas as fases de leitura e parsing de identidade/digests, com códigos
+52102 (identidade/config), 52112 (sessão concorrente), 52113 (Broker não vazio),
+52114 (PAPER), 52115 (Testnet). Predicados originais preservados. O diagnóstico
+numérico de erro nativo usa canal host e não desaparece em atribuição capturada;
+nenhuma linha bruta SQL é exposta. Dez testes puros de transporte simulado e
+parser aprovados. A causa não foi presumida; requer novo ensaio autorizado.
+Nenhuma migração operacional aplicada.
