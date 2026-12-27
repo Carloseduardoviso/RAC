@@ -133,6 +133,7 @@ public static class RacBrainKnowledgeGraph
         ("DEPENDS_ON","COMPONENT","COMPONENT")=>true,
         ("MEMBER_OF","AGENT","DEPARTMENT")=>true,
         ("REFERENCES","DECISION","EVIDENCE")=>true,
+        ("REFERENCES","EVENT","EVIDENCE")=>true,
         ("EVALUATED_BY","STRATEGY","EXPERIMENT")=>true,
         ("PRODUCED","EXPERIMENT","EVIDENCE")=>true,
         ("RECORDED_BY","EVENT","AGENT")=>true,
