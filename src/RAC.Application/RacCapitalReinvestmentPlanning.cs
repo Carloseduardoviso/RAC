@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text.Json;
 using RAC.Domain;
 
@@ -38,7 +38,7 @@ public static class RacCapitalReinvestmentPlanning
         ArgumentNullException.ThrowIfNull(treasury);
         ArgumentNullException.ThrowIfNull(commitments);
         ArgumentNullException.ThrowIfNull(policy);
-        if(account.Id!=1 || !RacTreasuryPlanning.ValidAmount(account.CashBrl) ||
+        if(asOf==default || account.Id!=1 || !RacTreasuryPlanning.ValidAmount(account.CashBrl) ||
             !RacTreasuryPlanning.ValidAmount(account.TotalContributionsBrl) ||
             !RacTreasuryPlanning.ValidAmount(account.LastEquityBrl) ||
             !RacTreasuryPlanning.ValidAmount(account.DailyStartEquityBrl) ||
@@ -49,11 +49,10 @@ public static class RacCapitalReinvestmentPlanning
             throw new ArgumentException("Invalid capital planning inputs.");
 
         static Result Block(string status)=>new(status,null,null,null,0m,null,null,null);
-        if(account.UpdatedUtc>asOf || asOf-account.UpdatedUtc>maxAge)
+        if(account.UpdatedUtc==default || account.UpdatedUtc>asOf || asOf-account.UpdatedUtc>maxAge)
             return Block("CAPITAL_EVIDENCE_STALE");
-        if(fills.Count>PaperLedgerAssessment.MaxFills || positions.Count>RacMarketSymbols.Supported.Length ||
-            fills.Any(x=>x is null || x.ExecutedUtc>asOf || x.SignalClosedUtc>x.ExecutedUtc || x.ExecutedUtc>account.UpdatedUtc) ||
-            positions.Any(x=>x is null || x.OpenedUtc>account.UpdatedUtc || x.LastPriceBrl<=0m || x.SignalClosedUtc>x.OpenedUtc))
+        if(!RacPaperCapitalTemporalEvidence.Matches(account.UpdatedUtc,fills,positions) ||
+            positions.Any(x=>x.LastPriceBrl<=0m))
             return Block("LEDGER_NOT_RECONCILED");
         var ledger=PaperLedgerAssessment.Evaluate(fills,positions);
         if(ledger.Status!="RECONCILED_CLOSED_TRADES" || ledger.RealizedNetPnlBrl is null)

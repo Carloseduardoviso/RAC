@@ -96,11 +96,8 @@ internal sealed class RacPaperCapitalReinvestmentReader(IDbContextFactory<RacDbC
         // a coherent snapshot. No claim of rebuilding arbitrary historical account state.
         if (fills.Length > PaperLedgerAssessment.MaxFills)
             return Empty("LEDGER_READ_LIMIT_EXCEEDED", account);
-        if (positions.Length > RacMarketSymbols.Supported.Length ||
-            fills.Any(x => x.ExecutedUtc == default || x.SignalClosedUtc == default ||
-                x.ExecutedUtc > account.UpdatedUtc || x.SignalClosedUtc > x.ExecutedUtc) ||
-            positions.Any(x => x.OpenedUtc == default || x.SignalClosedUtc == default ||
-                x.OpenedUtc > account.UpdatedUtc || x.SignalClosedUtc > x.OpenedUtc || x.LastPriceBrl <= 0m))
+        if (!RacPaperCapitalTemporalEvidence.Matches(account.UpdatedUtc,fills,positions) ||
+            positions.Any(x => x.LastPriceBrl <= 0m))
             return Empty("LEDGER_NOT_RECONCILED", account);
 
         var ledger = PaperLedgerAssessment.Evaluate(fills, positions);
