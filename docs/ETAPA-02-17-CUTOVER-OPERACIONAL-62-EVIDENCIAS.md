@@ -52,8 +52,8 @@ producao externa, credenciais externas, ordem financeira real ou Testnet.
 02.17: corte, recuperacao e seguranca operacional local desse upgrade
 verificados; 62/62 migrations concluidas no alvo original. Isso nao constitui
 100% de homologacao integral da Etapa 02. Permanecem nao comprovados ou adiados:
-autenticacao interativa do proprietario na nova versao (401 anonimo nao prova
-sessao autenticada), alerta externo (proprietario manteve alerta interno),
+fluxo independente de novo login/logout na nova versao (o proprietario
+confirmou acesso normal, sem especificar se houve nova autenticacao), alerta externo (proprietario manteve alerta interno),
 custodia/offsite e recuperacao em host independente (ambiente externo ainda
 inexistente), RPO/RTO integral de desastre, renovacao/custodia independente
 e aceite humano formal. Sem deploy externo ou autorizacao financeira.
@@ -70,4 +70,13 @@ Referencias: [plano e recibos](ETAPA-02-17-PLANO-SQL-OPERACIONAL-62.md),
   sem essa CA explicita retornou exit60, indicando a CA Caddy nao confiada
   nesse cliente; nao foi alterado o trust store. Nao confundir o teste
   estrito aprovado com confianca do cliente Windows.
-- Sessao autenticada do proprietario na nova versao ainda nao testada.
+- Naquele instante, a confirmacao de acesso do proprietario ainda estava pendente.
+
+## Confirmacao do proprietario - 20h22 UTC-04
+
+O Coordenador Carlos confirmou explicitamente acesso normal ao RAC apos a
+atualizacao. A observacao complementa o health/401 anonimo e a retomada comprovados.
+Nao especificou se houve novo login ou continuidade de sessao; nao foram
+solicitados nem registrados senha/token. O fluxo completo de novo login/logout
+independente continua nao demonstrado. Homologacao operacional local de corte e
+retomada 02.17 verificada, sem homologacao integral independente da etapa.
