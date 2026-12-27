@@ -269,6 +269,11 @@ public static class RacAuthentication
 
         var hash = verification == PasswordVerificationResult.SuccessRehashNeeded
             ? passwords.HashPassword(user, request.Password) : user.PasswordHash;
+        // Password verification/rehash above does not hold a database lock.
+        // The conditional update, expired-session cleanup and new session are
+        // one short transaction. A failure before commit rolls back lockout,
+        // password-hash and expired-session changes together.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var updated = await eligible.ExecuteUpdateAsync(update => update
             .SetProperty(u => u.FailedLogins, 0)
             .SetProperty(u => u.LockedUntilUtc, (DateTimeOffset?)null)
@@ -286,7 +291,9 @@ public static class RacAuthentication
             Id = sessionId, UserId = user.Id, ExpiresUtc = expiresUtc
         });
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
+        // Do not issue a protected cookie until the SQL session is committed.
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString("D")),
