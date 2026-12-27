@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 445; registros extraidos: 4775.
+Documentos: 503; registros extraidos: 5184.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -517,6 +517,20 @@ Documentos: 445; registros extraidos: 4775.
 - L47: - COMMIT_HISTORY=58 FORWARD=9 PROFILE_V2=true CATALOG_OUTBOX_DENIED=true SESSION_CRUD=true
 - L54: ## Regressao apos integracao na main
 
+## [docs/ETAPA-02-ENCERRAMENTO-TECNICO-TESTE.md](../docs/ETAPA-02-ENCERRAMENTO-TECNICO-TESTE.md)
+
+- L1: # Etapa 02 - seguranca e recuperacao: revisao de fechamento tecnico em teste
+- L5: ## Matriz de evidencias tecnicas e limites
+- L19: ## Lacuna P1 confirmada e corrigida
+- L23: - RED: restore offline cache local de oito projetos (NuGetAudit=false para nao consultar rede, nao auditoria de dependencias), build Release47,49s, 0 erros e cinco avisos preexistentes; loopback Kestrel e SQL GUID exclusivos, 1/2 falhou exatamente Expected 2 Actual 0 apos falha de INSERT e HTTP500 sem cookie; lockout HTTP aprovado. RED_EXIT1. Cleanup count-only0.
+- L24: - GREEN: Release20,20s, 0 erros e cinco avisos preexistentes. 16/16 aprovados, 0 falhas/ignorados, 21s, GREEN_EXIT0. Tres novos casos: falha antes e apos INSERT SQL efetivo, rollback de hash/contador/expirada e ausencia de nova sessao/cookie, retry valido; CSRF e cinco falhas por HTTP, lockout duravel apos restart, expiracao manipulada somente fixture, login/consulta sessao positivos. 13 regressoes de concorrencia, logout/restart, rotacao senha, CSRF, autorizacao fallback, modelo e DataProtection. Guard triplo RAM8,78-8,87 GiB CPU6-18%, ACTION0, seis workers ociosos; cleanup count-only zero dos quatro prefixos RAC_LOGIN_ATOMIC_TEST_, RAC_LOGIN_TEST_, RAC_LOGOUT_TEST_, RAC_SESSION_TEST_. O outro teste de modelo usa apenas modelo sem abrir banco; DP usa diretorios sinteticos com cleanup proprio.
+- L25: - Nenhuma conexao ou mudanca no RAC_Isolated, Docker/API operacional, segredo real, migration real, risco, ordens, Testnet, rede externa, deploy ou push. Em falha de transporte apos commit existe possibilidade de sessao criada sem cookie (expiracao normal do lado servidor); nao afirmar atomicidade entre banco e HTTP, nem relaxar revalidacao posterior.
+- L29: ## Revalidacao da main em 2026-12-27
+- L33: - Lote 1: AuthenticationModelTests, ProductionRiskGateTests, ProductionRiskExtremeValuesTests e RacDataProtectionTests: 24 aprovados, zero falhas e ignorados, exit 0.
+- L34: - Lote 2: RacLoginAtomicHttpTests, RacLoginConcurrencyTests, RacLogoutSessionHttpTests, RacPasswordSessionHttpTests, RacCsrfHttpTests, RacAuthorizationFallbackHttpTests e PersistentEngineRiskRecoveryTests: 9 aprovados, zero falhas e ignorados, exit 0; sem rebuild.
+- L35: - Total: 33 casos aprovados. Consulta count-only ao master do LocalDB: zero bancos dos cinco prefixos de fixtures de login, logout, sessao e motor. Health local ok, SIMULACAO_LOCAL, realOrdersEnabled=false e testnetOrderEnabled=false. RAM livre 8,86 GiB no final.
+- L36: - Regressao focada, nao integral. Nao altera checklist, percentual de requisitos, schema operacional, credenciais, limites de risco ou autorizacao. Aceite independente, custodia externa e demais gates operacionais permanecem pendentes. Nenhum codigo de producao modificado.
+
 ## [docs/ETAPA-02-FULL-RECOVERY-ARQUITETURA.md](../docs/ETAPA-02-FULL-RECOVERY-ARQUITETURA.md)
 
 - L1: # Integracao etapas 02/34 - classificar ferramenta FullRecoverySchema
@@ -823,6 +837,7 @@ Documentos: 445; registros extraidos: 4775.
 - L5: - RED: novo teste falhou no caso de versao V1 com inicio adulterado (PROSPECTIVE_WINDOW_UNKNOWN ausente). GREEN: V1 e V2 adulteradas rejeitadas, janelas oficiais preservadas. 42/42 testes Homologation aprovados, 31,09 s, exit 0; inclui gate, classificacao, janela, persistencia e imutabilidade do freeze, aprovacao consultiva, retomada de coleta e testes de risco PAPER.
 - L6: - 08.06 e 08.07 tecnicamente verificadas. 08.10-08.12 mecanismos de freeze, coleta e aprovacao consultiva testados; o freeze real separado, preflight e monitoramento V2 foram comprovados na etapa 07.19. Resultado economico independente 08.13 pendente de evidencia futura, sem promocao ou ativacao.
 - L7: - Regressao geral Release anterior ao ajuste foi interrompida por uma falha de outra area: RacImprovementSqlAuditTests.Localdb_records_human_opinion_and_rejects_sql_mutations. Reexecutada isoladamente: 1 falha, esperado HTTP 405 MethodNotAllowed, recebido 403 Forbidden. Area de autenticacao/CSRF tem alteracoes concorrentes nao pertencentes a este incremento; nao modifica nem relaxa essas politicas. Suites focadas de pesquisa passaram; nao declarar regressao geral aprovada. Logs stage08-catalog-full-regression-20261222.log, stage08-full-regression-failure-isolation-20261222.log, stage08-window-red-20261222.log e stage08-window-green-20261222.log.
+- L10: ## 08.08.13 - reconciliacao da integridade do gate consultivo (base 2825a1c)
 
 ## [docs/ETAPA-08-08-RESULTADOS-NEGATIVOS.md](../docs/ETAPA-08-08-RESULTADOS-NEGATIVOS.md)
 
@@ -1026,6 +1041,30 @@ Documentos: 445; registros extraidos: 4775.
 ## [docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md](../docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md)
 
 
+## [docs/ETAPA-08-16-05-MEMORIA-FILA-CREDENCIAL.md](../docs/ETAPA-08-16-05-MEMORIA-FILA-CREDENCIAL.md)
+
+- L1: # Etapa 08.16.05 - proteção da fila de revisão de memória coletiva
+- L5: ## Implementação
+- L9: - Leitor SQL, na mesma transação serializável, revalida membro ACTIVE e papel, credencial exata não revogada e não vencida e lease de homologação corrente no histórico append-only, antes e após leitura da fila. Tempo UTC consultado após consultas. Outra credencial do mesmo agente não autoriza credencial antiga. Cancelamento respeitado; cache no-store para sucesso e negações; falha do banco retorna 503 sem conteúdo. Preservado fluxo interno REGISTERED, ordenação, campos de referência e limite de consulta. Não acessa corpo de memória, tarefa/mensagem, fonte externa ou conteúdo protegido.
+- L10: - A leitura não concede compartilhamento, aprovação de evidência, delegação, execução, alteração de risco, credencial, tarefa nem ordem. Homologação operacional, ACL de origem/conteúdo, revisor independente e recuperação integral não são comprovadas por este teste.
+- L12: ## Evidências
+- L15: - GREEN inicial sessão19938: 20/21, quatro novos HTTP aprovados, uma falha da fixture direta ClaimsIdentity.RemoveClaim porque AddClaim incorpora uma cópia da claim. Corrigida exclusivamente a remoção da instância realmente pertencente à identidade por tipo/valor, sem alterar comportamento funcional nem asserções de rejeição. 56s, GREEN_EXIT1, CLEANUP_COUNT0. Guard CPU38/13/7%, RAM8678688/8688668/8695028 KiB, ACTION0 idle0.
+- L16: - GREEN final sessão64093: **21/21 (4 novos HTTP +17 regressões)**, zero falhas/ignorados, 52s, GREEN_EXIT0. Guard CPU18/13/12%, RAM8727424/8708216/8702716 KiB, ACTION0 idle0; Release offline no-restore m1 /nr:false UseSharedCompilation=false, cinco avisos preexistentes, zero erros. Filtros CollectiveQueueCredentialFenceHttp, CollectiveQueueEndpoint, CollectiveHttpIntegration, CollectiveMemoryStoreSql, AgentCredentialSql, AgentHomologationExpiry/Http, AgentIndividualMemoryHttp, AgentMemoryEndpoint, AgentDelegationBindingHttp. Os caminhos de inspeção externa da suite utilizam referências deliberadamente inexistentes, sem coleta de fonte externa.
+- L18: - CLEANUP_COUNT0 nos dez prefixos LocalDB GUID: RAC_QUEUE_FENCE_HTTP_, RAC_QUEUE_TEST_, RAC_REVIEW_REQUEST_TEST_, RAC_HTTP_AUTH_, RAC_COLLECTIVE_TEST_, RAC_AGENT_AUTH_, RAC_AGENT_HOMOLOGATION_, RAC_INDIVIDUAL_HTTP_, RAC_AGENT_MEMORY_TEST_, RAC_DELEGATION_HTTP_. Sem banco operacional, migrations operacionais, alteracao de permissao, troca de credencial real, rede externa, deploy ou push.
+- L20: ## Dependência não fechada 08.16.18 - delegação mínima por escopo
+
+## [docs/ETAPA-08-16-05-MEMORIA-INDIVIDUAL-CREDENCIAL.md](../docs/ETAPA-08-16-05-MEMORIA-INDIVIDUAL-CREDENCIAL.md)
+
+- L1: # Etapa 08.16.05 - proteção da memória individual autenticada
+- L5: ## Implementação
+- L9: - ReadAuthenticatedSnapshotAsync usa a guarda antes e depois da projeção individual. Mantêm-se escopo próprio do agente, ordem e metadados de mensagens e tarefas, sem conteúdo, descrição, token, ID de credencial ou hash no DTO. ReadSnapshotAsync e os caminhos de executor interno/recovery preservados; a única mudança no núcleo comum é explicitar cancelamento antes de commit. Fila coletiva e política de revisão intactas.
+- L12: ## Evidências
+- L14: - RED sessão31731: **0/4**, quatro HTTP200 indevidos (rotação/revogação após autenticação e expiração da credencial ou lease independente durante SELECT; esperados403), RED_EXIT1, 30s, CLEANUP_COUNT0. Guard CPU2/12/20%, RAM8941736/8919844/8917560 KiB, ACTION0 idle0; restore oito projetos somente cache, Release cinco avisos preexistentes e zero erros.
+- L15: - GREEN sessão45528: **27/27 (4 novos HTTP +23 regressões)**, zero falhas/ignorados, 104s, GREEN_EXIT0, CLEANUP_COUNT0. Guard CPU35/18/17%, RAM8825112/8798448/8776740 KiB, ACTION0 idle0; Release no-restore -m:1 /nr:false UseSharedCompilation=false, xUnit serial, cinco avisos antigos, zero erros. Inclui suite anterior 21, IndividualMemoryReaderSql e IndividualMemoryRecoverySql.RecoveryAcrossIndependentTestHosts (duas fases em processos filhos descartáveis). Probe não é contado como teste adicional da suite principal. Sem leitura de fonte externa; ensaios HTTP no loopback e SQL LocalDB GUID.
+- L16: - Casos novos: rotação/revogação determinísticas após bearer real, credencial/lease independentes vencidos durante SELECT -> 403; antiga em nova requisição e anônima401, no-store. Substituta200 com DTO exato de três campos, metadados de tarefa/mensagem próprios e sem conteúdo ou outro agente. Fixture de chamada direta atualizada para usar credenciais efetivamente emitidas, Rebeca/Carlos com escopo próprio, Daniel sem competência negado; antiga chamada direta que simulava Daniel fora da política não representa bearer autenticado. Teste do executor interno e recuperação de processo permaneceram aprovados.
+- L17: - Descarte confirmado em 13 prefixos: RAC_INDIVIDUAL_FENCE_HTTP_, RAC_QUEUE_FENCE_HTTP_, RAC_QUEUE_TEST_, RAC_REVIEW_REQUEST_TEST_, RAC_HTTP_AUTH_, RAC_COLLECTIVE_TEST_, RAC_AGENT_AUTH_, RAC_AGENT_HOMOLOGATION_, RAC_INDIVIDUAL_HTTP_, RAC_AGENT_MEMORY_TEST_, RAC_DELEGATION_HTTP_, RAC_MEMORY_TEST_, RAC_INDIVIDUAL_PROCESS_TEST_. Banco operacional preservado. Sem alteração de risco, credenciais reais, deployment ou push.
+- L19: ## Matriz finita de pendências da etapa 08 (reconciliação técnica)
+
 ## [docs/ETAPA-08-16-06-EXERCICIOS-ISOLADOS.md](../docs/ETAPA-08-16-06-EXERCICIOS-ISOLADOS.md)
 
 - L1: # Etapa 08.16.06 - exercicios de politicas em simulacao isolada
@@ -1068,6 +1107,21 @@ Documentos: 445; registros extraidos: 4775.
 - L14: - Migration aditiva de codigo 20261222184309_OrganizationTrainingAssessmentAudit, gerada design-time LocalDB; trigger EF/SQL append-only e downgrade bloqueado com registros. Somente banco descartavel testado. Dois resultados declarados (retraining e revisao independente), nenhum estado de agente alterado, nenhuma ordem. GREEN 7/7 Homologation (24,57 s, exit 0), incluindo evidencias anteriores, departamentos, treinamento e aprovacao declarada. Logs stage08-training-assess-red-20261222.log, stage08-training-assess-migration-20261222.log e stage08-training-assess-green-20261222.log.
 - L15: - Planejamento, avaliacao estrutural e custodia tecnica concluidos nesse escopo; execucao de treinamento real, autenticacao da origem dos artefatos, parecer independente e ativacao permanecem pendentes. Sem endpoint/worker de ativacao, migration operacional, deploy ou autorizacao financeira.
 
+## [docs/ETAPA-08-16-10-ORGANOGRAMA-SNAPSHOT.md](../docs/ETAPA-08-16-10-ORGANOGRAMA-SNAPSHOT.md)
+
+- L1: # Etapa 08.16.10 — organograma cadastral sincronizado com atividade e escritório
+- L5: ## Integração
+- L7: - Mantém endpoint existente, DTO e política RacWalletOwner, sem novos campos, rotas, credenciais ou permissões. Leitura serializável inclui registro e metadados SQL de tarefas/mensagens; limite técnico 10.000 membros (não limite de equipe), migration OrganizationRegistry e estados conhecidos, validação da hierarquia existente/fundadores/ciclos, sessão e owner persistidos rechecados antes/depois. no-store também em denials; erros SQL/grafo inválido fail-closed sem publicação. Dados de heartbeat seguem process-local e não são parte transacional da série SQL; não provam execução independente ou autoridade. Preservados os contadores e horários do contrato legado para estados válidos; estados de tarefa não canônicos são rejeitados.
+- L11: - A consulta administrativa após transferência/reversão SQL fictícia é coberta pelo ensaio 08.16.20 em regressão; os testes DOM reproduzem alteração/reversão do mesmo contrato de ReportsTo na projeção compartilhada. Não foi uma sessão de navegador conectada ao banco real nem um teste de carga integral; horários/heartbeats operacionais e validação real permanecem separados.
+- L13: ## Evidências
+- L17: - GREEN .NET sessão24071: guard CPU6/11/13%, RAM9015416/9026408/9028780 KiB, ACTION0 idle0; Release no-restore -m:1 /nr:false UseSharedCompilation=false e xUnit serial. **30/30 aprovados (3 novos +27 regressões)**, 0 falhas/ignorados, 44s, GREEN_EXIT=0, cinco avisos preexistentes sem erro. ActivitySnapshotHttp, TransferRehearsalSql, TransferPreviewHttp, Hierarchy/HierarchyValidation, HeartbeatMonitor, AgentHomologationHttp; SQL GUID descartável e HTTP loopback. CLEANUP_COUNT=0 confirmado nos prefixos RAC_ORG_ACTIVITY_HTTP_TEST_, RAC_ORG_TRANSFER_REHEARSAL_, RAC_ORG_TRANSFER_HTTP_TEST_ e RAC_AGENT_HOMOLOGATION_.
+- L18: - GREEN Web sessão39694: guard CPU6/9/0%, RAM9041444/9021160/9019664 KiB, ACTION0 idle0 estável; Release e Homologation build offline 0 avisos/erros (1,04s/4,02s). **103/103 aprovados (5 novos +98 regressões)**, zero falhas/ignorados, 148,5s, WEB_GREEN_EXIT=0 e OWNED_PROCESS_COUNT=0. Suite University, transfer, succession, department, registry visual, frontend trading floor/asset/motion e PWA. Testes HTTP Web loopback fictícios, Node DOM, sem SQL nesta suite.
+- L19: - Oito testes novos distintos no conjunto .NET+Web. Nenhuma nova autoridade, ordem, credencial, operação financeira, alteração de risco, banco operacional, rede externa, deploy ou push.
+- L24: ## Revisão P2 - eliminar N+1 sob transação serializável
+- L26: - Revisão anterior à integração identificou quatro consultas SQL de atividade por membro, prolongando o snapshot e locks. RED sessão9742: 84 consultas para 21 membros, 244 para 61 membros; status Unknown, pending e Pending com espaço junto ao estado canônico retornavam 200 em vez de 503. 4 falhas esperadas, 3 regressões anteriores aprovadas, zero ignorados, 26s, RED_EXIT=1, CLEANUP_COUNT=0. Guard CPU14/5/10%, RAM9402336/9387524/9384888 KiB, ACTION0 idle0.
+- L28: - GREEN sessão51850: **34/34 distintos (7 HTTP +27 regressões)**, zero falhas/ignorados, 68s, GREEN_EXIT=0, CLEANUP_COUNT=0 nos quatro prefixos isolados; Release sem erros, cinco avisos preexistentes. Guard CPU9/7/24%, RAM7787876/7781400/7785100 KiB, ACTION0 idle0. Interceptor comprovou exatamente **2 consultas SQL de atividade para 21 e 61 membros** (não conta consultas de sessão/migration/cadastro). Verificações de metadados Daniel e dos 40 membros fictícios novos, ausência de tarefa/mensagem, membro fora do cadastro, sem materialização de conteúdo, três status inválidos rejeitados 503. Foi reforçado após RED o teste para exigir exatamente 2 consultas e validar cada um dos 40 membros adicionais. A regressão Web anterior 103/103 permaneceu no mesmo DTO sem alteração de código Web; não foi repetida.
+- L29: - Evidência limitada a fixture LocalDB GUID e HTTP loopback. Não é medição de latência, plano de execução SQL ou teste de carga operacional em 10.000 membros; não foi criada migration/índice, nem alterado o banco operacional. Total deste incremento: 34 casos .NET e 103 casos Web distintos, 12 novos casos (7 HTTP +5 Node), sem homologação operacional.
+
 ## [docs/ETAPA-08-16-13-15-COMPETENCIA-LIDERANCA.md](../docs/ETAPA-08-16-13-15-COMPETENCIA-LIDERANCA.md)
 
 - L1: # Etapa 08.16.13 e 08.16.15 - Competencia configurada e proposta de lideranca
@@ -1089,6 +1143,28 @@ Documentos: 445; registros extraidos: 4775.
 
 - L1: # Etapa 08.16.13/15/23 - arquivo imutavel de proposta de lideranca
 
+## [docs/ETAPA-08-16-15-PROPOSTA-LIDERANCA-RECIBO.md](../docs/ETAPA-08-16-15-PROPOSTA-LIDERANCA-RECIBO.md)
+
+- L1: # 08.16.14 / 08.16.15 / 08.16.23 - recibo consultivo de proposta de liderança
+- L5: ## Implementação e revisão
+- L8: - Resposta de dez campos, somente ID da proposta, SHA256 da proposta e demanda, estado PENDING_HOMOLOGATION, indicador de criação e cinco flags falsas (independentEvidenceVerified, registrationAuthorized, executionAuthorized, activationAuthorized e tradingAuthorized). Não publica nome, supervisor, carga detalhada, conteúdo, credenciais ou material de autorização. Falhas 400/401/403/503 conforme contrato, genéricas e sem material de exceção.
+- L11: - Revisão final do diff: nenhuma migration, mudança operacional, segredo, acesso externo, nova flag de autoridade positiva ou alteração do contrato anterior de uso interno. A resposta documental não substitui a validação independente. Não há painel Web novo neste incremento.
+- L13: ## Evidências
+- L16: - Após RED e implementação, sexto cenário adiciona um recibo de proposta com digest válido e tempo impossível anterior à demanda; rejeição esperada. GREEN sessão 1854: **22/22 (6 novos HTTP e 16 regressões)**, nenhuma falha/ignorado, 1m34s, GREEN_EXIT=0, CLEANUP_COUNT=0. Release -m:1 /nr:false UseSharedCompilation=false --no-restore e xUnit serial; oito projetos compilados, cinco avisos preexistentes, zero erros. Guard CPU23/25/11%, RAM10706756/10677760/10671356 KiB, ACTION0/IDLE0 três amostras.
+- L17: - Testes novos: captura HTTP com owner real de fixture, digest de demanda previamente capturado pelo endpoint real, quatro requisições concorrentes e idempotência (uma criação), consulta lifecycle corrente e stale, ausência de outras mudanças em membros/lifecycle/credenciais/reservas/ordens; anonimato/roles/CSRF, JSON duplicado/desconhecido/aliased/inválido, schema anterior/revogação, expiração injetada durante INSERT com rollback, limites de população e arquivo, timestamp impossível. Regressores: UniversityLeadershipDemandReceiptHttp, LeadershipDemandArchiveSql, LeadershipDemandReaderSql, LeadershipProposalArchiveSql, LeadershipProposalSql, LifecycleIntegrationSql, DepartmentStoreSql.
+
+## [docs/ETAPA-08-16-15-PROPOSTA-LIDERANCA-WEB.md](../docs/ETAPA-08-16-15-PROPOSTA-LIDERANCA-WEB.md)
+
+- L1: # 08.16.14 / 08.16.15 / 08.16.23 – consumidor Web de recibo consultivo de proposta de liderança
+- L5: ## Implementação e revisão
+- L7: - Painel adicional na página University existente /university-leadership-receipt.html, separado do recibo de demanda. Inicialmente oculto/desabilitado; campos vazios, sem preenchimento por exemplo/auto-run, sem storage nem envio automático. Requer ID virtual-, nome, papel LEAD_, departamento, supervisor, dois limites declarados 1–1.000 e digest SHA256 do recibo de demanda já obtido; confirmação distinta e descartada após tentativa/mudança de entrada. O conteúdo digitado não é prova independente. A API revalida demanda e arquivo na transação já implementada.
+- L8: - Script IIFE independente preserva fluxo de demanda anterior. /api/auth/me confirma Administrator/canViewWallet e username não vazio no início, antes de envio e antes de publicar resultado. Mudança de proprietário/401/403 oculta painel e limpa campos; mudança de dados, pagehide, bfcache e deadline 20s abortam/invalidam geração, limpam resultado/ack, descartam respostas tardias e não repetem POST. Após envio sem confirmação, avisa que o documento pode ter sido registrado. A API permanece autoridade para sessão persistida e revogação/expiração; identidade visível no navegador não comprova ID de sessão nem autoridade independente.
+- L10: - Contrato exato de dez campos: proposta e digest de demanda devem corresponder ao pedido, digest de proposta canônico, estado PENDING_HOMOLOGATION, created booleano, cinco flags exclusivamente false (independentEvidenceVerified, registrationAuthorized, executionAuthorized, activationAuthorized, tradingAuthorized). Render só textContent, sem nome/supervisor/dados privados retornados. Resultado e estado são documentais, não aprovação. Nenhuma nova página, backend, migrations, grants, serviço ou ação operacional.
+- L11: - Revisão do diff: página existente e seu fetch original preservados, novo script escopado, labels/controle de foco e aria-live existentes aproveitados, nenhuma ação de registro de agente ou publicação automática. Testes DOM sintéticos e proxy Web real em loopback com upstream fictício; sem navegador/usuário real, sem consulta ao banco.
+- L13: ## Evidências
+- L17: - GREEN sessão25307: **90/90 casos distintos (7 novos +83 regressões) em 29 arquivos .test.cjs**, zero falhas/cancelamentos/ignorados, 258,44s, GREEN_NODE_EXIT=0, OWNED_PROCESS_COUNT=0. Guard CPU11/14/10%, RAM14487756/14468548/14472068 KiB, ACTION0/IDLE0; cache-only --no-restore -m:1 /nr:false UseSharedCompilation=false, Release 5,52s e Homologation 5,20s, ambos zero avisos/erros. Node serial.
+- L18: - Seis DOM novos: captura manual e reuso sem novo POST automático; rejeição de anônimo/operador/owner trocado/expirado; validação de entradas; rejeição de DTO/digest/estado/flags; indisponibilidade e conflito sem retry; concorrência de clique, alteração, timeout e pagehide sem publicação tardia. Proxy HTTP real novo: literal POST/cookie/CSRF/allowlist, rejeições de entrada inclusive Unicode inválido, métodos/targets alternativos, resposta exata 10 campos com cinco flags false, upstream malicioso, deadline real e cancelamento upstream. 83 regressões University, transferência/sucessão, departamento e Brain graph/receipt.
+
 ## [docs/ETAPA-08-16-17-DEPARTAMENTOS.md](../docs/ETAPA-08-16-17-DEPARTAMENTOS.md)
 
 - L1: # Etapa 08.16.17 e 08.16.20 - Cadastro persistente de departamentos
@@ -1101,6 +1177,14 @@ Documentos: 445; registros extraidos: 4775.
 - L16: - RED 404 anonimo por ausencia de rota. GREEN 5/5 testes HTTP/SQL incluindo credenciais, homologacao e politica temporal; teste atualizado 1/1 confirma 503 antes da migration e 200 depois (SQL descartavel). Node syntax check e testes WEB 2/2, proxy real em loopback e renderizacao VM, sem browser operacional. Logs stage08-departments-http-red2-20261222.log, stage08-departments-http-green-20261222.log, stage08-departments-http-schema-20261222.log, stage08-departments-web-20261222.log.
 - L17: - Integracao tecnica de leitura concluida; alteracoes autenticadas de departamentos, sincronizacao de supervisor e homologacao independente/operacional ainda pendentes. Nenhum deploy/migration operacional, ordens ou mudanca de risco.
 
+## [docs/ETAPA-08-16-17-DEPARTAMENTOS-SESSAO-SNAPSHOT.md](../docs/ETAPA-08-16-17-DEPARTAMENTOS-SESSAO-SNAPSHOT.md)
+
+- L1: # Etapa 08.16.17 – sessão e snapshot delimitado do leitor de departamentos
+- L5: - Preserva rota GET, política RacWalletOwner, DTO Snapshot/DepartmentView, escopo de metadados e flags registrationAuthorized/tradingAuthorized falsas. O handler chama ReadForOwnerAsync, que autentica a identidade já validada pelo middleware através de RequirePrincipal e revalida a sessão exata e proprietário habilitado/papel antes e depois, na mesma transação Serializable da migration check, projeção e validação de relações. Não substitui sessão por outra válida do mesmo usuário. 403/503 genérico sem conteúdo privado, no-store; cancelamento antes de commit.
+- L10: ## Evidência específica
+- L14: - Diagnóstico/reteste sessão48143: EF ignorou mudança apenas de caixa no FK rastreado (readback FIXTURE_ALIAS_TRACKED_SAVE=research). Ajuste test-only: UPDATE parametrizado de uma linha somente no GUID descartável, readback exato Research com assert ordinal; leitor funcional inalterado rejeitou com 503 genérico. **3/3** (alias + dois regressores DepartmentHttp/Store), 19,5s, GREEN_RETEST_EXIT=0, CLEANUP_COUNT=0. Guard CPU25/29/41%, RAM13553584/13562272/13558368 KiB, ACTION0/IDLE0; Release cinco avisos preexistentes, zero erros. Agregado **42 casos distintos aprovados**, 18 novos +24 regressões: 41 aprovados na primeira execução e alias no reteste, dois regressões sobrepostas não somadas. Regressão consolidada posterior: sessão93568, 235/235 em filtros exatos de 46 classes, 12m42s, zero falhas/ignorados, CLEANUP_COUNT=0 em 36 prefixos. Inclui os 42 casos específicos no snapshot corrigido; detalhes na matriz finita. A execução inicial e reteste permanecem registrados sem ocultar a falha da fixture.
+- L15: - 18 novos: quatro sessão revogada/substituída/papel rebaixado/owner desabilitado no hook após autenticação; expiração após SELECT; conjunto de metadados inconsistentes (duplicidade/código não canônico/oversize/JSON inválido/nome de controle/departamento inativo ocupado/papel incompatível/cap 501); alias realmente persistido, cap agregado de JSON e 501 atribuições; positivos de contrato exato/owner-only e departamento inativo vazio/membro histórico DRAINING. Regressores DepartmentHttp, DepartmentStoreSql, BrainDepartmentGraphHttp/ReceiptHttp e LeadershipProposalReceiptHttp. GUID prefixos RAC_DEPARTMENT_FENCE_, RAC_DEPARTMENT_HTTP_, RAC_ORG_DEPARTMENT_, RAC_BRAIN_HTTP_TEST_, RAC_BRAIN_RECEIPT_TEST_, RAC_LEADERSHIP_PROPOSAL_HTTP_; nenhum remanescente de teste. Sem fonte/usuário/credencial real ou ordens.
+
 ## [docs/ETAPA-08-16-18-DELEGACAO-AUTENTICADA.md](../docs/ETAPA-08-16-18-DELEGACAO-AUTENTICADA.md)
 
 - L1: # Etapa 08.16.18 - Preflight autenticado e vinculo de escopo
@@ -1108,6 +1192,29 @@ Documentos: 445; registros extraidos: 4775.
 - L6: - Teste HTTP real em loopback, SQL descartavel, credenciais temporarias emitidas somente no teste e nao registradas em logs; endpoint exclusivo do teste. Rejeita anonimo, identidade diferente, escopo inexistente, prazo alem do lease e risco revogado; preflight consistente permite apenas submissao a revisao independente, GrantsPermission=false e TradingAuthorized=false. Tarefa permanece pendente, zero ordens.
 - L7: - RED classe inexistente; GREEN 32/32 Homologation, exit 0 (16,08 s). Inclui matriz de competencias, preflight, autenticacao, revogacao e homologacao de agentes. Logs stage08-delegation-red-20261222.log e stage08-delegation-green-20261222.log.
 - L8: - Entrega tecnica parcial: autenticacao e vinculo SQL comprovados. Persistencia de parecer independente, atribuicao efetiva com revalidacao e revogacao em runtime, ampliacao autorizada de competencias e homologacao operacional ainda pendentes. Sem deploy, migration operacional, ordem ou mudanca de risco.
+- L11: ## P1 - credencial bearer exata no preflight (2026-12-27)
+- L17: - RED: rebase fast-forward 65b1967 -> 188f70b sem conflito e mesmos hashes dos dois arquivos alvo; restore cache-only exit0, build Release aprovado, 7/7 falhas esperadas VSTest 15,44s exit1. Seis claims invalidas chegaram a factory declarada inacessivel; HTTP real loopback em GUID fixture rotacionou Ana apos bearer (rota apenas do teste) e recebeu INDEPENDENT_REVIEW_PENDING indevidamente. Guarda 3 amostras CPU30/7/5, RAM ~11,44 GiB, ACTION0 e seis ociosos comprovados. Cleanup prefix RAC_DELEGATION_HTTP_ 0 antes/0 depois. Log stage08-delegation-credential-red-20261227.log.
+- L18: - GREEN: Release -m:1 /nr:false UseSharedCompilation=false, 36/36 aprovados, zero falhas/ignorados, exit0 (7 da classe, sendo 6 novos puros e 1 fixture HTTP/GUID existente ampliado; 29 regressoes Preflight/Competencies), VSTest 13,37s. Guard 3 amostras CPU12/10/15, RAM ~11,52 GiB, ACTION0 seis ociosos comprovados. Cleanup prefix 0/0. Cinco avisos antigos CS8620/xUnit2031 em quatro fontes de teste nao alteradas, zero erros/avisos novos. Log stage08-delegation-credential-green-20261227.log.
+- L20: - 08.16.18 preservada parcial: falta contrato/recibo de parecer independente vinculado a tarefa/escopo, persistencia, execucao supervisionada e revogacao com revalidacao efetiva; regras e decisao do proprietario necessarias antes de qualquer permissao real. Homologacao operacional nao executada.
+
+## [docs/ETAPA-08-16-18-DELEGACAO-DIARIO-SQL-ISOLADO.md](../docs/ETAPA-08-16-18-DELEGACAO-DIARIO-SQL-ISOLADO.md)
+
+- L1: # Etapa 08.16.18 - Diario SQL isolado de delegacao
+- L5: ## Incremento implementado
+- L9: - Clock UTC monotono persiste tambem em leituras e rejeicoes com horario valido; recriar instancia nao permite retroceder o relogio. Revogacao e veto terminais sobrevivem ao replay; repeticao exata nao reabre elegibilidade nem gera nova aprovacao. Resultado somente apos commit.
+- L10: - Schema de fixture criado apenas pelos testes, sem alteracao do RacDbContext, migrations, cadastro, credenciais, permissoes, DI, HTTP, executor, Worker, risco ou flags. Dados sinteticos. A cadeia digest detecta inconsistencias, nao autentica a custodia nem impede adulteracao privilegiada coordenada. Nao e armazenamento operacional.
+- L12: ## Evidencias
+- L14: - Harness temporario cache-only com fontes reais da worktree, .NET 10, SqlClient 6.1.1, Release, warnings-as-errors: 52/52 aprovados, zero falhas/ignorados, exit 0, 12,6252 s de VSTest. 9 novos casos + 43 regressoes de preflight/competencias/ensaio em memoria. 8 novos casos SQL usam catalogos GUID descartaveis; 1 teste puro rejeita GUID vazio. Consulta count-only ao master LocalDB: zero catalogos RAC_DELEGATION_REHEARSAL_ apos o ensaio.
+- L17: - Limite: recuperacao de instancia/registro SQL, nao restart do servico SQL, backup/restore, resiliencia a falha do host ou prova de identidade independente. Persistencia real, esquema operacional, integracao com executor e autenticacao/aceite independente continuam pendentes. Resultados IdentityVerified, GrantsPermission, TradingAuthorized permanecem false. Nenhum deploy ou ordem real/Testnet.
+- L20: - Revalidacao no projeto oficial RAC.Tests: restore cache-only de 8 projetos, build Release serial (m:1, nr:false, UseSharedCompilation=false), zero erros e cinco avisos preexistentes CS8620/xUnit2031 em arquivos nao alterados. Filtro de 4 classes: 52/52 aprovados, zero falhas/ignorados, VSTest 13,6573 s, REAL_TEST_EXIT=0; total do processo 211,62 s. Cleanup LocalDB count-only novamente zero. Log temporario RAC-DelegationSql-Harness-b303978/test-real.log. Suite integral nao executada.
+
+## [docs/ETAPA-08-16-18-DELEGACAO-REGRA-ISOLADA.md](../docs/ETAPA-08-16-18-DELEGACAO-REGRA-ISOLADA.md)
+
+- L1: # Etapa 08.16.18 - Ensaio isolado de segregacao e delegacao vinculada
+- L5: ## Contrato tecnico delimitado
+- L7: - RacIsolatedDelegationRehearsal reutiliza RacAgentDelegationPreflight e RacAgentCompetencies: somente collective.review; exige o encadeamento exato ana/COORDINATION, rebeca/RESEARCH, carlos/RISK e OWNER identificado por GUID canonico distinto dos agentes. Identificadores de credencial GUID distintos, ligacao a mesma prova declarada, validade de cada lease suficiente, TTL finito, task/scope GUID canonicos e digest SHA-256 em hexadecimal minusculo nao nulo. O digest e uma declaracao sintetica fixada, nao prova de conteudo ou custodia independente.
+- L11: - Persistencia e autenticacao independentes, revalidacao operacional da credencial/artefato, custodia real, interoperabilidade com executor, homologacao externa, autorizacao orcamentaria efetiva e operacao PAPER permanecem pendentes. Nao marcar 08.16.18 nem etapa 08 integralmente homologadas pelo ensaio.
+- L13: ## Evidencia de teste
 
 ## [docs/ETAPA-08-16-19-16-20-EVIDENCIA-TAREFAS-LIDERANCA.md](../docs/ETAPA-08-16-19-16-20-EVIDENCIA-TAREFAS-LIDERANCA.md)
 
@@ -1127,6 +1234,66 @@ Documentos: 445; registros extraidos: 4775.
 - L5: - LocalDB descartavel: 5 tarefas atribuidas na janela, 2 concluidas, uma com relatorio, uma falha, 2 abertas; outras liderancas e datas excluidas. Reproducao do hash, mudanca ao adicionar tarefa, agente sem subordinados e rota inconsistente rejeitados; nenhuma ordem ou mudanca de cadastro. Promocao e trading sempre false.
 - L6: - RED: teste funcional antes da implementacao, metodo ausente. GREEN Homologation 24/24, exit 0 (31,55 s), inclui testes de lideranca, demanda, arquivo SQL e desempenho. Logs stage08-leadership-performance-red-20261222.log e stage08-leadership-performance-green-20261222.log.
 - L7: - Pendencias: historico de eventos, custodia autentica dos indicadores, revisao independente de qualidade, custos medidos e resultado ajustado ao risco, integracao operacional e aceite. O leitor existente de observacao declarada permanece consultivo. Nao declarar homologacao total, nenhuma migration operacional/ordem/ativacao.
+
+## [docs/ETAPA-08-16-19-METRICAS-CICLO-TAREFAS.md](../docs/ETAPA-08-16-19-METRICAS-CICLO-TAREFAS.md)
+
+- L1: # 08.16.07 / 08.16.19 – integridade do consumidor de métricas de liderança
+- L5: ## Implementação e revisão
+- L10: - Contagens consultivas atuais continuam distintas de revisão independente. acceptedDeliveries e actualComputeCost permanecem null; flags de revisão/promoção/ativação/negociação falsas. Sem alteração de executor, roteamento, controle financeiro, risco, ordem ou política.
+- L13: ## Evidências
+- L16: - GREEN sessão69563: **46/46 distintos (19 novos +27 regressões)** sem falha/ignorado, 1m21s, GREEN_EXIT=0, CLEANUP_COUNT=0. Guard CPU4/14/7%, RAM14321784/14315500/14317800 KiB, ACTION0/IDLE0. Release oito projetos, --no-restore -m:1 /nr:false UseSharedCompilation=false, xUnit serial, cinco avisos antigos, zero erros.
+- L18: - Regressões: LeadershipPerformance, UniversityCurriculumHttp, TaskLifecycle e AgentTaskSqlIntegration (inclusive claim concorrente, renovação e recuperação). Digest V1 permanece com projeção anterior e replay determinístico; DTO sem lease/digest/conteúdo/identidades de tarefa. GUID LocalDB e descarte confirmado em RAC_LEADER_PERFORMANCE_, RAC_UNIVERSITY_HTTP_TEST_, RAC_AGENT_TASK_TEST_, RAC_RENEW_TEST_, RAC_BACKLOG_TEST_. Nenhuma consulta ao banco original, migration operacional, deploy, push, rede externa ou ordem REAL/Testnet.
+
+## [docs/ETAPA-08-16-20-PREVIEW-TRANSFERENCIA-HTTP.md](../docs/ETAPA-08-16-20-PREVIEW-TRANSFERENCIA-HTTP.md)
+
+- L1: # Etapa 08.16.20 — prévia de transferência organizacional HTTP
+- L5: ## Entrega e controles
+- L9: - Bloqueios: líder fundador/essencial, no-op, agente/supervisor não registrado nem ativo, autociclo/descendente, troca de fronteira fundadora (coordenação/pesquisa/risco), falta de evidência PAPER (null, nunca convertida em zero), posição aberta ou tarefas pendentes/em execução. Subárvore exige revisão adicional; uma folha estruturalmente válida no mesmo escopo fundador ainda retorna STRUCTURAL_PREVIEW_REVIEW_REQUIRED, sem afirmação de competência, autoridade ou decisão de reestruturação.
+- L12: ## Evidências representativas
+- L14: - RED sessão60084: guard CPU8/36/24%, RAM 9367328/9337532/9367748 KiB, ACTION0, idle0 estável. Restore 8 projetos exclusivamente cache NuGet local (118–266 ms), build Release, cinco avisos preexistentes. 4/4 testes HTTP falharam pela ausência da rota (404 vs 200/400/401), 11s, RED_EXIT=1. Descarte LocalDB GUID confirmado CLEANUP_COUNT=0.
+- L15: - GREEN sessão41735: guard CPU8/2/7%, RAM 9474740/9454744/9452500 KiB, ACTION0, idle0 estável. Release --no-restore, -m:1 /nr:false UseSharedCompilation=false e xUnit.MaxParallelThreads=1. 56/56 aprovados (5 novos +51 regressões), 0 falhas/ignorados, 37s, GREEN_EXIT=0, cinco avisos preexistentes sem erros. Incluiu TransferPolicy, Hierarchy/HierarchyValidation, SuccessionBoundary, DrainPolicy e UniversityCurriculumHttp. Fixtures HTTP reais loopback, DataProtection efêmera, usuários falsos, LocalDB GUID e descarte em finally; metadados master confirmaram CLEANUP_COUNT=0 em ambos os prefixos RAC_ORG_TRANSFER_HTTP_TEST_ e RAC_UNIVERSITY_HTTP_TEST_.
+- L18: ## Incremento consumidor Web — 08.16.20
+- L26: - GREEN sessão91006: guard CPU5/5/12%, RAM9172028/9175488/9166624 KiB, ACTION0, idle6 estáveis. Release --no-restore -m:1 /nr:false UseSharedCompilation=false, 0 avisos/erros em 3,83s. Suite sequencial inicial Web 70/71 aprovados, 1 falha de startup (department HTTP), 0 ignorados, 156,8s, GREEN_EXIT=1. Os sete casos novos passaram, inclusive proxy 15,8s (deadline e upstream abort), University 59/59, succession 3/3 e department DOM. OWNED_PROCESS_COUNT=0.
+- L27: - Diagnóstico: department-panel.test.cjs preexistente executa DLL em bin/Homologation/net10.0, mas a worktree tinha somente Release. Sem alterar fonte/testes, reteste sessão48888 após build Homologation offline m1 (0 avisos/erros, 4,56s): guard CPU5/13/5%, RAM9434536/9418700/9417380 KiB, ACTION0, idle6 estáveis. Department suite 2/2 aprovada, 667,7ms, DEPARTMENT_RETEST_EXIT=0, OWNED_PROCESS_COUNT=0. Cobertura agregada **71/71 casos distintos** (70/71 na execução inicial + 2/2 reteste, um caso repetido); não foi uma execução integral única. Nenhuma alteração de código ou testes entre as duas execuções. Não foram acessados SQL, rede externa ou serviços operacionais.
+- L29: ## Pendências
+
+## [docs/ETAPA-08-16-20-TRANSFERENCIA-ENSAIO-SQL.md](../docs/ETAPA-08-16-20-TRANSFERENCIA-ENSAIO-SQL.md)
+
+- L1: # Etapa 08.16.20 — ensaio de transferência efetiva em SQL descartável
+- L5: ## Limites e mecanismo
+- L9: - Contrato de consentimento exclusivamente fictício: owner Administrator e RiskReviewer distintos com sessões persistidas válidas, identidades/roles/enable verificados, aprovação declarada, mesmo operation GUID e digest de prévia; expiração futura limitada a 2 minutos nesta fixture, rechecados antes da alteração e antes da publicação/commit. Não comprova identidade independente no mundo real nem concede autoridade operacional.
+- L10: - Transação serializável e applock RAC_ORGANIZATION_PROVISIONING, CAS pelo rowversion existente e revalidação do digest na transação. Altera somente ReportsTo, acrescenta evento no OrganizationLifecycle append-only existente (operation GUID N + hash canônico da solicitação/consentimentos e banco da fixture), sem persistir dados de sessão ou nova permissão. Conflito/replay divergente rejeitado; repetição exata aceita somente se último evento/aresta ainda corresponderem, sem gravar novamente. Falha após SaveChanges antes do commit desfaz aresta e evento. Reversão explícita exige nova operação, nova prévia/digest/sessões e consentimentos válidos; não apaga história.
+- L13: ## Evidência isolada
+- L15: - RED sessão34393: guard CPU5/8/17%, RAM9469692/9444416/9410832 KiB, ACTION0, idle6 estáveis; restore oito projetos somente cache 131–301ms, Release até testes. CS0246 exclusivamente store ausente, RED_EXIT=1. Nenhuma fixture SQL iniciada, CLEANUP_COUNT=0.
+- L16: - GREEN sessão45722: guard CPU5/7/13%, RAM9167876/9147408/9139416 KiB, ACTION0, idle6 estáveis; Release no-restore -m:1 /nr:false UseSharedCompilation=false e xUnit serial. **53/53 testes aprovados (6 novos +47 regressões)**, 0 falhas/ignorados, 35s, GREEN_EXIT=0; cinco avisos preexistentes sem erros. Regressões TransferPreviewHttp (5), TransferPolicy, Hierarchy e HierarchyValidation, SuccessionBoundary e DrainPolicy. Metadados LocalDB confirmaram CLEANUP_COUNT=0 nos prefixos RAC_ORG_TRANSFER_REHEARSAL_ e RAC_ORG_TRANSFER_HTTP_TEST_. Nenhuma migration ou SQL operacional.
+- L17: - Seis casos incluem alteração efetiva/replay sem evento duplicado/reversão e leitura HTTP atualizada, conflito do mesmo operation GUID, trigger append-only SQL51000, consentimento falso/distinto/expirado/longo/digest incorreto e sessão revogada, rowversion/digest stale, dois concorrentes com um único commit, rollback proposital após SaveChanges, alvo não fixture barrado pré-conexão e membro ACTIVE/não fictício negado. Asserções pós-ação/reversão/falha preservaram 21 eventos INITIAL_REGISTRY, role/state/asset, zero credenciais/tarefas/reservas/Ordens/TestnetOrders, conta PAPER pausada e posição PAPER alheia (1 unidade fictícia). Fixture descartável limpa em finally.
+
+## [docs/ETAPA-08-16-21-DEMANDA-SUSTENTADA-ESCOPO.md](../docs/ETAPA-08-16-21-DEMANDA-SUSTENTADA-ESCOPO.md)
+
+- L1: # Etapas 08.16.08 / 08.16.21 - demanda sustentada por escopo
+- L5: ## Persistência e fluxo corrigidos
+- L9: - Recibo: lista canônica ordenada por role/asset ordinal, sem duplicidade, função/ativo canônicos da fábrica existente, contagem, demanda, capacidade e déficit consistentes com a fórmula original (inclui pendentes), digest SHA256 sobre versão, identidade, tempo, época de política, capacidade e JSON exato. São metadados de demanda, não assinatura, declaração independente nem autorização. Não inclui conteúdo de tarefa, ordem, credencial ou dados financeiros.
+- L10: - ReadScopesAsync usa os últimos N cabeçalhos globais consecutivos (2–1.000, política existente), sem pular observação vazia, legada, corrompida, futura ou fora da janela. Verifica intervalo mínimo entre avaliações e máximo 2x intervalo, última avaliação fresca, todas posteriores a último provisionamento, mesmo epoch de política, capacidade e digest válidos. Interseção exata de role+asset de todos os recibos. Metadados inválidos não qualificam. Limites: 10.000 linhas de fila/cadastro do demand reader, JSON <=65.536 caracteres por recibo e no máximo 1.000 recibos selecionados por IDs de cabeçalhos; consultas EF parametrizadas, duas consultas de histórico em conjunto, sem N+1 nem leitura de conteúdo. Teto teórico de JSON materializado ~128 MiB UTF-16 no máximo (coletor atual, só papéis especialistas, normalmente muito menor); não é teste de carga operacional.
+- L11: - RegisterWithinPersistedPolicyAsync exige escopo alvo na interseção e gap atual sob a mesma transação, conserva teto e reserva/cooldown/idempotência/papel PENDING_HOMOLOGATION existentes. CapacityReader estrito sem escopo não qualifica (preserva precedência de orçamento, política, cooldown), enquanto HiringReader usa resultado scoped e gaps atuais no mesmo snapshot; limita recomendações ao déficit atual e aos tetos antigos, sem substituir escopo depois da transação. As rotas e caminhos antigos consultivos/declaratórios não ganham autoridade. Não foi criado worker, endpoint, scheduler, execução ou permissão adicional. Nenhuma contratação/ativação/ordem real.
+- L12: - A fonte SQL de demanda atual cobre especialistas existentes e tarefas pendentes/em execução; teste de ativo BTC→ETH usa recibos de contrato fictício para validar a interseção, não uma integração de fontes PAPER ou mercado. Custo e capacidade físicos, contratação com autorização e parecer independente, competência nova, origem de dados e adoção operacional permanecem pendentes.
+- L14: ## Evidências
+- L16: - RED sessão5543: **0/3**, três falsos positivos esperados com duas linhas HasGap legadas: CandidateCount10 (esperado0), uma proposta de contratação consultiva (esperado vazio), registro de candidato pendente indevido no banco descartável (esperada exceção). 12s, RED_EXIT1, CLEANUP_COUNT0. Guard CPU12/10/18%, RAM8828592/8812996/8800632 KiB, ACTION0 idle1 estável; restore oito projetos cache-only, cinco avisos preexistentes, zero erros.
+- L18: - GREEN sessão18974: **52/52 (15 casos novos +37 regressões)**, zero falhas/ignorados, 71s, GREEN_EXIT0, CLEANUP_COUNT0 em oito prefixos LocalDB. Guard CPU13/17/10%, RAM8943436/8930460/8909908 KiB, ACTION0 idle1 estável, Release no-restore -m:1 /nr:false UseSharedCompilation=false, xUnit serial; cinco avisos antigos, nenhum erro. Filtros OrganizationScopedDemandSql, CapacityReaderSql, GuardedProvisioningSql, DemandReaderSql, HiringReaderSql, ComputeBudgetSql, EvaluationPolicyHttp, CapacityBoundary/Budget/Policy, Demand, HiringEvidence/Malformed/Policy/Review.
+- L19: - Casos novos: três legados fail-closed; colector SQL real com recibos consecutivos do mesmo escopo qualificando apenas déficit corrente, registro pendente e reserva única em fixture, digest, append-only; troca de função, capacidade, ativo fictício, política, janela vazia, stale, ausência de demanda atual, cabeçalho legado recente, recibo corrompido; concorrência/idempotência e rollback de gravação injetado na nova tabela. Teste antigo de concorrência agora usa coletor real em duas janelas de relógio fictício em vez de booleanos sem qualificação. Up/Down/Up 62→63→62→63 no banco GUID preservou cabeçalhos antigos, sem backfill; HasPendingModelChanges=false. Regressão valida política e guardas existentes. Não houve credenciais criadas nem ordens; o único registro aprovado permanece PENDING_HOMOLOGATION na fixture.
+
+## [docs/ETAPA-08-16-21-POLITICAS-SESSAO-TRANSACAO.md](../docs/ETAPA-08-16-21-POLITICAS-SESSAO-TRANSACAO.md)
+
+- L1: # 08.16.21 – revalidação transacional da sessão nas políticas computacionais
+- L5: ## Implementação e revisão
+- L8: - Reuso de RequirePrincipal/RequireActiveOwnerAsync: exatamente um principal autenticado RacSession, claims únicos de proprietário/sessão/papel Administrator e a mesma identidade, papel habilitado e sessão persistida não expirada. Outra sessão válida do mesmo proprietário não substitui a sessão da requisição. Após obter o applock RAC_ORGANIZATION_PROVISIONING na transação Serializable existente, revalida antes da leitura/gravação; após SaveChanges e imediatamente antes de commit, reconfirma com tempo UTC atual e cancelamento. Caminho no-op confirma novamente antes de retornar e concluir a transação. A revogação/papel/expiração observada nessa fronteira falha fechadamente; qualquer escrita não confirmada é desfeita pela transação. Não se afirma invalidação retroativa depois do commit.
+- L10: - Policy ChangeReceipt imutável captura changed/intervalSeconds/requiredGaps/recordedUtc da própria transação, tanto em alteração quanto no-op. Handler usa esse recibo, eliminando a leitura após commit. Orçamento mantém resposta changed/approvedUnits já vinculada à operação. Flags de negociação continuam false.
+- L11: - Revisão final: não muda schema, grants, limites, política de contratação, capacidades/reservas configuradas, risco, endpoints GET, worker ou autoridade. Nenhuma operação em ambiente real, nem validação independente de capacidade física, autorização de contratação ou ativação.
+- L13: ## Evidências
+- L15: - Primeira tentativa RED sessão69811: compilação dos oito projetos de fonte, erro test-only CS1503 na chamada da fixture race posicional onde o primeiro argumento é DelayAtCommand. Nenhuma execução de testes, CLEANUP_COUNT=0. CPU11/44/10%, RAM13665036/13663252/13665104 KiB, ACTION0 e seis idle estáveis. Corrigido apenas argumento nomeado race:race, sem relaxar asserts. Restore oito projetos cache-only, 128–323ms.
+- L16: - RED sessão57756: **0/9**, oito requisições devolveram 200 quando 403 era esperado (revogação/rebaixamento após cookie autenticar, expiração durante INSERT/no-op em ambos os endpoints); resposta de política concorrente retornou 240 em vez de 120 do próprio commit. 57s, RED_EXIT=1, CLEANUP_COUNT=0. CPU2/7/4%, RAM13784036/13755988/13748292 KiB, ACTION0 e seis idle estáveis. Release sem erros e cinco avisos preexistentes.
+- L17: - GREEN sessão33672: **35/35 distintos (14 novos +21 regressões)** sem falha/ignorado, 2m, GREEN_EXIT=0, CLEANUP_COUNT=0. CPU7/11/14%, RAM13961152/13941024/13949868 KiB, ACTION0 e seis idle estáveis. Release oito projetos, --no-restore -m:1 /nr:false UseSharedCompilation=false e xUnit serial; cinco avisos preexistentes, zero erros. Sem interrupção de processos.
+- L18: - Testes reais HTTP loopback com cookie: quatro revogação/rebaixamento induzidos após autenticação (antes do handler), dois substituição da sessão mantendo outra sessão válida do mesmo proprietário, dois expiração durante INSERT inicial, dois expiração em no-op, dois expiração durante atualização de valores existentes com preservação do valor/epoch e auditoria anterior, dois concorrência após commit de alteração/no-op com publicação somente do recibo da própria transação. Todos os ensaios são de fixture, sem autorização/ordem e sem reservas reais. Os casos de expiração usam expiração em 5s e atraso de 7s no comando identificado. As duas concorrências incluem uma segunda gravação válida somente no SQL descartável após o primeiro commit.
+- L19: - Regressões: EvaluationPolicyHttp, ComputeBudgetSql, AgentHomologationHttp, CapacityBudget, ScopedDemandSql, GuardedProvisioningSql. LocalDB GUID exclusivamente, seis prefixos descartados: RAC_OWNER_POLICY_FENCE_, RAC_EVALUATION_POLICY_HTTP_, RAC_BUDGET_, RAC_AGENT_HOMOLOGATION_, RAC_ORG_GUARDED_, RAC_ORG_SCOPE_TEST_. Nenhuma leitura/escrita do banco original, migration operacional, deploy, push, rede externa, credenciais reais, ordem REAL/Testnet, mudança de autoridade ou de risco.
 
 ## [docs/ETAPA-08-16-22-DRENAGEM-SQL.md](../docs/ETAPA-08-16-22-DRENAGEM-SQL.md)
 
@@ -1176,6 +1343,10 @@ Documentos: 445; registros extraidos: 4775.
 - L14: - GREEN teste SQL isolado serial: 1/1 aprovado, zero falha/ignorado, exit0 (17,95s, caso 13s). Compilacao dependentes e testes concluida. Sucessor PENDING, role divergente, fundador, identidade igual e grafo descendente/ciclo rejeitados. Proposta estrutural valida reatribui simbolicamente um filho, continua CONTINUITY_EVIDENCE_REQUIRED; hash reproduzido. Declaracao negativa de treinamento vinculada ao plano atual incrementa contagem, status RETRAINING_REQUIRED, altera hash e nao homologa. Tarefa pendente e posicao PAPER aberta bloqueiam, hash atualizado. Estado, ReportsTo, credenciais e reservas preservados, zero ordens. Banco descartado no finally. Log stage08-succession-green-20261222.log.
 - L15: - Regressao separada Release --no-build: 15/15 aprovados, zero falhas/ignorados, exit0 (11,90s), inclui API interna de leitura de drenagem SQL existente, SuccessionPolicy, DrainPolicy e TransferPolicy. Log stage08-succession-regression-20261222.log. Sem regressao integral neste ciclo para evitar conflito de recursos; consolidada pendente.
 - L16: - Incremento tecnico consultivo de sucessao SQL confirmado. Persistencia autentica de memoria/treinamento, revisao independente, sucessao de papel executada sob autorizacao, reativacao/desativacao operacional, auditoria da transicao e homologacao final continuam pendentes. Nao marcar 08.16.22/20 integralmente concluida.
+- L19: ## Incremento individual 08.16.22 - preservacao da cadeia fundadora (2026-12-27)
+- L26: - GREEN Release: 46/46 testes puros, zero falhas/ignorados, exit0 (24 novos e 22 regressoes SuccessionPolicy, DrainPolicy, TransferPolicy, Hierarchy e HierarchyValidation); tempo VSTest 3,94s. Cinco warnings preexistentes em quatro arquivos de testes nao alterados (CS8620/xUnit2031); zero erros, nenhum warning novo.
+- L27: - GREEN integracao isolada: 1/1 RacOrganizationSuccessionReaderSqlTests em LocalDB GUID descartavel, caso 5s, total 6,60s, exit0. Contagem prefixo RAC_ORG_SUCCESSION_ em master local 0 antes/0 depois. Confirmou candidato de outra cadeia com role igual negado, zero movimentos, seis flags false, subordinacoes preservadas e regressoes de drenagem/treinamento/estado/zero ordens. Somente dados ficticios; nenhum banco operacional consultado ou alterado.
+- L29: - Revisao de diferenca: nenhuma mudanca no API/Web, gestao University 16.08, arquivos de configuracao, SQL operacional, Docker, risco ou ordens. HTTP preexistente exige outro fixture SQL e nao foi executado nesta rodada; regressao integral permanece pendente. O incremento estrutural consultivo foi implementado e testado, nao prova veto independente, custodia, treino, continuidade autentica, sucessao operacional ou homologacao. Preservar 08/08.16.22 parcial.
 
 ## [docs/ETAPA-08-16-23-CICLO-INTEGRADO-ISOLADO.md](../docs/ETAPA-08-16-23-CICLO-INTEGRADO-ISOLADO.md)
 
@@ -1184,6 +1355,11 @@ Documentos: 445; registros extraidos: 4775.
 - L13: - RED Release: teste integrado escrito antes do leitor, CS0246 por RacOrganizationLifecycleReviewReader ausente, DOTNET_EXIT=1. Build inicialmente adiado por CPU 100%; retomado apos duas leituras abaixo de 85%.
 - L14: - GREEN Release: 1/1 teste integrado SQL serial aprovado, 0 falhas/ignorados, exit 0 (24,30s; caso SQL 16s). Sete dependentes e projeto de testes compilados. Proposta CURRENT_PROPOSAL_ONLY -> STALE_DEMAND, pendente separado com 13 casos simulados sem treino real, declaracao negativa retida, preflight negado, tarefa recuperada e finalizada com falha, dreno/posicao/founder bloqueiam alteracoes, rollback negado. Estado final: 22 membros, 1 proposta custodiada, 1 declaracao negativa, 1 posicao PAPER inicializada como fixture, nenhum membro da proposta de lideranca, credencial nova de candidatos, reserva ou ordem. Banco descartado pelo finally.
 - L15: - Logs stage08-lifecycle-integration-red-20261222.log e stage08-lifecycle-integration-green-20261222.log. Regressao integral consolidada pendente. Entrega de integracao consultiva e teste de ciclo isolado, nao marcar 08.16.23 ou etapa 08 integralmente homologada.
+- L17: ## Incremento 08.16.04/08/11/15/23 - integridade do replay guardado
+- L23: - RED Release: filtro exato RacOrganizationGuardedReplayIntegritySqlTests, 1 falha esperada na assercao de aceites indevidos (missing/duplicate history, datas divergentes, nonpending entre os modos), DOTNET_EXIT=1; caminho valido e invariantes antes da assercao passaram. 10 s de teste, fixture antes/depois=0; guard CPU9/19/8%, memoria livre >=12261312 KiB, ACTION0, seis candidatos ociosos estaveis.
+- L24: - GREEN Release: alvo 1/1 (10 s), regressoes RacOrganizationGuardedProvisioningSqlTests e RacOrganizationScopedDemandSqlTests 16/16 (47 s). Total 17/17, zero falhas/ignorados, TARGET_EXIT=0/REGRESSION_EXIT=0, cache local, -m:1, /nr:false, UseSharedCompilation=false; cinco avisos preexistentes CS8620/xUnit2031, nenhum erro. Guard alvo CPU30/7/17% e memoria >=11309972 KiB; regressoes CPU15/14/9% e memoria >=11319224 KiB, ACTION0, seis candidatos ociosos estaveis.
+- L25: - Um banco descartavel GUID RAC_ORG_REPLAY_TEST_ para alvo, sete fixtures malformadas (missing/duplicate history, datas de historico/reserva divergentes, nonpending, essential, alias), proposta valida via coletor/politica existente e replay, comparacao de membros/reservas/historico/rowversion antes e depois; zero credenciais e ordens no fixture. Regressoes em bancos GUID RAC_ORG_GUARDED_ / RAC_ORG_SCOPE_TEST_. Contagem agregada dos tres prefixos =0 antes, apos alvo e apos regressoes. Nenhuma alteracao em banco operacional, schema ou migration; nenhuma rota, DI, executor, concessao, ativacao, mudanca de politica, ordem, deploy ou push. Suite global nao executada nesta frente.
+- L26: - Promocao, sucessao e aposentadoria efetivas, liberacao auditavel de reserva, autenticacao independente de revisoes e autoridade humana/operacional ainda exigem regras/aceite separados. Este incremento parcial nao conclui etapa 08 nem concede autorizacao de alteracao real.
 
 ## [docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md](../docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md)
 
@@ -1587,18 +1763,18 @@ Documentos: 445; registros extraidos: 4775.
 
 - L1: # Etapas 08 e 16 - execucao conjunta (23/12/2026 15h23)
 
-## [docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md)
-
-- L1: # RAC University — interface de captura explícita de demanda de liderança
-- L3: ## 08.16.14 / 16.05, incremento Web
-- L32: ## Evidências
-
 ## [docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA.md)
 
 - L1: # RAC University — captura explícita de demanda de liderança (08.16.14 / 16.05)
 - L3: ## Escopo técnico
 - L29: ## Evidência isolada
 - L38: ## Pendências
+
+## [docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md)
+
+- L1: # RAC University — interface de captura explícita de demanda de liderança
+- L3: ## 08.16.14 / 16.05, incremento Web
+- L32: ## Evidências
 
 ## [docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-API.md](../docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-API.md)
 
@@ -1615,12 +1791,18 @@ Documentos: 445; registros extraidos: 4775.
 - L69: ### Modulos especializados sem exercicio de laboratorio neste ciclo
 - L78: ## Evidencias do consumidor
 
-## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md)
+## [docs/ETAPA-08-16-UNIVERSITY-CATALOGO-V6-CONSUMIDOR.md](../docs/ETAPA-08-16-UNIVERSITY-CATALOGO-V6-CONSUMIDOR.md)
 
-- L1: # RAC University — demanda por competência (Web)
-- L3: ## Incremento 08.16.03 / 16.05
-- L25: ## Evidências
-- L34: ## Limites
+- L1: # 08.16.06 / 16.03-06 - University: consumidor de catalogo sintetico V6
+- L5: ## Implementacao e revisao
+- L10: - Sem nova dependencia, migration, DB operativo, fonte externa, modelo, ordem, permissao, grant, rotina de pratica, alteracao de risco, ativacao, retry automatico ou homologacao real.
+- L12: ## Evidencia TDD
+- L14: - RED DOM: mesmos quatro arquivos de teste portados sem conflito para 9b1b0a1, SHA256 identicos. Guard CPU33/18/6%, RAM11326812/11313080/11304532 KiB, ACTION0 x3. Node 9 passaram/2 falharam esperadas (seletor V6 desabilitado e nenhuma consulta V6), exit1, 346ms.
+- L16: - GREEN port para 854690c sem conflito, oito arquivos de codigo/teste com SHA256 identicos ao preparado. Guard DOM inicial adiou por ACTION concorrente; retry natural CPU8/17/9%, RAM11531276/11528468/11535092 KiB, ACTION0 x3. DOM Node 11/11 (3 novos) passaram, zero falhas/skip, 315,8164ms. Selecao manual Rafael/Samuel, oito casos por papel, digest/ordem/escopo, rejeicao de campos privados, flags, cancelamento e perda da sessao sem retry.
+- L18: - GREEN API classe exata 10/10, 46s, zero falhas/ignorados, exit0; guard CPU27/1/9%, RAM11522224/11543848/11542692 KiB, ACTION0 x3. Kestrel loopback, identidades e DataProtection ficticias/efemeras, LocalDB GUID; catalogo V6 exato contra Run de Rafael/Samuel, replay, outro papel sem casos, regressao V2-V5, anonimo/non-owner/role e sessao revogada, targets invalidos, POST recusado, nenhuma escrita de treino/credencial/agente/ordem. Prefixo RAC_UNIVERSITY_LAB_TEST_ count0 antes e depois. Nenhum acesso RAC ou RAC_Isolated.
+- L19: - GREEN proxy Node loopback fake upstream + Web Release 1/1, 16,697s, zero falhas/skip, exit0; guard CPU42/21/5%, RAM11157608/11182520/11191392 KiB, ACTION0 x3. Valida V2-V6, cookie owner e status de acesso, DTO/extras, ordem, campos sensiveis, versoes/digests invalidos, flags, deadline/abort e size/type/redirect/duplicate. Fixture encerrou seus processos. Testes DOM usam VM, nao browser/dispositivo real.
+- L20: - Total 22/22 focados (11 DOM + 10 HTTP API + 1 proxy). Evidencia anterior dos 70/70 da V6 central preservada; sem regressao integral da solucao neste lote e sem deploy operacional.
+- L22: ## Pendencias
 
 ## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md)
 
@@ -1629,10 +1811,12 @@ Documentos: 445; registros extraidos: 4775.
 - L23: ## Evidencia
 - L35: ## Pendencias
 
-## [docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA-WEB.md)
+## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md)
 
-- L1: # Etapas 08.16.06 / 16.03 / 16.06 — Entrada humana University Web
-- L35: ## Evidencia tecnica
+- L1: # RAC University — demanda por competência (Web)
+- L3: ## Incremento 08.16.03 / 16.05
+- L25: ## Evidências
+- L34: ## Limites
 
 ## [docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA.md](../docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA.md)
 
@@ -1641,13 +1825,10 @@ Documentos: 445; registros extraidos: 4775.
 - L32: ## Criterios restantes
 - L48: ## Evidencias
 
-## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md)
+## [docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA-WEB.md)
 
-- L1: # RAC University - painel de evidencias declaradas por modulo V1
-- L5: ## Contrato implementado e evidencias isoladas
-- L9: - 6 testes DOM e 1 HTTP fixture loopback, negativos de autorizacao/escopo, stale, DTO/contagens/flags, duplicate cookie/key, streaming lento e abort real. Harness antigo recebe apenas IDs novos, preserva assertions existentes. RED precedeu codigo, GREEN e regressoes University aprovadas. Sem procurar dados privados nem executar testes financeiros.
-- L12: - GREEN final: 14/14 distintos (7 testes novos + 7 regressao University existente), zero falhas/ignorados, NODE_EXIT=0, 33,148 s. Web Release, Debug, Homologation todos exit0, zero avisos/erros, guard CPU12/19%, RAM10,83/10,82 GiB. stage08-16-practice-web-green-20261222.log. Dois proxies HTTP sinteticos comprovaram contrato literal, leitura limitada, erros sem corpo privado, prazo total de 15s em stream e abort a montante. Testes DOM cobrem selecao exclusiva de modulo, zero/pratica mista, integridade declarada, revalidacao de sessao, planId stale, adulteracao de contagens/flags e limpeza/cancelamento. Alteracao no harness anterior somente IDs dos elementos novos, sem afrouxar assercoes. Nenhuma execucao de navegador visual real ou suite total pos-integracao nesta rodada.
-- L14: ## Pendencias
+- L1: # Etapas 08.16.06 / 16.03 / 16.06 — Entrada humana University Web
+- L35: ## Evidencia tecnica
 
 ## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md)
 
@@ -1660,6 +1841,21 @@ Documentos: 445; registros extraidos: 4775.
 - L16: - Testes atuais confirmam 4 declaracoes (3 do modulo, 2 positivas/1 negativa) e coexistencia de declaracao completa sem autorizar. Outro membro e plano historico nao contaminam; cap 100 retorna contagem completa e 101 retorna 503; JSON alterado/oversized, schema anterior e falha SQL retornam 503 generico; 401 revogacao/expiracao/rebaixamento; input/membro/modulo indevidos negados; sem ator, texto, hash de evidencia, referencia de memoria ou dados privados no response. Nenhuma escrita pela rota, nenhuma migration nova, nenhum acesso operacional. Helper de curriculo existente extraido para reaproveitamento no mesmo snapshot transacional; middleware escopado University continua aplicavel. Suite completa da main pos-integracao permanece a cargo do coordenador.
 - L17: ## Pendencias
 
+## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md)
+
+- L1: # RAC University - painel de evidencias declaradas por modulo V1
+- L5: ## Contrato implementado e evidencias isoladas
+- L9: - 6 testes DOM e 1 HTTP fixture loopback, negativos de autorizacao/escopo, stale, DTO/contagens/flags, duplicate cookie/key, streaming lento e abort real. Harness antigo recebe apenas IDs novos, preserva assertions existentes. RED precedeu codigo, GREEN e regressoes University aprovadas. Sem procurar dados privados nem executar testes financeiros.
+- L12: - GREEN final: 14/14 distintos (7 testes novos + 7 regressao University existente), zero falhas/ignorados, NODE_EXIT=0, 33,148 s. Web Release, Debug, Homologation todos exit0, zero avisos/erros, guard CPU12/19%, RAM10,83/10,82 GiB. stage08-16-practice-web-green-20261222.log. Dois proxies HTTP sinteticos comprovaram contrato literal, leitura limitada, erros sem corpo privado, prazo total de 15s em stream e abort a montante. Testes DOM cobrem selecao exclusiva de modulo, zero/pratica mista, integridade declarada, revalidacao de sessao, planId stale, adulteracao de contagens/flags e limpeza/cancelamento. Alteracao no harness anterior somente IDs dos elementos novos, sem afrouxar assercoes. Nenhuma execucao de navegador visual real ou suite total pos-integracao nesta rodada.
+- L14: ## Pendencias
+
+## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md)
+
+- L1: # RAC University — laboratório especializado V2 (08.16.06 / 16.04 / 16.05 / 16.21)
+- L3: ## Desenvolvimento funcional
+- L32: ## Evidência
+- L38: ## Pendências
+
 ## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2-API.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2-API.md)
 
 - L1: # RAC University — consumo autenticado do laboratório sintético V2
@@ -1670,13 +1866,6 @@ Documentos: 445; registros extraidos: 4775.
 
 - L1: # RAC University — laboratório V2 manual na interface de currículo
 - L30: ## Evidências
-
-## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md)
-
-- L1: # RAC University — laboratório especializado V2 (08.16.06 / 16.04 / 16.05 / 16.21)
-- L3: ## Desenvolvimento funcional
-- L32: ## Evidência
-- L38: ## Pendências
 
 ## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V3-CIENTIFICO.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V3-CIENTIFICO.md)
 
@@ -1696,6 +1885,19 @@ Documentos: 445; registros extraidos: 4775.
 
 - L1: # Etapas 08.16.06 / 16.03 — Exercicios V5 de guardas sinteticas
 - L8: ## 16 casos sinteticos
+
+## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V6-CAPITAL-LIQUIDEZ.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V6-CAPITAL-LIQUIDEZ.md)
+
+- L1: # 08.16.06 / 16.03-06 - University V6: capital e liquidez
+- L5: ## Implementacao
+- L9: - Report V6 versionado, hash de entradas/resultados/evidencia e Verify por replay independente de todos os campos, inclusive adulteracao com hashes recalculados. Papeis alheios sem casos; papel sem executor continua pendente.
+- L10: - Catalogo central RacCompetencyTrainingReview inclui V6, floor de quatro casos por modulo e hashes agregados V6 na guarda de artefatos sinteticos, inclusive caixa hexadecimal e sinais positivo/negativo. O guard distingue somente correspondencia exata conhecida; nao autentica origem privada, pratica real ou revisao independente.
+- L13: ## Evidencia TDD
+- L16: - GREEN base 1d4ab87, cinco arquivos pinned SHA256 identicos apos port sem conflito. Guard CPU35/6/10%, RAM10867656/10952580/10949204 KiB, zero ACTION, seis workers ociosos e estaveis. Restore cache-only atualizado; Release m:1/no shared compilation 72,83s, zero erros e 5 avisos preexistentes. 64/64 testes puros aprovados, zero falhas/ignorados, 521ms, exit 0. Inclui V1-V6, catalogo/competencia, certificacao declarativa, politica, reciclagem e calculos puros selecionados; 16 casos V6 com resultados exatos.
+- L17: - O teste de lacuna anterior comprova explicitamente dez modulos V1-V5 vazios, depois floor4 por modulo V6 e nenhuma certificacao. V6 tests conferem os tres hashes conhecidos em ambas caixas hex, ambos sinais, replay, forgery recalculada, plano cruzado, modulos/roles nao suportados e artefato desconhecido nao autenticado.
+- L18: - GREEN HTTP separado da mesma build/pins: guard CPU41/7/15%, RAM11520280/11512524/11509352 KiB, zero ACTION, zero workers. Kestrel loopback com usuarios/credenciais ficticios, DataProtection efemera e LocalDB GUID RAC_UNIVERSITY_PRACTICE_TEST_. 6/6 testes aprovados, zero falhas/ignorados, 34s, exit 0 (4 competency-gap, 2 regressoes HTTP da guarda preexistente/legado). Homologa o novo floor Rafael com 0 declaracoes, AUTHENTICATED_EVIDENCE_REQUIRED e seis flags false, ACL/targets/schema e preservacao de legado. Guarda V6 exercitada no teste puro; HTTP regressivo guarda artefatos V1-V5, nao nova rota V6. Contagem de catalogos somente prefixo autorizado antes/depois = 0/0.
+- L19: - Total 70 testes focados verdes (64 puros + 6 HTTP); revisao de diff e escopo sem novos warnings; regressao integral da solucao e consumidor Web V6 ainda nao executados. Nenhum acesso a RAC/RAC_Isolated operacional ou servicos externos.
+- L21: ## Pendencias
 
 ## [docs/ETAPA-08-16-UNIVERSITY-LACUNAS-COMPETENCIA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-LACUNAS-COMPETENCIA-WEB.md)
 
@@ -1788,6 +1990,7 @@ Documentos: 445; registros extraidos: 4775.
 ## [docs/ETAPA-08-APROVACAO-HUMANA.md](../docs/ETAPA-08-APROVACAO-HUMANA.md)
 
 - L1: # Etapa 08 - Ensaio de aprovacao humana consultiva
+- L9: ## 08.12 - fronteira SQL e snapshot atomico (base 9b1b0a1)
 
 ## [docs/ETAPA-08-ATIVACAO-V2.md](../docs/ETAPA-08-ATIVACAO-V2.md)
 
@@ -1803,11 +2006,34 @@ Documentos: 445; registros extraidos: 4775.
 - L11: 9. Habilitar coleta somente apos homologacao; primeiro mes completo disponivel a partir de fevereiro de 2027.
 - L12: 10. Em falha, desativar flags de pesquisa e preservar evidencias. Nao desbloquear PAPER nem executar downgrade destrutivo.
 
+## [docs/ETAPA-08-CICLO-VIDA-ENSAIO-ISOLADO-20261227.md](../docs/ETAPA-08-CICLO-VIDA-ENSAIO-ISOLADO-20261227.md)
+
+- L1: # Etapa 08.16.09/16/22/23 — ensaio isolado de transições de ciclo de vida
+- L3: ## Escopo aprovado
+- L11: - Operação requer recibos distintos de proprietário e risco, sessão fictícia atual e TTL, digest da prévia, revalidação antes/depois, applock de provisionamento e transação serializable. CAS EF rowversion; auditoria append-only com versão pós-alteração, replay exato sem mutação e rollback se falhar antes do commit.
+- L13: ## Evidências verificadas
+
+## [docs/ETAPA-08-DRENAGEM-ADMISSAO-PROVA-20261227.md](../docs/ETAPA-08-DRENAGEM-ADMISSAO-PROVA-20261227.md)
+
+- L1: # Etapa 08.16.09/16/22/23 — admissão e drenagem de tarefas
+- L5: ## Mudança verificada
+- L9: - Relatório e conclusão originais continuam persistidos quando a nova tarefa vinculada não é admissível. Claim, renew, finish e recuperação de lease existentes não recebem restrição de admissão nova.
+- L10: - Leitura de drenagem contabiliza como pendente qualquer status não comprovadamente terminal exato (BIN2 + DATALENGTH, sem lease). Situação desconhecida/corrompida nunca vira evidência de fila vazia.
+- L12: ## Evidências
+- L20: ## Limites
+
 ## [docs/ETAPA-08-JANELA-V2-COLETA.md](../docs/ETAPA-08-JANELA-V2-COLETA.md)
 
 - L1: # Etapa 08 - janela prospectiva V2 e coleta independente
 - L9: - Homologacao isolada com arquivos sinteticos: falha HTTP, retomada, persistencia de duas evidencias e repeticao sem duplicidade. Nao demonstra rentabilidade.
 - L11: - Pendente: migracao e ativacao operacional autorizadas, congelamento prospectivo real, coleta real, acompanhamento dos seis meses e homologacao coletiva operacional.
+
+## [docs/ETAPA-08-MATRIZ-FECHAMENTO-LOTE-TECNICO.md](../docs/ETAPA-08-MATRIZ-FECHAMENTO-LOTE-TECNICO.md)
+
+- L1: # Etapa 08 – matriz finita de encerramento do lote técnico verificável
+- L21: ## Regressão consolidada aprovada
+- L64: - RacAgentHomologationHttpTests
+- L76: ## Critério de saída e próximo passo
 
 ## [docs/ETAPA-09-ATIVACAO-CONTROLADA.md](../docs/ETAPA-09-ATIVACAO-CONTROLADA.md)
 
@@ -1826,6 +2052,11 @@ Documentos: 445; registros extraidos: 4775.
 - L16: - Reteste serial process 12276, stage09-capital-green-serial-20261222.log: 24/24 aprovados, 0 falhas, 0 ignorados, exit 0, 1,0357 min. Includes regressao de ciclos matched/changed/missing, ativacao opt-in, integridade de relatorios, worker e fingerprint.
 - L17: - SQL novo teste [30 s]: ISOLATED_ANA_CAPITAL_CYCLE_OK cycles=3 virtual_minutes=0,1,2 window_minutes=15 duplicate_rows=0 advisories=2 expired_rafael_rejected=true future_carlos_excluded=true financial_state_unchanged=true. Banco exclusivo removido no finally.
 - L19: ## Limites de homologacao
+
+## [docs/ETAPA-10-03-12-SESSAO-METADADOS-20261227.md](../docs/ETAPA-10-03-12-SESSAO-METADADOS-20261227.md)
+
+- L1: # Etapa 10.03/10.12 — Metadados de corretoras e sessão do proprietário
+- L24: ## Evidência executável
 
 ## [docs/ETAPA-10-CADASTRO-API-TECNICO.md](../docs/ETAPA-10-CADASTRO-API-TECNICO.md)
 
@@ -1897,6 +2128,10 @@ Documentos: 445; registros extraidos: 4775.
 - L32: - Terceiro ciclo RED: 5/5 casos falharam por nao bloquear destino HTTP inadequado ou header de credencial sintetico. GREEN final Release: 21/21 testes selecionados passaram (15 casos novos, 6 regressoes existentes), zero falhas, exit 0.
 - L34: - Todos os testes novos de HTTP usam handler em memoria, sem rede externa. Nenhuma credencial real foi usada.
 - L35: - Build dos projetos referenciados pelos testes em Release concluido. A suite integral e a integracao com as outras etapas precisam de evidencia separada.
+- L37: ## Incremento isolado 10.05/07 - limite de publicacao de referencia PAPER
+- L44: - RED: 6 falhas novas esperadas (stale, cancelamento ignorado, drift de provedor/ambiente, lista excedente enumerada indevidamente, contagem divergente), 15 regressoes aprovadas, 0 ignorados, DOTNET_EXIT=1. Guard CPU8/8/11%, memoria livre >=9385900 KiB, ACTION0, seis candidatos ociosos estaveis. Restore cache local de oito projetos.
+- L45: - GREEN Release: filtro BrokerPublicMarketTests, BrokerAccountDirectoryPolicyTests e BrokerPublicFeedStatusAssessmentTests, 29/29 aprovados (6 novos e 23 regressoes), 0 falhas/ignorados, 78 ms de testes, DOTNET_EXIT=0; --no-restore, -m:1, /nr:false, UseSharedCompilation=false. Cinco avisos preexistentes CS8620/xUnit2031, nenhum erro. Guard CPU34/8/31%, memoria livre >=9195696 KiB, ACTION0 e seis candidatos ociosos estaveis.
+- L46: - Revisao: somente registro consultivo de referencia PAPER e fixtures/handler em memoria. Sem novo provedor, rede real, streaming, cap de tempo de resposta, API, schema, SQL, credenciais, saldos, risco, ordem, Testnet/REAL, deploy ou push. Suite global nao executada neste ensaio. Conexao privada, homologacao externa, demais adaptadores, reconciliacao, filtros e ordens permanecem pendentes; nao marcar 10.05/07 ou etapa 10 integralmente concluidas.
 
 ## [docs/ETAPA-10-MULTICORRETORAS.md](../docs/ETAPA-10-MULTICORRETORAS.md)
 
@@ -2064,6 +2299,23 @@ Documentos: 445; registros extraidos: 4775.
 - L18: - Consulta unica autorizada pelo proprietario: CPU 17/11 RAM 11879888/11931604 KiB; sem novo build/restore, filtro exato do unico teste LIVE, opt-in process-only, ONE_ATTEMPT_STARTED uma vez e PROCESS_CONSENT_REMOVED em finally. Resultado tecnico REJECTED, 1/1 teste falhou (976 ms; suite 2.9017 s), dotnet exit1. Log stage11-cvm-smoke-live.log.
 - L20: - O reader/projecao rejeitou a evidencia real segundo seu contrato estrito. A categoria REJECTED nao identifica coluna, registro ou causa especifica; nao presumir encoding, schema, CNPJ ou duplicidade como causa comprovada. Testes sinteticos aprovados nao homologam a fonte real. Manter 11.02/11.07 parciais e homologacao CVM pendente. Proximo passo sugerido: codigos de diagnostico de motivo fixos e nao identificaveis, validar por fixtures offline antes de nova consulta unica especificamente autorizada. Nao ampliar parser, ignorar registros ou trilhar caminhos alternativos para forcar aceite.
 
+## [docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md](../docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md)
+
+- L1: # Etapa 11.13 - Conservacao contabil de desdobramentos e grupamentos (ensaio sintetico)
+- L6: - Razao positiva inteira declarada e tipo coerente SPLIT/GROUPING, identificador e fonte canonicos, digest declarado SHA-256 maiusculo nao nulo, observado <= disponivel. Eventos indisponiveis no corte nao sao validados, selecionados ou hashados; eventos conhecidos mas com vigencia futura nao alteram a posicao. Ordenacao por vigencia e ID, duplicata exata idempotente; conflito de ID ou instantes efetivos ambiguos bloqueiam. Evento anterior ou igual ao baseline exige reconciliacao independente para prevenir dupla aplicacao.
+- L8: - Todos os flags ListingVerified, SourceVerified, EntitlementVerified, ReceiptVerified, TaxTreatmentVerified e TradingAuthorized permanecem false. Sem IO, DB, migracao, API/Web, ativacao, ordem, renda, imposto, aconselhamento financeiro ou ajuste real. Eventos de subscricao, dinheiro por fracoes, custodia/revisao fiscal, fontes licenciadas, reconciliacao real e homologacao externa seguem pendentes; 11.13 e etapa 11 permanecem parciais.
+- L10: ## Evidencia
+
+## [docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md](../docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md)
+
+- L1: # Etapa 11.28 — tela lógica consultiva de declarações de proventos
+- L5: ## Contrato e limites
+- L7: - RacDistributionTimeline.Build é puro, sem I/O nem persistência. Reconstrói RacInstrumentCatalog no mesmo corte temporal e limite de frescor; identidade/versão exata, nunca ticker-only, sem presumir listagem. Escopo inicial B3 declarado BRL de ações (Dividend/InterestOnCapital) e FIIs (FundIncome). Símbolos, fontes, calendários, datas e valores dos testes são fictícios.
+- L13: ## Evidência isolada
+- L16: - GREEN sessão86496, guard CPU11/0/0%, RAM 9348900/9335504/9325740 KiB, ACTION0 e seis workers ociosos estáveis. Release -m:1 --no-restore /nr:false UseSharedCompilation=false. 45/45 aprovados, 0 falhas/ignorados, 389ms, GREEN_EXIT=0. O build tinha cinco avisos preexistentes e três xUnit2031 em Assert.Single(Where) dos novos testes.
+- L17: - RETEST sessão60949 após corrigir apenas a forma dos três asserts: guard CPU7/8/2%, RAM 9715640/9706816/9703184 KiB, ACTION0 e seis workers ociosos estáveis. Mesmos cinco grupos de testes puros: RacDistributionTimelineTests, RacInstrumentCatalogTests, RacExternalListingMapTests, RacFundamentalFactorResearchTests, RacPatrimonialCashFlowAuditTests. 45/45 (10 novos +35 regressões), 0 falhas/ignorados, 272ms, RETEST_EXIT=0; build Release sem erros e somente cinco avisos preexistentes. Nenhum dado real, SQL, I/O, provedor, rede, credencial, CVM/B3 consultados.
+- L18: - O conjunto cobre estados/flags, isolamento point-in-time, idempotência/replay, versão/identidade/staleness, cadeia e origem monotônicas, conflito, regressão de estado, valores/datas nulas, limites, escopo e ausência de consolidação entre ativos.
+
 ## [docs/ETAPA-11-INVENTARIO-TECNICO.md](../docs/ETAPA-11-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 11 - Inventario tecnico multiativos e carteiras
@@ -2144,6 +2396,26 @@ Documentos: 445; registros extraidos: 4775.
 - L21: - GREEN Release: CPU 37/40, 29/29 aprovados (7 SQL reais e 22 regressoes), zero falhas/ignorados/avisos CS, exit 0, 13,4185 s. Regressoes: RacCapitalReinvestmentPlanning 5, RafaelCapitalGrowth 1, RacTreasuryPlanning 4, RacFxCashExposurePlanning 12.
 - L24: - Revisao: consulta serializavel unica, sem tracking ou SaveChanges; materializacao bounded e avaliacao do snapshot apos transacao, nunca promete consistencia historica arbitraria. Reutiliza RafaelCapitalGrowth com percentual zero mesmo sem extrato, e motor de reinvestimento com revisao independente invariavelmente falsa. Defesa adicional suprime eventual teto/projecao nao nulos se politica subjacente mudar. RiskLocked representa lock persistido, diagnostico de risco separado nao altera essa coluna. Sem autenticar declaracoes, extratos, segregacao ou autorizacao de acesso futura. Flags de risco/operacao sempre negadas; sem exposicao de raw fills/posicoes.
 - L25: - Logs locais stage12-reader-red-20261222.log e stage12-reader-green-20261222.log. Suite integral e revisao de integracao ficam a cargo da coordenacao. 12.01/02/17 parciais.
+
+## [docs/ETAPA-12-01-02-17-PROVENIENCIA-TEMPORAL-20261227.md](../docs/ETAPA-12-01-02-17-PROVENIENCIA-TEMPORAL-20261227.md)
+
+- L1: # Etapa 12.01/02/17 — coerência temporal do livro PAPER
+- L3: ## Correção técnica
+- L11: ## Evidências isoladas
+- L15: - RED: 9 falhas esperadas/1 controle válido aprovado (10 casos, 14,20 s, exit 1). Sete inputs temporais ausentes/divergentes foram incorretamente avaliados como RESEARCH_PLANNING_ONLY; cutoff default não lançou erro; leitor de SQL fictício aceitou uma abertura divergente como TREASURY_EVIDENCE_REQUIRED.
+- L16: - GREEN: **34/34** aprovados, 0 falhas/ignorados, 15,41 s, exit 0; 10 novos + 24 regressões em RacStage12TemporalProvenanceTests, RacCapitalReinvestmentPlanningTests, RacMacroCapitalScenarioReviewTests, RafaelCapitalGrowthTests, RacPaperCapitalReinvestmentReaderSqlTests e RacPaperCapitalReviewHttpTests. Os casos inválidos passam a recusar, controles de mesmo instante e livro coerente passam, sessão/HTTP loopback conserva contrato.
+- L17: - Build Release cache local, m1, sem restore que acesse rede e sem compilação compartilhada: 0 erros, 5 avisos preexistentes de testes; EF sentinela preexistente em fixture HTTP. Guard RED CPU29/15/20%, RAM11047864/11062544/11052484 KiB, ACTION0; GREEN CPU28/11/15%, RAM10990148/11005196/10970184 KiB, ACTION0.
+
+## [docs/ETAPA-12-10-18-BOOTSTRAP-TEMPORAL-SINTETICO.md](../docs/ETAPA-12-10-18-BOOTSTRAP-TEMPORAL-SINTETICO.md)
+
+- L1: # 12.10 / 12.18 - Bootstrap temporal sintetico delimitado
+- L5: ## Metodo e limites
+- L13: ## Evidencia TDD / revisao tecnica
+- L15: - RED: guard CPU 5/3/2%, memoria livre 9781568/9756524/9745176 KiB, zero ACTION, seis workers ociosos e estaveis, disco 156 GiB. Restore cache-only de oito projetos; build Release m:1 35,77s, exit 1 com exatamente 2 CS0246 (tipo ausente nas linhas 9/17 do teste), zero avisos.
+- L16: - GREEN: guard CPU 9/7/7%, RAM 9288752/9289128/9289184 KiB, zero ACTION nas tres amostras, seis workers estaveis/ociosos, 156 GiB disco. Build cache-only/no-restore Release m:1 42,87s, exit 0, zero erros e 5 avisos preexistentes de testes nao alterados.
+- L17: - GREEN: 25/25 testes puros aprovados, zero falhas/ignorados, exit 0, 3,9185s de processo: seis novos + 19 regressivos dos projetores de metas, reinvestimento/risco, contexto macro e stress de liquidez. Sem SQL/HTTP, e sem regressao integral da solucao nesta janela.
+- L18: - Fixture perda -50% seguida de +100%: todos os 128 caminhos terminam em indice 100, mas todos cruzam piso 60 e drawdown maximo 50%; assim nao confunde cruzamento com perda final. Fixture retorno 0, stress 10% de haircut e 10% de custo, 3 meses: base termina em 100 e stress em 53,1441 (128/128 cruzamentos no stress contra zero na base); perda total permanece zero. Pares compartilham os draws. Mudancas de seed/bloco alteram trace; custo/dados alteram declaracao sem redesenhar indices. Hash de traco verificado independentemente para bloco completo (0..11, seguido de 0..1). Validados limites e recusa de amostra temporal incorreta/nao sintetica.
+- L21: ## Pendencias
 
 ## [docs/ETAPA-12-17-API-RESUMO-CAPITAL-PAPER.md](../docs/ETAPA-12-17-API-RESUMO-CAPITAL-PAPER.md)
 
@@ -2435,6 +2707,24 @@ Documentos: 445; registros extraidos: 4775.
 - L21: - Migration upgrade/downgrade descartavel, modelo sem mudancas pendentes, bloqueio de rollback com historico e replay verificados. DBs de teste descartadas pelo fixture; consulta de metadados LocalDB master com prefixo exato RAC_LOCAL_CHECKLIST_TEST_* retornou 0.
 - L23: - 13.21 permanece parcialmente atendida: backup/restore fisico de fila, servico automatico, integracao autorizada e homologacao operacional nao foram exercitados.
 
+## [docs/ETAPA-13-21-CHECKLIST-QUEUE-READER-ISOLADO.md](../docs/ETAPA-13-21-CHECKLIST-QUEUE-READER-ISOLADO.md)
+
+- L1: # 13.21 - Leitor SQL de diagnostico da fila local (evidencia isolada)
+- L5: ## Implementacao e revisao
+- L8: - Contexto SQL Server fresco, AsNoTracking, transacao Serializable; duas consultas de vinculacao da sessao no mesmo contexto antes/depois da observacao, gate e cancelamento rechecados, orcamento total de leitura de 10s, relogio UTC nao regressivo. Nenhuma captura de snapshot quando a sessao/gate falha.
+- L12: ## Evidencia TDD
+- L15: - GREEN: primeira tentativa adiada antes de qualquer build/SQL por atividade concorrente na terceira amostra. Repeticao autorizada apos 25s naturais: CPU 13/13/4%, memoria livre 9651280/9628164/9625012 KiB, zero ACTION nas tres amostras, seis workers estaveis/ociosos; disco livre 157 GiB. Build Release cache-only/no-restore, m:1, 33,21s, 0 erros e cinco avisos preexistentes em outros testes.
+- L16: - GREEN: 26/26 testes aprovados, 0 falhas/ignorados, exit 0, 23,8476s de processo de teste: 4 novos fatos de reader, 15 casos HTTP sinteticos existentes e 7 regressivos do writer SQL. Execucao serial entre colecoes. HTTP em Kestrel loopback com tickets ficticios e reader fake; nao confundir com reader ativo/configurado.
+- L17: - Fixture LocalDB descartavel de GUID exclusivamente no prefixo RAC_LOCAL_QUEUE_DIAG_TEST_; guard de servidor e catalogo exatos, pooling desligado, reserva inexistente e DB_NAME antes de seed e descarte. Writer usa seu prefixo GUID RAC_LOCAL_CHECKLIST_TEST_. Verificacao pos-teste: contagem de catalogos dos dois prefixos = 0. Nenhum acesso a RAC/RAC_Isolated operacional.
+- L18: - Evidencias do reader: identidade malformada, cancelamento e gate negados antes da criacao de contexto; agregado 98 pendentes + 2 running (1 expirado exatamente no limite); SQL capturado confirma TOP e somente colunas autorizadas, duas consultas da sessao, nenhuma escrita e rowversion preservado; 101 ativos e timestamp futuro recusados; sessao cruzada, senha/cargo/nome/habilitacao/expiracao/revogacao individualmente recusados; retirada de gate durante SELECT, clock regressivo e expiracao durante SELECT nao publicam; tentativa concorrente de DELETE da sessao (somente fixture) por segunda conexao confirmada bloqueada pelo lock serializavel (SQL 1222 com LOCK_TIMEOUT 500ms, sem aceitar timeout indistinto); schema anterior sem tabela indisponivel, nao zero ficticio.
+- L20: ## Limites e pendencias
+
+## [docs/ETAPA-13-21-COMPOSICAO-LEITOR-ISOLADO-20261227.md](../docs/ETAPA-13-21-COMPOSICAO-LEITOR-ISOLADO-20261227.md)
+
+- L1: # Etapa 13.21 — Composição isolada do diagnóstico SQL da fila local
+- L9: ## Escopo e limites
+- L28: ## Evidência TDD
+
 ## [docs/ETAPA-13-22-OBSERVACAO-HTTP-ISOLADA.md](../docs/ETAPA-13-22-OBSERVACAO-HTTP-ISOLADA.md)
 
 - L1: # Etapa 13.22 — observação HTTP local, isolada
@@ -2662,6 +2952,20 @@ Documentos: 445; registros extraidos: 4775.
 - L16: - GREEN final Release com -m:2: 27/27, 12 novos +15 regressao, zero falhas/ignorados, DOTNET_EXIT=0, 13,63s de teste; build das dependencias aprovado. Log stage14-fx-final-retest-20261222.log. Rejeita vazamento de taxa futura/vencida, preserva contas nativas e choques de cenario, valida custo/duplicata/conflito/frescor/ausencia.
 - L18: - Suite integral nao iniciada nesta frente pela coordenacao de CPU; regressao consolidada e homologacao independente pendentes. Nenhuma mudanca operacional e original 14.11 mantido parcial.
 
+## [docs/ETAPA-14-17-18-CONTINUIDADE-PATRIMONIAL.md](../docs/ETAPA-14-17-18-CONTINUIDADE-PATRIMONIAL.md)
+
+- L1: # Etapa 14.17/18 — continuidade patrimonial declarativa mensal
+- L10: ## Lacuna / implementação consultiva
+- L56: ## Ensaios sintéticos
+- L81: ## Pendências
+
+## [docs/ETAPA-14-17-18-PONTE-TRANSFERENCIAS-SINTETICAS.md](../docs/ETAPA-14-17-18-PONTE-TRANSFERENCIAS-SINTETICAS.md)
+
+- L1: # Etapas 14.17/18 - Ponte isolada de transferencias em transito (ensaio sintetico)
+- L8: - O relatorio nao representa saldo em conta, dinheiro disponivel, renda, aporte, retirada, lucro ou reconciliacao de extrato. CashReconciled, CustodyVerified, RealBalancesVerified, TransferAuthorized, TradingAuthorized e SpendingAuthorized sempre false. Sem SQL, API/Web, risco, operacao financeira ou uso de dados reais. O auditor mensal legado permanece bloqueado para transferencias partidas por mes; a composicao futura da ponte com extratos reais e saldos por conta nao esta comprovada. Etapas 14.17/18 permanecem parciais.
+- L10: ## Evidencia
+- L13: - GREEN: build Release --no-restore -m:1 /nr:false UseSharedCompilation=false, 35/35 aprovados (10 novos +25 regressoes RacPatrimonialCashFlowAuditTests e RacPatrimonialPeriodContinuityTests), zero falhas/ignorados, exit0, VSTest 4,0340 s. Zero novos erros/avisos; 5 avisos preexistentes. Guarda CPU11/12/4 RAM10644132/10596012/10632348 KiB ACTION0 ACTIVE0 seis processos ociosos. Comprovado pareamento intermensal persistindo estoque separado, moedas, duplicacao, escopo, datas, bloqueio de conflito, futuro e perna ausente; teste explicito confirma auditor anterior continua bloqueado. Nenhum SQL/rede ou efeito real; suite integral e homologacao operacional nao executadas neste lote.
+
 ## [docs/ETAPA-14-INTELIGENCIA-PATRIMONIAL.md](../docs/ETAPA-14-INTELIGENCIA-PATRIMONIAL.md)
 
 - L1: # Etapa 14 — Inteligência Patrimonial, Estratégica e Proteção Avançada
@@ -2732,6 +3036,14 @@ Documentos: 445; registros extraidos: 4775.
 - L18: - Regressoes em cinco comandos separados --no-build --no-restore -m:2, serializados: RacOrganizationDepartmentHttpTests, RacOrganizationSuccessionPreviewHttpTests, RacAuthorizationFallbackHttpTests, RacLogoutSessionHttpTests e RacPasswordSessionHttpTests. 5/5 aprovados, exit0 cada, sem recompilar. Guard 20%/20%, RAM acima de 9GB. Consulta filtrada do LocalDB somente pelo prefixo de teste confirmou BRAIN_HTTP_DISPOSABLE_DATABASES_REMAINING=0. Logs RAC-stage15-graph-api-red.log, RAC-stage15-graph-api-green.log e RAC-stage15-graph-api-regression.log no TEMP local; parametros EF aparecem mascarados, testes usam identidade e senha exclusivamente sinteticas.
 - L19: - Evidencias HTTP: anonimo 401, operador/revisor 403, owner 200 com DTO allowlist e todos flags false; query nao canonica/alias/duplicacao/extra/overflow de limite 400; escopo desconhecido/inativo 403 e excesso de membros 503 sem truncar. Schema anterior e retirada sintetica de tabela apos migration 503 vazio; SQL fault durante validacao de cookie tambem 503 vazio. Sessao revogada/expirada/role alterado 401. Respostas da rota nesses cenarios no-store. Rotas adjacentes de departamentos e auth/me preservam status; regressao de autorizacao fallback/logout/password/succession aprovada. Fixture prova nenhum pedido financeiro ou mudanca de atribuicao.
 - L20: - Revisao de seguranca: middleware apenas para metadata de endpoint selecionada, antes de autenticacao, fixa no-store on-starting inclusive challenge/forbid, retorna 503 generico apenas se resposta ainda nao iniciou e caller nao cancelou; OperationCanceledException nao capturada (inspecao de codigo). Handler RawTarget canonico e limitado, recusa corpo GET, DTO sem reasons livre, usa reader existente e revalidacao owner/session em SQL. Facade individual, sem exposicao de outros internals. Nenhum acesso a memoria privada, nenhum registro DI/worker, nova permissao, schema, grant, credencial, execucao ou operacao real. Integracao em codigo somente; nenhum deploy, Graphify, UI, memoria persistente ou homologacao operacional.
+
+## [docs/ETAPA-15-GRAFO-PAPEIS-INTEGRIDADE-20261227.md](../docs/ETAPA-15-GRAFO-PAPEIS-INTEGRIDADE-20261227.md)
+
+- L1: # Etapa 15.04/11/21/27 — integridade de associação do grafo/recibo
+- L3: ## Correção técnica
+- L11: ## Evidência isolada verificada
+- L16: - GREEN: **56/56** aprovados, 0 falhas/ignorados, 1m54s, exit 0; nove novos e 47 regressões, classes RacBrainRegistryRoleIntegrityTests, RacBrainKnowledgeGraphTests, RacBrainDepartmentGraphReaderTests, RacBrainDepartmentGraphHttpTests, RacBrainDepartmentGraphReceiptHttpTests, RacOrganizationDepartmentFenceHttpTests, RacOrganizationDepartmentStoreSqlTests. Os testes novos confirmam alteração simulada de papel, preservação do recibo anterior, recusa de captura inicial, transação correta e seletividade do digest.
+- L17: - Build Release cache local sem rede, m1/sem compilação compartilhada, 0 erros/5 avisos preexistentes de testes. Guard RED CPU16/14/26%, RAM10975100/10971708/10974640 KiB ACTION0; GREEN CPU31/9/15%, RAM10720940/10639696/10647048 KiB ACTION0 em amostras 5s, sem retry.
 
 ## [docs/ETAPA-15-GRAFO-PROJETOS-COMMIT.md](../docs/ETAPA-15-GRAFO-PROJETOS-COMMIT.md)
 
@@ -2872,6 +3184,10 @@ Documentos: 445; registros extraidos: 4775.
 - L32: ## Evidencia
 - L36: - GREEN PID 29932: 57/57 aprovados, 0 falhas/ignorados, exit 0; inclui
 - L43: - CLI compilada PID 33948: commit real f725965b64a62fa7e9962b0e7a28253a182932c9,
+- L55: ## Incremento 15.03/05/21 - comparacao de artefatos versionados (2026-12-27)
+- L63: ### Evidencias verificadas
+- L66: - GREEN: Release exit0, 64/64 testes aprovados, zero falhas/ignorados, VSTest 41,76s. Seis novos cobrindo adicao/remocao, edicoes diferenciadas de migration/designer, inversao, snapshot-only, designer legado, replay/checkout sujo, incompletude/commit inexistente, gramatica e flags; 58 regressoes de MasterProjectGraph, inventario de dependencias declaradas e arquitetura. Cinco avisos CS8620/xUnit2031 preexistentes em quatro arquivos de teste nao alterados; nenhum novo/erro. Guarda de tres amostras RAM ~9,32-9,34 GiB, CPU15/4/12, acao 0 e seis ociosos comprovados. Log stage15-migration-compare-green-20261227.log.
+- L68: - Revisao: apenas CLI/metadados e fixtures de Git sinteticos, sem leitura/execucao de conteudo de migration, SQL, Graphify, fontes autenticadas/privadas, rede, mudanca de noexec, configuracao, agente, operacao financeira, deploy ou push. Incremento funcional e testado, nao homologacao. Permanecem mapeamento de codigo/API e proveniencia real, Graphify, atualizacao automatica/eventos, custodia, validacao independente e homologacao integral 15.
 
 ## [docs/ETAPA-15-RAC-BRAIN.md](../docs/ETAPA-15-RAC-BRAIN.md)
 
@@ -2955,6 +3271,21 @@ Documentos: 445; registros extraidos: 4775.
 - L94: ## Revisao adicional de isolamento e limpeza LocalDB
 - L114: ## Regressao apos integracao na main
 
+## [docs/ETAPA-16-08-RECICLAGEM-DECLARACOES-DIAGNOSTICO.md](../docs/ETAPA-16-08-RECICLAGEM-DECLARACOES-DIAGNOSTICO.md)
+
+- L1: # Etapa 16.08 - diagnóstico consultivo de reciclagem por currículo
+- L5: ## Lacuna e entrega
+- L11: - Horizonte fixo de 90 dias para diagnóstico de recência, não prazo de validade de certificado. Idade >=90 dias é antiga. Para cada módulo, retorna contagens de pass/fail declarados recentes/antigos e observações cujo digest se repete no plano, comparado sem distinção de maiúsculas e minúsculas, inclusive entre módulos. Negativas não são suprimidas por positivas posteriores. Limite independente 100 observações por módulo. Artefatos sintéticos exatos conhecidos do catálogo V1-V5 atual são sinalizados globalmente sem presumir origem de artefatos desconhecidos.
+- L12: - Estado consultivo: NO_DECLARATIONS, STALE_DECLARATIONS (módulo), REVIEW_AND_RETRAINING_RECOMMENDED, RECENT_DECLARATIONS_UNVERIFIED, EXECUTOR_HOMOLOGATION_REQUIRED (plano sem módulos). Não se alega que prática ocorreu, que uma revisão é independente, que certificação venceu/foi revogada ou que treinamento foi concluído. A declaração antiga continua histórica, sem modificação ou apagamento.
+- L15: ## Verificação isolada
+- L17: - RED sessão75874: restore exclusivamente do cache local, build Release; três novos testes HTTP falharam pelo motivo esperado (rota ausente: 404 em vez de 401/200/400), 15,29 s de testes, 3/3 falhas, exit1. Guard de recursos CPU 8/2/2%, RAM 9909512/9890560/9889276 KiB, ACTION0, seis workers ociosos com identidade e CPU estáveis. LocalDB prefix RAC_UNIVERSITY_PRACTICE_TEST_ = 0 após descarte.
+- L18: - GREEN sessão97192: Release no-restore -m:1, node reuse e shared compilation desabilitados. 58/58 aprovados, 0 falhas, 0 ignorados, 1m08s de testes, exit0; cinco avisos preexistentes de testes adjacentes, sem aviso novo. Guard CPU 3/6/6%, RAM 9801040/9800164/9800256 KiB, ACTION0, seis workers ociosos estáveis. Consulta somente leitura ao catálogo LocalDB após descarte: zero bancos RAC_UNIVERSITY_*_TEST_.
+- L19: - Sete testes novos distintos (3 HTTP loopback com bancos GUID descartáveis e DataProtection efêmera + 4 puros). Provas: autorização owner, sessão revogada, query estrita, membro desconhecido, integridade fail-closed, contagens recentes/antigas, coexistência de sinais negativos, reuso case-insensitive entre módulos, artefato sintético histórico, privacidade do DTO, ausência de efeitos financeiros/credenciais, fronteira exata de 90 dias, escopo/tempo/hash/cap e ordem determinística. Regressões de PracticeEvidence, CompetencyTrainingReview, CompetencyCertification, TrainingDeclarationIntegrity, TrainingPolicy e CurriculumHttp incluídas.
+- L21: ## Diagnóstico na interface University — incremento Web individual 16.08
+- L27: - RED UI: três falhas esperadas (painel/ação ausente), 105ms, exit1. GREEN inicial: cinco testes UI aprovados (incluindo sessão expirada e pagehide/cancelamento) e três de competência adjacente.
+- L29: - GREEN sessão34347: guard CPU18/11/7%, RAM 9412456/9398740/9398364 KiB, ACTION0 e seis workers ociosos estáveis. Release no-restore, -m:1 /nr:false UseSharedCompilation=false, 0 avisos/erros em 3,81s. Suite University Web sequencial completa (59/59, seis novos e 53 regressões, zero falhas/ignorados), duração 130,5s, GREEN_EXIT=0. Fixture proxy de reciclagem 15,8s incluiu sessão, GET literal, schemas positivos/vazios/sintéticos/executor, respostas adulteradas/codificadas/excedentes, deadline e cancelamento upstream; DOM testou troca de identidade, expiração de sessão e pagehide.
+- L30: - Nenhum banco, rede externa, credencial, modelo, execução de agente, serviço operacional, alteração de risco ou ordens usado. Testes HTTP apenas loopback com backend fictício. Revisão local do diff sem alterações de configuração/schema.
+
 ## [docs/ETAPA-16-09-11-GUARDIAN-COBERTURA-PLANO.md](../docs/ETAPA-16-09-11-GUARDIAN-COBERTURA-PLANO.md)
 
 - L1: # 16.09-11 - Guardian: preflight de cobertura independente declarada
@@ -2998,6 +3329,12 @@ Documentos: 445; registros extraidos: 4775.
 - L18: - RED PID23652: restore cache-only exit0; build falhou CS0234 pela ausencia do contrato esperado; exit1, 59,91s; nenhum teste operacional.
 - L19: - GREEN PID30252: restore cache-only exit0, build Release; 38/38 testes aprovados, zero falhas/ignorados, 5,3013s testes e 33,30s processo; 22 novos casos e 16 regressivos (preflight e politica de transicao). Guardas CPU15/10%, RAM8354128/8360104KiB, HEAVY0. Cinco avisos preexistentes de outras classes; nenhum aviso novo.
 - L21: - Regressao integral da main e homologacao independente nao executadas nesta worktree; fluxo atual do leitor persistido permanece no overload original. Nao declarar 16.15/16 finalizadas.
+
+## [docs/ETAPA-16-18-19-WAR-ROOM-EVIDENCIA-20261227.md](../docs/ETAPA-16-18-19-WAR-ROOM-EVIDENCIA-20261227.md)
+
+- L1: # Etapas 16.18–19 — War Room valida evidência antes da apresentação
+- L12: ## Correção
+- L26: ## Evidência
 
 ## [docs/ETAPA-16-18-19-WAR-ROOM-TRIAGEM.md](../docs/ETAPA-16-18-19-WAR-ROOM-TRIAGEM.md)
 
@@ -3099,6 +3436,13 @@ Documentos: 445; registros extraidos: 4775.
 - L23: ## Matriz de trabalho
 - L61: ## Desenvolvimento conjunto 08/16 autorizado em 23/12 15h23
 
+## [docs/ETAPA-17-11-12-ATRIBUICAO-SINTETICA.md](../docs/ETAPA-17-11-12-ATRIBUICAO-SINTETICA.md)
+
+- L1: # Etapa 17.11/12 - Atribuicao sintetica de resultados realizados
+- L8: - Flags HistoricalCustodyVerified, CausalityVerified, RiskChangeAuthorized, PromotionAuthorized e TradingAuthorized sempre false. Modelo em memoria nao conectado a servico, API, SQL, mercado ou fonte real. Sem recomendacao financeira, simulacao de ordem, alteracao de ledger, autorizacao de risco, operacao real ou garantia de retorno. Decomposicao multiclasse/cambio/proventos/impostos, resultado nao realizado, custodia autenticada, integracao operacional/relatorios e homologacao independente permanecem pendentes. 17.11/12 e etapa 17 parciais.
+- L10: ## Evidencia
+- L13: - GREEN: Release --no-restore -m:1 /nr:false UseSharedCompilation=false, 23/23 aprovados (10 novos + 4 metodos puros PaperStage04EvidenceTests + 7 metodos puros PaperStrategyLineageTests + MiguelMovementReconciliationTests/MiguelPositionReconciliationTests), zero falhas/ignorados, exit0, VSTest3,8874s. Cinco avisos preexistentes exclusivamente em arquivos nao alterados; zero novos avisos/erros. Guarda CPU12/13/19 RAM10703148/10640840/10687344 KiB ACTION0 ACTIVE0 IDLE0. Comprovada conservacao dos totais, exclusao de aberto, isolamento de grupos sequenciais, ordenacao/digest, bloqueio de tags ambíguas, tardias, fora de escopo, adulteradas ou de ledger inconsistente; nenhuma inferencia causal. Metodos SQL e simulacao virtual longa explicitamente excluidos do filtro deste ensaio puro. Nenhum SQL/rede, dados reais ou limpeza de fixtures necessaria; suite integral/homologacao operacional nao executadas neste lote.
+
 ## [docs/ETAPA-17-24-COLETA-RECURSOS.md](../docs/ETAPA-17-24-COLETA-RECURSOS.md)
 
 - L1: # Etapa 17.24/17.26 - Medicao de recursos somente leitura
@@ -3123,6 +3467,10 @@ Documentos: 445; registros extraidos: 4775.
 - L21: - Guarda CPU GREEN 47/18. Release com -m:2: 43/43 (7 novos +36 de regressao RacOperationalResourcePolicy, RacOrganizationCapacityPolicy/Boundary/Budget, RacTaskLifecycle e RacSpecialistSchedulePlan), zero falhas/ignorados, DOTNET_EXIT=0; tempo 5,25s. Build dos projetos dependentes aprovado. Log stage17-scheduler-green-20261222.log.
 - L22: - Evidencia de headroom sustentado evita retomada apos amostra unica, duplicata, pressao recente, troca de fonte ou espacamento insuficiente. Sob pressao preserva running/risco, lease vencida vira revisao de recuperacao; desconhecidas/tentativas esgotadas protegidas. Limite concorrente reserva criticas, impede duplo especialista, evidencia de fila divergente e aumento de orcamento nao aprovado bloqueiam opcional; ausencia de vaga de contratacao nao e confundida com slot de tarefa.
 - L23: - Somente fixtures, nenhum novo acesso de fila operacional ou mudanca de worker/risco. Suite integral reservada a coordenacao. 17.25/17.26 permanecem parciais, especialmente cache/benchmark de inferencia, telemetria/crititidade autenticas e scheduler operacional homologado.
+- L25: ## Incremento 17.24/17.25/17.26 - janela de revisao consultiva integrada (26/12 2026)
+- L31: - Resultado consultivo com ExecutionAuthorized, TradingAuthorized e SuspensionAuthorized false. Nenhuma alteracao de Program/DI, banco/schema, fila/ordens, Docker, rede, monitoramento operacional ou orcamento. Os testes usam somente fontes fake e relogio de fixture, sem medicao nova do host fisico, DB ou dados operacionais. Nao se declara qualidade/energia/benchmark de inferencia, custo real, telemetria autenticada ou aplicacao automatica da proposta.
+- L32: - RED: restore exclusivo de cache local exit 0, Release compilou dependencias e teste falhou CS0426 (WorkReview ainda ausente), exit 1. Guarda tres amostras CPU 34/12/8%, ACTION0 e seis compiladores idle validados, RAM livre >=5GiB. GREEN: Release com --no-restore, -m:1, /nr:false e UseSharedCompilation=false, guarda CPU12/5/21%, ACTION0 e seis idle estaveis, RAM livre >=5GiB. **70/70 aprovados (16 novos + 54 regressoes focadas)**, 0 falhas/ignorados; 5,24 s de testes, 41,58 s total, exit 0. Cinco avisos de compilacao em quatro arquivos de testes nao alterados (CS8620/xUnit2031); nenhum erro ou aviso em arquivos deste incremento. Logs locais stage17-resource-window-red-20261227.log e stage17-resource-window-green-20261227.log.
+- L33: - Permanecem parciais 17.24/25/26: coleta real integrada/homologada, fonte autenticada, persistencia/custodia de serie, medicao de GPU/energia/qualidade/latencia, otimizacao de inferencia e orquestracao supervisionada com aceite independente. Nao marcar checkboxes integrais.
 
 ## [docs/ETAPA-17-INTELIGENCIA-OPERACIONAL.md](../docs/ETAPA-17-INTELIGENCIA-OPERACIONAL.md)
 
@@ -3174,6 +3522,12 @@ Documentos: 445; registros extraidos: 4775.
 - L51: - Build dos projetos dependentes no comando de testes Release aprovado. Suite integral nao iniciada nesta frente por coordenacao de CPU e concorrencia com as etapas 08/10/14; validar na integracao antes de afirmar regressao global. Nenhum ambiente operacional acessado.
 - L52: - Checklist original permanece pendente: incremento de politica de observacao/planejamento somente, sem monitor real ou executor de prioridades.
 
+## [docs/ETAPA-18-08-11-12-EVIDENCIA-ARGUMENTAL-20261227.md](../docs/ETAPA-18-08-11-12-EVIDENCIA-ARGUMENTAL-20261227.md)
+
+- L1: # Etapa 18.08/11/12 - integridade de evidencia argumental do conselho consultivo
+- L7: - RED: restore cache-only exit 0, build Release com zero erros e cinco avisos preexistentes fora dos arquivos alterados; 11 falhas esperadas, 19 aprovados, zero ignorados, total 30, 463 ms VSTest, exit 1. Seis aliases SUPPORT geravam readiness indevida; tres vetos contavam 6 em vez de 5; veto supervisionado sem motivo de alias; oposicao/recusa contava 5 em vez de 4. Controle de conflito financeiro e 18 casos anteriores passaram. Guarda CPU 32/29/13%, RAM livre 10582944/10568064/10622812 KiB, ACTION0/BACKUP0.
+- L9: - SHA256 dos bytes executados: fonte 508FDF8E012E076019AF2C6426E8B87DA5DA8DA0A47E573AB369AE775AF017A2; teste RED/GREEN CAD5830E5170596691CEF3D497ECC7E7FE956ACF5DE82C432078711B58EC54A2. 12 casos novos, testes anteriores preservados. git diff --check sem problemas.
+
 ## [docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md](../docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md)
 
 - L1: # Etapa 18 — Inteligência Preditiva, Governança e Autonomia Financeira
@@ -3217,6 +3571,11 @@ Documentos: 445; registros extraidos: 4775.
 - L38: ## Incremento 18.06-08 e 18.11-12 - deliberacao documental
 - L42: - RED Release: restore somente cache local exit 0, CS0246 RacParliamentDeliberation ausente, exit 1. GREEN Release: 22 aprovados, zero falhas/ignorados, exit 0, 5,09 s; oito novos testes e regressoes de hierarquia, screening, consenso e revisoes existentes. Guard respeitado antes dos dois builds (RED 73%/22%, GREEN 65%/50%, RAM >10 GB).
 - L44: - Escopo: somente politica pura de avaliacao de declaracoes, sem integraçao com registro autenticado de identidades ou permissoes. Risco de Carlos preservado no grafo declarado, mas sua identidade/voto nao autenticados. Nao existe veredicto vinculante nem caminho de execucao. Falta persistencia de atas, aprovacao do proprietario, verificacao do documento/politica real, identidade, delegacao e escalonamento operacional; 18.06-08 e 18.11-12 continuam parciais.
+- L47: ## Incremento 18.07-08/11-12 - conflito de supervisao na deliberacao (2026-12-27)
+- L53: - RED Release: restore cache-only exit0, build aprovado, 18 casos (8 antigos + 10 novos), 9 aprovados e 9 falhas esperadas, VSTest 4,26s exit1; reproduziu contagem 5 em vez de 0, readiness indevida e falta de preservacao documental do veto sob conflito. Guarda 3 amostras RAM ~9,26 GiB, CPU0/30/9, ACTION0, seis compiladores ociosos comprovados. Log stage18-council-review-red-20261227.log.
+- L54: - GREEN inicial: guarda recusou variacao de conjunto de compiladores 0 -> 6 antes de qualquer build; nenhum processo encerrado. Repeticao autorizada apos repouso natural 25s, guarda integral 3 amostras RAM ~8,73-8,76 GiB CPU10/9/2 ACTION0, seis ociosos comprovados. GREEN Release -m:1 /nr:false UseSharedCompilation=false exit0, 37/37 (10 novos e 27 regressoes Council, IndependentReviewerScreening, Hierarchy, HierarchyValidation, ScientificReviewConsensus e GovernanceFeedbackTrail), zero falhas/ignorados, VSTest 2,70s. Cinco warnings preexistentes CS8620/xUnit2031 fora dos arquivos alterados, zero erros/avisos novos. Log stage18-council-review-green-20261227.log.
+- L56: - Sem DB, migration, rede, API, voto real, credencial, ordem, configuracao, risco, deploy ou push. Incremento tecnico aprovado em teste isolado; etapa 18 permanece parcial. 18.08 ainda requer ata consultiva autenticada/persistida e 18.06/07/11/12 integracao do conselho, revisores e escalonamento; nao confundir esses requisitos de software com custodia/identidade autenticada e aceite operacional independente.
+- L58: ## Proximas lacunas tecnicas (separadas de homologacao externa)
 
 ## [docs/ETAPA-19-INTELIGENCIA-ADAPTATIVA.md](../docs/ETAPA-19-INTELIGENCIA-ADAPTATIVA.md)
 
@@ -3271,6 +3630,12 @@ Documentos: 445; registros extraidos: 4775.
 - L60: - GREEN: 17 aprovados, 0 reprovados e 0 ignorados (DOTNET_EXIT=0, 5,5072s); oito casos novos mais RacMetaEvaluation e ResearchMarketRegime. Logs locais RAC-stage19-correlation-red.log e RAC-stage19-correlation-green.log no TEMP.
 - L62: - Revisao de seguranca: entrada local tipada com limites e validacao temporal; somente calculo deterministico em memoria. Hash vincula dados declarados e parametros, nao prova autenticidade. Independencia, causalidade, alocacao, risco e negociacao sempre false. Sem integracao operacional, fonte real, ativacao, credenciais, mudanca de politica ou novo schema. Suite integral a executar na integracao consolidada. 19.11-12 incrementadas tecnicamente; homologacao e requisitos de fatores/crise seguem pendentes.
 
+## [docs/ETAPA-19-META-AVALIACAO-TEMPORAL-20261227.md](../docs/ETAPA-19-META-AVALIACAO-TEMPORAL-20261227.md)
+
+- L1: # Etapa 19.01–03/21 — Comparação temporal de meta-avaliações declaradas
+- L8: ## Escopo técnico
+- L29: ## Evidência executável
+
 ## [docs/ETAPA-20-02-OUTBOX-ADOPTION-ISOLADA.md](../docs/ETAPA-20-02-OUTBOX-ADOPTION-ISOLADA.md)
 
 - L1: # Etapa 20.02/03 - adocao de esquema outbox (codigo, sem operacionalizacao)
@@ -3313,6 +3678,16 @@ Documentos: 445; registros extraidos: 4775.
 - L16: - GREEN final Release -m:2: 23 aprovados, 0 reprovados, 0 ignorados, 30,6945s, DOTNET_EXIT=0. Oito cenarios SQL novos e 15 regressoes de checkpoint/outbox/mensagem. Guard CPU 23%/14%, RAM acima de 10GB. Testes Windows LocalDB descartavel, cleanup confirmado por consulta filtrada de prefixo: OUTBOX_DISPOSABLE_DATABASES_REMAINING=0. Logs RAC-stage20-producer-red.log, RAC-stage20-producer-green.log, RAC-stage20-producer-orphan-red.log e RAC-stage20-producer-final-green.log no TEMP.
 - L18: - Revisao de seguranca: sem SQL arbitrario no produtor, sem exposicao de conteudo, somente contexto SQL novo e sem tracking/tx previa, validacoes do envelope/route existentes, lock da stream antes de ler/gravar mensagens, transacao propria com disposal rollback em falha. Commit sem cancelamento em voo (resposta de falha ainda pode ter resultado incerto; reconciliar somente replay exato). Mensagem persistida nao autentica origem nem comprova entrega/consumo. Declaracao de produtor nao e credencial. DeliveryAuthorized, ExecutionAuthorized e TradingAuthorized sempre false.
 - L19: - Nenhuma alteracao em arquivos existentes do runtime, Program/worker/DI/ACL/role/migrations, DB operacional, credencial ou envio de mensagens. Fixture utiliza migration adotada, sem aplicacao operacional. Integração futura requer identidade autenticada, grants minimos aprovados, autorizacao destinatario, inbox idempotente, transporte/recibo/custodia e homologacao isolada. 20.02/03 incrementadas tecnicamente; suite integral reservada a integracao.
+
+## [docs/ETAPA-20-17-18-19-WORKFLOW-PREFLIGHT-ISOLADO.md](../docs/ETAPA-20-17-18-19-WORKFLOW-PREFLIGHT-ISOLADO.md)
+
+- L1: # Etapa 20.17/18/19 - Preflight consultivo de workflow declarado
+- L6: - Componentes permitidos: TaskRequest/Report exatos da tabela RacSpecialistSchedulePlan, autoridade de rota reaproveitada de RacAgentCommunication.Create apenas em objeto de memoria descartado com conteudo constante. Cada pedido recebe exatamente um relatorio de retorno correspondente a atividade e atores; pedido depende somente de relatorios anteriores. Exige RiskNotice estrutural de Carlos a Ana dependente de todos os relatorios, seguido de um unico terminal ConsultativeReview de Ana. O aviso nao autentica veto, risco, aprovacao ou decisao independente.
+- L7: - Digest SHA-256 canonico de declaracao e dependencias ordenadas, independente da ordem de entrada; liga revisao e digest anterior declarados, sem afirmar assinatura, autenticidade, custodia anterior ou persistencia. Resultado somente CONSULTATIVE_WORKFLOW_PREFLIGHT_ONLY, sempre ExecutionAuthorized=false, TradingAuthorized=false, PublicationAuthorized=false, RiskApprovalAuthenticated=false e TransportAuthorized=false. Nenhuma execucao de codigo arbitrario, mensagem enviada, tarefa criada, ordem, alteracao de risco, publicacao de workflow ou ativacao. Editor Web, persistencia transacional, autenticacao/autorizacao, retries e compensacoes operacionais, backpressure medido e homologacao seguem pendentes; nao marcar 20.17/18/19 ou etapa 20 integrais.
+- L9: ## Evidencia de validacao
+- L11: - Os dois arquivos preservados foram revisados e tiveram seus SHA-256 conferidos antes/depois do fast-forward. Nao foi localizada evidencia historica RED especifica deste preflight; logs RED da etapa 20.02/03 de eventos sao de outro incremento. Nao alegar RED observado para estes seis testes.
+- L12: - GREEN: restauracao exclusivamente do cache local, build/teste Release --no-restore -m:1 /nr:false UseSharedCompilation=false, 32/32 aprovados (6 fatos preservados +26 regressoes puras: RacAgentCommunicationTests 7, RacSpecialistSchedulePlanTests 1, RacVersionedAgentEventTests 9, RacAgentEventOutboxTests 6, RacTaskLifecycleTests 3), zero falhas/ignorados, exit0, VSTest4,7296s. O teste concorrente do outbox usa somente MemoryStore interno. 5 avisos preexistentes CS8620/xUnit2031 em arquivos nao alterados; zero novos avisos/erros.
+- L13: - Guarda CPU26/33/26, RAM10588868/10554804/10533712 KiB, ACTION0 ACTIVE0 seis processos ociosos. Testes confirmam rota/hierarquia, DAG deterministico, paralelismo apenas declarativo, limites, risco estrutural e recusa de bypass/duplicidade/ciclos. Nenhum SQL, rede, execucao/agendamento real, ordem ou efeito operacional; nenhuma fixture de banco a limpar. Suite integral e homologacao operacional nao executadas neste lote.
 
 ## [docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md](../docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md)
 
@@ -3361,6 +3736,12 @@ Documentos: 445; registros extraidos: 4775.
 - L50: - Revisao detectou perda de integridade potencial por substituicao de UTF-16 malformado em JSON. RED autentico: 8/9, 1 falha esperada (string malformada aceita sem excecao); vetor independente v1 aprovado. Correcao usa UTF8 estrito antes de hashing; caracteres suplementares validos permanecem aceitos.
 - L51: - GREEN final Release: 21/21, 9 novos +12 regressao, zero falhas/ignorados, exit 0, tempo de testes 7,33s; build projetos dependentes aprovado. Logs stage20-event-hardening-red-20261222.log e stage20-event-hardening-green-20261222.log. Vetor independente: ID f5b90e42-8475-904e-bea1-e1d29b199032 e digest 15FFBFC66795FA22B9D4EC17CDC0855E1F69E77FE163D0255ECB08ADD9A3D727.
 - L52: - Suite integral nao iniciada por coordenacao de CPU com outras frentes; regressao global e integracao real pendentes. O checklist original de 30 IDs permanece sem alteracao. Nenhuma ordem, ativacao, deploy, push, migration ou acesso a banco/servico operacional.
+
+## [docs/ETAPA-21-18-19-INVENTARIO-QUALIDADE-20261227.md](../docs/ETAPA-21-18-19-INVENTARIO-QUALIDADE-20261227.md)
+
+- L1: # Etapa 21.18/19 - inventario consultivo de qualidade de fontes
+- L7: - Validacao GREEN efetivamente executada: restore cache-only exit 0, Release zero erros e cinco avisos preexistentes fora do escopo; VSTest 19/19, zero falhas/ignorados, 360 ms, exit 0. 10 fatos RacSourceQualityInventoryTests e 9 regressoes FinancialSourceCatalogTests (1), ResearchSourceReliabilityTests (4), ResearchSourceCandidatesTests (2), ResearchLicenseMetadataTests (2). Testes exclusivamente puros com metadados sinteticos; nao houve HTTP, SQL ou rede.
+- L8: - Guarda CPU 29/30/9%, RAM livre 10465292/10429816/10513752 KiB, ACTION0/BACKUP0. SHA256 bytes executados: codigo ABCCC07AF31DF4B32F02B44A9C70749CAC0901E8C6DD149EF829C077CB0ED33B, testes 8BFFC22A19F25C8C28A4D5BE8A340B5E6442810F550D1F636D991B3F96502F89. Candidato preservado, sem prova independente de RED historico; esta nota nao alega RED.
 
 ## [docs/ETAPA-21-INTELIGENCIA-COMPETITIVA.md](../docs/ETAPA-21-INTELIGENCIA-COMPETITIVA.md)
 
@@ -3419,6 +3800,14 @@ Documentos: 445; registros extraidos: 4775.
 - L15: ## Evidencia de implementacao e testes
 - L18: - GREEN Release, -m:2: 15/15 aprovados, zero falhas/skips, DOTNET_EXIT=0, 6 testes novos e 9 regressoes de scheduler, noticias e protocolo cientifico. Build dos projetos dependentes sem warnings.
 - L20: - Fuso considera as regras presentes no SO, nao versiona a base TZDB/Windows; digest da fonte e versao declarados nao comprovam dados oficiais, assinatura, integridade da importacao nem persistencia. Nao presume calendario real, sessao ativa no provedor, atualizacao de interrupcoes ou conectividade. Catalogos oficiais, ingestao validada, persistencia, regras incomuns multi-fuso, reconciliacao, integracao 21.12 e homologacao continuam pendentes.
+
+## [docs/ETAPA-22-03-15-17-REVISAO-DEPARTAMENTAL-SINTETICA.md](../docs/ETAPA-22-03-15-17-REVISAO-DEPARTAMENTAL-SINTETICA.md)
+
+- L1: # Etapa 22.03/15-17 - Revisao sintetica de custo e qualidade por departamento e funcao
+- L7: - Relatorio contem somente IDs declarados de departamento/funcao e metricas agregadas (sem agente, modelo, ID de evidencia ou linhas-fonte), hash canonico da populacao/periodo, atribuicoes, custos/shares e entregas declarados. O hash nao autentica conteudo, completude, identidade ou custodia. EvidencePopulationVerified, EvidenceContentVerified, RealCostVerified, ExecutionAuthorized, PromotionAuthorized, BudgetChangeAuthorized e TradingAuthorized sempre false. Sem API/Web, banco, telemetria, custo/beneficio real, orcamento, contratacao, promocao, execucao de tarefa, operacao financeira ou ativacao. Fontes/custos reais, painel, ACL/custodia, qualidade independente, persistencia e homologacao permanecem pendentes; nao declarar etapa 22 integralmente concluida.
+- L9: ## Evidencia
+- L11: - RED observado agora no projeto padrao Release com restauracao cache-only: exit1, projeto de testes nao compilou por seis diagnosticos especificos do contrato ausente (CS0234 linha4; CS0246 linha23 Request, linhas27/33/40 RacCorporateDepartmentCostReview, linha15 Assignment). Dependencias compilaram. Os sete testes preservados NAO foram executados no RED (compile-negative, nao falhas comportamentais). Nenhuma evidencia RED historica especifica foi localizada. Guarda CPU23/5/27 RAM10503916/10505888/10462172 KiB ACTION0 ACTIVE0 seis processos ociosos.
+- L12: - GREEN: build Release --no-restore -m:1 /nr:false UseSharedCompilation=false, 26/26 testes aprovados (7 novos preservados +10 RacCorporateCostAttributionTests +4 RacProjectDeliveryPlanningTests +5 RacLeadershipPerformanceTests), zero falhas/ignorados, exit0, VSTest5,2150s. Cinco avisos CS8620/xUnit2031 preexistentes em arquivos nao alterados; zero novos avisos/erros. Guarda CPU8/2/17 RAM10693176/10655660/10652304 KiB ACTION0 ACTIVE0 seis processos ociosos. Prova sintetica: custo 101 centavos compartilhados mais custo direto 20; engenharia 88, assurance 33, total 121; 8/10 entregas aceitas = 80% (ponderado). Fixtures cobrem rejeicao de populacao/alias, escopo, origem duplicada, incompletude, estimativa, zero conhecido, digest deterministico e ausencia de identidades no relatorio. Nenhum SQL/rede, dados reais ou fixture de banco a limpar. Suite integral/homologacao operacional nao executadas neste lote.
 
 ## [docs/ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md](../docs/ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md)
 
@@ -3490,6 +3879,12 @@ Documentos: 445; registros extraidos: 4775.
 - L21: - GREEN final Release: CPU 31/54, 44/44 aprovados (10 novos e 34 regressoes focadas), zero falhas/ignorados, sem aviso/erro de compilacao C#, exit 0, 2,1094 s de testes.
 - L22: - Regressao: ResearchForecastCalibration, ResearchDecisionAbstention, ResearchAbstentionAudit, RacCollectiveIntelligence e RacEarlyWarningAssessment.
 - L23: - Revisao de seguranca: politica/estado existentes intocados; limites de colecao e caracteres de identidade, digest canonico SHA-256, falhas estruturais suprimem metricas, nenhuma IO, permissao, execucao ou conclusao financeira.
+
+## [docs/ETAPA-23-23-CALIBRACAO-FRONTEIRA-AMOSTRA.md](../docs/ETAPA-23-23-CALIBRACAO-FRONTEIRA-AMOSTRA.md)
+
+- L1: # Etapa 23.23 — fronteira da amostra de calibração
+- L7: - RED (base df50f86c4f0dffd043f9c6d3b4c2de2194ed4917, fonte original SHA256 5477F52A5C7C4EF2FDF2BC8057D4129A59F3A4C5366DEC8E01E5AD31CFDB6116): 13 testes, 7 controles aprovados, 6 falhas esperadas, exit 1. Evidências: Count40/29 e Count40/41, limite 10.001 e emissão padrão retornaram RESEARCH_REVIEW_ONLY; linha nula lançou NullReferenceException; a entrada válida foi enumerada nove vezes (esperado uma). Limite 10.000 e seis controles anteriores passaram.
+- L8: - GREEN (base 397d841bbb3b6c6343f397f3c72a7d53a9873fe4, pin fonte DF66A744DF9DEF7D9D4938E42B7F2B0C1CD01420A430B64E15D7C2E34ED2CF13, pin testes 46246DA34897839152F2FA9E7418A7BCD6A2530D82914E56A0EAEEF1381C9990): 50/50 testes aprovados, zero falhas e ignorados, exit 0. Classes: ResearchForecastCalibrationTests (13), ResearchCalibrationCohortTests (10), ResearchDecisionAbstentionTests (4), ResearchAbstentionAuditTests (9), RacResearchPromotionGateTests (14). Build Release concluído, cinco warnings preexistentes em outras classes. Tempo dos testes 3,8647 s. Guarda inicial com três amostras CPU 4/6/4%, RAM livre 10.620.924/10.598.248/10.596.496 KiB, ACTION_PRESENT=0.
 
 ## [docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md](../docs/ETAPA-23-23-CALIBRACAO-PROBABILISTICA.md)
 
@@ -3593,6 +3988,13 @@ Documentos: 445; registros extraidos: 4775.
 - L47: - Revisao de escopo: biblioteca deterministica, sem IO, persistencia, API, schema ou acesso a credenciais. Limites declarados nao autenticam os dados. Integracao de origem, RBAC e parecer independente continuam pendentes; nenhuma entrega 23.04-06 esta integralmente homologada.
 - L49: ## Segundo incremento 23.01-03: Early Warning consultivo
 - L56: - GREEN Release: 29 aprovados, zero falhas/ignorados, exit 0, 10,46 s; oito testes novos e regressoes de inteligencia coletiva, rubrica de fonte, regime e diagnostico de risco.
+
+## [docs/ETAPA-24-04-RECIBO-CACHE-METADADOS-20261227.md](../docs/ETAPA-24-04-RECIBO-CACHE-METADADOS-20261227.md)
+
+- L1: # Etapa 24.04 - preflight consultivo de validade de recibo de cache
+- L7: - RED compilacao de contrato antes de codigo: restore cache-only e 7 projetos dependentes compilados; exit1 por CS0234 RacPromptCacheReceipt inexistente e 8 CS0246 de tipos Context/Receipt/Assessment no teste novo, nenhuma execucao de teste. Guard CPU 20/17/26%, RAM livre 10539068/10509708/10504928 KiB, ACTION0/BACKUP0.
+- L8: - GREEN Release restore cache-only exit0, build zero erros e cinco avisos preexistentes fora do escopo; 46/46 testes, zero falhas/ignorados, VSTest 413 ms exit0. RacPromptCacheReceiptTests 8 novos, RacPromptClaimReviewTests 8, RacMetaEvaluationTests 8 e RacLocalAiLifecyclePreflightTests 22 (8 fatos e 14 linhas de teoria), todos puros. Guard CPU26/17/16%, RAM livre10581888/10551128/10584300 KiB ACTION0/BACKUP0.
+- L9: - SHA256 bytes executados: fonte 78E46343888E2097ADA099CE0F476413CBE8B18B9F5B39A48EC016A56F415799; teste C0809BA2BB6A1BBC31CABE103A289369C65D89CDE5EC07D187ADC0B7931DD19B, inalterado RED/GREEN. Fronteiras de expiracao, 13 divergencias de contexto, hashes esperados de artefatos, recibo ausente/invalido e canonicalizacao testados.
 
 ## [docs/ETAPA-24-43-PLANO-DIRETOR.md](../docs/ETAPA-24-43-PLANO-DIRETOR.md)
 
@@ -3764,6 +4166,13 @@ Documentos: 445; registros extraidos: 4775.
 - L22: - GREEN Release -m:2: 45 testes aprovados, 0 reprovados, 0 ignorados (6,1286s, DOTNET_EXIT=0), oito cenarios novos mais regressoes RacMetaEvaluation, RacCollectiveIntelligence e RacLocalOllamaGateway em loopback sintetico. Logs RAC-stage24-claims-red.log e RAC-stage24-claims-green.log no TEMP local. Guard aguardou CPU de 100% baixar; GREEN iniciou apos amostras 34% e 23%, RAM acima de 9GB.
 - L25: - Nenhum servico real, credencial, dado financeiro, instalacao, alteracao de risco, ativacao ou deploy. Suite integral reservada a integracao; 24.03 incrementada tecnicamente, demais pacotes e homologacao pendentes.
 
+## [docs/ETAPA-25-03-FRONTEIRA-COGNITIVA-SINTETICA.md](../docs/ETAPA-25-03-FRONTEIRA-COGNITIVA-SINTETICA.md)
+
+- L1: # Etapa 25.03 — fronteira de capacidade da consolidação cognitiva
+- L7: - Base do ensaio: 6d5248c2da72660428e50ae02b3bb4317b35aeab; RED com fonte SHA256 E6B24D3E5305764482B3AAA000E911DD180DB860AE68C65D5B56B42DE234FBAD e testes A9B5D9539978B0688BC696D658F749996353CE5149C49EDA3EA3277BC1421D78: 18 casos, 13 controles aprovados e 5 falhas esperadas, exit 1. Count -1, divergências 2/1 e 1/2, mudança após enumeração 1→2 e 1/10.001 não geravam ArgumentException. Controles de 10.001 declarados e capacidade exata de 10.000 passaram. Build Release e cache local, cinco avisos preexistentes, tempo dos testes 4,7505 s.
+- L8: - GREEN: fonte 86B798CA2ED1C41809FAAC986D2A750A44505822B3BD02E2E2927802834314ED e testes com mesmo digest RED; 35/35 aprovados, zero falhas/ignorados, exit 0; 18 RacCognitiveMemoryConsolidationTests e 17 RacScopedKnowledgeReviewTests. Release concluído, cinco avisos preexistentes; tempo dos testes 3,6268 s. Guarda CPU 6/21/9%, RAM disponível 10.562.160/10.528.236/10.516.852 KiB, ACTION_PRESENT=0, seis processos ociosos. Restauração cache-only.
+- L10: - A regressão do consumidor existente valida seu comportamento consultivo, não comprova uma nova fronteira de capacidade de todas as suas outras coleções de entrada. Nenhum SQL, acesso a fontes externas, memória real, modelo/LLM, alteração de ACL, persistência, flags de runtime ou operação financeira foi executado.
+
 ## [docs/ETAPA-25-INVENTARIO-TECNICO.md](../docs/ETAPA-25-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 25 - memoria cognitiva: inventario e aceite tecnico
@@ -3772,6 +4181,16 @@ Documentos: 445; registros extraidos: 4775.
 - L25: - GREEN: Release -m:2, 28/28 aprovados, zero falhas/ignorados, DOTNET_EXIT=0, tempo total reportado 7,983 s. Inclui 11 casos novos e 17 regressoes de RacBrainKnowledgeGraph, RacCollectiveEvidenceClassification, RacCollectiveMemoryReview e RacCollectiveMemoryAuthorizationInspection. Guard aguardou CPU 96% cair para 43% e 13%, RAM 9,25 e 9,22 GiB.
 - L27: - Limites: ate 10.000 envelopes de entrada e validade maxima de 366 dias; datas normalizadas UTC. Hash e conjunto de valores indicam integridade da declaracao, nao sua verdade, independencia de fontes ou identidade autenticada. Colisao de ID entre declaracoes validamente seladas elimina a identidade mesmo com uma declaracao stale. A mesma origem pode aparecer nas duas bases e a contagem distinta e uniao; nao e evidencia independente.
 - L28: - Incremento parcial 25.02 e 25.03; nao homologado e nenhuma subetapa integralmente concluida. Suite global nao executada nesta worktree. Restam adaptadores/integracao das seis fontes, proveniencia real, governanca de retencao, Knowledge DNA causalmente avaliado, recuperacao/destilacao autenticada, controles operacionais e homologacao isolada.
+
+## [docs/ETAPA-26-05-CENARIO-RETIRADAS-SINTETICAS.md](../docs/ETAPA-26-05-CENARIO-RETIRADAS-SINTETICAS.md)
+
+- L1: # Etapa 26.05 - Cenario exclusivamente sintetico de retiradas
+- L5: ## Limite tecnico
+- L10: - Digest SHA256 canonico liga tesouraria, escopo, horizonte e premissas; nao autentica origem/custodia. Sem IDs de conta/corretora/carteira/premissas expostos no resultado, sem destinatario, ordem, transferencia, retirada real ou recomendacao. Cinco indicadores de autoridade/recomendacao/evidencia independente permanecem falsos; sem API, runtime, banco ou rede.
+- L12: ## Evidencia executada
+- L14: - RED inicial, teste apenas, SHA256 3C535797E4FE28783637103FD0EFD1EEE1936D375A853DF6747BB3FFBFA5EEB7, restore cache-only exit 0; compilacao dos projetos dependentes concluida. CS0234 linha 3 coluna 30: contrato RacSyntheticWithdrawalPlanning nao existia em RAC.Application; exit 1, **zero testes executados**. CPU 16/1/21%; RAM livre 10553816/10529908/10571376 KiB; ACTION/BACKUP 0 e ACTIVE 0 nas tres amostras.
+- L15: - GREEN, mesma base e teste exato; implementacao SHA256 8440ED5558EF76E9B6CE9A3A11DEF34404CDD5CEC7CFB84433D68A6790F65A93. Restore local exit 0, Release serial sem reutilizacao de nos; zero erros e cinco avisos preexistentes em RacUniversityFormationDemandHttpTests, RacUniversityPracticeEvidenceHttpTests, RacLocalChecklistQueueSqlTests (2) e RacInstrumentCatalogArchiveSqlTests. Testes filtrados RacSyntheticWithdrawalPlanningTests (8), RacTreasuryPlanningTests (4), RacScenarioOpportunityCostTests (4): 16/16 aprovados, zero falhas/ignorados, VSTest 4,3577 s, exit 0.
+- L17: - Vetor ficticio: margem declarada 500 (1000 liquidado menos reserva 300 e compromisso 200); acumulados hipoteticos 100 e 500, restante 400 e zero. Total acima em 0,01 bloqueado integralmente. Regressao inclui escopo, limites, frescor, divergencia, duplicidade, ordem canonica e nao exposicao de IDs.
 
 ## [docs/ETAPA-26-INVENTARIO-TECNICO.md](../docs/ETAPA-26-INVENTARIO-TECNICO.md)
 
@@ -3782,6 +4201,14 @@ Documentos: 445; registros extraidos: 4775.
 - L24: - GREEN final Release: 19/19 aprovados (4 novos + 15 regressoes), zero falhas/ignorados, 5,7110s, DOTNET_EXIT=0; RAC-Stage26-GREEN.log. CPU 13% e 48%, RAM livre 9,22 e 9,00 GiB, sem testhost antes do build.
 - L26: - Suite integral nao iniciada por coordenacao de CPU. Nenhum checkbox atualizado, nenhum saldo ou retorno real observado, nenhuma conclusao fiscal/legal ou operacional.
 
+## [docs/ETAPA-27-03-CATALOGO-RENDA-FIXA-DECLARADO.md](../docs/ETAPA-27-03-CATALOGO-RENDA-FIXA-DECLARADO.md)
+
+- L1: # Etapa 27.03 — catálogo declarativo de metadados de renda fixa
+- L7: - RED: oito testes escritos antes do contrato (pin E63FFA4FDE7F184E470392AF7BC980F0A0553DC0F461F013F94A4D96225A9456). Base 30440866e19097aee9500c7ab0e8711fd0309ff1, fonte nova ausente. Restore cache-only aprovado; compilação dos testes falhou exclusivamente CS0246 RacFixedIncomeFamily e RacFixedIncomeMetadataRevision, CS0103 RacFixedIncomeFamily; exit 1 esperado, zero testes executados (RED de compilação, não de assertivas). CPU 6/12/5%, RAM disponível 10.490.320/10.470.604/10.460.148 KiB, ACTION_PRESENT=0.
+- L8: - GREEN: mesmos oito testes, fonte SHA256 4FB6DA303CC2E226F05C739C7EBED8B8B8457ECBB1AB7783B95D59994637E8EB. Release/cache-only aprovado, 26/26 testes, zero falhas/ignorados, exit 0, cinco avisos preexistentes; classes RacFixedIncomeMetadataCatalogTests (8), RacInstrumentCatalogTests (8), RacExternalListingMapTests (6), RacTreasuryPlanningTests (4). Duração reportada 4,8327 s; CPU 15/10/2%, RAM disponível 10.519.932/10.500.784/10.447.344 KiB, ACTION_PRESENT=0.
+- L9: - Aceites sintéticos: cinco famílias e isolamento de identidade, condições desconhecidas, inconsistências/limite, versões conflitantes, sobreposição, ponto no tempo com conhecimento futuro inválido invisível, revisão vencida sem fallback, ordenação/duplicata/offset UTC canônico. Metadados de teste não correspondem a instrumentos, emissores, taxas ou preços reais.
+- L10: - Fronteira: nenhuma fonte/consulta externa, integração/provedor, conta, SQL, alteração de risco, ordem, recomendação ou ativação. Não comprova identidade autenticada, licenças, liquidação, adequação, garantias, regras fiscais, liquidez, marcação a mercado ou integração de catálogo em runtime. Restam fontes autorizadas, governança de termos e proveniência, persistência/integração segregadas, revisão profissional, práticas de reconciliação e homologação independente.
+
 ## [docs/ETAPA-27-INVENTARIO-TECNICO.md](../docs/ETAPA-27-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 27 - Mercados e integracao financeira: inventario e incremento offline
@@ -3790,6 +4217,15 @@ Documentos: 445; registros extraidos: 4775.
 - L23: ## Evidencia e limites
 - L26: - GREEN Release -m:2: 35 aprovados, 0 falhas, 0 skips, DOTNET_EXIT=0; seis casos novos e 29 regressoes de RacInstrumentCatalog, BrokerPublicMarket e MarketClock. Build dependente sem warnings.
 - L30: - Nenhuma chamada externa ou provedor/corretora real consultado. Sem efeito financeiro, mudanca de schema, runtime ou politica. 27.01-05 continuam parciais/pendentes de integracoes e 27.06 de homologacao integrada; nao marcar integral. Suite ampla depende de verificacao separada.
+
+## [docs/ETAPA-28-03-COBERTURA-SETORIAL-SINTETICA.md](../docs/ETAPA-28-03-COBERTURA-SETORIAL-SINTETICA.md)
+
+- L1: # Etapa 28.03 - Cobertura setorial e emissores exclusivamente sinteticos
+- L5: ## Limite tecnico
+- L12: ## Evidencia executada
+- L14: - RED antes do codigo, teste SHA256 E04973A227C0D47205C60FCB4EF7E3B513AF92849FC7DB6B8976535D21E46A05; restore cache-only exit0, compilacao dos sete projetos dependentes. CS0234 linha 3 coluna 31: contrato RAC.Application.RacSyntheticSectorUniverseAudit ausente. DOTNET_EXIT1, **zero testes executados**. CPU25/18/14%, RAM livre 10447544/10426352/10431648 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras.
+- L15: - GREEN mesma base e teste inalterado; implementacao SHA256 1DA990F8AA4EE5B57EDAF25ACE0085AE78128216A5E43783D97909D9EC941B83. Release serial cache-only (NuGetAudit=false apenas para evitar rede, nao auditoria de dependencias), restore exit0, zero erros e cinco avisos preexistentes em RacUniversityFormationDemandHttpTests, RacUniversityPracticeEvidenceHttpTests, RacLocalChecklistQueueSqlTests (2) e RacInstrumentCatalogArchiveSqlTests.
+- L16: - Filtro RacSyntheticSectorUniverseAuditTests (9), RacInstrumentCatalogTests (8), RacFundamentalPanelAuditTests (11), RacFundamentalFactorResearchTests (7): 35/35 testes distintos aprovados, zero falhas/ignorados, 4,8064 s VSTest, DOTNET_EXIT0. Guarda CPU15/8/19%, RAM livre 10443088/10416116/10414320 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras. Sem SQL, rede, dados/acoes financeiras reais ou fixtures persistidas. Suite geral nao executada.
 
 ## [docs/ETAPA-28-PAINEL-FUNDAMENTAL-ISOLADO.md](../docs/ETAPA-28-PAINEL-FUNDAMENTAL-ISOLADO.md)
 
@@ -3801,6 +4237,15 @@ Documentos: 445; registros extraidos: 4775.
 - L28: - GREEN Release -m:2 e xUnit serial, filtro RacFundamentalPanelAuditTests, RacInstrumentCatalogTests e ResearchForecastCalibrationTests: 25 aprovados (11 novos, 14 regressao), 0 falhas e 0 ignorados, 6,1575 s testes, DOTNET_EXIT=0, PID30308. Build referenciado completo, recurso guard CPU21%, RAM livre 9857272 KiB.
 - L31: ## Pendencias
 
+## [docs/ETAPA-29-03-GENEALOGIA-DECLARADA.md](../docs/ETAPA-29-03-GENEALOGIA-DECLARADA.md)
+
+- L1: # Etapa 29.03 — genealogia declarada de referências de variantes
+- L5: - Lacuna documentada no inventário 29.03: identidades existentes identificam configurações e execuções individuais; não validam grafo declarado de descendência entre variantes. O laboratório sintético 13.08 de genética de bytes e a linhagem PAPER de um único ensaio não foram alterados nem duplicados.
+- L7: - Capturas defensivas de lista limitada verificam Count declarado, comprimento e Count final; datas normalizadas UTC, ordenação canônica de IDs, pais e linhagem, duplicatas exatas idempotentes. Contagem distinta de artefatos não é contagem de observações independentes. Verificação recalcula o resultado completo a partir do manifesto e declarações esperados (status, razões, contagem, digest, linhas ordenadas, pais e flags), e não apenas compara hashes fornecidos. Resultado declarativo: SourceVerified, IndependenceVerified, ScientificValidationEstablished, PromotionAuthorized, ExecutionAuthorized e TradingAuthorized sempre false.
+- L8: - RED: oito casos escritos antes do contrato, testes SHA256 67567B96554F3D6F6ED46B2E71463873BC3E6CF8FAD2651F2EBC7078089B5CD1, base 50c70c96eb0dd4fcf29be9f9528ad6e0629d1c2c. Fonte ausente; restore local e builds dependentes concluídos; compilação de testes falhou exclusivamente cinco ocorrências CS0246 RacDeclaredVariantLineage, exit 1 esperado, zero testes executados. Guarda CPU 24/0/8%, RAM livre 10.318.860/10.305.900/10.302.116 KiB, ACTION_PRESENT=0.
+- L9: - GREEN: mesma base e testes, fonte SHA256 1C4E6A8B0BD7E686C8692F5516131EC0D286CECEE8CABD0987C20859B845A98E, Release/cache-only, 33/33 aprovados, zero falhas/ignorados, exit 0; cinco avisos preexistentes. Classes: RacDeclaredVariantLineageTests (8), ResearchExperimentIdentityTests (4), ResearchExperimentExecutionIdentityTests (3), ResearchExperimentCatalogTests (4), RacSyntheticEvolutionLabTests (6), RacBlockResamplingTests (8). Duração dos testes 4,9399 s; guarda CPU 3/10/9%, RAM livre 10.372.024/10.350.152/10.346.792 KiB, ACTION_PRESENT=0.
+- L10: - Limites: hashes e datas são declarações, não prova da autenticidade, derivação efetiva, momento real de pré-registro, origem independente ou representatividade. Fixture usa apenas hashes sintéticos e IDs fictícios; não cria algoritmo, genoma, estratégia, código executável, ranking, recomendação, fonte de mercado, SQL, rede, ordem ou alteração operacional. Persistência, registro externo de integridade/tempo, integração com laboratório, reconstrução efetiva de variantes reais e revisão independente permanecem pendentes.
+
 ## [docs/ETAPA-29-INVENTARIO-TECNICO.md](../docs/ETAPA-29-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 29 - Pesquisa cientifica: inventario tecnico
@@ -3810,6 +4255,16 @@ Documentos: 445; registros extraidos: 4775.
 - L20: - GREEN Release -m:2: 28 testes aprovados, 0 reprovados, 0 ignorados, DOTNET_EXIT=0, 5,2484s. Oito novos casos, mais RacScientificFamilyProtocol, RacCorrelationIntelligence e ResearchForecastCalibration. Guard 23%/46%, RAM acima de 9GB. Logs RAC-stage29-resampling-red.log e RAC-stage29-resampling-green.log no TEMP.
 - L23: - Revisao de seguranca: calculo deterministico em memoria, nenhuma fonte externa, IO, modelo, estrategia, recomendacao, ordem, alocacao ou risco. CausalEffectEstablished, ConfidenceCoverageVerified, IndependenceVerified, ScientificValidationEstablished e TradingAuthorized sempre false. Hash nao comprova validade de pre-registro, origem ou independente revisao; escolher blocos/metrica adequados e revisar dependencia efetiva permanecem exigencias metodologicas. Suite integral reservada a integracao; 29.04 incrementada tecnicamente, nao homologada.
 
+## [docs/ETAPA-30-05-CATALOGO-DOCUMENTAL-SINTETICO.md](../docs/ETAPA-30-05-CATALOGO-DOCUMENTAL-SINTETICO.md)
+
+- L1: # Etapa 30.05 - Catalogo documental sintetico de curriculo e ferramentas
+- L5: ## Limite tecnico
+- L10: - Projecao somente de contagens de cobertura por modulo e total, motivos genericos e digest canonico. Sem identidades do sujeito/plano/ferramenta, hashes de artefato ou provas brutos. Digest liga declaracoes e instante, nao autentica origem/revisao. Sete flags de evidencia independente, homologacao, uso, certificacao, ativacao, mudanca de papel e contratacao falsas. Nao aciona ferramenta, altera papel, concede permissao, certifica, contrata ou persiste dados. Nao cria API/runtime.
+- L12: ## Evidencia executada
+- L14: - RED teste antes da implementacao, SHA256 618A4F1083EC8A6E79069EE65760729A0E8D09269DC604159776538547C06F2B. Restore cache-only exit0, sete projetos dependentes compilados. CS0234 linha 3 coluna 35: contrato RAC.Application.RacSyntheticCompetencyToolInventory nao existente. DOTNET_EXIT1, **zero testes executados**. Guarda CPU5/9/7%, RAM livre10380672/10342176/10345848 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras.
+- L15: - GREEN mesma base e teste inalterado; implementacao SHA256 A4C1D4B0942898E00DC9D5BA28D185261104980E07F030935D96ADC3A2D74F5D. Release serial cache-only, restore exit0, zero erros e cinco avisos preexistentes em RacUniversityFormationDemandHttpTests, RacUniversityPracticeEvidenceHttpTests, RacLocalChecklistQueueSqlTests (2) e RacInstrumentCatalogArchiveSqlTests. NuGetAudit=false apenas para evitar rede, nao auditoria de dependencias.
+- L16: - Filtro RacSyntheticCompetencyToolInventoryTests (9), RacOrganizationTrainingPolicyTests (2), RacCompetencyCertificationTests (8), RacCompetencyTrainingReviewTests (9): **28/28** testes distintos aprovados, zero falhas/ignorados, 4,8818 s VSTest, DOTNET_EXIT0. Guarda CPU17/14/19%, RAM livre10388820/10355144/10360376 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras. Sem SQL, rede, ferramentas reais, permissoes, alteracoes organizacionais ou fixtures persistidas. Suite geral nao executada.
+
 ## [docs/ETAPA-30-INVENTARIO-E-EQUIPE-TEMPORARIA.md](../docs/ETAPA-30-INVENTARIO-E-EQUIPE-TEMPORARIA.md)
 
 - L1: # Etapa 30 — organizacao avancada: inventario e equipe temporaria consultiva
@@ -3817,6 +4272,15 @@ Documentos: 445; registros extraidos: 4775.
 - L23: ## Evidencia em 22/12/2026
 - L26: - GREEN Release: CPU 30/51, 57/57 aprovados (11 novos + 46 regressoes), zero falhas/ignorados, nenhuma advertencia/erro CS, exit 0, 20,3497 s. Regressao focada de hierarquia, capacidade, transferencia, treinamento, planejamento e contribuicao; incluido teste existente de SQL Reader isolado.
 - L29: - Suite integral, integracao e revisao operacional ficam a cargo da coordenacao. 30.03 parcial, demais IDs inventariados, sem homologacao integral.
+
+## [docs/ETAPA-31-05-VINCULO-DOCUMENTAL-EXPOSICOES-ALERTAS.md](../docs/ETAPA-31-05-VINCULO-DOCUMENTAL-EXPOSICOES-ALERTAS.md)
+
+- L1: # Etapa 31.05 — vínculo documental sintético de exposições e alertas declarados
+- L5: - Lacuna 31.05 registrada no inventário: avaliação de alertas declarativos existe, mas não vincula exposições empresariais a referências explicitamente declaradas. O novo contrato é local e exclusivo para entrada com prefixo de entidade fictícia não vazio "fictional-"; o prefixo é um marcador sintético, não autenticação de identidade ou autorização de dados.
+- L8: - RED: oito casos escritos antes do contrato, testes SHA256 B1563639F92FE4EC446334E4D97CF102A603C2A731FF0AE7F4BC6333E5101DA2; base ceb71f26447f965e806e5fd1f84255ccbdf37268, fonte ausente. Restore local e builds dependentes aprovados; cinco erros esperados CS0246 por RacEnterpriseExposureWarningReview inexistente, exit 1, zero testes executados (RED somente de compilação). Guarda CPU 10/1/9%, RAM livre 10.380.976/10.358.616/10.356.312 KiB, ACTION_PRESENT=0.
+- L9: - Revisão de escopo: após RED, teste suplementar separado RacEnterpriseExposureWarningReviewBoundaryTests (1 caso, SHA256 24E55385907D189B873FA99348BC679F179BFC74F8C53EB66F54F940265EFB5A), sem reivindicação RED. Rejeita entidade sem prefixo ou com prefixo vazio e exige que entidade fictícia com evidência indisponível continue bloqueada.
+- L10: - GREEN: fonte final SHA256 28F68242B8CC7AB3C0FEDD18706C58717562014276D5101689778A1356518057; testes originais e suplementar intactos. Release/cache-only, 33/33 aprovados, zero falhas/ignorados, exit 0, cinco avisos preexistentes. Classes RacEnterpriseExposureWarningReviewTests (8), RacEnterpriseExposureWarningReviewBoundaryTests (1), RacEarlyWarningAssessmentTests (8), ResearchSourceReliabilityTests (4), RacMacroVintageSnapshotTests (4), RacMacroCapitalScenarioReviewTests (8). Tempo 5,2225 s, CPU 21/8/5%, RAM livre 10.313.108/10.299.532/10.297.168 KiB, ACTION_PRESENT=0.
+- L11: - Sem exposição monetária, ingestão de dados reais, inferência, fonte externa, SQL, rede, previsão, recomendação, alerta/monitoramento ativo, risco ou operações financeiras. SourceAuthenticated, CausalEffectEstablished, ForecastGenerated, RecommendationProvided, NotificationAuthorized, RiskChangeAuthorized e TradingAuthorized sempre false. Digest não atesta fonte, causa, independência nem vínculo real. Restam fontes e metadados autorizados, integração, custódia, revisão humana e homologação independente.
 
 ## [docs/ETAPA-31-INVENTARIO-TECNICO.md](../docs/ETAPA-31-INVENTARIO-TECNICO.md)
 
@@ -3826,11 +4290,30 @@ Documentos: 445; registros extraidos: 4775.
 - L21: - RED Release: CS0234/CS0246 (classe/contratos ausentes), DOTNET_EXIT=1, RAC-Stage31-RED.log; restauracao local concluida.
 - L22: - GREEN Release: 27/27 aprovados (4 novos +23 regressoes), zero falhas/ignorados, 5,8820s, DOTNET_EXIT=0, RAC-Stage31-GREEN.log. Guard aguardou pico 80% e iniciou apos 57%/55%, RAM livre 9,06/8,75 GiB, sem testhost.
 
+## [docs/ETAPA-32-05-AUDITORIA-FLUXOS-SINTETICOS-PRIVACIDADE.md](../docs/ETAPA-32-05-AUDITORIA-FLUXOS-SINTETICOS-PRIVACIDADE.md)
+
+- L1: # Etapa 32.05 - Auditoria documental de fluxos sinteticos de privacidade
+- L5: ## Limite tecnico
+- L10: - Seis flags de conformidade, consentimento, acesso, exclusao, autorizacao de retencao e evidencia independente falsas. Sem acesso a dados pessoais, fonte externa, protecao efetiva de fluxo, exclusao, alteracao de ACL, runtime/API, banco ou rede. Nao determina base legal, prazo exigido por lei ou cumprimento da LGPD.
+- L12: ## Evidencia executada
+- L14: - RED teste antes do codigo, SHA256 6A6DC89DAD3D7103B345DEA541D980E9A15C0FE57BE3FBBF2BF84DF9796420DB. Restore cache-only exit0, sete projetos dependentes compilados. CS0234 linha 3 coluna 31: contrato RAC.Application.RacSyntheticPrivacyFlowAudit inexistente. DOTNET_EXIT1, **zero testes executados**. Guarda CPU10/18/9%, RAM livre 10287332/10300452/10297512 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras.
+- L15: - GREEN mesma base e teste inalterado; implementacao SHA256 AF90724C1CBF4647A768E2FF4FAC76E9AD4B99E4AD07F513FBE126459B41810D. Release serial cache-only, restore exit0, zero erros e cinco avisos preexistentes em RacUniversityFormationDemandHttpTests, RacUniversityPracticeEvidenceHttpTests, RacInstrumentCatalogArchiveSqlTests e RacLocalChecklistQueueSqlTests (2). NuGetAudit=false foi utilizado apenas para evitar rede, nao auditoria de dependencias.
+- L16: - Filtro RacSyntheticPrivacyFlowAuditTests (9), RacEnvironmentIsolationPreflightTests (9, incluindo duas linhas de teoria), RacBrainKnowledgeGraphTests (4): 22/22 testes distintos aprovados, zero falhas/ignorados, 5,2226 s VSTest, DOTNET_EXIT0. Guarda CPU10/21/6%, RAM livre10234468/10231480/10308500 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras. Sem SQL, rede, dados reais, acesso, exclusao ou fixtures persistidas. Suite geral nao executada.
+
 ## [docs/ETAPA-32-INVENTARIO-COFRES-TECNICO.md](../docs/ETAPA-32-INVENTARIO-COFRES-TECNICO.md)
 
 - L1: # Etapa 32 - Inventario de seguranca e hardening dos cofres legados
 - L14: ## Lacuna P0 32.02 - legados DPAPI
 - L22: ## Implementacao e evidencias
+
+## [docs/ETAPA-33-04-RECIBO-ENSAIO-FICTICIO-REVERSIVEL.md](../docs/ETAPA-33-04-RECIBO-ENSAIO-FICTICIO-REVERSIVEL.md)
+
+- L1: # Etapa 33.04 — recibo documental de ensaio fictício reversível
+- L5: - Lacuna 33.04 registrada no inventário: catálogo de ações reversíveis, dry run, aprovação, cooldown, rollback, trilha, idempotência e não interferência. Não altera RacSafetyDiagnostics, RacRecoveryObjectiveAssessment, ensaio PAPER, controles de risco ou componentes operacionais de recuperação.
+- L8: - RED: oito casos escritos antes do contrato, testes SHA256 A8AC3211B8CF2725649EC43D1ECB05AD00134E97BA7AF42F31FA609382DB97FE; base 4e238ec9aaedbb829c70ab9282c9b14338c948e2, fonte ausente. Restore cache-only e projetos dependentes Release concluídos; seis CS0246/um CS0103 esperados (contrato inexistente) impediram compilação dos testes, exit 1, zero testes executados. Guarda CPU 28/12/11%, RAM livre 10.318.924/10.301.696/10.299.608 KiB, ACTION_PRESENT=0.
+- L9: - Primeira janela GREEN: guarda bloqueou ACTION_PRESENT antes da restauração, build ou teste; nenhuma intervenção/alteração em processos ou guarda. Nova janela distinta e autorizada após término da tarefa concorrente, sem inferir a causa do bloqueio.
+- L10: - GREEN: fonte SHA256 7D8282C168D8EDD1C9533F8AB2302F1AE34A059DF399A184A4DA4944C568B6B3, mesmos testes RED intactos. Release/cache-only, 33/33 aprovados, zero falhas/ignorados, exit 0, cinco avisos preexistentes. Classes RacSyntheticRemediationReceiptTests (8), RacInfrastructureFaultDomainAssessmentTests (6), RacRecoveryObjectiveAssessmentTests (13), RacSafetyDiagnosticsTests (6). Duração dos testes 5,1556 s. Guarda CPU 25/3/4%, RAM livre 10.345.392/10.326.748/10.326.400 KiB, ACTION_PRESENT=0.
+- L11: - Limites: ApprovalAuthenticated, OperationalRollbackVerified, OperationalIdempotenceVerified, OperationalIsolationVerified, ActionAuthorized, ExecutionAuthorized e TradingAuthorized sempre false. Hash e tempo declarados não provam aprovação, histórico, execução, isolamento, rollback, idempotência, nem não interferência operacional. Nenhum serviço, runtime, comando de recuperação, banco, credencial, rede, provedor, risco ou ordem foi acessado/alterado. Catálogo operacional/autorização independente, custódia real, prova de isolamento, ensaio controlado e homologação continuam pendentes.
 
 ## [docs/ETAPA-33-INVENTARIO-TECNICO.md](../docs/ETAPA-33-INVENTARIO-TECNICO.md)
 
@@ -3853,6 +4336,35 @@ Documentos: 445; registros extraidos: 4775.
 - L17: - GREEN final PID31668 terminal0: 81/81 aprovados, zero falhas/ignorados, 63 s de testes, build Release MasterCli/runner, 83,55 s wrapper, sem novo restore. Sete suites: 11 testes novos e 70 de regressao (arquitetura, inventarios, grafo, cache e comparacao anterior). RAM5658372/5728916 KiB CPU29/37%, heavy0. Sucesso inclui rejeicao de subtree vazia, alias em ancestral, modo executavel/symlink/gitlink, delecao, parent indireto/merge, excesso de entradas, path extra/omitido, casing e cap64.
 - L19: - Suite integral RAC nao executada devido limites de capacidade e prioridade da Etapa 02; nenhum acesso a SQL, fonte autenticada, CI/MR/Sonar, push, deployment ou ordens financeiras. Worktree anterior preservada. Prova real 34.03 nao vazia continua pendente (gate anterior CPU83% antes de restore).
 
+## [docs/ETAPA-34-03-CACHE-NUGET-CONTENT-HASH.md](../docs/ETAPA-34-03-CACHE-NUGET-CONTENT-HASH.md)
+
+- L1: # Etapa 34.03 — correção do domínio do hash NuGet e ensaio não vazio
+- L10: ## Diagnóstico e contrato corrigido
+- L64: ## Evidências locais RED / GREEN e CLI real
+- L78: - CLI Release do GREEN (evidência anterior ao commit, ProductVersion de base
+- L83: - Positivo CLI real inventario-pacotes-cache --commit 680689df223b8edf9f836ac9363bcfd2cffbb268 --project src/RAC.Api/RAC.Api.csproj:
+
+## [docs/ETAPA-34-04-RETORNO-RELEASE-SINTETICO.md](../docs/ETAPA-34-04-RETORNO-RELEASE-SINTETICO.md)
+
+- L1: # Etapa 34.04 - Revisao documental do retorno de release sintetico
+- L5: ## Limite tecnico
+- L8: - Congela ate tres observacoes declaradas e limites de componentes internos; fases baseline, candidato e baseline restaurado exatamente uma vez, mesmo ambiente, commits esperados, cobertura exata de componentes e saude declarada positiva em cada fase. Estado do retorno deve coincidir integralmente com o baseline original.
+- L9: - Evidencia por fase distinta, cronologia estrita UTC apos predeclaracao e validade positiva ate sete dias. Ausencia, conflito, escopo errado, duplicata, componente extra, saude negativa, estado/commit divergente, evidencia reutilizada, tempo desatualizado/futuro ou ordem incorreta invalida toda a contagem de correspondencia. IDs/metadata malformados ou escopo nao ficticio rejeitados.
+- L10: - Retorna somente contagens, achados genericos e digest SHA256 canonico ordenado inclusive componentes concorrentes, ligado ao plano e observacoes. Sem IDs de ambiente/componentes, commits, hashes de artefato/configuracao/evidencias ou conteudo expostos. Digest nao autentica nem garante integridade externa.
+- L11: - Sete flags de commit/bytes/evidencia independente/rollback/revisao humana/deploy/execucao falsas. Nao executa Git, CI, rollback, deploy, leitura de artefatos, acesso a runtime ou altera estados. Nao substitui recibo Git pinado de 34.02/04, CI 16.15/16, ou ensaio operacional independente.
+- L13: ## Evidencia executada
+- L15: - RED teste antes do codigo, SHA256 FD08E4A75E24973C3B97C693DBB6E70DC7C17837FC6BED21FF4A7CB8362F8642. Restore cache-only exit0 e sete projetos dependentes compilados. CS0234 linha 3 coluna 32: contrato RAC.Application.RacSyntheticReleaseRollbackReview ausente. DOTNET_EXIT1, **zero testes executados**. Guarda CPU3/11/8%, RAM livre10302420/10271700/10275200 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras.
+- L16: - GREEN mesma base e teste inalterado; implementacao SHA256 5A8427BE9A7EA31EACE1DA901E84921F884020754F6D3480E821A239576CDE53. Release serial cache-only, restore exit0, zero erros e cinco avisos preexistentes em RacUniversityFormationDemandHttpTests, RacUniversityPracticeEvidenceHttpTests, RacInstrumentCatalogArchiveSqlTests e RacLocalChecklistQueueSqlTests (2). NuGetAudit=false apenas para evitar rede, nao auditoria de dependencias.
+- L17: - Filtro RacSyntheticReleaseRollbackReviewTests (9), RacImprovementCiQualityEvidenceTests (22, incluindo 19 linhas de teorias), RacTechnicalIncidentLearningTests (8, incluindo 3 linhas de teoria): 39/39 testes distintos aprovados, zero falhas/ignorados, 4,9779 s VSTest, DOTNET_EXIT0. Guarda CPU22/13/7%, RAM livre10288216/10272872/10265748 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras. Sem SQL, rede, CI real, deploy, rollback operacional ou fixtures persistidas. Suite geral nao executada.
+
+## [docs/ETAPA-34-05-INCIDENTE-TECNICO-APRENDIZADO.md](../docs/ETAPA-34-05-INCIDENTE-TECNICO-APRENDIZADO.md)
+
+- L1: # Etapa 34.05 — registro declarativo de incidente técnico e aprendizado no Brain
+- L8: ## Lacuna verificada
+- L17: ## Escopo implementado
+- L56: ## Evidência RED / GREEN
+- L76: ## Pendências
+
 ## [docs/ETAPA-34-INVENTARIO-TECNICO.md](../docs/ETAPA-34-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 34 - Engenharia de software: inventario e guard arquitetural offline
@@ -3868,6 +4380,16 @@ Documentos: 445; registros extraidos: 4775.
 - L41: - GREEN PID16648: Release MasterCli e runner isolado, 70 aprovados, 0 falhas/ignorados, DOTNET_EXIT=0, regressao ~1 min. Seis arquivos de testes de arquitetura, inventarios, grafo, alteracoes de dependencias e cobertura; inclui hashes direto/transitivo/replay, recusa ausente/mismatch/hash invalido/limite, alias de dispositivo, grafo incompleto/vazio e junction em ancestral do arquivo. Gate 6512556/6892464 KiB, CPU18/33%, heavy0. Suite integral RAC nao executada por limites de capacidade e prioridade da Etapa 02.
 - L42: - CLI corrigido PID28364 terminal0 no checkout isolado e commit comparado c1ad325: grafo literal 17 nos/22 arestas, conforme, SHA256 DD73FC561E10576BBDDDE7F6DDDF78B2C47EBB1D536C3A586AA6D97B64A09B68; inventario literal 17 projetos/15 declaracoes, completo, SHA256 2755B2AE24F66E739C5AD277DEC5E747B3AA754BC792F0E10704D2E36651A050; novo comando sobre RAC.MasterCli sem pacotes retornou CACHE_GRAPH_NO_PACKAGES, completo, match false, 0 pacotes. Nenhum claim de deploy ou trading. O primeiro pos-processamento PowerShell de JSON indentado falhou depois de exit0 do CLI; parse corrigido sem rebuild.
 - L43: - Ensaio real nao vazio RAC.Api planejado, mas PID35916 deferiu antes de qualquer restore por CPU71/83% (RAM 6625784/6956384 KiB). Nao foi realizada comparacao real dos arquivos de pacotes de RAC.Api; nenhum restore de API iniciado. Prova positiva de bytes e testes adversos usam fixtures sinteticos descartaveis. Slot pesado liberado para prioridade operacional da Etapa 02.
+- L48: ## Atualizacao 34.03 — prova real nao vazia e manifesto V2
+
+## [docs/ETAPA-35-05-CICLO-CONSENTIMENTO-DECLARADO-SINTETICO.md](../docs/ETAPA-35-05-CICLO-CONSENTIMENTO-DECLARADO-SINTETICO.md)
+
+- L1: # Etapa 35.05 — ciclo documental de consentimento sintético
+- L5: - Lacuna registrada em ETAPA-35-FLUXO-PATRIMONIAL-ISOLADO.md: escopo declarado por titular existente, porém sem contrato específico de ciclo de consentimento/revogação. A auditoria sintética de privacidade 32.05, tesouraria, fluxo patrimonial e controles existentes não foram alterados.
+- L9: - RED: oito casos escritos antes do contrato, testes SHA256 604595180C698BABBC5D0B3EE422A364CBE18CD63803B241B4391CCBCC141B10; base 7e6c80a66886767856edcf20305dea2a3aa6ae65, fonte ausente. Restore cache-only e projetos dependentes Release concluídos; oito CS0246 e um CS0103 por RacSyntheticConsentTimeline inexistente, exit 1 esperado, zero testes executados (RED de compilação, não assertivas). Guarda CPU 10/3/5%, RAM livre 10.195.104/10.179.384/10.174.852 KiB, ACTION_PRESENT=0.
+- L10: - Suplemento após revisão: dois testes separados RacSyntheticConsentTimelineBoundaryTests, SHA256 BFE97BBAE50F360C912810AA4A886F229F5A0EAB74EA1B8C9E871D9EEA9594D1, sem reivindicação RED. Cobertura de hash todo zero, reuso do recibo de concessão como revogação e documentação de revogação disponível antes da concessão.
+- L11: - GREEN: fonte final SHA256 73F014C595E55DAFFB733F441F7E51212BAA73BA39FB817E0AAB81D495F28FEE, testes originais e suplemento intactos. Release/cache-only, 54/54 aprovados, zero falhas/ignorados, exit 0, cinco avisos preexistentes. Classes RacSyntheticConsentTimelineTests (8), RacSyntheticConsentTimelineBoundaryTests (2), RacSyntheticPrivacyFlowAuditTests (9), RacPatrimonialCashFlowAuditTests (14), RacPatrimonialPeriodContinuityTests (11), RacPatrimonialTransferBridgeTests (10). Duração 5,2376 s. Guarda CPU 13/2/1%, RAM livre 10.220.616/10.201.660/10.202.128 KiB, ACTION_PRESENT=0.
+- L12: - Sem API de Open Finance, consentimento oficial, credencial, dado real, conta, SQL, rede, alocação, recomendação, ordem, transferência, mudança de risco ou implantação. Hash/data declarados não comprovam origem, custódia, completude, revogação operacional, identidade ou autorização de leitura. Restam integração autorizada, verificação independente, persistência segura, controle efetivo de revogação, conciliação e homologação.
 
 ## [docs/ETAPA-35-FLUXO-PATRIMONIAL-ISOLADO.md](../docs/ETAPA-35-FLUXO-PATRIMONIAL-ISOLADO.md)
 
@@ -3880,6 +4402,15 @@ Documentos: 445; registros extraidos: 4775.
 - L29: - Dados sinteticos: BRL abertura consolidada 10500 centavos, fechamento 11050, aporte 500, retirada 100, dividendo 250, taxa 100, liquido externo 550, transferencia interna de 2000 registrada uma unica vez e eliminada da variacao externa. USD independente sem variacao, nunca somado ao BRL. Resultado externo negativo preservado. Valor ausente permanece nulo; fechamento divergente e saldo negativo entre instantes produzem findings; omissao net-zero detectada pela quantidade declarada. Mesmo instante nao inventa ordem intrainstante. Duplicata identica idempotente; ID/linha conflitante retira totais. Transferencias ausente, mesmo titular mas moeda divergente, mesma conta, ordem invertida ou valor desigual bloqueiam agregacao. Entrada de outro titular inclusive futura e rejeitada antes de divulgar evidencia. Cutoff inclusivo, periodo semiaberto, offsets UTC equivalentes/dados posteriores nao alteram hash historico dentro do limite. Nenhum movimento real executado.
 - L31: ## Pendencias
 
+## [docs/ETAPA-36-02-CONCILIACAO-LOTES-SINTETICOS.md](../docs/ETAPA-36-02-CONCILIACAO-LOTES-SINTETICOS.md)
+
+- L1: # Etapa 36.02 - Conciliacao documental de lotes sinteticos
+- L5: ## Limite tecnico
+- L12: ## Evidencia executada
+- L14: - RED teste original antes do codigo, SHA256 A92168995AB52AD2882FCA3460DEA2D2182C0DDC221A96D8EC5CCBE1BE26B95F, nove fatos declarados. Restore cache-only exit0 e sete projetos dependentes compilados. CS0234 linha 3 coluna 32: contrato RAC.Application.RacSyntheticBatchQualityReconciliation ausente. DOTNET_EXIT1, **zero testes executados**. Guarda CPU5/20/5%, RAM livre10091932/10064972/10035664 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras, seis processos ociosos.
+- L15: - GREEN mesma base e teste original inalterado, implementacao SHA256 235F3286156DF652DEF9AD3749BD742964B2B15366C10731F72B2D7DF0A646BA. Apos revisao da fonte, tres testes suplementares somente GREEN (nao RED) foram adicionados em RacSyntheticBatchQualityBoundaryTests, SHA256 0397FBF7FC3358AFBF8A3F51391FC5B8821056F1AC1031D80E0CD1BBA17EB598: limite agregado 600+600, hash zero em tres populacoes, contagem mutante externa e aninhada.
+- L17: - Filtro RacSyntheticBatchQualityReconciliationTests (9), RacSyntheticBatchQualityBoundaryTests (3), RacPointInTimeSnapshotTests (8), RacDeclaredVariantLineageTests (8), MiguelIntegrityAuditTests (1): **29/29** testes distintos aprovados, zero falhas/ignorados, 4,8283 s VSTest, DOTNET_EXIT0. Guarda CPU2/24/12%, RAM livre9753884/9799056/9816476 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras, nenhum processo de build/teste preexistente. Sem SQL, rede, dados reais, efeitos financeiros ou fixtures persistidas. Suite geral nao executada.
+
 ## [docs/ETAPA-36-INVENTARIO-TECNICO.md](../docs/ETAPA-36-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 36 - Engenharia de dados: inventario tecnico
@@ -3889,6 +4420,14 @@ Documentos: 445; registros extraidos: 4775.
 - L22: - GREEN Release -m:2: 31 testes aprovados, 0 reprovados, 0 ignorados (DOTNET_EXIT=0, 5,7148s), oito cenarios novos e regressoes RacVersionedAgentEvent, GabrielHistoricalArchiveReader, RacFixedHoldoutReplay e RacMarketClock conforme filtro. Guard CPU 73%/24%, RAM acima de 8GB. Logs RAC-stage36-snapshot-red.log e RAC-stage36-snapshot-green.log no TEMP.
 - L23: - Dados ficticios: duas chaves iniciais; correcao publicada antes do corte e capturada depois permanece excluida, sem alterar linhas, contagem elegivel ou hash anterior dentro dos limites de entrada. Ao atingir captura, a revisao passa a compor o snapshot. Instante equivalente UTC tem mesma identidade. Rejeita omissao de chave, duplicata, salto de versao, predecessor ausente/divergente, chave desconhecida, alteracao da efetividade, publicacao/captura regressiva, fonte/schema/digest invalido. Alterar predecessor elegivel e reencadear muda o hash mesmo se payload mais recente coincidir.
 - L24: - Revisao de seguranca: metadados tipados, calculo local, IDs ASCII canonicos ate 96 caracteres, digests SHA256 hex maiusculo; ate 250 chaves, versoes 1-100 por chave, entrada total ate 5000 revisoes inclusive as futuras. Registros nulos ou excesso de capacidade negam calculo. Lista ordenada read-only e datas normalizadas UTC. Hash liga contrato/corte e toda a cadeia elegivel, nao autentica fontes, nao prova completude historica, retencao, registros ausentes, independencia ou autenticidade de captura. SourceAuthenticityVerified, HistoricalCompletenessVerified, ExecutionAuthorized e TradingAuthorized sempre false. Nenhuma alteracao de schema, DB, rede, dado real, servico ou operacao financeira. Suite integral reservada a integracao; 36.03/05 incrementadas tecnicamente, nao homologadas.
+
+## [docs/ETAPA-37-05-DIAGNOSTICO-SINTETICO-DESFECHOS-ALERTA.md](../docs/ETAPA-37-05-DIAGNOSTICO-SINTETICO-DESFECHOS-ALERTA.md)
+
+- L1: # Etapa 37.05 — diagnóstico sintético de desfechos de alertas
+- L5: - Lacuna explícita do inventário 37.05: avaliação de falsos positivos/negativos, baseline, atraso e definição de evento em protocolo completo. RacEarlyWarningAssessment, vínculo documental de exposições 31.05, calibração probabilística, intervalo contínuo 37.04 e abstenção existentes permanecem inalterados.
+- L9: - RED: oito testes escritos antes do contrato, SHA256 709855472AF4A93DE778941650AD1D621E70DC1DC94888BBB1DBE437EB917298; base 2c187d2e44dfe10818c17526d85c9c468ff7ed68, fonte ausente. Restore cache-only e projetos dependentes Release concluídos; seis CS0246 e um CS0103 pelo tipo RacSyntheticWarningOutcomeAudit inexistente, exit 1 esperado, zero testes executados (RED de compilação). Guarda CPU 1/0/2%, RAM livre 9.787.112/9.773.756/9.769.072 KiB, ACTION_PRESENT=0.
+- L10: - GREEN: fonte SHA256 ADC9488E87C8351FDC4FBB1A758C12CB433DEF5E0C1F73916B8F56BFE19858AE, mesmos testes intactos, Release/cache-only. 51/51 aprovados, zero falhas/ignorados, exit 0, cinco avisos preexistentes. Classes RacSyntheticWarningOutcomeAuditTests (8), RacPredictionIntervalDiagnosticsTests (10), RacEarlyWarningAssessmentTests (8), ResearchForecastCalibrationTests (13), ResearchDecisionAbstentionTests (4), RacBlockResamplingTests (8). Duração 4,9853 s. Guarda CPU 13/12/10%, RAM livre 9.779.868/9.759.628/9.758.376 KiB, ACTION_PRESENT=0.
+- L12: - ForecastAuthorized, NotificationAuthorized, ModelPromotionAuthorized, IndependentEvidenceAuthenticated, ActionAuthorized e TradingAuthorized sempre false. Sem modelo, previsão ou desfecho real, fonte externa, SQL, rede, recomendação, alteração de risco, alerta ativo ou ação financeira. Hashes e datas não comprovam pré-registro efetivo, independência, completude de origem, autenticação nem validade estatística; protocolo metodológico, fontes autorizadas, avaliação histórica/prospectiva e revisão independente continuam pendentes.
 
 ## [docs/ETAPA-37-INVENTARIO-E-DIAGNOSTICO-INTERVALOS.md](../docs/ETAPA-37-INVENTARIO-E-DIAGNOSTICO-INTERVALOS.md)
 
@@ -3900,11 +4439,39 @@ Documentos: 445; registros extraidos: 4775.
 - L30: - Regressao focal: ResearchForecastCalibration, ResearchDecisionAbstention, ResearchCalibrationCohort, RacMetaEvaluation, RacBlockResampling, RacEarlyWarningAssessment.
 - L33: - Logs locais stage37-interval-red-20261222.log e stage37-interval-green-20261222.log. Suite integral, integracao e revisao independente ficam a cargo da coordenacao. 37.04 parcial; sem homologacao.
 
+## [docs/ETAPA-38-02-CONTESTACAO-DOCUMENTAL-SINTETICA.md](../docs/ETAPA-38-02-CONTESTACAO-DOCUMENTAL-SINTETICA.md)
+
+- L1: # Etapa 38.02 - Contestacao documental sintetica
+- L5: ## Limite tecnico
+- L12: ## Evidencia executada
+- L14: - RED teste antes do codigo, SHA256 F1DCF5208A9EA6E9DA7B57F220815F69029943B97352A45C370ECF673253BB2D. Restore cache-only exit0, sete projetos dependentes compilados. CS0234 linha 3 coluna 32: contrato RAC.Application.RacSyntheticContestationReview ausente. DOTNET_EXIT1, **zero testes executados**. Guarda CPU13/7/9%, RAM livre9864212/9825792/9823748 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras, seis processos ociosos.
+- L15: - GREEN mesma base e teste inalterado; implementacao SHA256 C44F92C1B16544204DF120DE8CA5CCFFB5E8BC207A1E5D366BEFE4DC00F3320A. Release serial cache-only, restore exit0, zero erros e cinco avisos preexistentes em RacUniversityFormationDemandHttpTests, RacUniversityPracticeEvidenceHttpTests, RacLocalChecklistQueueSqlTests (2) e RacInstrumentCatalogArchiveSqlTests. NuGetAudit=false apenas para evitar rede, nao auditoria de dependencias.
+- L16: - Filtro RacSyntheticContestationReviewTests (9), RacParliamentDeliberationTests (30, incluindo 15 linhas de teoria), RacIndependentReviewerScreeningTests (5, incluindo 3 linhas de teoria), RacGovernanceFeedbackTrailTests (4): **48/48** testes distintos aprovados, zero falhas/ignorados, 4,6634 s VSTest, DOTNET_EXIT0. Guarda CPU8/14/18%, RAM livre9894304/9858564/9864016 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras, seis processos ociosos. Sem SQL, rede, votos/decisoes reais, autoridade ou fixtures persistidas. Suite geral nao executada.
+
 ## [docs/ETAPA-38-INVENTARIO-TECNICO.md](../docs/ETAPA-38-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 38 - Governanca corporativa: inventario e escopo independente
 - L16: ## Incremento 38.05/38.04 - trilha consultiva de declaracoes de feedback
 - L24: ## Evidencia
+
+## [docs/ETAPA-39-04-WAR-ROOM-CICLO-VIDA.md](../docs/ETAPA-39-04-WAR-ROOM-CICLO-VIDA.md)
+
+- L1: # Etapa 39.04 — validade temporal e ciclo de vida do War Room
+- L6: ## Defeito e correcao
+- L26: ## Evidencias verificaveis
+- L33: - RED (fonte original SHA256 97904E07CA5947EE18EB87E6165E251FBCA017619AF528E740E0D124452B5CB0): 23 testes, 17 aprovados, seis falhas esperadas, zero ignorados, exit 1. Ausencia de timer em dois casos, aceitacao do limite exato, ausencia de visibilitychange e ausencia de pagehide em dois casos.
+- L34: - GREEN: 23/23 aprovados, seis novos e 17 preexistentes, zero falhas/ignorados, exit 0; duracao reportada 383,6929 ms.
+- L37: - Os 17 testes antigos mantem seus casos e assertions; somente stubs inertes do ambiente de navegador foram acrescentados ao harness. Os seis testes novos foram preservados entre RED/GREEN.
+- L45: ## Limites
+
+## [docs/ETAPA-39-05-PWA-SEM-CACHE-PRIVADO.md](../docs/ETAPA-39-05-PWA-SEM-CACHE-PRIVADO.md)
+
+- L1: # Etapa 39.05 — PWA local e aviso offline sem dados privados
+- L5: ## Escopo
+- L13: ## Evidencias
+- L21: - Node 11/11 aprovados, 0 falhas/ignorados, NODE_EXIT=0, 6,84 s. Inclui browser Edge real headless, perfil descartavel, servidor HTTP loopback com allowlist de arquivos reais e API sintetica somente GET/401. O browser leu manifest sem erros, confirmou o service worker ativo com escopo exato e controle de navegacao, recebeu 401 sintetico por rede e comprovou Cache Storage vazio antes/depois. Rejeicao real de fetch (socket encerrado no fixture) mostrou resposta 503 do worker sem dados, formulários ou scripts. Servidor fechado e perfil temporario removido.
+- L22: - Nenhum acesso do browser a API operacional, sessao real, credencial ou mercado; nao houve deploy nem SQL. O teste de navegador foi servido por fixture loopback, nao pela composicao operacional. Build comprova inclusao de assets; MIME/entrega do servidor operacional, dialogo de instalacao em aparelho real, iOS/Android, navegacao completa, leitor de tela, preferencias e assistente do proprietario permanecem pendentes.
+- L24: ## Lacunas
 
 ## [docs/ETAPA-39-INVENTARIO-TECNICO.md](../docs/ETAPA-39-INVENTARIO-TECNICO.md)
 
@@ -3915,6 +4482,16 @@ Documentos: 445; registros extraidos: 4775.
 - L22: - GREEN navegador: 1/1 aprovado, 0 falhas/ignorados, NODE_EXIT=0, RAC-Stage39-GREEN.log; viewports 320x640, 390x844 e 1366x768, Tab/Enter real via DevTools, foco visivel, sem overflow horizontal da pagina, scroll de tabela contido em mobile, botao >=44px, texto HTML malicioso permanece texto e somente GET sintetico.
 - L23: - GREEN regressao Node serial: 10/10 aprovados (1 novo browser +9 testes existentes de pareceres/risco PAPER), zero falhas e ignorados, 2,495s, NODE_EXIT=0, RAC-Stage39-FINAL.log. Guard CPU 20%/27%, RAM 9,24/9,41 GiB, sem testhost.
 - L25: - Checklist mestre permanece inalterado; validacao manual com leitor de tela, contraste integral, dispositivos reais e PWA completa pendentes.
+- L27: ## Incremento 39.01/39.05 — simulador patrimonial ficticio acessivel
+
+## [docs/ETAPA-39-PORT-680689D-EVIDENCIAS.md](../docs/ETAPA-39-PORT-680689D-EVIDENCIAS.md)
+
+- L1: # Etapa 39 — evidencias de port e ensaio Web compilado
+- L5: - Node local serial: 16/16 aprovados, zero falhas/ignorados, 0,72 s, exit0.
+- L8: ## Ensaio independente de Kestrel/Edge — parcial
+- L13: - Tentativa 2: apos verificar validade dos campos e acionar o submit existente por click DOM, resultado sintetico renderizado e duas tabelas localizadas. O ensaio passou pelos checks anteriores de assets reais Kestrel (MIME manifest+json, JS e PNG, HTTP 200), API anonima 401/no-store, manifest lido sem erros, escopo/controle do service worker, cache vazio, skip link Tab/Enter focalizando o main, formulario valido e resultado sintetico. O teste interrompeu em details.open=false apos tentativa de acionar summary via CDP rawKeyDown Enter; nao comprova navegacao por teclado das regioes de tabela, overflow nos viewports ou fallback testado durante encerramento Kestrel. Browser test exit1, zero perfis restantes, processos proprios terminados.
+- L14: - A comprovacao anterior do worker 503 offline em fixture HTTP/Edge e a regressao Node continuam validas; nao confundir isso com aprovacao integral do novo ensaio Kestrel/Edge.
+- L18: ## GREEN — Kestrel/Edge real, teclado e offline
 
 ## [docs/ETAPA-40-INVENTARIO-TECNICO.md](../docs/ETAPA-40-INVENTARIO-TECNICO.md)
 
@@ -3924,6 +4501,9 @@ Documentos: 445; registros extraidos: 4775.
 - L22: - RED tipos ausentes CS0246, DOTNET_EXIT=1. GREEN Release -m:2 47 aprovados, 0 falhas/skips, DOTNET_EXIT=0; 6 novos e 41 regressoes de recursos operacionais, custos corporativos e revisao documental. Build dependente sem warnings.
 - L26: - Um dos testes executou benchmark local real de duas implementacoes inocentes de soma de 100000 inteiros, cinco pares, warmup, Stopwatch e contador de bytes alocados na thread, saida identica, throughput positivo. Nenhuma medicao de CPU/energia nessa fixture, nenhum limiar de velocidade ou afirmacao de ganho, sem servicos.
 - L27: - Limites: identidade/metodo/saida/timestamp/medidas declarados, hash nao atesta autenticidade nem ambiente controlado; sem isolamento de hardware, inferencia estatistica, sensores de energia, persistencia de provas ou apuracao financeira. Tempo de parede da soma de amostras nao representa paralelismo. Fixture mede a carga local sintetica, nao producao. OperationallyVerified e ActivationAuthorized sempre false. Sem alterar infra/scheduler, pipeline ou risco. 40.01-06 permanecem parciais/pendentes; suite ampla sujeita a regressao integrada.
+- L29: ## Incremento 40.05 - variabilidade pareada descritiva
+- L37: - TDD: RED falhou no Release com CS1061 (membro PairedVariation inexistente, DOTNET_EXIT=1), restore dos oito projetos somente cache local. GREEN Release sem restore, filtro RacWorkloadEfficiencyAuditTests, RacLocalAiLifecyclePreflightTests, RacOperationalResourcePolicyTests, RacCorporateCostAttributionTests e MasterValueScorecardTests: 65/65 aprovados (3 novos e 62 regressoes), zero falhas/ignorados, runner 276 ms, DOTNET_EXIT=0. Build sem erros; cinco avisos preexistentes aparecem em RED e GREEN (CS8620 nos testes University, xUnit2031 nas fixtures Queue/Catalog), nenhum nas classes alteradas.
+- L39: - Limites: distribuicoes descritivas nao sao intervalo de confianca, causalidade, retorno financeiro, custo atribuido real ou conclusao de Value Realization. Nao houve leitura de dados privados, SQL, rede, deploy, alteracao de runtime, politica ou risco, sensores, autenticacao de fonte ou revisao independente. Suite integral nao executada neste lote filtrado (conta com testes de infraestrutura fora do escopo). Etapa 40 permanece parcial; custos/beneficios reais, telemetria autenticada e homologacao integral pendentes.
 
 ## [docs/ETAPA-41-INVENTARIO-TECNICO.md](../docs/ETAPA-41-INVENTARIO-TECNICO.md)
 
@@ -3932,6 +4512,9 @@ Documentos: 445; registros extraidos: 4775.
 - L20: ## Evidencias
 - L23: - GREEN Release -m:2: 27/27 aprovados, 8 novos e 19 regressoes das classes RacSafetyDiagnostics, RacMacroVintageSnapshot e RacFrozenDecisionAudit. Zero falhas/ignorados, DOTNET_EXIT=0, 5,0913 s. Guard aguardou CPU90% cair para 16/30%, RAM9,04/9,05 GiB.
 - L26: - Nenhum dado real, ordem, SQL, credencial, risco, runtime, deploy ou push. Suite global nao executada aqui. Incremento parcial 41.03/04; regulatorio, dados/versoes autenticadas, integracao e homologacao continuam pendentes, nenhuma subetapa integral concluida.
+- L28: ## Incremento isolado 41.03/04 - linha temporal diagnostica sintetica
+- L33: - GREEN Release: RAC.Tests filtro RacOperationalDecisionReplayTests, RacSafetyDiagnosticsTests, RacMacroVintageSnapshotTests, RacFrozenDecisionAuditTests, RacOrganizationTrainingExerciseV3Tests; 37/37 aprovados (quatro novos, 33 regressoes), zero falhas/ignorados, 267 ms de execucao dos testes, DOTNET_EXIT=0. Cache local, --no-restore, -m:1, /nr:false, UseSharedCompilation=false. Cinco avisos preexistentes CS8620/xUnit2031, nenhum erro. Janela guard CPU8/29/7%, memoria livre 9580764/9535628/9574056 KiB, ACTION0 e seis candidatos ociosos estaveis. Tentativa anterior foi abortada antes do build por ACTION1; nenhuma interrupcao de processo.
+- L34: - Revisao de escopo: somente contrato/aplicacao puros e testes sinteticos, nenhuma API, SQL, host externo, dados reais, ordem, deploy, push ou alteracao de runtime. Suite global nao executada neste ensaio. Hash nao autentica origem/historia nem substitui revisao independente. Permanecem pendentes fonte autenticada, versao historica da politica, integracao e aceite independente, protocolo regulatorio e homologacao. Este incremento nao conclui integralmente 41.03/04.
 
 ## [docs/ETAPA-42-AGENDAMENTO-SISTEMICO-ISOLADO.md](../docs/ETAPA-42-AGENDAMENTO-SISTEMICO-ISOLADO.md)
 
@@ -4294,6 +4877,14 @@ Documentos: 445; registros extraidos: 4775.
 - L19: ## Validação
 - L25: ## Próximos itens não incluídos
 
+## [docs/history/MVP-1.2.3.md](../docs/history/MVP-1.2.3.md)
+
+- L1: # RAC MVP 1.2.3 — Recuperação SQL e observabilidade de 12 agentes
+- L5: ## Recuperação isolada
+- L9: ## Monitoramento individual
+- L15: ## Validação
+- L21: ## Implantação
+
 ## [docs/history/MVP-1.2.3-IMPLANTACAO.md](../docs/history/MVP-1.2.3-IMPLANTACAO.md)
 
 - L1: # RAC MVP 1.2.3 — release preparada sem reiniciar o PAPER
@@ -4301,12 +4892,12 @@ Documentos: 445; registros extraidos: 4775.
 - L7: ## Backup e preflight
 - L11: ## Ativação ainda pendente
 
-## [docs/history/MVP-1.2.3.md](../docs/history/MVP-1.2.3.md)
+## [docs/history/MVP-1.2.4.md](../docs/history/MVP-1.2.4.md)
 
-- L1: # RAC MVP 1.2.3 — Recuperação SQL e observabilidade de 12 agentes
-- L5: ## Recuperação isolada
-- L9: ## Monitoramento individual
-- L15: ## Validação
+- L1: # RAC MVP 1.2.4 — Desempenho individual dos 12 agentes PAPER
+- L5: ## Entrega
+- L11: ## Diagnóstico observado durante desenvolvimento
+- L15: ## Segurança e testes
 - L21: ## Implantação
 
 ## [docs/history/MVP-1.2.4-ESTABILIDADE.md](../docs/history/MVP-1.2.4-ESTABILIDADE.md)
@@ -4316,14 +4907,6 @@ Documentos: 445; registros extraidos: 4775.
 - L9: ## Melhorias de diagnóstico
 - L15: ## Segurança
 - L19: ## Publicação
-
-## [docs/history/MVP-1.2.4.md](../docs/history/MVP-1.2.4.md)
-
-- L1: # RAC MVP 1.2.4 — Desempenho individual dos 12 agentes PAPER
-- L5: ## Entrega
-- L11: ## Diagnóstico observado durante desenvolvimento
-- L15: ## Segurança e testes
-- L21: ## Implantação
 
 ## [docs/history/MVP-1.2.5.md](../docs/history/MVP-1.2.5.md)
 
@@ -4350,15 +4933,6 @@ Documentos: 445; registros extraidos: 4775.
 - L19: - Testes automatizados Release: 119/119, incluindo integracao SQL descartavel e fronteiras de janela/variacao; `node --check` passou.
 - L21: ## Ativacao
 
-## [docs/history/MVP-1.2.8-RISK-REVIEW.md](../docs/history/MVP-1.2.8-RISK-REVIEW.md)
-
-- L1: # RAC MVP 1.2.8 — Diagnostico de risco somente leitura
-- L5: ## Achados operacionais no banco RAC
-- L14: - Os dados nao sao evidencia suficiente para concluir que os sinais ou stops estejam errados; custos, regime de mercado, liquidez e reentradas devem ser investigados com mais amostras e validacao fora da amostra.
-- L16: ## Evolucao implementada
-- L22: - 125 testes automatizados Release aprovados, incluindo verificacoes de estado e ausencias no SQL descartavel; sintaxe JS aprovada.
-- L24: ## Seguranca e proximo passo
-
 ## [docs/history/MVP-1.2.8.md](../docs/history/MVP-1.2.8.md)
 
 - L1: # RAC MVP 1.2.8 — Validacao exploratoria de estrategias PAPER
@@ -4372,15 +4946,14 @@ Documentos: 445; registros extraidos: 4775.
 - L27: ## Operacao
 - L29: - Commit/push na branch `main` e release preparada em `%LOCALAPPDATA%\RAC\staging\mvp-1.2.8`; nao reiniciar PAPER durante desenvolvimento.
 
-## [docs/history/MVP-1.2.9-SHADOW-RESULTS.md](../docs/history/MVP-1.2.9-SHADOW-RESULTS.md)
+## [docs/history/MVP-1.2.8-RISK-REVIEW.md](../docs/history/MVP-1.2.8-RISK-REVIEW.md)
 
-- L1: # RAC MVP 1.2.9 — Resultado da análise SHADOW dos 12 agentes
-- L5: ## Método e limites
-- L9: - Capital fictício e independente de 100 USDT em cada teste, taxa hipotética 0,1%, slippage 0,05% e meio spread 0,01% por lado. `returnPct` é a variação percentual sobre 100 USDT. Stops são apenas os do cenário experimental e não reproduzem a execução e dimensionamento da carteira PAPER BRL.
-- L10: - Trata-se de comparação de dois períodos da **mesma amostra observada**: os parâmetros não foram escolhidos exclusivamente usando um período de treino separado, tampouco passaram por um holdout prospectivo ou teste walk-forward completo. Não interpretar como comprovação de rentabilidade.
-- L12: ## Resultados individuais
-- L31: ## Síntese
-- L39: ## Situação operacional e decisão
+- L1: # RAC MVP 1.2.8 — Diagnostico de risco somente leitura
+- L5: ## Achados operacionais no banco RAC
+- L14: - Os dados nao sao evidencia suficiente para concluir que os sinais ou stops estejam errados; custos, regime de mercado, liquidez e reentradas devem ser investigados com mais amostras e validacao fora da amostra.
+- L16: ## Evolucao implementada
+- L22: - 125 testes automatizados Release aprovados, incluindo verificacoes de estado e ausencias no SQL descartavel; sintaxe JS aprovada.
+- L24: ## Seguranca e proximo passo
 
 ## [docs/history/MVP-1.2.9.md](../docs/history/MVP-1.2.9.md)
 
@@ -4390,6 +4963,16 @@ Documentos: 445; registros extraidos: 4775.
 - L18: - As duas metades sao ensaios historicos, **nao** prova fora da amostra: o cooldown foi escolhido como exemplo, nao treinado exclusivamente num periodo anterior nem testado em amostra independente.
 - L23: ## Operacao
 - L25: - Testes .NET Release, SQL descartavel, JavaScript e diff Git verificados antes do commit.
+
+## [docs/history/MVP-1.2.9-SHADOW-RESULTS.md](../docs/history/MVP-1.2.9-SHADOW-RESULTS.md)
+
+- L1: # RAC MVP 1.2.9 — Resultado da análise SHADOW dos 12 agentes
+- L5: ## Método e limites
+- L9: - Capital fictício e independente de 100 USDT em cada teste, taxa hipotética 0,1%, slippage 0,05% e meio spread 0,01% por lado. `returnPct` é a variação percentual sobre 100 USDT. Stops são apenas os do cenário experimental e não reproduzem a execução e dimensionamento da carteira PAPER BRL.
+- L10: - Trata-se de comparação de dois períodos da **mesma amostra observada**: os parâmetros não foram escolhidos exclusivamente usando um período de treino separado, tampouco passaram por um holdout prospectivo ou teste walk-forward completo. Não interpretar como comprovação de rentabilidade.
+- L12: ## Resultados individuais
+- L31: ## Síntese
+- L39: ## Situação operacional e decisão
 
 ## [docs/history/MVP-1.2.md](../docs/history/MVP-1.2.md)
 
@@ -4408,16 +4991,6 @@ Documentos: 445; registros extraidos: 4775.
 - L61: - Se a posição PAPER vender mas a posição Testnet não tiver compra anterior confirmada, a venda Testnet é bloqueada para evitar consumir outros ativos de teste.
 - L66: ## Verificação autenticada exclusivamente de leitura
 
-## [docs/history/MVP-1.3.0-VERIFICATION.md](../docs/history/MVP-1.3.0-VERIFICATION.md)
-
-- L1: # RAC MVP 1.3.0 — Verificação de dados públicos e walk-forward
-- L5: ## Comprovação funcional
-- L9: - Todos os **12 agentes** tiveram dados consecutivos recentes e **6 folds** de teste por par; total de 72 folds não sobrepostos dentro de cada par.
-- L10: - Treino de 180 candles e avaliação posterior de 120 candles por fold. As janelas de treino têm sobreposição; portanto, resultados sucessivos não são independentes estatisticamente.
-- L12: ## Retornos históricos médios por janela de teste
-- L31: ## Conclusão
-- L35: - Amostra curta (menos de 17 horas), custos fixos, capital independente por fold e ausência de reprodução do dimensionamento de risco PAPER limitam substancialmente a validade externa.
-
 ## [docs/history/MVP-1.3.0.md](../docs/history/MVP-1.3.0.md)
 
 - L1: # RAC MVP 1.3.0 — Amostra publica ampliada e walk-forward SHADOW
@@ -4434,13 +5007,15 @@ Documentos: 445; registros extraidos: 4775.
 - L27: - Testes de amostra curta, lacunas, candles antigos, selecao sem vazamento, janelas de teste sem sobreposicao, integridade da rota publica HTTP GET e rejeicao de par nao monitorado.
 - L28: - `dotnet test RAC.slnx -c Release`, `node --check src/RAC.Web/wwwroot/app.js` e `git diff --check` devem ser verdes antes do commit/push.
 
-## [docs/history/MVP-1.3.1-VERIFICATION.md](../docs/history/MVP-1.3.1-VERIFICATION.md)
+## [docs/history/MVP-1.3.0-VERIFICATION.md](../docs/history/MVP-1.3.0-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.1 — Verificação real em modo somente leitura
-- L5: ## Evidência funcional
-- L14: ## Amostra por agente
-- L31: ## Limitações e decisão
-- L37: - Implementação: commit `edb0cb4`; testes automatizados Release **135/135 aprovados**. Versão preparada em `%LOCALAPPDATA%\RAC\staging\mvp-1.3.1`, ainda não implantada nos serviços.
+- L1: # RAC MVP 1.3.0 — Verificação de dados públicos e walk-forward
+- L5: ## Comprovação funcional
+- L9: - Todos os **12 agentes** tiveram dados consecutivos recentes e **6 folds** de teste por par; total de 72 folds não sobrepostos dentro de cada par.
+- L10: - Treino de 180 candles e avaliação posterior de 120 candles por fold. As janelas de treino têm sobreposição; portanto, resultados sucessivos não são independentes estatisticamente.
+- L12: ## Retornos históricos médios por janela de teste
+- L31: ## Conclusão
+- L35: - Amostra curta (menos de 17 horas), custos fixos, capital independente por fold e ausência de reprodução do dimensionamento de risco PAPER limitam substancialmente a validade externa.
 
 ## [docs/history/MVP-1.3.1.md](../docs/history/MVP-1.3.1.md)
 
@@ -4453,14 +5028,13 @@ Documentos: 445; registros extraidos: 4775.
 - L26: ## Verificações
 - L28: - Bateria .NET Release, testes de ausência de sinais, validade de dados, custos aproximados, idempotência/determinismo, separação de períodos, `node --check` e verificação Git de whitespace.
 
-## [docs/history/MVP-1.3.2-VERIFICATION.md](../docs/history/MVP-1.3.2-VERIFICATION.md)
+## [docs/history/MVP-1.3.1-VERIFICATION.md](../docs/history/MVP-1.3.1-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.2 — Verificação com candles públicos reais
-- L5: ## Validações
-- L8: - 12 pares com **999 candles fechados por par**, cada um com **6 folds de treino/teste** e métricas de comparação de movimentos no candle seguinte.
-- L9: - As escolhas de filtro são feitas apenas com 180 candles anteriores de treino e avaliadas em 120 candles seguintes, separados. Os testes não se sobrepõem **dentro de cada par**; os treinos podem sobrepor-se.
-- L12: ## Resumo da última amostra
-- L29: ## Interpretação e decisão
+- L1: # RAC MVP 1.3.1 — Verificação real em modo somente leitura
+- L5: ## Evidência funcional
+- L14: ## Amostra por agente
+- L31: ## Limitações e decisão
+- L37: - Implementação: commit `edb0cb4`; testes automatizados Release **135/135 aprovados**. Versão preparada em `%LOCALAPPDATA%\RAC\staging\mvp-1.3.1`, ainda não implantada nos serviços.
 
 ## [docs/history/MVP-1.3.2.md](../docs/history/MVP-1.3.2.md)
 
@@ -4472,12 +5046,14 @@ Documentos: 445; registros extraidos: 4775.
 - L23: ## Segurança e release
 - L27: - Testes automatizados verificam determinismo, ausência de trades fictícios em janelas vazias, mínimos de amostra, dados antigos e falha conservadora. Código JavaScript é validado com `node --check`.
 
-## [docs/history/MVP-1.3.3-VERIFICATION.md](../docs/history/MVP-1.3.3-VERIFICATION.md)
+## [docs/history/MVP-1.3.2-VERIFICATION.md](../docs/history/MVP-1.3.2-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.3 — Evidência de validação histórica pública
-- L6: - 12 símbolos, 999 candles fechados cada, **72 folds** com seleção pelo treino e testes cronológicos separados. Em todos os 72 folds foi selecionado um horizonte alternativo no treino e **nenhum holdout selecionado apresentou retorno positivo**.
-- L7: - As médias abaixo são médias dos retornos (%) das seis janelas de teste de cada símbolo com 100 USDT reiniciados; não representam uma conta de operações concatenadas, previsão ou saldo real.
-- L24: ## Decisão de pesquisa
+- L1: # RAC MVP 1.3.2 — Verificação com candles públicos reais
+- L5: ## Validações
+- L8: - 12 pares com **999 candles fechados por par**, cada um com **6 folds de treino/teste** e métricas de comparação de movimentos no candle seguinte.
+- L9: - As escolhas de filtro são feitas apenas com 180 candles anteriores de treino e avaliadas em 120 candles seguintes, separados. Os testes não se sobrepõem **dentro de cada par**; os treinos podem sobrepor-se.
+- L12: ## Resumo da última amostra
+- L29: ## Interpretação e decisão
 
 ## [docs/history/MVP-1.3.3.md](../docs/history/MVP-1.3.3.md)
 
@@ -4491,12 +5067,12 @@ Documentos: 445; registros extraidos: 4775.
 - L23: ## Validação
 - L26: - Testes dedicados: horizontes 1/5/15/30, contabilidade de fechamentos, igualdade wins+losses, consistência de motivos, limite de duração, determinismo, dados antigos/insuficientes e falha conservadora.
 
-## [docs/history/MVP-1.3.4-VERIFICATION.md](../docs/history/MVP-1.3.4-VERIFICATION.md)
+## [docs/history/MVP-1.3.3-VERIFICATION.md](../docs/history/MVP-1.3.3-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.4 — Validação pública isolada de 48 horas
-- L6: - Coleta de 2.880 candles fechados e cronologicamente contíguos por par: **34.560 candles** no total. São **10 folds** walk-forward para cada par, 120 holdouts no conjunto, de 240 minutos cada, com 360 minutos de treino anteriores. Treinos podem se sobrepor; períodos de teste não.
-- L8: - Critério de triagem para pesquisa: >=12 trades de teste, >=70% de folds positivos, retorno médio selecionado >0% e superior ao baseline, pior drawdown <=5%; mesmo se passasse, a decisão seria revisão manual apenas.
-- L25: ## Interpretação
+- L1: # RAC MVP 1.3.3 — Evidência de validação histórica pública
+- L6: - 12 símbolos, 999 candles fechados cada, **72 folds** com seleção pelo treino e testes cronológicos separados. Em todos os 72 folds foi selecionado um horizonte alternativo no treino e **nenhum holdout selecionado apresentou retorno positivo**.
+- L7: - As médias abaixo são médias dos retornos (%) das seis janelas de teste de cada símbolo com 100 USDT reiniciados; não representam uma conta de operações concatenadas, previsão ou saldo real.
+- L24: ## Decisão de pesquisa
 
 ## [docs/history/MVP-1.3.4.md](../docs/history/MVP-1.3.4.md)
 
@@ -4508,12 +5084,12 @@ Documentos: 445; registros extraidos: 4775.
 - L23: ## Qualidade e deploy
 - L25: - Testes de paginação pública de 3 páginas sem credenciais, sequência cronológica e rejeição de símbolos inválidos, dados atrasados, trades inexistentes e holdouts consecutivos.
 
-## [docs/history/MVP-1.3.5-VERIFICATION.md](../docs/history/MVP-1.3.5-VERIFICATION.md)
+## [docs/history/MVP-1.3.4-VERIFICATION.md](../docs/history/MVP-1.3.4-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.5 — Comprovação do acervo mensal público
-- L5: ## Integridade
-- L12: ## Regimes descritivos diários
-- L31: ## Situação operacional verificada depois da coleta
+- L1: # RAC MVP 1.3.4 — Validação pública isolada de 48 horas
+- L6: - Coleta de 2.880 candles fechados e cronologicamente contíguos por par: **34.560 candles** no total. São **10 folds** walk-forward para cada par, 120 holdouts no conjunto, de 240 minutos cada, com 360 minutos de treino anteriores. Treinos podem se sobrepor; períodos de teste não.
+- L8: - Critério de triagem para pesquisa: >=12 trades de teste, >=70% de folds positivos, retorno médio selecionado >0% e superior ao baseline, pior drawdown <=5%; mesmo se passasse, a decisão seria revisão manual apenas.
+- L25: ## Interpretação
 
 ## [docs/history/MVP-1.3.5.md](../docs/history/MVP-1.3.5.md)
 
@@ -4524,15 +5100,12 @@ Documentos: 445; registros extraidos: 4775.
 - L21: - Testes em `MonthlyArchiveResearchTests`: valida mês completo, 1440 candles/dia, microtimestamp, rejeição de lacunas, arquivo de outro mês e símbolo não suportado.
 - L22: - Build da solução sem avisos e suíte de testes `dotnet test RAC.slnx -c Release`.
 
-## [docs/history/MVP-1.3.6-VERIFICATION.md](../docs/history/MVP-1.3.6-VERIFICATION.md)
+## [docs/history/MVP-1.3.5-VERIFICATION.md](../docs/history/MVP-1.3.5-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.6 — Verificação do walk-forward mensal
-- L5: ## Amostra e segregação
-- L10: - **0 dias de teste positivos no conjunto de 372**, **0 agentes aprovados**. Todos foram classificados como `REJECTED_NO_EDGE`.
-- L13: ## Resultados por símbolo
-- L32: ## Regimes descritivos
-- L36: ## Evidência em disco
-- L41: ## Decisão
+- L1: # RAC MVP 1.3.5 — Comprovação do acervo mensal público
+- L5: ## Integridade
+- L12: ## Regimes descritivos diários
+- L31: ## Situação operacional verificada depois da coleta
 
 ## [docs/history/MVP-1.3.6.md](../docs/history/MVP-1.3.6.md)
 
@@ -4548,15 +5121,15 @@ Documentos: 445; registros extraidos: 4775.
 - L27: - Testes automatizados validam um mês completo fictício, regime descritivo, ausência de resultado inventado sem trades e rejeição de sequência com lacunas.
 - L29: - Release independente em `%LOCALAPPDATA%\RAC\staging\mvp-1.3.6\research`, sem necessidade de reiniciar o aplicativo operacional MVP 1.3.4.
 
-## [docs/history/MVP-1.3.7-VERIFICATION.md](../docs/history/MVP-1.3.7-VERIFICATION.md)
+## [docs/history/MVP-1.3.6-VERIFICATION.md](../docs/history/MVP-1.3.6-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.7 — Validação de três meses e estresse de custos
-- L5: ## Amostra
-- L7: - Três meses UTC completos consecutivos: **agosto (31 dias), setembro (30 dias) e outubro de 2026 (31 dias)**. São 92 dias por ativo, **1.104 janelas diárias de teste** para 12 agentes e **1.589.760 candles históricos** em total (92×1.440×12).
-- L8: - Cada dia: 720 candles para seleção e 720 candles seguintes para teste de operações completas com 100 USDT fictícios reiniciados por janela. 1/5/15/30 minutos; horizonte escolhido apenas no treino do dia. Holdouts distintos e sem usar os resultados de teste na seleção.
-- L13: ## Resultados consolidados
-- L32: ## Conclusão e limites
-- L35: - A amostra de três meses consecutivos não garante variação macroeconômica independente. Ainda faltam microestrutura de ordens, custos variáveis, latência e teste Testnet específico e autorizado.
+- L1: # RAC MVP 1.3.6 — Verificação do walk-forward mensal
+- L5: ## Amostra e segregação
+- L10: - **0 dias de teste positivos no conjunto de 372**, **0 agentes aprovados**. Todos foram classificados como `REJECTED_NO_EDGE`.
+- L13: ## Resultados por símbolo
+- L32: ## Regimes descritivos
+- L36: ## Evidência em disco
+- L41: ## Decisão
 
 ## [docs/history/MVP-1.3.7.md](../docs/history/MVP-1.3.7.md)
 
@@ -4570,11 +5143,15 @@ Documentos: 445; registros extraidos: 4775.
 - L27: ## Evidência
 - L29: - Testes do simulador com custo de 1x/2x, rejeição de fatores inválidos, recusa de três meses incompletos/não consecutivos e flags de segurança.
 
-## [docs/history/MVP-1.3.8-VERIFICATION.md](../docs/history/MVP-1.3.8-VERIFICATION.md)
+## [docs/history/MVP-1.3.7-VERIFICATION.md](../docs/history/MVP-1.3.7-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.8 — Evidência de filtros conservadores e NO_TRADE
-- L5: - Cada dia: primeiras 720 velas 1m **treino**, 720 velas 1m posteriores **teste**. A escolha de um dentre quatro gates (`BASELINE`, `TREND_STRENGTH`, `ATR_COST`, `TREND_AND_ATR`) com horizontes de 15/30m é feita **somente no treino**. Se não houver pelo menos três operações de treino encerradas com lucro líquido simulado estritamente positivo, `NO_TRADE` é escolhido (retorno e drawdown 0%). O teste pode ainda gerar perdas.
-- L27: ## Conclusão
+- L1: # RAC MVP 1.3.7 — Validação de três meses e estresse de custos
+- L5: ## Amostra
+- L7: - Três meses UTC completos consecutivos: **agosto (31 dias), setembro (30 dias) e outubro de 2026 (31 dias)**. São 92 dias por ativo, **1.104 janelas diárias de teste** para 12 agentes e **1.589.760 candles históricos** em total (92×1.440×12).
+- L8: - Cada dia: 720 candles para seleção e 720 candles seguintes para teste de operações completas com 100 USDT fictícios reiniciados por janela. 1/5/15/30 minutos; horizonte escolhido apenas no treino do dia. Holdouts distintos e sem usar os resultados de teste na seleção.
+- L13: ## Resultados consolidados
+- L32: ## Conclusão e limites
+- L35: - A amostra de três meses consecutivos não garante variação macroeconômica independente. Ainda faltam microestrutura de ordens, custos variáveis, latência e teste Testnet específico e autorizado.
 
 ## [docs/history/MVP-1.3.8.md](../docs/history/MVP-1.3.8.md)
 
@@ -4582,6 +5159,22 @@ Documentos: 445; registros extraidos: 4775.
 - L5: ## Entregue
 - L15: ## Restrições e interpretação
 - L19: - O conjunto de candidatos é menor que a busca irrestrita, porém comparar oito opções em cada treino aumenta o risco de sobreajuste; os testes posteriores são indispensáveis. Ainda faltam taxas por volume, slippage variável, liquidez e validação multirregime.
+
+## [docs/history/MVP-1.3.8-VERIFICATION.md](../docs/history/MVP-1.3.8-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.8 — Evidência de filtros conservadores e NO_TRADE
+- L5: - Cada dia: primeiras 720 velas 1m **treino**, 720 velas 1m posteriores **teste**. A escolha de um dentre quatro gates (`BASELINE`, `TREND_STRENGTH`, `ATR_COST`, `TREND_AND_ATR`) com horizontes de 15/30m é feita **somente no treino**. Se não houver pelo menos três operações de treino encerradas com lucro líquido simulado estritamente positivo, `NO_TRADE` é escolhido (retorno e drawdown 0%). O teste pode ainda gerar perdas.
+- L27: ## Conclusão
+
+## [docs/history/MVP-1.3.9.md](../docs/history/MVP-1.3.9.md)
+
+- L1: # RAC MVP 1.3.9 — Consolidação auditável de filtros NO_TRADE em três meses
+- L5: ## O que foi implementado
+- L8: - Lê unicamente os relatórios SHADOW `entry-quality-no-trade.json` previamente gerados em três meses UTC consecutivos concluídos, sem acesso à API do RAC, SQL, chaves de Binance, PAPER ou executores de ordens.
+- L14: ## Segurança e limites
+- L19: - Ainda dependemos de uma estratégia com rentabilidade positiva genuína em dados fora da amostra, auditoria de custos variáveis e testes de segurança por separado antes de discutir ativação operacional.
+- L21: ## Validação
+- L23: - Foram acrescentados 3 testes automatizados para consistência dos meses, modo de recusa de relatórios incompletos, resultados NO_TRADE iguais a zero e ausência permanente de promoção.
 
 ## [docs/history/MVP-1.3.9-VERIFICATION.md](../docs/history/MVP-1.3.9-VERIFICATION.md)
 
@@ -4594,15 +5187,11 @@ Documentos: 445; registros extraidos: 4775.
 - L22: - **157/157 testes automatizados aprovados**. Estudo offline; nenhuma execução de PAPER/SQL ou envio de ordens Binance.
 - L23: - Esta análise depende de custos estimados, candidatos de entrada predefinidos e capital fictício reiniciado diariamente; não é garantia de lucro nem substituto de homologação e gestão de risco.
 
-## [docs/history/MVP-1.3.9.md](../docs/history/MVP-1.3.9.md)
+## [docs/history/MVP-1.4.0.md](../docs/history/MVP-1.4.0.md)
 
-- L1: # RAC MVP 1.3.9 — Consolidação auditável de filtros NO_TRADE em três meses
-- L5: ## O que foi implementado
-- L8: - Lê unicamente os relatórios SHADOW `entry-quality-no-trade.json` previamente gerados em três meses UTC consecutivos concluídos, sem acesso à API do RAC, SQL, chaves de Binance, PAPER ou executores de ordens.
-- L14: ## Segurança e limites
-- L19: - Ainda dependemos de uma estratégia com rentabilidade positiva genuína em dados fora da amostra, auditoria de custos variáveis e testes de segurança por separado antes de discutir ativação operacional.
-- L21: ## Validação
-- L23: - Foram acrescentados 3 testes automatizados para consistência dos meses, modo de recusa de relatórios incompletos, resultados NO_TRADE iguais a zero e ausência permanente de promoção.
+- L1: # RAC MVP 1.4.0 — Sensibilidade de filtros de entrada a custos duplicados
+- L3: ## Escopo
+- L11: ## Segurança
 
 ## [docs/history/MVP-1.4.0-VERIFICATION.md](../docs/history/MVP-1.4.0-VERIFICATION.md)
 
@@ -4611,21 +5200,6 @@ Documentos: 445; registros extraidos: 4775.
 - L12: ## Resultado consolidado observado
 - L22: - O estudo 2x seleciona os gates independentemente sob custos dobrados: portanto a diferença entre 1x e 2x não é uma comparação das mesmas operações. A seleção pode favorecer NO_TRADE em vez de aceitar mais custos.
 - L24: ## Segurança
-
-## [docs/history/MVP-1.4.0.md](../docs/history/MVP-1.4.0.md)
-
-- L1: # RAC MVP 1.4.0 — Sensibilidade de filtros de entrada a custos duplicados
-- L3: ## Escopo
-- L11: ## Segurança
-
-## [docs/history/MVP-1.4.1-VERIFICATION.md](../docs/history/MVP-1.4.1-VERIFICATION.md)
-
-- L1: # RAC MVP 1.4.1 — Verificação da aritmética de execução SHADOW
-- L5: ## Auditoria implementada
-- L8: - Teste de round-trip ao mesmo preço: custos fixos estimados produzem prejuízo, e custos 2× produzem prejuízo maior. Taxas de referência: 0,1% por lado, slippage 0,05% por lado, meio spread 0,01% por lado; cenário 2× dobra todas essas parcelas.
-- L13: ## Suíte e reexecução
-- L15: - **162/162 testes automatizados aprovados**, incluindo os novos testes de custos, caixa, stops e candles inválidos. Build Release da solução.
-- L20: ## Avaliação
 
 ## [docs/history/MVP-1.4.1.md](../docs/history/MVP-1.4.1.md)
 
@@ -4636,6 +5210,22 @@ Documentos: 445; registros extraidos: 4775.
 - L18: ## Limitações ainda abertas
 - L22: - Esses testes **não demonstram retorno líquido positivo** e não autorizam promoção automática ao PAPER, Testnet ou operações reais.
 
+## [docs/history/MVP-1.4.1-VERIFICATION.md](../docs/history/MVP-1.4.1-VERIFICATION.md)
+
+- L1: # RAC MVP 1.4.1 — Verificação da aritmética de execução SHADOW
+- L5: ## Auditoria implementada
+- L8: - Teste de round-trip ao mesmo preço: custos fixos estimados produzem prejuízo, e custos 2× produzem prejuízo maior. Taxas de referência: 0,1% por lado, slippage 0,05% por lado, meio spread 0,01% por lado; cenário 2× dobra todas essas parcelas.
+- L13: ## Suíte e reexecução
+- L15: - **162/162 testes automatizados aprovados**, incluindo os novos testes de custos, caixa, stops e candles inválidos. Build Release da solução.
+- L20: ## Avaliação
+
+## [docs/history/MVP-1.4.2.md](../docs/history/MVP-1.4.2.md)
+
+- L1: # RAC MVP 1.4.2 — Auditoria hipotética de custos variáveis e capacidade
+- L5: ## Implementação
+- L14: ## Limitações
+- L18: ## Segurança
+
 ## [docs/history/MVP-1.4.2-VERIFICATION.md](../docs/history/MVP-1.4.2-VERIFICATION.md)
 
 - L1: # RAC MVP 1.4.2 — Verificação da auditoria de liquidez e custo
@@ -4644,12 +5234,12 @@ Documentos: 445; registros extraidos: 4775.
 - L15: - **166/166 testes .NET em Release aprovados**, incluindo cenários de zero volume, preenchimento parcial, conservação de valores solicitado/preenchido/não preenchido, maiores custos sob estresse, maior penalidade em candle volátil, parâmetros inválidos e flags de segurança.
 - L18: ## Interpretação
 
-## [docs/history/MVP-1.4.2.md](../docs/history/MVP-1.4.2.md)
+## [docs/history/MVP-1.4.3.md](../docs/history/MVP-1.4.3.md)
 
-- L1: # RAC MVP 1.4.2 — Auditoria hipotética de custos variáveis e capacidade
+- L1: # RAC MVP 1.4.3 — Backtest SHADOW com restrição hipotética de liquidez
 - L5: ## Implementação
-- L14: ## Limitações
-- L18: ## Segurança
+- L11: - Novo modo opt-in `liquidityStressResearch=true` na pesquisa mensal com treino diário de 720 minutos e teste seguinte de 720 minutos, mantendo regras de NO_TRADE e apenas promoção à revisão científica se cumpridos os critérios estabelecidos. O padrão anterior é preservado.
+- L15: ## Limitações e segurança
 
 ## [docs/history/MVP-1.4.3-VERIFICATION.md](../docs/history/MVP-1.4.3-VERIFICATION.md)
 
@@ -4660,12 +5250,13 @@ Documentos: 445; registros extraidos: 4775.
 - L13: ## Ressalvas
 - L17: - Quando o resultado é 0% porque NO_TRADE foi escolhido, isso representa ausência de negociação, **não lucro**. Nenhuma estratégia é aprovada para operações reais.
 
-## [docs/history/MVP-1.4.3.md](../docs/history/MVP-1.4.3.md)
+## [docs/history/MVP-1.4.4.md](../docs/history/MVP-1.4.4.md)
 
-- L1: # RAC MVP 1.4.3 — Backtest SHADOW com restrição hipotética de liquidez
+- L1: # RAC MVP 1.4.4 — Auditoria SHADOW de capacidade de saída parcial
 - L5: ## Implementação
-- L11: - Novo modo opt-in `liquidityStressResearch=true` na pesquisa mensal com treino diário de 720 minutos e teste seguinte de 720 minutos, mantendo regras de NO_TRADE e apenas promoção à revisão científica se cumpridos os critérios estabelecidos. O padrão anterior é preservado.
-- L15: ## Limitações e segurança
+- L11: - Se ainda houver quantidade residual ao término do horizonte, o status é `UNRESOLVED_EXIT`. A conclusão integral é `FULLY_SIMULATED_EXIT`, que significa apenas que **o modelo** encontrou capacidade suficiente.
+- L14: ## Limites e próximos passos
+- L18: - Um cenário `FULLY_SIMULATED_EXIT` não comprova liquidação verdadeira; `UNRESOLVED_EXIT` significa incapacidade dentro das regras hipotéticas deste teste, não uma afirmação de que a Binance teria recusado a venda.
 
 ## [docs/history/MVP-1.4.4-VERIFICATION.md](../docs/history/MVP-1.4.4-VERIFICATION.md)
 
@@ -4677,13 +5268,11 @@ Documentos: 445; registros extraidos: 4775.
 - L17: - A ferramenta existe apenas no modo de pesquisa offline e não envia ordens, não opera no PAPER, não altera SQL ou os limites de risco. O relatório descreve **capacidade simulada**: não foi feita homologação de ordem na Binance.
 - L19: ## Conclusão
 
-## [docs/history/MVP-1.4.4.md](../docs/history/MVP-1.4.4.md)
+## [docs/history/MVP-1.4.5.md](../docs/history/MVP-1.4.5.md)
 
-- L1: # RAC MVP 1.4.4 — Auditoria SHADOW de capacidade de saída parcial
+- L1: # RAC MVP 1.4.5 — Gate SHADOW de capacidade de saída nos holdouts
 - L5: ## Implementação
-- L11: - Se ainda houver quantidade residual ao término do horizonte, o status é `UNRESOLVED_EXIT`. A conclusão integral é `FULLY_SIMULATED_EXIT`, que significa apenas que **o modelo** encontrou capacidade suficiente.
-- L14: ## Limites e próximos passos
-- L18: - Um cenário `FULLY_SIMULATED_EXIT` não comprova liquidação verdadeira; `UNRESOLVED_EXIT` significa incapacidade dentro das regras hipotéticas deste teste, não uma afirmação de que a Binance teria recusado a venda.
+- L14: ## Limitações
 
 ## [docs/history/MVP-1.4.5-VERIFICATION.md](../docs/history/MVP-1.4.5-VERIFICATION.md)
 
@@ -4695,11 +5284,11 @@ Documentos: 445; registros extraidos: 4775.
 - L17: - **178/178 testes automatizados .NET 10 em Release**, incluindo recusa de inventário sem volume, saída coberta sem autorização de ordens, falta de futuro observável, contagens de saída divergentes e preservação do comportamento anterior com auditoria desligada.
 - L21: ## Limitações
 
-## [docs/history/MVP-1.4.5.md](../docs/history/MVP-1.4.5.md)
+## [docs/history/MVP-1.4.6.md](../docs/history/MVP-1.4.6.md)
 
-- L1: # RAC MVP 1.4.5 — Gate SHADOW de capacidade de saída nos holdouts
+- L1: # RAC MVP 1.4.6 — Painel auditável de pesquisa SHADOW dos 12 agentes
 - L5: ## Implementação
-- L14: ## Limitações
+- L15: ## Segurança
 
 ## [docs/history/MVP-1.4.6-VERIFICATION.md](../docs/history/MVP-1.4.6-VERIFICATION.md)
 
@@ -4714,11 +5303,11 @@ Documentos: 445; registros extraidos: 4775.
 - L27: - **181/181 testes automatizados aprovados** (`dotnet test RAC.slnx -c Release`).
 - L32: - Consulta **sem autenticação** a `/api/research/shadow-dashboard`: **HTTP 401**, comprovando proteção de acesso. Não foram usadas nem expostas credenciais de login durante o teste.
 
-## [docs/history/MVP-1.4.6.md](../docs/history/MVP-1.4.6.md)
+## [docs/history/MVP-1.4.7.md](../docs/history/MVP-1.4.7.md)
 
-- L1: # RAC MVP 1.4.6 — Painel auditável de pesquisa SHADOW dos 12 agentes
-- L5: ## Implementação
-- L15: ## Segurança
+- L1: # RAC MVP 1.4.7 — Gráficos comparativos de risco SHADOW
+- L5: ## Implementado
+- L14: ## Segurança e limites
 
 ## [docs/history/MVP-1.4.7-VERIFICATION.md](../docs/history/MVP-1.4.7-VERIFICATION.md)
 
@@ -4729,11 +5318,13 @@ Documentos: 445; registros extraidos: 4775.
 - L14: ## Evidência exibida
 - L18: ## Limitação
 
-## [docs/history/MVP-1.4.7.md](../docs/history/MVP-1.4.7.md)
+## [docs/history/MVP-1.4.8.md](../docs/history/MVP-1.4.8.md)
 
-- L1: # RAC MVP 1.4.7 — Gráficos comparativos de risco SHADOW
-- L5: ## Implementado
-- L14: ## Segurança e limites
+- L1: # RAC MVP 1.4.8 — Histórico SHADOW de agosto a outubro de 2026
+- L5: ## Escopo
+- L8: - Execução manual do modo de pesquisa offline `--exit-constrained-backtest 2026-08` e `--exit-constrained-backtest 2026-09`, utilizando o mesmo modelo SHADOW de outubro, treino diário de 720 candles e teste cronologicamente posterior de 720 candles. Cada mês seleciona parâmetros apenas em treinamento; os resultados dos meses posteriores não são usados para escolher o gate de um mês anterior.
+- L14: ## Reproduzir a pesquisa
+- L26: ## Limitações
 
 ## [docs/history/MVP-1.4.8-VERIFICATION.md](../docs/history/MVP-1.4.8-VERIFICATION.md)
 
@@ -4744,25 +5335,6 @@ Documentos: 445; registros extraidos: 4775.
 - L20: ## Implantação
 - L25: ## Implantação concluída no computador 080001325ADPLAN
 - L27: - **184/184 testes .NET Release aprovados**; `node --check` sem erros.
-
-## [docs/history/MVP-1.4.8.md](../docs/history/MVP-1.4.8.md)
-
-- L1: # RAC MVP 1.4.8 — Histórico SHADOW de agosto a outubro de 2026
-- L5: ## Escopo
-- L8: - Execução manual do modo de pesquisa offline `--exit-constrained-backtest 2026-08` e `--exit-constrained-backtest 2026-09`, utilizando o mesmo modelo SHADOW de outubro, treino diário de 720 candles e teste cronologicamente posterior de 720 candles. Cada mês seleciona parâmetros apenas em treinamento; os resultados dos meses posteriores não são usados para escolher o gate de um mês anterior.
-- L14: ## Reproduzir a pesquisa
-- L26: ## Limitações
-
-## [docs/history/MVP-1.4.9-VERIFICATION.md](../docs/history/MVP-1.4.9-VERIFICATION.md)
-
-- L1: # RAC MVP 1.4.9 — Verificação do teste exploratório de sinais
-- L5: ## Evidência de pesquisa local
-- L11: - ADAUSDT foi o único com **uma média mensal positiva** e não foi aprovado: outras duas médias negativas e saídas incompletas. Nenhum p-valor Bonferroni passou o filtro de significância.
-- L14: ## Qualidade
-- L16: - Testes de binomial exata unilateral, correção Bonferroni, três meses positivos insuficientes, saídas incompletas bloqueantes, casos NO_TRADES e relatório faltante.
-- L19: ## Observação essencial
-- L23: ## Implantação final em 23/11/2026
-- L25: - **194/194 testes automatizados aprovados**, zero falhas; `node --check` aprovado.
 
 ## [docs/history/MVP-1.4.9.md](../docs/history/MVP-1.4.9.md)
 
@@ -4775,15 +5347,16 @@ Documentos: 445; registros extraidos: 4775.
 - L20: ## Limitações metodológicas
 - L26: ## Segurança
 
-## [docs/history/MVP-1.5.0-VERIFICATION.md](../docs/history/MVP-1.5.0-VERIFICATION.md)
+## [docs/history/MVP-1.4.9-VERIFICATION.md](../docs/history/MVP-1.4.9-VERIFICATION.md)
 
-- L1: # RAC MVP 1.5.0 — Validação longitudinal SHADOW e instalação local
-- L5: ## Resultado consolidado
-- L21: ## Segurança e qualidade
-- L24: - Testes da solução .NET Release, verificação sintática do JS e deploy das publicações separadas para API/Web/CLI.
-- L28: ## Limitações
-- L32: ## Implantação final — 23/11/2026
-- L34: - **197/197 testes automatizados .NET Release aprovados**; `node --check` também passou.
+- L1: # RAC MVP 1.4.9 — Verificação do teste exploratório de sinais
+- L5: ## Evidência de pesquisa local
+- L11: - ADAUSDT foi o único com **uma média mensal positiva** e não foi aprovado: outras duas médias negativas e saídas incompletas. Nenhum p-valor Bonferroni passou o filtro de significância.
+- L14: ## Qualidade
+- L16: - Testes de binomial exata unilateral, correção Bonferroni, três meses positivos insuficientes, saídas incompletas bloqueantes, casos NO_TRADES e relatório faltante.
+- L19: ## Observação essencial
+- L23: ## Implantação final em 23/11/2026
+- L25: - **194/194 testes automatizados aprovados**, zero falhas; `node --check` aprovado.
 
 ## [docs/history/MVP-1.5.0.md](../docs/history/MVP-1.5.0.md)
 
@@ -4795,16 +5368,15 @@ Documentos: 445; registros extraidos: 4775.
 - L15: ## Limitações explícitas
 - L19: - O teste de sinais e a correção para 12 agentes são apenas diagnósticos exploratórios; o universo de experimentos e suas dependências pode ser maior. Não deve ser interpretado como teste inferencial definitivo.
 
-## [docs/history/MVP-1.5.1-VERIFICATION.md](../docs/history/MVP-1.5.1-VERIFICATION.md)
+## [docs/history/MVP-1.5.0-VERIFICATION.md](../docs/history/MVP-1.5.0-VERIFICATION.md)
 
-- L1: # RAC MVP 1.5.1 — Validação de decisões congeladas
-- L5: ## Evidências de pesquisa
-- L12: ## Qualidade e segurança
-- L14: - Testes cobrem seleção majoritária, empate conservador em NO_TRADE, recusa de enum e horizonte inválidos, entrada vazia e ausência de relatórios sem converter falta de evidência em retorno zero.
-- L15: - `dotnet test RAC.slnx -c Release --nologo --verbosity quiet`: **201/201 testes aprovados**, zero falhas. `node --check` da interface aprovado.
-- L18: ## Interpretação
-- L22: ## Implantação final — 23/11/2026
-- L24: - **201/201 testes automatizados .NET Release aprovados**, zero falhas; `node --check` aprovado.
+- L1: # RAC MVP 1.5.0 — Validação longitudinal SHADOW e instalação local
+- L5: ## Resultado consolidado
+- L21: ## Segurança e qualidade
+- L24: - Testes da solução .NET Release, verificação sintática do JS e deploy das publicações separadas para API/Web/CLI.
+- L28: ## Limitações
+- L32: ## Implantação final — 23/11/2026
+- L34: - **197/197 testes automatizados .NET Release aprovados**; `node --check` também passou.
 
 ## [docs/history/MVP-1.5.1.md](../docs/history/MVP-1.5.1.md)
 
@@ -4822,14 +5394,6 @@ Documentos: 445; registros extraidos: 4775.
 - L17: - Testes .NET Release: 240/240 aprovados, zero falhas.
 - L24: ## Limitações
 
-## [docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md)
-
-- L1: # RAC MVP 1.5.11 — implantação local verificada
-- L5: ## Backup e preservação
-- L8: - `BACKUP DATABASE WITH CHECKSUM` e `RESTORE VERIFYONLY WITH CHECKSUM`: aprovados.
-- L12: ## Publicação e testes
-- L21: ## Estado final
-
 ## [docs/history/MVP-1.5.11.md](../docs/history/MVP-1.5.11.md)
 
 - L1: # RAC MVP 1.5.11 — API e dashboard para propostas de risco
@@ -4839,14 +5403,13 @@ Documentos: 445; registros extraidos: 4775.
 - L20: - Build completo Release: zero erros e avisos; verificação JavaScript `node --check` aprovada.
 - L25: ## Segurança e limitações
 
-## [docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md)
+## [docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md)
 
-- L1: # RAC MVP 1.5.12 — verificação de implantação controlada
-- L5: ## Backup e proteção de dados
-- L14: ## Ativação
-- L18: - A segunda tentativa, com bind IPv4 explícito `http://127.0.0.1:5080` e `http://127.0.0.1:5081`, foi bem-sucedida: API PID 25168, Web PID 15640 durante os testes.
-- L26: ## Resultado final
-- L31: - Mudança local em `src/RAC.Web/wwwroot/styles.css` e arquivos `docs/superpowers/` de outras tarefas foram preservados sem commit.
+- L1: # RAC MVP 1.5.11 — implantação local verificada
+- L5: ## Backup e preservação
+- L8: - `BACKUP DATABASE WITH CHECKSUM` e `RESTORE VERIFYONLY WITH CHECKSUM`: aprovados.
+- L12: ## Publicação e testes
+- L21: ## Estado final
 
 ## [docs/history/MVP-1.5.12.md](../docs/history/MVP-1.5.12.md)
 
@@ -4864,6 +5427,15 @@ Documentos: 445; registros extraidos: 4775.
 - L27: - A integridade por SHA-256 não é assinatura digital contra administradores do banco com permissão de edição: exige trilha de auditoria externa/append-only para garantia independente.
 - L28: - Indisponibilidade transitória específica de banco e limites de concorrência mais amplos exigem testes de carga adicionais; não configurar retry cego de transações que possam duplicar revisão.
 - L29: - O mecanismo continua **documental**, nenhuma estratégia foi aprovada para execução e `ProductionRiskGate.RealTradingImplementedAndAuthorized` permanece falso.
+
+## [docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.12 — verificação de implantação controlada
+- L5: ## Backup e proteção de dados
+- L14: ## Ativação
+- L18: - A segunda tentativa, com bind IPv4 explícito `http://127.0.0.1:5080` e `http://127.0.0.1:5081`, foi bem-sucedida: API PID 25168, Web PID 15640 durante os testes.
+- L26: ## Resultado final
+- L31: - Mudança local em `src/RAC.Web/wwwroot/styles.css` e arquivos `docs/superpowers/` de outras tarefas foram preservados sem commit.
 
 ## [docs/history/MVP-1.5.13.md](../docs/history/MVP-1.5.13.md)
 
@@ -4937,16 +5509,6 @@ Documentos: 445; registros extraidos: 4775.
 - L38: 3. Validar execução da tarefa no Agendador e renovar a configuração após 365 dias. Para operação sem usuário conectado, planejar serviço dedicado com identidade e acesso ao SQL apropriados, após homologação.
 - L39: 4. Homologar login, navegação visual do mapa e acesso autenticado ao painel de segurança no navegador real.
 
-## [docs/history/MVP-1.5.17-map-motion.md](../docs/history/MVP-1.5.17-map-motion.md)
-
-- L1: # RAC — Mapa de agentes com movimentos e diálogos visuais (MVP 1.5.17)
-- L3: ## Objetivo
-- L7: ## Funcionalidades visuais
-- L16: ## Limitações técnicas
-- L23: ## Validação e proteção
-- L25: - Testes JavaScript unitários de roteamento dos 12 agentes, destino por estado PAPER, solicitações de liderança e integridade dos três arquivos WebP.
-- L26: - Verificação `node --check` nos módulos de frontend, testes .NET existentes e build Release sem modificar serviços.
-
 ## [docs/history/MVP-1.5.17.md](../docs/history/MVP-1.5.17.md)
 
 - L1: # RAC MVP 1.5.17 — Homologação do dossiê de revisão de risco PAPER
@@ -4966,6 +5528,16 @@ Documentos: 445; registros extraidos: 4775.
 - L39: 3. Somente com **autorização humana explícita e separada**, projetar e homologar eventual workflow de liberação com justificativa, auditoria e controles de acesso. **Este MVP não libera a trava.**
 - L40: 4. Teste de navegação com usuário autenticado no navegador operacional continua pendente; o fluxo de autenticação foi homologado por HTTP em banco descartável.
 
+## [docs/history/MVP-1.5.17-map-motion.md](../docs/history/MVP-1.5.17-map-motion.md)
+
+- L1: # RAC — Mapa de agentes com movimentos e diálogos visuais (MVP 1.5.17)
+- L3: ## Objetivo
+- L7: ## Funcionalidades visuais
+- L16: ## Limitações técnicas
+- L23: ## Validação e proteção
+- L25: - Testes JavaScript unitários de roteamento dos 12 agentes, destino por estado PAPER, solicitações de liderança e integridade dos três arquivos WebP.
+- L26: - Verificação `node --check` nos módulos de frontend, testes .NET existentes e build Release sem modificar serviços.
+
 ## [docs/history/MVP-1.5.18-AGENT-MOTION.md](../docs/history/MVP-1.5.18-AGENT-MOTION.md)
 
 - L1: # RAC — Mapa de agentes com movimentos e diálogos visuais (MVP 1.5.18)
@@ -4975,6 +5547,17 @@ Documentos: 445; registros extraidos: 4775.
 - L23: ## Validação e proteção
 - L25: - Testes JavaScript unitários de roteamento dos 12 agentes, destino por estado PAPER, solicitações de liderança e integridade dos três arquivos WebP.
 - L26: - Verificação `node --check` nos módulos de frontend, testes .NET existentes e build Release sem modificar serviços.
+
+## [docs/history/MVP-1.5.1-VERIFICATION.md](../docs/history/MVP-1.5.1-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.1 — Validação de decisões congeladas
+- L5: ## Evidências de pesquisa
+- L12: ## Qualidade e segurança
+- L14: - Testes cobrem seleção majoritária, empate conservador em NO_TRADE, recusa de enum e horizonte inválidos, entrada vazia e ausência de relatórios sem converter falta de evidência em retorno zero.
+- L15: - `dotnet test RAC.slnx -c Release --nologo --verbosity quiet`: **201/201 testes aprovados**, zero falhas. `node --check` da interface aprovado.
+- L18: ## Interpretação
+- L22: ## Implantação final — 23/11/2026
+- L24: - **201/201 testes automatizados .NET Release aprovados**, zero falhas; `node --check` aprovado.
 
 ## [docs/history/MVP-1.5.2.md](../docs/history/MVP-1.5.2.md)
 
@@ -5032,15 +5615,6 @@ Documentos: 445; registros extraidos: 4775.
 - L18: - Testes sintéticos cobrem mês de perda sob estratégia ativa, sensibilidade de custos e rejeição por evidência incompleta.
 - L20: ## Limites e segurança
 
-## [docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md)
-
-- L1: # RAC MVP 1.5.8 — implantação local validada
-- L5: ## Preservação
-- L8: - `BACKUP DATABASE ... WITH CHECKSUM` e `RESTORE VERIFYONLY ... WITH CHECKSUM` concluídos com sucesso.
-- L12: ## Implantação
-- L20: ## Estado final
-- L27: ## Observação
-
 ## [docs/history/MVP-1.5.8.md](../docs/history/MVP-1.5.8.md)
 
 - L1: # RAC MVP 1.5.8 — Painel de robustez SHADOW
@@ -5050,6 +5624,15 @@ Documentos: 445; registros extraidos: 4775.
 - L18: - `node --check src/RAC.Web/wwwroot/app.js`: aprovado.
 - L19: - Publicações Release independentes geradas em `%LOCALAPPDATA%\RAC\staging\mvp-1.5.8\api` e `...\web`; arquivos verificados.
 - L21: ## Implantação e limitações
+
+## [docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.8 — implantação local validada
+- L5: ## Preservação
+- L8: - `BACKUP DATABASE ... WITH CHECKSUM` e `RESTORE VERIFYONLY ... WITH CHECKSUM` concluídos com sucesso.
+- L12: ## Implantação
+- L20: ## Estado final
+- L27: ## Observação
 
 ## [docs/history/MVP-1.5.9.md](../docs/history/MVP-1.5.9.md)
 
@@ -5120,13 +5703,13 @@ Documentos: 445; registros extraidos: 4775.
 
 - L1: # MVP 1.6.1 - Avaliacao de rentabilidade
 
-## [docs/MVP-1.6.2-PESQUISA.md](../docs/MVP-1.6.2-PESQUISA.md)
-
-- L1: # MVP 1.6.2 - Pesquisa ampliada
-
 ## [docs/MVP-1.6.2.10-PROTOCOLO.md](../docs/MVP-1.6.2.10-PROTOCOLO.md)
 
 - L1: # MVP 1.6.2.10 - Protocolo prospectivo de pesquisa
+
+## [docs/MVP-1.6.2-PESQUISA.md](../docs/MVP-1.6.2-PESQUISA.md)
+
+- L1: # MVP 1.6.2 - Pesquisa ampliada
 
 ## [docs/MVP-1.6.3.14.2.2-REBECA.md](../docs/MVP-1.6.3.14.2.2-REBECA.md)
 
