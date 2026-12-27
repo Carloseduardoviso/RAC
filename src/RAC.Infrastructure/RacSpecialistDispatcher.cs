@@ -18,6 +18,8 @@ public sealed class RacSpecialistDispatcher(IDbContextFactory<RacDbContext> fact
             if(await db.AgentTasks.AnyAsync(x=>x.Id==task.Id ||
                 (x.Specialist==task.Specialist && (x.Status=="Pending" || x.Status=="Running")),ct))
                 continue;
+            if(!await RacOrganizationTaskAdmission.AllowsNewAsync(db,task.Leader,task.Specialist,ct))
+                continue;
             db.AgentTasks.Add(new RacAgentTaskRecord
             {
                 Id=task.Id,Leader=task.Leader,Specialist=task.Specialist,

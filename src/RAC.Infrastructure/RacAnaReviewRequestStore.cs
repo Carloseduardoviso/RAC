@@ -30,6 +30,12 @@ public sealed class RacAnaReviewRequestStore(IDbContextFactory<RacDbContext> fac
         for(int attempt=0;;attempt++)
         {
             await using var db=await factory.CreateDbContextAsync(ct);
+            await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+            // Serialize identical bundles before reading their tasks/messages;
+            // the same lock also preserves concurrent replay idempotence.
+            var bundleId=requests.Single(x=>x.Recipient=="lucas").Id.ToString("N");
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"DECLARE @r int, @resource nvarchar(255)=CONCAT('RAC_ANA_REQUEST:', {bundleId}); EXEC @r=sp_getapplock @Resource=@resource,@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=10000; IF @r<0 THROW 51001,'Review request lock unavailable',1;",ct);
             var ids=requests.Select(x=>x.Id).ToArray();
             var existing=await db.AgentMessages.AsNoTracking().Where(x=>ids.Contains(x.Id)).ToListAsync(ct);
             foreach(var row in existing)
@@ -42,7 +48,8 @@ public sealed class RacAnaReviewRequestStore(IDbContextFactory<RacDbContext> fac
             var lucas=requests.Single(x=>x.Recipient=="lucas");
             var task=await db.AgentTasks.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==lucas.Id,ct);
             if(task is not null && (task.Leader!="ana" || task.Specialist!="lucas" || task.Description!="EXCHANGE_HEALTH")) throw new InvalidOperationException("Lucas task identity collision.");
-            if(task is null) db.AgentTasks.Add(new RAC.Domain.RacAgentTaskRecord {Id=lucas.Id,Leader="ana",Specialist="lucas",Description="EXCHANGE_HEALTH",Status="Pending",UpdatedUtc=now.ToUniversalTime()});
+            var newTasks=new List<RAC.Domain.RacAgentTaskRecord>();
+            if(task is null) newTasks.Add(new RAC.Domain.RacAgentTaskRecord {Id=lucas.Id,Leader="ana",Specialist="lucas",Description="EXCHANGE_HEALTH",Status="Pending",UpdatedUtc=now.ToUniversalTime()});
             var financial=RacCarlosReviewTasks.Create(requests.Single(x=>x.Recipient=="carlos").Id,now);
             var financialIds=financial.Select(x=>x.Id).ToArray();
             var stored=await db.AgentTasks.AsNoTracking().Where(x=>financialIds.Contains(x.Id)).ToListAsync(ct);
@@ -50,11 +57,17 @@ public sealed class RacAnaReviewRequestStore(IDbContextFactory<RacDbContext> fac
             {
                 var row=stored.SingleOrDefault(x=>x.Id==planned.Id);
                 if(row is not null && (row.Leader!=planned.Leader || row.Specialist!=planned.Specialist || row.Description!=planned.Description)) throw new InvalidOperationException("Financial task identity collision.");
-                if(row is null) db.AgentTasks.Add(new RAC.Domain.RacAgentTaskRecord {Id=planned.Id,Leader=planned.Leader,Specialist=planned.Specialist,Description=planned.Description,Status=planned.Status.ToString(),UpdatedUtc=planned.UpdatedUtc});
+                if(row is null) newTasks.Add(new RAC.Domain.RacAgentTaskRecord {Id=planned.Id,Leader=planned.Leader,Specialist=planned.Specialist,Description=planned.Description,Status=planned.Status.ToString(),UpdatedUtc=planned.UpdatedUtc});
             }
             if(missing.Length==0 && task is not null && stored.Count==financial.Count) return 0;
+            // One bundle, no partial new task/message insertion. A replay
+            // containing only existing tasks does not need new admission.
+            foreach(var candidate in newTasks)
+                if(!await RacOrganizationTaskAdmission.AllowsNewAsync(db,candidate.Leader,candidate.Specialist,ct))
+                    return 0;
+            db.AgentTasks.AddRange(newTasks);
             db.AgentMessages.AddRange(missing);
-            try { await db.SaveChangesAsync(ct); return missing.Length; }
+            try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return missing.Length; }
             catch(DbUpdateException ex) when(attempt<3 && ex.InnerException is Microsoft.Data.SqlClient.SqlException sql && sql.Number is 2601 or 2627) { }
         }
     }

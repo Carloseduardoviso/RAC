@@ -33,8 +33,13 @@ public sealed class RacOrganizationDrainReader(IDbContextFactory<RacDbContext> f
             throw new InvalidOperationException("A serializable organization drain transaction is required.");
         var member=await db.OrganizationMembers.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==memberId,ct);
         if(member is null||member.Id!=memberId)throw new InvalidOperationException("Unknown organization member.");
+        // Count anything not provably terminal as outstanding, including
+        // malformed status casing/padding and terminal rows with a lease.
+        // Status is nvarchar; DATALENGTH disambiguates SQL padded equality.
         var tasks=await db.AgentTasks.AsNoTracking().CountAsync(x=>(x.Leader==memberId||x.Specialist==memberId)&&
-            (x.Status=="Pending"||x.Status=="Running"),ct);
+            (!((EF.Functions.Collate(x.Status,"Latin1_General_100_BIN2")=="Completed"&&EF.Functions.DataLength(x.Status)==18)||
+               (EF.Functions.Collate(x.Status,"Latin1_General_100_BIN2")=="Failed"&&EF.Functions.DataLength(x.Status)==12))||
+             x.LeaseId!=null||x.LeaseUntilUtc!=null),ct);
         var direct=await db.OrganizationMembers.AsNoTracking().CountAsync(x=>x.ReportsTo==memberId,ct);
         int? open=null;
         if(member.Role=="PAPER_TRADING")

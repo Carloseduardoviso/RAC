@@ -21,8 +21,12 @@ public sealed class RacAgentTaskStore(IDbContextFactory<RacDbContext> factory)
         var r=new RacAgentTaskRecord { Id=t.Id,Leader=t.Leader,Specialist=t.Specialist,Description=t.Description };
         Apply(r,t);
         await using var db=await factory.CreateDbContextAsync(ct);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        if(!await RacOrganizationTaskAdmission.AllowsNewAsync(db,leader,specialist,ct))
+            throw new InvalidOperationException("Organization member cannot admit new tasks.");
         db.AgentTasks.Add(r);
         await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         return t;
     }
 
@@ -114,7 +118,12 @@ public sealed class RacAgentTaskStore(IDbContextFactory<RacDbContext> factory)
                 var description="QUANTITATIVE_RESEARCH:"+id.ToString("N");
                 var linked=await db.AgentTasks.SingleOrDefaultAsync(x=>x.Id==linkedId,ct);
                 if(linked is null)
-                    db.AgentTasks.Add(new RacAgentTaskRecord {Id=linkedId,Leader="rebeca",Specialist="gabriel",Description=description,Status="Pending",UpdatedUtc=now});
+                {
+                    // The current task and report still complete when the
+                    // downstream member is draining; do not enqueue NEW work.
+                    if(await RacOrganizationTaskAdmission.AllowsNewAsync(db,"rebeca","gabriel",ct))
+                        db.AgentTasks.Add(new RacAgentTaskRecord {Id=linkedId,Leader="rebeca",Specialist="gabriel",Description=description,Status="Pending",UpdatedUtc=now});
+                }
                 else if(linked.Leader!="rebeca" || linked.Specialist!="gabriel" || linked.Description!=description)
                     throw new InvalidOperationException("Conflicting linked research task.");
             }
