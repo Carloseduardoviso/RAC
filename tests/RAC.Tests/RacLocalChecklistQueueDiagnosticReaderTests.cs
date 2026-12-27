@@ -1,3 +1,14 @@
+using System.Net;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using RAC.Api.Security;
 using System.Data.Common;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -80,9 +91,11 @@ public sealed class RacLocalChecklistQueueDiagnosticReaderTests
         public RacUser Other {get;}=User("fixture-other");
         public Guid Session {get;}=Guid.NewGuid();
         public Guid OtherSession {get;}=Guid.NewGuid();
-        public DateTimeOffset Expiry=>Observation.AddHours(1);
-        public Fixture()
+        private readonly DateTimeOffset expiry;
+        public DateTimeOffset Expiry=>expiry;
+        public Fixture(DateTimeOffset? observation=null)
         {
+            Time.Now=observation??Observation;expiry=Time.Now.AddHours(1);
             var builder=new SqlConnectionStringBuilder
             {
                 DataSource=@"(localdb)\MSSQLLocalDB",InitialCatalog=database,
@@ -92,6 +105,7 @@ public sealed class RacLocalChecklistQueueDiagnosticReaderTests
                 .UseSqlServer(builder.ConnectionString).AddInterceptors(Audit).Options;
         }
         public RacDbContext Context()=>new(options);
+        public IDbContextFactory<RacDbContext> DbFactory=>new Factory(options);
         public RacLocalChecklistQueueDiagnosticReader Reader=>new(new Factory(options),Time);
         private void RequireConnection(RacDbContext context)
         {
@@ -315,5 +329,121 @@ public sealed class RacLocalChecklistQueueDiagnosticReaderTests
         if(!OperatingSystem.IsWindows())return;
         await using var f=new Fixture();await f.SeedAsync(queueSchema:false);
         await Assert.ThrowsAsync<SqlException>(()=>f.Reader.ReadAsync(Principal(f.Owner,f.Session),()=>true,default));
+    }
+
+    private const string DiagnosticFlag="Specialists:AnaAdvisory:LocalChecklist:QueueDiagnostic:Enabled";
+    private const string SqlFlag="Specialists:AnaAdvisory:LocalChecklist:QueueDiagnostic:SqlReaderEnabled";
+    private const string DiagnosticPath="/api/admin/local-checklist-queue/status";
+
+    [Theory]
+    [InlineData(null,null,false)]
+    [InlineData("true",null,false)]
+    [InlineData("false","true",false)]
+    [InlineData("true","false",false)]
+    [InlineData("true","TRUE",false)]
+    [InlineData("TRUE","true",false)]
+    [InlineData("true","true",true)]
+    public void SqlReaderRegistrationIsExplicitAndDoesNotResolveDatabase(string? endpoint,string? sql,bool expected)
+    {
+        var configuration=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>
+            {[DiagnosticFlag]=endpoint,[SqlFlag]=sql}).Build();
+        var services=new ServiceCollection();
+        var factory=new CountingFactory();
+        services.AddSingleton<IDbContextFactory<RacDbContext>>(factory);
+        services.AddRacLocalChecklistQueueDiagnostic(configuration);
+        Assert.Equal(expected,services.Any(x=>x.ServiceType==typeof(IRacLocalChecklistQueueDiagnostic)));
+        using var provider=services.BuildServiceProvider(new ServiceProviderOptions{ValidateOnBuild=true,ValidateScopes=true});
+        using var scope=provider.CreateScope();
+        if(expected)Assert.IsType<RacLocalChecklistQueueDiagnosticReader>(scope.ServiceProvider.GetRequiredService<IRacLocalChecklistQueueDiagnostic>());
+        else Assert.Null(scope.ServiceProvider.GetService<IRacLocalChecklistQueueDiagnostic>());
+        Assert.Equal(0,factory.Calls);
+        configuration[SqlFlag]="true";configuration[DiagnosticFlag]="true";
+        if(!expected)Assert.Null(scope.ServiceProvider.GetService<IRacLocalChecklistQueueDiagnostic>());
+    }
+
+    [Fact]
+    public async Task ComposedSqlReaderEndpointUsesRealCookieSessionAndNeverWrites()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        var now=DateTimeOffset.UtcNow;
+        await using var f=new Fixture(now);await f.SeedAsync();
+        await using(var db=f.Context())
+        {
+            db.Set<RacLocalChecklistJobRecord>().AddRange(Row(1),Row(2,RacTaskStatus.Running,now.AddMinutes(-1)),
+                Row(3,RacTaskStatus.Running,now.AddMinutes(5)),Row(4,RacTaskStatus.Completed));
+            await db.SaveChangesAsync();
+        }
+        var versions=await f.VersionsAsync();
+        var builder=WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Configuration[DiagnosticFlag]="true";
+        builder.Configuration[SqlFlag]="true";
+        builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        builder.Services.AddSingleton<IDbContextFactory<RacDbContext>>(f.DbFactory);
+        builder.Services.AddRacAuthentication(true);
+        builder.Services.AddRacLocalChecklistQueueDiagnostic(builder.Configuration);
+        await using var app=builder.Build();
+        app.UseRacSecurity();app.MapRacLocalChecklistQueueDiagnostic();
+        await app.StartAsync();
+        using var client=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false}){BaseAddress=new Uri(app.Urls.Single())};
+        var ticket=new AuthenticationTicket(Principal(f.Owner,f.Session),
+            new AuthenticationProperties{ExpiresUtc=now.AddMinutes(5)},RacAuthentication.Scheme);
+        var cookie="RAC.Session="+app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(RacAuthentication.Scheme).TicketDataFormat.Protect(ticket);
+        async Task<JsonElement> Call(HttpStatusCode expected,bool includeCookie=true,bool csrf=true)
+        {
+            using var request=new HttpRequestMessage(HttpMethod.Get,DiagnosticPath);
+            if(includeCookie)request.Headers.Add("Cookie",cookie);
+            if(csrf)request.Headers.Add(RacAuthentication.CsrfHeader,"1");
+            using var response=await client.SendAsync(request);
+            Assert.Equal(expected,response.StatusCode);Assert.True(response.Headers.CacheControl?.NoStore);
+            var body=await response.Content.ReadAsStringAsync();
+            if(expected!=HttpStatusCode.OK){Assert.True(string.IsNullOrWhiteSpace(body));return default;}
+            using var doc=JsonDocument.Parse(body);
+            Assert.DoesNotContain(f.Owner.UserName,body,StringComparison.Ordinal);
+            Assert.DoesNotContain(f.Session.ToString("D"),body,StringComparison.Ordinal);
+            Assert.DoesNotContain(Request,body,StringComparison.Ordinal);
+            return doc.RootElement.Clone();
+        }
+        try
+        {
+            f.Audit.Reset();
+            await Call(HttpStatusCode.Unauthorized,includeCookie:false);
+            await Call(HttpStatusCode.Forbidden,csrf:false);
+            Assert.Empty(f.Audit.QueueQueries);
+            f.Audit.Reset();
+            var result=await Call(HttpStatusCode.OK);
+            Assert.Equal(1,result.GetProperty("pending").GetInt32());
+            Assert.Equal(2,result.GetProperty("running").GetInt32());
+            Assert.Equal(1,result.GetProperty("expiredRunning").GetInt32());
+            Assert.Equal(97,result.GetProperty("remaining").GetInt32());
+            Assert.Equal("GLOBAL_ACTIVE_METADATA",result.GetProperty("scope").GetString());
+            foreach(var name in new[]{"dispatchAuthorized","executionAuthorized","tradingAuthorized"})Assert.False(result.GetProperty(name).GetBoolean());
+            Assert.Equal(10,result.EnumerateObject().Count());
+            Assert.Single(f.Audit.QueueQueries);
+            Assert.True(f.Audit.Queries.Count(q=>q.Contains("[UserSessions]",StringComparison.Ordinal))>=3);
+            Assert.Empty(f.Audit.OtherCommands);
+            Assert.Equal(versions.OrderBy(x=>x.Key),(await f.VersionsAsync()).OrderBy(x=>x.Key));
+            f.Audit.Reset();
+            f.Audit.OnQueueRead=()=>builder.Configuration[SqlFlag]="false";
+            await Call(HttpStatusCode.ServiceUnavailable);
+            Assert.Single(f.Audit.QueueQueries);
+            Assert.Empty(f.Audit.OtherCommands);
+            builder.Configuration[SqlFlag]="true";
+            f.Audit.Reset();
+            await Call(HttpStatusCode.ServiceUnavailable);
+            Assert.Empty(f.Audit.QueueQueries);
+            f.Audit.Capture=false;
+            await using(var db=f.Context())
+            {
+                db.UserSessions.Remove(await db.UserSessions.SingleAsync(x=>x.Id==f.Session));
+                await db.SaveChangesAsync();
+            }
+            f.Audit.Reset();
+            await Call(HttpStatusCode.Unauthorized);
+            Assert.Empty(f.Audit.QueueQueries);
+            Assert.Empty(f.Audit.OtherCommands);
+            Assert.Equal(versions.OrderBy(x=>x.Key),(await f.VersionsAsync()).OrderBy(x=>x.Key));
+        }
+        finally{await app.StopAsync();}
     }
 }

@@ -9,11 +9,12 @@ using RAC.Infrastructure;
 namespace RAC.Api.Security;
 
 /// <summary>Blocked-by-default, aggregate-only local checklist queue diagnostic.
-/// No queue reader is registered here; no worker, model, dispatch or persistence access.</summary>
+/// The concrete read-only reader requires both exact startup opt-ins; no worker, model or dispatch.</summary>
 public static class RacLocalChecklistQueueDiagnosticEndpoints
 {
     private const string Path="/api/admin/local-checklist-queue/status";
     private const string Flag="Specialists:AnaAdvisory:LocalChecklist:QueueDiagnostic:Enabled";
+    private const string SqlReaderFlag="Specialists:AnaAdvisory:LocalChecklist:QueueDiagnostic:SqlReaderEnabled";
     private const int Capacity=RacLocalChecklistQueue.MaxActiveJobs;
     private static readonly TimeSpan MaxAge=TimeSpan.FromSeconds(60);
     private static readonly TimeSpan ReadBudget=TimeSpan.FromSeconds(10);
@@ -23,14 +24,18 @@ public static class RacLocalChecklistQueueDiagnosticEndpoints
     {
         private readonly IConfiguration configuration;
         private readonly IChangeToken startupToken;
+        private readonly bool sqlReaderBound;
         private int revoked;
-        internal Gate(IConfiguration configuration)
+        internal Gate(IConfiguration configuration,bool sqlReaderBound)
         {
             this.configuration=configuration;
+            this.sqlReaderBound=sqlReaderBound;
             startupToken=configuration.GetReloadToken();
             if(!Enabled())revoked=1;
         }
-        private bool Enabled()=>string.Equals(configuration[Flag],"true",StringComparison.OrdinalIgnoreCase);
+        private bool Enabled()=>sqlReaderBound
+            ? SqlReaderRequested(configuration)
+            : string.Equals(configuration[Flag],"true",StringComparison.OrdinalIgnoreCase);
         internal bool Matches()
         {
             if(Volatile.Read(ref revoked)!=0)return false;
@@ -41,11 +46,17 @@ public static class RacLocalChecklistQueueDiagnosticEndpoints
 
     public static IServiceCollection AddRacLocalChecklistQueueDiagnostic(this IServiceCollection services,IConfiguration configuration)
     {
-        // The gate is the only registration. A concrete reader requires independent
-        // ACL/session/custody approval and is deliberately absent.
-        services.AddSingleton(new Gate(configuration));
+        // Registration is a startup-only explicit opt-in. The runtime defaults
+        // remain unchanged. Grants, identity and operational approval are separate.
+        var bindSqlReader=SqlReaderRequested(configuration);
+        services.AddSingleton(new Gate(configuration,bindSqlReader));
+        if(bindSqlReader)
+            services.AddScoped<IRacLocalChecklistQueueDiagnostic,RacLocalChecklistQueueDiagnosticReader>();
         return services;
     }
+    private static bool SqlReaderRequested(IConfiguration configuration)=>
+        configuration[Flag]=="true"&&configuration[SqlReaderFlag]=="true";
+
     public static void MapRacLocalChecklistQueueDiagnostic(this IEndpointRouteBuilder endpoints)=>
         endpoints.MapGet(Path,ReadAsync).WithMetadata(new BoundaryMetadata()).RequireAuthorization("RacWalletOwner");
     internal static void UseRacLocalChecklistQueueDiagnosticBoundary(this IApplicationBuilder app)
@@ -105,8 +116,8 @@ public static class RacLocalChecklistQueueDiagnosticEndpoints
            context.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody==true)return Results.BadRequest();
         if(!gate.Matches())return Unavailable();
 
-        // Intentional absence of a production reader. Resolve only after authorization
-        // and permit, so disabled calls cannot instantiate even a diagnostic service.
+        // Resolve only after authorization and permit. No binding exists by default;
+        // an enabled route alone cannot instantiate a concrete SQL reader.
         var reader=context.RequestServices.GetService<IRacLocalChecklistQueueDiagnostic>();
         if(reader is null||!gate.Matches())return Unavailable();
         using var budget=CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
