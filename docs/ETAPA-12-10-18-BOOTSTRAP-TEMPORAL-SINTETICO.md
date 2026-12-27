@@ -1,0 +1,23 @@
+# 12.10 / 12.18 - Bootstrap temporal sintetico delimitado
+
+Base Git 7e611ca46168aee06291d52bb21890dc8fbdc925. O inventario tecnico anterior registra o modelo de cenarios deterministas, mas sem bootstrap temporal, sensibilidade e risco de ruina. Este incremento puro nao modifica RacFinancialGoalPlanning, RacCapitalReinvestmentPlanning, carteiras, regras de risco ou seus consumidores.
+
+## Metodo e limites
+
+- RacCapitalTemporalBootstrap usa um indice normalizado 100, sem moeda, valores patrimoniais, aportes reais, identidade ou sugestao de estrategia. Escopo exclusivamente declarado sintetico; a fonte nao e autenticada.
+- Serie mensal ordenada, consecutiva, de 12 a 120 pontos. Mes fechado e liberado em UTC no cutoff; meses faltantes/duplicados/desordenados, timestamps antecipados/futuros/offset nao canonico, retorno fora de [-1,+1] e escopo nao sintetico recusados. Nenhuma ordenacao ou imputacao silenciosa.
+- 128 a 2048 trajetorias, horizonte 1 a 60 meses, comprimento de bloco 2 a 12. Moving-block bootstrap com inicio dentro da amostra e blocos consecutivos sem circularidade; ultima parte truncada no horizonte. Dependencia temporal dentro de cada bloco, nao garantia de preservacao entre blocos. Rejeicao limitada a 32 draws por sorteio, sem fallback enviesado. Seed de 32 bits + contador de 64 bits little-endian, SHA-256 V1; rejeicao de modulo para escolha uniforme de inicio. Nao usa RNG ambiente.
+- As duas simulacoes compartilham identica sequencia de indices. Custo sintetico multiplicativo apos retorno (0 a 10%); stress custo >= base e haircut de retorno entre 0 e 100 pontos percentuais, limitado a perda total para nao criar saldo negativo. Piso exclusivamente indice (0,100), contado uma vez por caminho ao cruzar ou tocar o limite. Max drawdown calculado contra o pico do proprio caminho. Percentis finais P05/P50/P95 por nearest-rank, contagens inteiras de caminhos e comparacao de finais pareados. Sao distribuicoes empiricas do ensaio, nao probabilidades prospectivas/calibradas.
+- Digest versionado de declaracao (parametros, datas, retornos, seed e escopo; numeros canonizados) e SHA256 de todos os indices sorteados (row-major, int32 little-endian) para replay. Sem persistencia, API/DI, banco, credenciais, rede, fonte de mercado, politica real, execucao ou operacao financeira. Flags de trading, transferencia, aumento de risco, retorno garantido, probabilidade prospectiva e origem autenticada todas false.
+
+## Evidencia TDD / revisao tecnica
+
+- RED: guard CPU 5/3/2%, memoria livre 9781568/9756524/9745176 KiB, zero ACTION, seis workers ociosos e estaveis, disco 156 GiB. Restore cache-only de oito projetos; build Release m:1 35,77s, exit 1 com exatamente 2 CS0246 (tipo ausente nas linhas 9/17 do teste), zero avisos.
+- GREEN: guard CPU 9/7/7%, RAM 9288752/9289128/9289184 KiB, zero ACTION nas tres amostras, seis workers estaveis/ociosos, 156 GiB disco. Build cache-only/no-restore Release m:1 42,87s, exit 0, zero erros e 5 avisos preexistentes de testes nao alterados.
+- GREEN: 25/25 testes puros aprovados, zero falhas/ignorados, exit 0, 3,9185s de processo: seis novos + 19 regressivos dos projetores de metas, reinvestimento/risco, contexto macro e stress de liquidez. Sem SQL/HTTP, e sem regressao integral da solucao nesta janela.
+- Fixture perda -50% seguida de +100%: todos os 128 caminhos terminam em indice 100, mas todos cruzam piso 60 e drawdown maximo 50%; assim nao confunde cruzamento com perda final. Fixture retorno 0, stress 10% de haircut e 10% de custo, 3 meses: base termina em 100 e stress em 53,1441 (128/128 cruzamentos no stress contra zero na base); perda total permanece zero. Pares compartilham os draws. Mudancas de seed/bloco alteram trace; custo/dados alteram declaracao sem redesenhar indices. Hash de traco verificado independentemente para bloco completo (0..11, seguido de 0..1). Validados limites e recusa de amostra temporal incorreta/nao sintetica.
+- Revisao: todas as entradas numericamente limitadas, iteracoes e alocacoes delimitadas, sem dependencias novas, sem efeitos no pipeline operacional. O digest comprova repeticao da declaracao, nao veracidade/custodia. Nenhum resultado substitui validacao genuina.
+
+## Pendencias
+
+12.10 e 12.18 continuam parciais: dados point-in-time com origem/custodia comprovadas, selecao/validacao de comprimento de bloco, sensibilidade abrangente e comparacao com baselines independentes, regime/dependencia de mercado real, crises/gaps/correlacao/falhas/liquidez/custos e backtesting integrado nao homologados. Nenhum requisito integral, garantia de retorno ou previsao de risco de ruina real declarado. Rotina nao conectada ao runtime.
