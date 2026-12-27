@@ -37,5 +37,30 @@ dl>div{min-width:0;background:#111e2d;border-radius:8px;padding:12px;overflow-wr
 <div><dt>Limites declarados</dt><dd id="thresholds"></dd></div>
 <div><dt>Estado</dt><dd id="status"></dd></div>
 </dl><p>O identificador comprova correspondência de conteúdo, não autoria, aprovação independente ou capacidade efetiva. Apenas contagens e identificador são exibidos, sem identidades, nomes, descrições ou dados privados.</p>
-<p class="warning">Disponibilidade não verificada. Registro, treinamento, certificação, ativação e negociação não autorizados.</p></section></main>
-<script src="/university-leadership-receipt.js" defer></script></body></html>
+<p class="warning">Disponibilidade não verificada. Registro, treinamento, certificação, ativação e negociação não autorizados.</p></section>
+<section id="proposalPanel" class="panel" hidden>
+<h2>Capturar proposta consultiva de liderança</h2>
+<p>Informe o SHA-256 do recibo de demanda e os mesmos limites declarados. A API revalida a demanda, o departamento e a hierarquia atuais. Não use este documento como autorização de contratação, registro, execução, ativação ou negociação.</p>
+<div class="controls">
+<div><label for="proposalId">Identificador virtual da proposta (virtual-)</label><input id="proposalId" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="proposalName">Nome proposto (virtual)</label><input id="proposalName" maxlength="100" autocomplete="off" disabled></div>
+<div><label for="proposalRole">Papel configurado (LEAD_)</label><input id="proposalRole" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="proposalDepartment">Identificador do departamento</label><input id="proposalDepartment" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="proposalSupervisor">Identificador do supervisor atual</label><input id="proposalSupervisor" maxlength="80" autocomplete="off" spellcheck="false" disabled></div>
+<div><label for="proposalDirect">Máximo declarado de subordinados</label><input id="proposalDirect" inputmode="numeric" maxlength="4" autocomplete="off" disabled></div>
+<div><label for="proposalOutstanding">Máximo declarado de tarefas abertas</label><input id="proposalOutstanding" inputmode="numeric" maxlength="4" autocomplete="off" disabled></div>
+<div><label for="proposalDemand">SHA-256 da demanda (64 caracteres)</label><input id="proposalDemand" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
+</div>
+<label class="confirm" for="proposalAck"><input id="proposalAck" type="checkbox" disabled>Confirmo a captura explícita deste documento consultivo, sem autorização de execução.</label>
+<button id="proposalCapture" type="button" disabled>Capturar recibo da proposta</button>
+<p id="proposalNotice" role="status" aria-live="polite">Verificando sessão...</p>
+<div id="proposalResult" hidden><h3>Recibo consultivo confirmado</h3><dl>
+<div><dt>Identificador proposto</dt><dd id="proposalResultId"></dd></div>
+<div><dt>SHA-256 da proposta</dt><dd id="proposalDigest"></dd></div>
+<div><dt>SHA-256 da demanda vinculada</dt><dd id="proposalResultDemand"></dd></div>
+<div><dt>Registro documental</dt><dd id="proposalCreated"></dd></div>
+<div><dt>Estado</dt><dd id="proposalState"></dd></div>
+</dl><p class="warning">Evidência independente não verificada. Registro de agente, execução, ativação e negociação não autorizados.</p></div>
+<p class="warning">Se houver falha após o envio, o servidor pode ter registrado o documento. Não há reenvio automático.</p>
+</section></main>
+<script src="/university-leadership-receipt.js" defer></script><script src="/university-leadership-proposal.js" defer></script></body></html>

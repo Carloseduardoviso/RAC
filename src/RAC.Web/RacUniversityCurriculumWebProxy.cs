@@ -78,6 +78,12 @@ internal static partial class RacUniversityCurriculumWebProxy
         app.MapGet(PracticePath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Practice));
         app.MapGet(FormationPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Formation));
         app.MapPost(LeadershipReceiptPath,ForwardLeadershipCaptureAsync);
+        app.MapPost(LeadershipProposalPath,ForwardLeadershipProposalCaptureAsync);
+        app.MapMethods(LeadershipProposalPath,["HEAD","GET","PUT","DELETE","PATCH","OPTIONS"],(HttpContext context)=>
+        {
+            context.Response.Headers.CacheControl="no-store";
+            return Results.NotFound();
+        });
         app.MapPost(PracticeDeclarationPath,ForwardPracticeDeclarationAsync);
         app.MapGet(SyntheticLabPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.SyntheticLab));
         app.MapGet(SyntheticLabCatalogPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.SyntheticLabCatalog));
