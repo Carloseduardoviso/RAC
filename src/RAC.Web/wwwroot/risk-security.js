@@ -27,11 +27,13 @@ function setRunbook(state, title, steps) {
     list.appendChild(item);
   }
 }
+const manualNotice = 'Evid\u00eancia insuficiente: revis\u00e3o manual necess\u00e1ria.';
 function manualRunbook() {
   setRunbook('MANUAL_REVIEW', 'Evidência insuficiente: revisão manual necessária.',
     ['Preserve os bloqueios existentes; consulte o responsável e confira as evidências do diagnóstico.', noAuthority]);
 }
-function showRunbook(report) {
+function validatedRunbook(report) {
+  if (!report || typeof report !== 'object' || Array.isArray(report)) return null;
   const observed = typeof report.observedUtc === 'string' &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$/.test(report.observedUtc)
       ? Date.parse(report.observedUtc) : NaN;
@@ -41,15 +43,13 @@ function showRunbook(report) {
       !['paperRunning','paperRiskLocked','testnetEnabled'].every(k => typeof report[k] === 'boolean') ||
       !Number.isSafeInteger(report.pendingReviews) || report.pendingReviews < 0 ||
       !Array.isArray(report.incidents) || report.incidents.length > runbooks.size) {
-    manualRunbook();
-    return;
+    return null;
   }
   const seen = new Set();
   for (const item of report.incidents) {
     if (!item || typeof item.code !== 'string' || seen.has(item.code) ||
         !runbooks.has(item.code) || runbooks.get(item.code)[0] !== item.severity) {
-      manualRunbook();
-      return;
+      return null;
     }
     seen.add(item.code);
   }
@@ -59,9 +59,11 @@ function showRunbook(report) {
       report.paperRiskLocked !== seen.has('PAPER_RISK_LOCK') ||
       report.testnetEnabled !== seen.has('TESTNET_UNEXPECTEDLY_ENABLED') ||
       (report.pendingReviews > 0) !== seen.has('POLICY_REVIEWS_PENDING')) {
-    manualRunbook();
-    return;
+    return null;
   }
+  return {seen, expected};
+}
+function showRunbook({seen, expected}) {
   if (seen.size === 0) {
     setRunbook('NO_INCIDENT_OBSERVED', 'Nenhuma ocorrência detectada nesta consulta.',
       ['Ausência de ocorrência não comprova recuperação, estabilidade ou segurança de todos os serviços.', noAuthority]);
@@ -82,24 +84,28 @@ function showRunbook(report) {
 function clear() {
   for (const name of ['status','paper','risk','testnet','pending','incidents'])
     el(name).textContent = '—';
+  el('status').className = '';
   el('alerts').replaceChildren();
   manualRunbook();
 }
 async function refresh() {
   el('refresh').disabled = true;
   clear();
+  el('notice').textContent = 'Consultando diagn\u00f3stico...';
   try {
     const response = await fetch('/api/risk/safety-monitoring',
       {credentials:'same-origin',cache:'no-store'});
-    if (response.status === 401) throw new Error('Sessão necessária. Faça login no RAC.');
-    if (response.status === 403) throw new Error('Perfil sem permissão de revisão de risco.');
-    if (!response.ok) throw new Error('Diagnóstico indisponível. Consulte os logs do serviço.');
+    if (response.status === 401) { el('notice').textContent = 'Sessão necessária. Faça login no RAC.'; return; }
+    if (response.status === 403) { el('notice').textContent = 'Perfil sem permissão de revisão de risco.'; return; }
+    if (!response.ok) { el('notice').textContent = 'Diagnóstico indisponível. Consulte os logs do serviço.'; return; }
     const report = await response.json();
-    if (report.mode !== 'READ_ONLY_SAFETY_DIAGNOSTICS' ||
-        report.realOrdersEnabled !== false ||
-        !['OK','ATTENTION','CRITICAL'].includes(report.status) ||
-        !Array.isArray(report.incidents))
-      throw new Error('Resposta incompatível: informações de risco não confiáveis.');
+    const checked = validatedRunbook(report);
+    // Reject the entire report before publishing even a single indicator.
+    // A malformed or stale payload is not evidence of an OK status or no incidents.
+    if (!checked) {
+      el('notice').textContent = manualNotice;
+      return;
+    }
     el('status').textContent = report.status;
     el('status').className = report.status === 'CRITICAL' ? 'critical' :
       report.status === 'ATTENTION' ? 'warning' : 'ok';
@@ -123,13 +129,13 @@ async function refresh() {
       td.colSpan = 3; td.textContent = 'Sem incidentes detectados na consulta.';
       tr.appendChild(td); el('alerts').appendChild(tr);
     }
-    showRunbook(report);
+    showRunbook(checked);
     el('notice').textContent = 'Diagnóstico consultado em ' +
       new Date(report.observedUtc).toLocaleString('pt-BR') +
       '. Consulta somente leitura. Operações reais continuam bloqueadas.';
-  } catch (error) {
+  } catch {
     clear();
-    el('notice').textContent = error.message;
+    el('notice').textContent = manualNotice;
   } finally { el('refresh').disabled = false; }
 }
 el('refresh').addEventListener('click', refresh);

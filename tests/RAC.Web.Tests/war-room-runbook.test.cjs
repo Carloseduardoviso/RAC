@@ -120,3 +120,55 @@ test('failed refresh removes old positive/critical runbooks and keeps same read-
   assert.equal(f.requests.length,4);
   assert.ok(f.requests.every(x=>x.url==='/api/risk/safety-monitoring' && (x.options.method??'GET')==='GET'));
 });
+
+const rejectedReports = [
+  ['stale time', () => base({observedUtc:new Date(Date.now()-6*60*1000).toISOString()})],
+  ['future time', () => base({observedUtc:new Date(Date.now()+60*1000).toISOString()})],
+  ['unknown incident', () => base({status:'CRITICAL',incidents:[known('UNKNOWN','CRITICAL')]})],
+  ['duplicate incident', () => base({status:'CRITICAL',paperRiskLocked:true,incidents:[known('PAPER_RISK_LOCK','CRITICAL'),known('PAPER_RISK_LOCK','CRITICAL')]})],
+  ['wrong severity', () => base({status:'OK',incidents:[known('PAPER_RISK_LOCK','INFO')]})],
+  ['hidden risk lock', () => base({status:'OK',paperRiskLocked:true})],
+  ['hidden Testnet', () => base({testnetEnabled:true})],
+  ['hidden review', () => base({pendingReviews:1})],
+  ['nonboolean PAPER flag', () => base({paperRunning:'true'})],
+  ['invalid review count', () => base({pendingReviews:-1})],
+  ['inconsistent status', () => base({status:'OK',incidents:[known('MONITOR_SAMPLE_STALE','WARNING')]})],
+];
+
+function assertNoUnverifiedEvidence(f) {
+  assert.equal(f.state(),'MANUAL_REVIEW');
+  for (const name of ['status','paper','risk','testnet','pending','incidents'])
+    assert.equal(f.element(name).textContent,'\u2014',name+' must never display rejected evidence');
+  assert.equal(f.element('status').className,'','old severity color must be removed');
+  assert.equal(f.element('alerts').children.length,0,'rejected incidents and no-incidents claims must not render');
+  assert.doesNotMatch(f.runbook(),/private-clue|UNKNOWN|<script>/);
+  assert.doesNotMatch(f.element('notice').textContent,/Diagn.stico consultado|Opera..es reais continuam bloqueadas/);
+}
+
+for (const [label, rejected] of rejectedReports) {
+  test('War Room rejects '+label+' before rendering any indicators or alerts', async () => {
+    const f = await fixture(base({status:'CRITICAL',paperRiskLocked:true,
+      incidents:[known('PAPER_RISK_LOCK','CRITICAL')]}));
+    assert.equal(f.element('status').textContent,'CRITICAL');
+    assert.equal(f.element('status').className,'critical');
+    assert.equal(f.element('alerts').children.length,1);
+    await f.refresh(rejected());
+    assertNoUnverifiedEvidence(f);
+    assert.match(f.element('notice').textContent,/revis.o manual/i);
+    assert.equal(f.requests.length,2);
+  });
+}
+
+test('War Room removes previously accepted severity color on HTTP errors and malformed JSON shape', async () => {
+  const f = await fixture(base());
+  assert.equal(f.element('status').className,'ok');
+  await f.refresh({},503);
+  assertNoUnverifiedEvidence(f);
+  await f.refresh(base({status:'CRITICAL',paperRiskLocked:true,
+    incidents:[known('PAPER_RISK_LOCK','CRITICAL')]}));
+  assert.equal(f.element('status').className,'critical');
+  await f.refresh(null,200);
+  assertNoUnverifiedEvidence(f);
+  assert.match(f.element('notice').textContent,/revis.o manual/i);
+  assert.doesNotMatch(f.element('notice').textContent,/Cannot read|TypeError|null/);
+});

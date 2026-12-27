@@ -27,10 +27,10 @@ test('risk-security read-only page supports keyboard navigation and mobile layou
             }
             res.setHeader('Content-Type', 'application/json');
             return res.end(JSON.stringify({
-                mode: 'READ_ONLY_SAFETY_DIAGNOSTICS', realOrdersEnabled: false, status: 'ATTENTION',
-                paperRunning: false, paperRiskLocked: true, testnetEnabled: false, pendingReviews: 1,
-                incidents: [{code: 'SYNTHETIC', severity: 'ATTENTION', message}],
-                observedUtc: '2026-01-01T12:00:00Z'
+                mode: 'READ_ONLY_SAFETY_DIAGNOSTICS', realOrdersEnabled: false, status: 'CRITICAL',
+                paperRunning: false, paperRiskLocked: true, testnetEnabled: false, pendingReviews: 0, testnetOrders: 0,
+                incidents: [{code: 'PAPER_RISK_LOCK', severity: 'CRITICAL', message}],
+                observedUtc: new Date().toISOString()
             }));
         }
         const file = req.url === '/risk-security.html' ? 'risk-security.html' :
