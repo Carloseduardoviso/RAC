@@ -6,11 +6,26 @@ namespace RAC.Infrastructure;
 // Advisory snapshot only. Cost and demand evidence are supplied by caller.
 public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext> factory)
 {
+    internal sealed record ScopedPlan(RacOrganizationCapacityPolicy.Recommendation Recommendation,
+        IReadOnlyList<RacOrganizationDemand.Gap> Gaps);
+
     public async Task<RacOrganizationCapacityPolicy.Recommendation> EvaluateAsync(
-        RacOrganizationCapacityPolicy.Limits limits,
-        RacOrganizationCapacityPolicy.Snapshot evidence,
-        DateTimeOffset now, long requestedBudget, CancellationToken ct, bool requirePersistedBudget=false)
+        RacOrganizationCapacityPolicy.Limits limits,RacOrganizationCapacityPolicy.Snapshot evidence,
+        DateTimeOffset now,long requestedBudget,CancellationToken ct,bool requirePersistedBudget=false)
+        =>(await EvaluateCoreAsync(limits,evidence,now,requestedBudget,ct,requirePersistedBudget,null)).Recommendation;
+
+    internal Task<ScopedPlan> EvaluateScopedAsync(RacOrganizationCapacityPolicy.Limits limits,
+        RacOrganizationCapacityPolicy.Snapshot evidence,DateTimeOffset now,long requestedBudget,int capacityPerSpecialist,CancellationToken ct)
     {
+        if(capacityPerSpecialist<=0)throw new ArgumentOutOfRangeException(nameof(capacityPerSpecialist));
+        return EvaluateCoreAsync(limits,evidence,now,requestedBudget,ct,true,capacityPerSpecialist);
+    }
+
+    private async Task<ScopedPlan> EvaluateCoreAsync(RacOrganizationCapacityPolicy.Limits limits,
+        RacOrganizationCapacityPolicy.Snapshot evidence,DateTimeOffset now,long requestedBudget,CancellationToken ct,
+        bool requirePersistedBudget,int? capacityPerSpecialist)
+    {
+        IReadOnlyList<RacOrganizationDemand.Gap> eligible=[];
         ArgumentNullException.ThrowIfNull(evidence);
         if(evidence.UsedAndReservedUnits<0) throw new ArgumentException("Invalid declared compute usage.");
         await using var db = await factory.CreateDbContextAsync(ct);
@@ -20,7 +35,7 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
         {
             var approved=await db.OrganizationComputeBudgets.AsNoTracking().Where(x=>x.Id==1)
                 .Select(x=>(long?)x.ApprovedUnits).SingleOrDefaultAsync(ct);
-            if(approved is null) return new(0,"BUDGET_NOT_CONFIGURED",true,false);
+            if(approved is null) return new(new(0,"BUDGET_NOT_CONFIGURED",true,false),[]);
             limits=limits with { ApprovedUnits=Math.Min(limits.ApprovedUnits,approved.Value) };
             var lastProvisioning=await db.OrganizationLifecycle.AsNoTracking()
                 .Where(x=>x.Reason=="VIRTUAL_PROVISIONING_PROPOSAL")
@@ -31,7 +46,7 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
             // Caller inputs may tighten, never relax, the approved evaluation cadence.
             var temporal=await db.OrganizationEvaluationPolicies.AsNoTracking()
                 .SingleOrDefaultAsync(x=>x.Id==1,ct);
-            if(temporal is null) return new(0,"EVALUATION_POLICY_NOT_CONFIGURED",true,false);
+            if(temporal is null) return new(new(0,"EVALUATION_POLICY_NOT_CONFIGURED",true,false),[]);
             limits=limits with {
                 MinimumInterval=limits.MinimumInterval>TimeSpan.FromSeconds(temporal.IntervalSeconds)
                     ?limits.MinimumInterval:TimeSpan.FromSeconds(temporal.IntervalSeconds),
@@ -44,22 +59,24 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
             };
             if(limits.MinimumInterval>TimeSpan.FromDays(30) || limits.RequiredConsecutiveGaps>1000)
                 throw new ArgumentException("Unsupported evaluation window.");
-            // Only recent, sufficiently spaced observations count toward sustained demand.
-            var observations=await db.OrganizationDemandEvaluations.AsNoTracking()
-                .OrderByDescending(x=>x.RecordedUtc).Take(Math.Clamp(limits.RequiredConsecutiveGaps,2,1000)).ToListAsync(ct);
-            var consecutive=0;
-            DateTimeOffset? previous=null;
-            foreach(var observation in observations)
+            // Unscoped calls cannot claim scoped sustained evidence. The strict
+            // hiring consumer supplies the same capacity assumption used by
+            // the collector; eligible gaps are current AND sustained in this
+            // one serializable snapshot, not a later independent read.
+            // Preserve budget-increase and cooldown precedence: neither needs a
+            // current demand read. The existing policy still validates inputs.
+            if(capacityPerSpecialist is int capacity&&requestedBudget<=limits.ApprovedUnits&&
+                (!evidence.LastChange.HasValue||now-evidence.LastChange.Value>=limits.MinimumInterval))
             {
-                if(!observation.HasGap || observation.RecordedUtc>now ||
-                    (lastProvisioning.HasValue && observation.RecordedUtc<=lastProvisioning.Value)) break;
-                var elapsed=(previous ?? now)-observation.RecordedUtc;
-                if(elapsed>limits.MinimumInterval+limits.MinimumInterval ||
-                    (previous.HasValue && elapsed<limits.MinimumInterval)) break;
-                consecutive++;
-                previous=observation.RecordedUtc;
+                var scopes=await RacOrganizationSustainedDemand.ReadScopesAsync(db,capacity,temporal,now,
+                    lastProvisioning,limits.MinimumInterval,limits.RequiredConsecutiveGaps,ct);
+                if(scopes.Count>0)
+                {
+                    var current=await RacOrganizationDemandReader.ReadWithinTransactionAsync(db,capacity,ct);
+                    eligible=current.Where(x=>scopes.Contains((x.Role,x.Asset))).ToArray();
+                }
             }
-            evidence=evidence with { ConsecutiveGaps=consecutive };
+            evidence=evidence with {ConsecutiveGaps=eligible.Count>0?limits.RequiredConsecutiveGaps:0};
         }
         var amounts=await db.OrganizationComputeReservations.AsNoTracking().Select(x=>x.Units).ToListAsync(ct);
         var reserved=amounts.Sum(x=>(decimal)x);
@@ -69,8 +86,16 @@ public sealed class RacOrganizationCapacityReader(IDbContextFactory<RacDbContext
         // Unknown states consume capacity conservatively.
         var pending = states.Count(x => x == "PENDING_HOMOLOGATION");
         var active = states.Count - pending;
-        return RacOrganizationCapacityPolicy.Evaluate(limits,
+        var recommendation=RacOrganizationCapacityPolicy.Evaluate(limits,
             evidence with { ActiveAgents = active, PendingAgents = pending, UsedAndReservedUnits = Math.Max(evidence.UsedAndReservedUnits,(long)reserved) },
             now, requestedBudget);
+        if(requirePersistedBudget&&recommendation.CandidateCount>0)
+        {
+            var count=(int)Math.Min(recommendation.CandidateCount,eligible.Sum(x=>x.MissingAgents));
+            recommendation=recommendation with {CandidateCount=count,Reason=count==0?"NO_AVAILABLE_CAPACITY":recommendation.Reason};
+        }
+        ct.ThrowIfCancellationRequested();
+        await tx.CommitAsync(ct);
+        return new(recommendation,eligible);
     }
 }

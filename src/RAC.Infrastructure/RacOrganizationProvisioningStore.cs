@@ -3,7 +3,7 @@ using RAC.Application;
 using RAC.Domain;
 namespace RAC.Infrastructure;
 
-public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbContext> factory)
+public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbContext> factory,TimeProvider? clock=null)
 {
     public Task<bool> RegisterAsync(string id,string name,string role,CancellationToken ct,string? asset=null)
         => RegisterCoreAsync(id,name,role,ct,asset,null,null,null);
@@ -68,28 +68,17 @@ public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbCont
         if(!await db.OrganizationMembers.AnyAsync(x=>x.Id==proposal.ReportsTo && x.State=="REGISTERED",ct))
             throw new InvalidOperationException("Supervisor unavailable.");
 
-        var now=DateTimeOffset.UtcNow;
+        var now=(clock??TimeProvider.System).GetUtcNow();
         var lastProvisioning=await db.OrganizationLifecycle.AsNoTracking()
             .Where(x=>x.Reason=="VIRTUAL_PROVISIONING_PROPOSAL")
             .MaxAsync(x=>(DateTimeOffset?)x.RecordedUtc,ct);
         var interval=TimeSpan.FromSeconds(policy.IntervalSeconds);
         if(lastProvisioning.HasValue && now-lastProvisioning.Value<interval)
             throw new InvalidOperationException("Evaluation cooldown active.");
-        var observations=await db.OrganizationDemandEvaluations.AsNoTracking()
-            .OrderByDescending(x=>x.RecordedUtc).Take(policy.RequiredGaps).ToListAsync(ct);
-        if(observations.Count!=policy.RequiredGaps)
+        var sustained=await RacOrganizationSustainedDemand.ReadScopesAsync(db,capacityPerSpecialist,policy,now,
+            lastProvisioning,interval,policy.RequiredGaps,ct);
+        if(!sustained.Contains((proposal.Role,proposal.Asset)))
             throw new InvalidOperationException("Sustained demand not verified.");
-        DateTimeOffset? previous=null;
-        foreach(var observation in observations)
-        {
-            if(!observation.HasGap || observation.RecordedUtc>now ||
-                (lastProvisioning.HasValue && observation.RecordedUtc<=lastProvisioning.Value))
-                throw new InvalidOperationException("Sustained demand not verified.");
-            var elapsed=(previous??now)-observation.RecordedUtc;
-            if(elapsed>interval+interval || (previous.HasValue && elapsed<interval))
-                throw new InvalidOperationException("Sustained demand not verified.");
-            previous=observation.RecordedUtc;
-        }
         var gaps=await RacOrganizationDemandReader.ReadWithinTransactionAsync(db,capacityPerSpecialist,ct);
         if(!gaps.Any(x=>x.Role==proposal.Role && x.MissingAgents>0 &&
             string.Equals(x.Asset,proposal.Asset,StringComparison.Ordinal)))

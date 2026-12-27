@@ -79,6 +79,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<RacOrganizationEvaluationPolicyChange> OrganizationEvaluationPolicyChanges => Set<RacOrganizationEvaluationPolicyChange>();
     public DbSet<RacOrganizationEvaluationPolicy> OrganizationEvaluationPolicies => Set<RacOrganizationEvaluationPolicy>();
     public DbSet<RacOrganizationDemandEvaluation> OrganizationDemandEvaluations => Set<RacOrganizationDemandEvaluation>();
+    public DbSet<RacOrganizationDemandEvaluationEvidence> OrganizationDemandEvaluationEvidence => Set<RacOrganizationDemandEvaluationEvidence>();
     public DbSet<RacOrganizationLeadershipDemandEvidence> OrganizationLeadershipDemandEvidence => Set<RacOrganizationLeadershipDemandEvidence>();
     public DbSet<RacOrganizationLeadershipProposalEvidence> OrganizationLeadershipProposalEvidence => Set<RacOrganizationLeadershipProposalEvidence>();
     public DbSet<RacOrganizationComputeBudgetChange> OrganizationComputeBudgetChanges => Set<RacOrganizationComputeBudgetChange>();
@@ -318,6 +319,18 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
             e.ToTable("OrganizationDemandEvaluations");
             e.HasKey(x=>x.Id);
             e.HasIndex(x=>x.RecordedUtc).IsUnique();
+        });
+        model.Entity<RacOrganizationDemandEvaluationEvidence>(e=>{
+            e.ToTable("OrganizationDemandEvaluationEvidence",t=>{
+                t.HasTrigger("TR_OrganizationDemandEvaluationEvidence_AppendOnly");
+                t.HasCheckConstraint("CK_OrganizationDemandEvaluationEvidence_Valid",
+                    "[EvaluationId] <> '00000000-0000-0000-0000-000000000000' AND [CapacityPerSpecialist] > 0 AND [PolicyRecordedUtc] <= [RecordedUtc] AND DATALENGTH([GapsJson]) BETWEEN 4 AND 131072 AND DATALENGTH([EvidenceSha256]) = 64 AND [EvidenceSha256] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9A-F]%'");
+            });
+            e.HasKey(x=>x.EvaluationId);
+            e.Property(x=>x.EvaluationId).ValueGeneratedNever();
+            e.Property(x=>x.GapsJson).HasColumnType("nvarchar(max)").IsRequired();
+            e.Property(x=>x.EvidenceSha256).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.HasOne<RacOrganizationDemandEvaluation>().WithMany().HasForeignKey(x=>x.EvaluationId).OnDelete(DeleteBehavior.Restrict);
         });
         model.Entity<RacOrganizationComputeBudgetChange>(e=>{
             e.ToTable("OrganizationComputeBudgetChanges",t=>{

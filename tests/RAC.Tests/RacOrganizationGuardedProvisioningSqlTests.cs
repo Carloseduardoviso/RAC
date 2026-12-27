@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Domain;
 using RAC.Infrastructure;
 
@@ -8,6 +8,9 @@ public sealed class RacOrganizationGuardedProvisioningSqlTests
 {
     private sealed class Factory(DbContextOptions<RacDbContext> options): IDbContextFactory<RacDbContext>
     { public RacDbContext CreateDbContext()=>new(options); }
+
+    private sealed class FixtureClock(DateTimeOffset now):TimeProvider
+    {public override DateTimeOffset GetUtcNow()=>now;}
 
     [Fact]
     public async Task GuardedRegistrationFailsClosedAndIsAtomicUnderConcurrentAttempts()
@@ -50,18 +53,20 @@ public sealed class RacOrganizationGuardedProvisioningSqlTests
                 setup.AgentTasks.Add(new RacAgentTaskRecord{Id=Guid.NewGuid(),
                     Leader="rebeca",Specialist="daniel",Description="MARKET_DISCOVERY",
                     Status="Running",UpdatedUtc=DateTimeOffset.UtcNow});
-                var now=DateTimeOffset.UtcNow;
-                setup.OrganizationDemandEvaluations.Add(new RacOrganizationDemandEvaluation{
-                    Id=Guid.NewGuid(),RecordedUtc=now.AddSeconds(-85),HasGap=true});
-                setup.OrganizationDemandEvaluations.Add(new RacOrganizationDemandEvaluation{
-                    Id=Guid.NewGuid(),RecordedUtc=now.AddSeconds(-20),HasGap=true});
                 await setup.SaveChangesAsync();
             }
+            // Historical fixture booleans do not establish scoped evidence. Use
+            // the real SQL collector at two deterministic consecutive windows.
+            var observed=DateTimeOffset.UtcNow.AddMinutes(3);
+            Assert.True(await new RacOrganizationDemandEvaluationStore(factory,new FixtureClock(observed.AddSeconds(-85)))
+                .RecordAsync(Guid.NewGuid(),1,TimeSpan.FromMinutes(1),default));
+            Assert.True(await new RacOrganizationDemandEvaluationStore(factory,new FixtureClock(observed.AddSeconds(-20)))
+                .RecordAsync(Guid.NewGuid(),1,TimeSpan.FromMinutes(1),default));
             async Task<bool> Attempt(int index)
             {
                 try
                 {
-                    return await new RacOrganizationProvisioningStore(factory)
+                    return await new RacOrganizationProvisioningStore(factory,new FixtureClock(observed))
                         .RegisterWithinPersistedPolicyAsync("virtual-guarded-"+index,
                             "Guarded "+index,"MARKET_DISCOVERY",23,1,1,default);
                 }

@@ -13,13 +13,14 @@ public sealed class RacOrganizationHiringReader(IDbContextFactory<RacDbContext> 
         DateTimeOffset now,long requestedBudget,CancellationToken ct)
     {
         if(proposalBudget<0 || proposalBudget>1000) throw new ArgumentOutOfRangeException(nameof(proposalBudget));
-        var capacity=await new RacOrganizationCapacityReader(factory)
-            .EvaluateAsync(limits,evidence,now,requestedBudget,ct,true);
-        if(capacity.CandidateCount<=0 || proposalBudget==0)
+        var scoped=await new RacOrganizationCapacityReader(factory)
+            .EvaluateScopedAsync(limits,evidence,now,requestedBudget,capacityPerSpecialist,ct);
+        if(scoped.Recommendation.CandidateCount<=0 || proposalBudget==0)
             return Array.Empty<RacOrganizationHiringPolicy.Recommendation>();
-        // Re-read gaps before planning. This is advisory, not an approval to register.
-        return await EvaluateAsync(evaluationId,capacityPerSpecialist,
-            Math.Min(proposalBudget,capacity.CandidateCount),ct);
+        // The scoped reader returns gaps and the capacity ceiling from the
+        // very same read snapshot. No post-transaction current-gap substitution.
+        return RacOrganizationHiringPolicy.Plan(scoped.Gaps,evaluationId,
+            Math.Min(proposalBudget,scoped.Recommendation.CandidateCount));
     }
 
     public async Task<IReadOnlyList<RacOrganizationHiringPolicy.Recommendation>> EvaluateAsync(
