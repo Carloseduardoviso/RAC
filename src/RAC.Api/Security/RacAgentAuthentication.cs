@@ -189,14 +189,13 @@ public static class RacAgentAuthentication
             ComputeBudgetRequest request, RacOrganizationComputeBudgetStore store, HttpContext context, CancellationToken ct) =>
         {
             context.Response.Headers.CacheControl="no-store";
-            if(!Guid.TryParse(context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value,out var ownerId) || ownerId==Guid.Empty)
-                return Results.Unauthorized();
             if(request.ApprovedUnits is not long units) return Results.BadRequest(new { error="Budget required." });
             try
             {
-                var changed=await store.SetAsync(units,request.ExpectedUnits,ownerId,ct);
+                var changed=await store.SetForOwnerAsync(units,request.ExpectedUnits,context.User,ct);
                 return Results.Ok(new { changed, approvedUnits=units, tradingAuthorized=false });
             }
+            catch(UnauthorizedAccessException) { return Results.StatusCode(StatusCodes.Status403Forbidden); }
             catch(ArgumentException ex) { return Results.BadRequest(new { error=ex.Message }); }
             catch(InvalidOperationException ex) { return Results.Conflict(new { error=ex.Message }); }
         }).RequireAuthorization("RacWalletOwner");
@@ -222,24 +221,21 @@ public static class RacAgentAuthentication
             HttpContext context, CancellationToken ct) =>
         {
             context.Response.Headers.CacheControl = "no-store";
-            if (!Guid.TryParse(context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var ownerId)
-                || ownerId == Guid.Empty)
-                return Results.Unauthorized();
             if (request.IntervalSeconds is not int seconds || request.RequiredGaps is not int gaps)
                 return Results.BadRequest(new { error = "Evaluation interval and gap count are required." });
             try
             {
-                var changed = await store.SetAsync(seconds, gaps, request.ExpectedRecordedUtc, ownerId, ct);
-                var policy = await store.ReadAsync(ct);
+                var receipt = await store.SetForOwnerAsync(seconds, gaps, request.ExpectedRecordedUtc, context.User, ct);
                 return Results.Ok(new
                 {
-                    changed,
-                    intervalSeconds = policy?.IntervalSeconds,
-                    requiredGaps = policy?.RequiredGaps,
-                    recordedUtc = (DateTimeOffset?)policy?.RecordedUtc,
+                    changed = receipt.Changed,
+                    intervalSeconds = receipt.IntervalSeconds,
+                    requiredGaps = receipt.RequiredGaps,
+                    recordedUtc = receipt.RecordedUtc,
                     tradingAuthorized = false
                 });
             }
+            catch (UnauthorizedAccessException) { return Results.StatusCode(StatusCodes.Status403Forbidden); }
             catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
             catch (InvalidOperationException ex) { return Results.Conflict(new { error = ex.Message }); }
         }).RequireAuthorization("RacWalletOwner");
