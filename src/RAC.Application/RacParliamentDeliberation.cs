@@ -73,7 +73,7 @@ public static class RacParliamentDeliberation
             }
             return false;
         }
-        var supervisedVeto=false;
+        var documentaryVeto=false;
         var structured=new List<Vote>();
         int invalid=0;
         foreach(var vote in votes)
@@ -106,6 +106,11 @@ public static class RacParliamentDeliberation
             if(vote.Choice=="VETO"&&seat.Competence!="RISK")
             {reasons.Add("NON_RISK_VETO");continue;}
             if(duplicateMembers.Contains(vote.MemberId)||reusedArguments.Contains(vote.ArgumentSha256))continue;
+            // The subject, governing policy and manifest bind the review;
+            // none can also stand in for its distinct argument artifact.
+            var aliasesContext=vote.ArgumentSha256==proposal.ProposalSha256||
+                vote.ArgumentSha256==proposal.PolicySha256||vote.ArgumentSha256==manifest;
+            if(aliasesContext)reasons.Add("ARGUMENT_EVIDENCE_ALIASES_CONTEXT");
             if(vote.Choice=="RECUSE"){recused.Add(vote.MemberId);continue;}
             if(string.Equals(vote.MemberId,proposal.AuthorId,StringComparison.OrdinalIgnoreCase))
             {reasons.Add("SELF_REVIEW");continue;}
@@ -124,7 +129,7 @@ public static class RacParliamentDeliberation
                     screening.Reasons.All(r=>r=="CONFLICT_OR_UNDECLARED"))
                 {
                     dissent.Add(vote.MemberId);
-                    if(vote.Choice=="VETO")supervisedVeto=true;
+                    if(vote.Choice=="VETO")documentaryVeto=true;
                 }
                 continue;
             }
@@ -134,6 +139,17 @@ public static class RacParliamentDeliberation
                 continue;
             }
             if(vote.Choice=="ABSTAIN"){reasons.Add("ABSTENTION_RECORDED");continue;}
+            if(aliasesContext)
+            {
+                // Preserve an otherwise valid negative objection as a safety
+                // signal; aliased evidence cannot count toward review or quorum.
+                if(vote.Choice is "VETO" or "OPPOSE")
+                {
+                    dissent.Add(vote.MemberId);
+                    if(vote.Choice=="VETO")documentaryVeto=true;
+                }
+                continue;
+            }
             accepted.Add(vote.MemberId,vote);
             if(vote.Choice=="OPPOSE"||vote.Choice=="VETO")dissent.Add(vote.MemberId);
         }
@@ -144,7 +160,7 @@ public static class RacParliamentDeliberation
         else if(risk.Choice!="SUPPORT")reasons.Add("RISK_REVIEW_NOT_SUPPORT");
         if(!accepted.TryGetValue(auditId,out var audit))reasons.Add("AUDIT_REVIEW_REQUIRED");
         else if(audit.Choice!="SUPPORT")reasons.Add("AUDIT_REVIEW_NOT_SUPPORT");
-        var veto=risk?.Choice=="VETO"||supervisedVeto;
+        var veto=risk?.Choice=="VETO"||documentaryVeto;
         if(dissent.Count>0)reasons.Add("DISSENT_RECORDED");
         // A validly declared risk veto is never overridden by a majority.
         // Even fully aligned input is only documentation for further review.

@@ -245,6 +245,88 @@ public sealed class RacParliamentDeliberationTests
         AssertNoAuthority(duplicate);
     }
 
+    [Theory]
+    [InlineData("proposal",4)]
+    [InlineData("policy",4)]
+    [InlineData("manifest",4)]
+    [InlineData("proposal",5)]
+    [InlineData("policy",5)]
+    [InlineData("manifest",5)]
+    public void Context_digest_cannot_replace_mandatory_review_argument(string context,int seat)
+    {
+        var proposal=Proposal();
+        var votes=Votes(proposal);
+        votes[seat]=votes[seat] with{ArgumentSha256=ContextDigest(context,proposal,votes[seat])};
+        var result=Evaluate(proposal,votes);
+        Assert.Equal("DELIBERATION_INCOMPLETE",result.Status);
+        Assert.Equal(5,result.CountedVotes);
+        Assert.Contains("ARGUMENT_EVIDENCE_ALIASES_CONTEXT",result.Reasons);
+        Assert.Contains(seat==4?"RISK_REVIEW_REQUIRED":"AUDIT_REVIEW_REQUIRED",result.Reasons);
+        AssertNoAuthority(result);
+        Assert.Equal(result.EvidenceSha256,Evaluate(proposal,votes.Reverse().ToArray()).EvidenceSha256);
+    }
+
+    [Theory]
+    [InlineData("proposal","daniel",5)]
+    [InlineData("policy","daniel",5)]
+    [InlineData("manifest","daniel",5)]
+    [InlineData("proposal","ana",0)]
+    public void Context_alias_cannot_count_risk_veto_but_preserves_documentary_objection(string context,string author,int count)
+    {
+        var proposal=Proposal(author);
+        var votes=Votes(proposal);
+        votes[4]=votes[4] with{Choice="VETO",ArgumentSha256=ContextDigest(context,proposal,votes[4])};
+        var result=Evaluate(proposal,votes);
+        Assert.Equal("RISK_VETO_DECLARED",result.Status);
+        Assert.True(result.RiskVetoDeclared);
+        Assert.Equal(count,result.CountedVotes);
+        Assert.Contains("ARGUMENT_EVIDENCE_ALIASES_CONTEXT",result.Reasons);
+        Assert.Contains("RISK_REVIEW_REQUIRED",result.Reasons);
+        Assert.Contains("carlos",result.DissentingMembers);
+        AssertNoAuthority(result);
+    }
+
+    [Fact]
+    public void Context_alias_preserves_audit_opposition_and_noncounting_recusal()
+    {
+        var proposal=Proposal();
+        var votes=Votes(proposal);
+        votes[5]=votes[5] with{Choice="OPPOSE",ArgumentSha256=proposal.ProposalSha256};
+        votes[1]=votes[1] with{Choice="RECUSE",ArgumentSha256=proposal.PolicySha256};
+        var result=Evaluate(proposal,votes);
+        Assert.Equal("DISSENT_REVIEW_REQUIRED",result.Status);
+        Assert.Equal(4,result.CountedVotes);
+        Assert.Contains("ARGUMENT_EVIDENCE_ALIASES_CONTEXT",result.Reasons);
+        Assert.Contains("AUDIT_REVIEW_REQUIRED",result.Reasons);
+        Assert.Contains("miguel",result.DissentingMembers);
+        Assert.Contains("rebeca",result.RecusedMembers);
+        AssertNoAuthority(result);
+    }
+
+    [Fact]
+    public void Context_alias_does_not_make_an_otherwise_invalid_risk_veto_valid()
+    {
+        var proposal=Proposal();
+        var votes=Votes(proposal);
+        votes[4]=votes[4] with{Choice="VETO",ArgumentSha256=proposal.ProposalSha256,
+            Declaration=votes[4].Declaration with{FinancialConflict=true}};
+        var result=Evaluate(proposal,votes);
+        Assert.False(result.RiskVetoDeclared);
+        Assert.DoesNotContain("carlos",result.DissentingMembers);
+        Assert.Equal(5,result.CountedVotes);
+        Assert.Contains("CONFLICT_OR_UNDECLARED",result.Reasons);
+        AssertNoAuthority(result);
+    }
+
+    private static string ContextDigest(string context,RacParliamentDeliberation.Proposal proposal,
+        RacParliamentDeliberation.Vote vote)=>context switch
+    {
+        "proposal"=>proposal.ProposalSha256,
+        "policy"=>proposal.PolicySha256,
+        "manifest"=>vote.ManifestSha256,
+        _=>throw new ArgumentOutOfRangeException(nameof(context))
+    };
+
     private static void AssertNoAuthority(RacParliamentDeliberation.Assessment result)
     {
         Assert.False(result.IndependentEvidenceVerified);
