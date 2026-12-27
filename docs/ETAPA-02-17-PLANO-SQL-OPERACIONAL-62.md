@@ -135,3 +135,28 @@ aplicação operacional. Não houve parada de serviços, migração, alteração
 Broker/ACL/login ou ordem no original. A mudança operacional ainda requer
 quiescência real, backup novo e restauração comprovada, observação de sessão/
 locks e candidato/rollback sob janela controlada e recibos reais.
+
+### Controlador operacional separado (preparado, não executado)
+
+Invoke-RacOperationalCutover62.ps1: PLAN_ONLY padrão, Preflight somente leitura,
+ExecuteSql exige confirmação de manutenção, hash do controlador, SQL ID exato
+e RunId GUID. Pinos separados da configuração efetiva API/Web/SQL (cadeias
+10/5/3 e hash de serviço, tags antigas/candidatas, candidate image-only).
+Preflight Compose comprovado em leitura: três serviços e duas candidatas.
+Guard e transportes da fixture são extraídos de AST fixada; nenhuma função de
+mapeamento sintético de runtime foi reutilizada. Parada graciosa de apenas
+Web/API com Docker --time -1, observador cliente 60 s, sem KILL; se pendência,
+não reiniciar até prova. Tarefas RAC inventariadas/revalidadas, nenhuma
+desabilitada. DB identity, segurança e zero sessões/locks antes de backup.
+
+Backup novo em arquivo GUID, COPY_ONLY/CHECKSUM/VERIFYONLY, chmod 600 e SHA,
+DPAPI/AES/HMAC somente leitura em helper operacional separado, roundtrip e
+restauração em SQL2022 GUID descartável sem rede/portas, DBCC e seis digests
+iguais. Retém backup criptografado e recibos ACL restrita da janela, remove
+somente plaintext próprio após prova. Baseline original revalidada antes de
+plano e 13 batches em sessão única, commit e postcommit com release. Recibo
+transaction-launch antes de chamar SQL, commit-result após marcadores exatos.
+Falha/ambiguidade mantém writers fechados, sem RESTORE REPLACE, sem reinício
+automático; sucesso mantém writers fechados para fase candidata revisada.
+Não equiparar PlanOnly ou leitura a aplicação operacional. 13 testes puros
+do plano/negações aprovados. Recuperação/reinício dependem de prova e revisão.
