@@ -117,4 +117,126 @@ public sealed class RacOperationalDecisionReplayTests
         Assert.False(r.TradingAuthorized);
         Assert.False(r.RuntimeActionAuthorized);
     }
+
+    [Fact]
+    public void TimelineUsesOnlyEvidenceKnownAtEachCutAndReportsKnownAdjacentIncidentChanges()
+    {
+        var healthy=Observation(1,At.AddMinutes(-1),At.AddMinutes(-1));
+        var delayed=Observation(2,At.AddMinutes(1),At.AddMinutes(2),locked:true);
+        var restored=Observation(3,At.AddMinutes(3),At.AddMinutes(3));
+        DateTimeOffset[] cuts=[At,At.AddMinutes(1),At.AddMinutes(2),At.AddMinutes(3)];
+        RacDiagnosticReplayEnvelope[] observations=[healthy,delayed,restored];
+
+        var timeline=RacOperationalDecisionReplay.ReplayTimeline("fixture",cuts,Freshness,observations);
+        Assert.Equal(4,timeline.Points.Count);
+        for(var i=0;i<cuts.Length;i++)
+        {
+            Assert.Equal(cuts[i],timeline.Points[i].Replay.DecisionUtc);
+            Assert.Equal(RacOperationalDecisionReplay.Replay("fixture",cuts[i],Freshness,observations).ReplaySha256,
+                timeline.Points[i].Replay.ReplaySha256);
+        }
+
+        Assert.False(timeline.Points[0].IncidentTransitionKnown);
+        Assert.Empty(timeline.Points[0].AddedIncidentCodes);
+        Assert.Empty(timeline.Points[0].ClearedIncidentCodes);
+        Assert.True(timeline.Points[1].IncidentTransitionKnown);
+        Assert.Equal("OK",timeline.Points[1].Replay.DiagnosticStatus);
+        Assert.Empty(timeline.Points[1].AddedIncidentCodes);
+        Assert.Empty(timeline.Points[1].ClearedIncidentCodes);
+
+        Assert.True(timeline.Points[2].IncidentTransitionKnown);
+        Assert.Equal("CRITICAL",timeline.Points[2].Replay.DiagnosticStatus);
+        Assert.Equal(new[]{"PAPER_RISK_LOCK"},timeline.Points[2].AddedIncidentCodes);
+        Assert.Empty(timeline.Points[2].ClearedIncidentCodes);
+        Assert.True(timeline.Points[3].IncidentTransitionKnown);
+        Assert.Equal("OK",timeline.Points[3].Replay.DiagnosticStatus);
+        Assert.Empty(timeline.Points[3].AddedIncidentCodes);
+        Assert.Equal(new[]{"PAPER_RISK_LOCK"},timeline.Points[3].ClearedIncidentCodes);
+
+        Assert.False(timeline.HistoricalDecisionAuthenticated);
+        Assert.False(timeline.OriginVerified);
+        Assert.False(timeline.RiskChangeAuthorized);
+        Assert.False(timeline.RuntimeActionAuthorized);
+        Assert.False(timeline.TradingAuthorized);
+    }
+
+    [Fact]
+    public void UnusableDiagnosticDoesNotClaimIncidentResolutionOrBridgeEvidenceGap()
+    {
+        var locked=Observation(1,At,At,locked:true);
+        var restored=Observation(2,At.AddMinutes(12),At.AddMinutes(12));
+        var timeline=RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [At.AddMinutes(-1),At,At.AddMinutes(11),At.AddMinutes(12)],Freshness,[locked,restored]);
+
+        Assert.Equal("NO_HISTORICAL_OBSERVATION",timeline.Points[0].Replay.Status);
+        Assert.Equal("CRITICAL",timeline.Points[1].Replay.DiagnosticStatus);
+        Assert.Equal("STALE_HISTORICAL_OBSERVATION",timeline.Points[2].Replay.Status);
+        Assert.Equal("OK",timeline.Points[3].Replay.DiagnosticStatus);
+        foreach(var point in timeline.Points)
+        {
+            Assert.False(point.IncidentTransitionKnown);
+            Assert.Empty(point.AddedIncidentCodes);
+            Assert.Empty(point.ClearedIncidentCodes);
+        }
+
+        // A later conflicting identity must fail closed at that cut, never rewrite the earlier point.
+        var bad=RacOperationalDecisionReplay.Seal(locked.Observation with
+        {
+            AvailableUtc=At.AddMinutes(1), Snapshot=Snapshot(At)
+        });
+        var conflict=RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [At,At.AddMinutes(1)],Freshness,[locked,bad]);
+        Assert.Equal(Replay(locked).ReplaySha256,conflict.Points[0].Replay.ReplaySha256);
+        Assert.Equal("CONFLICTING_HISTORICAL_IDENTITY",conflict.Points[1].Replay.Status);
+        Assert.False(conflict.Points[1].IncidentTransitionKnown);
+        Assert.Empty(conflict.Points[1].ClearedIncidentCodes);
+    }
+
+    [Fact]
+    public void TimelineFingerprintIsCanonicalAndExcludesUnknowableFutureAndForeignEvidence()
+    {
+        var healthy=Observation(1,At.AddMinutes(-1),At.AddMinutes(-1));
+        var later=Observation(2,At.AddMinutes(1),At.AddMinutes(1),locked:true);
+        var future=Observation(3,At.AddMinutes(1),At.AddMinutes(3)) with {EnvelopeSha256="invalid"};
+        var foreign=Observation(4,At,At,source:"foreign") with {EnvelopeSha256="invalid"};
+        var expected=RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [At,At.AddMinutes(2)],Freshness,[healthy,later]);
+        var reordered=RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [At.AddMinutes(2).ToOffset(TimeSpan.FromHours(-4)),At.ToOffset(TimeSpan.FromHours(3))],
+            Freshness,[foreign,later,future,healthy,healthy]);
+
+        Assert.Equal(expected.TimelineSha256,reordered.TimelineSha256);
+        Assert.Equal(expected.Points.Select(p=>p.Replay.ReplaySha256),
+            reordered.Points.Select(p=>p.Replay.ReplaySha256));
+        Assert.All(reordered.Points,p=>Assert.Equal(TimeSpan.Zero,p.Replay.DecisionUtc.Offset));
+
+        var differentCut=RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [At,At.AddMinutes(1)],Freshness,[healthy,later]);
+        Assert.NotEqual(expected.TimelineSha256,differentCut.TimelineSha256);
+        var differentEvidence=RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [At,At.AddMinutes(2)],Freshness,[healthy]);
+        Assert.NotEqual(expected.TimelineSha256,differentEvidence.TimelineSha256);
+        Assert.Equal(expected.Points[0].Replay.ReplaySha256,differentEvidence.Points[0].Replay.ReplaySha256);
+    }
+
+    [Fact]
+    public void TimelineRejectsDuplicateUtcCutsInvalidBoundariesAndUnboundedCrossProduct()
+    {
+        var item=Observation(1,At,At);
+        Assert.Throws<ArgumentException>(()=>RacOperationalDecisionReplay.ReplayTimeline("fixture",[At],Freshness,[item]));
+        Assert.Throws<ArgumentException>(()=>RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [At,At.ToOffset(TimeSpan.FromHours(-4))],Freshness,[item]));
+        Assert.Throws<ArgumentException>(()=>RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [default,At],Freshness,[item]));
+        Assert.Throws<ArgumentException>(()=>RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [At,At.AddSeconds(1)],TimeSpan.FromDays(2),[item]));
+        Assert.Throws<ArgumentException>(()=>RacOperationalDecisionReplay.ReplayTimeline("https://host",
+            [At,At.AddSeconds(1)],Freshness,[item]));
+        Assert.Throws<ArgumentException>(()=>RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            Enumerable.Range(0,257).Select(i=>At.AddSeconds(i)).ToArray(),Freshness,[item]));
+        Assert.Throws<ArgumentException>(()=>RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            [At,At.AddSeconds(1)],Freshness,Enumerable.Repeat(item,10001).ToArray()));
+        Assert.Throws<ArgumentException>(()=>RacOperationalDecisionReplay.ReplayTimeline("fixture",
+            Enumerable.Range(0,101).Select(i=>At.AddSeconds(i)).ToArray(),Freshness,Enumerable.Repeat(item,1000).ToArray()));
+    }
 }

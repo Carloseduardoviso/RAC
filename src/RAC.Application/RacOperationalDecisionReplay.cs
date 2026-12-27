@@ -18,9 +18,25 @@ public sealed record RacDiagnosticReplayResult(string Status,string SourceId,Dat
     public bool TradingAuthorized=>false;
 }
 
+/// <summary>Transition is known only between adjacent cuts with comparable synthetic diagnostics.</summary>
+public sealed record RacDiagnosticReplayTimelinePoint(RacDiagnosticReplayResult Replay,bool IncidentTransitionKnown,
+    IReadOnlyList<string> AddedIncidentCodes,IReadOnlyList<string> ClearedIncidentCodes);
+
+public sealed record RacDiagnosticReplayTimeline(string SourceId,IReadOnlyList<RacDiagnosticReplayTimelinePoint> Points,
+    string TimelineSha256)
+{
+    public bool HistoricalDecisionAuthenticated=>false;
+    public bool OriginVerified=>false;
+    public bool RiskChangeAuthorized=>false;
+    public bool RuntimeActionAuthorized=>false;
+    public bool TradingAuthorized=>false;
+}
+
 public static class RacOperationalDecisionReplay
 {
     private const int MaxObservations=10000;
+    private const int MaxDecisionCuts=256;
+    private const int MaxObservationEvaluations=100000;
 
     public static RacDiagnosticReplayEnvelope Seal(RacDiagnosticReplayObservation observation)
     {
@@ -101,6 +117,61 @@ public static class RacOperationalDecisionReplay
         var report=RacSafetyDiagnostics.Evaluate(selected.Observation.Snapshot with {ObservedUtc=decisionUtc});
         return Finish("REPLAYED_SYNTHETIC_DIAGNOSTIC",selected,report.Status,
             report.Incidents.Select(x=>x.Code).OrderBy(x=>x,StringComparer.Ordinal).ToArray());
+    }
+
+    /// <summary>Bounded point-in-time scenario replay. Never infers incident resolution across missing evidence.</summary>
+    public static RacDiagnosticReplayTimeline ReplayTimeline(string sourceId,IReadOnlyList<DateTimeOffset> decisionCutsUtc,
+        TimeSpan maxObservationAge,IReadOnlyList<RacDiagnosticReplayEnvelope> observations)
+    {
+        ArgumentNullException.ThrowIfNull(decisionCutsUtc);
+        ArgumentNullException.ThrowIfNull(observations);
+        if(!ValidId(sourceId)||maxObservationAge<=TimeSpan.Zero||maxObservationAge>TimeSpan.FromDays(1)||
+            decisionCutsUtc.Count is <2 or >MaxDecisionCuts||observations.Count>MaxObservations)
+            throw new ArgumentException("Invalid diagnostic timeline boundary.");
+
+        // Snapshot bounded inputs once. Each independent cut uses the same declarations without
+        // making later-known observations or metadata visible at an earlier cut.
+        var cuts=decisionCutsUtc.Take(MaxDecisionCuts+1).ToArray();
+        var evidence=observations.Take(MaxObservations+1).ToArray();
+        if(cuts.Length!=decisionCutsUtc.Count||cuts.Length is <2 or >MaxDecisionCuts||
+            cuts.Any(c=>c==default)||evidence.Length!=observations.Count||evidence.Length>MaxObservations||
+            (long)cuts.Length*evidence.Length>MaxObservationEvaluations)
+            throw new ArgumentException("Invalid or excessive diagnostic timeline.");
+
+        cuts=cuts.Select(c=>c.ToUniversalTime()).Order().ToArray();
+        if(cuts.Distinct().Count()!=cuts.Length)
+            throw new ArgumentException("Diagnostic timeline requires distinct UTC cuts.");
+
+        var points=new List<RacDiagnosticReplayTimelinePoint>(cuts.Length);
+        RacDiagnosticReplayResult? previous=null;
+        foreach(var cut in cuts)
+        {
+            var current=Replay(sourceId,cut,maxObservationAge,evidence);
+            var known=previous?.Status=="REPLAYED_SYNTHETIC_DIAGNOSTIC"&&
+                current.Status=="REPLAYED_SYNTHETIC_DIAGNOSTIC";
+            var added=known
+                ?current.IncidentCodes.Except(previous!.IncidentCodes,StringComparer.Ordinal)
+                    .Order(StringComparer.Ordinal).ToArray()
+                :Array.Empty<string>();
+            var cleared=known
+                ?previous!.IncidentCodes.Except(current.IncidentCodes,StringComparer.Ordinal)
+                    .Order(StringComparer.Ordinal).ToArray()
+                :Array.Empty<string>();
+            points.Add(new(current,known,Array.AsReadOnly(added),Array.AsReadOnly(cleared)));
+            // Do not bridge a gap by remembering the last successful diagnostic.
+            previous=current;
+        }
+
+        var digest=Hash(new
+        {
+            Schema="RAC_SYNTHETIC_DIAGNOSTIC_TIMELINE_V1",SourceId=sourceId,MaxAgeTicks=maxObservationAge.Ticks,
+            Points=points.Select(p=>new
+            {
+                p.Replay.DecisionUtc,p.Replay.ReplaySha256,p.IncidentTransitionKnown,
+                p.AddedIncidentCodes,p.ClearedIncidentCodes
+            }).ToArray()
+        });
+        return new(sourceId,points.AsReadOnly(),digest);
     }
 
     private static bool InvalidSampleTime(DateTimeOffset? value,DateTimeOffset observed)
