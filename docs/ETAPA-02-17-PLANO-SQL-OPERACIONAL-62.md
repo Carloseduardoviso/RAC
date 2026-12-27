@@ -160,3 +160,23 @@ Falha/ambiguidade mantém writers fechados, sem RESTORE REPLACE, sem reinício
 automático; sucesso mantém writers fechados para fase candidata revisada.
 Não equiparar PlanOnly ou leitura a aplicação operacional. 13 testes puros
 do plano/negações aprovados. Recuperação/reinício dependem de prova e revisão.
+
+Preflight real não mutante do controlador (session 25542): exit 0,
+OPERATIONAL_PREFLIGHT_READ_ONLY_OK, ACTION0, RAM 10.57m KiB, CPU11/19/0,
+seis workers estáveis; writersHeld=False, commitVerified=False,
+restoreProofResourcesGone=True, protectedBackupDirectoryRetained=False.
+
+Invoke-RacOperationalResume62.ps1: PLAN_ONLY padrão, execução separada com
+pin/RunId/SQL ID/confirm explícitos. RecoverOriginal49 exige 49/65/hash,
+ONLINE/MULTI_USER, DBCC, flags, nenhuma concorrência; compara seis digests se
+baseline capturada, recusa commit. Caminho parcial antes de intenção SQL:
+API original ainda executando, saúde/49/DBCC/ausência de conexão desconhecida
+ou stop pendente, inicia só Web se parado. StartCandidate62 exige recibos
+protegidos baseline/preflight/launch/commit, backup criptografado SHA idêntico,
+62/82/hash, DBCC, identidade e digests order/membership/external ACL iguais.
+Compose separado por serviço, comparação config image-only e tag->ID, API
+antes de Web, --no-deps --no-build --pull never, config hash fixado.
+Health e flags seguras, GET /api/auth/me 401, contagens ordem antes/depois
+e sete serviços com identidade/timestamp original exatos. 11 testes puros.
+GET read-only nos dois containers originais: health 200 flags seguras,
+auth/me 401, exit0. Nenhuma execução de retomada ou alteração operacional.
