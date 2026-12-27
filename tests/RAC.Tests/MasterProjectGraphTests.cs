@@ -452,4 +452,142 @@ public sealed class MasterProjectGraphTests
         Assert.Equal("INDEX_UNAVAILABLE",MasterProjectIndex.Rebuild(f.Root,first).Status);
         Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(dir,"index.json")));
     }
+
+    [Fact]
+    public void Compare_migrations_reports_added_removed_and_body_designer_deltas_in_ordinal_order()
+    {
+        using var f=new Fixture();
+        const string removed="20260102000000_Removed", body="20260103000000_Body", designer="20260104000000_Designer",
+            both="20260105000000_Both", added="20260106000000_Added";
+        foreach(var id in new[]{MigrationOne,removed,body,designer,both})WriteMigration(f,id);
+        WriteSnapshot(f);
+        var first=f.Commit();
+        File.Delete(Path.Combine(f.Root,Migrations+removed+".cs"));
+        File.Delete(Path.Combine(f.Root,Migrations+removed+".Designer.cs"));
+        WriteMigration(f,added);
+        f.Write(Migrations+body+".cs","BODY_CHANGED_PRIVATE_SENTINEL");
+        f.Write(Migrations+designer+".Designer.cs","DESIGNER_CHANGED_PRIVATE_SENTINEL");
+        f.Write(Migrations+both+".cs","BOTH_BODY_PRIVATE_SENTINEL");
+        f.Write(Migrations+both+".Designer.cs","BOTH_DESIGNER_PRIVATE_SENTINEL");
+        f.Write(Migrations+"RacDbContextModelSnapshot.cs","SNAPSHOT_CHANGED_PRIVATE_SENTINEL");
+        var second=f.Commit();
+        var report=MasterMigrationCompare.Command(f.Root,["comparar-migrations","--base",first,"--alvo",second]);
+        Assert.True(report.ComparisonComplete);
+        Assert.Equal("CHANGED_LITERAL_MIGRATIONS",report.Status);
+        Assert.Equal(first,report.BaseCommit);Assert.Equal(second,report.TargetCommit);
+        Assert.Equal(MasterMigrationManifest.Query(f.Root,first).ManifestSha256,report.BaseManifestSha256);
+        Assert.Equal(MasterMigrationManifest.Query(f.Root,second).ManifestSha256,report.TargetManifestSha256);
+        Assert.Equal(added,Assert.Single(report.AddedMigrations).MigrationId);
+        Assert.Equal(removed,Assert.Single(report.RemovedMigrations).MigrationId);
+        Assert.Equal(new[]{body,designer,both},report.ModifiedMigrations.Select(x=>x.MigrationId));
+        Assert.True(report.ModifiedMigrations[0].MigrationBlobChanged);Assert.False(report.ModifiedMigrations[0].DesignerBlobChanged);
+        Assert.False(report.ModifiedMigrations[1].MigrationBlobChanged);Assert.True(report.ModifiedMigrations[1].DesignerBlobChanged);
+        Assert.True(report.ModifiedMigrations[2].MigrationBlobChanged);Assert.True(report.ModifiedMigrations[2].DesignerBlobChanged);
+        Assert.True(report.ModelSnapshotChanged);
+        Assert.NotEqual(report.BaseModelSnapshotBlob,report.TargetModelSnapshotBlob);
+        AssertMigrationComparisonNoAuthority(report);
+        Assert.DoesNotContain("PRIVATE_SENTINEL",JsonSerializer.Serialize(report));
+        var reverse=MasterMigrationCompare.Query(f.Root,second,first);
+        Assert.Equal(report.AddedMigrations,reverse.RemovedMigrations);
+        Assert.Equal(report.RemovedMigrations,reverse.AddedMigrations);
+        Assert.Equal(report.ModifiedMigrations.Select(x=>x.MigrationId),reverse.ModifiedMigrations.Select(x=>x.MigrationId));
+        Assert.Equal(report.ModifiedMigrations[0].BaseMigrationBlob,reverse.ModifiedMigrations[0].TargetMigrationBlob);
+        Assert.Equal(report.ModifiedMigrations[1].TargetDesignerBlob,reverse.ModifiedMigrations[1].BaseDesignerBlob);
+        Assert.Equal(report.BaseModelSnapshotBlob,reverse.TargetModelSnapshotBlob);
+        AssertMigrationComparisonNoAuthority(reverse);
+    }
+
+    [Fact]
+    public void Compare_migrations_different_commits_same_objects_are_unchanged_and_dirty_checkout_is_ignored()
+    {
+        using var f=new Fixture();WriteMigration(f,MigrationOne);WriteSnapshot(f);
+        var first=f.Commit();
+        f.Write("src/RAC.Domain/fixture-unrelated.txt","unrelated");
+        var second=f.Commit();
+        f.Write(Migrations+MigrationOne+".cs","dirty PRIVATE_SENTINEL");
+        f.Write(Migrations+"RacDbContextModelSnapshot.cs","dirty snapshot PRIVATE_SENTINEL");
+        var report=MasterMigrationCompare.Query(f.Root,first,second);
+        Assert.True(report.ComparisonComplete);Assert.Equal("UNCHANGED_LITERAL_MIGRATIONS",report.Status);
+        Assert.NotEqual(report.BaseManifestSha256,report.TargetManifestSha256);
+        Assert.Equal(report.BaseModelSnapshotBlob,report.TargetModelSnapshotBlob);
+        Assert.False(report.ModelSnapshotChanged);
+        Assert.Empty(report.AddedMigrations);Assert.Empty(report.RemovedMigrations);Assert.Empty(report.ModifiedMigrations);
+        var same=MasterMigrationCompare.Query(f.Root,first,first);
+        Assert.True(same.ComparisonComplete);Assert.Equal(same.BaseManifestSha256,same.TargetManifestSha256);
+        Assert.False(same.ModelSnapshotChanged);
+        Assert.Equal(JsonSerializer.Serialize(report),JsonSerializer.Serialize(MasterMigrationCompare.Query(f.Root,first,second)));
+        AssertMigrationComparisonNoAuthority(report);
+    }
+
+    [Fact]
+    public void Compare_migrations_snapshot_only_changes_are_not_ignored()
+    {
+        using var f=new Fixture();WriteMigration(f,MigrationOne);WriteSnapshot(f);
+        var first=f.Commit();
+        f.Write(Migrations+"RacDbContextModelSnapshot.cs","updated snapshot PRIVATE_SENTINEL");
+        var second=f.Commit();
+        var report=MasterMigrationCompare.Query(f.Root,first,second);
+        Assert.True(report.ComparisonComplete);Assert.Equal("CHANGED_LITERAL_MIGRATIONS",report.Status);
+        Assert.True(report.ModelSnapshotChanged);
+        Assert.Empty(report.AddedMigrations);Assert.Empty(report.RemovedMigrations);Assert.Empty(report.ModifiedMigrations);
+        AssertMigrationComparisonNoAuthority(report);
+    }
+
+    [Fact]
+    public void Compare_migrations_legacy_optional_designer_transition_is_visible()
+    {
+        using var f=new Fixture();WriteSnapshot(f);
+        f.Write(Migrations+LegacyMigration+".cs","legacy");
+        var first=f.Commit();
+        f.Write(Migrations+LegacyMigration+".Designer.cs","legacy designer");
+        var second=f.Commit();
+        var change=Assert.Single(MasterMigrationCompare.Query(f.Root,first,second).ModifiedMigrations);
+        Assert.Equal(LegacyMigration,change.MigrationId);Assert.Null(change.BaseDesignerBlob);
+        Assert.NotNull(change.TargetDesignerBlob);Assert.False(change.MigrationBlobChanged);Assert.True(change.DesignerBlobChanged);
+    }
+
+    [Fact]
+    public void Compare_migrations_fails_closed_on_incomplete_side_in_either_direction_and_missing_commit()
+    {
+        using var f=new Fixture();WriteMigration(f,MigrationOne);WriteSnapshot(f);
+        var first=f.Commit();
+        f.Write(Migrations+"private-sentinel.txt","PRIVATE_SENTINEL");
+        var invalid=f.Commit();
+        AssertMigrationComparisonIncomplete(MasterMigrationCompare.Query(f.Root,first,invalid));
+        AssertMigrationComparisonIncomplete(MasterMigrationCompare.Query(f.Root,invalid,first));
+        AssertMigrationComparisonIncomplete(MasterMigrationCompare.Query(f.Root,first,new string('0',40)));
+        AssertMigrationComparisonIncomplete(MasterMigrationCompare.Query(f.Root,new string('0',40),first));
+    }
+
+    [Fact]
+    public void Compare_migrations_rejects_both_selectors_before_access_and_strict_argument_grammar()
+    {
+        const string sha="0123456789012345678901234567890123456789";
+        var missing=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
+        foreach(var invalid in new[]{"HEAD",sha[..12],sha+"^{commit}","--help","0123456789ABCDEF0123456789ABCDEF01234567"})
+        {
+            Assert.Throws<ArgumentException>(()=>MasterMigrationCompare.Query(missing,sha,invalid));
+            Assert.Throws<ArgumentException>(()=>MasterMigrationCompare.Query(missing,invalid,sha));
+        }
+        Assert.Throws<ArgumentException>(()=>MasterMigrationCompare.Command(missing,["comparar-migrations","--alvo",sha,"--base",sha]));
+        Assert.Throws<ArgumentException>(()=>MasterMigrationCompare.Command(missing,["comparar-migrations","--base",sha,"--alvo",sha,"--path","private"]));
+    }
+
+    private static void AssertMigrationComparisonNoAuthority(MasterMigrationCompare.Report result)
+    {
+        Assert.False(result.AncestryVerified);Assert.False(result.EfDiscoveryVerified);Assert.False(result.DatabaseSchemaVerified);
+        Assert.False(result.SourceContentsVerified);Assert.False(result.CompatibilityVerified);Assert.False(result.ExecutionAuthorized);
+        Assert.False(result.DeploymentAuthorized);Assert.False(result.TradingAuthorized);
+    }
+
+    private static void AssertMigrationComparisonIncomplete(MasterMigrationCompare.Report result)
+    {
+        Assert.False(result.ComparisonComplete);Assert.Equal("INCOMPLETE_MIGRATION_COMPARISON",result.Status);
+        Assert.Null(result.BaseManifestSha256);Assert.Null(result.TargetManifestSha256);
+        Assert.Null(result.BaseModelSnapshotBlob);Assert.Null(result.TargetModelSnapshotBlob);Assert.Null(result.ModelSnapshotChanged);
+        Assert.Empty(result.AddedMigrations);Assert.Empty(result.RemovedMigrations);Assert.Empty(result.ModifiedMigrations);
+        Assert.DoesNotContain("private-sentinel",JsonSerializer.Serialize(result));
+        AssertMigrationComparisonNoAuthority(result);
+    }
+
 }

@@ -2,7 +2,7 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | inventario-dependencias-declaradas | grafo-dependencias-cache | inventario-pacotes-cache | recibo-escopo-git | inventario-migrations | grafo-projetos | comparar-grafo-projetos | consultar-indice-projetos | reconstruir-indice-projetos | validar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | inventario-dependencias-declaradas | grafo-dependencias-cache | inventario-pacotes-cache | recibo-escopo-git | inventario-migrations | comparar-migrations | grafo-projetos | comparar-grafo-projetos | consultar-indice-projetos | reconstruir-indice-projetos | validar.");
     // Strict dedicated grammar: do not let the generic CLI options parser
     // accept duplicate, reordered or arbitrary selectors for pinned metadata.
     if(args[0] is "consultar-indice-projetos" or "reconstruir-indice-projetos")
@@ -55,6 +55,15 @@ try {
         var declared=MasterDeclaredDependencyInventory.Command(declaredRoot,args);
         Console.WriteLine(JsonSerializer.Serialize(declared,ImprovementRegistry.JsonOptions));
         if(!declared.DeclaredInventoryComplete)Environment.ExitCode=2;
+        return;
+    }
+    if(args[0]=="comparar-migrations")
+    {
+        var (baseCommit,targetCommit)=MasterMigrationCompare.ParseArguments(args);
+        var manifestRoot=FindRoot(AppContext.BaseDirectory);
+        var comparison=MasterMigrationCompare.Query(manifestRoot,baseCommit,targetCommit);
+        Console.WriteLine(JsonSerializer.Serialize(comparison,ImprovementRegistry.JsonOptions));
+        if(!comparison.ComparisonComplete)Environment.ExitCode=2;
         return;
     }
     if(args[0]=="inventario-migrations")

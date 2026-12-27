@@ -49,6 +49,15 @@ public static class MasterMigrationManifest
             throw new InvalidDataException("Raiz local insegura.");
         using var budget=new CancellationTokenSource(TimeSpan.FromSeconds(20));
         var git=new MasterPinnedGitMetadata(root,budget.Token);
+        return Query(commit,budget.Token,git);
+    }
+
+    // Internal consumer shares a bounded Git reader and deadline. Public query
+    // still validates the root/selector and establishes its own budget.
+    internal static Report Query(string commit,CancellationToken ct,MasterPinnedGitMetadata git)
+    {
+        if(!MasterPinnedGitMetadata.IsObjectId(commit))
+            throw new ArgumentException("Commit literal SHA-1 completo em minusculas obrigatorio.");
         git.VerifyCommit(commit);
         Report Incomplete()=>new(commit,true,"INCOMPLETE_MIGRATION_METADATA",false,null,null,[]);
         try
@@ -59,7 +68,7 @@ public static class MasterMigrationManifest
             var designers=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
             foreach(var (path,blob) in paths)
             {
-                budget.Token.ThrowIfCancellationRequested();
+                ct.ThrowIfCancellationRequested();
                 if(path==Snapshot){snapshot=blob;continue;}
                 var name=Name.Match(path);
                 if(!name.Success)return Incomplete();
@@ -83,7 +92,7 @@ public static class MasterMigrationManifest
                 Migrations=entries,EfDiscoveryVerified=false,DatabaseSchemaVerified=false,
                 SourceContentsVerified=false,ExecutionAuthorized=false,DeploymentAuthorized=false,TradingAuthorized=false
             })));
-            budget.Token.ThrowIfCancellationRequested();
+            ct.ThrowIfCancellationRequested();
             return new(commit,true,"MIGRATION_METADATA_ONLY",true,digest,snapshot,entries.AsReadOnly());
         }
         catch(Exception error) when(error is IOException or InvalidDataException or OperationCanceledException or UnauthorizedAccessException)
