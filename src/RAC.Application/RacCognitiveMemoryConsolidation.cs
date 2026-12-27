@@ -50,14 +50,18 @@ public static class RacCognitiveMemoryConsolidation
         IReadOnlyList<RacCognitiveMemoryEnvelope> envelopes,DateTimeOffset asOf)
     {
         ArgumentNullException.ThrowIfNull(envelopes);
-        if(!ValidScope(scope)||asOf==default||envelopes.Count>MaxEntries)
+        if(!ValidScope(scope)||asOf==default)
             throw new ArgumentException("Invalid cognitive memory projection.");
+
+        // Require one bounded, count-consistent snapshot before inspecting metadata.
+        // Structural input failures expose no scope, digest, or foreign diagnostics.
+        var snapshot=Snapshot(envelopes);
         asOf=asOf.ToUniversalTime();
         var reasons=new SortedSet<string>(StringComparer.Ordinal);
         var candidates=new List<RacCognitiveMemoryEnvelope>();
-
-        foreach(var envelope in envelopes)
+        foreach(var envelope in snapshot)
         {
+
             // Never reveal foreign scope validation outcomes.
             if(envelope?.Statement?.Scope!=scope)continue;
             RacCognitiveMemoryEnvelope canonical;
@@ -97,6 +101,31 @@ public static class RacCognitiveMemoryConsolidation
         var digest=Hash(new {Schema="RAC_COGNITIVE_SNAPSHOT_V1",Scope=scope,AsOfUtc=asOf,Status=status,
             Reasons=reasons.ToArray(),Claims=claims});
         return new(scope,asOf,status,Array.AsReadOnly(reasons.ToArray()),claims.AsReadOnly(),digest);
+    }
+
+    private static List<RacCognitiveMemoryEnvelope> Snapshot(IReadOnlyList<RacCognitiveMemoryEnvelope> envelopes)
+    {
+        try
+        {
+            int declared=envelopes.Count;
+            if(declared is <0 or >MaxEntries)
+                throw new ArgumentException("Invalid cognitive memory projection.");
+            var rows=new List<RacCognitiveMemoryEnvelope>(declared);
+            foreach(var envelope in envelopes)
+            {
+                if(rows.Count==declared)
+                    throw new ArgumentException("Invalid cognitive memory projection.");
+                rows.Add(envelope);
+            }
+            if(rows.Count!=declared||envelopes.Count!=declared)
+                throw new ArgumentException("Invalid cognitive memory projection.");
+            return rows;
+        }
+        catch(InvalidOperationException)
+        {
+            // A collection that changes during enumeration has no trustworthy snapshot.
+            throw new ArgumentException("Invalid cognitive memory projection.");
+        }
     }
 
     private static IReadOnlyList<string> OriginDigests(IEnumerable<RacCognitiveMemoryStatement> statements,string basis)

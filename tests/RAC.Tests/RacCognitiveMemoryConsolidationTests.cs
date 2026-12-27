@@ -107,4 +107,96 @@ public sealed class RacCognitiveMemoryConsolidationTests
         Assert.Throws<ArgumentException>(()=>RacCognitiveMemoryConsolidation.Consolidate(new("OWNER","fixture"),[hypothesis],Now));
         Assert.Throws<ArgumentException>(()=>RacCognitiveMemoryConsolidation.Consolidate(Own,[hypothesis],default));
     }
+
+    [Theory]
+    [InlineData(2,1)]
+    [InlineData(1,2)]
+    public void Declared_count_must_match_actual_envelopes(int declared,int actual)
+    {
+        var own=Entry(1);
+        var input=new DeclaredCountEnvelopes(declared,actual,own);
+        AssertInvalidProjection(input);
+        Assert.Equal(1,input.Enumerations);
+    }
+
+    [Fact]
+    public void Excess_input_is_rejected_after_one_bounded_probe_without_metadata_diagnostics()
+    {
+        var foreign=Entry(1,scope:new("AGENT","private-hidden")) with {EnvelopeSha256="SECRET_HIDDEN"};
+        var input=new DeclaredCountEnvelopes(1,10001,foreign);
+        AssertInvalidProjection(input);
+        Assert.Equal(1,input.Enumerations);
+        Assert.Equal(2,input.Yielded);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(10001)]
+    public void Invalid_declared_count_blocks_before_enumeration(int declared)
+    {
+        var input=new DeclaredCountEnvelopes(declared,1,Entry(1));
+        AssertInvalidProjection(input);
+        Assert.Equal(0,input.Enumerations);
+        Assert.Equal(0,input.Yielded);
+    }
+
+    [Fact]
+    public void Count_drift_after_enumeration_is_invalid_even_when_snapshot_length_matches()
+    {
+        var input=new DeclaredCountEnvelopes(1,1,Entry(1),2);
+        AssertInvalidProjection(input);
+        Assert.Equal(1,input.Enumerations);
+        Assert.Equal(1,input.Yielded);
+    }
+
+    [Fact]
+    public void Exact_capacity_preserves_idempotent_scope_local_claims_and_no_authority()
+    {
+        var own=Entry(1);
+        var foreign=Entry(2,scope:new("AGENT","private-hidden"),subject:'F');
+        foreign=foreign with {Statement=foreign.Statement with {Kind="SECRET_HIDDEN"},EnvelopeSha256="INVALID"};
+        var rows=Enumerable.Repeat(own,5000).Concat(Enumerable.Repeat(foreign,5000)).ToArray();
+        var expected=RacCognitiveMemoryConsolidation.Consolidate(Own,[own],Now);
+        var actual=RacCognitiveMemoryConsolidation.Consolidate(Own,rows,Now);
+        Assert.Equal(expected.Status,actual.Status);
+        Assert.Equal(expected.SnapshotSha256,actual.SnapshotSha256);
+        Assert.Empty(actual.Reasons);
+        Assert.Single(actual.Claims);
+        var json=JsonSerializer.Serialize(actual);
+        Assert.DoesNotContain("private-hidden",json);
+        Assert.DoesNotContain("SECRET_HIDDEN",json);
+        Assert.DoesNotContain(Digest('F'),json);
+        Assert.False(actual.OriginVerified);
+        Assert.False(actual.AuthorizationVerified);
+        Assert.False(actual.PromotionAuthorized);
+        Assert.False(actual.ExecutionAuthorized);
+        Assert.False(actual.TradingAuthorized);
+    }
+
+    private static void AssertInvalidProjection(IReadOnlyList<RacCognitiveMemoryEnvelope> input)
+    {
+        var error=Assert.Throws<ArgumentException>(()=>RacCognitiveMemoryConsolidation.Consolidate(Own,input,Now));
+        Assert.Equal("Invalid cognitive memory projection.",error.Message);
+    }
+
+    private sealed class DeclaredCountEnvelopes(
+        int declared,int actual,RacCognitiveMemoryEnvelope row,int? finalCount=null)
+        : IReadOnlyList<RacCognitiveMemoryEnvelope>
+    {
+        public int Count=>Enumerations>0 ? finalCount??declared : declared;
+        public int Enumerations {get;private set;}
+        public int Yielded {get;private set;}
+        public RacCognitiveMemoryEnvelope this[int index]=>index>=0&&index<actual
+            ? row : throw new ArgumentOutOfRangeException(nameof(index));
+        public IEnumerator<RacCognitiveMemoryEnvelope> GetEnumerator()
+        {
+            Enumerations++;
+            for(var i=0;i<actual;i++)
+            {
+                Yielded++;
+                yield return row;
+            }
+        }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()=>GetEnumerator();
+    }
 }
