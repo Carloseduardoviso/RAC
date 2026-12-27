@@ -42,7 +42,7 @@ Encerramentos tecnicos registrados: **01 (revisao de fundacao), 03 (16/16), 04 (
 | 31 | Economia global | Parcial | — | Ingestão oficial, licenças, custódia e integração | [Evidencia](ETAPA-31-INVENTARIO-TECNICO.md) |
 | 32 | Segurança e resiliência | Parcial | — | ACL, testes de falhas e recuperação, auditoria e homologação operacional | [Evidencia](ETAPA-32-INVENTARIO-COFRES-TECNICO.md) |
 | 33 | Infraestrutura inteligente | Parcial | — | Inventário real, failover e disponibilidade operacional comprovada | [Evidencia](ETAPA-33-INVENTARIO-TECNICO.md) |
-| 34 | Engenharia de software | Parcial | — | SBOM/auditoria dependências, CI e arquitetura avaliada | [Evidencia](ETAPA-34-INVENTARIO-TECNICO.md) |
+| 34 | Engenharia de software | Parcial; 34.03 comparacao local NuGet V2 integrada | 83/83 testes; 46/46 pacotes do cache RAC.Api comparados (nao percentual de requisitos) | Hash de conteudo e sidecar fisico separados; recusa de adulteracao, restauracao e replay comprovados. SBOM de release, autenticidade, licencas/CVEs, CI/SonarQube, demais requisitos e aceite independente pendentes. | [Evidencia](ETAPA-34-INVENTARIO-TECNICO.md); [NuGet V2](ETAPA-34-03-CACHE-NUGET-CONTENT-HASH.md) |
 | 35 | Gestão patrimonial e Family Office | Parcial | — | Conciliação com fontes autorizadas, persistência e painel | [Evidencia](ETAPA-35-FLUXO-PATRIMONIAL-ISOLADO.md) |
 | 36 | Engenharia de dados | Parcial | — | Integração, persistência e custódia de dados | [Evidencia](ETAPA-36-INVENTARIO-TECNICO.md) |
 | 37 | Inteligência preditiva | Parcial | — | Validação prospectiva, calibração e fontes autenticadas | [Evidencia](ETAPA-37-INVENTARIO-E-DIAGNOSTICO-INTERVALOS.md) |
