@@ -29,7 +29,11 @@ async function fixture(report, status=200) {
   };
   const requests = [];
   const context = vm.createContext({
-    document:{getElementById:element, createElement:() => new Element()},
+    document:{getElementById:element, createElement:() => new Element(),hidden:false,
+      visibilityState:'visible',addEventListener(){}},
+    window:{addEventListener(){}},
+    setTimeout:()=>1, clearTimeout:()=>{},
+    AbortController,
     fetch:async (url,options) => {
       requests.push({url,options});
       return {status, ok:status===200, json:async () => report};

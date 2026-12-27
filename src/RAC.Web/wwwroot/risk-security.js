@@ -32,6 +32,9 @@ function manualRunbook() {
   setRunbook('MANUAL_REVIEW', 'Evidência insuficiente: revisão manual necessária.',
     ['Preserve os bloqueios existentes; consulte o responsável e confira as evidências do diagnóstico.', noAuthority]);
 }
+const maxEvidenceAgeMs = 5*60*1000;
+let generation = 0, expiryTimer = null, observedAt = null, controller = null;
+let pageActive = true;
 function validatedRunbook(report) {
   if (!report || typeof report !== 'object' || Array.isArray(report)) return null;
   const observed = typeof report.observedUtc === 'string' &&
@@ -39,7 +42,7 @@ function validatedRunbook(report) {
       ? Date.parse(report.observedUtc) : NaN;
   const now = Date.now();
   if (report.mode !== 'READ_ONLY_SAFETY_DIAGNOSTICS' || report.realOrdersEnabled !== false ||
-      !Number.isFinite(observed) || observed > now || now - observed > 5*60*1000 ||
+      !Number.isFinite(observed) || observed > now || now - observed >= maxEvidenceAgeMs ||
       !['paperRunning','paperRiskLocked','testnetEnabled'].every(k => typeof report[k] === 'boolean') ||
       !Number.isSafeInteger(report.pendingReviews) || report.pendingReviews < 0 ||
       !Array.isArray(report.incidents) || report.incidents.length > runbooks.size) {
@@ -61,7 +64,7 @@ function validatedRunbook(report) {
       (report.pendingReviews > 0) !== seen.has('POLICY_REVIEWS_PENDING')) {
     return null;
   }
-  return {seen, expected};
+  return {seen, expected, observed};
 }
 function showRunbook({seen, expected}) {
   if (seen.size === 0) {
@@ -81,24 +84,54 @@ function showRunbook({seen, expected}) {
   setRunbook(state, title, steps);
 }
 
+function cancelExpiry() {
+  if (expiryTimer !== null) clearTimeout(expiryTimer.id);
+  expiryTimer = null;
+}
 function clear() {
+  cancelExpiry();
+  observedAt = null;
   for (const name of ['status','paper','risk','testnet','pending','incidents'])
     el(name).textContent = '—';
   el('status').className = '';
   el('alerts').replaceChildren();
   manualRunbook();
 }
+function checkExpiry(current) {
+  if (current !== generation || !pageActive || observedAt === null) return;
+  cancelExpiry();
+  const now = Date.now();
+  const remaining = observedAt + maxEvidenceAgeMs - now;
+  if (now < observedAt || remaining <= 0) {
+    clear();
+    el('notice').textContent = manualNotice;
+    return;
+  }
+  // Recompute from observation time, not from fetch completion or timer delivery.
+  const timer = {};
+  timer.id = setTimeout(() => {
+    if (expiryTimer === timer) checkExpiry(current);
+  }, Math.min(remaining, maxEvidenceAgeMs));
+  expiryTimer = timer;
+}
 async function refresh() {
+  if (!pageActive) return;
+  const current = ++generation;
+  if (controller !== null) controller.abort();
+  const request = new AbortController();
+  controller = request;
   el('refresh').disabled = true;
   clear();
   el('notice').textContent = 'Consultando diagn\u00f3stico...';
   try {
     const response = await fetch('/api/risk/safety-monitoring',
-      {credentials:'same-origin',cache:'no-store'});
+      {credentials:'same-origin',cache:'no-store',signal:request.signal});
+    if (current !== generation || !pageActive) return;
     if (response.status === 401) { el('notice').textContent = 'Sessão necessária. Faça login no RAC.'; return; }
     if (response.status === 403) { el('notice').textContent = 'Perfil sem permissão de revisão de risco.'; return; }
     if (!response.ok) { el('notice').textContent = 'Diagnóstico indisponível. Consulte os logs do serviço.'; return; }
     const report = await response.json();
+    if (current !== generation || !pageActive) return;
     const checked = validatedRunbook(report);
     // Reject the entire report before publishing even a single indicator.
     // A malformed or stale payload is not evidence of an OK status or no incidents.
@@ -133,10 +166,36 @@ async function refresh() {
     el('notice').textContent = 'Diagnóstico consultado em ' +
       new Date(report.observedUtc).toLocaleString('pt-BR') +
       '. Consulta somente leitura. Operações reais continuam bloqueadas.';
+    observedAt = checked.observed;
+    checkExpiry(current);
   } catch {
+    if (current !== generation || !pageActive) return;
     clear();
     el('notice').textContent = manualNotice;
-  } finally { el('refresh').disabled = false; }
+  } finally {
+    if (current === generation && pageActive) {
+      controller = null;
+      el('refresh').disabled = false;
+    }
+  }
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkExpiry(generation);
+});
+window.addEventListener('pagehide', () => {
+  pageActive = false;
+  ++generation;
+  if (controller !== null) controller.abort();
+  controller = null;
+  clear();
+  el('notice').textContent = manualNotice;
+  el('refresh').disabled = false;
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    pageActive = true;
+    return refresh();
+  }
+});
 el('refresh').addEventListener('click', refresh);
 refresh();
