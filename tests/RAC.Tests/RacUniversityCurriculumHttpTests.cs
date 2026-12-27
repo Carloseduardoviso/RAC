@@ -250,7 +250,7 @@ public sealed class RacUniversityCurriculumHttpTests
         await using(var db=fixture.Context())
         {
             RacAgentTaskRecord Row(Guid id,string leader,string specialist,string state,DateTimeOffset at)=>new()
-                {Id=id,Leader=leader,Specialist=specialist,Description="PRIVATE_SYNTHETIC_TASK",Status=state,UpdatedUtc=at};
+                {Id=id,Leader=leader,Specialist=specialist,Description="PRIVATE_SYNTHETIC_TASK",Status=state,Attempts=state=="Pending"?0:1,UpdatedUtc=at};
             db.AgentTasks.AddRange(Row(completed,"rebeca","daniel","Completed",instant),
                 Row(Guid.NewGuid(),"rebeca","gabriel","Completed",instant),
                 Row(Guid.NewGuid(),"rebeca","daniel","Failed",instant),
@@ -311,11 +311,39 @@ public sealed class RacUniversityCurriculumHttpTests
         await using(var db=fixture.Context())
         {
             db.AgentTasks.Add(new RacAgentTaskRecord{Id=Guid.NewGuid(),Leader="rebeca",Specialist="rafael",
-                Description="PRIVATE_SYNTHETIC_TASK",Status="Completed",UpdatedUtc=new(2020,1,9,12,0,0,TimeSpan.Zero)});
+                Description="PRIVATE_SYNTHETIC_TASK",Status="Completed",Attempts=1,UpdatedUtc=new(2020,1,9,12,0,0,TimeSpan.Zero)});
             await db.SaveChangesAsync();
         }
         await Expect(owner,LeadershipEvidenceRequest(),HttpStatusCode.ServiceUnavailable);
         await using(var db=fixture.Context())await db.UserSessions.Where(x=>x.UserId==fixture.OwnerId).ExecuteDeleteAsync();
         await Expect(owner,LeadershipEvidenceRequest(),HttpStatusCode.Unauthorized);
+    }
+
+    [Theory]
+    [InlineData("completed-without-attempt")]
+    [InlineData("running-without-lease")]
+    [InlineData("pending-exhausted")]
+    [InlineData("default-report-time")]
+    public async Task Leadership_task_evidence_invalid_lifecycle_is_fail_closed_without_private_data(string fault)
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        var row=new RacAgentTaskRecord{Id=Guid.NewGuid(),Leader="rebeca",Specialist="daniel",Description="PRIVATE_SYNTHETIC_TASK",
+            Status="Completed",Attempts=1,UpdatedUtc=new(2020,1,9,12,0,0,TimeSpan.Zero)};
+        await using(var db=fixture.Context())
+        {
+            if(fault=="completed-without-attempt")row.Attempts=0;
+            else if(fault=="running-without-lease")row.Status="Running";
+            else if(fault=="pending-exhausted"){row.Status="Pending";row.Attempts=RacTaskLifecycle.MaxAttempts;}
+            else if(fault=="default-report-time")
+                db.AgentMessages.Add(new RacAgentMessageRecord{Id=Guid.NewGuid(),CorrelationId=row.Id,Sender="daniel",
+                    Recipient="rebeca",Kind="Report",Content="PRIVATE_SYNTHETIC_REPORT",CreatedUtc=default});
+            else throw new ArgumentOutOfRangeException(nameof(fault));
+            db.AgentTasks.Add(row);await db.SaveChangesAsync();
+        }
+        await Expect(owner,LeadershipEvidenceRequest(),HttpStatusCode.ServiceUnavailable);
+        await using var check=fixture.Context();
+        Assert.Equal(1,await check.AgentTasks.CountAsync());Assert.Equal(fault=="default-report-time"?1:0,await check.AgentMessages.CountAsync());
+        Assert.False(await check.Orders.AnyAsync());Assert.False(await check.TestnetOrders.AnyAsync());
     }
 }
