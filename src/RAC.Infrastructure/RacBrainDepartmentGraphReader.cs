@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RAC.Application;
 using RAC.Domain;
 
@@ -55,6 +56,8 @@ internal sealed class RacBrainDepartmentGraphReader(IDbContextFactory<RacDbConte
         (Guid OwnerId,Guid SessionId) owner,string departmentId,int limit,CancellationToken ct)
     {
         ValidateRequest(departmentId,limit);
+        if(db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel!=IsolationLevel.Serializable)
+            throw new InvalidOperationException("Serializable department graph transaction required.");
         // No password hash, username, credential or session record materialized.
         await RequireActiveOwnerAsync(db,owner.OwnerId,owner.SessionId,DateTimeOffset.UtcNow,ct);
         var applied=await db.Database.GetAppliedMigrationsAsync(ct);
@@ -63,9 +66,15 @@ internal sealed class RacBrainDepartmentGraphReader(IDbContextFactory<RacDbConte
 
         var department=await db.OrganizationDepartments.AsNoTracking()
             .Where(x=>x.Id==departmentId)
-            .Select(x=>new{x.Id,x.Active}).SingleOrDefaultAsync(ct);
+            // Bound role metadata in SQL; an oversized definition must never
+            // be materialized or mistaken for an empty/valid role set.
+            .Select(x=>new{x.Id,x.Active,
+                RolesJson=EF.Functions.DataLength(x.RolesJson)<=RacOrganizationDepartmentStore.MaxRoleMetadataBytes?x.RolesJson:null})
+            .SingleOrDefaultAsync(ct);
         if(department is null||department.Id!=departmentId||!department.Active)
             throw new UnauthorizedAccessException("Department graph scope is not available.");
+        var allowedRoles=RacOrganizationDepartmentStore.RequireCanonicalRoles(department.RolesJson)
+            .ToHashSet(StringComparer.Ordinal);
 
         // A left join detects missing member references even if a database is
         // inconsistent. Do not fetch other department rows or private fields.
@@ -76,12 +85,13 @@ internal sealed class RacBrainDepartmentGraphReader(IDbContextFactory<RacDbConte
                         from member in matches.DefaultIfEmpty()
                         orderby assignment.MemberId
                         select new {assignment.MemberId,assignment.DepartmentId,
-                            MemberIdentity=member==null?null:member.Id})
+                            MemberIdentity=member==null?null:member.Id,
+                            RegisteredRole=member==null?null:member.Role})
             .Take(limit+1).ToArrayAsync(ct);
         if(rows.Length>limit)
             throw new InvalidOperationException("Department graph exceeds requested member capacity.");
         if(rows.Any(row=>row.DepartmentId!=departmentId||row.MemberIdentity!=row.MemberId||
-            !ValidMemberId(row.MemberId))||
+            !ValidMemberId(row.MemberId)||row.RegisteredRole is null||!allowedRoles.Contains(row.RegisteredRole))||
             rows.Select(row=>row.MemberId).Distinct(StringComparer.Ordinal).Count()!=rows.Length)
             throw new InvalidOperationException("Department registry metadata is inconsistent.");
 

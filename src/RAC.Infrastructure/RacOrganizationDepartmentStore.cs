@@ -10,6 +10,7 @@ namespace RAC.Infrastructure;
 // Membership never changes ReportsTo, role, agent state, credentials or execution.
 public sealed class RacOrganizationDepartmentStore(IDbContextFactory<RacDbContext> factory)
 {
+    internal const int MaxRoleMetadataBytes=64*1024;
     public sealed record DepartmentView(RacDepartmentPolicy.Department Department,IReadOnlyList<string> MemberIds);
     public sealed record Snapshot(IReadOnlyList<DepartmentView> Departments)
     {
@@ -108,7 +109,7 @@ public sealed class RacOrganizationDepartmentStore(IDbContextFactory<RacDbContex
     public async Task<Snapshot> ReadForOwnerAsync(ClaimsPrincipal principal,CancellationToken ct)
     {
         const int maxRows=500;
-        const int maxRolesBytes=64*1024;
+        const int maxRolesBytes=MaxRoleMetadataBytes;
         const long maxTotalRolesBytes=256*1024;
         ct.ThrowIfCancellationRequested();
         var owner=RacBrainDepartmentGraphReader.RequirePrincipal(principal);
@@ -138,9 +139,8 @@ public sealed class RacOrganizationDepartmentStore(IDbContextFactory<RacDbContex
             if(string.IsNullOrWhiteSpace(d.Name)||d.Name.Length>100||d.Name.Trim()!=d.Name||d.Name.Any(char.IsControl)||
                 d.Essential&&!d.Active)
                 throw new InvalidOperationException("Invalid department metadata.");
-            var roles=DecodeRoles(d.RolesJson);
-            if(EncodeRoles(roles)!=d.RolesJson||
-                !definitions.TryAdd(d.Id,new(d.Id,d.Name,d.Active,d.Essential,Array.AsReadOnly(roles))))
+            var roles=RequireCanonicalRoles(d.RolesJson);
+            if(!definitions.TryAdd(d.Id,new(d.Id,d.Name,d.Active,d.Essential,Array.AsReadOnly(roles))))
                 throw new InvalidOperationException("Invalid department role metadata.");
         }
         var assignments=await (from assignment in db.OrganizationDepartmentAssignments.AsNoTracking()
@@ -201,6 +201,23 @@ public sealed class RacOrganizationDepartmentStore(IDbContextFactory<RacDbContex
             throw new ArgumentException("Invalid department role codes.");
         return JsonSerializer.Serialize(result);
     }
+    // Same canonical, bounded role format for all owner-facing department
+    // metadata readers. This is validation only; it never grants membership.
+    internal static string[] RequireCanonicalRoles(string? json)
+    {
+        if(string.IsNullOrEmpty(json)||json.Length>MaxRoleMetadataBytes/2)
+            throw new InvalidOperationException("Invalid department role metadata.");
+        try
+        {
+            var roles=DecodeRoles(json);
+            if(EncodeRoles(roles)!=json)
+                throw new InvalidOperationException("Invalid department role metadata.");
+            return roles;
+        }
+        catch(Exception ex) when(ex is JsonException or ArgumentException)
+        {throw new InvalidOperationException("Invalid department role metadata.",ex);}
+    }
+
     private static string[] DecodeRoles(string json)
         =>JsonSerializer.Deserialize<string[]>(json)??throw new InvalidOperationException("Invalid department role evidence.");
     private static RacDepartmentPolicy.Department ToPolicy(RacOrganizationDepartment d)
