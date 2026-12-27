@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
 using System.Security.Cryptography;
@@ -92,18 +92,18 @@ public sealed class RacOrganizationSuccessionReader(IDbContextFactory<RacDbConte
             reason="SUCCESSOR_TRAINING_EVIDENCE_INVALID";
         else
         {
-            var proposed=graph.Select(x=>x.ReportsTo==outgoingId?x with{ReportsTo=successorId}:x).ToArray();
-            try
+            var structure=RacOrganizationSuccessionPolicy.PreviewReassignments(graph,outgoingId,successorId);
+            if(!structure.FoundingScopePreserved)
+                reason=structure.Reason;
+            else
             {
-                RacOrganizationHierarchy.Validate(proposed);
-                reassignment.AddRange(graph.Where(x=>x.ReportsTo==outgoingId).OrderBy(x=>x.Id,StringComparer.Ordinal)
-                    .Select(x=>new Reassignment(x.Id,outgoingId,successorId)));
+                reassignment.AddRange(structure.Reassignments.Select(x=>
+                    new Reassignment(x.MemberId,x.PreviousSupervisorId,x.ProposedSupervisorId)));
                 // Neither metadata counts nor authenticated declarations verify
                 // training/continuity. Never pass true based on these records.
                 reason=RacOrganizationSuccessionPolicy.Evaluate(outgoingId,successorId,outgoing.Essential,
                     outgoingDrain.PendingTasks,outgoingDrain.OpenPositions,false,false).Reason;
             }
-            catch(ArgumentException){reason="SUCCESSION_GRAPH_INVALID";reassignment.Clear();}
         }
 
         var digest=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {

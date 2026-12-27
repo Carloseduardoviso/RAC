@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Domain;
 using RAC.Infrastructure;
@@ -43,7 +43,22 @@ public sealed class RacOrganizationSuccessionReaderSqlTests
                 ReportsTo="carlos",State="REGISTERED",CreatedUtc=DateTimeOffset.UtcNow};
             var child=new RacOrganizationMember{Id="virtual-audit-child",Name="Child fixture",Role="AUDIT",
                 ReportsTo=outgoing.Id,State="REGISTERED",CreatedUtc=DateTimeOffset.UtcNow};
-            db.OrganizationMembers.AddRange(outgoing,candidate,child);await db.SaveChangesAsync();
+            var wrongScope=new RacOrganizationMember{Id="virtual-audit-other-scope",Name="Other scope fixture",Role="AUDIT",
+                ReportsTo="rebeca",State="REGISTERED",CreatedUtc=DateTimeOffset.UtcNow};
+            db.OrganizationMembers.AddRange(outgoing,candidate,child,wrongScope);await db.SaveChangesAsync();
+
+            // Same role alone cannot displace the founding risk reporting boundary.
+            var crossScope=await reader.ReadAsync(outgoing.Id,wrongScope.Id,default);
+            Assert.Equal("SUCCESSION_SUPERVISOR_SCOPE_MISMATCH",crossScope.Reason);
+            Assert.Empty(crossScope.ProposedReassignments);
+            Assert.False(crossScope.MemoryContinuityVerified);
+            Assert.False(crossScope.SuccessorHomologated);
+            Assert.False(crossScope.TransferAuthorized);
+            Assert.False(crossScope.ActivationAuthorized);
+            Assert.False(crossScope.DeactivationAuthorized);
+            Assert.False(crossScope.TradingAuthorized);
+            Assert.Equal(outgoing.Id,(await db.OrganizationMembers.AsNoTracking().SingleAsync(x=>x.Id==child.Id)).ReportsTo);
+            Assert.Equal("rebeca",(await db.OrganizationMembers.AsNoTracking().SingleAsync(x=>x.Id==wrongScope.Id)).ReportsTo);
 
             var cycle=await reader.ReadAsync(outgoing.Id,child.Id,default);
             Assert.Equal("SUCCESSION_GRAPH_INVALID",cycle.Reason);
