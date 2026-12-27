@@ -156,7 +156,7 @@ SELECT 'LIVE_FRESH_BACKUP_VERIFIED';
  if(@($b|Where-Object{$_ -ceq 'LIVE_FRESH_BACKUP_VERIFIED'}).Count -ne 1){throw 'Fresh backup proof missing.'}
  $backCompleted=[DateTimeOffset]::UtcNow
  Invoke-CopyDocker @('exec','-u','0',$live,'chmod','600',$remote)|Out-Null
- if((DockerText @('exec',$live,'stat','-c','%u:%g:%a',$remote)).Trim() -cne '10001:0:600'){throw 'Fresh backup private mode refused.'}
+ if((DockerText @('exec',$live,'stat','-c','%u:%g:%a',$remote)).Trim() -cne '10001:10001:600'){throw 'Fresh backup private mode refused.'}
  $plain=Join-Path $privateDir 'fresh.bak';$enc=Join-Path $privateDir 'fresh.bak.enc';$round=Join-Path $privateDir 'fresh.round.bak'
  Invoke-CopyDocker @('cp',('{0}:{1}' -f $live,$remote),$plain)|Out-Null;$null=Assert-PrivateFile $plain
  $plainSha=(Get-FileHash -LiteralPath $plain).Hash
