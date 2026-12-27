@@ -27,13 +27,36 @@ public static class RacResearchPromotionGate
             if (historical.PaperModified || historical.OrderPlacementEnabled ||
                 historical.PromotionAllowed)
                 reasons.Add("UNSAFE_HISTORICAL_FLAGS");
-            if (historical.UnresolvedExits > 0)
+            // The historical loader derives its summary from the bounded per-agent
+            // rows. Do not let a contradictory summary suppress the existing veto.
+            var rows = historical.Rows;
+            var bounded = rows is not null && rows.Count > 0 &&
+                rows.Count <= RAC.Domain.RacMarketSymbols.Supported.Length;
+            long unresolved = 0;
+            int affectedAgents = 0, eligibleAgents = 0;
+            bool malformed = !bounded;
+            if (bounded)
+            {
+                foreach (var row in rows!)
+                {
+                    if (row is null || row.UnresolvedExits < 0)
+                    {
+                        malformed = true;
+                        continue;
+                    }
+                    unresolved += row.UnresolvedExits;
+                    if (row.UnresolvedExits > 0) affectedAgents++;
+                    if (row.EligibleForResearchReview) eligibleAgents++;
+                }
+            }
+            if (historical.UnresolvedExits > 0 || unresolved > 0)
                 reasons.Add("UNRESOLVED_EXITS");
-            if (historical.AgentsEligibleForResearchReview <= 0 ||
-                !historical.Rows.Any(x => x.EligibleForResearchReview))
+            if (historical.AgentsEligibleForResearchReview <= 0 || eligibleAgents == 0)
                 reasons.Add("NO_RESEARCH_CANDIDATE");
-            if (historical.Rows.Count != historical.Agents ||
-                historical.Rows.Any(x => x.UnresolvedExits < 0))
+            if (malformed || rows!.Count != historical.Agents ||
+                historical.UnresolvedExits != unresolved ||
+                historical.AgentsWithUnresolvedExits != affectedAgents ||
+                historical.AgentsEligibleForResearchReview != eligibleAgents)
                 reasons.Add("HISTORICAL_DATA_INCONSISTENT");
         }
         if (prospectiveWindow is null ||

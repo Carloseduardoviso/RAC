@@ -89,4 +89,41 @@ public sealed class RacResearchPromotionGateTests
         Assert.False(legacy.ResearchReviewEligible);
         Assert.Contains("INVALID_PREDECLARED_BASELINE", legacy.Reasons);
     }
+
+    // The six-month loader derives all these counters from the rows. Mutating
+    // its DTO cannot suppress an already established no-unresolved-exits gate.
+    [Theory]
+    [InlineData("row-unresolved")]
+    [InlineData("negative-aggregate")]
+    [InlineData("eligible-count")]
+    [InlineData("unresolved-agent-count")]
+    public void Contradictory_historical_counts_cannot_grant_research_review(string fault)
+    {
+        var now = new DateTimeOffset(2027, 7, 1, 0, 0, 0, TimeSpan.Zero);
+        var study = new RacShadowSixMonthValidation.Result(true,
+            "SIX_MONTH_WALK_FORWARD_RISK_SHADOW_ONLY",
+            RacShadowSixMonthValidation.RequiredMonths, [], 1, 180, 0, 60,
+            0, 0, 1, 1, false, false, false, [],
+            [new("BTCUSDT", 6, 0, 0, 6, 60, 0, 0.01m, 0.01m, 1m,
+                "REVIEW_REQUIRED_NOT_APPROVED", true)], "Synthetic test only");
+        study = fault switch
+        {
+            "row-unresolved" => study with { Rows=[study.Rows[0] with { UnresolvedExits=1 }] },
+            "negative-aggregate" => study with { UnresolvedExits=-1 },
+            "eligible-count" => study with { AgentsEligibleForResearchReview=2 },
+            "unresolved-agent-count" => study with { AgentsWithUnresolvedExits=1 },
+            _ => throw new ArgumentException("Invalid test fault.")
+        };
+        var rows = Enumerable.Range(0, 40).Select(i =>
+            new ResearchForecastCalibration.Observation(now.AddDays(-50+i),
+                now.AddDays(-49+i), i%2==0 ? 0.9m : 0.1m, i%2==0, true, true)).ToArray();
+
+        var result=RacResearchPromotionGate.Evaluate(study,IndependentResearchWindow.V2,
+            now,true,true,rows,0.5m,true,true);
+        Assert.Equal("RESEARCH_BLOCKED",result.Status);
+        Assert.Contains("HISTORICAL_DATA_INCONSISTENT",result.Reasons);
+        if(fault=="row-unresolved") Assert.Contains("UNRESOLVED_EXITS",result.Reasons);
+        Assert.False(result.ResearchReviewEligible);
+        Assert.False(result.TradingAuthorized);
+    }
 }
