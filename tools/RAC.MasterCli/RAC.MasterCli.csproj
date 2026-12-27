@@ -5,4 +5,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <!-- Diagnostic tool only: the inspected local SDK, never a new NuGet
+       PackageReference and never an API runtime dependency. Other SDKs
+       still build; the diagnostic refuses absent/unpinned verifier bytes. -->
+  <ItemGroup>
+    <None Include="$(MSBuildSDKsPath)/../NuGet.Packaging.dll" Link="RacNuGetVerifier/NuGet.Packaging.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildSDKsPath)/../NuGet.Common.dll" Link="RacNuGetVerifier/NuGet.Common.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildSDKsPath)/../NuGet.Versioning.dll" Link="RacNuGetVerifier/NuGet.Versioning.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildSDKsPath)/../NuGet.Configuration.dll" Link="RacNuGetVerifier/NuGet.Configuration.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildSDKsPath)/../NuGet.Frameworks.dll" Link="RacNuGetVerifier/NuGet.Frameworks.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

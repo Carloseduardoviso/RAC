@@ -43,3 +43,13 @@ CLI consultiva local: inventario-pacotes-cache --commit <sha40> --project <cspro
 - Ensaio real nao vazio RAC.Api planejado, mas PID35916 deferiu antes de qualquer restore por CPU71/83% (RAM 6625784/6956384 KiB). Nao foi realizada comparacao real dos arquivos de pacotes de RAC.Api; nenhum restore de API iniciado. Prova positiva de bytes e testes adversos usam fixtures sinteticos descartaveis. Slot pesado liberado para prioridade operacional da Etapa 02.
 
 34.01 e 34.03 avancaram em escopo literal e comparacao de bytes, **permanecem parciais**. Pendem prova real nao vazia, cobertura de alvos/releases, proveniencia/artifacts autenticados e custodia, licencas, CVE, SonarQube no escopo correto, arquitetura avaliada/runtime, demais requisitos 34.02/04/05/06, homologacao independente e aceite. Nenhum checklist integral mudado.
+
+
+## Atualizacao 34.03 — prova real nao vazia e manifesto V2
+
+A pendencia de ensaio nao vazio da RAC.Api e a limitacao do manifesto V1 de
+comparar bytes fisicos com contentHash de pacotes assinados foram tratadas
+em [Etapa 34.03 — hash de conteudo NuGet](ETAPA-34-03-CACHE-NUGET-CONTENT-HASH.md).
+O novo ensaio comprovou 46 pacotes, 83 testes e recusa/rollback/replay da
+alegacao alterada, sem atestar assinatura, autenticidade ou release.
+A etapa e o requisito seguem parciais pelos demais criterios.

@@ -338,7 +338,30 @@ public sealed class MasterDeclaredDependencyInventoryTests
         var path=PackagePath(cache,name,version);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path,bytes);
+        File.WriteAllText(path+".sha512",Digest(bytes));
     }
+    // Deterministic ZIP bytes, with optional fictitious signature-format entry.
+    // This is NOT a signed/trusted certificate fixture; NuGet computes its
+    // unsigned content hash from the archive layout without authenticating it.
+    private static byte[] Archive(byte value,byte? signature=null)
+    {
+        using var stream=new MemoryStream();
+        using(var zip=new System.IO.Compression.ZipArchive(stream,System.IO.Compression.ZipArchiveMode.Create,true))
+        {
+            var e=zip.CreateEntry("fixture.txt",System.IO.Compression.CompressionLevel.NoCompression);
+            e.LastWriteTime=new DateTimeOffset(2026,1,1,0,0,0,TimeSpan.Zero);
+            using var s=e.Open();s.WriteByte(value);
+        }
+        if(signature is byte signatureByte)
+        {
+            using var zip=new System.IO.Compression.ZipArchive(stream,System.IO.Compression.ZipArchiveMode.Update,true);
+            var e=zip.CreateEntry(".signature.p7s",System.IO.Compression.CompressionLevel.NoCompression);
+            e.LastWriteTime=new DateTimeOffset(2026,1,1,0,0,0,TimeSpan.Zero);
+            using var s=e.Open();s.WriteByte(signatureByte);
+        }
+        return stream.ToArray();
+    }
+
     private static string IntegrityFixture(string firstHash,string secondHash)
     {
         var root=System.Text.Json.Nodes.JsonNode.Parse(GraphFixture)!.AsObject();
@@ -351,6 +374,7 @@ public sealed class MasterDeclaredDependencyInventoryTests
     {
         Assert.Equal(status,r.Status);
         Assert.False(r.ArchiveComparisonComplete);Assert.False(r.ArchiveBytesMatchDeclaredSha512);
+        Assert.False(r.ContentHashesMatchDeclaredSha512);Assert.False(r.ArchiveBytesMatchSidecarSha512);
         Assert.Empty(r.Packages);Assert.Null(r.ManifestSha256);
         Assert.False(r.ArtifactCommitBindingVerified);Assert.False(r.PublisherAuthenticityVerified);
         Assert.False(r.FreshnessVerified);Assert.False(r.PackageIntegrityVerified);
@@ -364,16 +388,18 @@ public sealed class MasterDeclaredDependencyInventoryTests
         using var f=new Fixture();
         f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
         var commit=f.Commit();var cache=Path.Combine(f.Root,"obj","synthetic-cache");
-        byte[] first=[1,2,3,4],second=[5,6,7];
+        byte[] first=Archive(1),second=Archive(2);
         f.Write(CachedApi,IntegrityFixture(Digest(first),Digest(second)));
         PutArchive(cache,"Fixture.Package","1.2.3",first);
         PutArchive(cache,"Fixture.Dependency","2.0.0",second);
         var gitStatus=f.Git(["status","--porcelain"]);
         var report=MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache);
-        Assert.Equal("CACHE_ARCHIVE_HASHES_MATCH",report.Status);
+        Assert.Equal("CACHE_CONTENT_HASHES_MATCH",report.Status);
         Assert.True(report.ComparisonCommitVerified);Assert.True(report.CacheGraphObserved);
         Assert.True(report.ArchiveComparisonComplete);Assert.True(report.ArchiveBytesMatchDeclaredSha512);
-        Assert.Equal(2,report.PackageCount);Assert.Equal(7,report.ArchiveBytes);
+        Assert.True(report.ContentHashesMatchDeclaredSha512);Assert.True(report.ArchiveBytesMatchSidecarSha512);
+        Assert.All(report.Packages,row=>{Assert.False(row.SignatureEntryObserved);Assert.Equal(row.ContentSha512,row.RawArchiveSha512);});
+        Assert.Equal(2,report.PackageCount);Assert.Equal(first.Length+second.Length,report.ArchiveBytes);
         Assert.Equal("Fixture.Dependency",report.Packages[0].Name);
         Assert.Equal(Digest(second),report.Packages[0].Sha512);
         Assert.False(report.Packages[0].DirectDeclared);Assert.True(report.Packages[1].DirectDeclared);
@@ -394,12 +420,12 @@ public sealed class MasterDeclaredDependencyInventoryTests
         using var f=new Fixture();
         f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
         var commit=f.Commit();var cache=Path.Combine(f.Root,"obj","synthetic-cache");
-        byte[] first=[1,2],second=[3,4];
+        byte[] first=Archive(1),second=Archive(2);
         PutArchive(cache,"Fixture.Package","1.2.3",first);
         f.Write(CachedApi,IntegrityFixture(Digest(first),Digest(second)));
         AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_UNAVAILABLE");
-        PutArchive(cache,"Fixture.Dependency","2.0.0",[8,9]);
-        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_HASH_MISMATCH");
+        PutArchive(cache,"Fixture.Dependency","2.0.0",Archive(3));
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_CONTENT_HASH_MISMATCH");
         PutArchive(cache,"Fixture.Dependency","2.0.0",second);
         foreach(var malformed in new[]{"PRIVATE_MALFORMED_HASH"," "+Digest(second),Digest(second).TrimEnd('='),"sha512-"+Digest(second)})
         {
@@ -409,6 +435,62 @@ public sealed class MasterDeclaredDependencyInventoryTests
         f.Write(CachedApi,IntegrityFixture(Digest(first),Digest(second)));
         using(var file=File.OpenWrite(PackagePath(cache,"Fixture.Dependency","2.0.0")))file.SetLength(64L*1024*1024+1);
         AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_LIMIT_EXCEEDED");
+    }
+
+    [Fact]
+    public void Signed_format_content_hash_matches_unsigned_archive_but_not_raw_sidecar()
+    {
+        using var f=new Fixture();
+        f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
+        var commit=f.Commit();var cache=Path.Combine(f.Root,"obj","synthetic-cache");
+        var unsigned=Archive(11);var signed=Archive(11,99);var dependency=Archive(22);
+        Assert.NotEqual(Digest(unsigned),Digest(signed));
+        PutArchive(cache,"Fixture.Package","1.2.3",signed);
+        PutArchive(cache,"Fixture.Dependency","2.0.0",dependency);
+        f.Write(CachedApi,IntegrityFixture(Digest(unsigned),Digest(dependency)));
+        var r=MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache);
+        Assert.Equal("CACHE_CONTENT_HASHES_MATCH",r.Status);
+        Assert.True(r.ArchiveComparisonComplete);
+        Assert.False(r.ArchiveBytesMatchDeclaredSha512);
+        Assert.True(r.ContentHashesMatchDeclaredSha512);
+        Assert.True(r.ArchiveBytesMatchSidecarSha512);
+        var row=Assert.Single(r.Packages,x=>x.DirectDeclared);
+        Assert.Equal(Digest(unsigned),row.ContentSha512);
+        Assert.Equal(Digest(signed),row.RawArchiveSha512);
+        Assert.True(row.SignatureEntryObserved);
+        Assert.False(r.PublisherAuthenticityVerified);
+        Assert.False(r.PackageIntegrityVerified);
+
+        // Changing content, even with a refreshed matching raw sidecar,
+        // must fail the original graph claim; no partial rows or manifest.
+        PutArchive(cache,"Fixture.Package","1.2.3",Archive(12,99));
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_CONTENT_HASH_MISMATCH");
+
+        // Matching content claim alone must not hide a stale raw sidecar.
+        PutArchive(cache,"Fixture.Package","1.2.3",signed);
+        File.WriteAllText(PackagePath(cache,"Fixture.Package","1.2.3")+".sha512",Digest(unsigned));
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_SIDECAR_MISMATCH");
+    }
+
+    [Fact]
+    public void Cache_package_integrity_refuses_bad_sidecar_and_invalid_zip_even_if_raw_claim_matches()
+    {
+        using var f=new Fixture();
+        f.Project(Api,"""<PackageReference Include="Fixture.Package" Version="1.2.3"/>""");
+        var commit=f.Commit();var cache=Path.Combine(f.Root,"obj","synthetic-cache");
+        var first=Archive(11);var second=Archive(22);
+        PutArchive(cache,"Fixture.Package","1.2.3",first);
+        PutArchive(cache,"Fixture.Dependency","2.0.0",second);
+        f.Write(CachedApi,IntegrityFixture(Digest(first),Digest(second)));
+        var sidecar=PackagePath(cache,"Fixture.Package","1.2.3")+".sha512";
+        File.WriteAllText(sidecar,Digest(first)+" ");
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_SIDECAR_INVALID");
+        File.Delete(sidecar);
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_ARCHIVE_SIDECAR_UNAVAILABLE");
+        byte[] fake=[1,2,3,4];
+        PutArchive(cache,"Fixture.Package","1.2.3",fake);
+        f.Write(CachedApi,IntegrityFixture(Digest(fake),Digest(second)));
+        AssertIntegrityRefused(MasterCachePackageIntegrity.Query(f.Root,commit,Api,cache),"CACHE_CONTENT_HASH_UNAVAILABLE");
     }
 
     [Fact]
@@ -440,8 +522,8 @@ public sealed class MasterDeclaredDependencyInventoryTests
         var commit=f.Commit();var cache=Path.Combine(f.Root,"obj","synthetic-cache");
         var target=Path.Combine(f.Root,"obj","synthetic-target");
         Directory.CreateDirectory(cache);Directory.CreateDirectory(target);
-        PutArchive(target,"Fixture.Package","1.2.3",[1]);PutArchive(cache,"Fixture.Dependency","2.0.0",[2]);
-        f.Write(CachedApi,IntegrityFixture(Digest([1]),Digest([2])));
+        PutArchive(target,"Fixture.Package","1.2.3",Archive(1));PutArchive(cache,"Fixture.Dependency","2.0.0",Archive(2));
+        f.Write(CachedApi,IntegrityFixture(Digest(Archive(1)),Digest(Archive(2))));
         var reparse=Path.Combine(cache,"fixture.package");
         if(OperatingSystem.IsWindows())
         {

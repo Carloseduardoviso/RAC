@@ -6,17 +6,22 @@ using System.Text.Json;
 
 namespace RAC.MasterCli;
 
-/// <summary>Compares bounded local cache archive bytes against SHA-512 claims
-/// observed in one NuGet target graph. It does not authenticate a package,
+/// <summary>Compares NuGet content hashes with one target graph and raw archive
+/// SHA-512 with the local sidecar. It does not authenticate a package,
 /// restore artifact, publisher, license, vulnerability result or release.</summary>
 public static class MasterCachePackageIntegrity
 {
     private const int MaxPackages=256;
     private const long MaxArchiveBytes=64L*1024*1024,MaxTotalBytes=512L*1024*1024;
-    private const string Schema="RAC_CACHE_ARCHIVE_MANIFEST_V1";
-    public sealed record Package(string Name,string Version,bool DirectDeclared,string Sha512,long ArchiveBytes);
+    private const string Schema="RAC_CACHE_ARCHIVE_MANIFEST_V2";
+    public sealed record Package(string Name,string Version,bool DirectDeclared,string ContentSha512,long ArchiveBytes,
+        string RawArchiveSha512,bool SignatureEntryObserved)
+    {
+        public string Sha512=>ContentSha512; // Compatibility: this was the graph claim.
+    }
     public sealed record Report(string ComparisonCommit,bool ComparisonCommitVerified,string Project,string Status,
         bool CacheGraphObserved,string? GraphSha256,bool ArchiveComparisonComplete,bool ArchiveBytesMatchDeclaredSha512,
+        bool ContentHashesMatchDeclaredSha512,bool ArchiveBytesMatchSidecarSha512,
         string? ManifestSha256,int PackageCount,long ArchiveBytes,IReadOnlyList<Package> Packages)
     {
         public bool ArtifactCommitBindingVerified=>false;
@@ -46,11 +51,11 @@ public static class MasterCachePackageIntegrity
     {
         var (graph,claims)=MasterResolvedCacheGraph.QueryWithPackageClaims(root,commit,project);
         Report Refused(string status)=>new(commit,graph.ComparisonCommitVerified,project,status,graph.CacheGraphObserved,
-            graph.ProjectionSha256,false,false,null,0,0,[]);
+            graph.ProjectionSha256,false,false,false,false,null,0,0,[]);
         if(!graph.CacheGraphObserved||!graph.DirectDeclarationsMatch||!graph.ComparisonCommitVerified||
             graph.ProjectionSha256 is null||claims is null)return Refused("CACHE_GRAPH_UNAVAILABLE");
         if(claims.Count==0)
-            return new(commit,true,project,"CACHE_GRAPH_NO_PACKAGES",true,graph.ProjectionSha256,true,false,null,0,0,[]);
+            return new(commit,true,project,"CACHE_GRAPH_NO_PACKAGES",true,graph.ProjectionSha256,true,false,false,false,null,0,0,[]);
         if(claims.Count>MaxPackages)return Refused("CACHE_ARCHIVE_LIMIT_EXCEEDED");
 
         // Validate every claim before opening any file. Package/Version tokens
@@ -67,12 +72,14 @@ public static class MasterCachePackageIntegrity
             candidates.Add((claim,relative,hash));
         }
 
-        var rows=new List<Package>();long total=0;
+        var rows=new List<Package>();long total=0;bool allRawMatchContent=true;
         try
         {
             if(!Path.IsPathFullyQualified(cacheRoot))return Refused("CACHE_ARCHIVE_UNAVAILABLE");
             cacheRoot=Path.GetFullPath(cacheRoot);
             if(!MasterArchitectureGuard.SafeRoot(cacheRoot))return Refused("CACHE_ARCHIVE_UNAVAILABLE");
+            using var verifier=MasterPinnedNuGetContentHash.Open();
+            if(verifier is null)return Refused("CACHE_CONTENT_VERIFIER_UNAVAILABLE");
             foreach(var candidate in candidates)
             {
                 var path=Path.GetFullPath(Path.Combine(cacheRoot,candidate.Relative));
@@ -83,8 +90,14 @@ public static class MasterCachePackageIntegrity
                 if(length<=0)return Refused("CACHE_ARCHIVE_UNAVAILABLE");
                 if(length>MaxArchiveBytes||length>MaxTotalBytes-total)return Refused("CACHE_ARCHIVE_LIMIT_EXCEEDED");
 
+                var sidecar=path+".sha512";
+                using var sidecarStream=OpenSidecar(sidecar);
+                if(sidecarStream is null)return Refused("CACHE_ARCHIVE_SIDECAR_UNAVAILABLE");
+                if(!ReadSidecarHash(sidecarStream,sidecar,out var sidecarHash))
+                    return Refused("CACHE_ARCHIVE_SIDECAR_INVALID");
+
                 using var hasher=IncrementalHash.CreateHash(HashAlgorithmName.SHA512);
-                var buffer=new byte[65536];long read=0;
+                var buffer=new byte[65536];long read=0;byte[] rawHash;
                 try
                 {
                     for(int count;(count=stream.Read(buffer,0,buffer.Length))!=0;)
@@ -93,13 +106,23 @@ public static class MasterCachePackageIntegrity
                         hasher.AppendData(buffer,0,count);read+=count;
                     }
                     if(read!=length||stream.Length!=length||!SafeArchive(path))return Refused("CACHE_ARCHIVE_UNAVAILABLE");
-                    if(!CryptographicOperations.FixedTimeEquals(candidate.Hash,hasher.GetHashAndReset()))
-                        return Refused("CACHE_ARCHIVE_HASH_MISMATCH");
+                    rawHash=hasher.GetHashAndReset();
+                    if(!CryptographicOperations.FixedTimeEquals(sidecarHash,rawHash))
+                        return Refused("CACHE_ARCHIVE_SIDECAR_MISMATCH");
+                    if(!verifier.TryCalculate(stream,out var content,out var signatureObserved)||
+                        !TryHash(content,out var contentHash))return Refused("CACHE_CONTENT_HASH_UNAVAILABLE");
+                    if(stream.Length!=length||!SafeArchive(path)||!SafeArchive(sidecar))return Refused("CACHE_ARCHIVE_UNAVAILABLE");
+                    if(!ReadSidecarHash(sidecarStream,sidecar,out var checkedSidecar)||
+                        !CryptographicOperations.FixedTimeEquals(sidecarHash,checkedSidecar))
+                        return Refused("CACHE_ARCHIVE_SIDECAR_MISMATCH");
+                    if(!CryptographicOperations.FixedTimeEquals(candidate.Hash,contentHash))
+                        return Refused("CACHE_CONTENT_HASH_MISMATCH");
+                    allRawMatchContent&=CryptographicOperations.FixedTimeEquals(rawHash,contentHash);
+                    total+=read;
+                    rows.Add(new(candidate.Claim.Name,candidate.Claim.Version,candidate.Claim.DirectDeclared,
+                        content!,read,Convert.ToBase64String(rawHash),signatureObserved));
                 }
                 finally{Array.Clear(buffer);}
-                total+=read;
-                rows.Add(new(candidate.Claim.Name,candidate.Claim.Version,candidate.Claim.DirectDeclared,
-                    candidate.Claim.Sha512!,read));
             }
             if(!MasterArchitectureGuard.SafeRoot(cacheRoot))return Refused("CACHE_ARCHIVE_UNAVAILABLE");
             var packages=rows.OrderBy(x=>x.Name,StringComparer.Ordinal).ThenBy(x=>x.Version,StringComparer.Ordinal).ToArray();
@@ -107,12 +130,37 @@ public static class MasterCachePackageIntegrity
             {
                 Schema,ComparisonCommit=commit,Project=project,GraphSha256=graph.ProjectionSha256,Packages=packages
             })));
-            return new(commit,true,project,"CACHE_ARCHIVE_HASHES_MATCH",true,graph.ProjectionSha256,true,true,
+            return new(commit,true,project,"CACHE_CONTENT_HASHES_MATCH",true,graph.ProjectionSha256,true,allRawMatchContent,true,true,
                 manifest,packages.Length,total,Array.AsReadOnly(packages));
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or
             InvalidOperationException or CryptographicException)
         {return Refused("CACHE_ARCHIVE_UNAVAILABLE");}
+    }
+
+    private static FileStream? OpenSidecar(string path)
+    {
+        try
+        {
+            return SafeArchive(path)?new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read):null;
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {return null;}
+    }
+
+    private static bool ReadSidecarHash(FileStream stream,string path,out byte[] hash)
+    {
+        hash=[];
+        try
+        {
+            if(stream.Length!=88)return false;
+            stream.Position=0;
+            var data=new byte[88];stream.ReadExactly(data);
+            return stream.ReadByte()==-1&&SafeArchive(path)&&
+                TryHash(System.Text.Encoding.ASCII.GetString(data),out hash);
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {return false;}
     }
 
     private static bool SafeArchive(string path)
