@@ -17,7 +17,7 @@ internal static partial class RacUniversityCurriculumEndpoints
     private const string RegistryMigration="20261202004816_OrganizationRegistry";
     private const string SessionClaim="rac:session-id";
     private const int MaxRawTargetLength=140;
-    private sealed class BoundaryMetadata { }
+    internal sealed class BoundaryMetadata { }
     private static readonly Regex CanonicalTarget=new(
         @"\A/api/admin/university/curriculum\?memberId=([a-z0-9][a-z0-9_-]{0,79})\z",
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
@@ -147,7 +147,7 @@ internal static partial class RacUniversityCurriculumEndpoints
         return new(member.State,plan);
     }
 
-    private static (Guid OwnerId,Guid SessionId) RequireOwnerPrincipal(ClaimsPrincipal principal)
+    internal static (Guid OwnerId,Guid SessionId) RequireOwnerPrincipal(ClaimsPrincipal principal)
     {
         var identities=principal.Identities.ToArray();
         if(identities.Length!=1||!identities[0].IsAuthenticated||
@@ -164,7 +164,7 @@ internal static partial class RacUniversityCurriculumEndpoints
         return(ownerId,sessionId);
     }
 
-    private static async Task RequireActiveOwnerAsync(RacDbContext db,Guid ownerId,Guid sessionId,
+    internal static async Task RequireActiveOwnerAsync(RacDbContext db,Guid ownerId,Guid sessionId,
         DateTimeOffset now,CancellationToken ct)
     {
         var owner=await db.Users.AsNoTracking().Where(x=>x.Id==ownerId)
