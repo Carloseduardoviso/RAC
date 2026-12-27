@@ -28,6 +28,7 @@ function controls(){
         $('lessonDecisionId').disabled=!scoped;$('lessonPacketDigest').disabled=!scoped;
         $('lessonReferenceConsult').disabled=!scoped||busy||!lessonInputValid();
     }
+    if($('retrainingConsult'))$('retrainingConsult').disabled=!authorized||busy||!currentCurriculum||$('memberId').value!==currentCurriculum.memberId;
     if($('competencyConsult'))$('competencyConsult').disabled=!authorized||busy||!currentCurriculum||$('memberId').value!==currentCurriculum.memberId;
     if($('labCatalogVersion'))$('labCatalogVersion').disabled=!authorized||currentCurriculum===null;
     if($('labConsult'))$('labConsult').disabled=!authorized||busy||!labSelectionValid();
@@ -47,6 +48,7 @@ function clear(){
     currentCurriculum=null;$('practicePanel').hidden=true;$('practiceModule').replaceChildren();$('practiceModule').value='';
     clearPractice();
     if($('lessonReferencePanel')){$('lessonReferencePanel').hidden=true;clearLessonReference(true)}
+    if($('retrainingPanel')){$('retrainingPanel').hidden=true;clearRetraining()}
     if($('competencyPanel')){$('competencyPanel').hidden=true;clearCompetency()}
     if($('labPanel')){$('labPanel').hidden=true;clearLab()}
     $('summary').hidden=true;$('modules').replaceChildren();
@@ -119,6 +121,7 @@ function render(data){
     }
     currentCurriculum={memberId:data.memberId,role:data.role,planId:data.planId,planStatus:data.status,modules:[...data.requiredModules]};
     if($('lessonReferencePanel')){$('lessonReferencePanel').hidden=!lessonScopeValid();clearLessonReference(true)}
+    if($('retrainingPanel')){$('retrainingPanel').hidden=false;clearRetraining()}
     if($('competencyPanel')){$('competencyPanel').hidden=false;clearCompetency()}
     if($('labPanel')){$('labPanel').hidden=false;clearLab()}
     const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Selecione o módulo';
@@ -362,6 +365,71 @@ async function consultCompetency(){
         if(operation.current===generation){clear();if(e?.status===401||e?.status===403)authorized=false;notice(failure(e));}
     }finally{finish(operation)}
 }
+const retrainingRoute='/api/admin/university/retraining';
+const retrainingCountKeys=['recentPassedCount','recentFailedCount','stalePassedCount','staleFailedCount','reusedDigestObservationCount'];
+function clearRetraining(){
+    if(!$('retrainingPanel'))return;
+    $('retrainingResult').hidden=true;$('retrainingModules').replaceChildren();
+    for(const id of ['retrainingDeclarationCount','retrainingStatus','retrainingSynthetic'])$(id).textContent='-';
+    $('retrainingNotice').textContent='';
+}
+function validRetraining(data,curriculum){
+    if(!labExact(data,['memberId','planId','status','reviewHorizonDays','declarationCount','declarationIntegrityVerified',
+        'knownSyntheticArtifactDeclared','modules',...competencyFlags])||data.memberId!==curriculum.memberId||
+        data.planId!==curriculum.planId||data.reviewHorizonDays!==90||competencyFlags.some(f=>data[f]!==false)||
+        !Number.isInteger(data.declarationCount)||data.declarationCount<0||data.declarationCount>100||
+        data.declarationIntegrityVerified!==(data.declarationCount>0)||typeof data.knownSyntheticArtifactDeclared!=='boolean'||
+        !Array.isArray(data.modules)||data.modules.length!==curriculum.modules.length)return false;
+    let total=0,reused=0;
+    for(let i=0;i<data.modules.length;i++){
+        const m=data.modules[i];
+        if(!labExact(m,['moduleId','status',...retrainingCountKeys])||m.moduleId!==curriculum.modules[i]||
+            retrainingCountKeys.some(k=>!Number.isInteger(m[k])||m[k]<0||m[k]>data.declarationCount))return false;
+        const recent=m.recentPassedCount+m.recentFailedCount,stale=m.stalePassedCount+m.staleFailedCount,n=recent+stale;
+        if(n>data.declarationCount||m.reusedDigestObservationCount>n)return false;
+        const status=n===0?'NO_DECLARATIONS':m.recentFailedCount+m.staleFailedCount>0||m.reusedDigestObservationCount>0
+            ?'REVIEW_AND_RETRAINING_RECOMMENDED':recent===0?'STALE_DECLARATIONS':'RECENT_DECLARATIONS_UNVERIFIED';
+        if(m.status!==status)return false;
+        total+=n;reused+=m.reusedDigestObservationCount;
+    }
+    if(total<data.declarationCount||reused===1||(total===0&&data.knownSyntheticArtifactDeclared))return false;
+    const status=!curriculum.modules.length?'EXECUTOR_HOMOLOGATION_REQUIRED':total===0?'NO_DECLARATIONS':
+        data.knownSyntheticArtifactDeclared||data.modules.some(m=>m.status!=='RECENT_DECLARATIONS_UNVERIFIED')
+            ?'REVIEW_AND_RETRAINING_RECOMMENDED':'RECENT_DECLARATIONS_UNVERIFIED';
+    return data.status===status;
+}
+function renderRetraining(data){
+    $('retrainingDeclarationCount').textContent=String(data.declarationCount);
+    $('retrainingStatus').textContent=data.status;
+    $('retrainingSynthetic').textContent=data.knownSyntheticArtifactDeclared
+        ?'Artefato sintético conhecido declarado. Revisão necessária.'
+        :'Nenhum artefato sintético conhecido identificado; origem não comprovada.';
+    for(const m of data.modules){
+        const item=document.createElement('li');
+        item.append(labElement('h4',m.moduleId),labElement('p',m.status),
+            labElement('p','Recentes: '+m.recentPassedCount+' positivas; '+m.recentFailedCount+' negativas.'),
+            labElement('p','Antigas: '+m.stalePassedCount+' positivas; '+m.staleFailedCount+' negativas.'),
+            labElement('p','Observações com digest reutilizado: '+m.reusedDigestObservationCount));
+        $('retrainingModules').appendChild(item);
+    }
+    $('retrainingResult').hidden=false;
+    $('retrainingNotice').textContent='Janela diagnóstica de 90 dias, não validade de certificação. Declarações não comprovam prática; nenhuma autorização de carreira, ativação ou negociação.';
+}
+async function consultRetraining(){
+    if(!authorized||busy||!currentCurriculum||$('memberId').value!==currentCurriculum.memberId){if(!busy)clearRetraining();controls();return}
+    const curriculum=currentCurriculum;clearRetraining();const operation=begin(20000);
+    $('retrainingNotice').textContent='Verificando sessão e consultando diagnóstico...';
+    try{
+        await verify(operation.controller.signal);if(!isCurrent(operation))return;
+        const data=await read(retrainingRoute+'?memberId='+curriculum.memberId,operation.controller.signal);
+        if(!isCurrent(operation))return;
+        if(currentCurriculum!==curriculum||$('memberId').value!==curriculum.memberId||!validRetraining(data,curriculum))
+            throw Error('invalid retraining diagnostic');
+        renderRetraining(data);
+    }catch(e){
+        if(operation.current===generation){clear();if(e?.status===401||e?.status===403)authorized=false;notice(failure(e))}
+    }finally{finish(operation)}
+}
 const lessonReferenceRoute='/api/admin/university/lesson-reference';
 const lessonReferenceModule='COLLECTIVE_MEMORY_PROVENANCE';
 const lessonReferenceFlags=['activationAuthorized','certificationAuthorized','independentReviewVerified','lessonValidated',
@@ -418,6 +486,7 @@ if($('lessonReferencePanel')){
         stop();clearLessonReference(false);controls();
     });
 }
+if($('retrainingConsult'))$('retrainingConsult').addEventListener('click',consultRetraining);
 if($('competencyConsult'))$('competencyConsult').addEventListener('click',consultCompetency);
 if($('labConsult'))$('labConsult').addEventListener('click',consultLab);
 if($('labCatalogVersion'))$('labCatalogVersion').addEventListener('change',()=>{

@@ -78,6 +78,18 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <ul id="competencyModules" class="modules"></ul>
 <p class="warning">Prática, certificação e promoção não verificadas. Ativação e negociação não autorizadas. Nenhuma ação de carreira é executada.</p>
 </div></section>
+<section id="retrainingPanel" class="panel" hidden aria-labelledby="retrainingHeading">
+<h3 id="retrainingHeading">Diagnóstico de reciclagem</h3>
+<p>Janela diagnóstica de 90 dias para revisão de declarações, não prazo de validade de certificação. Nenhum dado privado ou evidência bruta é exibido.</p>
+<button type="button" id="retrainingConsult" disabled>Consultar diagnóstico</button>
+<p id="retrainingNotice" role="status" aria-live="polite"></p>
+<div id="retrainingResult" hidden>
+<dl><div><dt>Declarações do plano atual</dt><dd id="retrainingDeclarationCount">-</dd></div>
+<div><dt>Situação consultiva</dt><dd id="retrainingStatus">-</dd></div>
+<div><dt>Artefato sintético</dt><dd id="retrainingSynthetic">-</dd></div></dl>
+<ul id="retrainingModules" class="modules"></ul>
+<p class="warning">Prática, revisão independente e certificação não verificadas. Nenhuma ação de carreira, ativação ou negociação autorizada.</p>
+</div></section>
 <section id="labPanel" class="panel" hidden aria-labelledby="labHeading">
 <h3 id="labHeading">Laboratório sintético de políticas</h3>
 <p>Execute manualmente casos fixos de políticas em dados fictícios, vinculados somente ao currículo atual. Nenhum agente é treinado; não há captura de evidência de prática, credencial ou ordem.</p>
