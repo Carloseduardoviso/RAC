@@ -20,7 +20,7 @@ internal static partial class RacUniversityCurriculumEndpoints
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
 
     private static readonly Regex CanonicalSyntheticLabCatalogTarget=new(
-        @"\A/api/admin/university/synthetic-lab-catalog\?memberId=([a-z0-9][a-z0-9_-]{0,79})&version=([345])\z",
+        @"\A/api/admin/university/synthetic-lab-catalog\?memberId=([a-z0-9][a-z0-9_-]{0,79})&version=([3456])\z",
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
 
     private static async Task<IResult> ReadSyntheticLabAsync(HttpContext http,IDbContextFactory<RacDbContext> factory,CancellationToken ct)
@@ -58,7 +58,7 @@ internal static partial class RacUniversityCurriculumEndpoints
         var plan=curriculum.Plan;
         ct.ThrowIfCancellationRequested();
 
-        // Select exactly one fixed catalog. V3/V4/V5 are independent of V1/V2.
+        // Select exactly one fixed catalog. V3/V4/V5/V6 are independent of V1/V2.
         var report=SelectSyntheticLabReport(plan,version);
         ValidateSyntheticLabReport(plan,report,version);
         // Explicit projection: no InputJson, actor, internal IDs, symbols,
@@ -111,6 +111,12 @@ internal static partial class RacUniversityCurriculumEndpoints
                     throw new InvalidOperationException("Synthetic lab integrity rejected.");
                 return new(v5.Version,v5.Mode,v5.PlanId,v5.PlanStatus,v5.Modules,v5.EvidenceSha256,
                     v5.AgentExecutionVerified,v5.TrainingApproved,v5.ActivationAuthorized,v5.TradingAuthorized);
+            case "6":
+                var v6=RacOrganizationTrainingExerciseV6.Run(plan);
+                if(v6.CertificationAuthorized||!RacOrganizationTrainingExerciseV6.Verify(plan,v6))
+                    throw new InvalidOperationException("Synthetic lab integrity rejected.");
+                return new(v6.Version,v6.Mode,v6.PlanId,v6.PlanStatus,v6.Modules,v6.EvidenceSha256,
+                    v6.AgentExecutionVerified,v6.TrainingApproved,v6.ActivationAuthorized,v6.TradingAuthorized);
             default:throw new ArgumentException("Unsupported synthetic catalog.");
         }
     }

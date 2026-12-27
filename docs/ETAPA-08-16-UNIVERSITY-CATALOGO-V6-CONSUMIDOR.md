@@ -1,0 +1,24 @@
+# 08.16.06 / 16.03-06 - University: consumidor de catalogo sintetico V6
+
+Base RED 9b1b0a1f2d54b9a4d8b9e696bdb171b4fcad7523; base GREEN 854690cc1789a8c84f9cae1379f9898ee81e4eda. O ensaio puro da versao V6 (16 casos, quatro modulos de Rafael/Samuel) ja esta documentado em ETAPA-08-16-UNIVERSITY-EXERCICIOS-V6-CAPITAL-LIQUIDEZ.md. Este lote conclui a exposicao tecnica desse catalogo pelo consumidor existente, sem executar agentes reais.
+
+## Implementacao e revisao
+
+- API: GET literal /api/admin/university/synthetic-lab-catalog?memberId=...&version=6 na rota e middleware existentes; mesmo owner autenticado, sessao/registro/curriculo em transacao Serializable e revalidacao antes da publicacao, no-store, tamanho maximo 8192 bytes, sem corpo/query extra/POST, sem novo endpoint. V6 executado somente via Run/Verify canonico; projection allowlist mantem somente memberId, planId/status, versao, modo, digest agregado, modulos/casos/status e cinco flags false. Nao exporta inputs, valores, IDs privados, credenciais, hashes de senha, fills ou ordens.
+- Proxy: mesma rota literal e deadline/cancelamento, cookie RAC.Session singular, sem Bearer/cabecalhos spoof, sem publicar cookies de upstream. Allowlist exata V6 de 4 modulos/16 casos, ordem, quantidades, digests hex canonicos, flags false e codigos de mismatch finitos; falha fechada para payload incoerente/extra. Nao roda politica no proxy nem autentica origem do digest por si mesmo.
+- Web: seletor manual V6 junto a V2-V5, nao inicia ao selecionar; sessao owner revalidada a cada consulta; DTO vinculado ao plano/curriculo atual, versao e cancelamento; renderizacao segura sem innerHTML; troca de membro/versao, deadline, pagehide e perda de sessao descartam resultados tardios. Aviso explicito de simulacao, pratica/certificacao/desempenho real nao provados e nenhuma operacao financeira autorizada.
+- Sem nova dependencia, migration, DB operativo, fonte externa, modelo, ordem, permissao, grant, rotina de pratica, alteracao de risco, ativacao, retry automatico ou homologacao real.
+
+## Evidencia TDD
+
+- RED DOM: mesmos quatro arquivos de teste portados sem conflito para 9b1b0a1, SHA256 identicos. Guard CPU33/18/6%, RAM11326812/11313080/11304532 KiB, ACTION0 x3. Node 9 passaram/2 falharam esperadas (seletor V6 desabilitado e nenhuma consulta V6), exit1, 346ms.
+- RED API/proxy: guard inicial detectou ACTION concorrente e aguardou 25s naturais; nova janela CPU6/4/6%, RAM11335176/11333384/11327572 KiB, ACTION0 x3. Restore cache-only e Release m:1/no shared compilation 70,78s, zero erros, 5 avisos preexistentes. API HTTP RED 1/1 falha esperada owner V6 HTTP400 em vez de 200, 10s, exit1, contagem prefixo RAC_UNIVERSITY_LAB_TEST_ 0 antes/apos. Proxy RED 1/1 falha esperada HTTP404 em vez de 200, 1,41s exit1. Guards separados passaram.
+- GREEN port para 854690c sem conflito, oito arquivos de codigo/teste com SHA256 identicos ao preparado. Guard DOM inicial adiou por ACTION concorrente; retry natural CPU8/17/9%, RAM11531276/11528468/11535092 KiB, ACTION0 x3. DOM Node 11/11 (3 novos) passaram, zero falhas/skip, 315,8164ms. Selecao manual Rafael/Samuel, oito casos por papel, digest/ordem/escopo, rejeicao de campos privados, flags, cancelamento e perda da sessao sem retry.
+- GREEN build Release cache-only m:1, 71,71s, zero erros, cinco avisos preexistentes nao alterados; guard CPU13/10/6%, RAM11531528/11552584/11555828 KiB, ACTION0 x3.
+- GREEN API classe exata 10/10, 46s, zero falhas/ignorados, exit0; guard CPU27/1/9%, RAM11522224/11543848/11542692 KiB, ACTION0 x3. Kestrel loopback, identidades e DataProtection ficticias/efemeras, LocalDB GUID; catalogo V6 exato contra Run de Rafael/Samuel, replay, outro papel sem casos, regressao V2-V5, anonimo/non-owner/role e sessao revogada, targets invalidos, POST recusado, nenhuma escrita de treino/credencial/agente/ordem. Prefixo RAC_UNIVERSITY_LAB_TEST_ count0 antes e depois. Nenhum acesso RAC ou RAC_Isolated.
+- GREEN proxy Node loopback fake upstream + Web Release 1/1, 16,697s, zero falhas/skip, exit0; guard CPU42/21/5%, RAM11157608/11182520/11191392 KiB, ACTION0 x3. Valida V2-V6, cookie owner e status de acesso, DTO/extras, ordem, campos sensiveis, versoes/digests invalidos, flags, deadline/abort e size/type/redirect/duplicate. Fixture encerrou seus processos. Testes DOM usam VM, nao browser/dispositivo real.
+- Total 22/22 focados (11 DOM + 10 HTTP API + 1 proxy). Evidencia anterior dos 70/70 da V6 central preservada; sem regressao integral da solucao neste lote e sem deploy operacional.
+
+## Pendencias
+
+08.16.06 e 16.03-06 permanecem parciais: a exposicao tecnica V6 esta validada localmente. Pratica autentica isolada, custodia e licenca dos materiais/fontes, criterios e revisores independentes, verificacao formal da competencia e certificacao, operacao e aceite integral ainda nao comprovados. Nenhum resultado sintetico promove ou autoriza agentes, alteracoes de risco ou trading.

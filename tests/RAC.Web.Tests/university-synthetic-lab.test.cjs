@@ -118,3 +118,42 @@ test('V5 requires manual selection, displays guard scope, rejects monetary and s
     await p.initial;await load(p,member);p.fields.labCatalogVersion.value='5';p.fields.labCatalogVersion.events.change();await run(p);clear(p);
     const html=fs.readFileSync(path.join(root,'university-curriculum.html'),'utf8');assert.match(html,/<option value="5">/);
 });
+
+test('V6 owner manual capital and liquidity case catalog never renders values or authority',async()=>{
+    for(const member of ['rafael','samuel']){
+        const data=catalogReport(member,6);
+        const h=harness([response(owner),response(owner),response(catalogPlan(member)),response(owner),response(data)]);
+        await h.initial;await load(h,member);
+        const selector=h.fields.labCatalogVersion;selector.value='6';selector.events.change();
+        assert.equal(h.calls.length,3);assert.equal(h.fields.labConsult.disabled,false);
+        await run(h);assert.equal(h.fields.labResult.hidden,false);assert.equal(h.fields.labVersion.textContent,'RAC_TRAINING_EXERCISE_V6');
+        assert.equal(h.calls.at(-1).url,route+'-catalog?memberId='+member+'&version=6');
+        assert.equal(h.fields.labModules.children.length,6);
+        assert.equal(h.fields.labModules.children.flatMap(m=>m.children[2].children).length,8);
+        assert.match(h.fields.labNotice.textContent,/sint[eé]tic/i);assert.match(h.fields.labNotice.textContent,/pratica|prática/i);
+        assert.match(h.fields.labNotice.textContent,/certifica/i);
+        assert.equal(h.timers.size,0);
+    }
+    const html=fs.readFileSync(path.join(root,'university-curriculum.html'),'utf8');assert.match(html,/<option value="6">/);
+});
+test('V6 wrong version, hidden input, forged digest and authority fail closed',async()=>{
+    for(const mutate of [d=>d.version='RAC_TRAINING_EXERCISE_V5',d=>d.planId='F'.repeat(64),d=>d.simulationSha256='bad',
+        d=>d.modules.at(-1).cases.pop(),d=>d.modules.at(-1).cases.reverse(),d=>d.modules.reverse(),
+        d=>d.modules.at(-1).cases[0].inputJson='PRIVATE',d=>d.modules.at(-1).cases[0].realizedNetPnlBrl=100,
+        d=>d.modules.at(-1).cases[0].observed='PRIVATE',d=>d.certificationAuthorized=true,d=>d.trainingApproved=true]){
+        const d=catalogReport('rafael',6);mutate(d);
+        const h=harness([response(owner),response(owner),response(catalogPlan('rafael')),response(owner),response(d)]);
+        await h.initial;await load(h,'rafael');h.fields.labCatalogVersion.value='6';h.fields.labCatalogVersion.events.change();
+        await run(h);clear(h);assert.doesNotMatch(h.fields.notice.textContent,/PRIVATE|realized/i);
+    }
+});
+test('V6 selection change aborts and lost owner session never retries lab',async()=>{
+    let complete;const deferred=new Promise(r=>complete=r);
+    const h=harness([response(owner),response(owner),response(catalogPlan('rafael')),response(owner),()=>deferred,response({},401)]);
+    await h.initial;await load(h,'rafael');const selector=h.fields.labCatalogVersion;selector.value='6';selector.events.change();
+    const pending=run(h);for(let i=0;i<10&&h.calls.length<5;i++)await Promise.resolve();
+    assert.equal(h.calls.length,5);await run(h);assert.equal(h.calls.length,5);
+    selector.value='5';selector.events.change();assert.equal(h.calls.at(-1).options.signal.aborted,true);
+    complete(response(catalogReport('rafael',6)));await pending;clear(h);
+    await run(h);clear(h);assert.equal(h.calls.length,6);assert.equal(h.fields.labConsult.disabled,true);
+});

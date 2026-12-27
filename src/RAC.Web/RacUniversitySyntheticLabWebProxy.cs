@@ -11,12 +11,12 @@ internal static partial class RacUniversityCurriculumWebProxy
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
     private const string SyntheticLabCatalogPath="/api/admin/university/synthetic-lab-catalog";
     private static readonly Regex SyntheticLabCatalogCanonicalTarget=new(
-        @"\A/api/admin/university/synthetic-lab-catalog\?memberId=([a-z0-9][a-z0-9_-]{0,79})&version=([345])\z",
+        @"\A/api/admin/university/synthetic-lab-catalog\?memberId=([a-z0-9][a-z0-9_-]{0,79})&version=([3456])\z",
         RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
     private static readonly string[] LabFlags=["agentExecutionVerified","trainingApproved","certificationAuthorized","activationAuthorized","tradingAuthorized"];
     private static readonly string[] LabRoles=["COORDINATION","RESEARCH","RISK","MARKET_DISCOVERY","QUANTITATIVE_RESEARCH","CAPITAL_ANALYSIS",
         "LIQUIDITY_COST_ANALYSIS","AUDIT","EXCHANGE_HEALTH","PAPER_TRADING"];
-    // V2/V3/V4/V5 wire contracts only, never execute a policy in the proxy. Unknown
+    // V2/V3/V4/V5/V6 wire contracts only, never execute a policy in the proxy. Unknown
     // catalog data fail closed rather than displaying arbitrary text.
     private static readonly Dictionary<string,string[]> LabCases=new(StringComparer.Ordinal)
     {
@@ -54,6 +54,16 @@ internal static partial class RacUniversityCurriculumWebProxy
     };
     private static readonly HashSet<string> LabOutcomesV5=new(LabCasesV5.Values.SelectMany(x=>x).Select(x=>x[(x.IndexOf('=')+1)..])
         .Concat(["REJECTED_ARGUMENT","REJECTED_INVALID_OPERATION","UNEXPECTED_MONETARY_RESULT"]),StringComparer.Ordinal);
+    private static readonly Dictionary<string,string[]> LabCasesV6=new(StringComparer.Ordinal)
+    {
+        ["ADVISORY_ONLY_CAPACITY"]=["CAPITAL_RECONCILED_CEILING=ANALYSIS_ONLY|True|False","CAPITAL_RISK_LOCK_ZERO=RISK_LOCKED|True|False","CAPITAL_LEDGER_MISMATCH_ZERO=RECONCILIATION_REQUIRED|True|False","CAPITAL_DEPOSIT_NOT_PROFIT=ANALYSIS_ONLY|True|False"],
+        ["LEDGER_RECONCILIATION"]=["LEDGER_NET_FEES_ONCE=RECONCILED_CLOSED_TRADES|True","LEDGER_NET_MISMATCH=INCONSISTENT_LEDGER|REALIZED_PNL_MISMATCH","LEDGER_UNMATCHED_EXIT=INCONSISTENT_LEDGER|UNMATCHED_OR_INCOMPLETE_EXIT","LEDGER_DUPLICATE_FILL=INCONSISTENT_LEDGER|INVALID_OR_DUPLICATE_FILL"],
+        ["LIQUIDITY_EVIDENCE"]=["LIQUIDITY_DEPTH_RESEARCH=RESEARCH_ONLY|False","LIQUIDITY_DEPTH_INSUFFICIENT=INSUFFICIENT_DEPTH|False","LIQUIDITY_EXCESSIVE_IMPACT=EXCESSIVE_IMPACT|False","LIQUIDITY_DUPLICATE_QUANTITY=REJECTED_ARGUMENT"],
+        ["COST_RECONCILIATION"]=["LIQUIDITY_EXCESSIVE_COST=EXCESSIVE_COST|False","COST_HIGHER_FEE_WORSENS=True|False","COST_ZERO_VOLUME_NO_FILL=True|False","COST_PARTIAL_FILL_RECONCILES=True|False"]
+    };
+    private static readonly HashSet<string> LabOutcomesV6=new(LabCasesV6.Values.SelectMany(x=>x).Select(x=>x[(x.IndexOf('=')+1)..])
+        .Concat(["REJECTED_ARGUMENT","REJECTED_INVALID_OPERATION","ANALYSIS_ONLY|False|False","RISK_LOCKED|False|False",
+            "RECONCILIATION_REQUIRED|False|False","RECONCILED_CLOSED_TRADES|False","False|False"]),StringComparer.Ordinal);
     private static readonly HashSet<string> LabOutcomesV3=VersionedOutcomes(LabCasesV3);
     private static readonly HashSet<string> LabOutcomesV4=VersionedOutcomes(LabCasesV4);
     private static HashSet<string> VersionedOutcomes(Dictionary<string,string[]> entries)=>new(
@@ -62,9 +72,9 @@ internal static partial class RacUniversityCurriculumWebProxy
 
     private static bool ValidSyntheticLab(JsonElement root,string member,string version)
     {
-        if(version is not ("2" or "3" or "4" or "5"))return false;
-        var catalog=version switch{"3"=>LabCasesV3,"4"=>LabCasesV4,"5"=>LabCasesV5,_=>LabCases};
-        var outcomes=version switch{"3"=>LabOutcomesV3,"4"=>LabOutcomesV4,"5"=>LabOutcomesV5,_=>LabOutcomes};
+        if(version is not ("2" or "3" or "4" or "5" or "6"))return false;
+        var catalog=version switch{"3"=>LabCasesV3,"4"=>LabCasesV4,"5"=>LabCasesV5,"6"=>LabCasesV6,_=>LabCases};
+        var outcomes=version switch{"3"=>LabOutcomesV3,"4"=>LabOutcomesV4,"5"=>LabOutcomesV5,"6"=>LabOutcomesV6,_=>LabOutcomes};
         if(!Exact(root,["memberId","planId","planStatus","version","mode","modules","simulationSha256",..LabFlags])||
             String(root,"memberId")!=member||String(root,"version")!="RAC_TRAINING_EXERCISE_V"+version||
             String(root,"mode")!="EXERCISE_SIMULATION_ONLY"||

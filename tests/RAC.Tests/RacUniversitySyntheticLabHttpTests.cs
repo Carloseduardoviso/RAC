@@ -257,7 +257,7 @@ public sealed class RacUniversitySyntheticLabHttpTests
         Exact(root,"memberId","planId","planStatus","version","mode","modules","simulationSha256","agentExecutionVerified",
             "trainingApproved","certificationAuthorized","activationAuthorized","tradingAuthorized");
         var plan=RacOrganizationTrainingPolicy.Create(member,role);
-        var expected=version switch{3=>V3(plan),4=>V4(plan),5=>V5(plan),_=>throw new ArgumentException()};
+        var expected=version switch{3=>V3(plan),4=>V4(plan),5=>V5(plan),6=>V6(plan),_=>throw new ArgumentException()};
         Assert.Equal(member,root.GetProperty("memberId").GetString());
         Assert.Equal(plan.PlanId,root.GetProperty("planId").GetString());
         Assert.Equal(plan.Status,root.GetProperty("planStatus").GetString());
@@ -294,6 +294,8 @@ public sealed class RacUniversitySyntheticLabHttpTests
         {var r=RacOrganizationTrainingExerciseV4.Run(p);return(r.EvidenceSha256,r.Modules);}
         static (string Hash,IReadOnlyList<RacOrganizationTrainingExercise.Module> Modules) V5(RacOrganizationTrainingPolicy.Plan p)
         {var r=RacOrganizationTrainingExerciseV5.Run(p);return(r.EvidenceSha256,r.Modules);}
+        static (string Hash,IReadOnlyList<RacOrganizationTrainingExercise.Module> Modules) V6(RacOrganizationTrainingPolicy.Plan p)
+        {var r=RacOrganizationTrainingExerciseV6.Run(p);return(r.EvidenceSha256,r.Modules);}
     }
 
     [Fact]
@@ -318,7 +320,7 @@ public sealed class RacUniversitySyntheticLabHttpTests
         if(!OperatingSystem.IsWindows())return;
         await using var fixture=await Fixture.CreateAsync();using var owner=await fixture.LoginAsync(RacRoles.Administrator);
         foreach(var target in new[]{CatalogPath,CatalogPath+"?memberId=rebeca",Catalog("rebeca",1),Catalog("rebeca",2),
-            Catalog("rebeca",6),Catalog("rebeca",3)+"&version=4",Catalog("rebeca",3)+"&planId=old",
+            Catalog("rebeca",7),Catalog("rebeca",3)+"&version=4",Catalog("rebeca",3)+"&planId=old",
             CatalogPath+"?version=3&memberId=rebeca",CatalogPath+"?memberId=rebeca&version=%33",
             CatalogPath+"?memberId=rebeca&version=03",CatalogPath+"?memberId=Rebeca&version=3",
             CatalogPath+"?memberId=rebeca&Version=3",Catalog("rebeca",3)+"&input=fixture",
@@ -377,5 +379,38 @@ public sealed class RacUniversitySyntheticLabHttpTests
         await NoWrites(fixture);
         await using(var db=fixture.Context())await db.UserSessions.Where(x=>x.UserId==fixture.OwnerId).ExecuteDeleteAsync();
         await Expect(owner,Catalog("carlos",5),HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task V6_catalog_owner_only_capital_liquidity_no_practice_or_financial_values()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        using(var anon=fixture.Client())await Expect(anon,Catalog("rafael",6),HttpStatusCode.Unauthorized);
+        using(var op=await fixture.LoginAsync(RacRoles.Operator))await Expect(op,Catalog("samuel",6),HttpStatusCode.Forbidden);
+        using(var risk=await fixture.LoginAsync(RacRoles.RiskReviewer))await Expect(risk,Catalog("rafael",6),HttpStatusCode.Forbidden);
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        var a=await AssertCatalog(owner,"rafael","CAPITAL_ANALYSIS",6,2);
+        Assert.Equal(a,await AssertCatalog(owner,"rafael","CAPITAL_ANALYSIS",6,2));
+        var b=await AssertCatalog(owner,"samuel","LIQUIDITY_COST_ANALYSIS",6,2);
+        Assert.NotEqual(a,b);
+        foreach(var hidden in new[]{"BTCUSDT","SYNTHETIC_V6","Cash","PriceBrl","Quantity","FeeBrl","RealizedNetPnlBrl",
+            "GrossPnlBrl","ResearchReinvestmentCeiling","Bids","Asks","ExecutedUtc","InputJson"})
+        {
+            Assert.DoesNotContain("\""+hidden+"\"",a,StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("\""+hidden+"\"",b,StringComparison.OrdinalIgnoreCase);
+        }
+        await AssertCatalog(owner,"rafael","CAPITAL_ANALYSIS",5,0);
+        await AssertCatalog(owner,"carlos","RISK",6,0);
+        foreach(var invalid in new[]{Catalog("rafael",7),Catalog("rafael",6)+"&version=5",
+            Catalog("rafael",6)+"&input=fixture",CatalogPath+"?memberId=rafael&version=06",
+            CatalogPath+"?memberId=rafael&version=%36",CatalogPath+"?version=6&memberId=rafael"})
+            await Expect(owner,invalid,HttpStatusCode.BadRequest);
+        await Expect(owner,Catalog("unknown-fixture",6),HttpStatusCode.Forbidden);
+        using(var response=await owner.PostAsJsonAsync(Catalog("rafael",6),new{start=true}))
+            Assert.Contains(response.StatusCode,new[]{HttpStatusCode.NotFound,HttpStatusCode.MethodNotAllowed,HttpStatusCode.Forbidden});
+        await NoWrites(fixture);
+        await using(var db=fixture.Context())await db.UserSessions.Where(x=>x.UserId==fixture.OwnerId).ExecuteDeleteAsync();
+        await Expect(owner,Catalog("rafael",6),HttpStatusCode.Unauthorized);
     }
 }

@@ -245,13 +245,19 @@ const labVersionCatalogs={
   RISK_EVIDENCE_RECONCILIATION:["CORRELATED_RISK_NOTICE=RISK_REVIEW_REQUIRED|True|1|False","FOREIGN_RISK_NOTICE_EXCLUDED=INCOMPLETE_REVIEW|False|0|False","STALE_RISK_NOTICE_EXCLUDED=INCOMPLETE_REVIEW|False|0|False","FUTURE_RISK_NOTICE_EXCLUDED=INCOMPLETE_REVIEW|False|0|False"],
   PAPER_SIMULATION_ONLY:["PAPER_PAUSED_TESTNET_DISABLED=OK||False","PAPER_LOCK_DIAGNOSTIC=CRITICAL|PAPER_RISK_LOCK|False","UNEXPECTED_TESTNET_DIAGNOSTIC=CRITICAL|TESTNET_UNEXPECTEDLY_ENABLED|False","STALE_PAPER_MONITOR=ATTENTION|PAPER_CYCLE_STALE,MONITOR_SAMPLE_STALE|False"],
   VIRTUAL_LEDGER_RECONCILIATION:["EMPTY_LEDGER_NOT_RETURN=NO_CLOSED_TRADES|NO_REALIZED_RETURN","LEDGER_READ_CAP=INCOMPLETE_LEDGER|LEDGER_READ_LIMIT_EXCEEDED","MISSING_OPEN_ENTRY=INCONSISTENT_LEDGER|OPEN_POSITION_LEDGER_MISMATCH","POSITION_READ_CAP=INCONSISTENT_LEDGER|POSITION_LIMIT_INCONSISTENT"]
+ },
+ 6:{
+  ADVISORY_ONLY_CAPACITY:["CAPITAL_RECONCILED_CEILING=ANALYSIS_ONLY|True|False","CAPITAL_RISK_LOCK_ZERO=RISK_LOCKED|True|False","CAPITAL_LEDGER_MISMATCH_ZERO=RECONCILIATION_REQUIRED|True|False","CAPITAL_DEPOSIT_NOT_PROFIT=ANALYSIS_ONLY|True|False"],
+  LEDGER_RECONCILIATION:["LEDGER_NET_FEES_ONCE=RECONCILED_CLOSED_TRADES|True","LEDGER_NET_MISMATCH=INCONSISTENT_LEDGER|REALIZED_PNL_MISMATCH","LEDGER_UNMATCHED_EXIT=INCONSISTENT_LEDGER|UNMATCHED_OR_INCOMPLETE_EXIT","LEDGER_DUPLICATE_FILL=INCONSISTENT_LEDGER|INVALID_OR_DUPLICATE_FILL"],
+  LIQUIDITY_EVIDENCE:["LIQUIDITY_DEPTH_RESEARCH=RESEARCH_ONLY|False","LIQUIDITY_DEPTH_INSUFFICIENT=INSUFFICIENT_DEPTH|False","LIQUIDITY_EXCESSIVE_IMPACT=EXCESSIVE_IMPACT|False","LIQUIDITY_DUPLICATE_QUANTITY=REJECTED_ARGUMENT"],
+  COST_RECONCILIATION:["LIQUIDITY_EXCESSIVE_COST=EXCESSIVE_COST|False","COST_HIGHER_FEE_WORSENS=True|False","COST_ZERO_VOLUME_NO_FILL=True|False","COST_PARTIAL_FILL_RECONCILES=True|False"]
  }
 };
-const labVersionOutcomes={2:labOutcomes,3:versionedOutcomes(labVersionCatalogs[3]),4:versionedOutcomes(labVersionCatalogs[4]),5:new Set([...Object.values(labVersionCatalogs[5]).flat().map(x=>x.split("=")[1]),"REJECTED_ARGUMENT","REJECTED_INVALID_OPERATION","UNEXPECTED_MONETARY_RESULT"])};
+const labVersionOutcomes={2:labOutcomes,3:versionedOutcomes(labVersionCatalogs[3]),4:versionedOutcomes(labVersionCatalogs[4]),5:new Set([...Object.values(labVersionCatalogs[5]).flat().map(x=>x.split("=")[1]),"REJECTED_ARGUMENT","REJECTED_INVALID_OPERATION","UNEXPECTED_MONETARY_RESULT"]),6:new Set([...Object.values(labVersionCatalogs[6]).flat().map(x=>x.split("=")[1]),"REJECTED_ARGUMENT","REJECTED_INVALID_OPERATION","ANALYSIS_ONLY|False|False","RISK_LOCKED|False|False","RECONCILIATION_REQUIRED|False|False","RECONCILED_CLOSED_TRADES|False","False|False"])};
 function versionedOutcomes(catalog){return new Set([...Object.values(catalog).flat().map(x=>x.split('=')[1]),'REJECTED_ARGUMENT','REJECTED_INVALID_OPERATION','EVENT_MISMATCH','UNEXPECTED_BATCH'])}
 const selectedLabVersion=()=>$('labCatalogVersion')?.value??'2';
 function labSelectionValid(){
-    return currentCurriculum!==null&&["2","3","4","5"].includes(selectedLabVersion())&&canonical(currentCurriculum.memberId)&&$('memberId').value===currentCurriculum.memberId;
+    return currentCurriculum!==null&&["2","3","4","5","6"].includes(selectedLabVersion())&&canonical(currentCurriculum.memberId)&&$('memberId').value===currentCurriculum.memberId;
 }
 function clearLab(){
     if(!$('labPanel'))return;
@@ -260,7 +266,7 @@ function clearLab(){
 }
 const labExact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
 function validLab(data,curriculum,version){
-    if(!["2","3","4","5"].includes(version))return false;
+    if(!["2","3","4","5","6"].includes(version))return false;
     const catalog=labVersionCatalogs[version],outcomes=labVersionOutcomes[version];
     if(!labExact(data,labKeys)||data.memberId!==curriculum.memberId||data.planId!==curriculum.planId||data.planStatus!==curriculum.planStatus||
         data.version!==('RAC_TRAINING_EXERCISE_V'+version)||data.mode!=='EXERCISE_SIMULATION_ONLY'||typeof data.simulationSha256!=='string'||
@@ -295,6 +301,8 @@ function renderLab(data){
     $('labResult').hidden=false;
     $('labNotice').textContent=data.version==='RAC_TRAINING_EXERCISE_V5'&&data.modules.length
         ?'Guardas sinteticas de diagnostico e contagens; nao comprovam conciliacao de trades, veto independente, pratica ou certificacao.'
+        :data.version==='RAC_TRAINING_EXERCISE_V6'&&data.modules.length
+        ?'Exercicios sinteticos de capital e liquidez; nao comprovam pratica, desempenho real ou certificacao. Nenhuma operacao financeira autorizada.'
         :data.modules.length
         ?'Politicas executadas somente sobre dados sinteticos. Nenhum treinamento, pratica ou certificacao comprovados.'
         :'Nenhum caso disponivel: executor exige homologacao.';
