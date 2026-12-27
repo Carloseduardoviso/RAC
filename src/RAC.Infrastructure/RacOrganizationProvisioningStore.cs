@@ -47,13 +47,27 @@ public sealed class RacOrganizationProvisioningStore(IDbContextFactory<RacDbCont
         var existing=await db.OrganizationMembers.SingleOrDefaultAsync(x=>x.Id==proposal.Id,ct);
         if(existing is not null)
         {
-            if(existing.Name!=proposal.Name || existing.Role!=proposal.Role ||
-               existing.ReportsTo!=proposal.ReportsTo || existing.Asset!=proposal.Asset)
+            // A guarded no-op must describe the intact pending proposal, not a
+            // partial registration, a collation alias, or a later state transition.
+            if(existing.Id!=proposal.Id || existing.Name!=proposal.Name || existing.Role!=proposal.Role ||
+               existing.ReportsTo!=proposal.ReportsTo || existing.Asset!=proposal.Asset ||
+               existing.State!=proposal.State || existing.Essential || existing.CreatedUtc==default)
                 throw new InvalidOperationException("Conflicting organization identity.");
-            var oldReservation=await db.OrganizationComputeReservations
+            var oldReservation=await db.OrganizationComputeReservations.AsNoTracking()
                 .SingleOrDefaultAsync(x=>x.MemberId==proposal.Id,ct);
-            if(oldReservation?.Units!=units)
+            if(oldReservation is null || oldReservation.MemberId!=proposal.Id || oldReservation.Units!=units ||
+                oldReservation.RecordedUtc!=existing.CreatedUtc)
                 throw new InvalidOperationException("Conflicting compute reservation.");
+            // Bound the history read to the first conflicting duplicate. The
+            // original atomic write used the same timestamp on all three rows.
+            var original=await db.OrganizationLifecycle.AsNoTracking()
+                .Where(x=>x.MemberId==proposal.Id && x.Reason=="VIRTUAL_PROVISIONING_PROPOSAL")
+                .Take(2).ToListAsync(ct);
+            if(original.Count!=1 || original[0].MemberId!=proposal.Id ||
+                original[0].Reason!="VIRTUAL_PROVISIONING_PROPOSAL" || original[0].State!=proposal.State ||
+                original[0].RecordedUtc!=existing.CreatedUtc)
+                throw new InvalidOperationException("Conflicting provisioning history.");
+            ct.ThrowIfCancellationRequested();
             return false;
         }
 
