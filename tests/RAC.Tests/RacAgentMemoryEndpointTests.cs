@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
@@ -63,14 +63,25 @@ public sealed class RacAgentMemoryEndpointTests
                 db.AgentMessages.AddRange(new RacAgentMessageRecord{Id=a,CorrelationId=Guid.NewGuid(),Sender="daniel",Recipient="rebeca",Kind="Report",Content="A",CreatedUtc=DateTimeOffset.UtcNow},new RacAgentMessageRecord{Id=b,CorrelationId=Guid.NewGuid(),Sender="carlos",Recipient="ana",Kind="Report",Content="B",CreatedUtc=DateTimeOffset.UtcNow});
                 await db.SaveChangesAsync();
             }
-            var reader=new RacIndividualMemoryReader(new Factory(options));
-            foreach(var pair in new[]{("daniel",a),("carlos",b)})
+            var factory=new Factory(options);
+            var reader=new RacIndividualMemoryReader(factory);
+            // Daniel is not in the actual IndividualMemoryRead capability matrix.
+            Assert.Equal(403,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadOwnMemoryAsync(Agent("daniel"),reader,default)).StatusCode);
+            foreach(var pair in new[]{("rebeca","RESEARCH",a),("carlos","RISK",b)})
             {
-                var result=await RacAgentAuthentication.ReadOwnMemoryAsync(Agent(pair.Item1),reader,default);
+                await new RacAgentHomologationStore(factory).StartAsync(pair.Item1,5,default);
+                var issued=await new RacAgentCredentialStore(factory).IssueAsync(pair.Item1,1,default);
+                var principal=Agent(pair.Item1);
+                var identity=(ClaimsIdentity)principal.Identity!;
+                identity.AddClaim(new Claim(ClaimTypes.Role,pair.Item2));
+                identity.AddClaim(new Claim("rac_agent_capability",RacAgentCompetencies.IndividualMemoryRead));
+                Assert.Equal(403,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadOwnMemoryAsync(principal,reader,default)).StatusCode);
+                identity.AddClaim(new Claim("rac_agent_credential_id",issued.Id.ToString("D")));
+                var result=await RacAgentAuthentication.ReadOwnMemoryAsync(principal,reader,default);
                 Assert.Equal(200,((IStatusCodeHttpResult)result).StatusCode);
                 var snapshot=Assert.IsType<RacIndividualMemoryReader.Snapshot>(((IValueHttpResult)result).Value);
                 Assert.Equal(pair.Item1,snapshot.MemberId);
-                Assert.Equal(pair.Item2,Assert.Single(snapshot.Messages).Id);
+                Assert.Equal(pair.Item3,Assert.Single(snapshot.Messages).Id);
             }
         }
         finally { await using var db=new RacDbContext(options); await db.Database.EnsureDeletedAsync(); }

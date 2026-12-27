@@ -348,6 +348,7 @@ public static class RacAgentAuthentication
         }).RequireAuthorization("RacAgent");
 
         endpoints.MapGet("/api/agents/me/memory", ReadOwnMemoryAsync)
+            .WithMetadata(new RacUniversityCurriculumEndpoints.BoundaryMetadata())
             .RequireAuthorization("RacAgentIndividualMemory");
 
         endpoints.MapGet("/api/agents/me/collective-review-queue", ReadCollectiveQueueAsync)
@@ -371,39 +372,50 @@ public static class RacAgentAuthentication
             .RequireAuthorization("RacAgentCollectiveReview");
         return endpoints;
     }
+    private static string? ExactMemoryClaim(ClaimsIdentity identity,string type)
+    {
+        var claims=identity.FindAll(type).ToArray();
+        return claims.Length==1?claims[0].Value:null;
+    }
+
     public static async Task<IResult> ReadOwnMemoryAsync(
         ClaimsPrincipal agent, RacIndividualMemoryReader reader, CancellationToken ct, int limit = 100)
     {
-        var identity = agent.Identities.SingleOrDefault(i => i.IsAuthenticated && i.AuthenticationType == Scheme);
-        var id = identity?.FindFirst("rac_agent_id")?.Value;
-        if (string.IsNullOrWhiteSpace(id) || identity?.FindFirst("rac_agent_authenticated")?.Value != "true"
-            || identity.FindFirst(ClaimTypes.NameIdentifier)?.Value != id)
+        var identities=agent.Identities.Where(i=>i.IsAuthenticated&&i.AuthenticationType==Scheme).ToArray();
+        if(identities.Length!=1)return Results.Unauthorized();
+        var identity=identities[0];
+        var id=ExactMemoryClaim(identity,"rac_agent_id");
+        if(string.IsNullOrWhiteSpace(id)||ExactMemoryClaim(identity,"rac_agent_authenticated")!="true"||
+            ExactMemoryClaim(identity,ClaimTypes.NameIdentifier)!=id)
             return Results.Unauthorized();
-        if (limit is < 1 or > 500) return Results.BadRequest(new { error = "Limit must be between 1 and 500." });
-        return Results.Ok(await reader.ReadSnapshotAsync(id, limit, ct));
+        if(limit is <1 or >500)return Results.BadRequest(new{error="Limit must be between 1 and 500."});
+        var role=ExactMemoryClaim(identity,ClaimTypes.Role);
+        var credential=ExactMemoryClaim(identity,"rac_agent_credential_id");
+        if(!RacAgentCompetencies.Has(id,role,RacAgentCompetencies.IndividualMemoryRead)||
+            !identity.HasClaim("rac_agent_capability",RacAgentCompetencies.IndividualMemoryRead)||
+            !Guid.TryParseExact(credential,"D",out var credentialId)||credentialId==Guid.Empty||credentialId.ToString("D")!=credential)
+            return Results.StatusCode(403);
+        try{return Results.Ok(await reader.ReadAuthenticatedSnapshotAsync(id,role!,credentialId,limit,ct));}
+        catch(UnauthorizedAccessException){return Results.StatusCode(403);}
     }
+
     public static async Task<IResult> ReadCollectiveQueueAsync(
         ClaimsPrincipal agent, RacCollectiveMemoryReader reader, CancellationToken ct, int limit = 100)
     {
         var identities = agent.Identities.Where(i => i.IsAuthenticated && i.AuthenticationType == Scheme).ToArray();
         if (identities.Length != 1) return Results.Unauthorized();
         var identity = identities[0];
-        string? ExactClaim(string type)
-        {
-            var values=identity.FindAll(type).ToArray();
-            return values.Length==1?values[0].Value:null;
-        }
-        var id=ExactClaim("rac_agent_id");
-        if(string.IsNullOrWhiteSpace(id)||ExactClaim("rac_agent_authenticated")!="true"||
-            ExactClaim(ClaimTypes.NameIdentifier)!=id)
+        var id=ExactMemoryClaim(identity,"rac_agent_id");
+        if(string.IsNullOrWhiteSpace(id)||ExactMemoryClaim(identity,"rac_agent_authenticated")!="true"||
+            ExactMemoryClaim(identity,ClaimTypes.NameIdentifier)!=id)
             return Results.Unauthorized();
-        var role=ExactClaim(ClaimTypes.Role);
+        var role=ExactMemoryClaim(identity,ClaimTypes.Role);
         if ((id, role) is not (("ana", "COORDINATION") or ("rebeca", "RESEARCH") or ("carlos", "RISK")))
             return Results.StatusCode(403);
         if (limit is < 1 or > 500) return Results.BadRequest(new { error = "Limit must be between 1 and 500." });
         // Claim is emitted only by the RacAgent bearer handler from the
         // successfully authenticated credential row, never from request input.
-        var credential=ExactClaim("rac_agent_credential_id");
+        var credential=ExactMemoryClaim(identity,"rac_agent_credential_id");
         if(!Guid.TryParseExact(credential,"D",out var credentialId)||credentialId==Guid.Empty||
             credentialId.ToString("D")!=credential||!identity.HasClaim("rac_agent_capability",RacAgentCompetencies.CollectiveReview))
             return Results.StatusCode(403);

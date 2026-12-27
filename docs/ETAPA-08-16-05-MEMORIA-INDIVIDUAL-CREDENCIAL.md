@@ -1,0 +1,34 @@
+# Etapa 08.16.05 - proteção da memória individual autenticada
+
+Base isolada 87d158418fff3e36faa856e1143ef5519c24ca88. O requisito histórico 08.16.05 inclui memória individual/coletiva, proveniência e continuidade após reinício. Após corrigir a fila coletiva, a revisão de consumidor individual existente GET /api/agents/me/memory identificou a mesma janela P1 entre autenticação bearer e leitura. ReadSnapshotAsync conferia apenas membro registrado; credencial rotacionada, revogada ou expirada ou lease vencido durante leitura ainda podia publicar HTTP200 com metadados individuais.
+
+## Implementação
+
+- Mantém endpoint, política RacAgentIndividualMemory, limite 1–500, matriz de competências e DTO memberId/messages/tasks. Identidade única do esquema RacAgent, claims coerentes e únicas de identidade, cargo e credencial canônica, competência individual existente. Daniel não pertence à matriz bearer de liderança; não recebe ampliação de acesso. No-store em sucesso e negações, incluindo erro de banco normalizado 503 pela fronteira escopada.
+- A guarda de credencial/lease já testada da fila coletiva foi extraída internamente em RacAgentMemoryCredentialFence, agora exige transação serializável e liderança conhecida. Ambas as leituras bearer usam a credencial exata validada pelo handler e membro/role ACTIVE, lease corrente e não vencido, identificadores e status persistidos. Revalidar antes e após as consultas com tempo UTC pós-leitura, respeitar cancelamento. Outra credencial válida do mesmo agente não substitui a antiga.
+- ReadAuthenticatedSnapshotAsync usa a guarda antes e depois da projeção individual. Mantêm-se escopo próprio do agente, ordem e metadados de mensagens e tarefas, sem conteúdo, descrição, token, ID de credencial ou hash no DTO. ReadSnapshotAsync e os caminhos de executor interno/recovery preservados; a única mudança no núcleo comum é explicitar cancelamento antes de commit. Fila coletiva e política de revisão intactas.
+- Nenhuma emissão de credencial real, escrita de tarefas, concessão, delegação, revisão, risco, operação financeira ou migração operacional.
+
+## Evidências
+
+- RED sessão31731: **0/4**, quatro HTTP200 indevidos (rotação/revogação após autenticação e expiração da credencial ou lease independente durante SELECT; esperados403), RED_EXIT1, 30s, CLEANUP_COUNT0. Guard CPU2/12/20%, RAM8941736/8919844/8917560 KiB, ACTION0 idle0; restore oito projetos somente cache, Release cinco avisos preexistentes e zero erros.
+- GREEN sessão45528: **27/27 (4 novos HTTP +23 regressões)**, zero falhas/ignorados, 104s, GREEN_EXIT0, CLEANUP_COUNT0. Guard CPU35/18/17%, RAM8825112/8798448/8776740 KiB, ACTION0 idle0; Release no-restore -m:1 /nr:false UseSharedCompilation=false, xUnit serial, cinco avisos antigos, zero erros. Inclui suite anterior 21, IndividualMemoryReaderSql e IndividualMemoryRecoverySql.RecoveryAcrossIndependentTestHosts (duas fases em processos filhos descartáveis). Probe não é contado como teste adicional da suite principal. Sem leitura de fonte externa; ensaios HTTP no loopback e SQL LocalDB GUID.
+- Casos novos: rotação/revogação determinísticas após bearer real, credencial/lease independentes vencidos durante SELECT -> 403; antiga em nova requisição e anônima401, no-store. Substituta200 com DTO exato de três campos, metadados de tarefa/mensagem próprios e sem conteúdo ou outro agente. Fixture de chamada direta atualizada para usar credenciais efetivamente emitidas, Rebeca/Carlos com escopo próprio, Daniel sem competência negado; antiga chamada direta que simulava Daniel fora da política não representa bearer autenticado. Teste do executor interno e recuperação de processo permaneceram aprovados.
+- Descarte confirmado em 13 prefixos: RAC_INDIVIDUAL_FENCE_HTTP_, RAC_QUEUE_FENCE_HTTP_, RAC_QUEUE_TEST_, RAC_REVIEW_REQUEST_TEST_, RAC_HTTP_AUTH_, RAC_COLLECTIVE_TEST_, RAC_AGENT_AUTH_, RAC_AGENT_HOMOLOGATION_, RAC_INDIVIDUAL_HTTP_, RAC_AGENT_MEMORY_TEST_, RAC_DELEGATION_HTTP_, RAC_MEMORY_TEST_, RAC_INDIVIDUAL_PROCESS_TEST_. Banco operacional preservado. Sem alteração de risco, credenciais reais, deployment ou push.
+
+## Matriz finita de pendências da etapa 08 (reconciliação técnica)
+
+Conservar a matriz histórica ETAPA-08-16-MATRIZ-FECHAMENTO-UNIVERSITY e os requisitos originais sem marcar aceite, sem recalcular percentuais a partir de testes. Escopo da etapa integral distinto dos 11 requisitos de expansão.
+
+| Grupo de requisito | Evidência técnica e pendência |
+|---|---|
+| 08.01–10 | Catálogo, memória, versionamento, hashes e replay, experimentos/backlog/freeze históricos. Validação real independente e adoção operacional não inferidas. |
+| 08.11–15 | Coletor idempotente, avaliação, gate e PAPER bloqueado corretamente; amostra prospectiva independente futura Jan–Jun/2027, parecer e estratégia qualificada não substituíveis por relógio fictício. |
+| 08.16.01/11/12, 08.17–20 | Cadastro, histórico, credenciais, lease, SQL/recovery e evidências históricas de deploy. Necessária regressão operacional atual e recuperação/autoridade independente; não ativar por este ensaio. |
+| 08.16.02/13/15/16/18/22 | Fábrica, hierarquia, competência e prévias existentes; novas competências/executores, decisões persistidas com autorização, sucessão/revogação e revisão independente dependem de regra aprovada. 08.16.18 não tem contrato task-bound de concessão (ver evidência fila coletiva); não inventar grant. |
+| 08.16.03/04/08/14/21 | Leitores de demanda/orçamento/proposta e políticas existentes; lacuna interna identificada: OrganizationDemandEvaluation armazena apenas HasGap sem função/ativo/capacidade, capaz de confundir demanda de janelas de escopos diferentes no guard de provisionamento. Próximo plano de evidência sustentada por escopo, dependente de revisão e esquema persistente compatível; não executar migration operacional. Orquestração de contratação exige parecer autenticado e ligado à proposta; sem operação real. |
+| 08.16.05/06/07/19 | Consumo autenticado de memória individual/coletiva, recuperação e University, currículos, diagnóstico e evidências de liderança. Prática e conteúdo real, custódia/licença, medição real de custo/qualidade e parecer/certificação independentes ainda faltam; não equivalem a fixtures. |
+| 08.16.09/10/17/20/22 | Drenagem, departamentos, organograma cadastral, prévias de transferência/sucessão e transferência/reversão fictícia SQL. Não comprova mudança autorizada de equipe, continuidade de execução/PAPER nem integração real. |
+| 08.16.23 | Integração/rollback/concorrência/recovery de módulos em fixture; ciclo operacional completo com autorização, segregação, política real e PAPER qualificado permanece pendente. |
+
+Esta revisão encerra a lacuna P1 específica das duas rotas bearer de memória no escopo testado, não a etapa integral. Próximo incremento candidato é o vínculo de evidência sustentada no 08.16.08/21; planejar após integração autorizada, sem alterar política ou banco real.
