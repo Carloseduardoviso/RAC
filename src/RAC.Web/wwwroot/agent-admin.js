@@ -5,6 +5,28 @@ let current = [];
 let activityInFlight = false;
 let activityPermissionDenied = false;
 let activityTimer = null;
+let activityOwner = null, activityGeneration = 0, activityOperation = null, activityExpiry = null;
+const registryView = globalThis.RacOrganizationRegistryView;
+function clearActivitySnapshot() {
+  $('activity').replaceChildren();$('activitySummary').replaceChildren();
+  $('adminRegistryResult')?.replaceChildren();
+  if(activityExpiry!==null)clearTimeout(activityExpiry);activityExpiry=null;
+}
+function cancelActivity() {
+  activityGeneration++;
+  if(activityOperation){clearTimeout(activityOperation.timer);activityOperation.controller.abort()}
+  activityOperation=null;activityInFlight=false;$('refreshActivity').disabled=false;clearActivitySnapshot();
+}
+function setActivityOwner(identity) {
+  cancelActivity();
+  // Preserve legacy activity access if an older cached page lacks the registry
+  // script. The server retains its owner policy; the new panel fails closed.
+  activityOwner=registryView?registryView.ownerName(identity):identity?.role==='Administrator'?'legacy-owner':null;
+  activityPermissionDenied=!activityOwner;
+  if($('adminRegistryPanel'))$('adminRegistryPanel').hidden=!registryView||!activityOwner;
+  if($('adminRegistryStatus'))$('adminRegistryStatus').textContent=activityOwner?'Aguardando cadastro atual.':'Aguardando sessão do proprietário.';
+  setAutoRefreshActivity();if(activityOwner)void refreshActivity();
+}
 const heartbeatNames = { RUNNING:'Executando', IDLE:'Ocioso', STALE:'Atrasado',
   FAILED:'Falha', STOPPED:'Parado', NOT_OBSERVED:'Sem observacao' };
 const formatDate = value => value ? new Date(value).toLocaleString('pt-BR') : 'Sem registro';
@@ -15,13 +37,23 @@ function addSummary(label, value) {
   box.append(number, description); $('activitySummary').append(box);
 }
 async function refreshActivity() {
-  if (activityInFlight || activityPermissionDenied || document.hidden) return;
+  if (!activityOwner || activityInFlight || activityPermissionDenied || document.hidden) return;
+  clearActivitySnapshot();
+  const op={generation:activityGeneration,controller:new AbortController(),timer:null};
+  const expected=activityOwner;activityOperation=op;
+  op.timer=setTimeout(()=>{
+    if(activityOperation===op){cancelActivity();$('activityStatus').textContent='Consulta expirada.';
+      if($('adminRegistryStatus'))$('adminRegistryStatus').textContent='Cadastro indisponível.';}
+  },20000);
+  const isCurrent=()=>activityOperation===op&&activityGeneration===op.generation&&activityOwner===expected&&!op.controller.signal.aborted;
   activityInFlight = true;
   const button = $('refreshActivity');
   button.disabled = true;
   $('activityStatus').textContent = 'Consultando atividade...';
   try {
-    const data = await request('/api/admin/agents/activity');
+    const snapshot=registryView?await registryView.fetchSnapshot(expected,op.controller.signal):null;
+    const data=snapshot?snapshot.data:await request('/api/admin/agents/activity',{signal:op.controller.signal,redirect:'error'});
+    if(!isCurrent())return;
     if (!Array.isArray(data.agents)) throw new Error('Resposta inesperada');
     const summary = { RUNNING:0, IDLE:0, STALE:0, FAILED:0, STOPPED:0, NOT_OBSERVED:0 };
     const fragment = document.createDocumentFragment();
@@ -51,6 +83,14 @@ async function refreshActivity() {
       fragment.append(card);
     }
     $('activity').replaceChildren(fragment);
+    if(snapshot&&$('adminRegistryResult')){
+      registryView.render($('adminRegistryResult'),snapshot.rows);
+      $('adminRegistryStatus').textContent='Cadastro atual do mesmo snapshot de atividade. Heartbeat local, sem autoridade.';
+      activityExpiry=setTimeout(()=>{
+        clearActivitySnapshot();$('activityStatus').textContent='Consulta desatualizada.';
+        $('adminRegistryStatus').textContent='Cadastro desatualizado. Atualize novamente.';
+      },registryView.expiresIn(data));
+    }
     $('activitySummary').replaceChildren();
     addSummary('Total cadastrado', data.agents.length);
     addSummary('Executando', summary.RUNNING);
@@ -62,29 +102,28 @@ async function refreshActivity() {
     $('activityStatus').textContent = 'Consulta: ' + formatDate(data.observedUtc) +
       ' | Dados em memoria da API (nao sao 21 processos independentes).';
   } catch(e) {
-    $('activityStatus').textContent = 'Consulta indisponivel: ' + e.message;
-    $('activity').replaceChildren();
-    $('activitySummary').replaceChildren();
-    if (e.message === 'HTTP 401' || e.message === 'HTTP 403') {
-      activityPermissionDenied = true;
-      $('autoRefreshActivity').checked = false;
-      if (activityTimer !== null) clearInterval(activityTimer);
-      activityTimer = null;
+    if(!isCurrent())return;
+    clearActivitySnapshot();$('activityStatus').textContent='Consulta indisponivel.';
+    if($('adminRegistryStatus'))$('adminRegistryStatus').textContent='Cadastro indisponível. Nenhum dado exibido.';
+    if(e?.status===401||e?.status===403||e.message==='HTTP 401'||e.message==='HTTP 403'){
+      $('autoRefreshActivity').checked=false;setActivityOwner(null);
     }
-  } finally { button.disabled = false; activityInFlight = false; }
+  } finally {
+    clearTimeout(op.timer);
+    if(activityOperation===op){activityOperation=null;button.disabled=false;activityInFlight=false;}
+  }
 }
 function setAutoRefreshActivity() {
   if (activityTimer !== null) clearInterval(activityTimer);
   activityTimer = null;
-  if ($('autoRefreshActivity').checked && !activityPermissionDenied) {
+  if (activityOwner && $('autoRefreshActivity').checked && !activityPermissionDenied) {
     activityTimer = setInterval(() => { void refreshActivity(); }, 10000);
   }
 }
 $('refreshActivity').addEventListener('click', () => { void refreshActivity(); });
 $('autoRefreshActivity').addEventListener('change', setAutoRefreshActivity);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshActivity(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden)cancelActivity();else void refreshActivity(); });
 setAutoRefreshActivity();
-void refreshActivity();
 function status(message) { $('status').textContent = message; }
 function clearToken() {
   $('token').textContent = '';
@@ -136,6 +175,7 @@ async function refreshDepartments() {
 $('refreshDepartments').addEventListener('click', () => { void refreshDepartments(); });
 async function refresh() {
   setSuccessionPreviewOwner(false);
+  setActivityOwner(null);
   if(typeof setTransferPreviewOwner==='function')setTransferPreviewOwner(false);
   const checklistLink = document.getElementById("localChecklistLink");
   if (checklistLink) checklistLink.hidden = true;
@@ -153,6 +193,7 @@ async function refresh() {
     const data = await request('/api/admin/agents');
     $('departmentPanel').hidden = false;
     setSuccessionPreviewOwner(true);
+    setActivityOwner(identity);
     if(typeof setTransferPreviewOwner==='function')setTransferPreviewOwner(identity.canViewWallet === true);
     if (checklistLink) checklistLink.hidden = identity.canViewWallet !== true;
     if (brainGraphLink) brainGraphLink.hidden = identity.canViewWallet !== true;
@@ -252,7 +293,7 @@ async function refresh() {
 }
 $('refresh').onclick = refresh;
 $('hideToken').onclick = clearToken;
-addEventListener('pagehide', clearToken);
+addEventListener('pagehide', () => {clearToken();setActivityOwner(null);});
 refresh();
 $('rebecaReviewForm').addEventListener('submit', async event => {
   event.preventDefault();

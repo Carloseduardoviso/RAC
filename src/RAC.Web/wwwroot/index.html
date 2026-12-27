@@ -88,6 +88,13 @@
     <span class="office-count-info" id="officeCountInfo">12 agentes monitorados · 3 apoios</span>
   </div>
 </section>
+<section id="officeRegistryPanel" hidden class="panel" aria-labelledby="officeRegistryHeading">
+<h2 id="officeRegistryHeading">Cadastro organizacional do escritório</h2>
+<p>Organograma do cadastro persistido, separado dos sinais e do resultado PAPER na animação. Estado cadastral não indica processo independente, autorização ou ordem.</p>
+<button type="button" id="officeRegistryConsult" disabled>Consultar organograma atual</button>
+<p id="officeRegistryStatus" role="status" aria-live="polite"></p>
+<ul id="officeRegistryResult" class="registry-list" aria-label="Organograma cadastral"></ul>
+</section>
 <section class="metrics"><div class="metric"><span>Patrimônio simulado</span><strong id="equity">—</strong><small id="balance">Saldo: —</small></div><div class="metric"><span>Resultado do trading (sem aportes)</span><strong id="pnl">—</strong><small id="daily">Hoje: —</small></div><div class="metric"><span>Posições abertas</span><strong id="open">—</strong><small id="limit">Limite: —</small></div><div class="metric"><span>Status de risco</span><strong id="risk">—</strong><small id="drawdown">Queda acumulada: —</small></div></section>
 <section class="panel" id="walletPanel" hidden>
   <div class="section-head">
@@ -608,5 +615,5 @@
 <footer>RAC • Protótipo educacional • Nenhuma promessa de rentabilidade</footer>
 </div><script src="trading-floor-motion-core.js?v=34" defer></script>
 <script src="trading-floor-motion.js?v=34" defer></script>
-<script src="trading-floor.js?v=34" defer></script><script src="app.js?v=35" defer></script><script src="/rac-pwa-register.js" defer></script><footer style="padding:12px;text-align:center"><a href="/ana-advisories.html">Historico de pareceres da Ana</a></footer>
+<script src="trading-floor.js?v=34" defer></script><script src="/organization-registry-view.js" defer></script><script src="app.js?v=35" defer></script><script src="/rac-pwa-register.js" defer></script><footer style="padding:12px;text-align:center"><a href="/ana-advisories.html">Historico de pareceres da Ana</a></footer>
 </body></html>

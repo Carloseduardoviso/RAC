@@ -27,7 +27,7 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 #successionPreviewPanel button,#transferPreviewPanel button{white-space:normal}
 #successionPreviewPanel input:focus-visible,#successionPreviewPanel button:focus-visible,#transferPreviewPanel input:focus-visible,#transferPreviewPanel button:focus-visible{outline:2px solid #9ccfff;outline-offset:2px}
 #successionPreviewResult,#transferPreviewResult{min-width:0;overflow-wrap:anywhere}
-</style><script src="/agent-succession-preview.js" defer></script><script src="/agent-transfer-preview.js" defer></script><script src="/agent-admin.js" defer></script>
+</style><script src="/agent-succession-preview.js" defer></script><script src="/agent-transfer-preview.js" defer></script><script src="/organization-registry-view.js" defer></script><script src="/agent-admin.js" defer></script>
 </head>
 <body>
 <header><h1>RAC | Autenticacao de agentes</h1><a href="/">Voltar ao RAC</a><a id="localChecklistLink" href="/local-checklist-rehearsal.html" hidden>Ensaio local da Ana</a><a id="brainGraphLink" href="/brain-department-graph.html" hidden>Grafo departamental do Brain</a><a id="universityLink" href="/university-curriculum.html" hidden>Curriculo RAC University</a></header>
@@ -41,6 +41,12 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 <div class="toolbar"><button id="refreshActivity" type="button">Atualizar agora</button>
 <label><input id="autoRefreshActivity" type="checkbox" checked> Atualizar automaticamente a cada 10 segundos</label></div>
 <p id="activityStatus" role="status" aria-live="polite"></p><div id="activity" class="cards"></div></section>
+<section id="adminRegistryPanel" hidden aria-labelledby="adminRegistryHeading">
+<h2 id="adminRegistryHeading">Organograma cadastral atual</h2>
+<p>Mesmo snapshot da atividade administrativa. O vínculo cadastral não concede autoridade nem comprova execução independente.</p>
+<p id="adminRegistryStatus" role="status" aria-live="polite"></p>
+<ul id="adminRegistryResult" class="registry-list" aria-label="Organograma cadastral"></ul>
+</section>
 <section id="departmentPanel" hidden><h2>Departamentos e equipes</h2>
 <p>Cadastro de organizacao em somente leitura. Os vinculos nao alteram a hierarquia de supervisao, permissoes, agentes ativos ou negociacao.</p>
 <button id="refreshDepartments" type="button">Atualizar departamentos</button>

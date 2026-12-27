@@ -380,6 +380,7 @@ function showSession(session) {
   canReview = !!session?.canReview;
   if ($('practiceDeclarationLink')) $('practiceDeclarationLink').hidden = !authenticated || !canReview || !['Administrator','RiskReviewer'].includes(session?.role);
   canViewWallet = !!session?.canViewWallet;
+  if(typeof setOfficeRegistryOwner==='function')setOfficeRegistryOwner(session);
   $('agentAdminLink').hidden = !authenticated || !canViewWallet;
   if ($('brokerAdminLink')) $('brokerAdminLink').hidden = !authenticated || !canViewWallet;
   if ($('patrimonialSimulationLink')) $('patrimonialSimulationLink').hidden = !authenticated || !canViewWallet;
