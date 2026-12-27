@@ -42,28 +42,69 @@ public static class ResearchForecastCalibration
         if (baselineProbability is < 0m or > 1m)
             reasons.Add("INVALID_PREDECLARED_BASELINE");
 
+        // The caller's declared count is not evidence. Freeze a bounded snapshot
+        // exactly once before validation or scoring and reject structural drift.
+        var rows = new List<Observation>();
         if (observations is not null)
         {
-            if (observations.Any(x => x.Probability is < 0m or > 1m))
-                reasons.Add("INVALID_FORECAST_PROBABILITY");
-            if (observations.Any(x => x.OutcomeObservedUtc <= x.ForecastIssuedUtc
-                || x.OutcomeObservedUtc > evaluatedUtc))
-                reasons.Add("INVALID_OR_UNOBSERVED_OUTCOME_TIME");
-            if (observations.Any(x => !x.OutOfSample))
-                reasons.Add("IN_SAMPLE_OBSERVATION");
-            if (observations.Any(x => !x.SourceVerified))
-                reasons.Add("UNVERIFIED_OUTCOME_SOURCE");
-            if (observations.Count > 0 &&
-                (observations.All(x => x.OutcomeOccurred) ||
-                 observations.All(x => !x.OutcomeOccurred)))
-                reasons.Add("SINGLE_OUTCOME_CLASS");
+            if (count is < 0 or > ResearchAbstentionAudit.MaximumObservations)
+                reasons.Add("INVALID_OBSERVATION_COUNT");
+            else
+            {
+                try
+                {
+                    foreach (var row in observations)
+                    {
+                        if (rows.Count == count)
+                        {
+                            reasons.Add("INVALID_OBSERVATION_COUNT");
+                            break;
+                        }
+                        rows.Add(row);
+                    }
+                    if (rows.Count != count || observations.Count != count)
+                    {
+                        if (!reasons.Contains("INVALID_OBSERVATION_COUNT"))
+                            reasons.Add("INVALID_OBSERVATION_COUNT");
+                    }
+                }
+                catch (InvalidOperationException)
+                {
+                    if (!reasons.Contains("INVALID_OBSERVATION_COUNT"))
+                        reasons.Add("INVALID_OBSERVATION_COUNT");
+                }
+            }
+
+            if (reasons.Contains("INVALID_OBSERVATION_COUNT"))
+                return new("RESEARCH_BLOCKED", reasons.ToArray(), 0,
+                    null, null, null, false, false);
+
+            if (rows.Any(x => x is null))
+                reasons.Add("INVALID_OBSERVATION_ROW");
+            else
+            {
+                if (rows.Any(x => x.Probability is < 0m or > 1m))
+                    reasons.Add("INVALID_FORECAST_PROBABILITY");
+                if (rows.Any(x => x.ForecastIssuedUtc == default
+                    || x.OutcomeObservedUtc == default || evaluatedUtc == default
+                    || x.OutcomeObservedUtc <= x.ForecastIssuedUtc
+                    || x.OutcomeObservedUtc > evaluatedUtc))
+                    reasons.Add("INVALID_OR_UNOBSERVED_OUTCOME_TIME");
+                if (rows.Any(x => !x.OutOfSample))
+                    reasons.Add("IN_SAMPLE_OBSERVATION");
+                if (rows.Any(x => !x.SourceVerified))
+                    reasons.Add("UNVERIFIED_OUTCOME_SOURCE");
+                if (rows.Count > 0 &&
+                    (rows.All(x => x.OutcomeOccurred) ||
+                     rows.All(x => !x.OutcomeOccurred)))
+                    reasons.Add("SINGLE_OUTCOME_CLASS");
+            }
         }
 
         if (reasons.Count > 0)
             return new("RESEARCH_BLOCKED", reasons.ToArray(), count,
                 null, null, null, false, false);
 
-        var rows = observations!;
         decimal brier = rows.Average(x =>
         {
             decimal actual = x.OutcomeOccurred ? 1m : 0m;

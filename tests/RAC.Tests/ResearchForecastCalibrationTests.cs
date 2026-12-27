@@ -92,4 +92,101 @@ public sealed class ResearchForecastCalibrationTests
         Assert.Contains("NO_IMPROVEMENT_OVER_BASELINE", result.Reasons);
         Assert.False(result.ResearchReviewEligible);
     }
+
+    [Theory]
+    [InlineData(40, 29)]
+    [InlineData(40, 41)]
+    public void Declared_count_must_match_enumerated_observations(int declared, int actual)
+    {
+        var rows = ValidRows();
+        var list = new DeclaredCountRows(declared,
+            Enumerable.Range(0, actual).Select(i => rows[i % rows.Length]).ToArray());
+        AssertUnscored(Check(list), "INVALID_OBSERVATION_COUNT");
+    }
+
+    [Fact]
+    public void Observation_limit_blocks_without_enumerating_input()
+    {
+        var rows = ValidRows();
+        int count = ResearchAbstentionAudit.MaximumObservations + 1;
+        var list = new DeclaredCountRows(count,
+            Enumerable.Range(0, count).Select(i => rows[i % rows.Length]).ToArray());
+        AssertUnscored(Check(list), "INVALID_OBSERVATION_COUNT");
+        Assert.Equal(0, list.Enumerations);
+    }
+
+    [Fact]
+    public void Exact_observation_limit_remains_eligible_for_review_only()
+    {
+        var rows = ValidRows();
+        int count = ResearchAbstentionAudit.MaximumObservations;
+        var full = Enumerable.Range(0, count).Select(i => rows[i % rows.Length]).ToArray();
+        var result = Check(full);
+        Assert.Equal("RESEARCH_REVIEW_ONLY", result.Status);
+        Assert.Equal(count, result.Samples);
+        Assert.Equal(0.01m, result.BrierScore);
+        Assert.Equal(0.25m, result.BaselineBrierScore);
+        Assert.Equal(0.1m, result.ExpectedCalibrationError);
+        Assert.True(result.ResearchReviewEligible);
+        Assert.False(result.TradingAuthorized);
+    }
+
+    [Fact]
+    public void Null_observation_is_blocked_without_scoring()
+    {
+        var rows = ValidRows();
+        rows[0] = null!;
+        AssertUnscored(Check(rows), "INVALID_OBSERVATION_ROW");
+    }
+
+    [Fact]
+    public void Missing_forecast_issue_timestamp_is_not_observed_evidence()
+    {
+        var rows = ValidRows();
+        rows[0] = rows[0] with { ForecastIssuedUtc = default };
+        AssertUnscored(Check(rows), "INVALID_OR_UNOBSERVED_OUTCOME_TIME");
+    }
+
+    [Fact]
+    public void Valid_observations_are_frozen_in_one_enumeration()
+    {
+        var list = new DeclaredCountRows(40, ValidRows());
+        var result = Check(list);
+        Assert.Equal("RESEARCH_REVIEW_ONLY", result.Status);
+        Assert.Equal(0.01m, result.BrierScore);
+        Assert.Equal(0.25m, result.BaselineBrierScore);
+        Assert.Equal(0.1m, result.ExpectedCalibrationError);
+        Assert.True(result.ResearchReviewEligible);
+        Assert.False(result.TradingAuthorized);
+        Assert.Equal(1, list.Enumerations);
+    }
+
+    private static void AssertUnscored(ResearchForecastCalibration.Assessment result, string reason)
+    {
+        Assert.Equal("RESEARCH_BLOCKED", result.Status);
+        Assert.Contains(reason, result.Reasons);
+        Assert.Null(result.BrierScore);
+        Assert.Null(result.BaselineBrierScore);
+        Assert.Null(result.ExpectedCalibrationError);
+        Assert.False(result.ResearchReviewEligible);
+        Assert.False(result.TradingAuthorized);
+    }
+
+    private sealed class DeclaredCountRows(
+        int declaredCount,
+        ResearchForecastCalibration.Observation[] rows)
+        : IReadOnlyList<ResearchForecastCalibration.Observation>
+    {
+        public int Count => declaredCount;
+        public int Enumerations { get; private set; }
+        public ResearchForecastCalibration.Observation this[int index] => rows[index];
+
+        public IEnumerator<ResearchForecastCalibration.Observation> GetEnumerator()
+        {
+            Enumerations++;
+            return ((IEnumerable<ResearchForecastCalibration.Observation>)rows).GetEnumerator();
+        }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 }
