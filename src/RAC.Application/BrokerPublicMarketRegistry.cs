@@ -48,15 +48,33 @@ public sealed class BrokerPublicMarketRegistry
             adapter.Provider != account.Provider || adapter.Environment != account.Environment)
             throw new InvalidOperationException("No matching PAPER public market adapter.");
         var result = await adapter.ReadSnapshotAsync(ct);
-        if (result is null || result.Provider != account.Provider || result.Environment != account.Environment)
+        ct.ThrowIfCancellationRequested();
+        if (result is null || result.Provider != account.Provider || result.Environment != account.Environment ||
+            adapter.Provider != account.Provider || adapter.Environment != account.Environment)
             throw new InvalidOperationException("Public market response identity mismatch.");
-        if (result.ObservedUtc == default || result.ObservedUtc > DateTimeOffset.UtcNow || result.Prices is null)
+        if (result.ObservedUtc == default || result.Prices is null)
             throw new InvalidOperationException("Invalid public market snapshot.");
-        var prices = result.Prices.ToArray();
+
+        // Bound untrusted adapter enumeration by the known PAPER reference universe.
+        var maxPrices = RacMarketSymbols.Supported.Length;
+        var expectedCount = result.Prices.Count;
+        if (expectedCount <= 0 || expectedCount > maxPrices)
+            throw new InvalidOperationException("Invalid public market price data.");
+        var prices = result.Prices.Take(maxPrices + 1).ToArray();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        if (prices.Length == 0 || prices.Any(p => p is null || p.PriceUsdt <= 0 ||
+        if (prices.Length != expectedCount || result.Prices.Count != expectedCount ||
+            prices.Any(p => p is null || p.PriceUsdt <= 0 ||
             !RacMarketSymbols.IsSupported(p.Symbol) || !seen.Add(p.Symbol)))
             throw new InvalidOperationException("Invalid public market price data.");
+
+        // Recheck cancellation and immutable route identity immediately before returning.
+        ct.ThrowIfCancellationRequested();
+        if (adapter.Provider != account.Provider || adapter.Environment != account.Environment)
+            throw new InvalidOperationException("Public market response identity mismatch.");
+        var publicationUtc = DateTimeOffset.UtcNow;
+        // Match the existing three-minute cached public reference diagnostic.
+        if (result.ObservedUtc > publicationUtc || publicationUtc - result.ObservedUtc > TimeSpan.FromMinutes(3))
+            throw new InvalidOperationException("Invalid or stale public market snapshot.");
         return new BrokerAccountMarketSnapshot(account, result.ObservedUtc, Array.AsReadOnly(prices));
     }
 }

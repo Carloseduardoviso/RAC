@@ -109,6 +109,98 @@ public sealed class BrokerPublicMarketTests
             new BrokerAccountScope(Guid.NewGuid(), "BINANCE", BrokerEnvironment.Paper), default));
     }
 
+    [Fact]
+    public async Task Stage10_stale_public_reference_is_not_published()
+    {
+        var adapter = new PublicationAdapter
+        {
+            Response = a => new("BINANCE", BrokerEnvironment.Paper, DateTimeOffset.UtcNow.AddMinutes(-4),
+                [new MarketPricePoint("BTCUSDT", 1m)])
+        };
+        var registry = new BrokerPublicMarketRegistry([adapter]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => registry.ReadAsync(PaperAccount(), default));
+    }
+
+    [Fact]
+    public async Task Stage10_cancelled_read_cannot_publish_even_when_adapter_ignores_token()
+    {
+        using var stop = new CancellationTokenSource();
+        var adapter = new PublicationAdapter
+        {
+            Response = a =>
+            {
+                stop.Cancel();
+                return a.Fresh();
+            }
+        };
+        var registry = new BrokerPublicMarketRegistry([adapter]);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => registry.ReadAsync(PaperAccount(), stop.Token));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Stage10_identity_drift_after_dispatch_cannot_publish(bool provider)
+    {
+        var adapter = new PublicationAdapter
+        {
+            Response = a =>
+            {
+                if (provider) a.Provider = "KRAKEN";
+                else a.Environment = BrokerEnvironment.Real;
+                // The returned label still claims the original scope.
+                return a.Fresh();
+            }
+        };
+        var registry = new BrokerPublicMarketRegistry([adapter]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => registry.ReadAsync(PaperAccount(), default));
+    }
+
+    [Fact]
+    public async Task Stage10_excess_snapshot_is_rejected_without_enumeration()
+    {
+        var oversized = new CountedPrices(RacMarketSymbols.Supported.Length + 1, true);
+        var adapter = new PublicationAdapter { Response = a => a.Fresh() with { Prices = oversized } };
+        var registry = new BrokerPublicMarketRegistry([adapter]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => registry.ReadAsync(PaperAccount(), default));
+        Assert.False(oversized.Enumerated);
+    }
+
+    [Fact]
+    public async Task Stage10_inconsistent_snapshot_count_is_rejected()
+    {
+        var inconsistent = new CountedPrices(2, false);
+        var adapter = new PublicationAdapter { Response = a => a.Fresh() with { Prices = inconsistent } };
+        var registry = new BrokerPublicMarketRegistry([adapter]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => registry.ReadAsync(PaperAccount(), default));
+    }
+
+    private static BrokerAccountScope PaperAccount() => new(Guid.NewGuid(), "BINANCE", BrokerEnvironment.Paper);
+
+    private sealed class PublicationAdapter : IBrokerPublicMarketAdapter
+    {
+        public string Provider { get; set; } = "BINANCE";
+        public BrokerEnvironment Environment { get; set; } = BrokerEnvironment.Paper;
+        public required Func<PublicationAdapter, BrokerPublicMarketSnapshot> Response { get; init; }
+        public BrokerPublicMarketSnapshot Fresh() => new("BINANCE", BrokerEnvironment.Paper, DateTimeOffset.UtcNow,
+            [new MarketPricePoint("BTCUSDT", 1m)]);
+        public Task<BrokerPublicMarketSnapshot> ReadSnapshotAsync(CancellationToken ct) => Task.FromResult(Response(this));
+    }
+
+    private sealed class CountedPrices(int count, bool throwOnEnumerate) : IReadOnlyList<MarketPricePoint>
+    {
+        public int Count => count;
+        public bool Enumerated { get; private set; }
+        public MarketPricePoint this[int index] => throw new NotSupportedException("Synthetic index sentinel");
+        public IEnumerator<MarketPricePoint> GetEnumerator()
+        {
+            Enumerated = true;
+            if (throwOnEnumerate) throw new NotSupportedException("Oversize list must not be enumerated.");
+            yield return new MarketPricePoint("BTCUSDT", 1m);
+        }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
     private sealed class InvalidAdapter(string kind) : IBrokerPublicMarketAdapter
     {
         public string Provider => "BINANCE";
