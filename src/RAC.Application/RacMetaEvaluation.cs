@@ -21,6 +21,17 @@ public sealed record RacMetaAssessment(string Status,IReadOnlyList<string> Reaso
     public bool TradingAuthorized=>false;
 }
 
+// Candidate minus baseline, or current gap minus previous gap. Descriptive only.
+public sealed record RacMetaWindowGap(decimal SuccessPerCase,decimal CoveragePerCase,
+    decimal CostUnitsPerCase,decimal MeanLatencyMs);
+public sealed record RacMetaWindowComparison(string Status,IReadOnlyList<string> Reasons,
+    string? ComparisonSha256,RacMetaWindowGap? PreviousGap,RacMetaWindowGap? CurrentGap,RacMetaWindowGap? GapChange)
+{
+    public bool IndependentEvidenceVerified=>false;
+    public bool SelectionAuthorized=>false;
+    public bool TradingAuthorized=>false;
+}
+
 public static class RacMetaEvaluation
 {
     public const int MinimumCases=30;
@@ -74,6 +85,85 @@ public static class RacMetaEvaluation
         return new(reasons.Count==0?"DECLARED_COMPARISON_ONLY":"ABSTAIN",Array.AsReadOnly(reasons.ToArray()),
             manifest,digest,candidate,baseline);
     }
+
+    /// <summary>Diagnostic repetition of the same declared suite, not an independent holdout or model selector.</summary>
+    public static RacMetaWindowComparison CompareWindows(RacMetaEvaluationPlan previousPlan,
+        IReadOnlyList<RacMetaTaskEvidence> previousRows,RacMetaEvaluationPlan currentPlan,
+        IReadOnlyList<RacMetaTaskEvidence> currentRows,DateTimeOffset evaluatedUtc)
+    {
+        // Stable bounded declarations are shared by comparison and each existing evaluator.
+        previousPlan=SnapshotPlan(previousPlan);
+        currentPlan=SnapshotPlan(currentPlan);
+        var previousCases=ValidatePlan(previousPlan);
+        var currentCases=ValidatePlan(currentPlan);
+        var reasons=new SortedSet<string>(StringComparer.Ordinal);
+        RacMetaWindowComparison BlockComparison()=>new("ABSTAIN",Array.AsReadOnly(reasons.ToArray()),null,null,null,null);
+        if(previousPlan.Id==currentPlan.Id)reasons.Add("DUPLICATE_PLAN_ID");
+        if(currentPlan.FrozenUtc<previousPlan.WindowEndUtc)reasons.Add("OVERLAPPING_WINDOWS");
+        if(previousPlan.SubjectKind!=currentPlan.SubjectKind||previousPlan.CandidateId!=currentPlan.CandidateId||
+            previousPlan.BaselineId!=currentPlan.BaselineId)reasons.Add("SUBJECT_MISMATCH");
+        if(!previousCases.SequenceEqual(currentCases,StringComparer.Ordinal))reasons.Add("CASE_SET_MISMATCH");
+        if(reasons.Count>0)return BlockComparison();
+
+        var previousEvidence=SnapshotEvidence(previousRows);
+        var currentEvidence=SnapshotEvidence(currentRows);
+        var previous=Evaluate(previousPlan,previousEvidence,evaluatedUtc);
+        var current=Evaluate(currentPlan,currentEvidence,evaluatedUtc);
+        foreach(var reason in previous.Reasons)reasons.Add("PREVIOUS_"+reason);
+        foreach(var reason in current.Reasons)reasons.Add("CURRENT_"+reason);
+        if(previousEvidence.Where(x=>x is not null).Select(x=>x.EvidenceSha256)
+            .Intersect(currentEvidence.Where(x=>x is not null).Select(x=>x.EvidenceSha256),StringComparer.Ordinal).Any())
+            reasons.Add("REUSED_EVIDENCE_ACROSS_WINDOWS");
+        if(reasons.Count>0)return BlockComparison();
+        if(previous.Status!="DECLARED_COMPARISON_ONLY"||current.Status!="DECLARED_COMPARISON_ONLY"||
+            previous.Candidate is null||previous.Baseline is null||current.Candidate is null||current.Baseline is null||
+            previous.EvidenceSha256 is null||current.EvidenceSha256 is null)
+        {
+            reasons.Add("INCOMPARABLE_EVALUATION");
+            return BlockComparison();
+        }
+
+        var before=WindowGap(previous.Candidate,previous.Baseline);
+        var after=WindowGap(current.Candidate,current.Baseline);
+        var change=new RacMetaWindowGap(after.SuccessPerCase-before.SuccessPerCase,after.CoveragePerCase-before.CoveragePerCase,
+            after.CostUnitsPerCase-before.CostUnitsPerCase,after.MeanLatencyMs-before.MeanLatencyMs);
+        var digest=Hash(new
+        {
+            Schema="RAC_META_REPEAT_WINDOW_COMPARISON_V1",EvaluatedUtc=evaluatedUtc.ToUniversalTime(),
+            PreviousPlanSha256=previous.PlanSha256,PreviousEvidenceSha256=previous.EvidenceSha256,
+            CurrentPlanSha256=current.PlanSha256,CurrentEvidenceSha256=current.EvidenceSha256
+        });
+        return new("DECLARED_WINDOW_COMPARISON_ONLY",Array.AsReadOnly(Array.Empty<string>()),digest,before,after,change);
+    }
+
+    private static RacMetaEvaluationPlan SnapshotPlan(RacMetaEvaluationPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if(plan.CaseIds is null||plan.CaseIds.Count is <MinimumCases or >MaximumCases)
+            throw new ArgumentException("Invalid comparison manifest capacity.");
+        var count=plan.CaseIds.Count;
+        var cases=plan.CaseIds.Take(MaximumCases+1).ToArray();
+        if(cases.Length!=count||plan.CaseIds.Count!=count||cases.Length>MaximumCases)
+            throw new ArgumentException("Invalid comparison manifest capacity.");
+        return plan with {CaseIds=Array.AsReadOnly(cases)};
+    }
+
+    private static RacMetaTaskEvidence[] SnapshotEvidence(IReadOnlyList<RacMetaTaskEvidence> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        var count=rows.Count;
+        if(count<0||count>MaximumCases)throw new ArgumentException("Evaluation evidence exceeds capacity.");
+        var evidence=rows.Take(MaximumCases+1).ToArray();
+        if(evidence.Length!=count||rows.Count!=count||evidence.Length>MaximumCases)
+            throw new ArgumentException("Invalid evaluation evidence capacity.");
+        return evidence;
+    }
+
+    private static RacMetaWindowGap WindowGap(RacMetaMetrics candidate,RacMetaMetrics baseline)=>new(
+        (decimal)(candidate.Passed-baseline.Passed)/candidate.Cases,
+        (decimal)(candidate.Answered-baseline.Answered)/candidate.Cases,
+        (decimal)(candidate.TotalCostUnits-baseline.TotalCostUnits)/candidate.Cases,
+        candidate.MeanLatencyMs-baseline.MeanLatencyMs);
 
     private static RacMetaAssessment Block(string reason,string manifest)=>
         new("ABSTAIN",Array.AsReadOnly(new[]{reason}),manifest,null,null,null);
