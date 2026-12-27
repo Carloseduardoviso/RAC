@@ -59,6 +59,21 @@ public static class RacParliamentDeliberation
         if(proposal.PolicySha256!=currentPolicySha256)reasons.Add("POLICY_VERSION_CHANGED");
         if(now<proposal.FrozenUtc||now>=proposal.ExpiresUtc)reasons.Add("DELIBERATION_WINDOW_CLOSED");
         var byMember=seats.ToDictionary(x=>x.MemberId,StringComparer.Ordinal);
+        // CreateManifest already validated this exact hierarchy, including the
+        // founding leadership and acyclicity. A subordinate cannot provide
+        // independent review of their supervisor merely by declaring no conflict.
+        var hierarchy=roster.ToDictionary(x=>x.Id,StringComparer.Ordinal);
+        bool SupervisedByAuthor(string memberId)
+        {
+            var supervisor=hierarchy[memberId].ReportsTo;
+            while(supervisor is not null)
+            {
+                if(supervisor==proposal.AuthorId)return true;
+                supervisor=hierarchy[supervisor].ReportsTo;
+            }
+            return false;
+        }
+        var supervisedVeto=false;
         var structured=new List<Vote>();
         int invalid=0;
         foreach(var vote in votes)
@@ -95,6 +110,24 @@ public static class RacParliamentDeliberation
             if(string.Equals(vote.MemberId,proposal.AuthorId,StringComparison.OrdinalIgnoreCase))
             {reasons.Add("SELF_REVIEW");continue;}
             var screening=RacIndependentReviewerScreening.Inspect(vote.Declaration,proposal.ProposalSha256,[proposal.AuthorId]);
+            if(SupervisedByAuthor(vote.MemberId))
+            {
+                reasons.Add("AUTHOR_SUPERVISORY_CONFLICT");
+                foreach(var reason in screening.Reasons)reasons.Add(reason);
+                // Bound current declaration, unique member/argument, competence
+                // and self-review have already been checked. Preserve a valid
+                // objection even when the declared supervision field disagrees
+                // or is unknown, but never count it as independent review.
+                // Other conflicts still invalidate the objection.
+                if((vote.Choice is "VETO" or "OPPOSE") &&
+                    vote.Declaration.AuthoredSource==false && vote.Declaration.FinancialConflict==false &&
+                    screening.Reasons.All(r=>r=="CONFLICT_OR_UNDECLARED"))
+                {
+                    dissent.Add(vote.MemberId);
+                    if(vote.Choice=="VETO")supervisedVeto=true;
+                }
+                continue;
+            }
             if(screening.State!="DECLARED_UNVERIFIED")
             {
                 foreach(var reason in screening.Reasons)reasons.Add(reason);
@@ -111,7 +144,7 @@ public static class RacParliamentDeliberation
         else if(risk.Choice!="SUPPORT")reasons.Add("RISK_REVIEW_NOT_SUPPORT");
         if(!accepted.TryGetValue(auditId,out var audit))reasons.Add("AUDIT_REVIEW_REQUIRED");
         else if(audit.Choice!="SUPPORT")reasons.Add("AUDIT_REVIEW_NOT_SUPPORT");
-        var veto=risk?.Choice=="VETO";
+        var veto=risk?.Choice=="VETO"||supervisedVeto;
         if(dissent.Count>0)reasons.Add("DISSENT_RECORDED");
         // A validly declared risk veto is never overridden by a majority.
         // Even fully aligned input is only documentation for further review.

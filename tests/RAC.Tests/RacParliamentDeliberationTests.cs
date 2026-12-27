@@ -131,4 +131,127 @@ public sealed class RacParliamentDeliberationTests
         Assert.False(result.RiskVetoDeclared);
         Assert.NotEqual("DECLARED_COUNCIL_REVIEW_READY",result.Status);
     }
+
+    [Fact]
+    public void Author_supervisory_scope_blocks_affirmative_subordinate_votes_despite_false_conflict_declarations()
+    {
+        var proposal=Proposal("ana");
+        var votes=Votes(proposal);
+        var result=Evaluate(proposal,votes);
+        Assert.Equal("DELIBERATION_INCOMPLETE",result.Status);
+        Assert.Equal(0,result.CountedVotes);
+        Assert.Contains("SELF_REVIEW",result.Reasons);
+        Assert.Contains("AUTHOR_SUPERVISORY_CONFLICT",result.Reasons);
+        Assert.Contains("QUORUM_NOT_MET",result.Reasons);
+        Assert.Contains("RISK_REVIEW_REQUIRED",result.Reasons);
+        Assert.Contains("AUDIT_REVIEW_REQUIRED",result.Reasons);
+        AssertNoAuthority(result);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [InlineData(null)]
+    public void Risk_veto_remains_documented_objection_but_not_independent_vote_under_author_supervision(bool? declaredConflict)
+    {
+        var proposal=Proposal("ana");var votes=Votes(proposal);
+        votes[4]=votes[4] with{Choice="VETO",Declaration=votes[4].Declaration with{SupervisoryConflict=declaredConflict}};
+        var result=Evaluate(proposal,votes);
+        Assert.Equal("RISK_VETO_DECLARED",result.Status);
+        Assert.True(result.RiskVetoDeclared);
+        Assert.Equal(0,result.CountedVotes);
+        Assert.Contains("carlos",result.DissentingMembers);
+        Assert.Contains("AUTHOR_SUPERVISORY_CONFLICT",result.Reasons);
+        Assert.Contains("RISK_REVIEW_REQUIRED",result.Reasons);
+        Assert.Contains("QUORUM_NOT_MET",result.Reasons);
+        AssertNoAuthority(result);
+        Assert.Equal(result.EvidenceSha256,Evaluate(proposal,votes.Reverse().ToArray()).EvidenceSha256);
+    }
+
+    [Fact]
+    public void Risk_veto_with_other_unverified_conflict_does_not_gain_independence_or_valid_objection_by_hierarchy()
+    {
+        var proposal=Proposal("ana");var votes=Votes(proposal);
+        votes[4]=votes[4] with{Choice="VETO",Declaration=votes[4].Declaration with{FinancialConflict=true}};
+        var result=Evaluate(proposal,votes);
+        Assert.False(result.RiskVetoDeclared);
+        Assert.Equal(0,result.CountedVotes);
+        Assert.Contains("CONFLICT_OR_UNDECLARED",result.Reasons);
+        Assert.Contains("RISK_REVIEW_REQUIRED",result.Reasons);
+        AssertNoAuthority(result);
+    }
+
+    [Fact]
+    public void Dynamic_transitive_supervision_blocks_only_the_affected_audit_seat()
+    {
+        var proposal=Proposal("fixture-director");
+        var roster=RacOrganization.All.Select(x=>x.Id=="miguel"?x with{ReportsTo="fixture-middle"}:x)
+            .Concat(new[]{new RacOrganization.Agent("fixture-director","Fixture director","AUDIT","carlos"),
+                new RacOrganization.Agent("fixture-middle","Fixture middle","AUDIT","fixture-director")}).ToArray();
+        var manifest=RacParliamentDeliberation.CreateManifest(proposal,roster,Seats);
+        var votes=Votes(Proposal()) .Select(x=>x with{ManifestSha256=manifest}).ToArray();
+        var result=RacParliamentDeliberation.Evaluate(proposal,roster,Seats,votes,Policy,Now);
+        Assert.Equal("DELIBERATION_INCOMPLETE",result.Status);
+        Assert.Equal(5,result.CountedVotes);
+        Assert.Contains("AUTHOR_SUPERVISORY_CONFLICT",result.Reasons);
+        Assert.Contains("AUDIT_REVIEW_REQUIRED",result.Reasons);
+        Assert.DoesNotContain("RISK_REVIEW_REQUIRED",result.Reasons);
+        AssertNoAuthority(result);
+        Assert.Equal(result.EvidenceSha256,RacParliamentDeliberation.Evaluate(proposal,roster.Reverse().ToArray(),
+            Seats.Reverse().ToArray(),votes.Reverse().ToArray(),Policy,Now).EvidenceSha256);
+    }
+
+    [Fact]
+    public void Recusal_stays_documented_and_non_counting_under_author_supervision()
+    {
+        var proposal=Proposal("carlos");var votes=Votes(proposal);
+        votes[5]=votes[5] with{Choice="RECUSE",Declaration=votes[5].Declaration with{SupervisoryConflict=true}};
+        var result=Evaluate(proposal,votes);
+        Assert.Equal(2,result.CountedVotes);
+        Assert.Contains("miguel",result.RecusedMembers);
+        Assert.Contains("AUTHOR_SUPERVISORY_CONFLICT",result.Reasons);
+        Assert.Contains("AUDIT_REVIEW_REQUIRED",result.Reasons);
+        Assert.Contains("RISK_REVIEW_REQUIRED",result.Reasons);
+        AssertNoAuthority(result);
+    }
+
+    [Theory]
+    [InlineData("OPPOSE")]
+    [InlineData("ABSTAIN")]
+    public void Nonaffirmative_subordinate_votes_still_cannot_count(string choice)
+    {
+        var proposal=Proposal("ana");var votes=Votes(proposal);
+        votes[5]=votes[5] with{Choice=choice};
+        var result=Evaluate(proposal,votes);
+        Assert.Equal(0,result.CountedVotes);
+        Assert.Contains("AUTHOR_SUPERVISORY_CONFLICT",result.Reasons);
+        Assert.Contains("AUDIT_REVIEW_REQUIRED",result.Reasons);
+        AssertNoAuthority(result);
+    }
+
+    [Fact]
+    public void Invalid_or_duplicate_risk_veto_never_becomes_valid_objection_through_supervisory_conflict()
+    {
+        var proposal=Proposal("ana");var votes=Votes(proposal);
+        votes[4]=votes[4] with{Choice="VETO",ManifestSha256=new string('C',64)};
+        var mismatch=Evaluate(proposal,votes);
+        Assert.False(mismatch.RiskVetoDeclared);
+        Assert.Contains("VOTE_MANIFEST_MISMATCH",mismatch.Reasons);
+        AssertNoAuthority(mismatch);
+        votes=Votes(proposal);votes[4]=votes[4] with{Choice="VETO"};
+        var duplicate=Evaluate(proposal,[..votes,votes[4]]);
+        Assert.False(duplicate.RiskVetoDeclared);
+        Assert.Contains("DUPLICATE_MEMBER_VOTE",duplicate.Reasons);
+        AssertNoAuthority(duplicate);
+    }
+
+    private static void AssertNoAuthority(RacParliamentDeliberation.Assessment result)
+    {
+        Assert.False(result.IndependentEvidenceVerified);
+        Assert.False(result.ProposalApproved);
+        Assert.False(result.ExecutionAuthorized);
+        Assert.False(result.RiskChangeAuthorized);
+        Assert.False(result.TradingAuthorized);
+    }
+
 }
