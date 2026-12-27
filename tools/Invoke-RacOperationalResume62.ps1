@@ -15,7 +15,7 @@ function Get-PinnedAst([string]$Name,[string]$Sha){
  if($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $p).Hash -cne $Sha){throw 'Resume pin refused.'}
  $t=$null;$e=$null;$a=[System.Management.Automation.Language.Parser]::ParseFile($p,[ref]$t,[ref]$e);if($e.Count){throw 'Parse refused.'};$a
 }
-$ca=Get-PinnedAst 'Invoke-RacOperationalCutover62.ps1' 'E0875C184A729C0B461FDEE97274A2D55A01D11EBA528AAA88F1123652E34E7C'
+$ca=Get-PinnedAst 'Invoke-RacOperationalCutover62.ps1' 'F07CD8B99AD4BCB9EC29646FDB7167E2AEE2F91A0AC9FA48C99579776E629929'
 $ha=Get-PinnedAst 'Test-RacOperationalSql62Fixture.ps1' '6C58F70BEB7197B237D202C53331C4D2EAD74E2E0D25D2B39520DA28EFF68724'
 foreach($n in @('Assert-Tasks','Assert-LiveSql','Assert-Stopped','Invoke-ScopedSql')){
  $f=@($ca.FindAll({param($x)$x -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $x.Name -ceq $n},$true));if($f.Count -ne 1){throw 'Controller anchor refused.'};. ([scriptblock]::Create($f[0].Extent.Text))

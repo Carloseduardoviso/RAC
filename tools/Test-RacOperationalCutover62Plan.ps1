@@ -25,4 +25,5 @@ Check ($s -match 'HOLD_WRITERS_NO_AUTOMATIC_RESTORE_OR_RESTART' -and $s -notmatc
 Check ($s -match "Assert-OwnedContainer;Invoke-CopyDocker @\('rm','-f',[$]containerId\)" -and $s -notmatch "@\('rm','-f',[$]live\)") 'force cleanup only owned disposable proof'
 $crypto=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Protect-RacOperationalBackup62.ps1') -Raw
 Check ($crypto -match 'FileAccess\]::Read,\[IO.FileShare\]::Read' -and $crypto -notmatch '(?i)Set-Acl|FileMode\]::Create.*keyPath|ProtectedData\]::Protect\(') 'operational crypto only read key lease'
+Check ($s.Contains('C:\Program Files\Docker\Docker\resources\bin\docker.exe') -and $s.Contains('4726A71DB9216B18CA4B7608DFCD49B9EF403C2F1C15E6F576D4C4A2DB2BAC1E') -and !$s.Contains('Get-Command docker -CommandType Application')) 'exact Docker executable path and digest rather than ambiguous discovery'
 'OPERATIONAL_CUTOVER_PLAN_PURE_TESTS_OK'

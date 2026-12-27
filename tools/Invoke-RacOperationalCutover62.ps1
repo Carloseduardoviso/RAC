@@ -70,7 +70,9 @@ function Assert-LiveSql {
 }
 function Stop-ExactWriter([string]$Id){
  if($Id -cnotmatch '\A[0-9a-f]{64}\z' -or (DockerText @('inspect','--format','{{.Id}}|{{.State.Running}}',$Id)).Trim() -cne "$Id|true"){throw 'Original writer identity/state refused.'}
- $docker=(Get-Command docker -CommandType Application -ErrorAction Stop).Source
+ $docker='C:\Program Files\Docker\Docker\resources\bin\docker.exe'
+ Assert-Pin $docker '4726A71DB9216B18CA4B7608DFCD49B9EF403C2F1C15E6F576D4C4A2DB2BAC1E'
+ if((Get-Item -LiteralPath $docker).FullName -cne $docker){throw 'Docker executable path refused.'}
  $psi=[Diagnostics.ProcessStartInfo]::new($docker);$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true
  foreach($a in @('--context','desktop-linux','stop','--time','-1',$Id)){$psi.ArgumentList.Add($a)}
  $proc=[Diagnostics.Process]::Start($psi)
