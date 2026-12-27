@@ -159,4 +159,100 @@ public sealed class RacWorkloadEfficiencyAuditTests
         Assert.False(result.ActivationAuthorized);
         // No speed/allocations improvement threshold: shared machine timing is noisy.
     }
+
+    [Fact]
+    public void PairedWallVariationExposesDifferentOutcomesHiddenByMarginalQuantiles()
+    {
+        var baseline = Run(false);
+        var candidate = Run(true);
+        var candidateWallMilliseconds = new[] { 50, 10, 30, 20, 40 };
+        candidate = candidate with
+        {
+            Samples = candidate.Samples.Select((sample, i) =>
+                sample with { Wall = TimeSpan.FromMilliseconds(candidateWallMilliseconds[i]) }).ToArray()
+        };
+
+        var result = Evaluate(baseline, candidate);
+        Assert.True(result.Comparable);
+        Assert.Equal(0m, result.Delta!.P50WallMilliseconds);
+        Assert.Equal(0m, result.Delta.P95WallMilliseconds);
+
+        var variation = result.PairedVariation!;
+        var distribution = variation.WallMilliseconds;
+        Assert.Equal(-20m, distribution.Minimum);
+        Assert.Equal(-10m, distribution.P50);
+        Assert.Equal(40m, distribution.P95);
+        Assert.Equal(40m, distribution.Maximum);
+        Assert.Equal(3, distribution.LowerCount);
+        Assert.Equal(1, distribution.EqualCount);
+        Assert.Equal(1, distribution.HigherCount);
+        Assert.Equal(5, distribution.LowerCount + distribution.EqualCount + distribution.HigherCount);
+        Assert.False(result.OperationallyVerified);
+        Assert.False(result.ActivationAuthorized);
+
+        // Throughput differences are paired as well, and have opposite signs to wall times.
+        var throughput = variation.UnitsPerSecond;
+        Assert.Equal(-800m, throughput.Minimum);
+        Assert.Equal(50m, throughput.P50);
+        Assert.Equal(500m, throughput.P95);
+        Assert.Equal(500m, throughput.Maximum);
+        Assert.Equal(1, throughput.LowerCount);
+        Assert.Equal(1, throughput.EqualCount);
+        Assert.Equal(3, throughput.HigherCount);
+
+        var reordered = Evaluate(
+            baseline with { Samples = baseline.Samples.Reverse().ToArray() },
+            candidate with { Samples = candidate.Samples.Reverse().ToArray() });
+        Assert.Equal(result.PairedVariation, reordered.PairedVariation);
+        Assert.Equal(result.EvidenceSha256, reordered.EvidenceSha256);
+    }
+
+    [Fact]
+    public void PairedResourceVariationRequiresBothObservationsForEveryPairAndNormalizesByUnits()
+    {
+        var baseline = Run(false);
+        var candidate = Run(true);
+        var result = Evaluate(baseline, candidate);
+        var variation = result.PairedVariation!;
+        var cpu = variation.CpuMillisecondsPerUnit!;
+        Assert.Equal(-.3m, cpu.Minimum);
+        Assert.Equal(-.3m, cpu.P50);
+        Assert.Equal(-.3m, cpu.P95);
+        Assert.Equal(-.3m, cpu.Maximum);
+        Assert.Equal(5, cpu.LowerCount);
+        var allocations = variation.AllocatedBytesPerUnit!;
+        Assert.Equal(-20m, allocations.Minimum);
+        Assert.Equal(-20m, allocations.Maximum);
+
+        Assert.Null(variation.JoulesPerUnit);
+        candidate = candidate with { Samples = candidate.Samples.Select(s => s with { Joules = .25m }).ToArray() };
+        var energy = Evaluate(baseline, candidate).PairedVariation!.JoulesPerUnit!;
+        Assert.Equal(-.075m, energy.Minimum);
+        Assert.Equal(-.075m, energy.Maximum);
+        Assert.Equal(5, energy.LowerCount);
+
+        var missing = candidate.Samples.ToArray();
+        missing[2] = missing[2] with { Cpu = null, AllocatedBytes = null, Joules = null };
+        result = Evaluate(baseline, candidate with { Samples = missing });
+        Assert.True(result.Comparable);
+        variation = result.PairedVariation!;
+        Assert.NotNull(variation.WallMilliseconds);
+        Assert.Null(variation.CpuMillisecondsPerUnit);
+        Assert.Null(variation.AllocatedBytesPerUnit);
+        Assert.Null(variation.JoulesPerUnit);
+    }
+
+    [Fact]
+    public void IncomparableEvidenceCannotExposePairedVariation()
+    {
+        var candidate = Run(true);
+        Assert.Null(Evaluate(candidate: candidate with { Samples = candidate.Samples.Skip(1).ToArray() }).PairedVariation);
+
+        var invalid = candidate.Samples.ToArray();
+        invalid[0] = invalid[0] with { OutputSha256 = Hash("unexpected-output") };
+        Assert.Null(Evaluate(candidate: candidate with { Samples = invalid }).PairedVariation);
+
+        invalid[0] = candidate.Samples[0] with { PairId = invalid[1].PairId };
+        Assert.Null(Evaluate(candidate: candidate with { Samples = invalid }).PairedVariation);
+    }
 }

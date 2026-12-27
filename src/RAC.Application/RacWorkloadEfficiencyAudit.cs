@@ -16,10 +16,22 @@ public sealed record RacWorkloadBenchmarkRun(Guid RunId, string ArtifactSha256,
 public sealed record RacWorkloadEfficiencyMetrics(decimal P50WallMilliseconds, decimal P95WallMilliseconds,
     decimal UnitsPerSecond, decimal? CpuMillisecondsPerUnit, decimal? AllocatedBytesPerUnit, decimal? JoulesPerUnit);
 
+/// <summary>Nearest-rank distribution of candidate minus baseline measurements for complete pairs.
+/// Counts are descriptive directions, not assertions of improvement or statistical significance.</summary>
+public sealed record RacPairedMetricDeltaDistribution(decimal Minimum, decimal P50, decimal P95, decimal Maximum,
+    int LowerCount, int EqualCount, int HigherCount);
+
+public sealed record RacPairedEfficiencyVariation(RacPairedMetricDeltaDistribution WallMilliseconds,
+    RacPairedMetricDeltaDistribution UnitsPerSecond,
+    RacPairedMetricDeltaDistribution? CpuMillisecondsPerUnit,
+    RacPairedMetricDeltaDistribution? AllocatedBytesPerUnit,
+    RacPairedMetricDeltaDistribution? JoulesPerUnit);
+
 public sealed record RacWorkloadEfficiencyReport(bool Comparable, int PairCount,
     RacWorkloadEfficiencyMetrics? Baseline, RacWorkloadEfficiencyMetrics? Candidate,
     RacWorkloadEfficiencyMetrics? Delta, IReadOnlyList<string> Findings, string EvidenceSha256)
 {
+    public RacPairedEfficiencyVariation? PairedVariation { get; internal init; }
     public bool OperationallyVerified => false;
     public bool ActivationAuthorized => false;
 }
@@ -78,7 +90,10 @@ public static class RacWorkloadEfficiencyAudit
             new(c.P50WallMilliseconds - b.P50WallMilliseconds, c.P95WallMilliseconds - b.P95WallMilliseconds,
                 c.UnitsPerSecond - b.UnitsPerSecond, c.CpuMillisecondsPerUnit - b.CpuMillisecondsPerUnit,
                 c.AllocatedBytesPerUnit - b.AllocatedBytesPerUnit, c.JoulesPerUnit - b.JoulesPerUnit),
-            Array.Empty<string>(), digest);
+            Array.Empty<string>(), digest)
+        {
+            PairedVariation = MeasurePaired(baseline, candidate)
+        };
     }
 
     private static RacWorkloadBenchmarkRun CopyAndValidate(RacWorkloadBenchmarkRun run)
@@ -111,6 +126,58 @@ public static class RacWorkloadEfficiencyAudit
             samples.All(s => s.Cpu.HasValue) ? samples.Sum(s => (decimal)s.Cpu!.Value.Ticks) / TimeSpan.TicksPerMillisecond / units : null,
             samples.All(s => s.AllocatedBytes.HasValue) ? samples.Sum(s => (decimal)s.AllocatedBytes!.Value) / units : null,
             samples.All(s => s.Joules.HasValue) ? samples.Sum(s => s.Joules!.Value) / units : null);
+    }
+
+    private static RacPairedEfficiencyVariation MeasurePaired(RacWorkloadBenchmarkRun baseline,
+        RacWorkloadBenchmarkRun candidate)
+    {
+        // Compare() reaches here only when PairId sets are unique and identical, and every pair
+        // has the same successful workload size and expected output.
+        var byId = candidate.Samples.ToDictionary(s => s.PairId);
+        var pairs = baseline.Samples.Select(s => (Baseline: s, Candidate: byId[s.PairId])).ToArray();
+
+        RacPairedMetricDeltaDistribution? Optional(Func<RacWorkloadBenchmarkSample, decimal?> read,
+            decimal divisor = 1m)
+        {
+            var differences = new List<(decimal Delta, int Direction)>(pairs.Length);
+            foreach (var pair in pairs)
+            {
+                var b = read(pair.Baseline);
+                var c = read(pair.Candidate);
+                if (!b.HasValue || !c.HasValue) return null;
+                differences.Add(((c.Value - b.Value) / (divisor * pair.Baseline.SucceededUnits),
+                    c.Value.CompareTo(b.Value)));
+            }
+            return Distribution(differences);
+        }
+
+        var wall = Distribution(pairs.Select(p =>
+            (((decimal)p.Candidate.Wall.Ticks - p.Baseline.Wall.Ticks) / TimeSpan.TicksPerMillisecond,
+                p.Candidate.Wall.Ticks.CompareTo(p.Baseline.Wall.Ticks))));
+        var throughput = Distribution(pairs.Select(p =>
+        {
+            // Difference of the two pair rates, expressed directly to avoid subtracting
+            // individually rounded decimal quotients. Equal work makes direction inverse to wall.
+            decimal b = p.Baseline.Wall.Ticks;
+            decimal c = p.Candidate.Wall.Ticks;
+            var delta = p.Baseline.SucceededUnits * (decimal)TimeSpan.TicksPerSecond * (b - c) / (b * c);
+            return (delta, b.CompareTo(c));
+        }));
+
+        return new(wall, throughput, Optional(s => s.Cpu?.Ticks, TimeSpan.TicksPerMillisecond),
+            Optional(s => s.AllocatedBytes), Optional(s => s.Joules));
+    }
+
+    private static RacPairedMetricDeltaDistribution Distribution(IEnumerable<(decimal Delta, int Direction)> differences)
+    {
+        var values = differences.ToArray();
+        var ordered = values.Select(x => x.Delta).Order().ToArray();
+        decimal Rank(decimal percentile) => ordered[(int)decimal.Ceiling(ordered.Length * percentile) - 1];
+
+        // Use raw measurement direction even if a very small normalized delta rounds to zero.
+        return new(ordered[0], Rank(.5m), Rank(.95m), ordered[^1],
+            values.Count(x => x.Direction < 0), values.Count(x => x.Direction == 0),
+            values.Count(x => x.Direction > 0));
     }
 
     private static object Canonical(RacWorkloadBenchmarkRun run) => new
