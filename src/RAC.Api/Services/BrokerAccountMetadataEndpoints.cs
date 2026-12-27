@@ -1,4 +1,5 @@
-using System.Security.Claims;
+using System.Data;
+using Microsoft.EntityFrameworkCore.Storage;
 using System.Text.Json.Serialization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -57,27 +58,35 @@ public static class BrokerAccountMetadataEndpoints
         if (!TryOwner(http,out var owner)) return Results.Unauthorized();
         try
         {
-            var rows=await store.ListAsync(owner,ct);
+            var rows=await store.ListForOwnerAsync(owner,OwnerFence(http,owner),ct);
             return Results.Ok(new { accounts=rows.Select(Response).ToArray(), tradingAuthorized=false });
         }
+        catch (UnauthorizedAccessException) { return Forbidden(); }
         catch (ArgumentException) { return Conflict(); }
         catch (Exception ex) when(ex is SqlException or DbUpdateException) { return Unavailable(); }
     }
 
-    private static IResult Providers(HttpContext http,BrokerAccountDirectoryPolicy policy)
+    private static async Task<IResult> Providers(HttpContext http,BrokerAccountDirectoryPolicy policy,
+        BrokerAccountMetadataStore store,CancellationToken ct)
     {
-        if (!TryOwner(http,out _)) return Results.Unauthorized();
-        return Results.Ok(new
+        if (!TryOwner(http,out var owner)) return Results.Unauthorized();
+        try
         {
-            providers=policy.Providers.Select(p=>new
+            await store.VerifyOwnerAsync(owner,OwnerFence(http,owner),ct);
+            return Results.Ok(new
             {
-                p.Provider, environment=EnvironmentName(p.Environment),
-                declaredCapabilities=Names(p.DeclaredCapabilities),
-                registeredCapabilities=Names(p.RegisteredCapabilities),
-                p.OperationallyVerified, tradingAuthorized=false
-            }).ToArray(),
-            tradingAuthorized=false
-        });
+                providers=policy.Providers.Select(p=>new
+                {
+                    p.Provider, environment=EnvironmentName(p.Environment),
+                    declaredCapabilities=Names(p.DeclaredCapabilities),
+                    registeredCapabilities=Names(p.RegisteredCapabilities),
+                    p.OperationallyVerified, tradingAuthorized=false
+                }).ToArray(),
+                tradingAuthorized=false
+            });
+        }
+        catch(UnauthorizedAccessException) { return Forbidden(); }
+        catch(Exception ex) when(ex is SqlException or DbUpdateException) { return Unavailable(); }
     }
 
     private static async Task<IResult> GetAsync(Guid accountId,string provider,string environment,
@@ -87,16 +96,16 @@ public static class BrokerAccountMetadataEndpoints
         if (!TryScope(accountId,provider,environment,out var scope)) return Invalid();
         try
         {
-            var row=await store.GetAsync(owner,scope!,ct);
+            var row=await store.GetForOwnerAsync(owner,scope!,OwnerFence(http,owner),ct);
             return row is null?Results.NotFound():Results.Ok(Response(row));
         }
+        catch (UnauthorizedAccessException) { return Forbidden(); }
         catch (ArgumentException) { return Conflict(); }
         catch (Exception ex) when(ex is SqlException or DbUpdateException) { return Unavailable(); }
     }
 
     private static async Task<IResult> PublicFeedStatusAsync(Guid accountId,string provider,string environment,
-        HttpContext http,BrokerAccountMetadataStore store,BrokerAccountDirectoryPolicy policy,
-        IDbContextFactory<RacDbContext> factory,CancellationToken ct)
+        HttpContext http,BrokerAccountMetadataStore store,CancellationToken ct)
     {
         if (!TryOwner(http,out var owner)) return Results.Unauthorized();
         if (!TryScope(accountId,provider,environment,out var scope)) return Invalid();
@@ -107,20 +116,15 @@ public static class BrokerAccountMetadataEndpoints
                 literal,StringComparison.Ordinal)) return Invalid();
         try
         {
-            var row=await store.GetAsync(owner,scope!,ct);
-            if (row is null)return Results.NotFound();
-            var enabled=scope!.Provider=="BINANCE"&&scope.Environment==BrokerEnvironment.Paper&&
-                row.Profile.State==BrokerAccountState.PaperPublicReadEnabled&&policy.Providers.Any(p=>
-                    p.Provider==scope.Provider&&p.Environment==scope.Environment&&
-                    p.RegisteredCapabilities.HasFlag(BrokerCapability.PublicReferenceQuotes));
+            var snapshot=await store.ReadPublicFeedForOwnerAsync(owner,scope!,OwnerFence(http,owner),ct);
+            if(snapshot is null)return Results.NotFound();
             var assessment=BrokerPublicFeedStatusAssessment.NotEnabled();
-            if(enabled)
+            if(snapshot.Enabled)
             {
-                // Read the bounded existing global reference cache only; never RefreshAsync or an adapter.
-                await using var db=await factory.CreateDbContextAsync(ct);
-                var quotes=await db.MarketQuotes.AsNoTracking().Take(RacMarketSymbols.Supported.Length+1).ToArrayAsync(ct);
+                // Health is asynchronous in-memory metadata only; the account and
+                // bounded quote cache were read in one authenticated SQL snapshot.
                 var health=http.RequestServices.GetService<RacMarketDataService>()?.Health;
-                assessment=BrokerPublicFeedStatusAssessment.Evaluate(quotes,health,DateTimeOffset.UtcNow);
+                assessment=BrokerPublicFeedStatusAssessment.Evaluate(snapshot.Quotes,health,DateTimeOffset.UtcNow);
             }
             return Results.Ok(new
             {
@@ -130,6 +134,7 @@ public static class BrokerAccountMetadataEndpoints
                 assessment.PrivateConnectionVerified,assessment.TradingAuthorized
             });
         }
+        catch (UnauthorizedAccessException) { return Forbidden(); }
         catch (ArgumentException) { return Conflict(); }
         catch (Exception ex) when(ex is SqlException or DbUpdateException) { return Unavailable(); }
     }
@@ -141,10 +146,11 @@ public static class BrokerAccountMetadataEndpoints
             return Invalid();
         try
         {
-            var row=await store.RegisterAsync(owner,scope!,request.DisplayName,request.ReferenceCurrency,ct);
+            var row=await store.RegisterForOwnerAsync(owner,scope!,request.DisplayName,request.ReferenceCurrency,OwnerFence(http,owner),ct);
             return Results.Created($"{Path}/{row.Profile.Scope.AccountId:D}/{row.Profile.Scope.Provider}/{EnvironmentName(row.Profile.Scope.Environment)}",
                 Response(row));
         }
+        catch (UnauthorizedAccessException) { return Forbidden(); }
         catch (ArgumentException) { return Invalid(); }
         catch (InvalidOperationException) { return Conflict(); }
         catch (Exception ex) when(ex is SqlException or DbUpdateException) { return Unavailable(); }
@@ -164,11 +170,12 @@ public static class BrokerAccountMetadataEndpoints
         if (!Enum.IsDefined(state)) return Invalid();
         try
         {
-            // Missing and cross-owner/scope accounts share the same non-disclosing response.
-            if (await store.GetAsync(owner,scope!,ct) is null) return Results.NotFound();
-            var row=await store.UpdateAsync(owner,scope!,version!,request.DisplayName,request.ReferenceCurrency,state,ct);
+            var row=await store.UpdateForOwnerAsync(owner,scope!,version!,request.DisplayName,request.ReferenceCurrency,
+                state,OwnerFence(http,owner),ct);
             return Results.Ok(Response(row));
         }
+        catch (KeyNotFoundException) { return Results.NotFound(); }
+        catch (UnauthorizedAccessException) { return Forbidden(); }
         catch (ArgumentException) { return Invalid(); }
         catch (InvalidOperationException) { return Conflict(); }
         catch (Exception ex) when(ex is SqlException or DbUpdateException) { return Unavailable(); }
@@ -176,17 +183,34 @@ public static class BrokerAccountMetadataEndpoints
 
     private static bool TryOwner(HttpContext http,out Guid ownerId)
     {
-        ownerId=Guid.Empty;
-        var identities=http.User.Identities.Where(i=>i.IsAuthenticated &&
-            i.AuthenticationType==RacAuthentication.Scheme).ToArray();
-        if (identities.Length!=1) return false;
-        var identifiers=identities[0].FindAll(ClaimTypes.NameIdentifier).ToArray();
-        var roles=identities[0].FindAll(ClaimTypes.Role).ToArray();
-        // RacAuthentication validates the signed ticket against enabled RAC user and
-        // active persisted session. Never obtain the owner from the request body/query/header.
-        return identifiers.Length==1 && roles.Length==1 &&
-            roles[0].Value==RacRoles.Administrator &&
-            Guid.TryParseExact(identifiers[0].Value,"D",out ownerId) && ownerId!=Guid.Empty;
+        var proof=RacAnaChecklistSessionVerifier.ExactOwner(http.User);
+        ownerId=proof?.OwnerId??Guid.Empty;
+        return proof is not null;
+    }
+
+    private static Func<RacDbContext,CancellationToken,Task> OwnerFence(HttpContext http,Guid ownerId)
+    {
+        var principal=http.User;
+        var proof=RacAnaChecklistSessionVerifier.ExactOwner(principal);
+        if(proof is null||proof.OwnerId!=ownerId)
+            throw new UnauthorizedAccessException("Exact owner session required.");
+        return async(db,ct)=>
+        {
+            // Use the very same serializable transaction as the metadata operation,
+            // and the exact persisted ticket identity, never a replacement session.
+            if(db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel!=IsolationLevel.Serializable)
+                throw new InvalidOperationException("Owner session transaction required.");
+            var row=await(from session in db.UserSessions.AsNoTracking()
+                          join user in db.Users.AsNoTracking() on session.UserId equals user.Id
+                          where session.Id==proof.SessionId&&user.Id==proof.OwnerId
+                          select new{user.Enabled,user.Role,user.UserName,user.PasswordHash,session.ExpiresUtc})
+                .SingleOrDefaultAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            if(row is null||!row.Enabled||row.Role!=RacRoles.Administrator||
+                row.UserName!=proof.Name||row.ExpiresUtc<=DateTimeOffset.UtcNow||
+                !RacAuthentication.MatchesPasswordVersion(principal,row.PasswordHash))
+                throw new UnauthorizedAccessException("Current owner session required.");
+        };
     }
 
     private static bool TryScope(Guid id,string provider,string environment,out BrokerAccountScope? scope)
@@ -237,6 +261,7 @@ public static class BrokerAccountMetadataEndpoints
     private static string[] Names(BrokerCapability capability)=>Enum.GetValues<BrokerCapability>()
         .Where(item=>item!=BrokerCapability.None && capability.HasFlag(item)).Select(item=>item.ToString()).ToArray();
 
+    private static IResult Forbidden()=>Results.StatusCode(StatusCodes.Status403Forbidden);
     private static IResult Invalid()=>Results.BadRequest(new { error="Invalid broker metadata request." });
     private static IResult Conflict()=>Results.Conflict(new { error="Broker metadata conflict or version changed." });
     private static IResult Unavailable()=>Results.Json(new { error="Broker metadata SQL unavailable." },
