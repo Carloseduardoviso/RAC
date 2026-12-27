@@ -25,3 +25,12 @@ RacAuthentication.LoginAsync fazia atualizacao condicional de usuario (reset de 
 - Nenhuma conexao ou mudanca no RAC_Isolated, Docker/API operacional, segredo real, migration real, risco, ordens, Testnet, rede externa, deploy ou push. Em falha de transporte apos commit existe possibilidade de sessao criada sem cookie (expiracao normal do lado servidor); nao afirmar atomicidade entre banco e HTTP, nem relaxar revalidacao posterior.
 
 Com os controles tecnicos locais ja executados e esta correcao, recomenda-se fechar apenas a etapa 02 em desenvolvimento/teste no escopo comprovado, mantendo todas as homologacoes externas/operacionais acima explicitamente pendentes ou adiadas. Nao declarar homologacao integral, nem mudar flags, permissao ou checklist original. O Coordenador revisa fechamento antes de iniciar a proxima etapa sequencial.
+
+## Revalidacao da main em 2026-12-27
+
+Base cd8472c, worktree descartavel no DESKTOP-MI73RHO. Planejador Ollama pausado temporariamente com autorizacao do Coordenador; modelo 7B descarregado, RAM livre 8,69 GiB antes do build. Restore offline do cache NuGet dos oito projetos (NuGetAudit=false, sem auditoria de dependencias); build Release com paralelismo 1, cinco avisos em testes, zero erros.
+
+- Lote 1: AuthenticationModelTests, ProductionRiskGateTests, ProductionRiskExtremeValuesTests e RacDataProtectionTests: 24 aprovados, zero falhas e ignorados, exit 0.
+- Lote 2: RacLoginAtomicHttpTests, RacLoginConcurrencyTests, RacLogoutSessionHttpTests, RacPasswordSessionHttpTests, RacCsrfHttpTests, RacAuthorizationFallbackHttpTests e PersistentEngineRiskRecoveryTests: 9 aprovados, zero falhas e ignorados, exit 0; sem rebuild.
+- Total: 33 casos aprovados. Consulta count-only ao master do LocalDB: zero bancos dos cinco prefixos de fixtures de login, logout, sessao e motor. Health local ok, SIMULACAO_LOCAL, realOrdersEnabled=false e testnetOrderEnabled=false. RAM livre 8,86 GiB no final.
+- Regressao focada, nao integral. Nao altera checklist, percentual de requisitos, schema operacional, credenciais, limites de risco ou autorizacao. Aceite independente, custodia externa e demais gates operacionais permanecem pendentes. Nenhum codigo de producao modificado.
