@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RAC.Application;
 using RAC.Domain;
 using System.Text.Json;
@@ -27,8 +28,8 @@ public sealed class IndependentResearchFreezeStore(IDbContextFactory<RacDbContex
                 await using var db=await factory.CreateDbContextAsync(ct);
                 await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
                 var now=clock.GetUtcNow();
-                var first=await StageAsync(db,stress,manifestId,now,ct);
-                var second=await StageAsync(db,normal,manifestId,now,ct);
+                var first=await StageAsync(db,stress,manifestId,now,clock,window,ct);
+                var second=await StageAsync(db,normal,manifestId,now,clock,window,ct);
                 if(!window.CanFreeze(clock.GetUtcNow()))throw new InvalidOperationException("Freeze window closed.");
                 await db.SaveChangesAsync(ct);
                 await tx.CommitAsync(ct);
@@ -41,9 +42,19 @@ public sealed class IndependentResearchFreezeStore(IDbContextFactory<RacDbContex
     public async Task<IReadOnlyList<string>> AuditPairAsync(ResearchExperimentPlan.Row stress,string manifestId,CancellationToken ct)
     {
         if(stress.Parameters.SlippagePctPerSide!=.20m)throw new ArgumentException("Stress configuration required.",nameof(stress));
-        var normal=stress with {Parameters=stress.Parameters with {SlippagePctPerSide=.05m}};
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var ids=await AuditPairWithinTransactionAsync(db,stress,manifestId,clock,window,ct);
+        await tx.CommitAsync(ct);
+        return ids;
+    }
+
+    internal static async Task<IReadOnlyList<string>> AuditPairWithinTransactionAsync(RacDbContext db,ResearchExperimentPlan.Row stress,string manifestId,TimeProvider clock,IndependentResearchWindow window,CancellationToken ct)
+    {
+        if(db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel!=System.Data.IsolationLevel.Serializable || db.ChangeTracker.HasChanges())
+            throw new InvalidOperationException("Serializable read-only audit required.");
+        if(stress.Parameters.SlippagePctPerSide!=.20m)throw new ArgumentException("Stress configuration required.",nameof(stress));
+        var normal=stress with {Parameters=stress.Parameters with {SlippagePctPerSide=.05m}};
         var ids=new List<string>();
         foreach(var row in new[]{stress,normal})
         {
@@ -51,10 +62,9 @@ public sealed class IndependentResearchFreezeStore(IDbContextFactory<RacDbContex
             var existing=await db.IndependentResearchFreezes.AsNoTracking().SingleOrDefaultAsync(x=>x.ConfigurationId==configuration && x.WindowVersion==window.Version,ct)
                 ?? throw new InvalidOperationException("Missing frozen configuration.");
             if(existing.FrozenUtc>clock.GetUtcNow())throw new InvalidOperationException("Future freeze timestamp.");
-            ids.Add(await StageAsync(db,row,manifestId,existing.FrozenUtc,ct));
+            ids.Add(await StageAsync(db,row,manifestId,existing.FrozenUtc,clock,window,ct,auditOnly:true));
         }
         if(db.ChangeTracker.HasChanges())throw new InvalidOperationException("Audit must not modify evidence.");
-        await tx.CommitAsync(ct);
         return ids.AsReadOnly();
     }
     private static bool IsRetryable(Exception ex)=>ex is Microsoft.Data.SqlClient.SqlException sql && sql.Number is 1205 or 2601 or 2627 || ex.InnerException is not null && IsRetryable(ex.InnerException);
@@ -62,19 +72,19 @@ public sealed class IndependentResearchFreezeStore(IDbContextFactory<RacDbContex
     {
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
-        var id=await StageAsync(db,row,manifestId,clock.GetUtcNow(),ct);
+        var id=await StageAsync(db,row,manifestId,clock.GetUtcNow(),clock,window,ct);
         if(!window.CanFreeze(clock.GetUtcNow()))throw new InvalidOperationException("Freeze window closed.");
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return id;
     }
-    private async Task<string> StageAsync(RacDbContext db,ResearchExperimentPlan.Row row,string manifestId,DateTimeOffset now,CancellationToken ct)
+    private static async Task<string> StageAsync(RacDbContext db,ResearchExperimentPlan.Row row,string manifestId,DateTimeOffset now,TimeProvider clock,IndependentResearchWindow window,CancellationToken ct,bool auditOnly=false)
     {
         var configuration=ResearchExperimentIdentity.Create(row);
         var engine=ResearchEngineCatalog.Current.Id;
         var id=IndependentResearchFreeze.Create(row,engine,manifestId,now,window);
         manifestId=manifestId.ToUpperInvariant();
-        var manifest=await db.ResearchExecutionManifests.SingleAsync(x=>x.ManifestId==manifestId,ct);
+        var manifest=await db.ResearchExecutionManifests.AsNoTracking().SingleAsync(x=>x.ManifestId==manifestId,ct);
         if(manifest.EngineVersion!=engine || manifest.RecordedUtc>now)
             throw new InvalidOperationException("Invalid historical manifest.");
         using var document=JsonDocument.Parse(manifest.EvidenceJson);
@@ -100,7 +110,7 @@ public sealed class IndependentResearchFreezeStore(IDbContextFactory<RacDbContex
                 hashes[record.ExecutionId]!=ResearchResultDigest.Create(record.ExecutionId,result))
                 throw new InvalidOperationException("Conflicting historical evidence.");
         }
-        var existing=await db.IndependentResearchFreezes.SingleOrDefaultAsync(x=>x.ConfigurationId==configuration && x.WindowVersion==window.Version,ct);
+        var existing=await db.IndependentResearchFreezes.AsNoTracking().SingleOrDefaultAsync(x=>x.ConfigurationId==configuration && x.WindowVersion==window.Version,ct);
         if(existing is not null)
         {
             if(existing.ManifestId!=manifestId || existing.EngineVersion!=engine || existing.Symbol!=row.Symbol ||
@@ -109,7 +119,7 @@ public sealed class IndependentResearchFreezeStore(IDbContextFactory<RacDbContex
                 throw new InvalidOperationException("Conflicting frozen configuration.");
             return existing.FreezeId;
         }
-        if(!window.CanFreeze(clock.GetUtcNow()))
+        if(auditOnly || !window.CanFreeze(clock.GetUtcNow()))
             throw new InvalidOperationException("Freeze window closed.");
         db.IndependentResearchFreezes.Add(new IndependentResearchFreezeRecord{WindowVersion=window.Version,FreezeId=id,ConfigurationId=configuration,ManifestId=manifestId,EngineVersion=engine,Symbol=row.Symbol,ParametersJson=JsonSerializer.Serialize(row.Parameters),FrozenUtc=now});
         return id;

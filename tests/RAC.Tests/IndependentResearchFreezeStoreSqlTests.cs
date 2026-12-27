@@ -27,6 +27,48 @@ public sealed class IndependentResearchFreezeStoreSqlTests
             return Task.CompletedTask;
         }
     }
+    private sealed class ExtraAppendBeforeReceipt(DbContextOptions<RacDbContext> competitorOptions,string freezeId,DateTimeOffset now)
+        :Microsoft.EntityFrameworkCore.Diagnostics.DbCommandInterceptor
+    {
+        public int FreezeReads;
+        public int EvidenceReads;
+        public bool Hit;
+        public bool Blocked;
+        public bool Inserted;
+        public override ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader>> ReaderExecutingAsync(
+            System.Data.Common.DbCommand command,Microsoft.EntityFrameworkCore.Diagnostics.CommandEventData eventData,
+            Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader> result,CancellationToken ct=default)
+        {
+            if(command.CommandText.Contains("FROM [rac].[IndependentResearchFreezes]",StringComparison.Ordinal))FreezeReads++;
+            if(command.CommandText.Contains("FROM [rac].[IndependentResearchEvidence]",StringComparison.Ordinal))EvidenceReads++;
+            return ValueTask.FromResult(result);
+        }
+        public override async ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int>> NonQueryExecutingAsync(
+            System.Data.Common.DbCommand command,Microsoft.EntityFrameworkCore.Diagnostics.CommandEventData eventData,
+            Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int> result,CancellationToken ct=default)
+        {
+            if(!Hit&&command.CommandText.Contains("INSERT INTO rac.ResearchApprovalUses",StringComparison.Ordinal))
+            {
+                Hit=true;
+                // Separate connection to the *same* synthetic GUID fixture.
+                // Try an invalid extra month via parametrized append. Only 1222
+                // from SQL LOCK_TIMEOUT qualifies as the expected blocked insert.
+                await using var competitor=new RacDbContext(competitorOptions);
+                await competitor.Database.OpenConnectionAsync(ct);
+                await competitor.Database.ExecuteSqlRawAsync("SET LOCK_TIMEOUT 0",ct);
+                try
+                {
+                    var id=Guid.NewGuid().ToString("N")+Guid.NewGuid().ToString("N");
+                    var hash=new string('C',64);var extraMonth=new DateOnly(2027,7,1);
+                    await competitor.Database.ExecuteSqlInterpolatedAsync(
+                        $"INSERT INTO [rac].[IndependentResearchEvidence] ([ExecutionId],[FreezeId],[SourceSha256],[Digest],[Month],[EvidenceJson],[RecordedUtc]) VALUES ({id},{freezeId},{hash},{hash},{extraMonth},{"{}"},{now})",ct);
+                    Inserted=true;
+                }
+                catch(Microsoft.Data.SqlClient.SqlException ex) when(ex.Number==1222){Blocked=true;}
+            }
+            return result;
+        }
+    }
     [Fact]
     public async Task AuditedApprovalConsumesPersistedEvidenceOnly()
     {
@@ -64,7 +106,7 @@ public sealed class IndependentResearchFreezeStoreSqlTests
             await db.SaveChangesAsync();
             var review=await new IndependentResearchReviewReader(factory,freezes,clock).ReadAsync(stress,manifest.Id,default);
             var approval=new IndependentResearchHumanApproval.Evidence(Guid.NewGuid(),"reviewer",review.ApprovalDigest,clock.Now);
-            await using(var tx=await db.Database.BeginTransactionAsync())
+            await using(var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
             {
                 await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval with {CohortDigest=new string('F',64)},"reviewer",true,stress,manifest.Id,clock));
                 await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",false,stress,manifest.Id,clock));
@@ -79,7 +121,7 @@ public sealed class IndependentResearchFreezeStoreSqlTests
                 Assert.False((await adapter.ConsumeAsync(db,Principal(RAC.Domain.RacRoles.RiskReviewer),approval,stress,manifest.Id,clock)).TradingAuthorized);
                 await tx.CommitAsync();
             }
-            await using(var tx=await db.Database.BeginTransactionAsync())
+            await using(var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
             {
                 var duplicate=await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",true,stress,manifest.Id,clock));
                 Assert.Equal(2627,duplicate.Number);
@@ -195,7 +237,28 @@ public sealed class IndependentResearchFreezeStoreSqlTests
             await db.SaveChangesAsync();
             var review=await new IndependentResearchReviewReader(factory,freezes,clock).ReadAsync(stress,manifest.Id,default);
             var approval=new IndependentResearchHumanApproval.Evidence(Guid.NewGuid(),"reviewer",review.ApprovalDigest,clock.Now);
-            await using(var tx=await db.Database.BeginTransactionAsync())
+            // The audited consumer must read both frozen history and evidence
+            // through its caller transaction before writing the receipt.
+            // Reuse the fully synthetic V2 fixture, no external archives.
+            var cs=new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(db.Database.GetDbConnection().ConnectionString){Pooling=false}.ConnectionString;
+            var plain=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(cs).Options;
+            var append=new ExtraAppendBeforeReceipt(plain,ids[0],clock.Now);
+            var intercepted=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(cs).AddInterceptors(append).Options;
+            await using(var consumer=new RacDbContext(intercepted))
+            await using(var tx=await consumer.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
+            {
+                var receipt=await IndependentResearchApprovalStore.ConsumeAuditedAsync(consumer,approval,"reviewer",true,stress,manifest.Id,clock,window:IndependentResearchWindow.V2);
+                Assert.False(receipt.TradingAuthorized);
+                Assert.True(append.Hit,"Receipt INSERT interceptor did not run.");
+                Assert.False(append.Inserted,"An extra invalid cohort row entered between audit and receipt.");
+                Assert.True(append.Blocked,"Serializable cohort range should block concurrent append.");
+                Assert.True(append.FreezeReads>0,"Freeze audit did not use caller SQL context.");
+                Assert.True(append.EvidenceReads>0,"Evidence audit did not use caller SQL context.");
+                await tx.RollbackAsync();
+            }
+            Assert.Equal(12,await db.IndependentResearchEvidence.CountAsync());
+            Assert.Equal(0,await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM rac.ResearchApprovalUses").SingleAsync());
+            await using(var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
             {
                 await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval with {CohortDigest=new string('F',64)},"reviewer",true,stress,manifest.Id,clock,window:IndependentResearchWindow.V2));
                 await Assert.ThrowsAsync<InvalidOperationException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",false,stress,manifest.Id,clock,window:IndependentResearchWindow.V2));
@@ -203,7 +266,7 @@ public sealed class IndependentResearchFreezeStoreSqlTests
                 Assert.False((await IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",true,stress,manifest.Id,clock,window:IndependentResearchWindow.V2)).TradingAuthorized);
                 await tx.CommitAsync();
             }
-            await using(var tx=await db.Database.BeginTransactionAsync())
+            await using(var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
             {
                 var duplicate=await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>IndependentResearchApprovalStore.ConsumeAuditedAsync(db,approval,"reviewer",true,stress,manifest.Id,clock,window:IndependentResearchWindow.V2));
                 Assert.Equal(2627,duplicate.Number);

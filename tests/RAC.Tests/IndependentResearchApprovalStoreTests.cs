@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RAC.Application;
 using RAC.Infrastructure;
 namespace RAC.Tests;
@@ -19,18 +19,18 @@ public sealed class IndependentResearchApprovalStoreTests
             var approval=new IndependentResearchHumanApproval.Evidence(Guid.NewGuid(),"reviewer",IndependentResearchHumanApproval.Digest("cohort",rows),now);
             Task<IndependentResearchHumanApproval.Receipt> Consume(bool authorized=true)=>IndependentResearchApprovalStore.ConsumeAsync(db,approval,"reviewer",authorized,"cohort",rows,now);
             await Assert.ThrowsAsync<InvalidOperationException>(()=>Consume());
-            await using(var tx=await db.Database.BeginTransactionAsync())
+            await using(var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
             {
                 await Assert.ThrowsAsync<InvalidOperationException>(()=>Consume(false));
                 Assert.False((await Consume()).TradingAuthorized);
                 await tx.RollbackAsync();
             }
-            await using(var tx=await db.Database.BeginTransactionAsync())
+            await using(var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
             {
                 Assert.False((await Consume()).TradingAuthorized);
                 await tx.CommitAsync();
             }
-            await using(var tx=await db.Database.BeginTransactionAsync())
+            await using(var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
             {
                 var ex=await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(()=>Consume());
                 Assert.Equal(2627,ex.Number);
