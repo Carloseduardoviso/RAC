@@ -170,12 +170,15 @@ public static class RacAgentAuthentication
             IDbContextFactory<RacDbContext> factory, HttpContext context, CancellationToken ct) =>
         {
             context.Response.Headers.CacheControl="no-store";
-            await using var db=await factory.CreateDbContextAsync(ct);
-            var applied=await db.Database.GetAppliedMigrationsAsync(ct);
-            if(!applied.Contains("20261222182415_OrganizationDepartmentRegistry",StringComparer.Ordinal))
-                return Results.StatusCode(503);
-            var data=await new RacOrganizationDepartmentStore(factory).ReadAsync(ct);
-            return Results.Ok(data);
+            try
+            {
+                var data=await new RacOrganizationDepartmentStore(factory).ReadForOwnerAsync(context.User,ct);
+                return Results.Ok(data);
+            }
+            catch(UnauthorizedAccessException){return Results.StatusCode(StatusCodes.Status403Forbidden);}
+            catch(Exception ex) when((ex is Microsoft.Data.SqlClient.SqlException or TimeoutException or InvalidOperationException
+                or ArgumentException or System.Text.Json.JsonException or OverflowException)&&!ct.IsCancellationRequested)
+            {return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);}
         }).RequireAuthorization("RacWalletOwner");
 
         endpoints.MapGet("/api/admin/organization/compute-budget", async (

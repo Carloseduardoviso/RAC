@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using RAC.Application;
 using RAC.Domain;
 using System.Text.Json;
 
 namespace RAC.Infrastructure;
 
-// Isolated/manual organizational metadata, not registered in an API or worker.
+// Organizational metadata; internal mutations stay isolated/manual, authenticated API read only.
 // Membership never changes ReportsTo, role, agent state, credentials or execution.
 public sealed class RacOrganizationDepartmentStore(IDbContextFactory<RacDbContext> factory)
 {
@@ -98,6 +99,75 @@ public sealed class RacOrganizationDepartmentStore(IDbContextFactory<RacDbContex
         var byDepartment=assignments.ToLookup(x=>x.DepartmentId,StringComparer.Ordinal);
         var result=departments.Select(d=>new DepartmentView(ToPolicy(d),Array.AsReadOnly(byDepartment[d.Id].Select(x=>x.MemberId).ToArray()))).ToArray();
         await tx.CommitAsync(ct);
+        return new(Array.AsReadOnly(result));
+    }
+
+    // Owner-facing diagnostic. Authenticate at the same database snapshot used
+    // for schema, bounded metadata and exact member/department correspondence.
+    // The internal reader and all mutation policies retain their contracts.
+    public async Task<Snapshot> ReadForOwnerAsync(ClaimsPrincipal principal,CancellationToken ct)
+    {
+        const int maxRows=500;
+        const int maxRolesBytes=64*1024;
+        const long maxTotalRolesBytes=256*1024;
+        ct.ThrowIfCancellationRequested();
+        var owner=RacBrainDepartmentGraphReader.RequirePrincipal(principal);
+        await using var db=await factory.CreateDbContextAsync(ct);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        await RacBrainDepartmentGraphReader.RequireActiveOwnerAsync(db,owner.OwnerId,owner.SessionId,DateTimeOffset.UtcNow,ct);
+        var applied=await db.Database.GetAppliedMigrationsAsync(ct);
+        if(!applied.Contains("20261222182415_OrganizationDepartmentRegistry",StringComparer.Ordinal))
+            throw new InvalidOperationException("Department registry unavailable.");
+
+        // Preflight byte sizes before materializing any RolesJson; no truncation
+        // or silent partial result. Serializable holds the same population.
+        var sizes=await db.OrganizationDepartments.AsNoTracking().OrderBy(x=>x.Id).Take(maxRows+1)
+            .Select(x=>(long?)EF.Functions.DataLength(x.RolesJson)).ToListAsync(ct);
+        if(sizes.Count>maxRows||sizes.Any(x=>x is null or <2 or >maxRolesBytes)||
+            sizes.Sum(x=>x.GetValueOrDefault())>maxTotalRolesBytes)
+            throw new InvalidOperationException("Department metadata exceeds capacity.");
+        var departments=await db.OrganizationDepartments.AsNoTracking().OrderBy(x=>x.Id).Take(maxRows+1)
+            .Select(x=>new{x.Id,x.Name,x.Active,x.Essential,
+                RolesJson=EF.Functions.DataLength(x.RolesJson)<=maxRolesBytes?x.RolesJson:""}).ToListAsync(ct);
+        if(departments.Count!=sizes.Count)throw new InvalidOperationException("Department registry changed.");
+        var definitions=new Dictionary<string,RacDepartmentPolicy.Department>(StringComparer.Ordinal);
+        foreach(var d in departments)
+        {
+            ct.ThrowIfCancellationRequested();
+            ValidateId(d.Id);
+            if(string.IsNullOrWhiteSpace(d.Name)||d.Name.Length>100||d.Name.Trim()!=d.Name||d.Name.Any(char.IsControl)||
+                d.Essential&&!d.Active)
+                throw new InvalidOperationException("Invalid department metadata.");
+            var roles=DecodeRoles(d.RolesJson);
+            if(EncodeRoles(roles)!=d.RolesJson||
+                !definitions.TryAdd(d.Id,new(d.Id,d.Name,d.Active,d.Essential,Array.AsReadOnly(roles))))
+                throw new InvalidOperationException("Invalid department role metadata.");
+        }
+        var assignments=await (from assignment in db.OrganizationDepartmentAssignments.AsNoTracking()
+            join member in db.OrganizationMembers.AsNoTracking() on assignment.MemberId equals member.Id into matches
+            from member in matches.DefaultIfEmpty()
+            orderby assignment.MemberId
+            select new{assignment.MemberId,assignment.DepartmentId,RegisteredId=member==null?null:member.Id,
+                RegisteredRole=member==null?null:member.Role}).Take(maxRows+1).ToListAsync(ct);
+        if(assignments.Count>maxRows)throw new InvalidOperationException("Department assignment capacity exceeded.");
+        var members=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var assignment in assignments)
+        {
+            ct.ThrowIfCancellationRequested();
+            if(string.IsNullOrWhiteSpace(assignment.MemberId)||assignment.MemberId.Length>80||
+                assignment.MemberId.Trim()!=assignment.MemberId||assignment.MemberId.Any(char.IsControl)||
+                assignment.RegisteredId!=assignment.MemberId||!members.Add(assignment.MemberId)||
+                !definitions.TryGetValue(assignment.DepartmentId,out var department)||!department.Active||
+                assignment.RegisteredRole is null||!department.Roles.Contains(assignment.RegisteredRole,StringComparer.Ordinal))
+                throw new InvalidOperationException("Invalid department assignment metadata.");
+        }
+        // This is registry membership only; do not infer activation or current
+        // executor availability from a member that remains recorded here.
+        var byDepartment=assignments.ToLookup(x=>x.DepartmentId,StringComparer.Ordinal);
+        var result=departments.Select(d=>new DepartmentView(definitions[d.Id],
+            Array.AsReadOnly(byDepartment[d.Id].Select(x=>x.MemberId).ToArray()))).ToArray();
+        await RacBrainDepartmentGraphReader.RequireActiveOwnerAsync(db,owner.OwnerId,owner.SessionId,DateTimeOffset.UtcNow,ct);
+        ct.ThrowIfCancellationRequested();await tx.CommitAsync(ct);
         return new(Array.AsReadOnly(result));
     }
 
