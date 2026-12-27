@@ -44,6 +44,25 @@ public sealed class RacOrganizationActivitySnapshotHttpTests
         }
     }
 
+    private sealed class ActivityCommandCounter:DbCommandInterceptor
+    {
+        public bool Armed;
+        public int ActivityReads;
+        public bool ReadsContent;
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
+            CommandEventData eventData,InterceptionResult<DbDataReader> result,CancellationToken cancellationToken=default)
+        {
+            if(Armed&&(command.CommandText.Contains("[AgentTasks]",StringComparison.Ordinal)||
+                command.CommandText.Contains("[AgentMessages]",StringComparison.Ordinal)))
+            {
+                Interlocked.Increment(ref ActivityReads);
+                if(command.CommandText.Contains("[Description]",StringComparison.Ordinal)||
+                    command.CommandText.Contains("[Content]",StringComparison.Ordinal))ReadsContent=true;
+            }
+            return ValueTask.FromResult(result);
+        }
+    }
+
     private sealed class Fixture:IAsyncDisposable
     {
         private readonly DbContextOptions<RacDbContext> options;
@@ -54,7 +73,7 @@ public sealed class RacOrganizationActivitySnapshotHttpTests
         {this.options=options;App=app;OwnerId=ownerId;}
         public RacDbContext Context()=>new(options);
 
-        public static async Task<Fixture> CreateAsync(ExpireDuringRegistryRead? expiry=null)
+        public static async Task<Fixture> CreateAsync(ExpireDuringRegistryRead? expiry=null,ActivityCommandCounter? counter=null)
         {
             var cs=new SqlConnectionStringBuilder
             {
@@ -64,7 +83,7 @@ public sealed class RacOrganizationActivitySnapshotHttpTests
             var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(cs).Options;
             var builder=WebApplication.CreateBuilder();
             builder.WebHost.UseUrls("http://127.0.0.1:0");
-            builder.Services.AddDbContextFactory<RacDbContext>(o=>{o.UseSqlServer(cs);if(expiry is not null)o.AddInterceptors(expiry);});
+            builder.Services.AddDbContextFactory<RacDbContext>(o=>{o.UseSqlServer(cs);if(expiry is not null)o.AddInterceptors(expiry);if(counter is not null)o.AddInterceptors(counter);});
             builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
             builder.Services.AddRacAuthentication(true);
             builder.Services.AddRacAgentAuthentication();
@@ -173,5 +192,92 @@ public sealed class RacOrganizationActivitySnapshotHttpTests
         interceptor.Armed=true;
         await Expect(owner,Path,HttpStatusCode.Forbidden);
         Assert.True(interceptor.Hit);
+    }
+
+    [Fact]
+    public async Task Activity_queries_are_constant_as_registry_grows_and_aggregate_metadata_is_exact()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        var counter=new ActivityCommandCounter();
+        await using var fixture=await Fixture.CreateAsync(counter:counter);
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        var old=DateTimeOffset.UtcNow.AddMinutes(-10);
+        var recent=old.AddMinutes(5);
+        await using(var db=fixture.Context())
+        {
+            foreach(var (id,status,time) in new[]{("daniel","Pending",old),("daniel","Pending",recent),("daniel","Completed",old),("not-a-member","Invalid",recent)})
+                db.AgentTasks.Add(new RacAgentTaskRecord{Id=Guid.NewGuid(),Leader="rebeca",Specialist=id,Description="fixture content",Status=status,UpdatedUtc=time});
+            foreach(var (id,time) in new[]{("daniel",old),("daniel",recent),("not-a-member",recent)})
+                db.AgentMessages.Add(new RacAgentMessageRecord{Id=Guid.NewGuid(),CorrelationId=Guid.NewGuid(),Sender=id,Recipient="rebeca",Kind="Report",Content="fixture content",CreatedUtc=time});
+            await db.SaveChangesAsync();
+        }
+        async Task<int> Read(int size)
+        {
+            counter.ActivityReads=0;counter.Armed=true;
+            using var response=await owner.GetAsync(Path);counter.Armed=false;
+            Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+            using var doc=JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var agents=doc.RootElement.GetProperty("agents");
+            Assert.Equal(size,agents.GetArrayLength());
+            var daniel=Assert.Single(agents.EnumerateArray(),a=>a.GetProperty("id").GetString()=="daniel");
+            Assert.Equal(new[]{("Completed",1),("Pending",2)},daniel.GetProperty("taskCounts").EnumerateArray()
+                .Select(x=>(x.GetProperty("status").GetString()!,x.GetProperty("count").GetInt32())).OrderBy(x=>x.Item1).ToArray());
+            Assert.Equal(recent,daniel.GetProperty("lastTaskUtc").GetDateTimeOffset());
+            Assert.Equal(recent,daniel.GetProperty("lastMessageUtc").GetDateTimeOffset());
+            Assert.Equal(2,daniel.GetProperty("messagesSent").GetInt32());
+            var empty=Assert.Single(agents.EnumerateArray(),a=>a.GetProperty("id").GetString()=="ana");
+            Assert.Empty(empty.GetProperty("taskCounts").EnumerateArray());
+            Assert.Equal(JsonValueKind.Null,empty.GetProperty("lastTaskUtc").ValueKind);
+            Assert.Equal(JsonValueKind.Null,empty.GetProperty("lastMessageUtc").ValueKind);
+            Assert.Equal(0,empty.GetProperty("messagesSent").GetInt32());
+            if(size==61)
+            {
+                foreach(var n in Enumerable.Range(0,40))
+                {
+                    var added=Assert.Single(agents.EnumerateArray(),a=>a.GetProperty("id").GetString()=="fixture-count-"+n);
+                    var group=Assert.Single(added.GetProperty("taskCounts").EnumerateArray());
+                    Assert.Equal("Running",group.GetProperty("status").GetString());
+                    Assert.Equal(1,group.GetProperty("count").GetInt32());
+                    Assert.Equal(old,added.GetProperty("lastTaskUtc").GetDateTimeOffset());
+                    Assert.Equal(old,added.GetProperty("lastMessageUtc").GetDateTimeOffset());
+                    Assert.Equal(1,added.GetProperty("messagesSent").GetInt32());
+                }
+            }
+            Assert.False(counter.ReadsContent);
+            return counter.ActivityReads;
+        }
+        var first=await Read(21);
+        await using(var db=fixture.Context())
+        {
+            for(var n=0;n<40;n++)
+            {
+                var id="fixture-count-"+n;
+                db.OrganizationMembers.Add(new RacOrganizationMember{Id=id,Name="Fixture",Role="AUDIT",ReportsTo="carlos",CreatedUtc=old});
+                db.AgentTasks.Add(new RacAgentTaskRecord{Id=Guid.NewGuid(),Leader="carlos",Specialist=id,Description="fixture content",Status="Running",UpdatedUtc=old});
+                db.AgentMessages.Add(new RacAgentMessageRecord{Id=Guid.NewGuid(),CorrelationId=Guid.NewGuid(),Sender=id,Recipient="carlos",Kind="Report",Content="fixture content",CreatedUtc=old});
+            }
+            await db.SaveChangesAsync();
+        }
+        var second=await Read(61);
+        Assert.Equal(first,second);
+        Assert.Equal(2,second);
+    }
+
+    [Theory]
+    [InlineData("Unknown")]
+    [InlineData("pending")]
+    [InlineData("Pending ")]
+    public async Task Noncanonical_task_status_cannot_be_hidden_by_grouping(string invalid)
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        await using(var db=fixture.Context())
+        {
+            foreach(var status in new[]{"Pending",invalid})
+                db.AgentTasks.Add(new RacAgentTaskRecord{Id=Guid.NewGuid(),Leader="rebeca",Specialist="daniel",Description="fixture content",Status=status,UpdatedUtc=DateTimeOffset.UtcNow});
+            await db.SaveChangesAsync();
+        }
+        await Expect(owner,Path,HttpStatusCode.ServiceUnavailable);
     }
 }
