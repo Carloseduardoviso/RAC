@@ -136,6 +136,7 @@ async function refreshDepartments() {
 $('refreshDepartments').addEventListener('click', () => { void refreshDepartments(); });
 async function refresh() {
   setSuccessionPreviewOwner(false);
+  if(typeof setTransferPreviewOwner==='function')setTransferPreviewOwner(false);
   const checklistLink = document.getElementById("localChecklistLink");
   if (checklistLink) checklistLink.hidden = true;
   const brainGraphLink = document.getElementById("brainGraphLink");
@@ -152,6 +153,7 @@ async function refresh() {
     const data = await request('/api/admin/agents');
     $('departmentPanel').hidden = false;
     setSuccessionPreviewOwner(true);
+    if(typeof setTransferPreviewOwner==='function')setTransferPreviewOwner(identity.canViewWallet === true);
     if (checklistLink) checklistLink.hidden = identity.canViewWallet !== true;
     if (brainGraphLink) brainGraphLink.hidden = identity.canViewWallet !== true;
     if (universityLink) universityLink.hidden = identity.canViewWallet !== true;

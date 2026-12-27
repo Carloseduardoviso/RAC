@@ -12,7 +12,7 @@ internal static partial class RacUniversityCurriculumWebProxy
     private const string Path="/api/admin/university/curriculum";
     private const string PracticePath="/api/admin/university/practice-evidence";
     private const string FormationPath="/api/admin/university/formation-demand";
-    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab, SyntheticLabCatalog, CompetencyGap, Retraining, LessonReference, LeadershipEvidence }
+    private enum Consultation { Curriculum, Practice, Formation, SyntheticLab, SyntheticLabCatalog, CompetencyGap, Retraining, TransferPreview, LessonReference, LeadershipEvidence }
     private const string LessonReferencePath="/api/admin/university/lesson-reference";
     private const string LessonReferenceModule="COLLECTIVE_MEMORY_PROVENANCE";
     private static readonly string[] LessonReferenceFlags=["activationAuthorized","certificationAuthorized","independentReviewVerified",
@@ -61,6 +61,12 @@ internal static partial class RacUniversityCurriculumWebProxy
             context.Response.Headers.CacheControl="no-store";
             return Results.NotFound();
         });
+        app.MapGet(TransferPreviewPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.TransferPreview));
+        app.MapMethods(TransferPreviewPath,["HEAD","POST","PUT","DELETE","PATCH","OPTIONS"],(HttpContext context)=>
+        {
+            context.Response.Headers.CacheControl="no-store";
+            return Results.NotFound();
+        });
         app.MapGet(RetrainingPath,(HttpContext context,IHttpClientFactory factory)=>ForwardAsync(context,factory,Consultation.Retraining));
         app.MapMethods(RetrainingPath,["HEAD","POST","PUT","DELETE","PATCH","OPTIONS"],(HttpContext context)=>
         {
@@ -85,6 +91,7 @@ internal static partial class RacUniversityCurriculumWebProxy
         {
             Consultation.LeadershipEvidence=>(LeadershipEvidencePath,LeadershipEvidenceTarget,180),
             Consultation.LessonReference=>(LessonReferencePath,LessonReferenceTarget,320),
+            Consultation.TransferPreview=>(TransferPreviewPath,TransferPreviewTarget,350),
             Consultation.Retraining=>(RetrainingPath,RetrainingTarget,160),
             Consultation.CompetencyGap=>(CompetencyGapPath,CompetencyGapTarget,160),
             Consultation.Practice=>(PracticePath,PracticeCanonicalTarget,240),
@@ -95,7 +102,7 @@ internal static partial class RacUniversityCurriculumWebProxy
         };
         if(raw is null||raw.Length>maxLength||context.Request.Path.Value!=path||
             context.Request.ContentLength>0||context.Request.Headers.TransferEncoding.Count>0||
-            ((consultation is Consultation.SyntheticLabCatalog or Consultation.CompetencyGap or Consultation.Retraining or Consultation.LessonReference or Consultation.LeadershipEvidence)&&context.Request.Headers.ContentEncoding.Count>0))
+            ((consultation is Consultation.SyntheticLabCatalog or Consultation.CompetencyGap or Consultation.Retraining or Consultation.TransferPreview or Consultation.LessonReference or Consultation.LeadershipEvidence)&&context.Request.Headers.ContentEncoding.Count>0))
             return Results.NotFound();
         var match=pattern.Match(raw);
         if(!match.Success)return Results.NotFound();
@@ -119,7 +126,7 @@ internal static partial class RacUniversityCurriculumWebProxy
             ct.ThrowIfCancellationRequested();
             var status=(int)response.StatusCode;
             if(status!=200)return Results.StatusCode((status is 400 or 401 or 403 or 404||
-                consultation==Consultation.LessonReference&&status==409)?status:503);
+                (consultation is Consultation.LessonReference or Consultation.TransferPreview)&&status==409)?status:503);
             if(!string.Equals(response.Content.Headers.ContentType?.MediaType,"application/json",StringComparison.OrdinalIgnoreCase)||
                 response.Content.Headers.ContentEncoding.Count>0||response.Content.Headers.ContentLength>limit)
                 return Unavailable();
@@ -142,6 +149,7 @@ internal static partial class RacUniversityCurriculumWebProxy
                 {
                     Consultation.LeadershipEvidence=>ValidLeadershipEvidence(curriculum,match.Groups[1].Value,match.Groups[2].Value,match.Groups[3].Value),
                     Consultation.LessonReference=>ValidLessonReference(curriculum,match.Groups[1].Value),
+                    Consultation.TransferPreview=>ValidTransferPreview(curriculum,match.Groups[1].Value,match.Groups[2].Value,match.Groups[3].Value),
                     Consultation.Retraining=>ValidRetraining(curriculum,match.Groups[1].Value),
                     Consultation.CompetencyGap=>ValidCompetencyGap(curriculum,match.Groups[1].Value),
                     Consultation.Practice=>ValidPractice(curriculum,match.Groups[1].Value,match.Groups[2].Value),

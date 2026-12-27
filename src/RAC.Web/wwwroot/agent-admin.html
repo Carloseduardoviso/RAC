@@ -21,13 +21,13 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 .heartbeat[data-state="NOT_OBSERVED"]{color:#c5d2e4}
 .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 @media (max-width:600px){body{padding:10px}.cards{grid-template-columns:1fr}}
-#successionPreviewPanel{min-width:0}
-#successionPreviewPanel input,#successionPreviewPanel button{box-sizing:border-box;max-width:100%;min-height:44px;font:inherit}
-#successionPreviewPanel input{width:min(100%,24rem);padding:8px}
-#successionPreviewPanel button{white-space:normal}
-#successionPreviewPanel input:focus-visible,#successionPreviewPanel button:focus-visible{outline:2px solid #9ccfff;outline-offset:2px}
-#successionPreviewResult{min-width:0;overflow-wrap:anywhere}
-</style><script src="/agent-succession-preview.js" defer></script><script src="/agent-admin.js" defer></script>
+#successionPreviewPanel,#transferPreviewPanel{min-width:0}
+#successionPreviewPanel input,#successionPreviewPanel button,#transferPreviewPanel input,#transferPreviewPanel button{box-sizing:border-box;max-width:100%;min-height:44px;font:inherit}
+#successionPreviewPanel input,#transferPreviewPanel input{width:min(100%,24rem);padding:8px}
+#successionPreviewPanel button,#transferPreviewPanel button{white-space:normal}
+#successionPreviewPanel input:focus-visible,#successionPreviewPanel button:focus-visible,#transferPreviewPanel input:focus-visible,#transferPreviewPanel button:focus-visible{outline:2px solid #9ccfff;outline-offset:2px}
+#successionPreviewResult,#transferPreviewResult{min-width:0;overflow-wrap:anywhere}
+</style><script src="/agent-succession-preview.js" defer></script><script src="/agent-transfer-preview.js" defer></script><script src="/agent-admin.js" defer></script>
 </head>
 <body>
 <header><h1>RAC | Autenticacao de agentes</h1><a href="/">Voltar ao RAC</a><a id="localChecklistLink" href="/local-checklist-rehearsal.html" hidden>Ensaio local da Ana</a><a id="brainGraphLink" href="/brain-department-graph.html" hidden>Grafo departamental do Brain</a><a id="universityLink" href="/university-curriculum.html" hidden>Curriculo RAC University</a></header>
@@ -55,6 +55,17 @@ code{overflow-wrap:anywhere} .warning{color:#ffcf8f}
 </form>
 <p id="successionPreviewStatus" role="status" aria-live="polite" aria-atomic="true">Aguardando sessao administrativa.</p>
 <div id="successionPreviewResult" aria-live="polite"></div>
+</section>
+<section id="transferPreviewPanel" hidden aria-labelledby="transferPreviewHeading"><h2 id="transferPreviewHeading">Prévia de transferência organizacional</h2>
+<p class="warning">Somente consulta. Informe o supervisor atual esperado e o proposto. Se o vínculo mudou, a consulta deve ser refeita. Não altera hierarquia, permissões ou posições PAPER.</p>
+<form id="transferPreviewForm">
+<p><label for="transferMemberId">ID do membro</label><br><input id="transferMemberId" required maxlength="80" autocomplete="off" spellcheck="false"></p>
+<p><label for="transferExpectedSupervisorId">ID do supervisor atual esperado</label><br><input id="transferExpectedSupervisorId" required maxlength="80" autocomplete="off" spellcheck="false"></p>
+<p><label for="transferSupervisorId">ID do supervisor proposto</label><br><input id="transferSupervisorId" required maxlength="80" autocomplete="off" spellcheck="false"></p>
+<button id="transferPreviewSubmit" type="submit" disabled>Consultar prévia (somente leitura)</button>
+</form>
+<p id="transferPreviewStatus" role="status" aria-live="polite" aria-atomic="true">Aguardando sessão do proprietário.</p>
+<div id="transferPreviewResult" aria-live="polite"></div>
 </section>
 <section id="rebecaReview" hidden><h2>Rebeca | Revisao de mercado</h2>
 <p>Analise consultiva dos relatorios recentes de Daniel e Gabriel. Nao autoriza negociacoes.</p>
