@@ -48,7 +48,19 @@ public sealed class RacCollectiveQueueEndpointTests
             {
                 var principal=Agent(pair.Item1,pair.Item2);
                 Assert.Equal(403,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadCollectiveQueueAsync(principal,reader,default)).StatusCode);
-                await using(var db=new RacDbContext(options)) { var member=await db.OrganizationMembers.SingleAsync(x=>x.Id==pair.Item1); member.State="ACTIVE"; await db.SaveChangesAsync(); }
+                var identity=(ClaimsIdentity)principal.Identity!;
+                var unknown=new Claim("rac_agent_credential_id",Guid.NewGuid().ToString("D"));
+                identity.AddClaim(unknown);
+                identity.AddClaim(new Claim("rac_agent_capability",RacAgentCompetencies.CollectiveReview));
+                Assert.Equal(403,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadCollectiveQueueAsync(principal,reader,default)).StatusCode);
+                var factory=new Factory(options);
+                await new RacAgentHomologationStore(factory).StartAsync(pair.Item1,5,default);
+                var issued=await new RacAgentCredentialStore(factory).IssueAsync(pair.Item1,1,default);
+                // A current credential cannot authorize an unknown or duplicate ID claim.
+                Assert.Equal(403,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadCollectiveQueueAsync(principal,reader,default)).StatusCode);
+                identity.AddClaim(new Claim("rac_agent_credential_id",issued.Id.ToString("D")));
+                Assert.Equal(403,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadCollectiveQueueAsync(principal,reader,default)).StatusCode);
+                identity.RemoveClaim(Assert.Single(identity.FindAll("rac_agent_credential_id"),x=>x.Value==unknown.Value));
                 Assert.Equal(200,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadCollectiveQueueAsync(principal,reader,default)).StatusCode);
                 await using(var db=new RacDbContext(options)) { var member=await db.OrganizationMembers.SingleAsync(x=>x.Id==pair.Item1); member.State="PAUSED"; await db.SaveChangesAsync(); }
                 Assert.Equal(403,((IStatusCodeHttpResult)await RacAgentAuthentication.ReadCollectiveQueueAsync(principal,reader,default)).StatusCode);

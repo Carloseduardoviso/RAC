@@ -44,7 +44,8 @@ public sealed class RacAgentAuthenticationHandler(
             new Claim(ClaimTypes.Name, agent.Name),
             new Claim(ClaimTypes.Role, agent.Role),
             new Claim("rac_agent_id", agent.Id),
-            new Claim("rac_agent_authenticated", "true")
+            new Claim("rac_agent_authenticated", "true"),
+            new Claim("rac_agent_credential_id", agent.CredentialId.ToString("D"))
         }.Concat(RacAgentCompetencies.For(agent.Id, agent.Role)
             .Select(capability => new Claim("rac_agent_capability", capability))).ToArray();
         var identity = new ClaimsIdentity(claims, Scheme.Name);
@@ -350,6 +351,7 @@ public static class RacAgentAuthentication
             .RequireAuthorization("RacAgentIndividualMemory");
 
         endpoints.MapGet("/api/agents/me/collective-review-queue", ReadCollectiveQueueAsync)
+            .WithMetadata(new RacUniversityCurriculumEndpoints.BoundaryMetadata())
             .RequireAuthorization("RacAgentCollectiveReview");
         endpoints.MapPost("/api/agents/me/collective-bibliography/{memoryId:guid}", InspectCollectiveBibliographyAsync)
             .RequireAuthorization("RacAgentResearch");
@@ -386,14 +388,26 @@ public static class RacAgentAuthentication
         var identities = agent.Identities.Where(i => i.IsAuthenticated && i.AuthenticationType == Scheme).ToArray();
         if (identities.Length != 1) return Results.Unauthorized();
         var identity = identities[0];
-        var id = identity.FindFirst("rac_agent_id")?.Value;
-        if (string.IsNullOrWhiteSpace(id) || identity.FindFirst("rac_agent_authenticated")?.Value != "true"
-            || identity.FindFirst(ClaimTypes.NameIdentifier)?.Value != id) return Results.Unauthorized();
-        var role = identity.FindFirst(ClaimTypes.Role)?.Value;
+        string? ExactClaim(string type)
+        {
+            var values=identity.FindAll(type).ToArray();
+            return values.Length==1?values[0].Value:null;
+        }
+        var id=ExactClaim("rac_agent_id");
+        if(string.IsNullOrWhiteSpace(id)||ExactClaim("rac_agent_authenticated")!="true"||
+            ExactClaim(ClaimTypes.NameIdentifier)!=id)
+            return Results.Unauthorized();
+        var role=ExactClaim(ClaimTypes.Role);
         if ((id, role) is not (("ana", "COORDINATION") or ("rebeca", "RESEARCH") or ("carlos", "RISK")))
             return Results.StatusCode(403);
         if (limit is < 1 or > 500) return Results.BadRequest(new { error = "Limit must be between 1 and 500." });
-        try { return Results.Ok(await reader.ReadForActiveReviewAsync(id, limit, ct)); }
+        // Claim is emitted only by the RacAgent bearer handler from the
+        // successfully authenticated credential row, never from request input.
+        var credential=ExactClaim("rac_agent_credential_id");
+        if(!Guid.TryParseExact(credential,"D",out var credentialId)||credentialId==Guid.Empty||
+            credentialId.ToString("D")!=credential||!identity.HasClaim("rac_agent_capability",RacAgentCompetencies.CollectiveReview))
+            return Results.StatusCode(403);
+        try { return Results.Ok(await reader.ReadForActiveReviewAsync(id,role!,credentialId,limit,ct)); }
         catch (UnauthorizedAccessException) { return Results.StatusCode(403); }
     }
     public sealed record CollectiveReviewRequest(string EvidenceId, bool Approved);

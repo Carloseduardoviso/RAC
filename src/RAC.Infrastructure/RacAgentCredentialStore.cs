@@ -7,7 +7,7 @@ namespace RAC.Infrastructure;
 public sealed class RacAgentCredentialStore(IDbContextFactory<RacDbContext> factory)
 {
     public sealed record IssuedCredential(Guid Id, string AgentId, string Token, DateTimeOffset CreatedUtc, DateTimeOffset ExpiresUtc);
-    public sealed record AuthenticatedAgent(string Id, string Name, string Role);
+    public sealed record AuthenticatedAgent(string Id, string Name, string Role, Guid CredentialId);
 
     public async Task<IssuedCredential> IssueAsync(string agentId, int lifetimeDays, CancellationToken ct)
     {
@@ -101,7 +101,7 @@ public sealed class RacAgentCredentialStore(IDbContextFactory<RacDbContext> fact
                     return null;
             }
             finally { CryptographicOperations.ZeroMemory(actual); }
-            return new AuthenticatedAgent(credential.Member.Id, credential.Member.Name, credential.Member.Role);
+            return new AuthenticatedAgent(credential.Member.Id, credential.Member.Name, credential.Member.Role, credential.Credential.Id);
         }
         finally { CryptographicOperations.ZeroMemory(secret); }
     }
