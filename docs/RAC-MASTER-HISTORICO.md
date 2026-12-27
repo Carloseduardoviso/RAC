@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 445; registros extraidos: 4772.
+Documentos: 445; registros extraidos: 4773.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -61,6 +61,7 @@ Documentos: 445; registros extraidos: 4772.
 - L24: - Consulta independente final: 62 migrations, 82 tabelas, ONLINE,
 - L29: ## Retomada do ambiente
 - L50: ## Escopo de homologacao
+- L65: ## Verificacao adicional do ingresso local - 20h20 UTC-04
 
 ## [docs/ETAPA-02-17-ENSAIO-COPIA-BACKUP-58.md](../docs/ETAPA-02-17-ENSAIO-COPIA-BACKUP-58.md)
 

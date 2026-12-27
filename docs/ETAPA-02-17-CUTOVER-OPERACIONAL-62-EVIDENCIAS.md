@@ -61,3 +61,13 @@ e aceite humano formal. Sem deploy externo ou autorizacao financeira.
 Referencias: [plano e recibos](ETAPA-02-17-PLANO-SQL-OPERACIONAL-62.md),
 [consolidacao da seguranca](ETAPA-02-17-HOMOLOGACAO-SEGURANCA.md),
 [contrato operacional](ETAPA-02-17-UPGRADE-OPERACIONAL-RECIBOS-PLANO.md).
+
+## Verificacao adicional do ingresso local - 20h20 UTC-04
+
+- Web no host loopback http://127.0.0.1:15081/api/health: HTTP 200.
+- Caddy proxy HTTPS com CA local explicitamente verificada no proprio
+  container (curl sem -k): health 200 e /api/auth/me 401. O cliente Windows
+  sem essa CA explicita retornou exit60, indicando a CA Caddy nao confiada
+  nesse cliente; nao foi alterado o trust store. Nao confundir o teste
+  estrito aprovado com confianca do cliente Windows.
+- Sessao autenticada do proprietario na nova versao ainda nao testada.
