@@ -48,7 +48,7 @@ Encerramentos tecnicos registrados: **01 (revisao de fundacao), 03 (16/16), 04 (
 | 37 | Inteligência preditiva | Parcial | — | Validação prospectiva, calibração e fontes autenticadas | [Evidencia](ETAPA-37-INVENTARIO-E-DIAGNOSTICO-INTERVALOS.md) |
 | 38 | Governança corporativa | Parcial | — | Âncora permanente, identidade, autorização e revisão independente | [Evidencia](ETAPA-38-INVENTARIO-TECNICO.md) |
 | 39 | Web e mobile | Parcial | — | PWA, acessibilidade integral e interfaces restantes | [Evidencia](ETAPA-39-INVENTARIO-TECNICO.md) |
-| 40 | Eficiência e sustentabilidade | Parcial | — | Medição operacional reproduzível e integração sem comprometer segurança | [Evidencia](ETAPA-40-INVENTARIO-TECNICO.md) |
+| 40 | Eficiência e sustentabilidade | Parcial; 40.05 variabilidade pareada integrada | 65/65 testes focados (3 novos; nao percentual de requisitos) | Distribuicao por pares, P50/P95, extremos e direcoes descritivas; metricas ausentes preservadas como nulas. Medicao operacional reproduzivel, integracao e homologacao independente pendentes. | [Evidencia](ETAPA-40-INVENTARIO-TECNICO.md) |
 | 41 | Simulação e gêmeos digitais | Parcial | — | Replays integrados, fontes e validação de cenários | [Evidencia](ETAPA-41-INVENTARIO-TECNICO.md) |
 | 42 | Arquitetura e integração sistêmica | Parcial | — | Integração de módulos e orquestração autenticada, incidentes e homologação | [Evidencia](ETAPA-42-AGENDAMENTO-SISTEMICO-ISOLADO.md) |
 | 43 | Excelência operacional e maturidade | Parcial | — | Revisão independente por requisito e comprovação de maturidade; consistência documental não é aceite | [Evidencia](ETAPA-43-VERIFICACAO-CHECKOUT-INTEGRAL.md) |
