@@ -24,10 +24,29 @@ public sealed class RacAgentDelegationBinding(IDbContextFactory<RacDbContext> fa
            !ClaimEquals(identity,"rac_agent_authenticated","true")||
            !identity.HasClaim("rac_agent_capability",proposal.Capability))
             return new("REQUESTER_MISMATCH",false);
+        // The claim is emitted by the authenticated bearer handler from the
+        // precise credential row. Another credential for the same agent must
+        // never substitute for a revoked, expired, or mismatched caller.
+        var credentialClaims=identity.FindAll("rac_agent_credential_id").ToArray();
+        if(credentialClaims.Length!=1||!CanonicalGuid(credentialClaims[0].Value,out var credentialId))
+            return new("REQUESTER_CREDENTIAL_INVALID",false);
         if(!CanonicalGuid(proposal.TaskId,out var taskId)||!CanonicalGuid(proposal.ScopeId,out var scopeId))
             return new("TASK_SCOPE_MISMATCH",false);
         await using var db=await factory.CreateDbContextAsync(ct);
         await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        async Task<string?> RequesterCredentialFailureAsync()
+        {
+            ct.ThrowIfCancellationRequested();
+            var credential=await db.AgentCredentials.AsNoTracking().Where(x=>x.Id==credentialId)
+                .Select(x=>new{x.AgentId,x.RevokedUtc,x.ExpiresUtc}).SingleOrDefaultAsync(ct);
+            if(credential is null||credential.AgentId!=proposal.Requester.Id||
+               credential.RevokedUtc is not null||credential.ExpiresUtc<=clock.GetUtcNow())
+                return "REQUESTER_CREDENTIAL_INVALID";
+            if(credential.ExpiresUtc<proposal.ExpiresAt)return "SCOPE_EXCEEDS_ACTIVE_LEASE";
+            return null;
+        }
+        if(await RequesterCredentialFailureAsync() is string initialFailure)
+            return new(initialFailure,false);
         var task=await db.AgentTasks.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==taskId,ct);
         if(task is null||task.Status!="Pending"||task.Leader!=proposal.Requester.Id||
            task.Specialist!=proposal.Recipient.Id||task.Description!="COLLECTIVE_REVIEW:"+scopeId.ToString("D")||
@@ -41,10 +60,18 @@ public sealed class RacAgentDelegationBinding(IDbContextFactory<RacDbContext> fa
             var expiry=RacAgentHomologationStore.ParseExpiry(latest);
             if(member is null||member.Id!=agent.Id||member.Role!=agent.Role||member.State!="ACTIVE"||
                expiry is null||expiry<proposal.ExpiresAt||
-               !await db.AgentCredentials.AsNoTracking().AnyAsync(x=>x.AgentId==agent.Id&&x.RevokedUtc==null&&x.ExpiresUtc>=proposal.ExpiresAt,ct))
+               (agent.Id!=proposal.Requester.Id&&
+                !await db.AgentCredentials.AsNoTracking().AnyAsync(x=>x.AgentId==agent.Id&&x.RevokedUtc==null&&x.ExpiresUtc>=proposal.ExpiresAt,ct)))
                 return new("SCOPE_EXCEEDS_ACTIVE_LEASE",false);
         }
         if(proposal.ExpiresAt<=clock.GetUtcNow())return new("EXPIRED",false);
+        // The serializable snapshot covers the task, members and leases;
+        // recheck the exact caller credential and wall-clock expiry before
+        // returning the advisory result. No credential hash is materialized.
+        if(await RequesterCredentialFailureAsync() is string publicationFailure)
+            return new(publicationFailure,false);
+        if(proposal.ExpiresAt<=clock.GetUtcNow())return new("EXPIRED",false);
+        ct.ThrowIfCancellationRequested();
         await tx.CommitAsync(ct);
         return preflight;
     }
