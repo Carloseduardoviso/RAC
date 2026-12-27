@@ -86,7 +86,8 @@ internal static partial class RacUniversityCurriculumEndpoints
     private sealed record PracticeCounts(int DeclarationCount,Dictionary<string,(int Passed,int Failed)> ByModule);
 
     private static async Task<PracticeCounts> ReadPracticeCountsWithinTransactionAsync(RacDbContext db,
-        RAC.Application.RacOrganizationTrainingPolicy.Plan plan,CancellationToken ct)
+        RAC.Application.RacOrganizationTrainingPolicy.Plan plan,CancellationToken ct,
+        ICollection<RAC.Application.RacOrganizationTrainingPolicy.Observation>? retrainingObservations=null)
     {
         if(db.Database.CurrentTransaction is null)throw new InvalidOperationException("Active transaction required.");
         var memberId=plan.MemberId;
@@ -125,7 +126,11 @@ internal static partial class RacUniversityCurriculumEndpoints
                 var module=observation.GetProperty("ModuleId").GetString();
                 if(module is null||!counts.TryGetValue(module,out var row))
                     throw new InvalidOperationException("Declaration module scope unavailable.");
-                counts[module]=observation.GetProperty("Passed").GetBoolean()?(row.Passed+1,row.Failed):(row.Passed,row.Failed+1);
+                var passed=observation.GetProperty("Passed").GetBoolean();
+                counts[module]=passed?(row.Passed+1,row.Failed):(row.Passed,row.Failed+1);
+                if(retrainingObservations is not null)
+                    retrainingObservations.Add(new(module,observation.GetProperty("EvidenceSha256").GetString()!,
+                        passed,observation.GetProperty("ObservedUtc").GetDateTimeOffset(),plan.PlanId));
             }
         }
         // Negative and affirmative declarations coexist in the aggregate;

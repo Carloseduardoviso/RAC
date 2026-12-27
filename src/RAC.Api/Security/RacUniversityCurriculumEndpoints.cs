@@ -44,6 +44,8 @@ internal static partial class RacUniversityCurriculumEndpoints
             .RequireAuthorization("RacWalletOwner");
         endpoints.MapGet(PracticePath,ReadPracticeAsync).WithMetadata(new BoundaryMetadata())
             .RequireAuthorization("RacWalletOwner");
+        endpoints.MapGet(RetrainingPath,ReadRetrainingAsync).WithMetadata(new BoundaryMetadata())
+            .RequireAuthorization("RacWalletOwner");
     }
 
     // Scope failure normalization and cache policy to University read endpoints,

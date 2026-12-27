@@ -315,6 +315,110 @@ public sealed class RacUniversityPracticeEvidenceHttpTests
         }
     }
 
+
+    private const string Retraining="/api/admin/university/retraining?memberId=daniel";
+
+    [Fact]
+    public async Task Retraining_empty_owner_only_and_no_authority()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        using(var anonymous=fixture.Client())await Expect(anonymous,Retraining,HttpStatusCode.Unauthorized);
+        using(var risk=await fixture.LoginAsync(RacRoles.RiskReviewer))await Expect(risk,Retraining,HttpStatusCode.Forbidden);
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        using var response=await owner.GetAsync(Retraining);
+        Assert.Equal(HttpStatusCode.OK,response.StatusCode);Assert.True(response.Headers.CacheControl?.NoStore);
+        using var doc=JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root=doc.RootElement;
+        Assert.Equal("NO_DECLARATIONS",root.GetProperty("status").GetString());
+        Assert.Equal(90,root.GetProperty("reviewHorizonDays").GetInt32());
+        Assert.Equal(0,root.GetProperty("declarationCount").GetInt32());
+        Assert.False(root.GetProperty("declarationIntegrityVerified").GetBoolean());
+        Assert.False(root.GetProperty("knownSyntheticArtifactDeclared").GetBoolean());
+        foreach(var module in root.GetProperty("modules").EnumerateArray())
+        {
+            Assert.Equal("NO_DECLARATIONS",module.GetProperty("status").GetString());
+            Assert.Equal(0,module.GetProperty("recentPassedCount").GetInt32());
+        }
+        foreach(var flag in new[]{"practiceVerified","independentReviewVerified","certificationAuthorized","careerAuthorized","activationAuthorized","tradingAuthorized"})
+            Assert.False(root.GetProperty(flag).GetBoolean());
+        await using var db=fixture.Context();
+        Assert.Empty(await db.OrganizationTrainingAssessments.ToListAsync());
+        Assert.Empty(await db.AgentCredentials.ToListAsync());
+        Assert.Empty(await db.Orders.ToListAsync());Assert.Empty(await db.TestnetOrders.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Retraining_preserves_recent_and_stale_failures_and_detects_reused_and_historic_synthetic_hashes()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();
+        var plan=RacOrganizationTrainingPolicy.Create(Selected,"MARKET_DISCOVERY");var now=DateTimeOffset.UtcNow.AddMinutes(-1);
+        RacOrganizationTrainingAssessmentRecord Row(string module,string digest,bool passed,DateTimeOffset observed)
+        {
+            var canonical=RacOrganizationTrainingDeclarationIntegrity.Create(plan,fixture.ReviewerId,
+                [new(module,digest,passed,observed,plan.PlanId)],now);
+            return new(){AssessmentSha256=canonical.AssessmentSha256,MemberId=plan.MemberId,PlanId=plan.PlanId,
+                SubmittedById=fixture.ReviewerId,AssessmentStatus=canonical.AssessmentStatus,VerificationStatus="DECLARED_UNVERIFIED",
+                EvidenceJson=canonical.EvidenceJson,RecordedUtc=now};
+        }
+        var repeated=new string('A',64);
+        var synthetic=RacOrganizationTrainingExercise.Run(plan).EvidenceSha256;
+        await using(var db=fixture.Context())
+        {
+            db.OrganizationTrainingAssessments.AddRange(
+                Row(Module,repeated,true,now.AddDays(-1)),
+                Row(Module,repeated,false,now.AddDays(-2)),
+                Row(Module,new string('B',64),true,now.AddDays(-91)),
+                Row(Module,new string('C',64),false,now.AddDays(-91)),
+                Row(OtherModule,synthetic,true,now.AddDays(-1)));
+            var old=fixture.CanonicalRow(Selected,"MARKET_DISCOVERY",99);
+            old.PlanId=new string('F',64);old.EvidenceJson="PRIVATE_OLD_PLAN";
+            db.OrganizationTrainingAssessments.Add(old);await db.SaveChangesAsync();
+        }
+        using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        using var response=await owner.GetAsync(Retraining);Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var json=await response.Content.ReadAsStringAsync();using var doc=JsonDocument.Parse(json);var root=doc.RootElement;
+        Assert.Equal(new[]{"activationAuthorized","careerAuthorized","certificationAuthorized","declarationCount","declarationIntegrityVerified",
+            "independentReviewVerified","knownSyntheticArtifactDeclared","memberId","modules","planId","practiceVerified",
+            "reviewHorizonDays","status","tradingAuthorized"},root.EnumerateObject().Select(x=>x.Name).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal("REVIEW_AND_RETRAINING_RECOMMENDED",root.GetProperty("status").GetString());
+        Assert.Equal(5,root.GetProperty("declarationCount").GetInt32());Assert.True(root.GetProperty("declarationIntegrityVerified").GetBoolean());
+        Assert.True(root.GetProperty("knownSyntheticArtifactDeclared").GetBoolean());
+        var module=root.GetProperty("modules").EnumerateArray().Single(x=>x.GetProperty("moduleId").GetString()==Module);
+        Assert.Equal("REVIEW_AND_RETRAINING_RECOMMENDED",module.GetProperty("status").GetString());
+        Assert.Equal(1,module.GetProperty("recentPassedCount").GetInt32());Assert.Equal(1,module.GetProperty("recentFailedCount").GetInt32());
+        Assert.Equal(1,module.GetProperty("stalePassedCount").GetInt32());Assert.Equal(1,module.GetProperty("staleFailedCount").GetInt32());
+        Assert.Equal(2,module.GetProperty("reusedDigestObservationCount").GetInt32());
+        foreach(var secret in new[]{repeated,synthetic,fixture.ReviewerId.ToString(),"PRIVATE_OLD_PLAN","ObservedUtc","EvidenceSha256","SubmittedById"})
+            Assert.DoesNotContain(secret,json,StringComparison.OrdinalIgnoreCase);
+        foreach(var flag in new[]{"practiceVerified","independentReviewVerified","certificationAuthorized","careerAuthorized","activationAuthorized","tradingAuthorized"})
+            Assert.False(root.GetProperty(flag).GetBoolean());
+        await using var check=fixture.Context();Assert.Equal(6,await check.OrganizationTrainingAssessments.CountAsync());
+        Assert.Empty(await check.AgentCredentials.ToListAsync());Assert.Empty(await check.Orders.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Retraining_scope_and_integrity_fail_closed_and_session_rechecked()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var fixture=await Fixture.CreateAsync();using var owner=await fixture.LoginAsync(RacRoles.Administrator);
+        foreach(var target in new[]{Retraining.Replace("daniel","Daniel"),Retraining.Replace("daniel","%64aniel"),
+            Retraining+"&planId=abc",Retraining+"&memberId=gabriel",Retraining+"&horizonDays=1"})
+            await Expect(owner,target,HttpStatusCode.BadRequest);
+        await Expect(owner,Retraining.Replace("daniel","unknown-member"),HttpStatusCode.Forbidden);
+        await Expect(owner,Retraining,HttpStatusCode.OK);
+        await using(var db=fixture.Context())
+        {
+            var tampered=fixture.CanonicalRow(Selected,"MARKET_DISCOVERY",1);tampered.EvidenceJson+=" ";
+            db.OrganizationTrainingAssessments.Add(tampered);await db.SaveChangesAsync();
+        }
+        await Expect(owner,Retraining,HttpStatusCode.ServiceUnavailable);
+        await using(var db=fixture.Context())await db.UserSessions.Where(x=>x.UserId==fixture.OwnerId).ExecuteDeleteAsync();
+        await Expect(owner,Retraining,HttpStatusCode.Unauthorized);
+    }
+
     private const string Intake="/api/admin/university/practice-declarations";
     private static string Payload(string member="daniel",string? planId=null,string module="SECURITY_AND_SCOPE",
         bool passed=true,string? digest=null,string? observed=null,bool ack=true)
