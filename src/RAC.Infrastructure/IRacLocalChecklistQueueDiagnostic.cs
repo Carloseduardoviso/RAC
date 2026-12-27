@@ -3,7 +3,7 @@ using System.Security.Claims;
 namespace RAC.Infrastructure;
 
 /// <summary>Read-only diagnostic contract for the single global metadata queue.
-/// No implementation, permissions or operational registration is provided.</summary>
+/// No permissions or operational registration is provided.</summary>
 public interface IRacLocalChecklistQueueDiagnostic
 {
     // Implementations must revalidate the authenticated owner/session and permit
