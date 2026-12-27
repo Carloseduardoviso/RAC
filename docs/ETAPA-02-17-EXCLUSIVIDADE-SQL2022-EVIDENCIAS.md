@@ -93,3 +93,6 @@ do ALTER e abortar qualquer resultado ambíguo. Nenhuma migracao real.
   exata da configuracao candidata e rollback, quiescencia, novo backup
   verificado/restaurado, recibos de integridade e ensaio integral do
   procedimento. Nao reutilizar flags ou recibos sinteticos como aceites.
+
+## Atualizacao operacional 26/12/2026 (UTC-04)
+Os registros anteriores de pendencia do upgrade sao historicos. O banco original RAC_Isolated foi migrado de 49 a 62, 13/13 batches, com backup novo protegido/restaurado, DBCC, seis digests, commit, validacao pos-commit e MULTI_USER. API e Web candidatas retomadas com health seguro e 401 anonimo. 02.17 local verificada neste escopo; homologacao integral da Etapa 02, alerta externo, recuperacao/custodia independente e sessao real autenticada na nova versao permanecem pendentes/adiados. [Evidencia completa](ETAPA-02-17-CUTOVER-OPERACIONAL-62-EVIDENCIAS.md).

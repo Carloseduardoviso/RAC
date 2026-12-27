@@ -373,3 +373,6 @@ Etapa 02.17 permanece parcial. Os registros abaixo separam alvos e escopos; nao 
 | Upgrade operacional atual e aceite | Pendentes | Exigem aprovacao especifica, perfil e esquema compativeis, backup/rollback e verificacao autenticada do ambiente alvo; aceite humano formal nao registrado. |
 
 Nao confundir a medicao de checkpoint sintetico ou restauracao SQL com RPO/RTO integral de incidente. Para encerramento integral, registrar recuperacao independente quando aplicavel, autenticacao API/Web e Worker principal em escopo nao financeiro, recibo de alerta no destinatario aprovado e aceite formal. Nenhuma ordem real ou Testnet autorizada.
+
+## Atualizacao operacional 26/12/2026 (UTC-04)
+Os registros anteriores de pendencia do upgrade sao historicos. O banco original RAC_Isolated foi migrado de 49 a 62, 13/13 batches, com backup novo protegido/restaurado, DBCC, seis digests, commit, validacao pos-commit e MULTI_USER. API e Web candidatas retomadas com health seguro e 401 anonimo. 02.17 local verificada neste escopo; homologacao integral da Etapa 02, alerta externo, recuperacao/custodia independente e sessao real autenticada na nova versao permanecem pendentes/adiados. [Evidencia completa](ETAPA-02-17-CUTOVER-OPERACIONAL-62-EVIDENCIAS.md).

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 439; registros extraidos: 4714.
+Documentos: 445; registros extraidos: 4772.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -54,6 +54,14 @@ Documentos: 439; registros extraidos: 4714.
 - L23: - Frontend: 33 testes, 31 aprovados, 2 ignorados, zero falhas; exit 0.
 - L25: - Checklist tecnico de revisao concluido (14/14). Escopo historico original numerado nao recuperado; aceite independente, testes ignorados e homologacao integral permanecem abertos. Sem operacoes reais.
 
+## [docs/ETAPA-02-17-CUTOVER-OPERACIONAL-62-EVIDENCIAS.md](../docs/ETAPA-02-17-CUTOVER-OPERACIONAL-62-EVIDENCIAS.md)
+
+- L1: # Etapa 02.17 - corte operacional 49 a 62 no RAC_Isolated
+- L7: ## Resultado operacional comprovado
+- L24: - Consulta independente final: 62 migrations, 82 tabelas, ONLINE,
+- L29: ## Retomada do ambiente
+- L50: ## Escopo de homologacao
+
 ## [docs/ETAPA-02-17-ENSAIO-COPIA-BACKUP-58.md](../docs/ETAPA-02-17-ENSAIO-COPIA-BACKUP-58.md)
 
 - L1: # 02.17 - Ensaio da copia do backup natural para upgrade 58
@@ -66,6 +74,17 @@ Documentos: 439; registros extraidos: 4714.
 - L11: - RED inicial: stage02-alert-delivery-red-20261222.log, runner inexistente, exit 1. Primeira integracao encontrou incompatibilidade do quoting do printf no PowerShell Windows nativo (JSON primitivo n); reproduzida em container sem rede, corrigida com echo. Reteste 3136, exit 0, dois webhooks.
 - L14: - GREEN final: stage02-alert-storage-green-20261222.log, processo 21512, 41,91 s, exit 0. SYNTHETIC_ALERT_DELIVERY_OK: Scope SYNTHETIC_INTERNAL_ONLY; FiringDelivered=true; ResolvedDelivered=true; UnrelatedAlertDiscarded=true; CleanupVerified=true; WebhookCount=2; OperationalHomologation=false.
 - L18: ## Limites
+
+## [docs/ETAPA-02-17-EXCLUSIVIDADE-SQL2022-EVIDENCIAS.md](../docs/ETAPA-02-17-EXCLUSIVIDADE-SQL2022-EVIDENCIAS.md)
+
+- L1: # Etapa 02.17 - exclusividade SQL: evidencias e bloqueio
+- L3: ## Escopo
+- L9: ## Evidencias
+- L31: ## Consequencias e proximo passo
+- L49: ## Validacao de pins das candidatas
+- L53: ## Prova nativa Microsoft.Data.SqlClient - 26/12 19h09
+- L73: ## Baseline operacional somente leitura - 26/12
+- L97: ## Atualizacao operacional 26/12/2026 (UTC-04)
 
 ## [docs/ETAPA-02-17-GUID-TRANSPORT-62.md](../docs/ETAPA-02-17-GUID-TRANSPORT-62.md)
 
@@ -261,6 +280,7 @@ Documentos: 439; registros extraidos: 4714.
 - L357: - Reversibilidade: antes nao havia ACL de objeto/coluna UPDATE/DELETE para role/usuario; em caso de regressao, revisar e remover exclusivamente denies introduzidos por esta transacao mediante procedimento operacional autorizado, mantendo grants de schema originais e verificando health. Nao relaxar sem evidencia.
 - L358: - P1 pontual encerrado operacionalmente neste escopo. Nao equivale ao perfil v2 integral, ainda com 5 objetos ausentes e 9 migrations posteriores; alertas externos, sessao autenticada pos-cutover, custodia independente/host e aceite formal pendentes. Nenhuma marcacao integral de homologacao.
 - L360: ## Consolidacao de evidencias e criterios remanescentes - 2026-12-24
+- L377: ## Atualizacao operacional 26/12/2026 (UTC-04)
 
 ## [docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md](../docs/ETAPA-02-17-PERFIL-RUNTIME-EVIDENCIAS-V2.md)
 
@@ -273,6 +293,17 @@ Documentos: 439; registros extraidos: 4714.
 - L24: ## Verificacao final
 - L26: - Reteste serial Release -m:2, processo 29820, stage02-runtime-profile-v2-retest-20261222.log: **17/17 aprovados, 0 falhas, 0 ignorados, exit 0, 46,7175 s**. Build dos projetos dependentes concluido. Teste novo de cobertura efetiva [24 s], schema parcial [2 s], role/EF history anterior [8 s], metadata broker [8 s], e 13 testes de configuracao/segredo.
 - L31: ## Limites e implantacao
+
+## [docs/ETAPA-02-17-PLANO-SQL-OPERACIONAL-62.md](../docs/ETAPA-02-17-PLANO-SQL-OPERACIONAL-62.md)
+
+- L1: # Etapa 02.17 - plano SQL operacional 49 -> 62 revisavel
+- L8: ## Procedimento gerado
+- L31: - Precommit verifica 62 history/82 tabelas, 17 objetos esperados vazios,
+- L46: ## Teste
+- L59: ### Ensaio descartável 26/12: ecf9052f8fc24e4eb04b8c4547a801f0
+- L111: ### Ensaio descartável integral aprovado
+- L139: ### Controlador operacional separado (preparado, não executado)
+- L184: ## Atualizacao operacional 26/12/2026 (UTC-04)
 
 ## [docs/ETAPA-02-17-RECUPERACAO-CHECKPOINT-ISOLADA.md](../docs/ETAPA-02-17-RECUPERACAO-CHECKPOINT-ISOLADA.md)
 
@@ -323,6 +354,32 @@ Documentos: 439; registros extraidos: 4714.
 
 - L1: # Etapa 02.17 - prova de readiness numerico SQL2022 sem dados
 - L5: ## Evidencia
+
+## [docs/ETAPA-02-17-STARTUP-CANDIDATO-62-EVIDENCIAS.md](../docs/ETAPA-02-17-STARTUP-CANDIDATO-62-EVIDENCIAS.md)
+
+- L1: # Etapa 02.17 - Startup de imagens candidatas: evidencias parciais (25/12/2026)
+- L3: ## Escopo e pins
+- L7: ## Evidencias executadas
+- L9: - PID20224 exit1: preflight dos nove IDs completos RAC/health/flags aprovado; RAM8.94/9.31GiB apos pausa autorizada exclusivamente LogLens; falha antes da rede/SQL em private-certs, cleanup=True, RAC original=True, LogLens restaurado=True. Smoke separado PID9968 exit0: ACL e cinco segredos sinteticos validos; reproduziu NativeCommandError do PowerShell Stop com OpenSSL; captura Continue + exit explicito aprovou CA/CSR/SIGN/SAN/DP/PFX 6/6. Diretorio descartavel removido.
+- L10: - PID25228 exit1: capacidade natural8.50/8.79GiB, sem pausa LogLens. CA/CSR/SIGN/SAN/DP/PFX 6/6; certificado hostname errado rejeitado e CA nao confiada rejeitada; alias confiavel positivo com TLS obrigatorio e mesma credencial sintetica; banco GUID vazio+marcador conferidos, EF migrations exatas 62 (digest 8D804A457C6F76CF063231A3471BE572B0ACC006BF36767280436FA85F3608F0), seed sintetico de owner/locks/PAPER aprovado, perfil runtime oficial hash 251CF75DBFD728DBD82425902D5ACDFEEE6693AB7341334B935E895D3EE719EF aplicado. API e Web candidatas UID1654 efetivamente iniciadas: health SIMULACAO_LOCAL, flags real/Testnet false, anonimato 401 nas duas. Bootstrap volume removido antes do runtime. O probe HTTP encerrou em http-auth (nao comprovou login, logout e revogacao individualmente); nenhum aceite integral do startup. Cleanup=True, nove IDs/health/flags originais=True, LogLens restaurado=True (nao pausado).
+- L11: - Diagnostico concreto do probe: Web exige JSON em POST/PUT; browser oficial envia logout com {}, probe antigo sem Content. RED PID12728: 1 falha esperada Assert.NotNull, 1 aprovado; correcoes no probe apenas, JSON vazio logout e recibos por fase/status/booleanos cookie; GREEN 18/18, zero falhas/ignorados, build exit0, sem SQL. Pacote fechado de 52 arquivos compilados (sem fonte/appsettings/PDB), manifesto B32C1ADC8AEB68B4E45C091E287BC148B743FD01A3CD39F02D4582195F82B504, entrada E000AFC8321A2BA5B614D8CD6B30BB5BD0C45ED99D9D8520D315249B3D2BC697. Nao armazenado neste commit.
+- L12: - PID7600 exit1: RAM natural9.09/9.03GiB, todos certificados aprovados e ambos negativos TLS rejeitados. Nova falha no positivo alias confiavel sql-tls-positive, classe nativa nao retida; antes do banco GUID/seed/API/Web. Cleanup=True, nove IDs/health/flags originais=True, LogLens restaurado=True (nao pausado). Resultado anterior de TLS positivo continua prova daquele ensaio apenas. Diagnostico readiness limitado: gate anterior verificava TCP, nao consulta autenticada; revisao atual classifica erro certificado/auth/desconhecido (falha imediata), startup/rede/timeout (maximo12 tentativas/5s, mesma credencial/alias/TLS -N e recibo SELECT1 exato). 8/8 classificacoes puras, parser0. Nao houve novo positivo e nao se afirma causa nativa da falha.
+- L15: ## Estado
+- L19: ## 26/12/2026 - startup integral aprovado em novas imagens candidatas
+
+## [docs/ETAPA-02-17-STARTUP-CANDIDATO-62-PLANO.md](../docs/ETAPA-02-17-STARTUP-CANDIDATO-62-PLANO.md)
+
+- L1: # Etapa 02.17 - Plano inerte de startup candidato 62 e observacao do Worker
+- L5: ## Alvo isolado e preflight
+- L7: - Imagens candidatas API sha256:43d5b6ec27031ff90535165c2cb5eb7f6f10f04ab849dd5a9a95c5258074987d e Web sha256:0f466312ea81dc639216a7e8f0f2126e5bf714da1a47f896023e55cf02f23054, SQL2022 sha256:4525e3efac9f3e241cb003bb2ff2a82818b502f37e12049d788b1a9fa7e13b7f; sem pull. Se o marcador Worker for implementado e reconstruido, re-pin expressamente a nova imagem API apos testes. Nao reaproveitar evidencia da imagem anterior.
+- L11: ## Bootstrap schema e identidade sintetica
+- L14: - Contrato a implementar/testar (nao executavel neste plano): GUID canonical 32 lowercase hex, alias do servidor exatamente rac-candidate-sql-<guid>, DB RAC_Candidate_<guid>, segredo somente arquivo privado, conexao sem IntegratedSecurity/Persist Security Info, TLS obrigatorio validado e sem TrustServerCertificate. Rejeitar alvo generico, alias/DB divergentes, GUID errado, URL externa ou LocalDB/localhost, lista de migrations distinta, DB nao vazio e marker de propriedade ausente/errado. Verificar inventario 62 IDs SHA 8D804A457C6F76CF063231A3471BE572B0ACC006BF36767280436FA85F3608F0 antes e depois. O container SQL proprio cria o DB e marker GUID verificavel; CLI usa EF MigrateAsync direto no alvo vazio, nao altera migration historica, DB literal/marker conferidos antes do comando. Nao usar script antigo ou wrapper de copia natural. Testes RED/GREEN para casos negativos, falha fechada sem abrir conexao em alvo invalido; sem execucao ate revisao.
+- L16: - Preparar bootstrap de usuario ficticio usando PasswordHasher<RacUser> real, nome sintetico e senha aleatoria nunca exibida, apenas nesse DB GUID com marker, schema/ID digest verificados e Users vazio; serializable check again, inserir unico administrador e evento bootstrap, nenhum outro usuario. AdminSetup interativo existente fica intacto. Testes: rejeitar destino nao GUID antes de abrir, nao criar usuario se DB nao vazio/marker errado, conferir hash Identity valido e login errado rejeitado, nenhuma senha/hash nas evidencias, zero ordens; fim do ensaio remove o usuario com o DB proprio. Nao exportar senha/cookie em logs.
+- L18: ## Startup, autenticacao e Worker
+- L21: - Web proxy e API: GET /api/auth/me anonimo 401; POST /api/auth/login via Web com JSON e X-RAC-CSRF:1, credencial exclusivamente sintetica; guardar cookie em memoria/arquivo privado, jamais imprimir seu valor; checar flags HttpOnly/Secure/SameSite e GET /api/auth/me Web e API com cookie deve retornar identidade/role esperados. Usar cliente interno HTTPS/TLS sintetico ou teste explicito de forwarding por HTTP interno sem alegar seguranca browser TLS. Rejeitar CSRF ausente e acesso anonimo, logout e revogacao 401 sem acao financeira. Nao invocar endpoints START/STEP/RESET/ordens.
+- L22: - Worker principal nao grava tick quando pausado: baseline historico prova apenas monitor PAPER. Proposta de observabilidade minima: counter BCL RAC.Worker/rac.worker.paused_ticks, sem tags, somente apos TickAsync concluir e retornar Running=false/flags false; log informativo constante RAC_WORKER_PAUSED_TICK_OK uma vez por processo. Sem os dados do estado no log e sem metric exporter, endpoint, DB write ou mudanca de risco. Teste RED/GREEN preparado no Worker real em LocalDB GUID com snapshot lock; duas iteracoes, marcador unico sem tags, cancelamento e falha nao emitem marcador, checkpoint e zero ordens preservados. Novo build de API exigido apos alteracao. O marcador significa iteracao pausada concluida, nao trade/execucao ou RTO.
+- L25: ## Encerramento e evidencias
+- L28: ## Resultado do teste isolado Worker (25/12/2026)
 
 ## [docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md](../docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md)
 
@@ -1527,18 +1584,18 @@ Documentos: 439; registros extraidos: 4714.
 
 - L1: # Etapas 08 e 16 - execucao conjunta (23/12/2026 15h23)
 
+## [docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md)
+
+- L1: # RAC University — interface de captura explícita de demanda de liderança
+- L3: ## 08.16.14 / 16.05, incremento Web
+- L32: ## Evidências
+
 ## [docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA.md)
 
 - L1: # RAC University — captura explícita de demanda de liderança (08.16.14 / 16.05)
 - L3: ## Escopo técnico
 - L29: ## Evidência isolada
 - L38: ## Pendências
-
-## [docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-CAPTURA-DEMANDA-LIDERANCA-WEB.md)
-
-- L1: # RAC University — interface de captura explícita de demanda de liderança
-- L3: ## 08.16.14 / 16.05, incremento Web
-- L32: ## Evidências
 
 ## [docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-API.md](../docs/ETAPA-08-16-UNIVERSITY-CATALOGO-EXERCICIOS-API.md)
 
@@ -1555,6 +1612,13 @@ Documentos: 439; registros extraidos: 4714.
 - L69: ### Modulos especializados sem exercicio de laboratorio neste ciclo
 - L78: ## Evidencias do consumidor
 
+## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md)
+
+- L1: # RAC University — demanda por competência (Web)
+- L3: ## Incremento 08.16.03 / 16.05
+- L25: ## Evidências
+- L34: ## Limites
+
 ## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO.md)
 
 - L1: # RAC University - demanda consultiva de formacao (08.16.03 / 16.05)
@@ -1562,12 +1626,10 @@ Documentos: 439; registros extraidos: 4714.
 - L23: ## Evidencia
 - L35: ## Pendencias
 
-## [docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-DEMANDA-FORMACAO-WEB.md)
+## [docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA-WEB.md)
 
-- L1: # RAC University — demanda por competência (Web)
-- L3: ## Incremento 08.16.03 / 16.05
-- L25: ## Evidências
-- L34: ## Limites
+- L1: # Etapas 08.16.06 / 16.03 / 16.06 — Entrada humana University Web
+- L35: ## Evidencia tecnica
 
 ## [docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA.md](../docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA.md)
 
@@ -1576,10 +1638,13 @@ Documentos: 439; registros extraidos: 4714.
 - L32: ## Criterios restantes
 - L48: ## Evidencias
 
-## [docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-ENTRADA-DECLARACAO-PRATICA-WEB.md)
+## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md)
 
-- L1: # Etapas 08.16.06 / 16.03 / 16.06 — Entrada humana University Web
-- L35: ## Evidencia tecnica
+- L1: # RAC University - painel de evidencias declaradas por modulo V1
+- L5: ## Contrato implementado e evidencias isoladas
+- L9: - 6 testes DOM e 1 HTTP fixture loopback, negativos de autorizacao/escopo, stale, DTO/contagens/flags, duplicate cookie/key, streaming lento e abort real. Harness antigo recebe apenas IDs novos, preserva assertions existentes. RED precedeu codigo, GREEN e regressoes University aprovadas. Sem procurar dados privados nem executar testes financeiros.
+- L12: - GREEN final: 14/14 distintos (7 testes novos + 7 regressao University existente), zero falhas/ignorados, NODE_EXIT=0, 33,148 s. Web Release, Debug, Homologation todos exit0, zero avisos/erros, guard CPU12/19%, RAM10,83/10,82 GiB. stage08-16-practice-web-green-20261222.log. Dois proxies HTTP sinteticos comprovaram contrato literal, leitura limitada, erros sem corpo privado, prazo total de 15s em stream e abort a montante. Testes DOM cobrem selecao exclusiva de modulo, zero/pratica mista, integridade declarada, revalidacao de sessao, planId stale, adulteracao de contagens/flags e limpeza/cancelamento. Alteracao no harness anterior somente IDs dos elementos novos, sem afrouxar assercoes. Nenhuma execucao de navegador visual real ou suite total pos-integracao nesta rodada.
+- L14: ## Pendencias
 
 ## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA.md)
 
@@ -1592,21 +1657,6 @@ Documentos: 439; registros extraidos: 4714.
 - L16: - Testes atuais confirmam 4 declaracoes (3 do modulo, 2 positivas/1 negativa) e coexistencia de declaracao completa sem autorizar. Outro membro e plano historico nao contaminam; cap 100 retorna contagem completa e 101 retorna 503; JSON alterado/oversized, schema anterior e falha SQL retornam 503 generico; 401 revogacao/expiracao/rebaixamento; input/membro/modulo indevidos negados; sem ator, texto, hash de evidencia, referencia de memoria ou dados privados no response. Nenhuma escrita pela rota, nenhuma migration nova, nenhum acesso operacional. Helper de curriculo existente extraido para reaproveitamento no mesmo snapshot transacional; middleware escopado University continua aplicavel. Suite completa da main pos-integracao permanece a cargo do coordenador.
 - L17: ## Pendencias
 
-## [docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md](../docs/ETAPA-08-16-UNIVERSITY-EVIDENCIA-PRATICA-WEB.md)
-
-- L1: # RAC University - painel de evidencias declaradas por modulo V1
-- L5: ## Contrato implementado e evidencias isoladas
-- L9: - 6 testes DOM e 1 HTTP fixture loopback, negativos de autorizacao/escopo, stale, DTO/contagens/flags, duplicate cookie/key, streaming lento e abort real. Harness antigo recebe apenas IDs novos, preserva assertions existentes. RED precedeu codigo, GREEN e regressoes University aprovadas. Sem procurar dados privados nem executar testes financeiros.
-- L12: - GREEN final: 14/14 distintos (7 testes novos + 7 regressao University existente), zero falhas/ignorados, NODE_EXIT=0, 33,148 s. Web Release, Debug, Homologation todos exit0, zero avisos/erros, guard CPU12/19%, RAM10,83/10,82 GiB. stage08-16-practice-web-green-20261222.log. Dois proxies HTTP sinteticos comprovaram contrato literal, leitura limitada, erros sem corpo privado, prazo total de 15s em stream e abort a montante. Testes DOM cobrem selecao exclusiva de modulo, zero/pratica mista, integridade declarada, revalidacao de sessao, planId stale, adulteracao de contagens/flags e limpeza/cancelamento. Alteracao no harness anterior somente IDs dos elementos novos, sem afrouxar assercoes. Nenhuma execucao de navegador visual real ou suite total pos-integracao nesta rodada.
-- L14: ## Pendencias
-
-## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md)
-
-- L1: # RAC University — laboratório especializado V2 (08.16.06 / 16.04 / 16.05 / 16.21)
-- L3: ## Desenvolvimento funcional
-- L32: ## Evidência
-- L38: ## Pendências
-
 ## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2-API.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2-API.md)
 
 - L1: # RAC University — consumo autenticado do laboratório sintético V2
@@ -1617,6 +1667,13 @@ Documentos: 439; registros extraidos: 4714.
 
 - L1: # RAC University — laboratório V2 manual na interface de currículo
 - L30: ## Evidências
+
+## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V2.md)
+
+- L1: # RAC University — laboratório especializado V2 (08.16.06 / 16.04 / 16.05 / 16.21)
+- L3: ## Desenvolvimento funcional
+- L32: ## Evidência
+- L38: ## Pendências
 
 ## [docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V3-CIENTIFICO.md](../docs/ETAPA-08-16-UNIVERSITY-EXERCICIOS-V3-CIENTIFICO.md)
 
@@ -3782,6 +3839,17 @@ Documentos: 439; registros extraidos: 4714.
 - L25: - Valida entradas limitadas a 100 servicos, 1000 replicas totais, 100 dominios e 2000 dependencias, identificadores ASCII opacos, duplicatas/referencias/ciclos. Cenarios independentes por dominio, todas as dependencias obrigatorias, nenhuma deducao de capacidade ou verdadeira independencia fisica.
 - L26: - Incremento parcial 33.03. Sem qualquer infra real alterada, failover, credencial, mudanca de risco, ordem, deploy, migration ou push. Suite global e homologacao integrada pendentes; nao declarar 33.03 nem etapa 33 integralmente concluida.
 
+## [docs/ETAPA-34-02-04-ESCOPO-GIT-PLANO.md](../docs/ETAPA-34-02-04-ESCOPO-GIT-PLANO.md)
+
+- L1: # Etapa 34.02/04 - recibo de escopo Git pinado (plano de incremento isolado)
+- L11: ## Resultado tecnico isolado 26/12/2026
+- L13: - RED PID11888: restore cache-only do runner minimo exit0; classe MasterChangeScopeReceipt inexistente CS0246, teste/build exit1 (wrapper confirmou RED). RAM 7307876/6953912 KiB, CPU60/62%, heavy0; nenhum SQL ou fonte externa.
+- L14: - GREEN inicial PID35752: 80 aprovados, 0 falhas/ignorados, Release MasterCli e runner, 72 s de testes. CLI real positivou escopo de 9 caminhos da entrega anterior 34.01/03 no commit 936b408 como filho unico direto de c1ad325, e recusou omissao de um caminho. Todas as flags de autoridade falsas.
+- L15: - Revisao identificou que ls-tree -r omite uma subtree vazia criada por Git plumbing. RED adicional PID13944: fixture mktree/commit-tree confirmou que -r omite e -r -t enumera a subtree vazia; o recibo anterior retornava incorretamente LOCAL_GIT_SCOPE_MATCH quando esperado GIT_TREE_UNAVAILABLE. Uma falha esperada, gate RAM6347412/6285684 KiB CPU28/15%, heavy0. Nenhuma alteracao fora da fixture.
+- L16: - Correcao: ler metadados recursivos com -r -t, incluindo tree headers no limite 4096/2MiB. Confrontar diretorios explicitos com ancestrais das entradas, vetar empty trees e aliases/case; comparar os IDs de subtrees e exigir que toda subtree alterada seja explicada por ao menos um blob alterado declarado descendente. O header bruto do objeto commit candidato e lido com limite de 64 KiB para verificar o unico pai direto; nao depende de refs, replace ou de historia inferida. Nenhum blob de codigo/arquivo e aberto pelo recibo, nenhum checkout ou rollback.
+- L17: - GREEN final PID31668 terminal0: 81/81 aprovados, zero falhas/ignorados, 63 s de testes, build Release MasterCli/runner, 83,55 s wrapper, sem novo restore. Sete suites: 11 testes novos e 70 de regressao (arquitetura, inventarios, grafo, cache e comparacao anterior). RAM5658372/5728916 KiB CPU29/37%, heavy0. Sucesso inclui rejeicao de subtree vazia, alias em ancestral, modo executavel/symlink/gitlink, delecao, parent indireto/merge, excesso de entradas, path extra/omitido, casing e cap64.
+- L19: - Suite integral RAC nao executada devido limites de capacidade e prioridade da Etapa 02; nenhum acesso a SQL, fonte autenticada, CI/MR/Sonar, push, deployment ou ordens financeiras. Worktree anterior preservada. Prova real 34.03 nao vazia continua pendente (gate anterior CPU83% antes de restore).
+
 ## [docs/ETAPA-34-INVENTARIO-TECNICO.md](../docs/ETAPA-34-INVENTARIO-TECNICO.md)
 
 - L1: # Etapa 34 - Engenharia de software: inventario e guard arquitetural offline
@@ -3789,6 +3857,14 @@ Documentos: 439; registros extraidos: 4714.
 - L20: ## Evidencia local
 - L22: - RED: CS0103 por guard inexistente, DOTNET_EXIT=1. GREEN Release -m:2: 20 aprovados, 0 falhas/skips, DOTNET_EXIT=0 (12 novos incluindo teste do checkout autorizado e 8 regressoes dos inventarios de cobertura/NuGet); build dependente sem warnings.
 - L25: - Inspecao restrita a checkout local confiavel; rejeita root UNC/reparse e ancestrais redirecionados, reutiliza verificacao de caminho existente. Nao oferece isolamento atomico contra corrida de filesystem ou atacante com gravacao local, nao avalia configuracoes herdadas de fora da raiz, extensoes SDK/NuGet, dependencias dinamicas/assembly/runtime. EvaluatedBuildGraphVerified e DeploymentAuthorized permanecem false. Nao roda scanner, SBOM ou SonarQube, nao usa pipeline, nao instala nem envia dados. Gate em teste normal sem alterar workflow. 34.01 e demais requisitos continuam parciais/pendentes de integracao/homologacao.
+- L27: ## Incremento 34.01 / 34.03 - perfil de projetos e comprovacao de bytes do cache NuGet
+- L33: - Usa exclusivamente a raiz convencional local .nuget/packages do perfil do usuario, sem argumento de caminho/cache, sem seguir packageFolders/path/sources do artefato e sem usar sobrescritas de ambiente. A costura interna de testes recebe raiz descartavel; o comando real nao aceita seletor adicional.
+- L36: - Resultado positivo prova apenas coincidencia local de bytes com alegacao de SHA512; tanto arquivo quanto metadados podem ser adulterados em conjunto. ArtifactCommitBindingVerified, PublisherAuthenticityVerified, FreshnessVerified, PackageIntegrityVerified (alegacao ampla), LicensesVerified, VulnerabilitiesVerified, RuntimeGraphVerified, DeploymentAuthorized e TradingAuthorized permanecem false. Nao e SBOM de release assinado/atestado, prova de origem ou analise Sonar/CVE/licenca. Sem cache remoto, fonte autenticada, publicacao, implantacao ou operacao financeira.
+- L38: ### Evidencia isolada 26/12
+- L40: - RED PID20724: restore somente cache local do runner xUnit minimo (MasterCli e arquivos de teste vinculados, sem SQL) exit0; as duas falhas esperadas de arquitetura, teste sintetico e checkout autorizado, acusaram os dois UNCLASSIFIED_PROJECT; compilacao da nova suite de integridade CS0246 (classe inexistente). O filtro de log do wrapper teve erro de pos-processamento; as falhas xUnit e compilacao foram observadas diretamente. Gate RAM livre 6690148/6746708 KiB, CPU23/20%, heavy0.
+- L41: - GREEN PID16648: Release MasterCli e runner isolado, 70 aprovados, 0 falhas/ignorados, DOTNET_EXIT=0, regressao ~1 min. Seis arquivos de testes de arquitetura, inventarios, grafo, alteracoes de dependencias e cobertura; inclui hashes direto/transitivo/replay, recusa ausente/mismatch/hash invalido/limite, alias de dispositivo, grafo incompleto/vazio e junction em ancestral do arquivo. Gate 6512556/6892464 KiB, CPU18/33%, heavy0. Suite integral RAC nao executada por limites de capacidade e prioridade da Etapa 02.
+- L42: - CLI corrigido PID28364 terminal0 no checkout isolado e commit comparado c1ad325: grafo literal 17 nos/22 arestas, conforme, SHA256 DD73FC561E10576BBDDDE7F6DDDF78B2C47EBB1D536C3A586AA6D97B64A09B68; inventario literal 17 projetos/15 declaracoes, completo, SHA256 2755B2AE24F66E739C5AD277DEC5E747B3AA754BC792F0E10704D2E36651A050; novo comando sobre RAC.MasterCli sem pacotes retornou CACHE_GRAPH_NO_PACKAGES, completo, match false, 0 pacotes. Nenhum claim de deploy ou trading. O primeiro pos-processamento PowerShell de JSON indentado falhou depois de exit0 do CLI; parse corrigido sem rebuild.
+- L43: - Ensaio real nao vazio RAC.Api planejado, mas PID35916 deferiu antes de qualquer restore por CPU71/83% (RAM 6625784/6956384 KiB). Nao foi realizada comparacao real dos arquivos de pacotes de RAC.Api; nenhum restore de API iniciado. Prova positiva de bytes e testes adversos usam fixtures sinteticos descartaveis. Slot pesado liberado para prioridade operacional da Etapa 02.
 
 ## [docs/ETAPA-35-FLUXO-PATRIMONIAL-ISOLADO.md](../docs/ETAPA-35-FLUXO-PATRIMONIAL-ISOLADO.md)
 
@@ -4215,14 +4291,6 @@ Documentos: 439; registros extraidos: 4714.
 - L19: ## Validação
 - L25: ## Próximos itens não incluídos
 
-## [docs/history/MVP-1.2.3.md](../docs/history/MVP-1.2.3.md)
-
-- L1: # RAC MVP 1.2.3 — Recuperação SQL e observabilidade de 12 agentes
-- L5: ## Recuperação isolada
-- L9: ## Monitoramento individual
-- L15: ## Validação
-- L21: ## Implantação
-
 ## [docs/history/MVP-1.2.3-IMPLANTACAO.md](../docs/history/MVP-1.2.3-IMPLANTACAO.md)
 
 - L1: # RAC MVP 1.2.3 — release preparada sem reiniciar o PAPER
@@ -4230,12 +4298,12 @@ Documentos: 439; registros extraidos: 4714.
 - L7: ## Backup e preflight
 - L11: ## Ativação ainda pendente
 
-## [docs/history/MVP-1.2.4.md](../docs/history/MVP-1.2.4.md)
+## [docs/history/MVP-1.2.3.md](../docs/history/MVP-1.2.3.md)
 
-- L1: # RAC MVP 1.2.4 — Desempenho individual dos 12 agentes PAPER
-- L5: ## Entrega
-- L11: ## Diagnóstico observado durante desenvolvimento
-- L15: ## Segurança e testes
+- L1: # RAC MVP 1.2.3 — Recuperação SQL e observabilidade de 12 agentes
+- L5: ## Recuperação isolada
+- L9: ## Monitoramento individual
+- L15: ## Validação
 - L21: ## Implantação
 
 ## [docs/history/MVP-1.2.4-ESTABILIDADE.md](../docs/history/MVP-1.2.4-ESTABILIDADE.md)
@@ -4245,6 +4313,14 @@ Documentos: 439; registros extraidos: 4714.
 - L9: ## Melhorias de diagnóstico
 - L15: ## Segurança
 - L19: ## Publicação
+
+## [docs/history/MVP-1.2.4.md](../docs/history/MVP-1.2.4.md)
+
+- L1: # RAC MVP 1.2.4 — Desempenho individual dos 12 agentes PAPER
+- L5: ## Entrega
+- L11: ## Diagnóstico observado durante desenvolvimento
+- L15: ## Segurança e testes
+- L21: ## Implantação
 
 ## [docs/history/MVP-1.2.5.md](../docs/history/MVP-1.2.5.md)
 
@@ -4271,6 +4347,15 @@ Documentos: 439; registros extraidos: 4714.
 - L19: - Testes automatizados Release: 119/119, incluindo integracao SQL descartavel e fronteiras de janela/variacao; `node --check` passou.
 - L21: ## Ativacao
 
+## [docs/history/MVP-1.2.8-RISK-REVIEW.md](../docs/history/MVP-1.2.8-RISK-REVIEW.md)
+
+- L1: # RAC MVP 1.2.8 — Diagnostico de risco somente leitura
+- L5: ## Achados operacionais no banco RAC
+- L14: - Os dados nao sao evidencia suficiente para concluir que os sinais ou stops estejam errados; custos, regime de mercado, liquidez e reentradas devem ser investigados com mais amostras e validacao fora da amostra.
+- L16: ## Evolucao implementada
+- L22: - 125 testes automatizados Release aprovados, incluindo verificacoes de estado e ausencias no SQL descartavel; sintaxe JS aprovada.
+- L24: ## Seguranca e proximo passo
+
 ## [docs/history/MVP-1.2.8.md](../docs/history/MVP-1.2.8.md)
 
 - L1: # RAC MVP 1.2.8 — Validacao exploratoria de estrategias PAPER
@@ -4284,24 +4369,6 @@ Documentos: 439; registros extraidos: 4714.
 - L27: ## Operacao
 - L29: - Commit/push na branch `main` e release preparada em `%LOCALAPPDATA%\RAC\staging\mvp-1.2.8`; nao reiniciar PAPER durante desenvolvimento.
 
-## [docs/history/MVP-1.2.8-RISK-REVIEW.md](../docs/history/MVP-1.2.8-RISK-REVIEW.md)
-
-- L1: # RAC MVP 1.2.8 — Diagnostico de risco somente leitura
-- L5: ## Achados operacionais no banco RAC
-- L14: - Os dados nao sao evidencia suficiente para concluir que os sinais ou stops estejam errados; custos, regime de mercado, liquidez e reentradas devem ser investigados com mais amostras e validacao fora da amostra.
-- L16: ## Evolucao implementada
-- L22: - 125 testes automatizados Release aprovados, incluindo verificacoes de estado e ausencias no SQL descartavel; sintaxe JS aprovada.
-- L24: ## Seguranca e proximo passo
-
-## [docs/history/MVP-1.2.9.md](../docs/history/MVP-1.2.9.md)
-
-- L1: # RAC MVP 1.2.9 - Comparacao SHADOW de stops e reentradas
-- L5: ## Implementado
-- L16: ## Criterios e cautelas
-- L18: - As duas metades sao ensaios historicos, **nao** prova fora da amostra: o cooldown foi escolhido como exemplo, nao treinado exclusivamente num periodo anterior nem testado em amostra independente.
-- L23: ## Operacao
-- L25: - Testes .NET Release, SQL descartavel, JavaScript e diff Git verificados antes do commit.
-
 ## [docs/history/MVP-1.2.9-SHADOW-RESULTS.md](../docs/history/MVP-1.2.9-SHADOW-RESULTS.md)
 
 - L1: # RAC MVP 1.2.9 — Resultado da análise SHADOW dos 12 agentes
@@ -4311,6 +4378,15 @@ Documentos: 439; registros extraidos: 4714.
 - L12: ## Resultados individuais
 - L31: ## Síntese
 - L39: ## Situação operacional e decisão
+
+## [docs/history/MVP-1.2.9.md](../docs/history/MVP-1.2.9.md)
+
+- L1: # RAC MVP 1.2.9 - Comparacao SHADOW de stops e reentradas
+- L5: ## Implementado
+- L16: ## Criterios e cautelas
+- L18: - As duas metades sao ensaios historicos, **nao** prova fora da amostra: o cooldown foi escolhido como exemplo, nao treinado exclusivamente num periodo anterior nem testado em amostra independente.
+- L23: ## Operacao
+- L25: - Testes .NET Release, SQL descartavel, JavaScript e diff Git verificados antes do commit.
 
 ## [docs/history/MVP-1.2.md](../docs/history/MVP-1.2.md)
 
@@ -4329,6 +4405,16 @@ Documentos: 439; registros extraidos: 4714.
 - L61: - Se a posição PAPER vender mas a posição Testnet não tiver compra anterior confirmada, a venda Testnet é bloqueada para evitar consumir outros ativos de teste.
 - L66: ## Verificação autenticada exclusivamente de leitura
 
+## [docs/history/MVP-1.3.0-VERIFICATION.md](../docs/history/MVP-1.3.0-VERIFICATION.md)
+
+- L1: # RAC MVP 1.3.0 — Verificação de dados públicos e walk-forward
+- L5: ## Comprovação funcional
+- L9: - Todos os **12 agentes** tiveram dados consecutivos recentes e **6 folds** de teste por par; total de 72 folds não sobrepostos dentro de cada par.
+- L10: - Treino de 180 candles e avaliação posterior de 120 candles por fold. As janelas de treino têm sobreposição; portanto, resultados sucessivos não são independentes estatisticamente.
+- L12: ## Retornos históricos médios por janela de teste
+- L31: ## Conclusão
+- L35: - Amostra curta (menos de 17 horas), custos fixos, capital independente por fold e ausência de reprodução do dimensionamento de risco PAPER limitam substancialmente a validade externa.
+
 ## [docs/history/MVP-1.3.0.md](../docs/history/MVP-1.3.0.md)
 
 - L1: # RAC MVP 1.3.0 — Amostra publica ampliada e walk-forward SHADOW
@@ -4345,15 +4431,13 @@ Documentos: 439; registros extraidos: 4714.
 - L27: - Testes de amostra curta, lacunas, candles antigos, selecao sem vazamento, janelas de teste sem sobreposicao, integridade da rota publica HTTP GET e rejeicao de par nao monitorado.
 - L28: - `dotnet test RAC.slnx -c Release`, `node --check src/RAC.Web/wwwroot/app.js` e `git diff --check` devem ser verdes antes do commit/push.
 
-## [docs/history/MVP-1.3.0-VERIFICATION.md](../docs/history/MVP-1.3.0-VERIFICATION.md)
+## [docs/history/MVP-1.3.1-VERIFICATION.md](../docs/history/MVP-1.3.1-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.0 — Verificação de dados públicos e walk-forward
-- L5: ## Comprovação funcional
-- L9: - Todos os **12 agentes** tiveram dados consecutivos recentes e **6 folds** de teste por par; total de 72 folds não sobrepostos dentro de cada par.
-- L10: - Treino de 180 candles e avaliação posterior de 120 candles por fold. As janelas de treino têm sobreposição; portanto, resultados sucessivos não são independentes estatisticamente.
-- L12: ## Retornos históricos médios por janela de teste
-- L31: ## Conclusão
-- L35: - Amostra curta (menos de 17 horas), custos fixos, capital independente por fold e ausência de reprodução do dimensionamento de risco PAPER limitam substancialmente a validade externa.
+- L1: # RAC MVP 1.3.1 — Verificação real em modo somente leitura
+- L5: ## Evidência funcional
+- L14: ## Amostra por agente
+- L31: ## Limitações e decisão
+- L37: - Implementação: commit `edb0cb4`; testes automatizados Release **135/135 aprovados**. Versão preparada em `%LOCALAPPDATA%\RAC\staging\mvp-1.3.1`, ainda não implantada nos serviços.
 
 ## [docs/history/MVP-1.3.1.md](../docs/history/MVP-1.3.1.md)
 
@@ -4366,13 +4450,14 @@ Documentos: 439; registros extraidos: 4714.
 - L26: ## Verificações
 - L28: - Bateria .NET Release, testes de ausência de sinais, validade de dados, custos aproximados, idempotência/determinismo, separação de períodos, `node --check` e verificação Git de whitespace.
 
-## [docs/history/MVP-1.3.1-VERIFICATION.md](../docs/history/MVP-1.3.1-VERIFICATION.md)
+## [docs/history/MVP-1.3.2-VERIFICATION.md](../docs/history/MVP-1.3.2-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.1 — Verificação real em modo somente leitura
-- L5: ## Evidência funcional
-- L14: ## Amostra por agente
-- L31: ## Limitações e decisão
-- L37: - Implementação: commit `edb0cb4`; testes automatizados Release **135/135 aprovados**. Versão preparada em `%LOCALAPPDATA%\RAC\staging\mvp-1.3.1`, ainda não implantada nos serviços.
+- L1: # RAC MVP 1.3.2 — Verificação com candles públicos reais
+- L5: ## Validações
+- L8: - 12 pares com **999 candles fechados por par**, cada um com **6 folds de treino/teste** e métricas de comparação de movimentos no candle seguinte.
+- L9: - As escolhas de filtro são feitas apenas com 180 candles anteriores de treino e avaliadas em 120 candles seguintes, separados. Os testes não se sobrepõem **dentro de cada par**; os treinos podem sobrepor-se.
+- L12: ## Resumo da última amostra
+- L29: ## Interpretação e decisão
 
 ## [docs/history/MVP-1.3.2.md](../docs/history/MVP-1.3.2.md)
 
@@ -4384,14 +4469,12 @@ Documentos: 439; registros extraidos: 4714.
 - L23: ## Segurança e release
 - L27: - Testes automatizados verificam determinismo, ausência de trades fictícios em janelas vazias, mínimos de amostra, dados antigos e falha conservadora. Código JavaScript é validado com `node --check`.
 
-## [docs/history/MVP-1.3.2-VERIFICATION.md](../docs/history/MVP-1.3.2-VERIFICATION.md)
+## [docs/history/MVP-1.3.3-VERIFICATION.md](../docs/history/MVP-1.3.3-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.2 — Verificação com candles públicos reais
-- L5: ## Validações
-- L8: - 12 pares com **999 candles fechados por par**, cada um com **6 folds de treino/teste** e métricas de comparação de movimentos no candle seguinte.
-- L9: - As escolhas de filtro são feitas apenas com 180 candles anteriores de treino e avaliadas em 120 candles seguintes, separados. Os testes não se sobrepõem **dentro de cada par**; os treinos podem sobrepor-se.
-- L12: ## Resumo da última amostra
-- L29: ## Interpretação e decisão
+- L1: # RAC MVP 1.3.3 — Evidência de validação histórica pública
+- L6: - 12 símbolos, 999 candles fechados cada, **72 folds** com seleção pelo treino e testes cronológicos separados. Em todos os 72 folds foi selecionado um horizonte alternativo no treino e **nenhum holdout selecionado apresentou retorno positivo**.
+- L7: - As médias abaixo são médias dos retornos (%) das seis janelas de teste de cada símbolo com 100 USDT reiniciados; não representam uma conta de operações concatenadas, previsão ou saldo real.
+- L24: ## Decisão de pesquisa
 
 ## [docs/history/MVP-1.3.3.md](../docs/history/MVP-1.3.3.md)
 
@@ -4405,12 +4488,12 @@ Documentos: 439; registros extraidos: 4714.
 - L23: ## Validação
 - L26: - Testes dedicados: horizontes 1/5/15/30, contabilidade de fechamentos, igualdade wins+losses, consistência de motivos, limite de duração, determinismo, dados antigos/insuficientes e falha conservadora.
 
-## [docs/history/MVP-1.3.3-VERIFICATION.md](../docs/history/MVP-1.3.3-VERIFICATION.md)
+## [docs/history/MVP-1.3.4-VERIFICATION.md](../docs/history/MVP-1.3.4-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.3 — Evidência de validação histórica pública
-- L6: - 12 símbolos, 999 candles fechados cada, **72 folds** com seleção pelo treino e testes cronológicos separados. Em todos os 72 folds foi selecionado um horizonte alternativo no treino e **nenhum holdout selecionado apresentou retorno positivo**.
-- L7: - As médias abaixo são médias dos retornos (%) das seis janelas de teste de cada símbolo com 100 USDT reiniciados; não representam uma conta de operações concatenadas, previsão ou saldo real.
-- L24: ## Decisão de pesquisa
+- L1: # RAC MVP 1.3.4 — Validação pública isolada de 48 horas
+- L6: - Coleta de 2.880 candles fechados e cronologicamente contíguos por par: **34.560 candles** no total. São **10 folds** walk-forward para cada par, 120 holdouts no conjunto, de 240 minutos cada, com 360 minutos de treino anteriores. Treinos podem se sobrepor; períodos de teste não.
+- L8: - Critério de triagem para pesquisa: >=12 trades de teste, >=70% de folds positivos, retorno médio selecionado >0% e superior ao baseline, pior drawdown <=5%; mesmo se passasse, a decisão seria revisão manual apenas.
+- L25: ## Interpretação
 
 ## [docs/history/MVP-1.3.4.md](../docs/history/MVP-1.3.4.md)
 
@@ -4422,12 +4505,12 @@ Documentos: 439; registros extraidos: 4714.
 - L23: ## Qualidade e deploy
 - L25: - Testes de paginação pública de 3 páginas sem credenciais, sequência cronológica e rejeição de símbolos inválidos, dados atrasados, trades inexistentes e holdouts consecutivos.
 
-## [docs/history/MVP-1.3.4-VERIFICATION.md](../docs/history/MVP-1.3.4-VERIFICATION.md)
+## [docs/history/MVP-1.3.5-VERIFICATION.md](../docs/history/MVP-1.3.5-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.4 — Validação pública isolada de 48 horas
-- L6: - Coleta de 2.880 candles fechados e cronologicamente contíguos por par: **34.560 candles** no total. São **10 folds** walk-forward para cada par, 120 holdouts no conjunto, de 240 minutos cada, com 360 minutos de treino anteriores. Treinos podem se sobrepor; períodos de teste não.
-- L8: - Critério de triagem para pesquisa: >=12 trades de teste, >=70% de folds positivos, retorno médio selecionado >0% e superior ao baseline, pior drawdown <=5%; mesmo se passasse, a decisão seria revisão manual apenas.
-- L25: ## Interpretação
+- L1: # RAC MVP 1.3.5 — Comprovação do acervo mensal público
+- L5: ## Integridade
+- L12: ## Regimes descritivos diários
+- L31: ## Situação operacional verificada depois da coleta
 
 ## [docs/history/MVP-1.3.5.md](../docs/history/MVP-1.3.5.md)
 
@@ -4438,12 +4521,15 @@ Documentos: 439; registros extraidos: 4714.
 - L21: - Testes em `MonthlyArchiveResearchTests`: valida mês completo, 1440 candles/dia, microtimestamp, rejeição de lacunas, arquivo de outro mês e símbolo não suportado.
 - L22: - Build da solução sem avisos e suíte de testes `dotnet test RAC.slnx -c Release`.
 
-## [docs/history/MVP-1.3.5-VERIFICATION.md](../docs/history/MVP-1.3.5-VERIFICATION.md)
+## [docs/history/MVP-1.3.6-VERIFICATION.md](../docs/history/MVP-1.3.6-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.5 — Comprovação do acervo mensal público
-- L5: ## Integridade
-- L12: ## Regimes descritivos diários
-- L31: ## Situação operacional verificada depois da coleta
+- L1: # RAC MVP 1.3.6 — Verificação do walk-forward mensal
+- L5: ## Amostra e segregação
+- L10: - **0 dias de teste positivos no conjunto de 372**, **0 agentes aprovados**. Todos foram classificados como `REJECTED_NO_EDGE`.
+- L13: ## Resultados por símbolo
+- L32: ## Regimes descritivos
+- L36: ## Evidência em disco
+- L41: ## Decisão
 
 ## [docs/history/MVP-1.3.6.md](../docs/history/MVP-1.3.6.md)
 
@@ -4459,15 +4545,15 @@ Documentos: 439; registros extraidos: 4714.
 - L27: - Testes automatizados validam um mês completo fictício, regime descritivo, ausência de resultado inventado sem trades e rejeição de sequência com lacunas.
 - L29: - Release independente em `%LOCALAPPDATA%\RAC\staging\mvp-1.3.6\research`, sem necessidade de reiniciar o aplicativo operacional MVP 1.3.4.
 
-## [docs/history/MVP-1.3.6-VERIFICATION.md](../docs/history/MVP-1.3.6-VERIFICATION.md)
+## [docs/history/MVP-1.3.7-VERIFICATION.md](../docs/history/MVP-1.3.7-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.6 — Verificação do walk-forward mensal
-- L5: ## Amostra e segregação
-- L10: - **0 dias de teste positivos no conjunto de 372**, **0 agentes aprovados**. Todos foram classificados como `REJECTED_NO_EDGE`.
-- L13: ## Resultados por símbolo
-- L32: ## Regimes descritivos
-- L36: ## Evidência em disco
-- L41: ## Decisão
+- L1: # RAC MVP 1.3.7 — Validação de três meses e estresse de custos
+- L5: ## Amostra
+- L7: - Três meses UTC completos consecutivos: **agosto (31 dias), setembro (30 dias) e outubro de 2026 (31 dias)**. São 92 dias por ativo, **1.104 janelas diárias de teste** para 12 agentes e **1.589.760 candles históricos** em total (92×1.440×12).
+- L8: - Cada dia: 720 candles para seleção e 720 candles seguintes para teste de operações completas com 100 USDT fictícios reiniciados por janela. 1/5/15/30 minutos; horizonte escolhido apenas no treino do dia. Holdouts distintos e sem usar os resultados de teste na seleção.
+- L13: ## Resultados consolidados
+- L32: ## Conclusão e limites
+- L35: - A amostra de três meses consecutivos não garante variação macroeconômica independente. Ainda faltam microestrutura de ordens, custos variáveis, latência e teste Testnet específico e autorizado.
 
 ## [docs/history/MVP-1.3.7.md](../docs/history/MVP-1.3.7.md)
 
@@ -4481,15 +4567,11 @@ Documentos: 439; registros extraidos: 4714.
 - L27: ## Evidência
 - L29: - Testes do simulador com custo de 1x/2x, rejeição de fatores inválidos, recusa de três meses incompletos/não consecutivos e flags de segurança.
 
-## [docs/history/MVP-1.3.7-VERIFICATION.md](../docs/history/MVP-1.3.7-VERIFICATION.md)
+## [docs/history/MVP-1.3.8-VERIFICATION.md](../docs/history/MVP-1.3.8-VERIFICATION.md)
 
-- L1: # RAC MVP 1.3.7 — Validação de três meses e estresse de custos
-- L5: ## Amostra
-- L7: - Três meses UTC completos consecutivos: **agosto (31 dias), setembro (30 dias) e outubro de 2026 (31 dias)**. São 92 dias por ativo, **1.104 janelas diárias de teste** para 12 agentes e **1.589.760 candles históricos** em total (92×1.440×12).
-- L8: - Cada dia: 720 candles para seleção e 720 candles seguintes para teste de operações completas com 100 USDT fictícios reiniciados por janela. 1/5/15/30 minutos; horizonte escolhido apenas no treino do dia. Holdouts distintos e sem usar os resultados de teste na seleção.
-- L13: ## Resultados consolidados
-- L32: ## Conclusão e limites
-- L35: - A amostra de três meses consecutivos não garante variação macroeconômica independente. Ainda faltam microestrutura de ordens, custos variáveis, latência e teste Testnet específico e autorizado.
+- L1: # RAC MVP 1.3.8 — Evidência de filtros conservadores e NO_TRADE
+- L5: - Cada dia: primeiras 720 velas 1m **treino**, 720 velas 1m posteriores **teste**. A escolha de um dentre quatro gates (`BASELINE`, `TREND_STRENGTH`, `ATR_COST`, `TREND_AND_ATR`) com horizontes de 15/30m é feita **somente no treino**. Se não houver pelo menos três operações de treino encerradas com lucro líquido simulado estritamente positivo, `NO_TRADE` é escolhido (retorno e drawdown 0%). O teste pode ainda gerar perdas.
+- L27: ## Conclusão
 
 ## [docs/history/MVP-1.3.8.md](../docs/history/MVP-1.3.8.md)
 
@@ -4497,22 +4579,6 @@ Documentos: 439; registros extraidos: 4714.
 - L5: ## Entregue
 - L15: ## Restrições e interpretação
 - L19: - O conjunto de candidatos é menor que a busca irrestrita, porém comparar oito opções em cada treino aumenta o risco de sobreajuste; os testes posteriores são indispensáveis. Ainda faltam taxas por volume, slippage variável, liquidez e validação multirregime.
-
-## [docs/history/MVP-1.3.8-VERIFICATION.md](../docs/history/MVP-1.3.8-VERIFICATION.md)
-
-- L1: # RAC MVP 1.3.8 — Evidência de filtros conservadores e NO_TRADE
-- L5: - Cada dia: primeiras 720 velas 1m **treino**, 720 velas 1m posteriores **teste**. A escolha de um dentre quatro gates (`BASELINE`, `TREND_STRENGTH`, `ATR_COST`, `TREND_AND_ATR`) com horizontes de 15/30m é feita **somente no treino**. Se não houver pelo menos três operações de treino encerradas com lucro líquido simulado estritamente positivo, `NO_TRADE` é escolhido (retorno e drawdown 0%). O teste pode ainda gerar perdas.
-- L27: ## Conclusão
-
-## [docs/history/MVP-1.3.9.md](../docs/history/MVP-1.3.9.md)
-
-- L1: # RAC MVP 1.3.9 — Consolidação auditável de filtros NO_TRADE em três meses
-- L5: ## O que foi implementado
-- L8: - Lê unicamente os relatórios SHADOW `entry-quality-no-trade.json` previamente gerados em três meses UTC consecutivos concluídos, sem acesso à API do RAC, SQL, chaves de Binance, PAPER ou executores de ordens.
-- L14: ## Segurança e limites
-- L19: - Ainda dependemos de uma estratégia com rentabilidade positiva genuína em dados fora da amostra, auditoria de custos variáveis e testes de segurança por separado antes de discutir ativação operacional.
-- L21: ## Validação
-- L23: - Foram acrescentados 3 testes automatizados para consistência dos meses, modo de recusa de relatórios incompletos, resultados NO_TRADE iguais a zero e ausência permanente de promoção.
 
 ## [docs/history/MVP-1.3.9-VERIFICATION.md](../docs/history/MVP-1.3.9-VERIFICATION.md)
 
@@ -4525,11 +4591,15 @@ Documentos: 439; registros extraidos: 4714.
 - L22: - **157/157 testes automatizados aprovados**. Estudo offline; nenhuma execução de PAPER/SQL ou envio de ordens Binance.
 - L23: - Esta análise depende de custos estimados, candidatos de entrada predefinidos e capital fictício reiniciado diariamente; não é garantia de lucro nem substituto de homologação e gestão de risco.
 
-## [docs/history/MVP-1.4.0.md](../docs/history/MVP-1.4.0.md)
+## [docs/history/MVP-1.3.9.md](../docs/history/MVP-1.3.9.md)
 
-- L1: # RAC MVP 1.4.0 — Sensibilidade de filtros de entrada a custos duplicados
-- L3: ## Escopo
-- L11: ## Segurança
+- L1: # RAC MVP 1.3.9 — Consolidação auditável de filtros NO_TRADE em três meses
+- L5: ## O que foi implementado
+- L8: - Lê unicamente os relatórios SHADOW `entry-quality-no-trade.json` previamente gerados em três meses UTC consecutivos concluídos, sem acesso à API do RAC, SQL, chaves de Binance, PAPER ou executores de ordens.
+- L14: ## Segurança e limites
+- L19: - Ainda dependemos de uma estratégia com rentabilidade positiva genuína em dados fora da amostra, auditoria de custos variáveis e testes de segurança por separado antes de discutir ativação operacional.
+- L21: ## Validação
+- L23: - Foram acrescentados 3 testes automatizados para consistência dos meses, modo de recusa de relatórios incompletos, resultados NO_TRADE iguais a zero e ausência permanente de promoção.
 
 ## [docs/history/MVP-1.4.0-VERIFICATION.md](../docs/history/MVP-1.4.0-VERIFICATION.md)
 
@@ -4539,14 +4609,11 @@ Documentos: 439; registros extraidos: 4714.
 - L22: - O estudo 2x seleciona os gates independentemente sob custos dobrados: portanto a diferença entre 1x e 2x não é uma comparação das mesmas operações. A seleção pode favorecer NO_TRADE em vez de aceitar mais custos.
 - L24: ## Segurança
 
-## [docs/history/MVP-1.4.1.md](../docs/history/MVP-1.4.1.md)
+## [docs/history/MVP-1.4.0.md](../docs/history/MVP-1.4.0.md)
 
-- L1: # RAC MVP 1.4.1 — Auditoria do simulador SHADOW de trades completos
-- L5: ## Correções aplicadas
-- L13: ## Testes
-- L15: - Testes de reconciliação: orçamento da compra = taxa + custo do ativo; caixa da venda = valor bruto ajustado - taxa, reconciliação de ida e volta em cotação invariável, custos 2× mais caros que 1×, pior preço em abertura com gap, rejeição de preço/volume/horário impossíveis, e bloqueio de dados inválidos mesmo em NO_TRADE.
-- L18: ## Limitações ainda abertas
-- L22: - Esses testes **não demonstram retorno líquido positivo** e não autorizam promoção automática ao PAPER, Testnet ou operações reais.
+- L1: # RAC MVP 1.4.0 — Sensibilidade de filtros de entrada a custos duplicados
+- L3: ## Escopo
+- L11: ## Segurança
 
 ## [docs/history/MVP-1.4.1-VERIFICATION.md](../docs/history/MVP-1.4.1-VERIFICATION.md)
 
@@ -4557,12 +4624,14 @@ Documentos: 439; registros extraidos: 4714.
 - L15: - **162/162 testes automatizados aprovados**, incluindo os novos testes de custos, caixa, stops e candles inválidos. Build Release da solução.
 - L20: ## Avaliação
 
-## [docs/history/MVP-1.4.2.md](../docs/history/MVP-1.4.2.md)
+## [docs/history/MVP-1.4.1.md](../docs/history/MVP-1.4.1.md)
 
-- L1: # RAC MVP 1.4.2 — Auditoria hipotética de custos variáveis e capacidade
-- L5: ## Implementação
-- L14: ## Limitações
-- L18: ## Segurança
+- L1: # RAC MVP 1.4.1 — Auditoria do simulador SHADOW de trades completos
+- L5: ## Correções aplicadas
+- L13: ## Testes
+- L15: - Testes de reconciliação: orçamento da compra = taxa + custo do ativo; caixa da venda = valor bruto ajustado - taxa, reconciliação de ida e volta em cotação invariável, custos 2× mais caros que 1×, pior preço em abertura com gap, rejeição de preço/volume/horário impossíveis, e bloqueio de dados inválidos mesmo em NO_TRADE.
+- L18: ## Limitações ainda abertas
+- L22: - Esses testes **não demonstram retorno líquido positivo** e não autorizam promoção automática ao PAPER, Testnet ou operações reais.
 
 ## [docs/history/MVP-1.4.2-VERIFICATION.md](../docs/history/MVP-1.4.2-VERIFICATION.md)
 
@@ -4572,12 +4641,12 @@ Documentos: 439; registros extraidos: 4714.
 - L15: - **166/166 testes .NET em Release aprovados**, incluindo cenários de zero volume, preenchimento parcial, conservação de valores solicitado/preenchido/não preenchido, maiores custos sob estresse, maior penalidade em candle volátil, parâmetros inválidos e flags de segurança.
 - L18: ## Interpretação
 
-## [docs/history/MVP-1.4.3.md](../docs/history/MVP-1.4.3.md)
+## [docs/history/MVP-1.4.2.md](../docs/history/MVP-1.4.2.md)
 
-- L1: # RAC MVP 1.4.3 — Backtest SHADOW com restrição hipotética de liquidez
+- L1: # RAC MVP 1.4.2 — Auditoria hipotética de custos variáveis e capacidade
 - L5: ## Implementação
-- L11: - Novo modo opt-in `liquidityStressResearch=true` na pesquisa mensal com treino diário de 720 minutos e teste seguinte de 720 minutos, mantendo regras de NO_TRADE e apenas promoção à revisão científica se cumpridos os critérios estabelecidos. O padrão anterior é preservado.
-- L15: ## Limitações e segurança
+- L14: ## Limitações
+- L18: ## Segurança
 
 ## [docs/history/MVP-1.4.3-VERIFICATION.md](../docs/history/MVP-1.4.3-VERIFICATION.md)
 
@@ -4588,13 +4657,12 @@ Documentos: 439; registros extraidos: 4714.
 - L13: ## Ressalvas
 - L17: - Quando o resultado é 0% porque NO_TRADE foi escolhido, isso representa ausência de negociação, **não lucro**. Nenhuma estratégia é aprovada para operações reais.
 
-## [docs/history/MVP-1.4.4.md](../docs/history/MVP-1.4.4.md)
+## [docs/history/MVP-1.4.3.md](../docs/history/MVP-1.4.3.md)
 
-- L1: # RAC MVP 1.4.4 — Auditoria SHADOW de capacidade de saída parcial
+- L1: # RAC MVP 1.4.3 — Backtest SHADOW com restrição hipotética de liquidez
 - L5: ## Implementação
-- L11: - Se ainda houver quantidade residual ao término do horizonte, o status é `UNRESOLVED_EXIT`. A conclusão integral é `FULLY_SIMULATED_EXIT`, que significa apenas que **o modelo** encontrou capacidade suficiente.
-- L14: ## Limites e próximos passos
-- L18: - Um cenário `FULLY_SIMULATED_EXIT` não comprova liquidação verdadeira; `UNRESOLVED_EXIT` significa incapacidade dentro das regras hipotéticas deste teste, não uma afirmação de que a Binance teria recusado a venda.
+- L11: - Novo modo opt-in `liquidityStressResearch=true` na pesquisa mensal com treino diário de 720 minutos e teste seguinte de 720 minutos, mantendo regras de NO_TRADE e apenas promoção à revisão científica se cumpridos os critérios estabelecidos. O padrão anterior é preservado.
+- L15: ## Limitações e segurança
 
 ## [docs/history/MVP-1.4.4-VERIFICATION.md](../docs/history/MVP-1.4.4-VERIFICATION.md)
 
@@ -4606,11 +4674,13 @@ Documentos: 439; registros extraidos: 4714.
 - L17: - A ferramenta existe apenas no modo de pesquisa offline e não envia ordens, não opera no PAPER, não altera SQL ou os limites de risco. O relatório descreve **capacidade simulada**: não foi feita homologação de ordem na Binance.
 - L19: ## Conclusão
 
-## [docs/history/MVP-1.4.5.md](../docs/history/MVP-1.4.5.md)
+## [docs/history/MVP-1.4.4.md](../docs/history/MVP-1.4.4.md)
 
-- L1: # RAC MVP 1.4.5 — Gate SHADOW de capacidade de saída nos holdouts
+- L1: # RAC MVP 1.4.4 — Auditoria SHADOW de capacidade de saída parcial
 - L5: ## Implementação
-- L14: ## Limitações
+- L11: - Se ainda houver quantidade residual ao término do horizonte, o status é `UNRESOLVED_EXIT`. A conclusão integral é `FULLY_SIMULATED_EXIT`, que significa apenas que **o modelo** encontrou capacidade suficiente.
+- L14: ## Limites e próximos passos
+- L18: - Um cenário `FULLY_SIMULATED_EXIT` não comprova liquidação verdadeira; `UNRESOLVED_EXIT` significa incapacidade dentro das regras hipotéticas deste teste, não uma afirmação de que a Binance teria recusado a venda.
 
 ## [docs/history/MVP-1.4.5-VERIFICATION.md](../docs/history/MVP-1.4.5-VERIFICATION.md)
 
@@ -4622,11 +4692,11 @@ Documentos: 439; registros extraidos: 4714.
 - L17: - **178/178 testes automatizados .NET 10 em Release**, incluindo recusa de inventário sem volume, saída coberta sem autorização de ordens, falta de futuro observável, contagens de saída divergentes e preservação do comportamento anterior com auditoria desligada.
 - L21: ## Limitações
 
-## [docs/history/MVP-1.4.6.md](../docs/history/MVP-1.4.6.md)
+## [docs/history/MVP-1.4.5.md](../docs/history/MVP-1.4.5.md)
 
-- L1: # RAC MVP 1.4.6 — Painel auditável de pesquisa SHADOW dos 12 agentes
+- L1: # RAC MVP 1.4.5 — Gate SHADOW de capacidade de saída nos holdouts
 - L5: ## Implementação
-- L15: ## Segurança
+- L14: ## Limitações
 
 ## [docs/history/MVP-1.4.6-VERIFICATION.md](../docs/history/MVP-1.4.6-VERIFICATION.md)
 
@@ -4641,11 +4711,11 @@ Documentos: 439; registros extraidos: 4714.
 - L27: - **181/181 testes automatizados aprovados** (`dotnet test RAC.slnx -c Release`).
 - L32: - Consulta **sem autenticação** a `/api/research/shadow-dashboard`: **HTTP 401**, comprovando proteção de acesso. Não foram usadas nem expostas credenciais de login durante o teste.
 
-## [docs/history/MVP-1.4.7.md](../docs/history/MVP-1.4.7.md)
+## [docs/history/MVP-1.4.6.md](../docs/history/MVP-1.4.6.md)
 
-- L1: # RAC MVP 1.4.7 — Gráficos comparativos de risco SHADOW
-- L5: ## Implementado
-- L14: ## Segurança e limites
+- L1: # RAC MVP 1.4.6 — Painel auditável de pesquisa SHADOW dos 12 agentes
+- L5: ## Implementação
+- L15: ## Segurança
 
 ## [docs/history/MVP-1.4.7-VERIFICATION.md](../docs/history/MVP-1.4.7-VERIFICATION.md)
 
@@ -4656,13 +4726,11 @@ Documentos: 439; registros extraidos: 4714.
 - L14: ## Evidência exibida
 - L18: ## Limitação
 
-## [docs/history/MVP-1.4.8.md](../docs/history/MVP-1.4.8.md)
+## [docs/history/MVP-1.4.7.md](../docs/history/MVP-1.4.7.md)
 
-- L1: # RAC MVP 1.4.8 — Histórico SHADOW de agosto a outubro de 2026
-- L5: ## Escopo
-- L8: - Execução manual do modo de pesquisa offline `--exit-constrained-backtest 2026-08` e `--exit-constrained-backtest 2026-09`, utilizando o mesmo modelo SHADOW de outubro, treino diário de 720 candles e teste cronologicamente posterior de 720 candles. Cada mês seleciona parâmetros apenas em treinamento; os resultados dos meses posteriores não são usados para escolher o gate de um mês anterior.
-- L14: ## Reproduzir a pesquisa
-- L26: ## Limitações
+- L1: # RAC MVP 1.4.7 — Gráficos comparativos de risco SHADOW
+- L5: ## Implementado
+- L14: ## Segurança e limites
 
 ## [docs/history/MVP-1.4.8-VERIFICATION.md](../docs/history/MVP-1.4.8-VERIFICATION.md)
 
@@ -4674,16 +4742,13 @@ Documentos: 439; registros extraidos: 4714.
 - L25: ## Implantação concluída no computador 080001325ADPLAN
 - L27: - **184/184 testes .NET Release aprovados**; `node --check` sem erros.
 
-## [docs/history/MVP-1.4.9.md](../docs/history/MVP-1.4.9.md)
+## [docs/history/MVP-1.4.8.md](../docs/history/MVP-1.4.8.md)
 
-- L1: # RAC MVP 1.4.9 — Diagnóstico de consistência e risco de overfitting
-- L5: ## Objetivo
-- L9: ## Implementação
-- L13: - Calcula um **teste exato unilateral de sinais** nas médias mensais **não nulas**, sob uma hipótese idealizada de sinais positivos e negativos equiprováveis e independentes. Empates são descartados somente para o cálculo do p-valor; não são tratados como ganhos. Ajusta o p-valor por Bonferroni para as **12 comparações** (`min(1, 12 * p)`, alfa nominal de 5%).
-- L14: - Exige, como **filtro exploratório mínimo**, pelo menos **seis meses com média não nula** para sequer sinalizar uma candidatura à revisão. Com apenas três meses no acervo, **nenhum agente pode superar esse filtro**, independentemente do p-valor. Mesmo em meses adicionais, o p-valor não substitui validação de independência, negociação, custos reais, modelo econômico ou avaliação fora da amostra.
-- L17: - Nova seção web **MVP 1.4.9 — Consistência estatística e risco de overfitting**: quatro indicadores, tabela dos 12 agentes com meses positivos/negativos/neutros, saídas sem cobertura, valores do teste de sinais e diagnóstico; botão manual de recarregar.
-- L20: ## Limitações metodológicas
-- L26: ## Segurança
+- L1: # RAC MVP 1.4.8 — Histórico SHADOW de agosto a outubro de 2026
+- L5: ## Escopo
+- L8: - Execução manual do modo de pesquisa offline `--exit-constrained-backtest 2026-08` e `--exit-constrained-backtest 2026-09`, utilizando o mesmo modelo SHADOW de outubro, treino diário de 720 candles e teste cronologicamente posterior de 720 candles. Cada mês seleciona parâmetros apenas em treinamento; os resultados dos meses posteriores não são usados para escolher o gate de um mês anterior.
+- L14: ## Reproduzir a pesquisa
+- L26: ## Limitações
 
 ## [docs/history/MVP-1.4.9-VERIFICATION.md](../docs/history/MVP-1.4.9-VERIFICATION.md)
 
@@ -4696,15 +4761,16 @@ Documentos: 439; registros extraidos: 4714.
 - L23: ## Implantação final em 23/11/2026
 - L25: - **194/194 testes automatizados aprovados**, zero falhas; `node --check` aprovado.
 
-## [docs/history/MVP-1.5.0.md](../docs/history/MVP-1.5.0.md)
+## [docs/history/MVP-1.4.9.md](../docs/history/MVP-1.4.9.md)
 
-- L1: # RAC MVP 1.5.0 — Validação SHADOW longitudinal de seis meses
-- L5: ## Execução e arquitetura
-- L7: - Importados e validados por SHA-256 os 12 arquivos públicos Binance Spot 1m dos meses de maio, junho e julho de 2026. Já existiam agosto, setembro e outubro. Cada mês foi submetido ao mesmo CLI `--exit-constrained-backtest YYYY-MM`, que valida novamente o acervo e aplica treino cronológico diário de 720 minutos seguido de teste fora da amostra de 720 minutos; seleção de entrada, horizonte e filtros só usa o treino diário de cada respectivo mês.
-- L8: - Novo `RacShadowSixMonthValidation.Load`: **exige seis relatórios completos** de maio a outubro de 2026 no modo `EXIT_CAPACITY_GATED_SHADOW_ONLY`, valida os 12 símbolos, quantidades, flags e reconcilia trades e saídas. Mês ausente interrompe a análise; não é preenchido por zeros. Não cruza treinamento entre meses e não atualiza os gates com conhecimento posterior a cada teste.
-- L9: - Novo diagnóstico por símbolo: meses positivos, negativos e neutros; meses com trades; número de trades e saídas incompletas; pior retorno médio mensal; teste exato unilateral de sinais de meses não nulos e correção Bonferroni para 12 agentes. **Mesmo seis meses cronológicos não constituem seis resultados independentes**. Recusa agentes sem trades, com saídas não resolvidas, meses negativos, meses insuficientes ou correção estatística não significativa.
-- L15: ## Limitações explícitas
-- L19: - O teste de sinais e a correção para 12 agentes são apenas diagnósticos exploratórios; o universo de experimentos e suas dependências pode ser maior. Não deve ser interpretado como teste inferencial definitivo.
+- L1: # RAC MVP 1.4.9 — Diagnóstico de consistência e risco de overfitting
+- L5: ## Objetivo
+- L9: ## Implementação
+- L13: - Calcula um **teste exato unilateral de sinais** nas médias mensais **não nulas**, sob uma hipótese idealizada de sinais positivos e negativos equiprováveis e independentes. Empates são descartados somente para o cálculo do p-valor; não são tratados como ganhos. Ajusta o p-valor por Bonferroni para as **12 comparações** (`min(1, 12 * p)`, alfa nominal de 5%).
+- L14: - Exige, como **filtro exploratório mínimo**, pelo menos **seis meses com média não nula** para sequer sinalizar uma candidatura à revisão. Com apenas três meses no acervo, **nenhum agente pode superar esse filtro**, independentemente do p-valor. Mesmo em meses adicionais, o p-valor não substitui validação de independência, negociação, custos reais, modelo econômico ou avaliação fora da amostra.
+- L17: - Nova seção web **MVP 1.4.9 — Consistência estatística e risco de overfitting**: quatro indicadores, tabela dos 12 agentes com meses positivos/negativos/neutros, saídas sem cobertura, valores do teste de sinais e diagnóstico; botão manual de recarregar.
+- L20: ## Limitações metodológicas
+- L26: ## Segurança
 
 ## [docs/history/MVP-1.5.0-VERIFICATION.md](../docs/history/MVP-1.5.0-VERIFICATION.md)
 
@@ -4715,6 +4781,27 @@ Documentos: 439; registros extraidos: 4714.
 - L28: ## Limitações
 - L32: ## Implantação final — 23/11/2026
 - L34: - **197/197 testes automatizados .NET Release aprovados**; `node --check` também passou.
+
+## [docs/history/MVP-1.5.0.md](../docs/history/MVP-1.5.0.md)
+
+- L1: # RAC MVP 1.5.0 — Validação SHADOW longitudinal de seis meses
+- L5: ## Execução e arquitetura
+- L7: - Importados e validados por SHA-256 os 12 arquivos públicos Binance Spot 1m dos meses de maio, junho e julho de 2026. Já existiam agosto, setembro e outubro. Cada mês foi submetido ao mesmo CLI `--exit-constrained-backtest YYYY-MM`, que valida novamente o acervo e aplica treino cronológico diário de 720 minutos seguido de teste fora da amostra de 720 minutos; seleção de entrada, horizonte e filtros só usa o treino diário de cada respectivo mês.
+- L8: - Novo `RacShadowSixMonthValidation.Load`: **exige seis relatórios completos** de maio a outubro de 2026 no modo `EXIT_CAPACITY_GATED_SHADOW_ONLY`, valida os 12 símbolos, quantidades, flags e reconcilia trades e saídas. Mês ausente interrompe a análise; não é preenchido por zeros. Não cruza treinamento entre meses e não atualiza os gates com conhecimento posterior a cada teste.
+- L9: - Novo diagnóstico por símbolo: meses positivos, negativos e neutros; meses com trades; número de trades e saídas incompletas; pior retorno médio mensal; teste exato unilateral de sinais de meses não nulos e correção Bonferroni para 12 agentes. **Mesmo seis meses cronológicos não constituem seis resultados independentes**. Recusa agentes sem trades, com saídas não resolvidas, meses negativos, meses insuficientes ou correção estatística não significativa.
+- L15: ## Limitações explícitas
+- L19: - O teste de sinais e a correção para 12 agentes são apenas diagnósticos exploratórios; o universo de experimentos e suas dependências pode ser maior. Não deve ser interpretado como teste inferencial definitivo.
+
+## [docs/history/MVP-1.5.1-VERIFICATION.md](../docs/history/MVP-1.5.1-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.1 — Validação de decisões congeladas
+- L5: ## Evidências de pesquisa
+- L12: ## Qualidade e segurança
+- L14: - Testes cobrem seleção majoritária, empate conservador em NO_TRADE, recusa de enum e horizonte inválidos, entrada vazia e ausência de relatórios sem converter falta de evidência em retorno zero.
+- L15: - `dotnet test RAC.slnx -c Release --nologo --verbosity quiet`: **201/201 testes aprovados**, zero falhas. `node --check` da interface aprovado.
+- L18: ## Interpretação
+- L22: ## Implantação final — 23/11/2026
+- L24: - **201/201 testes automatizados .NET Release aprovados**, zero falhas; `node --check` aprovado.
 
 ## [docs/history/MVP-1.5.1.md](../docs/history/MVP-1.5.1.md)
 
@@ -4732,6 +4819,14 @@ Documentos: 439; registros extraidos: 4714.
 - L17: - Testes .NET Release: 240/240 aprovados, zero falhas.
 - L24: ## Limitações
 
+## [docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.11 — implantação local verificada
+- L5: ## Backup e preservação
+- L8: - `BACKUP DATABASE WITH CHECKSUM` e `RESTORE VERIFYONLY WITH CHECKSUM`: aprovados.
+- L12: ## Publicação e testes
+- L21: ## Estado final
+
 ## [docs/history/MVP-1.5.11.md](../docs/history/MVP-1.5.11.md)
 
 - L1: # RAC MVP 1.5.11 — API e dashboard para propostas de risco
@@ -4741,13 +4836,14 @@ Documentos: 439; registros extraidos: 4714.
 - L20: - Build completo Release: zero erros e avisos; verificação JavaScript `node --check` aprovada.
 - L25: ## Segurança e limitações
 
-## [docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.11-DEPLOY-VERIFICATION.md)
+## [docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md)
 
-- L1: # RAC MVP 1.5.11 — implantação local verificada
-- L5: ## Backup e preservação
-- L8: - `BACKUP DATABASE WITH CHECKSUM` e `RESTORE VERIFYONLY WITH CHECKSUM`: aprovados.
-- L12: ## Publicação e testes
-- L21: ## Estado final
+- L1: # RAC MVP 1.5.12 — verificação de implantação controlada
+- L5: ## Backup e proteção de dados
+- L14: ## Ativação
+- L18: - A segunda tentativa, com bind IPv4 explícito `http://127.0.0.1:5080` e `http://127.0.0.1:5081`, foi bem-sucedida: API PID 25168, Web PID 15640 durante os testes.
+- L26: ## Resultado final
+- L31: - Mudança local em `src/RAC.Web/wwwroot/styles.css` e arquivos `docs/superpowers/` de outras tarefas foram preservados sem commit.
 
 ## [docs/history/MVP-1.5.12.md](../docs/history/MVP-1.5.12.md)
 
@@ -4765,15 +4861,6 @@ Documentos: 439; registros extraidos: 4714.
 - L27: - A integridade por SHA-256 não é assinatura digital contra administradores do banco com permissão de edição: exige trilha de auditoria externa/append-only para garantia independente.
 - L28: - Indisponibilidade transitória específica de banco e limites de concorrência mais amplos exigem testes de carga adicionais; não configurar retry cego de transações que possam duplicar revisão.
 - L29: - O mecanismo continua **documental**, nenhuma estratégia foi aprovada para execução e `ProductionRiskGate.RealTradingImplementedAndAuthorized` permanece falso.
-
-## [docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.12-DEPLOY-VERIFICATION.md)
-
-- L1: # RAC MVP 1.5.12 — verificação de implantação controlada
-- L5: ## Backup e proteção de dados
-- L14: ## Ativação
-- L18: - A segunda tentativa, com bind IPv4 explícito `http://127.0.0.1:5080` e `http://127.0.0.1:5081`, foi bem-sucedida: API PID 25168, Web PID 15640 durante os testes.
-- L26: ## Resultado final
-- L31: - Mudança local em `src/RAC.Web/wwwroot/styles.css` e arquivos `docs/superpowers/` de outras tarefas foram preservados sem commit.
 
 ## [docs/history/MVP-1.5.13.md](../docs/history/MVP-1.5.13.md)
 
@@ -4847,6 +4934,16 @@ Documentos: 439; registros extraidos: 4714.
 - L38: 3. Validar execução da tarefa no Agendador e renovar a configuração após 365 dias. Para operação sem usuário conectado, planejar serviço dedicado com identidade e acesso ao SQL apropriados, após homologação.
 - L39: 4. Homologar login, navegação visual do mapa e acesso autenticado ao painel de segurança no navegador real.
 
+## [docs/history/MVP-1.5.17-map-motion.md](../docs/history/MVP-1.5.17-map-motion.md)
+
+- L1: # RAC — Mapa de agentes com movimentos e diálogos visuais (MVP 1.5.17)
+- L3: ## Objetivo
+- L7: ## Funcionalidades visuais
+- L16: ## Limitações técnicas
+- L23: ## Validação e proteção
+- L25: - Testes JavaScript unitários de roteamento dos 12 agentes, destino por estado PAPER, solicitações de liderança e integridade dos três arquivos WebP.
+- L26: - Verificação `node --check` nos módulos de frontend, testes .NET existentes e build Release sem modificar serviços.
+
 ## [docs/history/MVP-1.5.17.md](../docs/history/MVP-1.5.17.md)
 
 - L1: # RAC MVP 1.5.17 — Homologação do dossiê de revisão de risco PAPER
@@ -4866,16 +4963,6 @@ Documentos: 439; registros extraidos: 4714.
 - L39: 3. Somente com **autorização humana explícita e separada**, projetar e homologar eventual workflow de liberação com justificativa, auditoria e controles de acesso. **Este MVP não libera a trava.**
 - L40: 4. Teste de navegação com usuário autenticado no navegador operacional continua pendente; o fluxo de autenticação foi homologado por HTTP em banco descartável.
 
-## [docs/history/MVP-1.5.17-map-motion.md](../docs/history/MVP-1.5.17-map-motion.md)
-
-- L1: # RAC — Mapa de agentes com movimentos e diálogos visuais (MVP 1.5.17)
-- L3: ## Objetivo
-- L7: ## Funcionalidades visuais
-- L16: ## Limitações técnicas
-- L23: ## Validação e proteção
-- L25: - Testes JavaScript unitários de roteamento dos 12 agentes, destino por estado PAPER, solicitações de liderança e integridade dos três arquivos WebP.
-- L26: - Verificação `node --check` nos módulos de frontend, testes .NET existentes e build Release sem modificar serviços.
-
 ## [docs/history/MVP-1.5.18-AGENT-MOTION.md](../docs/history/MVP-1.5.18-AGENT-MOTION.md)
 
 - L1: # RAC — Mapa de agentes com movimentos e diálogos visuais (MVP 1.5.18)
@@ -4885,17 +4972,6 @@ Documentos: 439; registros extraidos: 4714.
 - L23: ## Validação e proteção
 - L25: - Testes JavaScript unitários de roteamento dos 12 agentes, destino por estado PAPER, solicitações de liderança e integridade dos três arquivos WebP.
 - L26: - Verificação `node --check` nos módulos de frontend, testes .NET existentes e build Release sem modificar serviços.
-
-## [docs/history/MVP-1.5.1-VERIFICATION.md](../docs/history/MVP-1.5.1-VERIFICATION.md)
-
-- L1: # RAC MVP 1.5.1 — Validação de decisões congeladas
-- L5: ## Evidências de pesquisa
-- L12: ## Qualidade e segurança
-- L14: - Testes cobrem seleção majoritária, empate conservador em NO_TRADE, recusa de enum e horizonte inválidos, entrada vazia e ausência de relatórios sem converter falta de evidência em retorno zero.
-- L15: - `dotnet test RAC.slnx -c Release --nologo --verbosity quiet`: **201/201 testes aprovados**, zero falhas. `node --check` da interface aprovado.
-- L18: ## Interpretação
-- L22: ## Implantação final — 23/11/2026
-- L24: - **201/201 testes automatizados .NET Release aprovados**, zero falhas; `node --check` aprovado.
 
 ## [docs/history/MVP-1.5.2.md](../docs/history/MVP-1.5.2.md)
 
@@ -4953,6 +5029,15 @@ Documentos: 439; registros extraidos: 4714.
 - L18: - Testes sintéticos cobrem mês de perda sob estratégia ativa, sensibilidade de custos e rejeição por evidência incompleta.
 - L20: ## Limites e segurança
 
+## [docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md)
+
+- L1: # RAC MVP 1.5.8 — implantação local validada
+- L5: ## Preservação
+- L8: - `BACKUP DATABASE ... WITH CHECKSUM` e `RESTORE VERIFYONLY ... WITH CHECKSUM` concluídos com sucesso.
+- L12: ## Implantação
+- L20: ## Estado final
+- L27: ## Observação
+
 ## [docs/history/MVP-1.5.8.md](../docs/history/MVP-1.5.8.md)
 
 - L1: # RAC MVP 1.5.8 — Painel de robustez SHADOW
@@ -4962,15 +5047,6 @@ Documentos: 439; registros extraidos: 4714.
 - L18: - `node --check src/RAC.Web/wwwroot/app.js`: aprovado.
 - L19: - Publicações Release independentes geradas em `%LOCALAPPDATA%\RAC\staging\mvp-1.5.8\api` e `...\web`; arquivos verificados.
 - L21: ## Implantação e limitações
-
-## [docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md](../docs/history/MVP-1.5.8-DEPLOY-VERIFICATION.md)
-
-- L1: # RAC MVP 1.5.8 — implantação local validada
-- L5: ## Preservação
-- L8: - `BACKUP DATABASE ... WITH CHECKSUM` e `RESTORE VERIFYONLY ... WITH CHECKSUM` concluídos com sucesso.
-- L12: ## Implantação
-- L20: ## Estado final
-- L27: ## Observação
 
 ## [docs/history/MVP-1.5.9.md](../docs/history/MVP-1.5.9.md)
 
@@ -5041,13 +5117,13 @@ Documentos: 439; registros extraidos: 4714.
 
 - L1: # MVP 1.6.1 - Avaliacao de rentabilidade
 
-## [docs/MVP-1.6.2.10-PROTOCOLO.md](../docs/MVP-1.6.2.10-PROTOCOLO.md)
-
-- L1: # MVP 1.6.2.10 - Protocolo prospectivo de pesquisa
-
 ## [docs/MVP-1.6.2-PESQUISA.md](../docs/MVP-1.6.2-PESQUISA.md)
 
 - L1: # MVP 1.6.2 - Pesquisa ampliada
+
+## [docs/MVP-1.6.2.10-PROTOCOLO.md](../docs/MVP-1.6.2.10-PROTOCOLO.md)
+
+- L1: # MVP 1.6.2.10 - Protocolo prospectivo de pesquisa
 
 ## [docs/MVP-1.6.3.14.2.2-REBECA.md](../docs/MVP-1.6.3.14.2.2-REBECA.md)
 

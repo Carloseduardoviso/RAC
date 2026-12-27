@@ -109,9 +109,22 @@ function Start-Candidate([string]$Service,[string]$OldId){
    $o=((Read-Docker ($a+@('config','--format','json')))|ConvertFrom-Json -AsHashtable).services[$s]
    $c=((Read-Docker ($b+@('config','--format','json')))|ConvertFrom-Json -AsHashtable).services[$s]
    if([string]$c.image -cne ('rac-candidate-'+$s+':20261226-9792436') -or (Read-Docker @('image','inspect','--format','{{.Id}}',[string]$c.image)).Trim() -cne $script:candidateImages[$s]){throw 'Candidate image drift.'}
+   $candidateJson=ConvertTo-Json $c -Depth 100 -Compress
    $c.image=$o.image;if((ConvertTo-Json $c -Depth 100 -Compress) -cne (ConvertTo-Json $o -Depth 100 -Compress)){throw 'Candidate config not image-only.'}
    $hash=(Read-Docker ($b+@('config','--hash',$s))).Trim();if($hash -cnotmatch ('^'+$s+' ([a-f0-9]{64})$')){throw 'Candidate config hash refused.'}
-   [pscustomobject]@{Args=$b;Hash=$Matches[1];Image=$script:candidateImages[$s];Matrix=$script:matrix;Metrics=$script:metrics}
+   $candidateHash=$Matches[1]
+   if($s -ceq 'web'){
+    # Compose validates project-level external volumes even with --no-deps.
+    # Existing protected DP overlay remaps obsolete API volume; the Web
+    # service configuration and hash must remain byte-identical.
+    Assert-FilePin $script:files[5][0] $script:files[5][1]
+    $overlayArgs=$a+@('-f',$script:files[5][0],'-f',$script:overlays.web[0])
+    $overlayConfig=(Read-Docker ($overlayArgs+@('config','--format','json')))|ConvertFrom-Json -AsHashtable
+    $volume=$overlayConfig.volumes['rac-api-dpkeys']
+    if((ConvertTo-Json $overlayConfig.services.web -Depth 100 -Compress) -cne $candidateJson -or (Read-Docker ($overlayArgs+@('config','--hash','web'))).Trim() -cne $hash -or !$volume.external -or $volume.name -cne 'rac-isolated_api-dpkeys-encrypted-37640362ecf8' -or (Read-Docker @('volume','inspect','--format','{{.Name}}',$volume.name)).Trim() -cne $volume.name){throw 'Protected DP overlay changed Web or volume identity.'}
+    $b=$overlayArgs
+   }
+   [pscustomobject]@{Args=$b;Hash=$candidateHash;Image=$script:candidateImages[$s];Matrix=$script:matrix;Metrics=$script:metrics}
   }finally{$env:RAC_GABRIEL_MATRIX_PATH=$om;$env:RAC_METRICS_DIR=$ot}
  } $Service $OldId
  $om=$env:RAC_GABRIEL_MATRIX_PATH;$ot=$env:RAC_METRICS_DIR
