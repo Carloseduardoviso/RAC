@@ -661,7 +661,7 @@ public sealed class RacUniversityPracticeEvidenceHttpTests
     }
 
     [Fact]
-    public async Task Competency_gap_empty_and_uncovered_catalog_remain_blocked()
+    public async Task Competency_gap_empty_v6_rubric_does_not_verify_practice()
     {
         if(!OperatingSystem.IsWindows())return;
         await using var fixture=await Fixture.CreateAsync();
@@ -672,11 +672,15 @@ public sealed class RacUniversityPracticeEvidenceHttpTests
         var root=doc.RootElement;
         Assert.Equal(0,root.GetProperty("declarationCount").GetInt32());
         Assert.False(root.GetProperty("declarationIntegrityVerified").GetBoolean());
-        var missing=root.GetProperty("modules").EnumerateArray().Single(m=>m.GetProperty("moduleId").GetString()=="ADVISORY_ONLY_CAPACITY");
-        Assert.Equal(0,missing.GetProperty("minimumCatalogCases").GetInt32());
-        Assert.Equal("RUBRIC_NOT_COVERED",missing.GetProperty("catalogStatus").GetString());
-        Assert.Equal("AUTHENTICATED_EVIDENCE_REQUIRED",missing.GetProperty("status").GetString());
-        Assert.False(root.GetProperty("careerAuthorized").GetBoolean());
+        foreach(var id in new[]{"ADVISORY_ONLY_CAPACITY","LEDGER_RECONCILIATION"})
+        {
+            var module=root.GetProperty("modules").EnumerateArray().Single(m=>m.GetProperty("moduleId").GetString()==id);
+            Assert.Equal(4,module.GetProperty("minimumCatalogCases").GetInt32());
+            Assert.Equal("RUBRIC_FLOOR_ONLY",module.GetProperty("catalogStatus").GetString());
+            Assert.Equal("AUTHENTICATED_EVIDENCE_REQUIRED",module.GetProperty("status").GetString());
+        }
+        foreach(var flag in new[]{"practiceVerified","independentReviewVerified","certificationAuthorized","careerAuthorized","activationAuthorized","tradingAuthorized"})
+            Assert.False(root.GetProperty(flag).GetBoolean());
     }
 
     [Fact]

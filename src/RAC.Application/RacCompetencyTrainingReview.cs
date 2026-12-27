@@ -171,12 +171,14 @@ public static class RacCompetencyTrainingReview
         var v3=RacOrganizationTrainingExerciseV3.Run(plan);
         var v4=RacOrganizationTrainingExerciseV4.Run(plan);
         var v5=RacOrganizationTrainingExerciseV5.Run(plan);
+        var v6=RacOrganizationTrainingExerciseV6.Run(plan);
         return [
             new(v1.Modules,v1.InputSha256,v1.ResultSha256,v1.EvidenceSha256),
             new(v2.Modules,v2.InputSha256,v2.ResultSha256,v2.EvidenceSha256),
             new(v3.Modules,v3.InputSha256,v3.ResultSha256,v3.EvidenceSha256),
             new(v4.Modules,v4.InputSha256,v4.ResultSha256,v4.EvidenceSha256),
-            new(v5.Modules,v5.InputSha256,v5.ResultSha256,v5.EvidenceSha256)];
+            new(v5.Modules,v5.InputSha256,v5.ResultSha256,v5.EvidenceSha256),
+            new(v6.Modules,v6.InputSha256,v6.ResultSha256,v6.EvidenceSha256)];
     }
 
     private static bool Digest(string? value)=>value is {Length:64}&&value.All(c=>c is >= 'A' and <= 'F' or >= '0' and <= '9');

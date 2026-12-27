@@ -104,12 +104,28 @@ public sealed class RacCompetencyTrainingReviewTests
         }
     }
     [Fact]
-    public void Uncovered_specialization_is_explicit_gap()
+    public void Historical_v1_to_v5_capital_specialization_gap_is_preserved_and_v6_is_not_certification()
     {
         var plan=RacOrganizationTrainingPolicy.Create("rafael","CAPITAL_ANALYSIS");
+        var historical = RacOrganizationTrainingExercise.Run(plan).Modules
+            .Concat(RacOrganizationTrainingExerciseV2.Run(plan).Modules)
+            .Concat(RacOrganizationTrainingExerciseV3.Run(plan).Modules)
+            .Concat(RacOrganizationTrainingExerciseV4.Run(plan).Modules)
+            .Concat(RacOrganizationTrainingExerciseV5.Run(plan).Modules)
+            .Where(x=>x.ModuleId=="ADVISORY_ONLY_CAPACITY"||x.ModuleId=="LEDGER_RECONCILIATION").ToArray();
+        Assert.Equal(10,historical.Length);
+        Assert.All(historical,x=>{Assert.Empty(x.Cases);Assert.Equal("NOT_VERIFIED",x.Status);});
         var r=Evaluate(Create(plan),plan);
-        Assert.Contains(r.Modules,x=>x.ModuleId=="ADVISORY_ONLY_CAPACITY"&&x.Reasons.Contains("PRACTICAL_RUBRIC_NOT_COVERED"));
+        Assert.All(r.Modules.Where(x=>x.ModuleId=="ADVISORY_ONLY_CAPACITY"||x.ModuleId=="LEDGER_RECONCILIATION"),x=>
+        {
+            Assert.Equal(4,x.MinimumCatalogCases);
+            Assert.DoesNotContain("PRACTICAL_RUBRIC_NOT_COVERED",x.Reasons);
+        });
+        Assert.False(r.PracticeVerified);
+        Assert.False(r.IndependentReviewVerified);
         Assert.False(r.CertificationAuthorized);
+        Assert.False(r.ActivationAuthorized);
+        Assert.False(r.TradingAuthorized);
     }
     [Fact]
     public void Duplicate_reviewer_assignment_is_invalid()
