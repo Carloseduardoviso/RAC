@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using System.Threading.Channels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,8 +15,10 @@ namespace RAC.Tests;
 
 public sealed class RacAnaCapitalSustainedCycleSqlTests(ITestOutputHelper output)
 {
-    [Fact]
-    public async Task Worker_three_virtual_minute_cycles_preserve_ledger_and_expire_old_cited_evidence()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Worker_three_minute_cycles_preserve_ledger_and_expire_old_cited_evidence(bool realTime)
     {
         if(!OperatingSystem.IsWindows()) return;
         var connection = @"Server=(localdb)\MSSQLLocalDB;Database=RAC_STAGE09_CAPITAL_" +
@@ -45,13 +47,19 @@ public sealed class RacAnaCapitalSustainedCycleSqlTests(ITestOutputHelper output
             var result = await cycle.RunAsync(now,window,ct);
             completed.Writer.TryWrite((now,window,result));
             return result;
-        },NullLogger<RacAnaAdvisoryWorker>.Instance,clock);
+        },NullLogger<RacAnaAdvisoryWorker>.Instance,realTime?TimeProvider.System:clock);
         using var timeout = new CancellationTokenSource();
         try
         {
             await using (var db = factory.CreateDbContext())
             {
                 await db.Database.MigrateAsync();
+                // Real-clock evidence dates begin after migration preparation.
+                if(realTime)
+                {
+                    initial=DateTimeOffset.UtcNow;
+                    reportTime=initial.AddMinutes(-13.5);
+                }
                 db.PaperAccounts.Add(new PaperAccount { CashBrl=80m,TotalContributionsBrl=100m,LastEquityBrl=100m,
                     Running=true,RiskLocked=false,UpdatedUtc=reportTime,LastCycleUtc=reportTime });
                 db.PaperPositions.Add(new PaperPosition {Symbol="BTCUSDT",Quantity=1m,EntryPriceBrl=20m,
@@ -70,7 +78,7 @@ public sealed class RacAnaCapitalSustainedCycleSqlTests(ITestOutputHelper output
                 new(30m,40m,15m),age,.01m);
             var carlos = CarlosFinancialAdvisoryReport.Create(Guid.NewGuid(),
                 new CarlosFinancialEvidenceResult("HUMAN_REVIEW_REQUIRED",[rafael.Id],["HUMAN_REVIEW_REQUIRED"]),
-                initial.AddMinutes(-13));
+                initial.AddMinutes(realTime?-12:-13));
             var future = CarlosFinancialAdvisoryReport.Create(Guid.NewGuid(),
                 new CarlosFinancialEvidenceResult("HUMAN_REVIEW_REQUIRED",[rafael.Id],["HUMAN_REVIEW_REQUIRED"]),
                 initial.AddMinutes(20));
@@ -78,19 +86,20 @@ public sealed class RacAnaCapitalSustainedCycleSqlTests(ITestOutputHelper output
             await messages.SaveAsync(carlos,default);
             await messages.SaveAsync(future,default);
             var before = await FinancialState(factory);
-            timeout.CancelAfter(TimeSpan.FromMinutes(2));
+            timeout.CancelAfter(TimeSpan.FromMinutes(realTime?4:2));
             await worker.StartAsync(timeout.Token);
             var first = await completed.Reader.ReadAsync(timeout.Token);
-            clock.AdvanceMinute();
+            if(!realTime) clock.AdvanceMinute();
             var second = await completed.Reader.ReadAsync(timeout.Token);
-            clock.AdvanceMinute();
+            if(!realTime) clock.AdvanceMinute();
             var third = await completed.Reader.ReadAsync(timeout.Token);
             await worker.StopAsync(timeout.Token);
 
             var observations = new[] {first,second,third};
             for (var i=0;i<observations.Length;i++)
             {
-                Assert.Equal(initial.AddMinutes(i),observations[i].Now);
+                if(!realTime) Assert.Equal(initial.AddMinutes(i),observations[i].Now);
+                else if(i>0) Assert.InRange((observations[i].Now-observations[i-1].Now).TotalSeconds,55,75);
                 Assert.Equal(age,observations[i].Age);
                 Assert.False(observations[i].Result.TradingAuthorized);
                 Assert.Contains(carlos.Id,observations[i].Result.EvidenceIds);
@@ -110,7 +119,9 @@ public sealed class RacAnaCapitalSustainedCycleSqlTests(ITestOutputHelper output
             Assert.Empty(await verify.AgentTasks.ToArrayAsync());
             Assert.Empty(await verify.Orders.ToArrayAsync());
             Assert.Empty(await verify.TestnetOrders.ToArrayAsync());
-            output.WriteLine("ISOLATED_ANA_CAPITAL_CYCLE_OK cycles=3 virtual_minutes=0,1,2 window_minutes=15 duplicate_rows=0 advisories=2 expired_rafael_rejected=true future_carlos_excluded=true financial_state_unchanged=true");
+            var elapsed=(third.Now-first.Now).TotalSeconds;
+            if(realTime) Assert.InRange(elapsed,110,150);
+            output.WriteLine($"ISOLATED_ANA_CAPITAL_CYCLE_OK cycles=3 timing={(realTime?"wallclock":"virtual")} elapsed_seconds={elapsed:F2} window_minutes=15 duplicate_rows=0 advisories=2 expired_rafael_rejected=true future_carlos_excluded=true financial_state_unchanged=true");
         }
         finally
         {

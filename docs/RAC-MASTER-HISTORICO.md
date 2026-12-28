@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 524; registros extraidos: 5297.
+Documentos: 525; registros extraidos: 5302.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2163,6 +2163,14 @@ Documentos: 524; registros extraidos: 5297.
 - L1: # Etapa 09 — Ativação controlada da revisão financeira
 - L5: ## Configuração
 - L16: ## Aceitação operacional pendente
+
+## [docs/ETAPA-09-ENSAIO-TEMPO-REAL-20261228.md](../docs/ETAPA-09-ENSAIO-TEMPO-REAL-20261228.md)
+
+- L1: # Etapa 09 - Ensaio em tempo real e pre-condicoes operacionais
+- L5: ## Verificacao somente leitura do ambiente ativo
+- L19: ## Ensaio cronometrado isolado
+- L27: - Release: **2/2 aprovados**, exit 0, cinco avisos preexistentes.
+- L36: ## Aceite
 
 ## [docs/ETAPA-09-REVISAO-CAPITAL-CICLOS-ISOLADOS.md](../docs/ETAPA-09-REVISAO-CAPITAL-CICLOS-ISOLADOS.md)
 
