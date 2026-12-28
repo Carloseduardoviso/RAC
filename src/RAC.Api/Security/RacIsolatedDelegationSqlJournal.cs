@@ -9,7 +9,7 @@ namespace RAC.Api.Security;
 
 /// <summary>
 /// Single aggregate in a dedicated synthetic LocalDB fixture. No DI, HTTP,
-/// executor registration, real credentials, grants or operational migrations.
+/// operational executor registration, real credentials, grants or migrations.
 /// The journal digest detects inconsistent fixture data, not authenticated custody.
 /// </summary>
 public sealed class RacIsolatedDelegationSqlJournal
@@ -33,11 +33,18 @@ public sealed class RacIsolatedDelegationSqlJournal
     private static string Digest(string previous, string payload) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(previous + ":" + payload))).ToLowerInvariant();
 
-    public Task<Outcome> ApplyAsync(Command? command, DateTimeOffset now, CancellationToken ct = default) =>
-        ExecuteAsync(command, null, now, true, ct);
+    private sealed record JournalResult(Outcome Outcome, RacIsolatedDelegationReviewExecutor.Result? Review);
 
-    public Task<Outcome> InspectAsync(TaskProof? proof, DateTimeOffset now, CancellationToken ct = default) =>
-        ExecuteAsync(null, proof, now, false, ct);
+    public async Task<Outcome> ApplyAsync(Command? command, DateTimeOffset now, CancellationToken ct = default) =>
+        (await ExecuteAsync(command, null, now, true, null, ct)).Outcome;
+
+    public async Task<Outcome> InspectAsync(TaskProof? proof, DateTimeOffset now, CancellationToken ct = default) =>
+        (await ExecuteAsync(null, proof, now, false, null, ct)).Outcome;
+
+    internal async Task<RacIsolatedDelegationReviewExecutor.Result> ReviewAsync(
+        RacIsolatedDelegationReviewExecutor.Request request, DateTimeOffset now, CancellationToken ct) =>
+        (await ExecuteAsync(null, request.Proof, now, false, request, ct)).Review
+            ?? throw Inconsistent();
 
     private static SqlCommand Sql(SqlConnection connection, SqlTransaction tx, string sql) =>
         new(sql, connection, tx) { CommandTimeout = 15 };
@@ -45,8 +52,8 @@ public sealed class RacIsolatedDelegationSqlJournal
     private static InvalidOperationException Inconsistent() =>
         new("Inconsistent isolated delegation journal.");
 
-    private async Task<Outcome> ExecuteAsync(Command? command, TaskProof? proof, DateTimeOffset now,
-        bool apply, CancellationToken ct)
+    private async Task<JournalResult> ExecuteAsync(Command? command, TaskProof? proof, DateTimeOffset now,
+        bool apply, RacIsolatedDelegationReviewExecutor.Request? review, CancellationToken ct)
     {
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync(ct);
@@ -127,6 +134,11 @@ public sealed class RacIsolatedDelegationSqlJournal
             if (await append.ExecuteNonQueryAsync(ct) != 1) throw Inconsistent();
         }
 
+        RacIsolatedDelegationReviewExecutor.Result? reviewResult = null;
+        if (review is not null)
+            reviewResult = await RacIsolatedDelegationReviewExecutor.ReviewWithinTransactionAsync(
+                connection, tx, review, outcome, now, ct);
+
         if (ValidClock(now) && (!clock.HasValue || now >= clock.Value))
         {
             await using var update = Sql(connection, tx,
@@ -138,7 +150,7 @@ public sealed class RacIsolatedDelegationSqlJournal
         }
         ct.ThrowIfCancellationRequested();
         await tx.CommitAsync(ct);
-        return outcome;
+        return new(outcome, reviewResult);
     }
 
     private static bool ValidClock(DateTimeOffset value) =>

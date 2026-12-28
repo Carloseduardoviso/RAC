@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 503; registros extraidos: 5184.
+Documentos: 504; registros extraidos: 5194.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1207,6 +1207,19 @@ Documentos: 503; registros extraidos: 5184.
 - L14: - Harness temporario cache-only com fontes reais da worktree, .NET 10, SqlClient 6.1.1, Release, warnings-as-errors: 52/52 aprovados, zero falhas/ignorados, exit 0, 12,6252 s de VSTest. 9 novos casos + 43 regressoes de preflight/competencias/ensaio em memoria. 8 novos casos SQL usam catalogos GUID descartaveis; 1 teste puro rejeita GUID vazio. Consulta count-only ao master LocalDB: zero catalogos RAC_DELEGATION_REHEARSAL_ apos o ensaio.
 - L17: - Limite: recuperacao de instancia/registro SQL, nao restart do servico SQL, backup/restore, resiliencia a falha do host ou prova de identidade independente. Persistencia real, esquema operacional, integracao com executor e autenticacao/aceite independente continuam pendentes. Resultados IdentityVerified, GrantsPermission, TradingAuthorized permanecem false. Nenhum deploy ou ordem real/Testnet.
 - L20: - Revalidacao no projeto oficial RAC.Tests: restore cache-only de 8 projetos, build Release serial (m:1, nr:false, UseSharedCompilation=false), zero erros e cinco avisos preexistentes CS8620/xUnit2031 em arquivos nao alterados. Filtro de 4 classes: 52/52 aprovados, zero falhas/ignorados, VSTest 13,6573 s, REAL_TEST_EXIT=0; total do processo 211,62 s. Cleanup LocalDB count-only novamente zero. Log temporario RAC-DelegationSql-Harness-b303978/test-real.log. Suite integral nao executada.
+
+## [docs/ETAPA-08-16-18-DELEGACAO-EXECUTOR-ISOLADO.md](../docs/ETAPA-08-16-18-DELEGACAO-EXECUTOR-ISOLADO.md)
+
+- L1: # Etapa 08.16.18 - Consumidor de revisao da delegacao SQL isolada
+- L5: ## Implementacao
+- L8: - Na mesma transacao serializable e applock exclusivo do diario, exige snapshot OWNER_APPROVED versao 4, prova exata de tarefa/escopo/digest, ator Rebeca exato e registro de fixture independente para as quatro credenciais GUID "Ana, Rebeca, Carlos e owner". Lease UTC precisa coincidir com a declaracao, cobrir a validade da prova, ainda estar vigente e nao ter revogacao. Identidade sinteticamente cadastrada nao e autenticacao real.
+- L9: - Recibo singleton no catalogo dedicado, com GUID do run, ator, tarefa, escopo, digest/bytes, versao e instante: concorrentes sao serializados, replay exato nao executa novamente, outro run nao sobrescreve; so publica resultado apos commit. Revalida aprovacao, artefato, estado de credenciais e expiracao antes de devolver replay, sem reaproveitar permissao apos revogacao/veto. Falha de gravacao do head desfaz recibo na mesma transacao.
+- L10: - As tabelas de credenciais e recibo existem apenas no DDL de fixture de teste; nenhuma mudanca de schema operacional. O registro nao tem grant, identidade externa, privilegio financeiro ou acesso a ordens. Exclusao/adulteracao privilegiada coordenada das tabelas nao e coberta por custodia independente.
+- L12: ## Limites
+- L16: ## Evidencias
+- L19: - GREEN: 65/65 aprovados, 13 novos casos SQL + 52 regressoes (journal, motor em memoria, competencias, preflight), zero falhas/ignorados, TEST_EXIT=0, VSTest 18,4453 s, processo 100,79 s. Log temporario RAC-DelegationReview-c05934b.log.
+- L20: - Casos: aprovacao e replay exato, outro run bloqueado, credencial errada/ausente/revogada (cada ator), artefato divergente/UTF16 invalido/limite bytes, veto/revogacao terminal, expiracao/clock regressivo, concorrencia entre consumidores e com revogacao, trigger de falha apos insert/rollback e corrupcao do recibo bloqueada.
+- L21: - Planejador Ollama aguardado ate PROPOSAL_SAVED 14.07, pausa por marcador proprio somente apos salvar; tarefa executor Ready, modelo descarregado por autorizacao, RAM livre 12437768 KiB. Sem interrupcao de inferencia ativa.
 
 ## [docs/ETAPA-08-16-18-DELEGACAO-REGRA-ISOLADA.md](../docs/ETAPA-08-16-18-DELEGACAO-REGRA-ISOLADA.md)
 
