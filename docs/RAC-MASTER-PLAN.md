@@ -415,3 +415,8 @@ Base 20f1082. Conferidos os 152 IDs classificados como REFERENCIA_TEXTUAL_REQUER
 ## Revalidacao pontual de consulta administrativa - 2026-12-28 16h05 (local)
 
 O proprietario apresentou e a leitura visual da guia local confirmou a consulta administrativa de agentes sem HTTP 401; tres lideres cadastrados e sem credenciais vigentes. Na worktree de base 9cac64a, a suite unitaria RacAgentHomologationExpiryTests executou 5/5 casos aprovados (0 falhas, 0 ignorados, exit 0), sem acesso ao ambiente operacional. Esta prova cobre estados e validade temporal em objetos sinteticos, nao comprova emissao, autenticacao com credencial, memoria ou revogacao de ponta a ponta. Nenhuma credencial foi emitida, lida ou alterada; nenhuma operacao financeira foi autorizada. Nao altera o fechamento tecnico delimitado da etapa 02 nem os gates de producao; manter o ciclo integral de agentes como pendencia de validacao isolada.
+
+
+## Revisao aprofundada - quinto lote (28/12/2026)
+
+[Matriz individual do lote 05](RAC-MASTER-REVISAO-LOTE-05-20261228.csv): 56 referencias textuais das etapas 24-42 analisadas; 24 com evidencia parcial direta, 32 sem prova suficiente. Reexecutados 144/144 testes puros em 16 classes (zero falhas/ignorados, Release no-build, base de codigo 1b3b316; base documental f11eabc). Evidencias historicas adicionais de grafo, protecao local, arquitetura e Web nao foram reexecutadas. Total 210/534 com referencia direta, 324 em revisao. Os 152 candidatos textuais iniciais foram avaliados em lotes 03-05; itens sem prova direta continuam na fila. Historicos e resultados compartilhados por requisito nao sao somaveis. Checkboxes originais e zero homologacoes integrais preservados, sem acesso a credenciais, dados reais ou operacoes.
