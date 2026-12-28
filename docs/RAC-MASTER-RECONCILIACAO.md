@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 126/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 408 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
+Nesta reconciliação individual, 153/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 381 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
 
 ## Matriz das 44 etapas
 
@@ -69,10 +69,10 @@ Nesta reconciliação individual, 126/534 IDs possuem referência direta a ensai
 | 10 | 5 | 5 | 0 | 0 | 0 |
 | 11 | 48 | 9 | 39 | 0 | 0 |
 | 12 | 20 | 6 | 14 | 0 | 0 |
-| 13 | 25 | 18 | 7 | 0 | 0 |
-| 14 | 25 | 3 | 22 | 0 | 0 |
-| 15 | 30 | 0 | 30 | 0 | 0 |
-| 16 | 30 | 17 | 13 | 0 | 0 |
+| 13 | 25 | 22 | 3 | 0 | 0 |
+| 14 | 25 | 8 | 17 | 0 | 0 |
+| 15 | 30 | 13 | 17 | 0 | 0 |
+| 16 | 30 | 22 | 8 | 0 | 0 |
 | 17 | 30 | 5 | 25 | 0 | 0 |
 | 18 | 30 | 3 | 27 | 0 | 0 |
 | 19 | 30 | 1 | 29 | 0 | 0 |
@@ -160,3 +160,6 @@ if ($stages.Count -ne 44 -or
 
 ## Revisao aprofundada - segundo lote (28/12/2026)
 [Matriz da fila de 438 IDs](RAC-MASTER-REVISAO-438-20261228.csv): todos os 26 candidatos nominais analisados, 24 com prova parcial documentada e 2 (16.23/24) apenas avaliacao arquitetural sem ensaio especifico; mais 6 referencias cruzadas confirmadas. Foram reexecutados 14/14 testes Master (43.01-06/44.08) e 49/49 testes puros de proventos, painel/fatores fundamentais, contexto sintetico e Guardian (63 casos distintos, zero falhas/ignorados; sem rebuild de codigo, binarios Release da base 1b3b316, alteracoes posteriores apenas documentais). Nesta rodada 30 IDs reclassificados como evidencia parcial direta, total 126/534; 408 exigem revisao individual, dos quais 152 possuem referencias textuais em documentos com evidencias de teste, 254 ainda apenas mapeados, 2 avaliacao documental. Nao confundir ancoras textuais com evidencias confirmadas. Cada teste compartilhado por multiplos IDs nao e somavel; nao foram reexecutados os demais testes historicos. Dois checkboxes e zero homologacoes integrais permanecem. Sem operacao ou ativacao.
+
+## Revisao aprofundada - terceiro lote (28/12/2026)
+[Matriz individual do lote 03](RAC-MASTER-REVISAO-LOTE-03-20261228.csv): 42 referencias textuais das etapas 11-16 analisadas, 25 com evidencia tecnica parcial direta, 17 sem prova suficiente. Mais 2 cruzamentos documentais (15.05/20), total 27 novos IDs. Reexecutados 44/44 testes puros de tesouraria, metas, simulacao patrimonial, renda fixa, grafo Brain e preflight de lifecycle local (zero falhas/ignorados, Release no-build, base de codigo 1b3b316; documentos posteriores nao alteraram codigo). Total revisado 153/534 com referencia parcial direta; 381 ainda exigem revisao semantica ou ensaio. Dos 152 candidatos textuais iniciais, 110 permanecem por analisar; 17 deste lote foram avaliados sem prova direta. Graphify 15.02 teve ensaio historico rejeitado e extracao nao executada; nao afirmar integracao. Os lotes historicos e reexecutados nao sao somaveis por ID. Checkboxes e aceite integral preservados. Nenhuma mudanca operacional.
