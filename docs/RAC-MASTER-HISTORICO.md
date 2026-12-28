@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 512; registros extraidos: 5242.
+Documentos: 513; registros extraidos: 5246.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1326,6 +1326,13 @@ Documentos: 512; registros extraidos: 5242.
 - L19: ## Evidencias
 - L23: - GREEN Release: **61/61** (6 novos, 55 regressoes), exit 0, zero falhas
 - L28: ## Limites
+
+## [docs/ETAPA-08-16-21-HOST-PROMETHEUS-ATIVO-20261228.md](../docs/ETAPA-08-16-21-HOST-PROMETHEUS-ATIVO-20261228.md)
+
+- L1: # 08.16.21 - Telemetria fisica no Prometheus Linux ativo
+- L7: ## Implementacao
+- L17: ## Evidencias
+- L37: ## Limites
 
 ## [docs/ETAPA-08-16-21-MIGRATION63-ENSAIO-20261228.md](../docs/ETAPA-08-16-21-MIGRATION63-ENSAIO-20261228.md)
 

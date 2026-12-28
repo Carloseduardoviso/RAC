@@ -17,7 +17,7 @@ if (args.Length == 2 && args[0] == "collect" && OperatingSystem.IsWindows())
         return 1;
     }
 }
-if (args.Length == 1 && args[0] == "read")
+if (args.Length == 1 && (args[0] is "read" or "prometheus"))
 {
     using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
     try
@@ -31,9 +31,14 @@ if (args.Length == 1 && args[0] == "read")
             if (read == 0) break;
             count += read;
         }
-        var reading = RacHostTelemetryDocument.Decode(buffer.AsSpan(0,count).ToArray(),
-            DateTimeOffset.UtcNow,TimeSpan.FromMinutes(2));
-        Console.WriteLine(Encoding.UTF8.GetString(RacHostTelemetryDocument.Encode(reading)));
+        var document=buffer.AsSpan(0,count).ToArray();
+        if(args[0]=="prometheus")
+            Console.WriteLine(string.Join("\n",RacHostPrometheusDocument.Render(document,DateTimeOffset.UtcNow)));
+        else
+        {
+            var reading = RacHostTelemetryDocument.Decode(document,DateTimeOffset.UtcNow,TimeSpan.FromMinutes(2));
+            Console.WriteLine(Encoding.UTF8.GetString(RacHostTelemetryDocument.Encode(reading)));
+        }
         return 0;
     }
     catch (Exception ex) when (ex is ArgumentException or IOException or OperationCanceledException)
@@ -42,5 +47,5 @@ if (args.Length == 1 && args[0] == "read")
         return 1;
     }
 }
-Console.Error.WriteLine("Usage: RAC.HostTelemetry collect <local drive root> | read");
+Console.Error.WriteLine("Usage: RAC.HostTelemetry collect <local drive root> | read | prometheus");
 return 2;
