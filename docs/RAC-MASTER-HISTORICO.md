@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 516; registros extraidos: 5256.
+Documentos: 517; registros extraidos: 5257.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1179,6 +1179,10 @@ Documentos: 516; registros extraidos: 5256.
 - L13: ## Evidências
 - L17: - GREEN sessão25307: **90/90 casos distintos (7 novos +83 regressões) em 29 arquivos .test.cjs**, zero falhas/cancelamentos/ignorados, 258,44s, GREEN_NODE_EXIT=0, OWNED_PROCESS_COUNT=0. Guard CPU11/14/10%, RAM14487756/14468548/14472068 KiB, ACTION0/IDLE0; cache-only --no-restore -m:1 /nr:false UseSharedCompilation=false, Release 5,52s e Homologation 5,20s, ambos zero avisos/erros. Node serial.
 - L18: - Seis DOM novos: captura manual e reuso sem novo POST automático; rejeição de anônimo/operador/owner trocado/expirado; validação de entradas; rejeição de DTO/digest/estado/flags; indisponibilidade e conflito sem retry; concorrência de clique, alteração, timeout e pagehide sem publicação tardia. Proxy HTTP real novo: literal POST/cookie/CSRF/allowlist, rejeições de entrada inclusive Unicode inválido, métodos/targets alternativos, resposta exata 10 campos com cinco flags false, upstream malicioso, deadline real e cancelamento upstream. 83 regressões University, transferência/sucessão, departamento e Brain graph/receipt.
+
+## [docs/ETAPA-08-16-15-RECONCILIACAO-CONTRATACAO-20261228.md](../docs/ETAPA-08-16-15-RECONCILIACAO-CONTRATACAO-20261228.md)
+
+- L1: # 08.16.15 - Reconciliacao da contratacao virtual de lideres
 
 ## [docs/ETAPA-08-16-17-DEPARTAMENTOS.md](../docs/ETAPA-08-16-17-DEPARTAMENTOS.md)
 
