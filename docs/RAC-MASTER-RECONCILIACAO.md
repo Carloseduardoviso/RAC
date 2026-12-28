@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 290/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 244 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
+Nesta reconciliação individual, 300/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 234 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
 
 ## Matriz das 44 etapas
 
@@ -75,7 +75,7 @@ Nesta reconciliação individual, 290/534 IDs possuem referência direta a ensai
 | 16 | 30 | 27 | 3 | 0 | 0 |
 | 17 | 30 | 23 | 7 | 0 | 0 |
 | 18 | 30 | 13 | 17 | 0 | 0 |
-| 19 | 30 | 7 | 23 | 0 | 0 |
+| 19 | 30 | 17 | 13 | 0 | 0 |
 | 20 | 30 | 7 | 23 | 0 | 0 |
 | 21 | 30 | 9 | 21 | 0 | 0 |
 | 22 | 30 | 9 | 21 | 0 | 0 |
@@ -203,3 +203,7 @@ Base 20f1082. Conferidos os 152 IDs classificados como REFERENCIA_TEXTUAL_REQUER
 ## Revisao aprofundada - lote 11 (28/12/2026)
 
 [Matriz individual do lote 11](RAC-MASTER-REVISAO-LOTE-11-20261228.csv): 23 IDs analisados, 6 novas evidencias parciais e 17 sem prova direta suficiente. Reexecutados 80/80 testes puros em 14 classes de calibracao, walk-forward, regime, liquidez, intervalos, cenarios, planejamento, conciliacao, alertas e diagnosticos; zero falhas/ignorados, Release no-build, base de codigo 1b3b316 e documental bed1edb. Etapa 18: 13/30 com evidencia parcial; total 290/534, 244 na fila. Nenhum dado real, credencial, permissao, ordem, mudanca de risco ou ativacao; checkboxes e aceite integral preservados.
+
+## Revisao aprofundada - lote 12 (28/12/2026)
+
+[Matriz individual do lote 12](RAC-MASTER-REVISAO-LOTE-12-20261228.csv): 23 IDs analisados, 10 novas evidencias parciais e 13 sem prova direta suficiente. Reexecutados 60/60 testes puros em 14 classes, zero falhas/ignorados, Release no-build, base de codigo 1b3b316 e documental d2d422b. Etapa 19: 17/30 com evidencia parcial; total 300/534, 234 ainda sem prova direta suficiente. Nenhum dado real, credencial, permissao, ordem, mudanca de risco ou ativacao; checkboxes e aceite integral preservados.
