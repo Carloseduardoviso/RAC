@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 504; registros extraidos: 5199.
+Documentos: 505; registros extraidos: 5208.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1261,6 +1261,18 @@ Documentos: 504; registros extraidos: 5199.
 - L13: ## Evidências
 - L16: - GREEN sessão69563: **46/46 distintos (19 novos +27 regressões)** sem falha/ignorado, 1m21s, GREEN_EXIT=0, CLEANUP_COUNT=0. Guard CPU4/14/7%, RAM14321784/14315500/14317800 KiB, ACTION0/IDLE0. Release oito projetos, --no-restore -m:1 /nr:false UseSharedCompilation=false, xUnit serial, cinco avisos antigos, zero erros.
 - L18: - Regressões: LeadershipPerformance, UniversityCurriculumHttp, TaskLifecycle e AgentTaskSqlIntegration (inclusive claim concorrente, renovação e recuperação). Digest V1 permanece com projeção anterior e replay determinístico; DTO sem lease/digest/conteúdo/identidades de tarefa. GUID LocalDB e descarte confirmado em RAC_LEADER_PERFORMANCE_, RAC_UNIVERSITY_HTTP_TEST_, RAC_AGENT_TASK_TEST_, RAC_RENEW_TEST_, RAC_BACKLOG_TEST_. Nenhuma consulta ao banco original, migration operacional, deploy, push, rede externa ou ordem REAL/Testnet.
+
+## [docs/ETAPA-08-16-19-QUALIDADE-CUSTO-TAREFA-20261228.md](../docs/ETAPA-08-16-19-QUALIDADE-CUSTO-TAREFA-20261228.md)
+
+- L1: # 08.16.19 - Qualidade e custo por tarefa (incremento tecnico isolado)
+- L6: ## Implementacao
+- L19: ## Evidencia
+- L20: - Baseline Release: 11/11 testes existentes, exit 0.
+- L21: - RED: teste novo exige API ausente; compilacao falhou com CS0234 para classe
+- L23: - GREEN Release: 35/35 testes puros (7 novos e 28 regressoes), exit 0, cinco
+- L25: - Regressao integrada do leitor SQL: 16/16, exit 0, LocalDB descartavel
+- L27: - Total deste lote: 51 testes distintos (35 puros + 16 SQL). Baseline 11/11
+- L30: ## Limites
 
 ## [docs/ETAPA-08-16-20-PREVIEW-TRANSFERENCIA-HTTP.md](../docs/ETAPA-08-16-20-PREVIEW-TRANSFERENCIA-HTTP.md)
 
