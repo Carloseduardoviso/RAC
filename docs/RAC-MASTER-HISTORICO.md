@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 530; registros extraidos: 5324.
+Documentos: 532; registros extraidos: 5326.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -52,6 +52,10 @@ Documentos: 530; registros extraidos: 5324.
 - L40: 3. Tres ciclos de um minuto, janela 15min: ensaio virtual e relogio real (120,01s entre primeiro e terceiro), 2/2 anteriores.
 - L41: 4. Pareceres/duplicidade/ledger: duas linhas, zero duplicidade, saldo/posicao/fill/trava inalterados, zero ordens, Testnet ou tarefas, conforme prova anterior.
 - L42: 5. Retorno ao perfil sem revisao persistida: novo teste RacAnaCapitalRollbackSqlTests usa LocalDB GUID exclusivamente. Dois providers DI sucessivos, primeiro com opt-in, segundo sem componente persistido; revisao consultiva anterior preservada por fingerprint, motivos e data, nova linha idempotente, saldo PAPER 80 e trava intactos; zero ordens, Testnet, tarefas, fills e posicoes. Sem iniciar worker ativo ou modificar configuracao operacional.
+
+## [docs/ETAPA-01-CHECKLIST-TECNICO-SUBSTITUTO-20261228.md](../docs/ETAPA-01-CHECKLIST-TECNICO-SUBSTITUTO-20261228.md)
+
+- L1: # Etapa 01 - Checklist tecnico substituto (28/12/2026)
 
 ## [docs/ETAPA-01-FUNDACAO-REVISAO.md](../docs/ETAPA-01-FUNDACAO-REVISAO.md)
 
@@ -528,6 +532,10 @@ Documentos: 530; registros extraidos: 5324.
 - L39: ## Estado
 - L47: - COMMIT_HISTORY=58 FORWARD=9 PROFILE_V2=true CATALOG_OUTBOX_DENIED=true SESSION_CRUD=true
 - L54: ## Regressao apos integracao na main
+
+## [docs/ETAPA-02-CHECKLIST-TECNICO-SUBSTITUTO-20261228.md](../docs/ETAPA-02-CHECKLIST-TECNICO-SUBSTITUTO-20261228.md)
+
+- L1: # Etapa 02 - Checklist tecnico substituto (28/12/2026)
 
 ## [docs/ETAPA-02-ENCERRAMENTO-TECNICO-TESTE.md](../docs/ETAPA-02-ENCERRAMENTO-TECNICO-TESTE.md)
 
