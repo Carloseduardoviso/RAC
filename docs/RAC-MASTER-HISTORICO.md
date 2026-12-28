@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 521; registros extraidos: 5280.
+Documentos: 522; registros extraidos: 5285.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2207,6 +2207,14 @@ Documentos: 521; registros extraidos: 5280.
 - L18: - GREEN: 11/11 Node (3 novos e 8 regressoes), zero falhas/ignorados.
 - L19: - Testes de contrato HTML verificam unidades, campos, custo ausente,
 - L23: ## Limites
+
+## [docs/ETAPA-10-25-MATRIZ-ENSAIOS-ISOLADOS-20261228.md](../docs/ETAPA-10-25-MATRIZ-ENSAIOS-ISOLADOS-20261228.md)
+
+- L1: # 10.25 - Matriz de ensaios isolados e limites de homologacao
+- L5: ## Evidencias reexecutadas
+- L12: - 24 testes distintos neste lote, exit 0 nas duas suites.
+- L16: ## Matriz por criterio original 10.25
+- L32: ## Limites
 
 ## [docs/ETAPA-10-CADASTRO-API-TECNICO.md](../docs/ETAPA-10-CADASTRO-API-TECNICO.md)
 
