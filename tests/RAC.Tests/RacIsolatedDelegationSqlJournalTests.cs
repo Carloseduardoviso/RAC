@@ -32,6 +32,7 @@ public sealed class RacIsolatedDelegationSqlJournalTests
         private readonly Guid id = Guid.NewGuid();
         private string Name => "RAC_DELEGATION_REHEARSAL_" + id.ToString("N");
         private bool created;
+        private DirectoryInfo? restoredDirectory;
         public RacIsolatedDelegationSqlJournal Store() => new(id);
         private SqlConnection Connection(bool master = false) => new(new SqlConnectionStringBuilder
         {
@@ -137,13 +138,70 @@ public sealed class RacIsolatedDelegationSqlJournalTests
             return (int)(await cmd.ExecuteScalarAsync())!;
         }
 
+        // Restore only this GUID-named LocalDB fixture into another distinct fixture.
+        // No operational connection strings or existing databases are accepted.
+        public async Task<Fixture> RestoreCopy()
+        {
+            Assert.True(created);
+            var copy = new Fixture();
+            Assert.NotEqual(Name, copy.Name);
+            var directory = Directory.CreateTempSubdirectory("rac-delegation-restore-");
+            copy.restoredDirectory = directory;
+            var backup = Path.Combine(directory.FullName, "source.bak");
+            static string Q(string value) => "N'" + value.Replace("'", "''") + "'";
+            try
+            {
+                await using var master = Connection(true);
+                await master.OpenAsync();
+                async Task Execute(string sql)
+                {
+                    await using var command = new SqlCommand(sql, master) { CommandTimeout = 120 };
+                    await command.ExecuteNonQueryAsync();
+                }
+
+                await using (var guard = new SqlCommand("SELECT DB_ID(@target)", master))
+                {
+                    guard.Parameters.AddWithValue("@target", copy.Name);
+                    Assert.Equal(DBNull.Value, await guard.ExecuteScalarAsync());
+                }
+                await Execute($"BACKUP DATABASE [{Name}] TO DISK={Q(backup)} WITH COPY_ONLY, INIT, CHECKSUM");
+                await Execute($"RESTORE VERIFYONLY FROM DISK={Q(backup)} WITH CHECKSUM");
+                var moves = new List<string>();
+                await using (var files = new SqlCommand($"RESTORE FILELISTONLY FROM DISK={Q(backup)}", master))
+                await using (var rows = await files.ExecuteReaderAsync())
+                {
+                    while (await rows.ReadAsync())
+                        moves.Add("MOVE " + Q(rows.GetString(0)) + " TO " +
+                            Q(Path.Combine(directory.FullName, $"restored-{moves.Count}.db")));
+                }
+                Assert.True(moves.Count >= 2);
+                // The name was generated internally and verified absent. If a partial
+                // restore fails, DisposeAsync can remove only this attempted fixture.
+                copy.created = true;
+                await Execute($"RESTORE DATABASE [{copy.Name}] FROM DISK={Q(backup)} WITH CHECKSUM, RECOVERY, {string.Join(", ", moves)}");
+                await Execute($"DBCC CHECKDB([{copy.Name}]) WITH NO_INFOMSGS, ALL_ERRORMSGS");
+                return copy;
+            }
+            catch
+            {
+                await copy.DisposeAsync();
+                throw;
+            }
+        }
         public async ValueTask DisposeAsync()
         {
-            if (!created) return;
-            await using var master = Connection(true);
-            await master.OpenAsync();
-            await using var drop = new SqlCommand($"DROP DATABASE [{Name}]", master);
-            await drop.ExecuteNonQueryAsync();
+            if (created)
+            {
+                await using var master = Connection(true);
+                await master.OpenAsync();
+                await using var drop = new SqlCommand($"IF DB_ID(@db) IS NOT NULL DROP DATABASE [{Name}]", master);
+                drop.Parameters.AddWithValue("@db", Name);
+                await drop.ExecuteNonQueryAsync();
+                await using var check = new SqlCommand("SELECT DB_ID(@db)", master);
+                check.Parameters.AddWithValue("@db", Name);
+                Assert.Equal(DBNull.Value, await check.ExecuteScalarAsync());
+            }
+            restoredDirectory?.Delete(true);
         }
     }
 
@@ -311,6 +369,76 @@ public sealed class RacIsolatedDelegationSqlJournalTests
         ReviewDenied(await Executor(f).RunAsync(Review(p), Now.AddSeconds(6)), "REVIEW_ALREADY_EXECUTED");
         Assert.Equal(1, await f.ReviewCount());
         Assert.Equal(4, await f.Count());
+    }
+
+    [Fact]
+    public async Task VerifiedBackupRestoresReceiptAndIndependentReplayState()
+    {
+        await using var source = await Fixture.Create();
+        var proof = ReviewProof();
+        await source.SeedCredentials(proof);
+        await Approve(source, proof);
+        var request = Review(proof);
+        var original = await Executor(source).RunAsync(request, Now.AddSeconds(4));
+        Assert.True(original.Executed);
+
+        await using var restored = await source.RestoreCopy();
+        var replay = await Executor(restored).RunAsync(request, Now.AddSeconds(5));
+        Assert.True(replay.Replay);
+        Assert.False(replay.Executed);
+        Assert.Equal(original.Review, replay.Review);
+        Assert.False(replay.IdentityVerified);
+        Assert.False(replay.GrantsPermission);
+        Assert.False(replay.TradingAuthorized);
+        ReviewDenied(await Executor(restored).RunAsync(Review(proof), Now.AddSeconds(6)), "REVIEW_ALREADY_EXECUTED");
+        Assert.Equal(1, await restored.ReviewCount());
+        Assert.Equal(4, await restored.Count());
+
+        Assert.True((await restored.Store().ApplyAsync(Event(proof, "REVOKE", 4), Now.AddSeconds(7))).Accepted);
+        ReviewDenied(await Executor(restored).RunAsync(request, Now.AddSeconds(8)), "NOT_ELIGIBLE");
+        Assert.Equal(5, await restored.Count());
+        // Changes to the restored copy must not mutate the distinct source.
+        Assert.True((await Executor(source).RunAsync(request, Now.AddSeconds(8))).Replay);
+        Assert.Equal(4, await source.Count());
+    }
+
+    [Theory]
+    [InlineData("REVOKE")]
+    [InlineData("RISK_VETO")]
+    public async Task VerifiedBackupAfterTerminalDecisionPreservesClockAndDeniesReceiptReplay(string action)
+    {
+        await using var source = await Fixture.Create();
+        var proof = ReviewProof();
+        await source.SeedCredentials(proof);
+        await Approve(source, proof);
+        var request = Review(proof);
+        Assert.True((await Executor(source).RunAsync(request, Now.AddSeconds(4))).Executed);
+        Assert.True((await source.Store().ApplyAsync(Event(proof, action, 4), Now.AddSeconds(5))).Accepted);
+        ReviewDenied(await Executor(source).RunAsync(request, Now.AddSeconds(8)), "NOT_ELIGIBLE");
+
+        await using var restored = await source.RestoreCopy();
+        ReviewDenied(await Executor(restored).RunAsync(request, Now.AddSeconds(7)), "CLOCK_ROLLBACK");
+        ReviewDenied(await Executor(restored).RunAsync(request, Now.AddSeconds(9)), "NOT_ELIGIBLE");
+        Assert.Equal(1, await restored.ReviewCount());
+        Assert.Equal(5, await restored.Count());
+        Assert.Equal(5, await source.Count());
+    }
+
+    [Fact]
+    public async Task VerifiedBackupPreservesRevokedCredentialAndDeniesReceiptReplay()
+    {
+        await using var source = await Fixture.Create();
+        var proof = ReviewProof();
+        await source.SeedCredentials(proof);
+        await Approve(source, proof);
+        var request = Review(proof);
+        Assert.True((await Executor(source).RunAsync(request, Now.AddSeconds(4))).Executed);
+        await source.RevokeCredential(proof.TechnicalReviewer.CredentialId);
+
+        await using var restored = await source.RestoreCopy();
+        ReviewDenied(await Executor(restored).RunAsync(request, Now.AddSeconds(5)), "FIXTURE_CREDENTIAL_INVALID");
+        Assert.Equal(1, await restored.ReviewCount());
+        Assert.Equal(4, await restored.Count());
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 504; registros extraidos: 5194.
+Documentos: 504; registros extraidos: 5199.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1220,6 +1220,11 @@ Documentos: 504; registros extraidos: 5194.
 - L19: - GREEN: 65/65 aprovados, 13 novos casos SQL + 52 regressoes (journal, motor em memoria, competencias, preflight), zero falhas/ignorados, TEST_EXIT=0, VSTest 18,4453 s, processo 100,79 s. Log temporario RAC-DelegationReview-c05934b.log.
 - L20: - Casos: aprovacao e replay exato, outro run bloqueado, credencial errada/ausente/revogada (cada ator), artefato divergente/UTF16 invalido/limite bytes, veto/revogacao terminal, expiracao/clock regressivo, concorrencia entre consumidores e com revogacao, trigger de falha apos insert/rollback e corrupcao do recibo bloqueada.
 - L21: - Planejador Ollama aguardado ate PROPOSAL_SAVED 14.07, pausa por marcador proprio somente apos salvar; tarefa executor Ready, modelo descarregado por autorizacao, RAM livre 12437768 KiB. Sem interrupcao de inferencia ativa.
+- L24: ## Continuidade de backup/restauracao em fixture - 28/12/2026
+- L28: - Backup COPY_ONLY + CHECKSUM, VERIFYONLY, RESTORE com MOVE explicito para novo catalogo LocalDB GUID, DBCC CHECKDB e cleanup verificado. O teste exercita o consumidor real do diario e do recibo sobre o catalogo restaurado, sem substituir ou tocar o catalogo de origem.
+- L29: - Replay do mesmo run recupera exatamente o recibo persistido; novo run bloqueado. Revogacao na copia nao altera a origem. Backups posteriores a revogacao/veto preservam decisao terminal e clock floor, recusando replay e relogio regressivo. Backup posterior a revogacao de credencial conserva o bloqueio exato. IdentityVerified, GrantsPermission e TradingAuthorized permanecem false.
+- L31: - Testes novos: 4/4 aprovados, zero falhas/ignorados, VSTest 13,4485s, FOCUSED_TEST_EXIT=0. Regressao das quatro classes RacIsolatedDelegationSqlJournalTests, RacIsolatedDelegationRehearsalTests, RacAgentCompetenciesTests e RacAgentDelegationPreflightTests: 69/69 distintos (inclui os quatro novos), zero falhas/ignorados, VSTest 13s, REGRESSION_TEST_EXIT=0. Suite integral nao executada neste incremento.
+- L32: - Cleanup count-only: zero catalogos LocalDB RAC_DELEGATION_REHEARSAL_ e zero diretorios temporarios rac-delegation-restore-. RAM final 15,82 GiB; git diff --check aprovado; main original preservada durante os ensaios.
 
 ## [docs/ETAPA-08-16-18-DELEGACAO-REGRA-ISOLADA.md](../docs/ETAPA-08-16-18-DELEGACAO-REGRA-ISOLADA.md)
 
