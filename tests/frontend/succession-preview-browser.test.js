@@ -135,6 +135,7 @@ test('isolated Edge succession preview supports keyboard, mobile layout and owne
      resultWidth:result.clientWidth,resultScroll:result.scrollWidth,
      privateLeak:result.textContent.includes('PRIVATE_FIXTURE_'),injected:!!result.querySelector('script'),
      reason:result.textContent.includes('DRAIN_REQUIRED'),notHomologated:result.textContent.includes('Nao homologado'),
+     continuityInfo:result.textContent.includes('Existem tarefas pendentes')&&result.textContent.includes('Sucessor: nao homologado')&&result.textContent.includes('Declaracao de treinamento nao equivale a homologacao'),
      noAction:result.textContent.includes('Transferencia: Nao')&&result.textContent.includes('Negociacao: Nao'),
      statusText:status.textContent
     };
@@ -142,7 +143,7 @@ test('isolated Edge succession preview supports keyboard, mobile layout and owne
    assert.ok(layout.labels);
    assert.equal(layout.statusRole,'status');assert.equal(layout.live,'polite');
    assert.equal(layout.buttonCount,1);
-   assert.ok(layout.reason&&layout.notHomologated&&layout.noAction&&!layout.privateLeak&&!layout.injected);
+   assert.ok(layout.reason&&layout.notHomologated&&layout.continuityInfo&&layout.noAction&&!layout.privateLeak&&!layout.injected);
    assert.match(layout.statusText,/Consulta concluida/);
    assert.deepEqual({atomic:layout.atomic,touch:layout.buttonHeight>=44,
     panelFits:layout.panelScroll<=layout.panelWidth+1,resultFits:layout.resultScroll<=layout.resultWidth+1},

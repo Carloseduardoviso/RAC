@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 507; registros extraidos: 5218.
+Documentos: 508; registros extraidos: 5223.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1380,6 +1380,14 @@ Documentos: 507; registros extraidos: 5218.
 - L17: - GREEN Release: build 0 avisos/erros, DOTNET_EXIT=0; sintaxe JS exit0; 3 testes novos e broker proxy aprovados. A regressao scientific-proxy falhou startup porque o teste existente procura bin/Debug, ainda nao compilado; nao foi falha da rota.
 - L18: - Verificacao final: build Debug -m:2, 0 avisos/erros, DOTNET_DEBUG_EXIT=0; Node serial 5/5 (3 novos + broker e scientific proxy), zero falhas/ignorados, NODE_EXIT=0, 3,2538s. Guard CPU33/40%, RAM8,47/8,69 GiB. Teste extra no caso DOM confirmou identificador com quebra de linha rejeitado sem GET.
 - L20: - Incremento parcial 08.16.22: interface e proxy localmente verificados, sem prova visual browser real, deploy, aceite humano ou homologacao operacional. Nem alteracao de schema/risco, ordem, segredo, identidade ou autorizacao. Nenhuma subetapa integral concluida.
+
+## [docs/ETAPA-08-16-22-REVISAO-CONTINUIDADE-20261228.md](../docs/ETAPA-08-16-22-REVISAO-CONTINUIDADE-20261228.md)
+
+- L1: # 08.16.22 - Revisao visual de continuidade
+- L5: ## Entrega
+- L13: ## Evidencias
+- L14: - Baseline: 2/2 testes DOM existentes, exit 0.
+- L24: ## Limites
 
 ## [docs/ETAPA-08-16-22-SUCESSAO-SQL.md](../docs/ETAPA-08-16-22-SUCESSAO-SQL.md)
 

@@ -128,3 +128,36 @@ test('real Web proxy forwards only canonical GET succession preview and existing
   assert.equal(calls.length,allowed);
  }finally{child.kill();backend.closeAllConnections();await new Promise(r=>backend.close(r))}
 });
+
+
+test('continuity panel explains missing evidence and treats training declaration as distinct from acceptance',async()=>{
+ const f=fixture();f.owner(true);f.ids();
+ const row=preview();row.trainingDeclarationCount=1;row.latestTrainingDeclarationStatus='APPROVED';
+ f.responses.push(f.reply(row));await f.submit();
+ assert.match(f.content(),/Motivo: CONTINUITY_EVIDENCE_REQUIRED/);
+ assert.match(f.content(),/Faltam evidencias de continuidade da memoria e homologacao do sucessor/);
+ assert.match(f.content(),/Memoria: nao comprovada/);
+ assert.match(f.content(),/Sucessor: nao homologado/);
+ assert.match(f.content(),/Declaracao de treinamento nao equivale a homologacao/);
+ assert.match(f.content(),/Revisao independente: pendente/);
+ assert.match(f.content(),/Transferencia: Nao/);
+});
+
+test('continuity panel explains known blockers and marks unrecognized reason as requiring review',async()=>{
+ const f=fixture();f.owner(true);f.ids();
+ for(const [reason,explanation] of [
+  ['DRAIN_REQUIRED','Existem tarefas pendentes'],
+  ['OPEN_POSITIONS','Existem posicoes abertas'],
+  ['EVIDENCE_REQUIRED','Faltam dados para revisar a continuidade'],
+  ['SUCCESSION_SUPERVISOR_SCOPE_MISMATCH','Cadeia de supervisao diferente'],
+  ['FUTURE_REASON','Motivo sem descricao conhecida; requer revisao humana']
+ ]){
+  const row=preview();row.reason=reason;row.outgoing.openPositions=null;
+  f.responses.push(f.reply(row));await f.submit();
+  assert.match(f.content(),new RegExp('Motivo: '+reason));
+  assert.ok(f.content().includes(explanation));
+  assert.match(f.content(),/Posicoes abertas: Evidencia indisponivel/);
+  assert.match(f.content(),/Sucessor: nao homologado/);
+  assert.match(f.content(),/Negociacao: Nao/);
+ }
+});

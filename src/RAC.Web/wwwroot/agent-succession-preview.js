@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 (() => {
   const $ = id => document.getElementById(id);
   const panel = $('successionPreviewPanel');
@@ -43,6 +43,23 @@
       count(member.pendingTasks) && (member.openPositions === null || count(member.openPositions)) &&
       count(member.directReports);
   }
+  // Display-only explanations. Preserve the original reason code and flags.
+  const reasonDetails = Object.freeze({
+    CONTINUITY_EVIDENCE_REQUIRED:'Faltam evidencias de continuidade da memoria e homologacao do sucessor.',
+    DISTINCT_SUCCESSOR_REQUIRED:'Informe membros distintos.',
+    ESSENTIAL_REVIEW_REQUIRED:'O papel essencial requer revisao especializada.',
+    EVIDENCE_REQUIRED:'Faltam dados para revisar a continuidade.',
+    OPEN_POSITIONS:'Existem posicoes abertas.',
+    DRAIN_REQUIRED:'Existem tarefas pendentes.',
+    OUTGOING_STATE_NOT_ELIGIBLE:'O cadastro do membro atual nao permite a previa.',
+    SUCCESSOR_ROLE_OR_ASSET_MISMATCH:'Papel ou ativo do sucessor diferente.',
+    SUCCESSOR_STATE_NOT_ELIGIBLE:'O estado cadastral do sucessor requer revisao.',
+    SUCCESSOR_CAPACITY_EVIDENCE_REQUIRED:'Faltam evidencias de disponibilidade do sucessor.',
+    SUCCESSOR_TRAINING_EVIDENCE_INVALID:'Declaracao de treinamento invalida ou ambigua.',
+    SUCCESSION_SUPERVISOR_SCOPE_MISMATCH:'Cadeia de supervisao diferente.',
+    SUCCESSION_GRAPH_INVALID:'A estrutura proposta nao e valida.'
+  });
+
   function render(data, outgoingId, successorId) {
     if (!data || typeof data.reason !== 'string' || !code.test(data.reason) ||
         flags.some(flag => data[flag] !== false) ||
@@ -55,6 +72,9 @@
 
     const lines = [
       'Motivo: ' + data.reason,
+      reasonDetails[data.reason] ?? 'Motivo sem descricao conhecida; requer revisao humana.',
+      'Pendencias de continuidade: Memoria: nao comprovada | Sucessor: nao homologado | Revisao independente: pendente.',
+      'Declaracao de treinamento nao equivale a homologacao.',
       'Nao homologado. Continuidade da memoria nao comprovada.',
       'Transferencia: Nao | Desativacao: Nao | Ativacao: Nao | Negociacao: Nao'
     ];
