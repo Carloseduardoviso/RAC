@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 526; registros extraidos: 5309.
+Documentos: 527; registros extraidos: 5313.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2214,6 +2214,13 @@ Documentos: 526; registros extraidos: 5309.
 - L13: ## Evidencias
 - L15: - GREEN Release: 13/13 testes (6 novos e 7 regressoes), exit 0,
 - L21: ## Limites
+
+## [docs/ETAPA-10-23-25-ENSAIO-EXECUCAO-PAPER-20261228.md](../docs/ETAPA-10-23-25-ENSAIO-EXECUCAO-PAPER-20261228.md)
+
+- L1: # 10.23/10.25 - Ensaio de execucao PAPER ficticio Windows/Linux
+- L5: ## Entrega
+- L12: ## Evidencias executadas
+- L37: ## Limites do aceite
 
 ## [docs/ETAPA-10-23-ROTEAMENTO-PAPER-FICTICIO-20261228.md](../docs/ETAPA-10-23-ROTEAMENTO-PAPER-FICTICIO-20261228.md)
 
