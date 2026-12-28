@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 511; registros extraidos: 5237.
+Documentos: 512; registros extraidos: 5242.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1355,6 +1355,14 @@ Documentos: 511; registros extraidos: 5237.
 - L17: - GREEN sessão33672: **35/35 distintos (14 novos +21 regressões)** sem falha/ignorado, 2m, GREEN_EXIT=0, CLEANUP_COUNT=0. CPU7/11/14%, RAM13961152/13941024/13949868 KiB, ACTION0 e seis idle estáveis. Release oito projetos, --no-restore -m:1 /nr:false UseSharedCompilation=false e xUnit serial; cinco avisos preexistentes, zero erros. Sem interrupção de processos.
 - L18: - Testes reais HTTP loopback com cookie: quatro revogação/rebaixamento induzidos após autenticação (antes do handler), dois substituição da sessão mantendo outra sessão válida do mesmo proprietário, dois expiração durante INSERT inicial, dois expiração em no-op, dois expiração durante atualização de valores existentes com preservação do valor/epoch e auditoria anterior, dois concorrência após commit de alteração/no-op com publicação somente do recibo da própria transação. Todos os ensaios são de fixture, sem autorização/ordem e sem reservas reais. Os casos de expiração usam expiração em 5s e atraso de 7s no comando identificado. As duas concorrências incluem uma segunda gravação válida somente no SQL descartável após o primeiro commit.
 - L19: - Regressões: EvaluationPolicyHttp, ComputeBudgetSql, AgentHomologationHttp, CapacityBudget, ScopedDemandSql, GuardedProvisioningSql. LocalDB GUID exclusivamente, seis prefixos descartados: RAC_OWNER_POLICY_FENCE_, RAC_EVALUATION_POLICY_HTTP_, RAC_BUDGET_, RAC_AGENT_HOMOLOGATION_, RAC_ORG_GUARDED_, RAC_ORG_SCOPE_TEST_. Nenhuma leitura/escrita do banco original, migration operacional, deploy, push, rede externa, credenciais reais, ordem REAL/Testnet, mudança de autoridade ou de risco.
+
+## [docs/ETAPA-08-16-21-PONTE-TELEMETRIA-WINDOWS-LINUX-20261228.md](../docs/ETAPA-08-16-21-PONTE-TELEMETRIA-WINDOWS-LINUX-20261228.md)
+
+- L1: # 08.16.21 - Ponte consultiva de telemetria Windows/Linux
+- L5: ## Entrega
+- L20: ## Evidencias
+- L22: - GREEN Release **71/71** (5 novos, 66 regressoes, inclui migration 63,
+- L36: ## Limites
 
 ## [docs/ETAPA-08-16-21-TELEMETRIA-FISICA-INTEGRADA-20261228.md](../docs/ETAPA-08-16-21-TELEMETRIA-FISICA-INTEGRADA-20261228.md)
 
