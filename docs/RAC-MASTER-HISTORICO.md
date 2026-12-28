@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 510; registros extraidos: 5231.
+Documentos: 511; registros extraidos: 5237.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1326,6 +1326,15 @@ Documentos: 510; registros extraidos: 5231.
 - L19: ## Evidencias
 - L23: - GREEN Release: **61/61** (6 novos, 55 regressoes), exit 0, zero falhas
 - L28: ## Limites
+
+## [docs/ETAPA-08-16-21-MIGRATION63-ENSAIO-20261228.md](../docs/ETAPA-08-16-21-MIGRATION63-ENSAIO-20261228.md)
+
+- L1: # 08.16.21 - Ensaio reversivel do schema 63 e imagens candidatas
+- L5: ## Imagens candidatas
+- L17: ## Ensaio SQL e capacidade
+- L18: - Novo teste RacOrganizationDemandMigrationRoundTripTests utiliza
+- L25: - Release, restore cache-only 8 projetos, **66/66** testes aprovados
+- L35: ## Pendencias
 
 ## [docs/ETAPA-08-16-21-MONITOR-OPERACIONAL-20261228.md](../docs/ETAPA-08-16-21-MONITOR-OPERACIONAL-20261228.md)
 
