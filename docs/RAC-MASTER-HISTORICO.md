@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 520; registros extraidos: 5273.
+Documentos: 521; registros extraidos: 5280.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2197,6 +2197,16 @@ Documentos: 520; registros extraidos: 5273.
 - L13: ## Evidencias
 - L15: - GREEN Release: 13/13 testes (6 novos e 7 regressoes), exit 0,
 - L21: ## Limites
+
+## [docs/ETAPA-10-24-PAINEL-COMPARACAO-FICTICIA-20261228.md](../docs/ETAPA-10-24-PAINEL-COMPARACAO-FICTICIA-20261228.md)
+
+- L1: # 10.24 - Painel visual de comparacao ficticia
+- L5: ## Entrega
+- L15: ## Evidencias
+- L16: - Baseline: 8/8 testes Web anteriores (cadastro e previa).
+- L18: - GREEN: 11/11 Node (3 novos e 8 regressoes), zero falhas/ignorados.
+- L19: - Testes de contrato HTML verificam unidades, campos, custo ausente,
+- L23: ## Limites
 
 ## [docs/ETAPA-10-CADASTRO-API-TECNICO.md](../docs/ETAPA-10-CADASTRO-API-TECNICO.md)
 

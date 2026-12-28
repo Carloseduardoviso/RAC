@@ -12,6 +12,7 @@ input,select,button{font:inherit;color:inherit;background:#182b40;border:1px sol
 button{background:#2a517c;cursor:pointer;margin-top:16px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .warning{color:#ffcf8f} #previewResult{white-space:pre-wrap;overflow-wrap:anywhere}
+.table-scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;min-width:870px} caption{text-align:left;margin-bottom:8px} th,td{padding:9px;border:1px solid #587395;text-align:left;vertical-align:top} th{background:#182b40}
 </style>
 <script src="/broker-comparison-preview.js" defer></script>
 </head>
@@ -30,6 +31,20 @@ button{background:#2a517c;cursor:pointer;margin-top:16px}
 <button type="submit">Revisar cenário</button>
 </form>
 <p id="previewResult" role="status" aria-live="polite">Preencha os critérios do cenário hipotético.</p>
+</section>
+<section id="comparisonSample">
+<h2>Comparação visual de exemplos</h2>
+<p>Os valores abaixo são fixos e inventados para demonstrar a apresentação de dados; não são cotações, ofertas, cálculos do formulário acima ou recomendações. O total hipotético ilustra preço bruto mais custo declarado para uma unidade.</p>
+<div class="table-scroll" role="region" aria-label="Tabela de exemplos" tabindex="0">
+<table>
+<caption>Exemplo fictício em BRL, uma unidade por cenário</caption>
+<thead><tr><th scope="col">Fonte fictícia</th><th scope="col">Ativo fictício</th><th scope="col">Quantidade</th><th scope="col">Preço bruto (BRL)</th><th scope="col">Custo declarado (BRL)</th><th scope="col">Total hipotético (BRL)</th><th scope="col">Liquidez</th><th scope="col">Horário fictício</th><th scope="col">Situação</th></tr></thead>
+<tbody>
+<tr><th scope="row">Exemplo A</th><td>ATIVO-EXEMPLO</td><td>1</td><td>100,00</td><td>0,50</td><td>100,50</td><td>Não verificada</td><td>10:00 UTC</td><td>Somente dado ilustrativo</td></tr>
+<tr id="sampleMissing"><th scope="row">Exemplo B</th><td>ATIVO-EXEMPLO</td><td>1</td><td>99,80</td><td>Não informado</td><td>Não informado</td><td>Não verificada</td><td>Horário ausente</td><td>Custo ausente; sem total</td></tr>
+</tbody>
+</table></div>
+<p class="warning">Nenhuma conta selecionada. Nenhuma ordem autorizada. Histórico, elegibilidade e dados de mercado operacionais não estão conectados.</p>
 </section>
 <section>
 <h2>Pendências de homologação</h2>
