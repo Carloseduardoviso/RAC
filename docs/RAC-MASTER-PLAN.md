@@ -1,7 +1,7 @@
 # RAC Master Plan — Cronograma Mestre Integrado
 Data: 2026-12-09. Referência central de planejamento; documentos de origem preservam requisitos e evidências. [Inventário integral das expansões](RAC-MASTER-INVENTARIO.md).
 
-Atualizado: 2026-12-26 (UTC-04:00)
+Atualizado: 2026-12-28 (UTC-04:00). [Reconciliação técnica e matriz por ID](RAC-MASTER-RECONCILIACAO.md).
 
 **Situacao atual de referencia.** Os registros historicos abaixo preservam a sequencia das entregas; esta tabela distingue o encerramento tecnico de um escopo comprovado da homologacao integral de uma etapa. Revisoes/ensaios isolados nao autorizam deploy, ativacao, ordens REAL/Testnet ou mudanca de risco.
 

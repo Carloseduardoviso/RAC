@@ -1,0 +1,154 @@
+# RAC - Reconciliação de desenvolvimento e aceite
+
+Data de referência: 2026-12-28 (UTC-04:00). Base auditada: main cf91bebf627f5bc1fe8c490fa91c3dee1bf66716, commit de 28/12 04h50.
+
+## Método e escopo
+
+Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico](RAC-MASTER-HISTORICO.md), [Inventário](RAC-MASTER-INVENTARIO.md) e [Progresso gerado](RAC-MASTER-PROGRESSO.json). Não substitui os critérios originais ou a auditoria conservadora. A matriz de 44 etapas resume evidências documentadas de execução anterior; não reexecuta suítes nem certifica todos os critérios. Denominadores de testes, migrations, revisões e checklist histórico são distintos e não somáveis. O mesmo teste pode aparecer em regressões sobrepostas.
+
+**44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
+
+Nesta primeira reconciliação individual, 28/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 506 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
+
+## Matriz das 44 etapas
+
+| Etapa | Área | Evidência de desenvolvimento | Medida registrada (não somar) | Pendência / limite de homologação | Fonte no cronograma |
+|---|---|---|---|---|---|
+| 01 | Fundação | REVISÃO TÉCNICA | 14/14 revisão (não checklist original) | Revisão da fundação; reconciliação do escopo original e aceite independente. | [Evidencia](ETAPA-01-FUNDACAO-REVISAO.md) |
+| 02 | Seguranca e recuperacao | ENCERRAMENTO TÉCNICO DELIMITADO | 62/62 migrations isoladas; 16/16 autenticação; 33/33 revalidação (27/12) | Backup/restore, ACL/TLS, atomicidade login; falta aceite operacional/externo. | [Evidencia operacional 62](ETAPA-02-17-CUTOVER-OPERACIONAL-62-EVIDENCIAS.md); [Fechamento tecnico](ETAPA-02-ENCERRAMENTO-TECNICO-TESTE.md) |
+| 03 | Integração e monitoramento | ENCERRAMENTO TÉCNICO DELIMITADO | 16/16 checklist histórico | Simulação local; carga e operação distribuída não homologadas. | [Evidencia](ETAPA-03-ENCERRAMENTO.md) |
+| 04 | Paper Trading | ENCERRAMENTO TÉCNICO SIMULADO | 15/17 checklist histórico; 48/48 testes integrados | 04.16/17 aceites reais pendentes; ensaio de seis meses virtuais comprovado. | [Evidencia](ETAPA-04-07-ENSAIO-VIRTUAL-INTEGRADO.md) |
+| 05 | Binance Spot Testnet | ENCERRAMENTO TÉCNICO SIMULADO | 16/16 checklist histórico | Testnet fictícia; release e aceite independente não concedidos. | [Evidencia](ETAPA-05-06-HOMOLOGACAO-ISOLADA.md) |
+| 06 | Agentes especialistas | ENCERRAMENTO TÉCNICO SIMULADO | 19/19 checklist histórico | Especialistas isolados; credenciais/sessões reais não comprovadas. | [Evidencia](ETAPA-05-06-HOMOLOGACAO-ISOLADA.md) |
+| 07 | Pesquisa e estratégias | ENCERRAMENTO TÉCNICO SIMULADO | 19/20 checklist histórico; 48/48 e 52/52 ensaios | 07.19/20 simulados; cobertura prospectiva real e aceite independente pendentes. | [Evidencia](ETAPA-07-20-ENSAIO-UNIVERSO-SINTETICO.md) |
+| 08 | Aprendizado, agentes e organizacao | PARCIAL COM EVIDÊNCIA TÉCNICA | 08.16.18: 52/52, 65/65 e 69/69 (4 novos); 08.16.10: 34/34 .NET e 103/103 Web | Delegação, University, competências, transferência e ciclo de vida ensaiados; prática/certificação, executor operacional, identidade e custódia independentes pendentes. | [Evidencia](ETAPA-08-16-PLANO-INTEGRADO.md); [Sucessao](ETAPA-08-16-22-SUCESSAO-SQL.md); [Transferencia](ETAPA-08-16-20-PREVIEW-TRANSFERENCIA-HTTP.md); [Ensaio SQL](ETAPA-08-16-20-TRANSFERENCIA-ENSAIO-SQL.md); [Organograma](ETAPA-08-16-10-ORGANOGRAMA-SNAPSHOT.md); [Memoria coletiva](ETAPA-08-16-05-MEMORIA-FILA-CREDENCIAL.md); [Memoria individual e matriz](ETAPA-08-16-05-MEMORIA-INDIVIDUAL-CREDENCIAL.md); [Demanda sustentada](ETAPA-08-16-21-DEMANDA-SUSTENTADA-ESCOPO.md); [Proposta consultiva](ETAPA-08-16-15-PROPOSTA-LIDERANCA-RECIBO.md); [Painel proposta](ETAPA-08-16-15-PROPOSTA-LIDERANCA-WEB.md); [Integridade metricas](ETAPA-08-16-19-METRICAS-CICLO-TAREFAS.md); [Fence politicas](ETAPA-08-16-21-POLITICAS-SESSAO-TRANSACAO.md); [Fence departamentos](ETAPA-08-16-17-DEPARTAMENTOS-SESSAO-SNAPSHOT.md); [Matriz lote](ETAPA-08-MATRIZ-FECHAMENTO-LOTE-TECNICO.md); [Fence delegacao](ETAPA-08-16-18-DELEGACAO-AUTENTICADA.md); [University V6](ETAPA-08-16-UNIVERSITY-EXERCICIOS-V6-CAPITAL-LIQUIDEZ.md); [Consumidor V6](ETAPA-08-16-UNIVERSITY-CATALOGO-V6-CONSUMIDOR.md); [Integridade replay](ETAPA-08-16-23-CICLO-INTEGRADO-ISOLADO.md); [Aprovacao atomica](ETAPA-08-APROVACAO-HUMANA.md); [Gate reconcile](ETAPA-08-06-07-VALIDACAO-GATES.md); [Delegacao regra isolada](ETAPA-08-16-18-DELEGACAO-REGRA-ISOLADA.md); [Drenagem tarefas](ETAPA-08-DRENAGEM-ADMISSAO-PROVA-20261227.md); [Ensaio ciclo vida](ETAPA-08-CICLO-VIDA-ENSAIO-ISOLADO-20261227.md); [Diario SQL isolado](ETAPA-08-16-18-DELEGACAO-DIARIO-SQL-ISOLADO.md); [Executor isolado](ETAPA-08-16-18-DELEGACAO-EXECUTOR-ISOLADO.md) |
+| 09 | Ativação controlada da revisão de capital | ENCERRAMENTO TÉCNICO DELIMITADO | 24/24 testes, sem denominador de requisitos | Ciclos de capital isolados; ativação/observação e aceite operacional pendentes. | [Evidencia](ETAPA-09-REVISAO-CAPITAL-CICLOS-ISOLADOS.md) |
+| 10 | Multicorretoras | PARCIAL COM EVIDÊNCIA TÉCNICA | 29/29 e 47/47 testes | Metadados de sessão e cache PAPER consultivo; vínculos privados, streaming, adaptadores e conciliação. | [Evidencia](ETAPA-10-DIAGNOSTICO-CACHE-PUBLICO-TECNICO.md); [Protecao](ETAPA-10-INVENTARIO-TECNICO.md); [Fence sessao metadados](ETAPA-10-03-12-SESSAO-METADADOS-20261227.md) |
+| 11 | Multiativos | PARCIAL COM EVIDÊNCIA TÉCNICA | 11.13: 32/32; 11.28: 45/45 testes | Eventos corporativos e proventos sintéticos; CVM UnexpectedQuote bloqueado; fontes, custódia, ACL e B3/FII pendentes. | [Evidencia](ETAPA-11-02-CVM-CONTRATO-DIALETO.md); [Proventos](ETAPA-11-28-PROVENTOS-DECLARACOES.md); [Eventos corporativos sinteticos](ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md) |
+| 12 | Crescimento de capital | PARCIAL COM EVIDÊNCIA TÉCNICA | 25/25 puros; 34/34 isolados | Bootstrap e proveniência PAPER integrados; fontes/custódia/calibração. | [Evidência](ETAPA-12-17-WEB-RESUMO-CAPITAL-PAPER.md); [Bootstrap](ETAPA-12-10-18-BOOTSTRAP-TEMPORAL-SINTETICO.md); [Proveniencia temporal](ETAPA-12-01-02-17-PROVENIENCIA-TEMPORAL-20261227.md) |
+| 13 | IA gratuita e independente | PARCIAL COM EVIDÊNCIA TÉCNICA | ACL 42/42; LocalDB 62/62 migrations, 22/22 testes; 13.21 34/34 | Ollama local 4,609s; RAG, cadastro, fila consultiva; fontes, grants, embeddings, recuperação e despacho operacional pendentes. | [Evidencia](ETAPA-13-PLANO-EXECUCAO-25.md) |
+| 14 | Inteligência patrimonial | PARCIAL COM EVIDÊNCIA TÉCNICA | 47/47 e 35/35 testes puros | Continuidade e ponte patrimonial sintética; integrações/fontes reais pendentes. | [Evidência](ETAPA-14-SIMULACAO-WEB-TECNICO.md); [Continuidade](ETAPA-14-17-18-CONTINUIDADE-PATRIMONIAL.md); [Ponte sintetica](ETAPA-14-17-18-PONTE-TRANSFERENCIAS-SINTETICAS.md) |
+| 15 | RAC Brain | PARCIAL COM EVIDÊNCIA TÉCNICA | 56/56 grafo/papéis; manifesto 57/57; comparador 64/64 | Grafo/API/Web e recibos; Graphify bloqueado por noexec/NATIVE_MAP_DENIED; fontes autenticação/custódia e homologação. | [Evidencia](ETAPA-15-GRAPHIFY-ISOLAMENTO-DIAGNOSTICO.md); [Manifesto](ETAPA-15-MANIFESTO-MIGRATIONS-COMMIT.md); [Integridade papeis](ETAPA-15-GRAFO-PAPEIS-INTEGRIDADE-20261227.md) |
+| 16 | Evolucao organizacional | PARCIAL COM EVIDÊNCIA TÉCNICA | 16.08 58/58 API e 59/59 Web; V6 70/70 e 22/22 consumidor; War Room 17/17 Node + 1/1 Edge | University e competências, isolamento e CI consultivos; prática, certificação, qualidade/custo, runbooks e aceite. | [War Room](ETAPA-16-18-19-WAR-ROOM-EVIDENCIA-20261227.md); [Evidencia](ETAPA-16-PLANO-EXECUCAO-30.md); [Reciclagem](ETAPA-16-08-RECICLAGEM-DECLARACOES-DIAGNOSTICO.md); [University V6](ETAPA-08-16-UNIVERSITY-EXERCICIOS-V6-CAPITAL-LIQUIDEZ.md); [Consumidor V6](ETAPA-08-16-UNIVERSITY-CATALOGO-V6-CONSUMIDOR.md) |
+| 17 | Inteligência operacional | PARCIAL COM EVIDÊNCIA TÉCNICA | 70/70 capacidade; 23/23 atribuição | Capacidade e atribuição sintéticas; custódia, execução supervisionada, relatório operacional e aceite. | [Evidencia](ETAPA-17-25-26-PLANEJAMENTO-CARGA.md); [Atribuicao sintetica](ETAPA-17-11-12-ATRIBUICAO-SINTETICA.md) |
+| 18 | Governança e autonomia | PARCIAL COM EVIDÊNCIA TÉCNICA | 49/49 testes puros | Guarda argumental/veto; ata autenticada, custódia e independência. | [Evidencia](ETAPA-18-INVENTARIO-TECNICO.md); [Integridade argumental](ETAPA-18-08-11-12-EVIDENCIA-ARGUMENTAL-20261227.md) |
+| 19 | Inteligência adaptativa | PARCIAL COM EVIDÊNCIA TÉCNICA | 26/26 testes puros | Janelas temporais declaratórias; fontes custodiadas e validação independente. | [Evidencia](ETAPA-19-INVENTARIO-TECNICO.md); [Meta-avaliacao temporal](ETAPA-19-META-AVALIACAO-TEMPORAL-20261227.md) |
+| 20 | Inteligência sistêmica | PARCIAL COM EVIDÊNCIA TÉCNICA | 32/32 workflow preflight | DAG consultivo e produtor outbox; transporte, identidade, executor, persistência e aceite. | [Evidência](ETAPA-20-02-OUTBOX-PRODUTOR-ISOLADO.md); [Workflow preflight](ETAPA-20-17-18-19-WORKFLOW-PREFLIGHT-ISOLADO.md) |
+| 21 | Inteligência competitiva | PARCIAL COM EVIDÊNCIA TÉCNICA | 19/19 inventário qualidade | Catálogo de fontes consultivo; autenticidade, licença, custódia e aceite. | [Evidencia](ETAPA-21-MARKET-CLOCK-TECNICO.md); [Qualidade de fontes](ETAPA-21-18-19-INVENTARIO-QUALIDADE-20261227.md) |
+| 22 | Inteligência corporativa | PARCIAL COM EVIDÊNCIA TÉCNICA | 26/26 testes | Rateio sintético departamental; custos reais, painel e aceite. | [Evidencia](ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md); [Revisao departamental](ETAPA-22-03-15-17-REVISAO-DEPARTAMENTAL-SINTETICA.md) |
+| 23 | Inteligência antecipativa | PARCIAL COM EVIDÊNCIA TÉCNICA | 50/50 testes | Calibração com fronteira de amostra; prospectiva, custódia e aceite. | [Evidencia](ETAPA-23-22-23-COORTE-CALIBRACAO.md); [Fronteira da amostra](ETAPA-23-23-CALIBRACAO-FRONTEIRA-AMOSTRA.md) |
+| 24 | IA avançada | PARCIAL COM EVIDÊNCIA TÉCNICA | 46/46 testes | Recibo de cache consultivo; autorização, cache operacional, custódia e aceite. | [Evidencia](ETAPA-24-INVENTARIO-TECNICO.md); [24.04: recibo consultivo de cache, 46/46 testes, 3c49a0c](ETAPA-24-04-RECIBO-CACHE-METADADOS-20261227.md) (sem cache operacional; autorizacao, custodia e homologacao pendentes) |
+| 25 | Memória cognitiva | PARCIAL COM EVIDÊNCIA TÉCNICA | 35/35 testes | Fronteira cognitiva sintética; memória real, ACL, persistência. | [Evidencia](ETAPA-25-INVENTARIO-TECNICO.md); [25.03: fronteira de capacidade da consolidacao cognitiva, 35/35 testes](ETAPA-25-03-FRONTEIRA-COGNITIVA-SINTETICA.md) (sem memoria real; ACL, persistencia e homologacao pendentes) |
+| 26 | Engenharia financeira | PARCIAL COM EVIDÊNCIA TÉCNICA | 16/16 testes | Retiradas hipotéticas consultivas; fontes e homologação. | [Evidencia](ETAPA-26-INVENTARIO-TECNICO.md); [26.05: cenario hipotetico de retiradas, 16/16 testes](ETAPA-26-05-CENARIO-RETIRADAS-SINTETICAS.md) (consultivo, sem operacoes reais; fontes e homologacao pendentes) |
+| 27 | Mercados e integração financeira | PARCIAL COM EVIDÊNCIA TÉCNICA | 26/26 testes | Catálogo declarativo de renda fixa; adaptadores e licenças. | [Evidencia](ETAPA-27-INVENTARIO-TECNICO.md); [27.03: catalogo declarativo de renda fixa, 26/26 testes](ETAPA-27-03-CATALOGO-RENDA-FIXA-DECLARADO.md) (metadados sinteticos, sem dados ou autorizacao real; 14.09 segue parcial) |
+| 28 | Estratégias quantitativas | PARCIAL COM EVIDÊNCIA TÉCNICA | 35/35 testes | Cobertura setorial sintética; dados reais, fatores e validação. | [Evidencia](ETAPA-28-PAINEL-FUNDAMENTAL-ISOLADO.md); [28.03: cobertura setorial sintetica, 35/35 testes](ETAPA-28-03-COBERTURA-SETORIAL-SINTETICA.md) (sem dados reais, fatores, rotacao ou recomendacao; fontes e homologacao pendentes) |
+| 29 | Pesquisa científica | PARCIAL COM EVIDÊNCIA TÉCNICA | 33/33 testes | Genealogia declarativa; custódia e replicação independente. | [Evidencia](ETAPA-29-INVENTARIO-TECNICO.md); [29.03: genealogia declarativa de variantes, 33/33 testes](ETAPA-29-03-GENEALOGIA-DECLARADA.md) (metadados sinteticos; custodia, replicacao e homologacao pendentes) |
+| 30 | Organização avançada | PARCIAL COM EVIDÊNCIA TÉCNICA | 28/28 testes | Catálogo de competências/ferramentas sintético; aplicação operacional e aceite. | [Evidencia](ETAPA-30-INVENTARIO-E-EQUIPE-TEMPORARIA.md); [30.05: catalogo documental sintetico de competencias e ferramentas, 28/28 testes](ETAPA-30-05-CATALOGO-DOCUMENTAL-SINTETICO.md) (sem uso ou autorizacao real; homologacao independente pendente) |
+| 31 | Economia global | PARCIAL COM EVIDÊNCIA TÉCNICA | 33/33 testes | Vínculo documentação exposição/alerta; ingestão oficial, licença e custódia. | [Evidencia](ETAPA-31-INVENTARIO-TECNICO.md); [31.05: vinculo documental sintetico de exposicoes e alertas, 33/33 testes](ETAPA-31-05-VINCULO-DOCUMENTAL-EXPOSICOES-ALERTAS.md) (sem inferencia, dados ou alerta real; fontes e homologacao pendentes) |
+| 32 | Segurança e resiliência | PARCIAL COM EVIDÊNCIA TÉCNICA | 22/22 testes | Auditoria documental de privacidade sintética; controles reais, ACL, falhas e recuperação. | [Evidencia](ETAPA-32-INVENTARIO-COFRES-TECNICO.md); [32.05: auditoria documental de fluxos sinteticos de privacidade, 22/22 testes](ETAPA-32-05-AUDITORIA-FLUXOS-SINTETICOS-PRIVACIDADE.md) (sem dados pessoais ou conformidade juridica; controles operacionais pendentes) |
+| 33 | Infraestrutura inteligente | PARCIAL COM EVIDÊNCIA TÉCNICA | 33/33 testes | Recibo reversível fictício; inventário, failover e recuperação reais. | [Evidencia](ETAPA-33-INVENTARIO-TECNICO.md); [33.04: recibo documental de ensaio ficticio reversivel, 33/33 testes](ETAPA-33-04-RECIBO-ENSAIO-FICTICIO-REVERSIVEL.md) (sem acao ou recuperacao real; homologacao pendente) |
+| 34 | Engenharia de software | PARCIAL COM EVIDÊNCIA TÉCNICA | 83/83 cache; 46/46 pacotes; 16/16 incidente; 39/39 retorno | Hash NuGet, incidentes/retorno sintéticos; SBOM/licença/CVE, CI, ACL e custódia. | [Evidencia](ETAPA-34-INVENTARIO-TECNICO.md); [NuGet V2](ETAPA-34-03-CACHE-NUGET-CONTENT-HASH.md); [Aprendizado](ETAPA-34-05-INCIDENTE-TECNICO-APRENDIZADO.md); [34.04 retorno sintetico: 39/39 testes, sem rollback real](ETAPA-34-04-RETORNO-RELEASE-SINTETICO.md) |
+| 35 | Gestão patrimonial e Family Office | PARCIAL COM EVIDÊNCIA TÉCNICA | 54/54 testes | Ciclo de consentimento declarado; fontes autorizadas, conciliação e painel. | [Evidencia](ETAPA-35-FLUXO-PATRIMONIAL-ISOLADO.md); [35.05 ciclo documental sintetico: 54/54 testes, sem consentimento oficial](ETAPA-35-05-CICLO-CONSENTIMENTO-DECLARADO-SINTETICO.md) |
+| 36 | Engenharia de dados | PARCIAL COM EVIDÊNCIA TÉCNICA | 29/29 testes | Conciliação de lotes sintéticos; integração, persistência e custódia. | [Evidencia](ETAPA-36-INVENTARIO-TECNICO.md); [36.02 conciliacao de lotes sinteticos: 29/29 testes, sem dados reais](ETAPA-36-02-CONCILIACAO-LOTES-SINTETICOS.md) |
+| 37 | Inteligência preditiva | PARCIAL COM EVIDÊNCIA TÉCNICA | 51/51 testes | Desfechos sintéticos de alertas; previsão prospectiva e fontes autenticadas. | [Evidencia](ETAPA-37-INVENTARIO-E-DIAGNOSTICO-INTERVALOS.md); [37.05 desfechos sinteticos de alertas: 51/51 testes, sem previsoes reais](ETAPA-37-05-DIAGNOSTICO-SINTETICO-DESFECHOS-ALERTA.md) |
+| 38 | Governança corporativa | PARCIAL COM EVIDÊNCIA TÉCNICA | 48/48 testes | Contestação documental sintética; identidade, âncora e revisão independente. | [Evidencia](ETAPA-38-INVENTARIO-TECNICO.md); [38.02 contestacao documental sintetica: 48/48 testes, veto preservado](ETAPA-38-02-CONTESTACAO-DOCUMENTAL-SINTETICA.md) |
+| 39 | Web e mobile | PARCIAL COM EVIDÊNCIA TÉCNICA | 16/16 Node + 1/1 Kestrel/Edge; 39.04 23/23 Node | PWA/acessibilidade e War Room; dispositivos reais, leitor de tela/WCAG integral, navegador pendente. | [Evidencia](ETAPA-39-INVENTARIO-TECNICO.md); [Port e ensaio](ETAPA-39-PORT-680689D-EVIDENCIAS.md); [39.04 validade do War Room: 23/23 Node, navegador pendente](ETAPA-39-04-WAR-ROOM-CICLO-VIDA.md) |
+| 40 | Eficiência e sustentabilidade | PARCIAL COM EVIDÊNCIA TÉCNICA | 65/65 testes focados | Variabilidade pareada; medição operacional reproduzível e integração. | [Evidencia](ETAPA-40-INVENTARIO-TECNICO.md) |
+| 41 | Simulação e gêmeos digitais | PARCIAL COM EVIDÊNCIA TÉCNICA | 37/37 testes puros | Replay temporal sintético; fontes autenticadas e integração. | [Evidencia](ETAPA-41-INVENTARIO-TECNICO.md) |
+| 42 | Arquitetura e integração sistêmica | PARCIAL COM EVIDÊNCIA TÉCNICA | 51/51 (11 integração + 40 regressão) | Agendamento sistêmico offline; orquestração autenticada, incidentes e homologação. | [Evidencia](ETAPA-42-AGENDAMENTO-SISTEMICO-ISOLADO.md) |
+| 43 | Excelência operacional e maturidade | PARCIAL COM EVIDÊNCIA TÉCNICA | 10/10 checkout integral e crosscheck | Consistência documental, não aceite funcional; revisão por requisito. | [Evidencia](ETAPA-43-VERIFICACAO-CHECKOUT-INTEGRAL.md) |
+| 44 | Melhoria contínua | PARCIAL COM EVIDÊNCIA TÉCNICA | 98 aprovados em regressão MasterImprovement/RacImprovement | Revisão periódica consultiva e hash; identidade, custódia, anti-replay durável e aceite humano. | [Evidencia](ETAPA-44-MELHORIA-CONTINUA.md) |
+
+## Inventário integral de expansão (534 IDs)
+
+[Matriz CSV por ID](RAC-MASTER-RECONCILIACAO-IDS.csv): classificação original, checkbox, homologação, referência direta quando selecionada, limites, código/testes/fontes mapeados. Cada linha representa um ID único. Os arquivos de evidência direta foram localizados no checkout; o commit-base fixa a versão das fontes. Não se converte evidência de escopo parcial em aceite integral.
+
+| Etapa | IDs expansão | Evidência parcial localizada nesta rodada | Mapeados a revisar | Marcados | Homologados no avaliador |
+|---|---:|---:|---:|---:|---:|
+| 8 | 11 | 5 | 6 | 0 | 0 |
+| 10 | 5 | 0 | 5 | 0 | 0 |
+| 11 | 48 | 2 | 46 | 0 | 0 |
+| 12 | 20 | 0 | 20 | 0 | 0 |
+| 13 | 25 | 1 | 24 | 0 | 0 |
+| 14 | 25 | 0 | 25 | 0 | 0 |
+| 15 | 30 | 0 | 30 | 0 | 0 |
+| 16 | 30 | 1 | 29 | 0 | 0 |
+| 17 | 30 | 0 | 30 | 0 | 0 |
+| 18 | 30 | 0 | 30 | 0 | 0 |
+| 19 | 30 | 1 | 29 | 0 | 0 |
+| 20 | 30 | 0 | 30 | 0 | 0 |
+| 21 | 30 | 0 | 30 | 0 | 0 |
+| 22 | 30 | 0 | 30 | 0 | 0 |
+| 23 | 30 | 1 | 29 | 0 | 0 |
+| 24 | 6 | 1 | 5 | 0 | 0 |
+| 25 | 6 | 1 | 5 | 0 | 0 |
+| 26 | 6 | 1 | 5 | 0 | 0 |
+| 27 | 6 | 1 | 5 | 0 | 0 |
+| 28 | 6 | 1 | 5 | 0 | 0 |
+| 29 | 6 | 1 | 5 | 0 | 0 |
+| 30 | 6 | 1 | 5 | 0 | 0 |
+| 31 | 6 | 1 | 5 | 0 | 0 |
+| 32 | 6 | 1 | 5 | 0 | 0 |
+| 33 | 6 | 1 | 5 | 0 | 0 |
+| 34 | 6 | 1 | 5 | 0 | 0 |
+| 35 | 6 | 1 | 5 | 0 | 0 |
+| 36 | 6 | 1 | 5 | 0 | 0 |
+| 37 | 6 | 1 | 5 | 0 | 0 |
+| 38 | 6 | 1 | 5 | 0 | 0 |
+| 39 | 6 | 1 | 5 | 0 | 0 |
+| 40 | 6 | 0 | 6 | 0 | 0 |
+| 41 | 6 | 0 | 6 | 0 | 0 |
+| 42 | 6 | 0 | 6 | 0 | 0 |
+| 43 | 6 | 0 | 6 | 0 | 0 |
+| 44 | 10 | 1 | 9 | 2 | 0 |
+
+IDs fora da expansão (01-07, 09 e parcelas históricas de 08/10) permanecem nos documentos de origem. Não inferir que o inventário de expansão é o escopo inteiro.
+
+## Próxima execução sem retrabalho
+
+1. Consultar o critério original por ID e os caminhos de código/teste. Conferir a versão atual, integração/consumidor e evidência positiva/negativa, reutilizar caso já implementado e válido.
+2. Rotular separadamente implementação, integração/teste, limite operacional e aceite independente; registrar commit, suíte/filtro, resultado e cenário. Quando o requisito estiver parcialmente atendido, implementar somente o critério faltante e exercitar o consumidor representativo.
+3. Reconciliar a etapa 02 com o checklist original (gates operacionais permanecem explícitos); nas etapas 04/07 preservar conclusão técnica simulada e aceites reais pendentes. Na 08 retomar apenas lacuna operacional/técnica ainda não demonstrada; não repetir backup da delegação já aprovado sem drift.
+4. Validar toda nova alteração em worktree isolada; não elevar checkbox/aceite sem provas por critério e revisão independente. Atualizar relatório e Cronograma Mestre após validação. Não ativar operações financeiras, migrations operacionais ou deploy.
+
+## Verificação mecânica da matriz
+
+A verificação compara conjunto exato dos IDs do CSV com o JSON gerado, unicidade, estados/checklists/homologação e fontes diretas existentes; a matriz de etapas exige IDs 01-44 únicos. Executar o gerador existente com -Check; nenhum produtor ou relatório JSON é modificado. Esta verificação é estrutural, não uma nova execução dos testes de produto.
+
+
+Exemplo de repetição da conferência de cobertura, a partir da raiz do checkout:
+
+```powershell
+$p = Get-Content docs/RAC-MASTER-PROGRESSO.json -Raw -Encoding UTF8 | ConvertFrom-Json
+$c = Import-Csv docs/RAC-MASTER-RECONCILIACAO-IDS.csv -Encoding UTF8
+if ($c.Count -ne 534 -or @($c.id | Sort-Object -Unique).Count -ne 534 -or
+    (Compare-Object ($p.requisitos.id | Sort-Object) ($c.id | Sort-Object))) {
+    throw "IDs divergentes"
+}
+$by = @{}
+foreach ($row in $c) { $by[$row.id] = $row }
+foreach ($r in $p.requisitos) {
+    $row = $by[$r.id]
+    if ([int]$row.etapa -ne $r.etapa -or $row.checklist -ne $r.checklist -or
+        [bool]::Parse($row.homologado) -ne $r.homologado -or
+        $row.classificacaoOriginal -ne $r.estado -or
+        $row.codigoMapeado -ne ($r.codigoMapeado -join ';') -or
+        $row.testesMapeados -ne ($r.testesMapeados -join ';') -or
+        $row.fontesMapeadas -ne ($r.evidenciasDocumentais -join ';')) {
+        throw "Divergencia no ID $($r.id)"
+    }
+    if ($row.reconciliacao -eq 'EVIDENCIA_TECNICA_PARCIAL_LOCALIZADA') {
+        if (!$row.fonteDireta -or !(Test-Path $row.fonteDireta) -or
+            !$row.testesExecutados -or !$row.limite) { throw "Referencia ausente" }
+    } elseif ($row.reconciliacao -ne 'MAPEADO_REVISAR_CRITERIOS') { throw "Estado inesperado" }
+}
+$md = Get-Content docs/RAC-MASTER-RECONCILIACAO.md -Raw -Encoding UTF8
+$section = ($md -split '## Invent')[0]
+$stages = @(($section -split '\r?\n') | Where-Object { $_ -match '^\| \d{2} \|' } |
+    ForEach-Object { ($_ -split '\|')[1].Trim() })
+if ($stages.Count -ne 44 -or
+    (Compare-Object ($stages | Sort-Object) (1..44 | ForEach-Object { '{0:D2}' -f $_ }))) {
+    throw "Etapas divergentes"
+}
+.\tools\Atualizar-RacMasterCompleto.ps1 -Check
+```
