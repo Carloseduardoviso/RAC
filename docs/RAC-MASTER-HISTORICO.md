@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 528; registros extraidos: 5314.
+Documentos: 529; registros extraidos: 5315.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2503,6 +2503,10 @@ Documentos: 528; registros extraidos: 5314.
 ## [docs/ETAPA-11-03-COBERTURA-CORRETORAS-20261228.md](../docs/ETAPA-11-03-COBERTURA-CORRETORAS-20261228.md)
 
 - L1: # 11.03 - Cobertura declarativa de corretoras
+
+## [docs/ETAPA-11-04-INDICADORES-ACOES-SINTETICOS-20261228.md](../docs/ETAPA-11-04-INDICADORES-ACOES-SINTETICOS-20261228.md)
+
+- L1: # 11.04 - Indicadores contabeis de acoes em exemplos ficticios
 
 ## [docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md](../docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md)
 
