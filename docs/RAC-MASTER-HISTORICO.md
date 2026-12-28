@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 506; registros extraidos: 5213.
+Documentos: 507; registros extraidos: 5218.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1318,6 +1318,14 @@ Documentos: 506; registros extraidos: 5213.
 - L16: - RED sessão5543: **0/3**, três falsos positivos esperados com duas linhas HasGap legadas: CandidateCount10 (esperado0), uma proposta de contratação consultiva (esperado vazio), registro de candidato pendente indevido no banco descartável (esperada exceção). 12s, RED_EXIT1, CLEANUP_COUNT0. Guard CPU12/10/18%, RAM8828592/8812996/8800632 KiB, ACTION0 idle1 estável; restore oito projetos cache-only, cinco avisos preexistentes, zero erros.
 - L18: - GREEN sessão18974: **52/52 (15 casos novos +37 regressões)**, zero falhas/ignorados, 71s, GREEN_EXIT0, CLEANUP_COUNT0 em oito prefixos LocalDB. Guard CPU13/17/10%, RAM8943436/8930460/8909908 KiB, ACTION0 idle1 estável, Release no-restore -m:1 /nr:false UseSharedCompilation=false, xUnit serial; cinco avisos antigos, nenhum erro. Filtros OrganizationScopedDemandSql, CapacityReaderSql, GuardedProvisioningSql, DemandReaderSql, HiringReaderSql, ComputeBudgetSql, EvaluationPolicyHttp, CapacityBoundary/Budget/Policy, Demand, HiringEvidence/Malformed/Policy/Review.
 - L19: - Casos novos: três legados fail-closed; colector SQL real com recibos consecutivos do mesmo escopo qualificando apenas déficit corrente, registro pendente e reserva única em fixture, digest, append-only; troca de função, capacidade, ativo fictício, política, janela vazia, stale, ausência de demanda atual, cabeçalho legado recente, recibo corrompido; concorrência/idempotência e rollback de gravação injetado na nova tabela. Teste antigo de concorrência agora usa coletor real em duas janelas de relógio fictício em vez de booleanos sem qualificação. Up/Down/Up 62→63→62→63 no banco GUID preservou cabeçalhos antigos, sem backfill; HasPendingModelChanges=false. Regressão valida política e guardas existentes. Não houve credenciais criadas nem ordens; o único registro aprovado permanece PENDING_HOMOLOGATION na fixture.
+
+## [docs/ETAPA-08-16-21-HISTORICO-RECURSOS-20261228.md](../docs/ETAPA-08-16-21-HISTORICO-RECURSOS-20261228.md)
+
+- L1: # 08.16.21 - Historico descritivo de recursos
+- L5: ## Implementacao
+- L19: ## Evidencias
+- L23: - GREEN Release: **61/61** (6 novos, 55 regressoes), exit 0, zero falhas
+- L28: ## Limites
 
 ## [docs/ETAPA-08-16-21-POLITICAS-SESSAO-TRANSACAO.md](../docs/ETAPA-08-16-21-POLITICAS-SESSAO-TRANSACAO.md)
 
