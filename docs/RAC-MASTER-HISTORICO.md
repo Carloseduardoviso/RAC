@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 529; registros extraidos: 5315.
+Documentos: 530; registros extraidos: 5324.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -40,6 +40,18 @@ Documentos: 529; registros extraidos: 5315.
 - L9: 4. Use the key persistence and encryption overlays together. Validate API health, anonymous rejection, login and session persistence after recreation.
 - L10: 5. Verify all active key files are encrypted without printing their contents. Verify protected backup and certificate recovery.
 - L11: 6. If validation fails, restore the previous image and original ring with the previous configuration. Keep real and Testnet orders disabled.
+
+## [docs/ETAPA-01-02-09-RECONCILIACAO-TECNICA-20261228.md](../docs/ETAPA-01-02-09-RECONCILIACAO-TECNICA-20261228.md)
+
+- L1: # Etapas 01, 02 e 09 - Reconciliacao do fechamento tecnico
+- L5: ## 01 - Fundacao
+- L19: ## 02 - Seguranca e recuperacao
+- L35: ## 09 - Revisao de capital consultiva
+- L38: 1. Backup/estado PAPER antes de mudanca: evidencias de backup/restauracao isolada da 02 e ledger PAPER ficticio nos ensaios 09; backup do banco de producao nao foi realizado nesta rodada.
+- L39: 2. Evidencias recentes Rafael/Carlos: testes isolados reconciliam fonte valida e recusam fonte expirada/futura.
+- L40: 3. Tres ciclos de um minuto, janela 15min: ensaio virtual e relogio real (120,01s entre primeiro e terceiro), 2/2 anteriores.
+- L41: 4. Pareceres/duplicidade/ledger: duas linhas, zero duplicidade, saldo/posicao/fill/trava inalterados, zero ordens, Testnet ou tarefas, conforme prova anterior.
+- L42: 5. Retorno ao perfil sem revisao persistida: novo teste RacAnaCapitalRollbackSqlTests usa LocalDB GUID exclusivamente. Dois providers DI sucessivos, primeiro com opt-in, segundo sem componente persistido; revisao consultiva anterior preservada por fingerprint, motivos e data, nova linha idempotente, saldo PAPER 80 e trava intactos; zero ordens, Testnet, tarefas, fills e posicoes. Sem iniciar worker ativo ou modificar configuracao operacional.
 
 ## [docs/ETAPA-01-FUNDACAO-REVISAO.md](../docs/ETAPA-01-FUNDACAO-REVISAO.md)
 
