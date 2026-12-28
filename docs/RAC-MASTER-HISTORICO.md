@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 527; registros extraidos: 5313.
+Documentos: 528; registros extraidos: 5314.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2499,6 +2499,10 @@ Documentos: 527; registros extraidos: 5313.
 - L17: - Offline: CPU 23/11 RAM 10956040/10883136 KiB; restore cache local exit0; Release -m:2 compilou, 27/28 aprovados (10 contratos e 17 reader), 1 skip intencional real pela ausencia do consentimento, zero falhas, exit0; suite 5.3353s. Unico aviso anterior xUnit2031 ArchiveSqlTests. Log stage11-cvm-smoke-offline.log.
 - L18: - Consulta unica autorizada pelo proprietario: CPU 17/11 RAM 11879888/11931604 KiB; sem novo build/restore, filtro exato do unico teste LIVE, opt-in process-only, ONE_ATTEMPT_STARTED uma vez e PROCESS_CONSENT_REMOVED em finally. Resultado tecnico REJECTED, 1/1 teste falhou (976 ms; suite 2.9017 s), dotnet exit1. Log stage11-cvm-smoke-live.log.
 - L20: - O reader/projecao rejeitou a evidencia real segundo seu contrato estrito. A categoria REJECTED nao identifica coluna, registro ou causa especifica; nao presumir encoding, schema, CNPJ ou duplicidade como causa comprovada. Testes sinteticos aprovados nao homologam a fonte real. Manter 11.02/11.07 parciais e homologacao CVM pendente. Proximo passo sugerido: codigos de diagnostico de motivo fixos e nao identificaveis, validar por fixtures offline antes de nova consulta unica especificamente autorizada. Nao ampliar parser, ignorar registros ou trilhar caminhos alternativos para forcar aceite.
+
+## [docs/ETAPA-11-03-COBERTURA-CORRETORAS-20261228.md](../docs/ETAPA-11-03-COBERTURA-CORRETORAS-20261228.md)
+
+- L1: # 11.03 - Cobertura declarativa de corretoras
 
 ## [docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md](../docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md)
 

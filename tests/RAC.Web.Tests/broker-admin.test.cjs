@@ -102,3 +102,21 @@ test('cached public diagnostic uses exact GET, refuses disabled or other environ
  assert.ok(!f.get('status').textContent.includes(malicious));
  assert.equal(f.get('accounts').children.length,0);
 });
+
+
+test('catalog shows declarations and registered public reference coverage separately',async()=>{
+ const candidate={provider:'EXEMPLO_B3',environment:'PAPER',declaredCapabilities:['PublicReferenceQuotes'],registeredCapabilities:[],operationallyVerified:false,tradingAuthorized:false};
+ const f=fixture([{status:200,body:identity},{status:200,body:{...catalog,providers:[...catalog.providers,candidate]}},{status:200,body:list}]);
+ await settle();
+ assert.equal(f.get('catalogCoverage').textContent,'2 declaracoes | 1 leitura publica PAPER registrada | 0 homologacoes operacionais');
+ assert.deepEqual(f.get('provider').children.map(x=>x.textContent),['BINANCE | PAPER']);
+ assert.ok(flatten(f.get('catalog')).some(x=>x.textContent==='EXEMPLO_B3 | PAPER'));
+ assert.equal(f.calls.length,3);
+});
+
+test('catalog coverage is explicit for an empty catalog',async()=>{
+ const f=fixture([{status:200,body:identity},{status:200,body:{...catalog,providers:[]}},{status:200,body:{...list,accounts:[]}}]);
+ await settle();
+ assert.equal(f.get('catalogCoverage').textContent,'0 declaracoes | 0 leitura publica PAPER registrada | 0 homologacoes operacionais');
+ assert.equal(f.get('createPanel').hidden,true);
+});

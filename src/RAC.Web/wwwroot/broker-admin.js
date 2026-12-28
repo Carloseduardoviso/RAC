@@ -29,6 +29,7 @@ function clearEdit(){
 }
 function clearData(){
  ready=false;providers=[];accounts=[];selectable=[];
+ $('catalogCoverage').textContent='';
  $('catalog').replaceChildren();$('accounts').replaceChildren();$('provider').replaceChildren();
  $('createPanel').hidden=true;$('createName').value='';$('createCurrency').value='BRL';
  clearEdit();syncControls();
@@ -79,6 +80,8 @@ function accountPath(a){
  return root+'/'+encodeURIComponent(a.accountId)+'/'+encodeURIComponent(a.provider)+'/'+encodeURIComponent(a.environment);
 }
 function render(){
+ $('catalogCoverage').textContent=providers.length+' declaracoes | '+providers.filter(paperReadable).length+
+  ' leitura publica PAPER registrada | 0 homologacoes operacionais';
  $('catalog').replaceChildren();$('accounts').replaceChildren();$('provider').replaceChildren();
  for(const p of providers){
   const card=document.createElement('section');card.className='card';
