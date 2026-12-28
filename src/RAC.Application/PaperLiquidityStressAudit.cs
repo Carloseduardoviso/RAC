@@ -12,7 +12,14 @@ public static class PaperLiquidityStressAudit
         decimal EffectiveSellPrice, decimal BuyFee, decimal SellFee,
         decimal EstimatedRoundTripCostPct, decimal ExtraRangeImpactPct,
         bool InsufficientLiquidity, bool PaperModified,
-        bool OrderPlacementEnabled, bool PromotionAllowed);
+        bool OrderPlacementEnabled, bool PromotionAllowed)
+    {
+        // Candle aggregates are not executable order-book depth.
+        public string InputBasis => "AGGREGATED_CANDLE_PROXY";
+        public bool ExecutableDepthVerified => false;
+        // A zero monetary result with no hypothetical fill is not a cost estimate.
+        public bool CostEstimateAvailable => FilledNotional > 0m;
+    }
 
     public static Quote Assess(decimal open, decimal high, decimal low,
         decimal baseVolume, decimal quoteVolume, decimal requestedUsdt,
