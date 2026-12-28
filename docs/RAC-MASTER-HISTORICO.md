@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 525; registros extraidos: 5302.
+Documentos: 526; registros extraidos: 5309.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2214,6 +2214,16 @@ Documentos: 525; registros extraidos: 5302.
 - L13: ## Evidencias
 - L15: - GREEN Release: 13/13 testes (6 novos e 7 regressoes), exit 0,
 - L21: ## Limites
+
+## [docs/ETAPA-10-23-ROTEAMENTO-PAPER-FICTICIO-20261228.md](../docs/ETAPA-10-23-ROTEAMENTO-PAPER-FICTICIO-20261228.md)
+
+- L1: # 10.23 - Integracao de roteamento PAPER com fixtures ficticias
+- L5: ## Entrega
+- L20: ## Evidencias
+- L22: - GREEN Release **22/22** (9 novos e 13 regressoes), exit 0,
+- L24: - 9 testes cobrem comparacao e reserva exclusiva, replay/conflito,
+- L27: - Regressao Web 17/17, exit 0 (mesmos testes anteriores, sem somar
+- L33: ## Limites
 
 ## [docs/ETAPA-10-24-PAINEL-COMPARACAO-FICTICIA-20261228.md](../docs/ETAPA-10-24-PAINEL-COMPARACAO-FICTICIA-20261228.md)
 
