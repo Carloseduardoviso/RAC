@@ -70,6 +70,50 @@ public sealed class RacOperationalResourceReader(IRacHostResourceSource host,
             capacityLimits,capacitySnapshot,observation.EvaluatedUtc,requestedBudget));
     }
 
+    public sealed record History(RacResourceHistorySummary.Report Summary,
+        IReadOnlyList<Observation> Observations);
+
+    /// <summary>
+    /// One explicitly requested, bounded read-only history. Uses the same
+    /// physical and queue readers; does not start a scheduler or decide work.
+    /// </summary>
+    public async Task<History> ReadHistoryAsync(int sampleCount, TimeSpan spacing, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (sampleCount is < 2 or > 12 || spacing < TimeSpan.FromMilliseconds(100) ||
+            spacing > TimeSpan.FromSeconds(5))
+            throw new ArgumentException("Invalid resource history window.");
+
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(TimeSpan.FromSeconds(90));
+        var token = deadline.Token;
+        var started = time.GetUtcNow();
+        var observations = new List<Observation>(sampleCount);
+
+        for (var i = 0; i < sampleCount; i++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (i > 0) await Task.Delay(spacing, token);
+            token.ThrowIfCancellationRequested();
+            var observation = await ReadAsync(token).WaitAsync(token);
+            if (observations.Count > 0 &&
+                (observation.HostObservedUtc <= observations[^1].HostObservedUtc ||
+                 observation.QueueObservedUtc <= observations[^1].QueueObservedUtc))
+                throw new InvalidOperationException("Resource history observations must advance.");
+            observations.Add(observation);
+        }
+
+        token.ThrowIfCancellationRequested();
+        var ended = time.GetUtcNow();
+        if (observations.Any(o => o.HostObservedUtc < started || o.HostObservedUtc > ended ||
+                                  o.QueueObservedUtc < started || o.QueueObservedUtc > ended))
+            throw new InvalidOperationException("Observation outside history window.");
+        var report = RacResourceHistorySummary.Summarize(observations[0].Snapshot.SourceId,
+            started, ended, observations.Select(o => o.Snapshot).ToArray());
+        token.ThrowIfCancellationRequested();
+        return new(report, Array.AsReadOnly(observations.ToArray()));
+    }
+
     public sealed record WorkReview(IReadOnlyList<Observation> Observations,
         RacOperationalWorkPlanner.Plan WorkPlan, IReadOnlyList<string> EvidenceWarnings)
     {
