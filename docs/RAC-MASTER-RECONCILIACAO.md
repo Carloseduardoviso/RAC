@@ -8,14 +8,14 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 96/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 438 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
+Nesta reconciliação individual, 126/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 408 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
 
 ## Matriz das 44 etapas
 
 | Etapa | Área | Evidência de desenvolvimento | Medida registrada (não somar) | Pendência / limite de homologação | Fonte no cronograma |
 |---|---|---|---|---|---|
 | 01 | Fundação | Encerramento tecnico no checklist substituto | 14/14 revisão (não checklist original); 32/32 revalidacao isolada (26 .NET +6 DOM); 10/10 checklist substituto | Numeracao original nao localizada; escopo substituto autorizado; producao e aceite independente futuros. | [Evidencia](ETAPA-01-FUNDACAO-REVISAO.md); [Reconciliacao tecnica 01/02/09](ETAPA-01-02-09-RECONCILIACAO-TECNICA-20261228.md); [Checklist substituto 01](ETAPA-01-CHECKLIST-TECNICO-SUBSTITUTO-20261228.md) |
-| 02 | Seguranca e recuperacao | Parcial no checklist tecnico substituto | 62/62 migrations isoladas; 16/16 autenticação; 33/33 revalidação (27/12); 7/8 checklist substituto | R02-S08: ciclo de rotacao administrativa Grafana em ambiente descartavel nao comprovado. Homologacao operacional, custodia e controles reais em trilha futura. | [Evidencia operacional 62](ETAPA-02-17-CUTOVER-OPERACIONAL-62-EVIDENCIAS.md); [Fechamento tecnico](ETAPA-02-ENCERRAMENTO-TECNICO-TESTE.md); [Reconciliacao tecnica 01/02/09](ETAPA-01-02-09-RECONCILIACAO-TECNICA-20261228.md); [Checklist substituto 02](ETAPA-02-CHECKLIST-TECNICO-SUBSTITUTO-20261228.md) |
+| 02 | Seguranca e recuperacao | Encerramento tecnico no checklist substituto | 62/62 migrations isoladas; 16/16 autenticação; 33/33 revalidação (27/12); 7/7 criterios tecnicos aplicaveis (7/8 total anterior; S08 gate futuro) | R02-S08 Grafana nao testado, gate de implantacao obrigatorio antes de liberar producao; demais controles reais em trilha futura. | [Evidencia operacional 62](ETAPA-02-17-CUTOVER-OPERACIONAL-62-EVIDENCIAS.md); [Fechamento tecnico](ETAPA-02-ENCERRAMENTO-TECNICO-TESTE.md); [Reconciliacao tecnica 01/02/09](ETAPA-01-02-09-RECONCILIACAO-TECNICA-20261228.md); [Checklist substituto 02](ETAPA-02-CHECKLIST-TECNICO-SUBSTITUTO-20261228.md); [Gates de producao](RAC-MASTER-GATES-PRODUCAO.md) |
 | 03 | Integração e monitoramento | ENCERRAMENTO TÉCNICO DELIMITADO | 16/16 checklist histórico | Simulação local; carga e operação distribuída não homologadas. | [Evidencia](ETAPA-03-ENCERRAMENTO.md) |
 | 04 | Paper Trading | ENCERRAMENTO TÉCNICO SIMULADO | 15/17 checklist histórico; 48/48 testes integrados | 04.16/17 aceites reais pendentes; ensaio de seis meses virtuais comprovado. | [Evidencia](ETAPA-04-07-ENSAIO-VIRTUAL-INTEGRADO.md) |
 | 05 | Binance Spot Testnet | ENCERRAMENTO TÉCNICO SIMULADO | 16/16 checklist histórico | Testnet fictícia; release e aceite independente não concedidos. | [Evidencia](ETAPA-05-06-HOMOLOGACAO-ISOLADA.md) |
@@ -67,12 +67,12 @@ Nesta reconciliação individual, 96/534 IDs possuem referência direta a ensaio
 |---|---:|---:|---:|---:|---:|
 | 8 | 11 | 11 | 0 | 0 | 0 |
 | 10 | 5 | 5 | 0 | 0 | 0 |
-| 11 | 48 | 7 | 41 | 0 | 0 |
-| 12 | 20 | 5 | 15 | 0 | 0 |
-| 13 | 25 | 6 | 19 | 0 | 0 |
+| 11 | 48 | 9 | 39 | 0 | 0 |
+| 12 | 20 | 6 | 14 | 0 | 0 |
+| 13 | 25 | 18 | 7 | 0 | 0 |
 | 14 | 25 | 3 | 22 | 0 | 0 |
 | 15 | 30 | 0 | 30 | 0 | 0 |
-| 16 | 30 | 10 | 20 | 0 | 0 |
+| 16 | 30 | 17 | 13 | 0 | 0 |
 | 17 | 30 | 5 | 25 | 0 | 0 |
 | 18 | 30 | 3 | 27 | 0 | 0 |
 | 19 | 30 | 1 | 29 | 0 | 0 |
@@ -90,7 +90,7 @@ Nesta reconciliação individual, 96/534 IDs possuem referência direta a ensaio
 | 31 | 6 | 1 | 5 | 0 | 0 |
 | 32 | 6 | 1 | 5 | 0 | 0 |
 | 33 | 6 | 1 | 5 | 0 | 0 |
-| 34 | 6 | 3 | 3 | 0 | 0 |
+| 34 | 6 | 4 | 2 | 0 | 0 |
 | 35 | 6 | 1 | 5 | 0 | 0 |
 | 36 | 6 | 1 | 5 | 0 | 0 |
 | 37 | 6 | 1 | 5 | 0 | 0 |
@@ -99,8 +99,8 @@ Nesta reconciliação individual, 96/534 IDs possuem referência direta a ensaio
 | 40 | 6 | 0 | 6 | 0 | 0 |
 | 41 | 6 | 0 | 6 | 0 | 0 |
 | 42 | 6 | 0 | 6 | 0 | 0 |
-| 43 | 6 | 0 | 6 | 0 | 0 |
-| 44 | 10 | 9 | 1 | 2 | 0 |
+| 43 | 6 | 6 | 0 | 0 | 0 |
+| 44 | 10 | 10 | 0 | 2 | 0 |
 
 IDs fora da expansão (01-07, 09 e parcelas históricas de 08/10) permanecem nos documentos de origem. Não inferir que o inventário de expansão é o escopo inteiro.
 
@@ -157,3 +157,6 @@ if ($stages.Count -ne 44 -or
 
 ## Revisao estrutural dos 491 IDs - 28/12/2026
 [Matriz individual da revisao](RAC-MASTER-REVISAO-491-20261228.csv): 491/491 descricoes e referencias de codigo/testes/fontes conferidas quanto a existencia no Git; nenhuma referencia mapeada ausente. Revisao documental individual aprofundada confirmou 53 novas referencias parciais (sem reexecutar os testes historicos); 96/534 com evidencia parcial direta, 438 ainda exigem revisao semantica ou ensaio. Dos 438, 26 tem documento candidato identificado pelo nome/ID, 412 tem mapeamento a revisar sem documento especifico localizado por esse criterio. A existencia de arquivos e o nome do documento nao comprovam conclusao; os resultados de teste de lotes compartilhados nao sao somaveis nem novos testes. Checkboxes 2/534 e homologacao 0/534 inalterados. Esta triagem nao fecha o escopo tecnico das etapas nem altera operacao.
+
+## Revisao aprofundada - segundo lote (28/12/2026)
+[Matriz da fila de 438 IDs](RAC-MASTER-REVISAO-438-20261228.csv): todos os 26 candidatos nominais analisados, 24 com prova parcial documentada e 2 (16.23/24) apenas avaliacao arquitetural sem ensaio especifico; mais 6 referencias cruzadas confirmadas. Foram reexecutados 14/14 testes Master (43.01-06/44.08) e 49/49 testes puros de proventos, painel/fatores fundamentais, contexto sintetico e Guardian (63 casos distintos, zero falhas/ignorados; sem rebuild de codigo, binarios Release da base 1b3b316, alteracoes posteriores apenas documentais). Nesta rodada 30 IDs reclassificados como evidencia parcial direta, total 126/534; 408 exigem revisao individual, dos quais 152 possuem referencias textuais em documentos com evidencias de teste, 254 ainda apenas mapeados, 2 avaliacao documental. Nao confundir ancoras textuais com evidencias confirmadas. Cada teste compartilhado por multiplos IDs nao e somavel; nao foram reexecutados os demais testes historicos. Dois checkboxes e zero homologacoes integrais permanecem. Sem operacao ou ativacao.
