@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 513; registros extraidos: 5246.
+Documentos: 514; registros extraidos: 5247.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1452,6 +1452,10 @@ Documentos: 513; registros extraidos: 5246.
 - L24: - GREEN Release: alvo 1/1 (10 s), regressoes RacOrganizationGuardedProvisioningSqlTests e RacOrganizationScopedDemandSqlTests 16/16 (47 s). Total 17/17, zero falhas/ignorados, TARGET_EXIT=0/REGRESSION_EXIT=0, cache local, -m:1, /nr:false, UseSharedCompilation=false; cinco avisos preexistentes CS8620/xUnit2031, nenhum erro. Guard alvo CPU30/7/17% e memoria >=11309972 KiB; regressoes CPU15/14/9% e memoria >=11319224 KiB, ACTION0, seis candidatos ociosos estaveis.
 - L25: - Um banco descartavel GUID RAC_ORG_REPLAY_TEST_ para alvo, sete fixtures malformadas (missing/duplicate history, datas de historico/reserva divergentes, nonpending, essential, alias), proposta valida via coletor/politica existente e replay, comparacao de membros/reservas/historico/rowversion antes e depois; zero credenciais e ordens no fixture. Regressoes em bancos GUID RAC_ORG_GUARDED_ / RAC_ORG_SCOPE_TEST_. Contagem agregada dos tres prefixos =0 antes, apos alvo e apos regressoes. Nenhuma alteracao em banco operacional, schema ou migration; nenhuma rota, DI, executor, concessao, ativacao, mudanca de politica, ordem, deploy ou push. Suite global nao executada nesta frente.
 - L26: - Promocao, sucessao e aposentadoria efetivas, liberacao auditavel de reserva, autenticacao independente de revisoes e autoridade humana/operacional ainda exigem regras/aceite separados. Este incremento parcial nao conclui etapa 08 nem concede autorizacao de alteracao real.
+
+## [docs/ETAPA-08-16-23-MATRIZ-CRITERIOS-20261228.md](../docs/ETAPA-08-16-23-MATRIZ-CRITERIOS-20261228.md)
+
+- L1: # 08.16.23 - Reconciliacao dos criterios do ciclo organizacional
 
 ## [docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md](../docs/ETAPA-08-16-HOMOLOGACAO-DESKTOP-MI73RHO.md)
 
