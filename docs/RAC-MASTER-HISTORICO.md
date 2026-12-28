@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 517; registros extraidos: 5257.
+Documentos: 518; registros extraidos: 5262.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1183,6 +1183,14 @@ Documentos: 517; registros extraidos: 5257.
 ## [docs/ETAPA-08-16-15-RECONCILIACAO-CONTRATACAO-20261228.md](../docs/ETAPA-08-16-15-RECONCILIACAO-CONTRATACAO-20261228.md)
 
 - L1: # 08.16.15 - Reconciliacao da contratacao virtual de lideres
+
+## [docs/ETAPA-08-16-16-EXPLICACAO-LIDERANCA-20261228.md](../docs/ETAPA-08-16-16-EXPLICACAO-LIDERANCA-20261228.md)
+
+- L1: # 08.16.16 - Explicacao da politica consultiva de lideranca
+- L5: ## Entrega
+- L15: ## Evidencias
+- L17: - GREEN Release **34/34** (6 novos e 28 regressoes), exit 0, zero
+- L28: ## Limites
 
 ## [docs/ETAPA-08-16-17-DEPARTAMENTOS.md](../docs/ETAPA-08-16-17-DEPARTAMENTOS.md)
 
