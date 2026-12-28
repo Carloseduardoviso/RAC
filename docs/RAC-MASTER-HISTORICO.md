@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 514; registros extraidos: 5247.
+Documentos: 515; registros extraidos: 5252.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1128,6 +1128,14 @@ Documentos: 514; registros extraidos: 5247.
 - L4: - Proposta PENDING_HOMOLOGATION com SHA256 deterministico vinculado a configuracao, limites, supervisor e evidencia atual. Cargos reservados (ex. RISK) nao podem ser usados como competencia customizada. Nao cria membro, reserva, credencial, capacidade de execucao ou autorizacao financeira. Nao muda factory legada nem permite ativacao arbitraria.
 - L6: - RED: reader inexistente, exit 1. GREEN: 22/22 testes Homologation (42,69 s), inclui factory, demanda/arquivo SQL, departamento e HTTP administrativo. Logs stage08-leadership-proposal-red-20261222.log e stage08-leadership-proposal-green-20261222.log.
 - L7: - Pendencias: persistencia da proposta como registro proprio, aprovacao autenticada e independente, catalogo de treinamento por nova competencia, reserva e ativacao controladas conforme politica e homologacao operacional. Nenhuma migration operacional, alteracao de risco, deploy ou ordem.
+
+## [docs/ETAPA-08-16-13-DISTRIBUICAO-CARGOS-20261228.md](../docs/ETAPA-08-16-13-DISTRIBUICAO-CARGOS-20261228.md)
+
+- L1: # 08.16.13 - Distribuicao de cargos declarados no cadastro
+- L5: ## Entrega
+- L15: ## Evidencias
+- L19: - Fixtures: cargo dinamico com membro ACTIVE e pendente;
+- L28: ## Limites
 
 ## [docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md)
 

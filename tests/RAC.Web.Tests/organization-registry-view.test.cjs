@@ -113,3 +113,30 @@ test('shared presentation displays direct and total team size from the same rows
   assert.match(byMember(twoTargets[1],'fixture-after'),new RegExp('Diretos: '+(parent==='fixture-after'?2:1)+' \\| Equipe descendente: '+(parent==='fixture-after'?2:1)));
  }
 });
+
+
+test('dynamic declared roles have independent member and registration-state counts',()=>{
+ const h=harness(),payload=graph();
+ const member=payload.agents.find(x=>x.id==='fixture-member');member.role='LEAD_QUANTITATIVE';member.state='ACTIVE';
+ payload.agents.push(agent('fixture-lead-pending','LEAD_QUANTITATIVE','rebeca','PENDING_HOMOLOGATION'));
+ const rows=h.api.project(payload,now),find=id=>rows.find(x=>x.id===id);
+ assert.equal(find('fixture-member').roleMemberCount,2);
+ assert.equal(find('fixture-member').roleActiveCount,1);
+ assert.equal(find('fixture-member').rolePendingCount,1);
+ assert.equal(find('fixture-lead-pending').roleMemberCount,2);
+ assert.equal(find('fixture-before').roleMemberCount,3);
+ assert.equal(find('fixture-before').roleActiveCount,0);
+ assert.equal(find('fixture-before').rolePendingCount,1);
+ assert.equal(find('ana').roleMemberCount,1);
+});
+
+test('shared registry renders current declared role totals after a new snapshot',()=>{
+ const h=harness(),payload=graph(),member=payload.agents.find(x=>x.id==='fixture-member');
+ member.role='LEAD_QUANTITATIVE';member.state='ACTIVE';
+ h.render(payload);
+ const byMember=id=>h.get('organ').children.find(x=>x.textContent.startsWith(id+' ')).textContent;
+ assert.match(byMember('fixture-member'),/No cargo: 1 \| Ativos no cadastro: 1 \| Pendentes de homologacao: 0/);
+ member.role='AUDIT';member.state='REGISTERED';
+ h.render(payload);
+ assert.match(byMember('fixture-member'),/No cargo: 4 \| Ativos no cadastro: 0 \| Pendentes de homologacao: 1/);
+});

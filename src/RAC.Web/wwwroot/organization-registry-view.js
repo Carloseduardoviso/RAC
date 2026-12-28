@@ -62,13 +62,29 @@
       row.descendantCount=direct.reduce((sum,id)=>sum+1+totals.get(id),0);
       totals.set(row.id,row.descendantCount);
     }
+    // Counts by the exact declared role, independent of hierarchy depth.
+    // An ACTIVE registration is not proof of a running or qualified agent.
+    const roles=new Map();
+    for(const row of rows){
+      const summary=roles.get(row.role)??{members:0,active:0,pending:0};
+      summary.members++;
+      if(row.state==='ACTIVE')summary.active++;
+      if(row.state==='PENDING_HOMOLOGATION')summary.pending++;
+      roles.set(row.role,summary);
+    }
+    for(const row of rows){
+      const summary=roles.get(row.role);
+      row.roleMemberCount=summary.members;
+      row.roleActiveCount=summary.active;
+      row.rolePendingCount=summary.pending;
+    }
     return rows;
   }
 
   function render(target,rows){
     const nodes=rows.map(a=>{
       const li=document.createElement('li');
-      li.textContent=a.id+' — '+a.name+' | Cargo: '+a.role+' | Cadastro: '+a.state+
+      li.textContent=a.id+' — '+a.name+' | Cargo: '+a.role+' | Cadastro: '+a.state+' | No cargo: '+a.roleMemberCount+' | Ativos no cadastro: '+a.roleActiveCount+' | Pendentes de homologacao: '+a.rolePendingCount+
         ' | Supervisor: '+(a.reportsTo??'Raiz')+' | Diretos: '+a.directReports+' | Equipe descendente: '+a.descendantCount+' | Heartbeat local: '+a.heartbeat+' | Nível: '+a.depth;
       return li;
     });
