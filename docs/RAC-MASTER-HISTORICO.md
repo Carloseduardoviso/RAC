@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 515; registros extraidos: 5252.
+Documentos: 516; registros extraidos: 5256.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1136,6 +1136,13 @@ Documentos: 515; registros extraidos: 5252.
 - L15: ## Evidencias
 - L19: - Fixtures: cargo dinamico com membro ACTIVE e pendente;
 - L28: ## Limites
+
+## [docs/ETAPA-08-16-14-CARGA-CADASTRAL-20261228.md](../docs/ETAPA-08-16-14-CARGA-CADASTRAL-20261228.md)
+
+- L1: # 08.16.14 - Carga declarada por membro e equipe direta
+- L5: ## Entrega
+- L15: ## Evidencias
+- L26: ## Limites
 
 ## [docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md](../docs/ETAPA-08-16-14-DEMANDA-LIDERANCA.md)
 

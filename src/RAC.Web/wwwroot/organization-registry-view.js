@@ -78,13 +78,28 @@
       row.roleActiveCount=summary.active;
       row.rolePendingCount=summary.pending;
     }
+    // Outstanding task counts describe registered member activity, not
+    // execution authority, leader-specific routing, or a hiring decision.
+    const openTasks=new Map();
+    const taskStates=['Pending','Running','Completed','Failed'];
+    for(const row of rows){
+      const tasks=map.get(row.id).taskCounts;
+      const own=tasks.some(task=>!taskStates.includes(task.status))?null:
+        tasks.reduce((sum,task)=>sum+(['Pending','Running'].includes(task.status)?task.count:0),0);
+      openTasks.set(row.id,own);
+      row.ownOpenTasks=own;
+    }
+    for(const row of rows){
+      const direct=children.get(row.id).map(id=>openTasks.get(id));
+      row.directOpenTasks=direct.some(value=>value===null)?null:direct.reduce((sum,value)=>sum+value,0);
+    }
     return rows;
   }
 
   function render(target,rows){
     const nodes=rows.map(a=>{
       const li=document.createElement('li');
-      li.textContent=a.id+' — '+a.name+' | Cargo: '+a.role+' | Cadastro: '+a.state+' | No cargo: '+a.roleMemberCount+' | Ativos no cadastro: '+a.roleActiveCount+' | Pendentes de homologacao: '+a.rolePendingCount+
+      li.textContent=a.id+' — '+a.name+' | Cargo: '+a.role+' | Cadastro: '+a.state+' | No cargo: '+a.roleMemberCount+' | Ativos no cadastro: '+a.roleActiveCount+' | Pendentes de homologacao: '+a.rolePendingCount+' | Abertas do membro: '+(a.ownOpenTasks??'Indisponivel')+' | Abertas da equipe direta: '+(a.directOpenTasks??'Indisponivel')+
         ' | Supervisor: '+(a.reportsTo??'Raiz')+' | Diretos: '+a.directReports+' | Equipe descendente: '+a.descendantCount+' | Heartbeat local: '+a.heartbeat+' | Nível: '+a.depth;
       return li;
     });

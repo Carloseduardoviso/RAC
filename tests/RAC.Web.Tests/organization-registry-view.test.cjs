@@ -140,3 +140,33 @@ test('shared registry renders current declared role totals after a new snapshot'
  h.render(payload);
  assert.match(byMember('fixture-member'),/No cargo: 4 \| Ativos no cadastro: 0 \| Pendentes de homologacao: 1/);
 });
+
+
+test('declared pending and running tasks are counted for members and direct teams only',()=>{
+ const h=harness(),payload=graph(),get=id=>payload.agents.find(x=>x.id===id);
+ get('carlos').taskCounts=[{status:'Pending',count:4}];
+ get('fixture-before').taskCounts=[{status:'Pending',count:2},{status:'Running',count:3},{status:'Completed',count:10}];
+ get('fixture-after').taskCounts=[{status:'Running',count:1}];
+ get('fixture-member').taskCounts=[{status:'Pending',count:7},{status:'Failed',count:2}];
+ const rows=h.api.project(payload,now),find=id=>rows.find(x=>x.id===id);
+ assert.equal(find('carlos').ownOpenTasks,4);
+ assert.equal(find('carlos').directOpenTasks,6);
+ assert.equal(find('fixture-before').ownOpenTasks,5);
+ assert.equal(find('fixture-before').directOpenTasks,7);
+ assert.equal(find('fixture-member').directOpenTasks,0);
+ h.render(payload);
+ const row=h.get('organ').children.find(x=>x.textContent.startsWith('carlos ')).textContent;
+ assert.match(row,/Abertas do membro: 4 \| Abertas da equipe direta: 6/);
+});
+
+test('unknown task evidence is displayed as unavailable rather than zero',()=>{
+ const h=harness(),payload=graph();
+ payload.agents.find(x=>x.id==='fixture-before').taskCounts=[{status:'FutureState',count:1}];
+ const rows=h.api.project(payload,now),find=id=>rows.find(x=>x.id===id);
+ assert.equal(find('fixture-before').ownOpenTasks,null);
+ assert.equal(find('carlos').directOpenTasks,null);
+ assert.equal(find('fixture-after').ownOpenTasks,0);
+ h.render(payload);
+ const row=h.get('organ').children.find(x=>x.textContent.startsWith('carlos ')).textContent;
+ assert.match(row,/Abertas da equipe direta: Indisponivel/);
+});
