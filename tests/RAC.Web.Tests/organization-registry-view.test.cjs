@@ -83,3 +83,33 @@ test('existing office and admin pages share registry renderer and owner/session 
  assert.match(office,/id="officePhotoreal"/);assert.match(office,/trading-floor\.js/);
  assert.match(app,/setOfficeRegistryOwner/);assert.match(adminJs,/RacOrganizationRegistryView/);
 });
+
+
+test('team counts reflect the same declared snapshot before transfer, after transfer and reversal',()=>{
+ const h=harness();
+ for(const parent of ['fixture-before','fixture-after','fixture-before']){
+  const rows=h.api.project(graph(parent),now);
+  const find=id=>rows.find(x=>x.id===id);
+  assert.equal(find('ana').directReports,2);
+  assert.equal(find('ana').descendantCount,6);
+  assert.equal(find('carlos').directReports,2);
+  assert.equal(find('carlos').descendantCount,4);
+  assert.equal(find('fixture-before').directReports,parent==='fixture-before'?1:0);
+  assert.equal(find('fixture-after').directReports,parent==='fixture-after'?2:1);
+  assert.equal(find('fixture-member').descendantCount,0);
+  assert.equal(find('fixture-pending').directReports,0);
+ }
+});
+test('shared presentation displays direct and total team size from the same rows',()=>{
+ const h=harness();
+ for(const parent of ['fixture-before','fixture-after','fixture-before']){
+  const rows=h.api.project(graph(parent),now);
+  const twoTargets=[h.get('organ'),h.get('office')];
+  for(const target of twoTargets)h.api.render(target,rows);
+  assert.equal(h.content(twoTargets[0]),h.content(twoTargets[1]));
+  const byMember=(target,id)=>target.children.find(x=>x.textContent.startsWith(id+' ')).textContent;
+  assert.match(byMember(twoTargets[0],'ana'),/Diretos: 2 \| Equipe descendente: 6/);
+  assert.match(byMember(twoTargets[1],'fixture-before'),new RegExp('Diretos: '+(parent==='fixture-before'?1:0)+' \\| Equipe descendente: '+(parent==='fixture-before'?1:0)));
+  assert.match(byMember(twoTargets[1],'fixture-after'),new RegExp('Diretos: '+(parent==='fixture-after'?2:1)+' \\| Equipe descendente: '+(parent==='fixture-after'?2:1)));
+ }
+});

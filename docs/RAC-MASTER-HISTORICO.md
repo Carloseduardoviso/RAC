@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 505; registros extraidos: 5208.
+Documentos: 506; registros extraidos: 5213.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1273,6 +1273,14 @@ Documentos: 505; registros extraidos: 5208.
 - L25: - Regressao integrada do leitor SQL: 16/16, exit 0, LocalDB descartavel
 - L27: - Total deste lote: 51 testes distintos (35 puros + 16 SQL). Baseline 11/11
 - L30: ## Limites
+
+## [docs/ETAPA-08-16-20-CONTAGEM-EQUIPES-20261228.md](../docs/ETAPA-08-16-20-CONTAGEM-EQUIPES-20261228.md)
+
+- L1: # 08.16.20 - Contagem de equipes no organograma e escritorio
+- L5: ## Entrega
+- L12: ## Evidencias
+- L13: - Baseline: 2/2 testes DOM existentes, exit 0.
+- L23: ## Limites
 
 ## [docs/ETAPA-08-16-20-PREVIEW-TRANSFERENCIA-HTTP.md](../docs/ETAPA-08-16-20-PREVIEW-TRANSFERENCIA-HTTP.md)
 

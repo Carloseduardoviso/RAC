@@ -53,6 +53,15 @@
       for(const child of children.get(id))queue.push({id:child,depth:depth+1});
     }
     if(rows.length!==map.size)invalid();
+    // Calculate registered team sizes bottom-up from the same snapshot.
+    // These counts describe the graph only, not capacity or authority.
+    const totals=new Map();
+    for(let i=rows.length-1;i>=0;i--){
+      const row=rows[i],direct=children.get(row.id);
+      row.directReports=direct.length;
+      row.descendantCount=direct.reduce((sum,id)=>sum+1+totals.get(id),0);
+      totals.set(row.id,row.descendantCount);
+    }
     return rows;
   }
 
@@ -60,7 +69,7 @@
     const nodes=rows.map(a=>{
       const li=document.createElement('li');
       li.textContent=a.id+' — '+a.name+' | Cargo: '+a.role+' | Cadastro: '+a.state+
-        ' | Supervisor: '+(a.reportsTo??'Raiz')+' | Heartbeat local: '+a.heartbeat+' | Nível: '+a.depth;
+        ' | Supervisor: '+(a.reportsTo??'Raiz')+' | Diretos: '+a.directReports+' | Equipe descendente: '+a.descendantCount+' | Heartbeat local: '+a.heartbeat+' | Nível: '+a.depth;
       return li;
     });
     target.replaceChildren(...nodes);
