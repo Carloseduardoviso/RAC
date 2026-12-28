@@ -15,6 +15,7 @@ button{background:#2a517c;cursor:pointer;margin-top:16px}
 .table-scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;min-width:870px} caption{text-align:left;margin-bottom:8px} th,td{padding:9px;border:1px solid #587395;text-align:left;vertical-align:top} th{background:#182b40}
 </style>
 <script src="/broker-comparison-preview.js" defer></script>
+<script src="/broker-comparison-simulation.js" defer></script>
 </head>
 <body>
 <header><h1>Prévia consultiva de configuração</h1><a href="/broker-admin.html">Voltar ao cadastro de corretoras</a></header>
@@ -45,6 +46,12 @@ button{background:#2a517c;cursor:pointer;margin-top:16px}
 </tbody>
 </table></div>
 <p class="warning">Nenhuma conta selecionada. Nenhuma ordem autorizada. Histórico, elegibilidade e dados de mercado operacionais não estão conectados.</p>
+</section>
+<section id="comparisonSimulation">
+<h2>Ensaio matemático com valores inventados</h2>
+<p>Dois exemplos fictícios, duas unidades, moeda BRL e idade-limite fictícia de 60 segundos. A diferença entre compra e venda já está nos preços declarados; taxas e desvio hipotético são aplicados uma vez. Não há escolha de corretora ou conta, recomendação ou envio de ordem.</p>
+<pre id="simulationResults" aria-live="polite" style="white-space:pre-wrap">Nenhum cálculo exibido.</pre>
+<p class="warning">Somente valores de referência aritmética. Sem dados de mercado ou decisão operacional; nenhuma execução habilitada.</p>
 </section>
 <section>
 <h2>Pendências de homologação</h2>

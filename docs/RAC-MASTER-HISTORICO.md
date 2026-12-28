@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 523; registros extraidos: 5291.
+Documentos: 524; registros extraidos: 5297.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2189,6 +2189,15 @@ Documentos: 523; registros extraidos: 5291.
 - L18: - Baseline: 4/4 testes DOM existentes do cadastro.
 - L21: - Testes: valores declarados, modo automatico apenas hipotetico,
 - L25: ## Limites
+
+## [docs/ETAPA-10-22-24-COMPARACAO-ARITMETICA-20261228.md](../docs/ETAPA-10-22-24-COMPARACAO-ARITMETICA-20261228.md)
+
+- L1: # 10.22/10.24 - Comparacao aritmetica de exemplos ficticios
+- L5: ## Entrega
+- L18: ## Evidencias
+- L20: - GREEN: 17/17 testes Node (6 novos e 11 regressoes), exit 0.
+- L24: - Suite integral, navegador real e teste operacional nao reexecutados.
+- L26: ## Limites
 
 ## [docs/ETAPA-10-22-EVIDENCIA-LIQUIDEZ-SIMULADA-20261228.md](../docs/ETAPA-10-22-EVIDENCIA-LIQUIDEZ-SIMULADA-20261228.md)
 
