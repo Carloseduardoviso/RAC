@@ -450,3 +450,7 @@ Revisados o mapa ETAPA-08-16-MATRIZ-FECHAMENTO-UNIVERSITY.md, a guarda de declar
 ## Revisao aprofundada - decimo lote (28/12/2026)
 
 [Matriz individual do lote 10](RAC-MASTER-REVISAO-LOTE-10-20261228.csv): 22 IDs ainda mapeados da etapa 17 analisados, 15 com evidencia parcial direta, 7 sem prova suficiente. Reexecutados 98/98 testes puros em 15 classes (eventos/proventos, hipoteses, replay, ranking, deterioracao, benchmark e shadow ficticios, liquidez/roteamento PAPER ficticio, eventos versionados e snapshot; zero falhas/ignorados, Release no-build, base de codigo 1b3b316, base documental 93fff4d). Evidencias historicas de Guardian, recuperacao, PWA e harness Windows/Linux nao reexecutadas. Etapa 17: 23/30 com evidencia parcial. Total 284/534 com evidencia parcial, 250 na fila. Nenhum dado real, credencial, servico, ordem, mudanca de risco ou ativacao; checkboxes e aceite integral preservados.
+
+## Revisao aprofundada - lote 11 (28/12/2026)
+
+[Matriz individual do lote 11](RAC-MASTER-REVISAO-LOTE-11-20261228.csv): 23 IDs analisados, 6 novas evidencias parciais e 17 sem prova direta suficiente. Reexecutados 80/80 testes puros em 14 classes de calibracao, walk-forward, regime, liquidez, intervalos, cenarios, planejamento, conciliacao, alertas e diagnosticos; zero falhas/ignorados, Release no-build, base de codigo 1b3b316 e documental bed1edb. Etapa 18: 13/30 com evidencia parcial; total 290/534, 244 na fila. Nenhum dado real, credencial, permissao, ordem, mudanca de risco ou ativacao; checkboxes e aceite integral preservados.
