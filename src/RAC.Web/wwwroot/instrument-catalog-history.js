@@ -17,8 +17,8 @@ const findingLabels=Object.freeze({CONFLICTING_VERSION:'Versões conflitantes',A
 let generation=0,busy=false;
 function clear(){
     $('summary').hidden=true;
-    $('instrumentList').replaceChildren();$('findingsList').replaceChildren();
-    for(const id of ['snapshotAsOf','snapshotWatermark','snapshotDigest','instrumentCount'])$(id).textContent='\u2014';
+    $('instrumentList').replaceChildren();$('findingsList').replaceChildren();$('classCoverage').replaceChildren();
+    for(const id of ['snapshotAsOf','snapshotWatermark','snapshotDigest','instrumentCount','completeCount','incompleteCount','initialCount','expansionCount'])$(id).textContent='\u2014';
 }
 function notice(message){$('notice').textContent=message}
 function httpError(status){const error=new Error('request failed');error.httpStatus=status;return error}
@@ -151,6 +151,16 @@ function render(data){
     $('snapshotWatermark').textContent=String(data.recordedThroughId);
     $('snapshotDigest').textContent=data.evidenceSha256;
     $('instrumentCount').textContent=String(data.instruments.length);
+    const complete=data.instruments.filter(row=>row.metadataComplete).length;
+    const initial=data.instruments.filter(row=>row.initialScope).length;
+    $('completeCount').textContent=String(complete);
+    $('incompleteCount').textContent=String(data.instruments.length-complete);
+    $('initialCount').textContent=String(initial);
+    $('expansionCount').textContent=String(data.instruments.length-initial);
+    for(const [assetClass,label] of Object.entries(classLabels)){
+        const count=data.instruments.filter(row=>row.assetClass===assetClass).length;
+        if(count>0)$('classCoverage').appendChild(element('li',label+': '+count));
+    }
     $('historyAsOf').value=asOf;$('watermark').value=String(data.recordedThroughId);
     for(const row of data.instruments)$('instrumentList').appendChild(listingCard(row));
     for(const finding of data.findings)$('findingsList').appendChild(element('li',findingText(finding)));

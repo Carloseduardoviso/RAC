@@ -30,7 +30,7 @@ function element(tag='div'){
 }
 function harness(queue){
     const ids=['historyAsOf','watermark','latest','history','notice','summary','snapshotAsOf',
-        'snapshotWatermark','snapshotDigest','instrumentCount','instrumentList','findingsList'];
+        'snapshotWatermark','snapshotDigest','instrumentCount','instrumentList','findingsList','completeCount','incompleteCount','initialCount','expansionCount','classCoverage'];
     const fields=Object.fromEntries(ids.map(id=>[id,element()]));
     const calls=[],events={};
     const context=vm.createContext({
@@ -47,7 +47,8 @@ function cleared(h){
     assert.equal(h.fields.summary.hidden,true);
     assert.equal(h.fields.instrumentList.children.length,0);
     assert.equal(h.fields.findingsList.children.length,0);
-    for(const id of ['snapshotAsOf','snapshotWatermark','snapshotDigest','instrumentCount'])
+    assert.equal(h.fields.classCoverage.children.length,0);
+    for(const id of ['snapshotAsOf','snapshotWatermark','snapshotDigest','instrumentCount','completeCount','incompleteCount','initialCount','expansionCount'])
         assert.equal(h.fields[id].textContent,'\u2014',id);
 }
 function getOnly(calls){
@@ -158,5 +159,33 @@ test('pagehide invalidates pending history and bfcache checks the session again'
     cleared(h);
     await h.events.pageshow({persisted:true});
     assert.equal(h.calls.at(-1).url,'/api/auth/me');
+    cleared(h);
+});
+
+test('coverage counts only displayed declared classes and completeness',async()=>{
+    const fii={...listing,symbol:'DEMO11',assetClass:'RealEstateFund',calendarId:null,metadataComplete:false};
+    const etf={...listing,symbol:'FUND11',assetClass:'ExchangeTradedFund',initialScope:false};
+    const data={...snapshot,instruments:[etf,fii,listing],findings:['INCOMPLETE_METADATA:B3:DEMO11']};
+    const h=harness([response(owner),response(data)]);await h.initial;
+    assert.equal(h.fields.instrumentCount.textContent,'3');
+    assert.equal(h.fields.completeCount.textContent,'2');
+    assert.equal(h.fields.incompleteCount.textContent,'1');
+    assert.equal(h.fields.initialCount.textContent,'2');
+    assert.equal(h.fields.expansionCount.textContent,'1');
+    assert.deepEqual(h.fields.classCoverage.children.map(x=>x.textContent),
+       ['Ação: 1','Fundo imobiliário: 1','ETF: 1']);
+    assert.equal(h.calls.length,2);
+});
+
+test('empty snapshot shows zero coverage and refresh clears the previous summary',async()=>{
+    const empty={...snapshot,instruments:[],findings:['NO_EFFECTIVE_INSTRUMENTS']};
+    const h=harness([response(owner),response(snapshot),response(owner),response(empty),response(owner),response({},503)]);
+    await h.initial;
+    assert.equal(h.fields.completeCount.textContent,'1');
+    await h.fields.latest.events.click();
+    for(const id of ['completeCount','incompleteCount','initialCount','expansionCount'])
+       assert.equal(h.fields[id].textContent,'0');
+    assert.equal(h.fields.classCoverage.children.length,0);
+    await h.fields.latest.events.click();
     cleared(h);
 });

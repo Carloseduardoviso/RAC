@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 522; registros extraidos: 5285.
+Documentos: 523; registros extraidos: 5291.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2367,6 +2367,15 @@ Documentos: 522; registros extraidos: 5285.
 - L21: - Primeiro GREEN: CPU 49/19, 24 regressoes aprovadas e seis testes SQL reprovados na criacao da fixture: SQL Server nao admite NVARCHAR(4096) (maximo 4000). Corrigidos DDL e limite do parametro/JSON para 4000 caracteres, sem contornar restricoes.
 - L22: - GREEN final: CPU 44/100/54/82 exigiu espera; 40/23 consecutivos liberaram. 30/30 aprovados, zero falhas/ignorados/avisos CS, exit 0, 4,6909 s. Seis testes novos usaram LocalDB real, cada um criou banco GUID proprio e descartou em finally; concorrencia de seis conexoes somente no mesmo banco de fixture. Regressoes verificadas: RacInstrumentCatalog 8, RacTreasuryPlanning 4, RacFxCashExposurePlanning 12.
 - L25: - DDL limita nome a prefixo de fixture + 32 hex minusculos, uma transacao com XACT_ABORT; nenhum grant ou permissao criada. Hash e semantico da revisao canonica/colunas, nao hash bruto do JSON, assinatura, custodia autenticada ou prova de tempo. Ordem de commits garantida para writers cooperativos do store pela trava transacional; escritor direto privilegiado pode contornar, requer ACL futura. Trigger nao protege contra ALTER/TRUNCATE/administrador; nao afirmar homologacao operacional.
+
+## [docs/ETAPA-11-01-19-COBERTURA-CATALOGO-20261228.md](../docs/ETAPA-11-01-19-COBERTURA-CATALOGO-20261228.md)
+
+- L1: # 11.01/11.19 - Cobertura declarada do catalogo multiativos
+- L5: ## Entrega
+- L16: ## Evidencias
+- L17: - Baseline: 6/6 testes DOM do catalogo.
+- L18: - RED: 2/2 novos testes falharam, contagens ausentes.
+- L29: ## Limites
 
 ## [docs/ETAPA-11-01-19-SESSAO-CATALOGO.md](../docs/ETAPA-11-01-19-SESSAO-CATALOGO.md)
 
