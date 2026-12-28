@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 225/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 309 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
+Nesta reconciliação individual, 236/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 298 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
 
 ## Matriz das 44 etapas
 
@@ -68,7 +68,7 @@ Nesta reconciliação individual, 225/534 IDs possuem referência direta a ensai
 | 8 | 11 | 11 | 0 | 0 | 0 |
 | 10 | 5 | 5 | 0 | 0 | 0 |
 | 11 | 48 | 24 | 24 | 0 | 0 |
-| 12 | 20 | 6 | 14 | 0 | 0 |
+| 12 | 20 | 17 | 3 | 0 | 0 |
 | 13 | 25 | 22 | 3 | 0 | 0 |
 | 14 | 25 | 8 | 17 | 0 | 0 |
 | 15 | 30 | 13 | 17 | 0 | 0 |
@@ -179,3 +179,8 @@ Base 20f1082. Conferidos os 152 IDs classificados como REFERENCIA_TEXTUAL_REQUER
 ## Revisao aprofundada - sexto lote (28/12/2026)
 
 [Matriz individual do lote 06](RAC-MASTER-REVISAO-LOTE-06-20261228.csv): todos os 39 IDs ainda mapeados da etapa 11 analisados, 15 com evidencia parcial direta, 24 sem prova suficiente. Reexecutados 62/62 testes puros em nove classes de calendario, regime, catalogo, eventos corporativos, conciliacao declarativa de caixa, cenarios hipoteticos, metas, replay e roteamento ficticio (zero falhas/ignorados, Release no-build, base de codigo 1b3b316, base documental b7dc4d1). Evidencias Web e HTTP historicas nao reexecutadas. Etapa 11 agora 24/48 com referencia parcial direta, 24 ainda a revisar ou desenvolver; destaque 11.05 indicadores FII e carteira persistente 11.35, sem prova direta. Total 225/534 com evidencia parcial, 309 na fila. Checkboxes/aceite integral preservados; sem ordens, credenciais, dados reais ou alteracao operacional. Testes compartilhados nao sao somaveis por ID.
+
+
+## Revisao aprofundada - setimo lote (28/12/2026)
+
+[Matriz individual do lote 07](RAC-MASTER-REVISAO-LOTE-07-20261228.csv): 14 IDs ainda mapeados da etapa 12 analisados, 11 com evidencia parcial direta, 3 sem prova suficiente (12.11 otimizacao, 12.14 auditoria integrada, 12.20 ativacao por estrategia/conta). Reexecutados 73/73 testes puros, treze classes de planejamento, alocacao consultiva, reserva, ranking, regime, replay, memoria, calibracao/intervalos, comparacao hipotetica, diagnostico/recuperacao e walk-forward (zero falhas/ignorados, Release no-build, base de codigo 1b3b316, base documental 6a3dd2b). Etapa 12 agora 17/20 com evidencia parcial, nao homologados integralmente. Total 236/534 com evidencia parcial, 298 na fila. Checkboxes/aceite integral preservados, sem ordens, dados reais, credenciais, alteracao de risco ou ativacao.
