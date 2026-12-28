@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC - Prévia de comparação multicorretoras</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+body{max-width:850px;margin:auto;padding:20px;line-height:1.5}
+section{background:#1c293a;border:1px solid #3b5069;border-radius:12px;padding:18px;margin:14px 0}
+a{color:#9ccfff} label{display:grid;gap:4px}
+input,select,button{font:inherit;color:inherit;background:#182b40;border:1px solid #587395;border-radius:8px;padding:10px;min-width:0}
+button{background:#2a517c;cursor:pointer;margin-top:16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.warning{color:#ffcf8f} #previewResult{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<script src="/broker-comparison-preview.js" defer></script>
+</head>
+<body>
+<header><h1>Prévia consultiva de configuração</h1><a href="/broker-admin.html">Voltar ao cadastro de corretoras</a></header>
+<section>
+<p class="warning"><strong>Cenário fictício, somente simulação.</strong> Esta tela não salva preferências, não consulta contas nem ativa o comparador ou roteador. Nenhuma ordem ou conta elegível é autorizada.</p>
+<p>Informe valores hipotéticos para documentar uma proposta de critérios. Os valores não representam recomendação, limite do sistema ou validação operacional.</p>
+<form id="previewForm" novalidate>
+<div class="fields">
+<label>Modo declarado<select id="previewMode"><option value="">Selecione</option><option value="MANUAL">Manual</option><option value="AUTOMATIC">Automático (hipotético)</option></select></label>
+<label>Idade máxima fictícia da cotação (segundos)<input id="previewAge" type="text" inputmode="numeric" maxlength="5" placeholder="1 a 86400"></label>
+<label>Desvio de preço fictício (%)<input id="previewSlippage" type="text" inputmode="decimal" maxlength="9" placeholder="0 a 100"></label>
+<label>Custo fictício (%)<input id="previewCost" type="text" inputmode="decimal" maxlength="9" placeholder="0 a 100"></label>
+</div>
+<button type="submit">Revisar cenário</button>
+</form>
+<p id="previewResult" role="status" aria-live="polite">Preencha os critérios do cenário hipotético.</p>
+</section>
+<section>
+<h2>Pendências de homologação</h2>
+<ul><li>Elegibilidade, autorização e saldo das contas: não verificados.</li><li>Desempate, conversão, custos por corretora e profundidade: não definidos.</li><li>Dados de mercado e integração com o motor: não conectados.</li></ul>
+</section>
+</body></html>

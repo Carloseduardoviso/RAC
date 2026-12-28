@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 519; registros extraidos: 5267.
+Documentos: 520; registros extraidos: 5273.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2180,6 +2180,15 @@ Documentos: 519; registros extraidos: 5267.
 
 - L1: # Etapa 10.03/10.12 — Metadados de corretoras e sessão do proprietário
 - L24: ## Evidência executável
+
+## [docs/ETAPA-10-21-PREVIA-CONFIGURACAO-20261228.md](../docs/ETAPA-10-21-PREVIA-CONFIGURACAO-20261228.md)
+
+- L1: # 10.21 - Previa consultiva de configuracao multicorretoras
+- L5: ## Entrega
+- L17: ## Evidencias
+- L18: - Baseline: 4/4 testes DOM existentes do cadastro.
+- L21: - Testes: valores declarados, modo automatico apenas hipotetico,
+- L25: ## Limites
 
 ## [docs/ETAPA-10-22-EVIDENCIA-LIQUIDEZ-SIMULADA-20261228.md](../docs/ETAPA-10-22-EVIDENCIA-LIQUIDEZ-SIMULADA-20261228.md)
 
