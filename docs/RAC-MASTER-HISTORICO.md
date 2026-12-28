@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 509; registros extraidos: 5228.
+Documentos: 510; registros extraidos: 5231.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1326,6 +1326,12 @@ Documentos: 509; registros extraidos: 5228.
 - L19: ## Evidencias
 - L23: - GREEN Release: **61/61** (6 novos, 55 regressoes), exit 0, zero falhas
 - L28: ## Limites
+
+## [docs/ETAPA-08-16-21-MONITOR-OPERACIONAL-20261228.md](../docs/ETAPA-08-16-21-MONITOR-OPERACIONAL-20261228.md)
+
+- L1: # 08.16.21 - Verificacao do monitor em execucao
+- L7: ## Evidencias operacionais
+- L32: ## Limites
 
 ## [docs/ETAPA-08-16-21-POLITICAS-SESSAO-TRANSACAO.md](../docs/ETAPA-08-16-21-POLITICAS-SESSAO-TRANSACAO.md)
 
