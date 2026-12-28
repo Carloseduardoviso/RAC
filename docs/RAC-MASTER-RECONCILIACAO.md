@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 269/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 265 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
+Nesta reconciliação individual, 284/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 250 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
 
 ## Matriz das 44 etapas
 
@@ -73,7 +73,7 @@ Nesta reconciliação individual, 269/534 IDs possuem referência direta a ensai
 | 14 | 25 | 20 | 5 | 0 | 0 |
 | 15 | 30 | 26 | 4 | 0 | 0 |
 | 16 | 30 | 27 | 3 | 0 | 0 |
-| 17 | 30 | 8 | 22 | 0 | 0 |
+| 17 | 30 | 23 | 7 | 0 | 0 |
 | 18 | 30 | 7 | 23 | 0 | 0 |
 | 19 | 30 | 7 | 23 | 0 | 0 |
 | 20 | 30 | 7 | 23 | 0 | 0 |
@@ -194,3 +194,8 @@ Base 20f1082. Conferidos os 152 IDs classificados como REFERENCIA_TEXTUAL_REQUER
 ## Revisao aprofundada - nono lote (28/12/2026)
 
 [Matriz individual do lote 09](RAC-MASTER-REVISAO-LOTE-09-20261228.csv): 25 IDs ainda mapeados das etapas 15 e 16 analisados, 18 com evidencia parcial direta, 7 sem prova suficiente. Reexecutados 113/113 testes puros em 14 classes (grafo, consolidacao cognitiva, incidentes, replay, memoria/revisao, formacao, comunicacao/versionamento, avaliacao de alegacoes e simulacao; zero falhas/ignorados, Release no-build, base de codigo 1b3b316, base documental 8143f2f). Evidencias historicas de Web, integridade/custodia SQL/HTTP, Master e grafo por commit nao reexecutadas. Etapa 15: 26/30 com evidencia parcial; etapa 16: 27/30. MCP e A2A permanecem apenas avaliados documentalmente, sem ensaio especifico. Total 269/534 com evidencia parcial, 265 na fila. Nenhuma memoria real, credencial, servico, modelo, autonomia, operacao ou ativacao usada; checkboxes e aceite integral preservados.
+
+
+## Revisao aprofundada - decimo lote (28/12/2026)
+
+[Matriz individual do lote 10](RAC-MASTER-REVISAO-LOTE-10-20261228.csv): 22 IDs ainda mapeados da etapa 17 analisados, 15 com evidencia parcial direta, 7 sem prova suficiente. Reexecutados 98/98 testes puros em 15 classes (eventos/proventos, hipoteses, replay, ranking, deterioracao, benchmark e shadow ficticios, liquidez/roteamento PAPER ficticio, eventos versionados e snapshot; zero falhas/ignorados, Release no-build, base de codigo 1b3b316, base documental 93fff4d). Evidencias historicas de Guardian, recuperacao, PWA e harness Windows/Linux nao reexecutadas. Etapa 17: 23/30 com evidencia parcial. Total 284/534 com evidencia parcial, 250 na fila. Nenhum dado real, credencial, servico, ordem, mudanca de risco ou ativacao; checkboxes e aceite integral preservados.
