@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 415/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 119 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 416/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 118 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -98,7 +98,7 @@ Nesta reconciliação individual, 415/534 IDs possuem referência direta a ensai
 | 39 | 6 | 3 | 3 | 0 | 0 |
 | 40 | 6 | 5 | 1 | 0 | 0 |
 | 41 | 6 | 4 | 2 | 0 | 0 |
-| 42 | 6 | 3 | 3 | 0 | 0 |
+| 42 | 6 | 4 | 2 | 0 | 0 |
 | 43 | 6 | 6 | 0 | 0 | 0 |
 | 44 | 10 | 10 | 0 | 2 | 0 |
 
@@ -321,3 +321,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [20.25 Scorecard financeiro sintetico](ETAPA-20-25-SCORECARD-FINANCEIRO-SINTETICO-20261229.md): 31/31 testes aprovados (5 novos); 414/534 IDs parciais, 120 sem evidencia suficiente. Ledger, Web e integracao pendentes.
 
 29/12/2026 - [42.02 Contratos de dados sinteticos](ETAPA-42-02-CONTRATOS-DADOS-SINTETICOS-20261229.md): 23/23 testes aprovados (6 novos); 415/534 IDs parciais, 119 sem evidencia suficiente. Registry e integracao pendentes.
+
+29/12/2026 - [42.03 grafo de componentes ficticios](ETAPA-42-03-GRAFO-FICTICIO-20261229.md): 12/12 testes aprovados (6 novos); 416/534 IDs parciais, 118 sem evidencia suficiente. Simplificacao e analise arquitetural integrada pendentes.

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 563; registros extraidos: 5441.
+Documentos: 564; registros extraidos: 5444.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4938,6 +4938,12 @@ Documentos: 563; registros extraidos: 5441.
 ## [docs/ETAPA-42-02-CONTRATOS-DADOS-SINTETICOS-20261229.md](../docs/ETAPA-42-02-CONTRATOS-DADOS-SINTETICOS-20261229.md)
 
 - L1: # 42.02 - Comparacao de contratos de dados sinteticos (29/12/2026)
+- L6: ## Evidencia
+- L9: ## Limite
+
+## [docs/ETAPA-42-03-GRAFO-FICTICIO-20261229.md](../docs/ETAPA-42-03-GRAFO-FICTICIO-20261229.md)
+
+- L1: # 42.03 - Grafo de componentes ficticios
 - L6: ## Evidencia
 - L9: ## Limite
 
