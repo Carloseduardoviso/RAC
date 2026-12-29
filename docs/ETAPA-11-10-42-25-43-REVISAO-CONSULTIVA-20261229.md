@@ -1,0 +1,6 @@
+# 11.10, 11.42, 11.25 e 11.43 - Revisao consultiva (29/12/2026)
+
+- 11.10 e 11.42: RacCapitalReinvestmentPlanning avalia demonstracoes ficticias PAPER de conta BRL unica, lucro realizado, conciliacao, reserva e compromissos; registra opt-in/opt-out e revisao de risco declarados, sem autorizar operacao. Escopo por carteira, persistencia, autorizacao autenticada e integracao continuam pendentes.
+- 11.25 e 11.43: RacScenarioOpportunityCost compara cenarios declarados no mesmo horizonte, com custos, tributo hipotetico, referencia de caixa e cenario adverso. Nao seleciona ativos, nao substitui posicoes, nao executa ordens ou autoriza mudanca de risco. Margem, revisao individual, liquidacao e reconciliacao integradas permanecem pendentes.
+- 9/9 testes existentes aprovados em Release no-build, base 0cf29c9: RacCapitalReinvestmentPlanningTests (5) e RacScenarioOpportunityCostTests (4). Suites puras usando objetos locais sinteticos; nenhuma mudanca de codigo, agente, politica operacional, banco real, migration ou operacao financeira.
+- As quatro evidencias sao parciais. Nao se presume implementacao integral. Restantes 11.41, 11.33, 11.48 e 11.18: ainda requerem provas apropriadas de modos, ensaios integrados ou preparacao de producao, respectivamente; sem aceite ou ativacao nesta rodada.

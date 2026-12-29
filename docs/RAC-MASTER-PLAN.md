@@ -535,3 +535,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Revisao 11.12 e 11.27 - diagnosticos ficticios (29/12/2026)
 
 [Evidencias](ETAPA-11-12-27-REVISAO-MOVIMENTACAO-20261229.md): 11/11 testes existentes aprovados, comparacao de snapshots e referencias. 360/534 IDs com evidencia parcial e 174 sem evidencia suficiente. Configuracao Web, custos/impostos integrados e homologacao operacional pendentes. Sem mudancas de codigo ou operacoes. Proximos IDs da fila: 11.10 e 11.42.
+
+
+## Revisao 11.10, 11.42, 11.25 e 11.43 - evidencias consultivas (29/12/2026)
+
+[Evidencias](ETAPA-11-10-42-25-43-REVISAO-CONSULTIVA-20261229.md): 9/9 testes existentes aprovados; quatro IDs com evidencia parcial de planejamento e comparacao ficticia. 364/534 IDs com evidencia parcial e 170 sem evidencia suficiente. Restantes da etapa 11 sem evidencia suficiente: 11.41, 11.33, 11.48, 11.18; nenhuma ativacao ou operacao. Integracoes e criterios integrais permanecem pendentes.
