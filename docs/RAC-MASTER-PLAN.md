@@ -641,3 +641,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [38.03 cronograma e progresso documental](ETAPA-38-03-CRONOGRAMA-EVIDENCIA-20261229.md): 6/6 testes existentes aprovados; 453/534 IDs parciais, 81 sem evidencia suficiente. Integracao Mission Control/Project Manager pendente.
 
 29/12/2026 - [30.01 formacao documental](ETAPA-30-01-FORMACAO-EVIDENCIA-20261229.md): 8/8 testes existentes aprovados; 454/534 IDs parciais, 80 sem evidencia suficiente. Pratica e certificacao integrada pendentes; CI remoto ainda nao validado.
+
+29/12/2026 - [18.19 referencias ficticias e vigencia](ETAPA-18-19-REFERENCIAS-FICTICIAS-20261229.md): 11/11 testes aprovados (5 novos); 455/534 IDs parciais, 79 sem evidencia suficiente. Regras fiscais reais e revisao humana pendentes.

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 587; registros extraidos: 5518.
+Documentos: 588; registros extraidos: 5521.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3871,6 +3871,12 @@ Documentos: 587; registros extraidos: 5518.
 - L1: # Etapa 18.08/11/12 - integridade de evidencia argumental do conselho consultivo
 - L7: - RED: restore cache-only exit 0, build Release com zero erros e cinco avisos preexistentes fora dos arquivos alterados; 11 falhas esperadas, 19 aprovados, zero ignorados, total 30, 463 ms VSTest, exit 1. Seis aliases SUPPORT geravam readiness indevida; tres vetos contavam 6 em vez de 5; veto supervisionado sem motivo de alias; oposicao/recusa contava 5 em vez de 4. Controle de conflito financeiro e 18 casos anteriores passaram. Guarda CPU 32/29/13%, RAM livre 10582944/10568064/10622812 KiB, ACTION0/BACKUP0.
 - L9: - SHA256 dos bytes executados: fonte 508FDF8E012E076019AF2C6426E8B87DA5DA8DA0A47E573AB369AE775AF017A2; teste RED/GREEN CAD5830E5170596691CEF3D497ECC7E7FE956ACF5DE82C432078711B58EC54A2. 12 casos novos, testes anteriores preservados. git diff --check sem problemas.
+
+## [docs/ETAPA-18-19-REFERENCIAS-FICTICIAS-20261229.md](../docs/ETAPA-18-19-REFERENCIAS-FICTICIAS-20261229.md)
+
+- L1: # 18.19 - Cobertura documental de referencias fiscais ficticias
+- L9: ## Evidencia
+- L12: ## Limite
 
 ## [docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md](../docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md)
 
