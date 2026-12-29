@@ -629,3 +629,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [39.02 e 39.03 revalidacao de interfaces consultivas](ETAPA-39-02-03-REVALIDACAO-INTERFACES-CONSULTIVAS-20261229.md): 9/9 Node existentes revalidados; 447/534 IDs parciais, 87 sem evidencia suficiente. Integracao e navegabilidade ponta a ponta pendentes.
 
 29/12/2026 - [22.28 painel executivo demonstrativo](ETAPA-22-28-PAINEL-EXECUTIVO-DEMONSTRATIVO-20261229.md): 11/11 testes Node aprovados (5 novos); 448/534 IDs parciais, 86 sem evidencia suficiente. Integracao e reconciliacao independente pendentes.
+
+29/12/2026 - [19.15 comparacao de metadados de modelos ficticios](ETAPA-19-15-COMPARACAO-MODELOS-FICTICIOS-20261229.md): 10/10 testes aprovados (5 novos); 449/534 IDs parciais, 85 sem evidencia suficiente. Benchmark, hardware e licencas reais pendentes.
