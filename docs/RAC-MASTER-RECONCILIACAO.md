@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 366/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 168 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 370/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 164 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -70,7 +70,7 @@ Nesta reconciliação individual, 366/534 IDs possuem referência direta a ensai
 | 11 | 48 | 44 | 4 | 0 | 0 |
 | 12 | 20 | 19 | 1 | 0 | 0 |
 | 13 | 25 | 25 | 0 | 0 | 0 |
-| 14 | 25 | 20 | 5 | 0 | 0 |
+| 14 | 25 | 24 | 1 | 0 | 0 |
 | 15 | 30 | 26 | 4 | 0 | 0 |
 | 16 | 30 | 27 | 3 | 0 | 0 |
 | 17 | 30 | 23 | 7 | 0 | 0 |
@@ -277,3 +277,7 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 ## Revisao 12.11 e 12.14 - diagnosticos e auditoria (29/12/2026)
 
 [Evidencias](ETAPA-12-11-14-REVISAO-CONSULTIVA-20261229.md): 16/16 testes existentes aprovados. 366/534 IDs com evidencia parcial e 168 sem evidencia suficiente. 12.20 e lacunas anteriores preservadas. Nenhuma ativacao ou operacao real.
+
+## Revisao etapa 14 - evidencias consultivas (29/12/2026)
+
+[Evidencias](ETAPA-14-REVISAO-CONSULTIVA-20261229.md): 60/60 testes existentes aprovados. 14.01, 14.10, 14.14 e 14.16 com evidencia parcial; 14.25 pendente de preparacao especifica. 370/534 IDs com evidencia parcial e 164 sem evidencia suficiente. Nenhuma ativacao, recomendacao ou operacao real. Integracoes e criterios integrais permanecem pendentes.

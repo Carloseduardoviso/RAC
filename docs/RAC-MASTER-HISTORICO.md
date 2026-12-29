@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 545; registros extraidos: 5370.
+Documentos: 546; registros extraidos: 5378.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3319,6 +3319,17 @@ Documentos: 545; registros extraidos: 5370.
 - L42: - GREEN Release: 24 testes aprovados, zero falhas, zero ignorados, DOTNET_EXIT=0, 26,02 s (inclui seis novos testes e as regressoes RafaelCapital, RafaelAllocationCapacity, MiguelFinancialAudit, MiguelMovementReconciliation, MiguelPositionReconciliation, SpotPortfolioValuation). LocalDB descartavel usado apenas pelo teste anterior de leitura; sem operacao/migracao de ambiente. Logs stage14-planning-red-20261222.log e stage14-planning-green-20261222.log no diretorio local RAC-Viso-Audit.
 - L43: - Exemplo isolado: BRL 1.000 liquidados - 300 reservados - 200 comprometidos = 500 de margem de planejamento, sem netting com USD 100. Conflito/repeticao divergente, saldo discrepante, evidencia vencida, moeda desconhecida e compromisso superior ao saldo bloqueiam margem. Meses janeiro/fevereiro 2027, 1.000 iniciais + 2 aportes planejados de 100, cenario neutro 1.200; stress -10% mensal, custo 1% mensal e inflacao 2% mensal resulta 982,981 nominal, real inferior e deficit positivo. Valores inteiramente ficticios para teste, nao recomendacao.
 - L44: - Nenhum checklist concluido integralmente; API/Web, custodia SQL e homologacao independente pendentes. Suite global nao executada nesta frente para evitar concorrencia de recursos; regressao consolidada pendente apos integracao. Nenhum push, deploy, mudanca operacional, dado privado ou transacao.
+
+## [docs/ETAPA-14-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPA-14-REVISAO-CONSULTIVA-20261229.md)
+
+- L1: # Etapa 14 - Revisao de evidencias consultivas (29/12/2026)
+- L3: - 14.01: RacSyntheticMarketContext e RacFundamentalFactorResearch tratam contexto, incerteza, abstencao e fatores contabeis declarados em exemplos ficticios. Faltam universo integrado, eventos/regras de mercado e radar unificado; nao selecionam investimentos.
+- L4: - 14.10: RacFxCashExposurePlanning estima caixa declarado em moedas distintas, custos de conversao e cenarios de cambio; RacInstrumentCatalog preserva identidade e metadados declarados. Catalogo internacional, custodia, instrumentos especificos, regras aplicaveis, integracao e autorizacao nao comprovados.
+- L5: - 14.14: RacBrainKnowledgeGraph projeta relacoes tipadas de metadados com proveniencia, validade temporal e escopo declarado. Nao autentica origem ou autorizacao; grafo financeiro especifico de empresas/setores/ativos/fatores e integracao permanecem pendentes.
+- L6: - 14.16: RacCorporateActionProjection demonstra conservacao de custo e custo medio racional em desdobramentos/grupamentos ficticios; RacScenarioOpportunityCost recebe tributos como premissa ilustrativa. Nao calcula tributo devido, regras versionadas, compensacoes ou declaracoes; ganhos/perdas e revisao profissional integrada ainda pendentes.
+- L7: - 14.25 permanece sem prova suficiente de preparacao por modulo/mercado/conta. Autorizacao e ativacao futuras separadas, sem modificacao operacional.
+- L8: - 60/60 testes existentes aprovados em Release no-build, base f10b883: contexto sintetico (13), fundamentos (7), cambio (12), catalogo (8), grafo (4), evento societario (12), custo de oportunidade (4). Suites puras com valores/metadata ficticios; nenhuma alteracao de codigo, consulta externa, credencial, dados privados, migration, ordem, decisao de investimento ou fiscal.
+- L9: - Quatro IDs com evidencia parcial, nenhum com aceite integral. Checklist/homologacao original preservados.
 
 ## [docs/ETAPA-14-SIMULACAO-PATRIMONIAL-TECNICO.md](../docs/ETAPA-14-SIMULACAO-PATRIMONIAL-TECNICO.md)
 

@@ -545,3 +545,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Revisao 12.11 e 12.14 - diagnosticos e auditoria (29/12/2026)
 
 [Evidencias](ETAPA-12-11-14-REVISAO-CONSULTIVA-20261229.md): 16/16 testes existentes aprovados. 366/534 IDs com evidencia parcial e 168 sem evidencia suficiente. 12.20 e lacunas anteriores preservadas. Nenhuma ativacao ou operacao real.
+
+
+## Revisao etapa 14 - evidencias consultivas (29/12/2026)
+
+[Evidencias](ETAPA-14-REVISAO-CONSULTIVA-20261229.md): 60/60 testes existentes aprovados. 14.01, 14.10, 14.14 e 14.16 com evidencia parcial; 14.25 pendente de preparacao especifica. 370/534 IDs com evidencia parcial e 164 sem evidencia suficiente. Nenhuma ativacao, recomendacao ou operacao real. Integracoes e criterios integrais permanecem pendentes.

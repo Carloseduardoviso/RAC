@@ -1,0 +1,9 @@
+# Etapa 14 - Revisao de evidencias consultivas (29/12/2026)
+
+- 14.01: RacSyntheticMarketContext e RacFundamentalFactorResearch tratam contexto, incerteza, abstencao e fatores contabeis declarados em exemplos ficticios. Faltam universo integrado, eventos/regras de mercado e radar unificado; nao selecionam investimentos.
+- 14.10: RacFxCashExposurePlanning estima caixa declarado em moedas distintas, custos de conversao e cenarios de cambio; RacInstrumentCatalog preserva identidade e metadados declarados. Catalogo internacional, custodia, instrumentos especificos, regras aplicaveis, integracao e autorizacao nao comprovados.
+- 14.14: RacBrainKnowledgeGraph projeta relacoes tipadas de metadados com proveniencia, validade temporal e escopo declarado. Nao autentica origem ou autorizacao; grafo financeiro especifico de empresas/setores/ativos/fatores e integracao permanecem pendentes.
+- 14.16: RacCorporateActionProjection demonstra conservacao de custo e custo medio racional em desdobramentos/grupamentos ficticios; RacScenarioOpportunityCost recebe tributos como premissa ilustrativa. Nao calcula tributo devido, regras versionadas, compensacoes ou declaracoes; ganhos/perdas e revisao profissional integrada ainda pendentes.
+- 14.25 permanece sem prova suficiente de preparacao por modulo/mercado/conta. Autorizacao e ativacao futuras separadas, sem modificacao operacional.
+- 60/60 testes existentes aprovados em Release no-build, base f10b883: contexto sintetico (13), fundamentos (7), cambio (12), catalogo (8), grafo (4), evento societario (12), custo de oportunidade (4). Suites puras com valores/metadata ficticios; nenhuma alteracao de codigo, consulta externa, credencial, dados privados, migration, ordem, decisao de investimento ou fiscal.
+- Quatro IDs com evidencia parcial, nenhum com aceite integral. Checklist/homologacao original preservados.
