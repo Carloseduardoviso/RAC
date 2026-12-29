@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 584; registros extraidos: 5508.
+Documentos: 585; registros extraidos: 5511.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4227,6 +4227,12 @@ Documentos: 584; registros extraidos: 5508.
 - L1: # 22.16 - Estimativa de energia e rateio ficticio (29/12/2026)
 - L6: ## Evidencia
 - L9: ## Limites
+
+## [docs/ETAPA-22-19-COMPETENCIAS-EVIDENCIA-20261229.md](../docs/ETAPA-22-19-COMPETENCIAS-EVIDENCIA-20261229.md)
+
+- L1: # 22.19 - Revalidacao documental de competencias e ferramentas
+- L11: ## Evidencia
+- L14: ## Limite
 
 ## [docs/ETAPA-22-28-PAINEL-EXECUTIVO-DEMONSTRATIVO-20261229.md](../docs/ETAPA-22-28-PAINEL-EXECUTIVO-DEMONSTRATIVO-20261229.md)
 

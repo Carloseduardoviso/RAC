@@ -635,3 +635,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [33.05 continuidade e observabilidade](ETAPA-33-05-CONTINUIDADE-OBSERVABILIDADE-20261229.md): 21/21 testes existentes aprovados; 450/534 IDs parciais, 84 sem evidencia suficiente. Validacao IaC integrada, coleta e alertas reais pendentes.
 
 29/12/2026 - [42.05 registro declarativo de incidentes](ETAPA-42-05-INCIDENTES-EVIDENCIA-20261229.md): 8/8 testes existentes aprovados; 451/534 IDs parciais, 83 sem evidencia suficiente. Correlacao tecnica-financeira pendente.
+
+29/12/2026 - [22.19 inventario documental de competencias](ETAPA-22-19-COMPETENCIAS-EVIDENCIA-20261229.md): 9/9 testes existentes aprovados; 452/534 IDs parciais, 82 sem evidencia suficiente. Certificacao e proveniencia autenticada pendentes.
