@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 391/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 143 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 398/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 136 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -78,8 +78,8 @@ Nesta reconciliação individual, 391/534 IDs possuem referência direta a ensai
 | 19 | 30 | 19 | 11 | 0 | 0 |
 | 20 | 30 | 18 | 12 | 0 | 0 |
 | 21 | 30 | 18 | 12 | 0 | 0 |
-| 22 | 30 | 12 | 18 | 0 | 0 |
-| 23 | 30 | 14 | 16 | 0 | 0 |
+| 22 | 30 | 14 | 16 | 0 | 0 |
+| 23 | 30 | 19 | 11 | 0 | 0 |
 | 24 | 6 | 3 | 3 | 0 | 0 |
 | 25 | 6 | 3 | 3 | 0 | 0 |
 | 26 | 6 | 4 | 2 | 0 | 0 |
@@ -295,3 +295,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 [Evidencias](ETAPA-18-REVISAO-CONSULTIVA-20261229.md): 99/99 testes existentes aprovados; oito IDs com evidencia parcial, 18.19 e gates restantes preservados. 384/534 IDs com evidencia parcial e 150 sem suficiente. Nenhuma operacao, alteracao de codigo ou homologacao integral.
 
 29/12/2026 - [Revisao consultiva das etapas 19-21](ETAPAS-19-21-REVISAO-CONSULTIVA-20261229.md): 45/45 testes existentes, sete novos IDs com evidencia parcial; 391/534 parciais, 143 sem evidencia suficiente. Sem alteracao de codigo ou homologacao integral.
+
+29/12/2026 - [Revisao consultiva das etapas 22-23](ETAPAS-22-23-REVISAO-CONSULTIVA-20261229.md): 62/62 testes existentes, sete IDs adicionais com evidencia parcial; 398/534 parciais, 136 sem evidencia suficiente. Sem alteracao de codigo ou homologacao integral.
