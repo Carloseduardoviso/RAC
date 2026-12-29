@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 533; registros extraidos: 5327.
+Documentos: 534; registros extraidos: 5328.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2548,6 +2548,10 @@ Documentos: 533; registros extraidos: 5327.
 - L16: - GREEN sessão86496, guard CPU11/0/0%, RAM 9348900/9335504/9325740 KiB, ACTION0 e seis workers ociosos estáveis. Release -m:1 --no-restore /nr:false UseSharedCompilation=false. 45/45 aprovados, 0 falhas/ignorados, 389ms, GREEN_EXIT=0. O build tinha cinco avisos preexistentes e três xUnit2031 em Assert.Single(Where) dos novos testes.
 - L17: - RETEST sessão60949 após corrigir apenas a forma dos três asserts: guard CPU7/8/2%, RAM 9715640/9706816/9703184 KiB, ACTION0 e seis workers ociosos estáveis. Mesmos cinco grupos de testes puros: RacDistributionTimelineTests, RacInstrumentCatalogTests, RacExternalListingMapTests, RacFundamentalFactorResearchTests, RacPatrimonialCashFlowAuditTests. 45/45 (10 novos +35 regressões), 0 falhas/ignorados, 272ms, RETEST_EXIT=0; build Release sem erros e somente cinco avisos preexistentes. Nenhum dado real, SQL, I/O, provedor, rede, credencial, CVM/B3 consultados.
 - L18: - O conjunto cobre estados/flags, isolamento point-in-time, idempotência/replay, versão/identidade/staleness, cadeia e origem monotônicas, conflito, regressão de estado, valores/datas nulas, limites, escopo e ausência de consolidação entre ativos.
+
+## [docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md](../docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md)
+
+- L1: # 11.35 - Cadastro de carteiras logicas em exemplos ficticios
 
 ## [docs/ETAPA-11-INVENTARIO-TECNICO.md](../docs/ETAPA-11-INVENTARIO-TECNICO.md)
 

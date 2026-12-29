@@ -486,3 +486,7 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Incremento 11.05 - indicadores FII (28/12/2026)
 
 [Entrega e evidencia](ETAPA-11-05-INDICADORES-FII-SINTETICOS-20261228.md): implementacao pura de 7 indicadores declarativos, 61/61 testes aprovados; 6 novos, 55 regressoes. 11.05 passa de sem evidencia suficiente a evidencia parcial. Matriz atual: 345/534 com evidencia parcial e 189 sem prova direta suficiente. Revisao anterior de 534 continua integral, nao equivale a desenvolvimento integral. Faltam criterios integrados do requisito e de outros IDs. Proximo item da fila: 11.35, cadastro de carteiras logicas. Nenhuma ativacao, operacao real, autorizacao financeira ou migracao operacional.
+
+## Incremento 11.35 - carteira logica ficticia (28/12/2026)
+
+[Entrega e evidencia](ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md): cadastro multiplo, edicao, arquivo, listagem e historico persistidos em fixture descartavel, 42/42 testes aprovados; 4 novos, 38 regressoes. 11.35 passa a evidencia parcial. Matriz atual: 346/534 com evidencia parcial e 188 sem prova direta suficiente. Proximo item da fila: 11.45, importacao consultiva de extratos. Repositorio oficial, API/Web, concorrencia e homologacao integral ainda pendentes; nenhuma operacao real, alteracao operacional ou migration.
