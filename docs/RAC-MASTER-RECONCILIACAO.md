@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 425/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 109 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 426/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 108 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -88,7 +88,7 @@ Nesta reconciliação individual, 425/534 IDs possuem referência direta a ensai
 | 29 | 6 | 4 | 2 | 0 | 0 |
 | 30 | 6 | 3 | 3 | 0 | 0 |
 | 31 | 6 | 5 | 1 | 0 | 0 |
-| 32 | 6 | 2 | 4 | 0 | 0 |
+| 32 | 6 | 3 | 3 | 0 | 0 |
 | 33 | 6 | 3 | 3 | 0 | 0 |
 | 34 | 6 | 5 | 1 | 0 | 0 |
 | 35 | 6 | 5 | 1 | 0 | 0 |
@@ -341,3 +341,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [33.01 revalidacao de recursos e energia](ETAPA-33-01-REVALIDACAO-RECURSOS-ENERGIA-20261229.md): 11/11 testes existentes aprovados; 424/534 IDs parciais, 110 sem evidencia suficiente. Inventario autenticado, saude e medicao fisica pendentes.
 
 29/12/2026 - [23.16 revalidacao de biblioteca temporal declarativa](ETAPA-23-16-REVALIDACAO-BIBLIOTECA-TEMPORAL-20261229.md): 14/14 testes existentes aprovados; 425/534 IDs parciais, 109 sem evidencia suficiente. Persistencia, integracao Brain e autenticidade historica pendentes.
+
+29/12/2026 - [32.04 revalidacao de restauracao sintetica](ETAPA-32-04-REVALIDACAO-RESTORE-SINTETICO-20261229.md): 1/1 integracao LocalDB descartavel aprovada; 426/534 IDs parciais, 108 sem evidencia suficiente. Recuperacao real, RPO/RTO e armazenamento externo pendentes.

@@ -613,3 +613,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [33.01 revalidacao de recursos e energia](ETAPA-33-01-REVALIDACAO-RECURSOS-ENERGIA-20261229.md): 11/11 testes existentes aprovados; 424/534 IDs parciais, 110 sem evidencia suficiente. Inventario autenticado, saude e medicao fisica pendentes.
 
 29/12/2026 - [23.16 revalidacao de biblioteca temporal declarativa](ETAPA-23-16-REVALIDACAO-BIBLIOTECA-TEMPORAL-20261229.md): 14/14 testes existentes aprovados; 425/534 IDs parciais, 109 sem evidencia suficiente. Persistencia, integracao Brain e autenticidade historica pendentes.
+
+29/12/2026 - [32.04 revalidacao de restauracao sintetica](ETAPA-32-04-REVALIDACAO-RESTORE-SINTETICO-20261229.md): 1/1 integracao LocalDB descartavel aprovada; 426/534 IDs parciais, 108 sem evidencia suficiente. Recuperacao real, RPO/RTO e armazenamento externo pendentes.

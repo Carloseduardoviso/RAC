@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 573; registros extraidos: 5471.
+Documentos: 574; registros extraidos: 5474.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4744,6 +4744,12 @@ Documentos: 573; registros extraidos: 5471.
 - L20: ## Testes
 - L21: - RED Release: CS0234/CS0246 (classe/contratos ausentes), DOTNET_EXIT=1, RAC-Stage31-RED.log; restauracao local concluida.
 - L22: - GREEN Release: 27/27 aprovados (4 novos +23 regressoes), zero falhas/ignorados, 5,8820s, DOTNET_EXIT=0, RAC-Stage31-GREEN.log. Guard aguardou pico 80% e iniciou apos 57%/55%, RAM livre 9,06/8,75 GiB, sem testhost.
+
+## [docs/ETAPA-32-04-REVALIDACAO-RESTORE-SINTETICO-20261229.md](../docs/ETAPA-32-04-REVALIDACAO-RESTORE-SINTETICO-20261229.md)
+
+- L1: # 32.04 - Revalidacao de restauracao sintetica
+- L6: ## Evidencia
+- L9: ## Limite
 
 ## [docs/ETAPA-32-05-AUDITORIA-FLUXOS-SINTETICOS-PRIVACIDADE.md](../docs/ETAPA-32-05-AUDITORIA-FLUXOS-SINTETICOS-PRIVACIDADE.md)
 
