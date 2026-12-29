@@ -1,0 +1,5 @@
+# 11.20 - Revisao de evidencias de fontes consultivas (28/12/2026)
+
+- Implementacoes existentes conferidas: DanielMarketDiscovery avalia exemplos de mercado por volume, spread, intervalo e atualidade, exclusivamente como candidato de pesquisa. RacSourceQualityInventory organiza metadados declarados de origem, idade, conflitos, consistencia, licenca e custos.
+- 11/11 testes existentes aprovados em Release no-build, base 6551788: DanielMarketDiscoveryTests (1) e RacSourceQualityInventoryTests (10). Casos de dado vencido/futuro, licenca ausente ou negativa, conflito, duplicidade, origem e custo desconhecidos. Nenhuma mudanca de codigo ou fonte externa.
+- Evidencia parcial: declaracoes de licenca nao equivalem a licenca autenticada, qualidade declarada nao comprova dado real e as duas rotinas nao integram fonte a instrumento multiativo. Rastreamento unificado e homologacao em dados autorizados permanecem pendentes. Nao autoriza aquisicao, negociacao, cadastro externo ou automacao financeira.

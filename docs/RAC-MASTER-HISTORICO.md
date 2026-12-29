@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 537; registros extraidos: 5334.
+Documentos: 538; registros extraidos: 5337.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2543,6 +2543,12 @@ Documentos: 537; registros extraidos: 5334.
 
 - L1: # 11.14 - Relatorio de exposicao e drawdown sinteticos (28/12/2026)
 - L5: - 24/24 testes aprovados, 6 novos e 18 regressoes, Release: RacSyntheticExposureReportTests, PaperRiskDiagnosticsTests, RacSyntheticStatementImportTests, RacSyntheticPortfolioRegistryTests. RED falhou por classe ausente; GREEN exit 0. Cinco avisos preexistentes em outras classes.
+
+## [docs/ETAPA-11-20-EVIDENCIA-FONTES-CONSULTIVAS-20261228.md](../docs/ETAPA-11-20-EVIDENCIA-FONTES-CONSULTIVAS-20261228.md)
+
+- L1: # 11.20 - Revisao de evidencias de fontes consultivas (28/12/2026)
+- L4: - 11/11 testes existentes aprovados em Release no-build, base 6551788: DanielMarketDiscoveryTests (1) e RacSourceQualityInventoryTests (10). Casos de dado vencido/futuro, licenca ausente ou negativa, conflito, duplicidade, origem e custo desconhecidos. Nenhuma mudanca de codigo ou fonte externa.
+- L5: - Evidencia parcial: declaracoes de licenca nao equivalem a licenca autenticada, qualidade declarada nao comprova dado real e as duas rotinas nao integram fonte a instrumento multiativo. Rastreamento unificado e homologacao em dados autorizados permanecem pendentes. Nao autoriza aquisicao, negociacao, cadastro externo ou automacao financeira.
 
 ## [docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md](../docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md)
 

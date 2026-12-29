@@ -505,3 +505,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Incremento 11.39 - referencias de carteira sintetica (28/12/2026)
 
 [Entrega e evidencia](ETAPA-11-39-REFERENCIAS-CARTEIRA-SINTETICA-20261228.md): comparacao consultiva de sete referencias locais/globais, 20/20 testes aprovados. 349/534 IDs com evidencia parcial, 185 sem evidencia suficiente. Politicas persistentes e integracao oficial ainda pendentes; nenhuma operacao real ou alteracao de controles. Proximo ID: 11.20.
+
+
+## Revisao 11.20 - fontes consultivas (28/12/2026)
+
+[Evidencia](ETAPA-11-20-EVIDENCIA-FONTES-CONSULTIVAS-20261228.md): 11/11 testes existentes aprovados; triagem consultiva e metadados declarados. 350/534 IDs com evidencia parcial, 184 sem evidencia suficiente. Integracao multiativo e licencas efetivamente verificadas permanecem pendentes. Proximo ID: 11.21.
