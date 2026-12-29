@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 586; registros extraidos: 5514.
+Documentos: 587; registros extraidos: 5518.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4715,6 +4715,13 @@ Documentos: 586; registros extraidos: 5514.
 - L19: - RED: restore cache local e build dos projetos dependentes aprovados; CS0234/CS0246 pelo contrato RacBlockResampling inexistente, DOTNET_EXIT=1. Guard respeitou CPU de 83% e so iniciou apos 43%/22%, RAM acima de 8GB.
 - L20: - GREEN Release -m:2: 28 testes aprovados, 0 reprovados, 0 ignorados, DOTNET_EXIT=0, 5,2484s. Oito novos casos, mais RacScientificFamilyProtocol, RacCorrelationIntelligence e ResearchForecastCalibration. Guard 23%/46%, RAM acima de 9GB. Logs RAC-stage29-resampling-red.log e RAC-stage29-resampling-green.log no TEMP.
 - L23: - Revisao de seguranca: calculo deterministico em memoria, nenhuma fonte externa, IO, modelo, estrategia, recomendacao, ordem, alocacao ou risco. CausalEffectEstablished, ConfidenceCoverageVerified, IndependenceVerified, ScientificValidationEstablished e TradingAuthorized sempre false. Hash nao comprova validade de pre-registro, origem ou independente revisao; escolher blocos/metrica adequados e revisar dependencia efetiva permanecem exigencias metodologicas. Suite integral reservada a integracao; 29.04 incrementada tecnicamente, nao homologada.
+
+## [docs/ETAPA-30-01-FORMACAO-EVIDENCIA-20261229.md](../docs/ETAPA-30-01-FORMACAO-EVIDENCIA-20261229.md)
+
+- L1: # 30.01 - Revalidacao documental de formacao
+- L11: ## Evidencia
+- L14: ## Limite
+- L17: ## Verificacao transversal CI
 
 ## [docs/ETAPA-30-04-PLANEJAMENTO-FICTICIO-20261229.md](../docs/ETAPA-30-04-PLANEJAMENTO-FICTICIO-20261229.md)
 

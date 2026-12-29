@@ -639,3 +639,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [22.19 inventario documental de competencias](ETAPA-22-19-COMPETENCIAS-EVIDENCIA-20261229.md): 9/9 testes existentes aprovados; 452/534 IDs parciais, 82 sem evidencia suficiente. Certificacao e proveniencia autenticada pendentes.
 
 29/12/2026 - [38.03 cronograma e progresso documental](ETAPA-38-03-CRONOGRAMA-EVIDENCIA-20261229.md): 6/6 testes existentes aprovados; 453/534 IDs parciais, 81 sem evidencia suficiente. Integracao Mission Control/Project Manager pendente.
+
+29/12/2026 - [30.01 formacao documental](ETAPA-30-01-FORMACAO-EVIDENCIA-20261229.md): 8/8 testes existentes aprovados; 454/534 IDs parciais, 80 sem evidencia suficiente. Pratica e certificacao integrada pendentes; CI remoto ainda nao validado.
