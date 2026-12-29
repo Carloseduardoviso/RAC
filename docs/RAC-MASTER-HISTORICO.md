@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 553; registros extraidos: 5411.
+Documentos: 554; registros extraidos: 5414.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4167,6 +4167,12 @@ Documentos: 553; registros extraidos: 5411.
 - L9: ## Evidencia
 - L11: - RED observado agora no projeto padrao Release com restauracao cache-only: exit1, projeto de testes nao compilou por seis diagnosticos especificos do contrato ausente (CS0234 linha4; CS0246 linha23 Request, linhas27/33/40 RacCorporateDepartmentCostReview, linha15 Assignment). Dependencias compilaram. Os sete testes preservados NAO foram executados no RED (compile-negative, nao falhas comportamentais). Nenhuma evidencia RED historica especifica foi localizada. Guarda CPU23/5/27 RAM10503916/10505888/10462172 KiB ACTION0 ACTIVE0 seis processos ociosos.
 - L12: - GREEN: build Release --no-restore -m:1 /nr:false UseSharedCompilation=false, 26/26 testes aprovados (7 novos preservados +10 RacCorporateCostAttributionTests +4 RacProjectDeliveryPlanningTests +5 RacLeadershipPerformanceTests), zero falhas/ignorados, exit0, VSTest5,2150s. Cinco avisos CS8620/xUnit2031 preexistentes em arquivos nao alterados; zero novos avisos/erros. Guarda CPU8/2/17 RAM10693176/10655660/10652304 KiB ACTION0 ACTIVE0 seis processos ociosos. Prova sintetica: custo 101 centavos compartilhados mais custo direto 20; engenharia 88, assurance 33, total 121; 8/10 entregas aceitas = 80% (ponderado). Fixtures cobrem rejeicao de populacao/alias, escopo, origem duplicada, incompletude, estimativa, zero conhecido, digest deterministico e ausencia de identidades no relatorio. Nenhum SQL/rede, dados reais ou fixture de banco a limpar. Suite integral/homologacao operacional nao executadas neste lote.
+
+## [docs/ETAPA-22-16-ESTIMATIVA-ENERGIA-SINTETICA-20261229.md](../docs/ETAPA-22-16-ESTIMATIVA-ENERGIA-SINTETICA-20261229.md)
+
+- L1: # 22.16 - Estimativa de energia e rateio ficticio (29/12/2026)
+- L6: ## Evidencia
+- L9: ## Limites
 
 ## [docs/ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md](../docs/ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md)
 
