@@ -571,3 +571,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [Revisao consultiva das etapas 22-23](ETAPAS-22-23-REVISAO-CONSULTIVA-20261229.md): 62/62 testes existentes, sete IDs adicionais com evidencia parcial; 398/534 parciais, 136 sem evidencia suficiente. Sem alteracao de codigo ou homologacao integral.
 
 29/12/2026 - [Revisao consultiva das etapas 24-42](ETAPAS-24-42-REVISAO-CONSULTIVA-20261229.md): 24/24 testes existentes, sete IDs adicionais com evidencia parcial; 405/534 parciais, 129 sem evidencia suficiente. Sem alteracao de codigo ou homologacao integral.
+
+29/12/2026 - [40.01 Metricas sinteticas](ETAPA-40-01-METRICAS-SINTETICAS-20261229.md): nova calculadora consultiva, 32/32 testes aprovados (6 novos); 405/534 IDs parciais e 129 sem evidencia suficiente, totais inalterados. Integracao integral pendente.

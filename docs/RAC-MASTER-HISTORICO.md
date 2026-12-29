@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 552; registros extraidos: 5408.
+Documentos: 553; registros extraidos: 5411.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4851,6 +4851,12 @@ Documentos: 552; registros extraidos: 5408.
 - L13: - Tentativa 2: apos verificar validade dos campos e acionar o submit existente por click DOM, resultado sintetico renderizado e duas tabelas localizadas. O ensaio passou pelos checks anteriores de assets reais Kestrel (MIME manifest+json, JS e PNG, HTTP 200), API anonima 401/no-store, manifest lido sem erros, escopo/controle do service worker, cache vazio, skip link Tab/Enter focalizando o main, formulario valido e resultado sintetico. O teste interrompeu em details.open=false apos tentativa de acionar summary via CDP rawKeyDown Enter; nao comprova navegacao por teclado das regioes de tabela, overflow nos viewports ou fallback testado durante encerramento Kestrel. Browser test exit1, zero perfis restantes, processos proprios terminados.
 - L14: - A comprovacao anterior do worker 503 offline em fixture HTTP/Edge e a regressao Node continuam validas; nao confundir isso com aprovacao integral do novo ensaio Kestrel/Edge.
 - L18: ## GREEN — Kestrel/Edge real, teclado e offline
+
+## [docs/ETAPA-40-01-METRICAS-SINTETICAS-20261229.md](../docs/ETAPA-40-01-METRICAS-SINTETICAS-20261229.md)
+
+- L1: # 40.01 - Metricas descritivas sinteticas (29/12/2026)
+- L8: ## Evidencia
+- L12: ## Limite
 
 ## [docs/ETAPA-40-INVENTARIO-TECNICO.md](../docs/ETAPA-40-INVENTARIO-TECNICO.md)
 
