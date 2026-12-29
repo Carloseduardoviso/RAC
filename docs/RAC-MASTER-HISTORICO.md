@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 544; registros extraidos: 5365.
+Documentos: 545; registros extraidos: 5370.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2720,6 +2720,14 @@ Documentos: 544; registros extraidos: 5365.
 - L17: - GREEN: 25/25 testes puros aprovados, zero falhas/ignorados, exit 0, 3,9185s de processo: seis novos + 19 regressivos dos projetores de metas, reinvestimento/risco, contexto macro e stress de liquidez. Sem SQL/HTTP, e sem regressao integral da solucao nesta janela.
 - L18: - Fixture perda -50% seguida de +100%: todos os 128 caminhos terminam em indice 100, mas todos cruzam piso 60 e drawdown maximo 50%; assim nao confunde cruzamento com perda final. Fixture retorno 0, stress 10% de haircut e 10% de custo, 3 meses: base termina em 100 e stress em 53,1441 (128/128 cruzamentos no stress contra zero na base); perda total permanece zero. Pares compartilham os draws. Mudancas de seed/bloco alteram trace; custo/dados alteram declaracao sem redesenhar indices. Hash de traco verificado independentemente para bloco completo (0..11, seguido de 0..1). Validados limites e recusa de amostra temporal incorreta/nao sintetica.
 - L21: ## Pendencias
+
+## [docs/ETAPA-12-11-14-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPA-12-11-14-REVISAO-CONSULTIVA-20261229.md)
+
+- L1: # 12.11 e 12.14 - Revisao de diagnosticos e auditoria (29/12/2026)
+- L3: - 12.11: RacCorrelationIntelligence calcula correlacoes em janelas de observacoes declaradas e dados alinhados; RacSyntheticExposureReport resume concentracao por classe/conta e drawdown de exemplos ficticios. Sem otimizacao de carteira, alocacao, recomendacao ou integracao de liquidez/custos e restricoes.
+- L4: - 12.14: MiguelFinancialAudit e MiguelIntegrityAudit conciliam exemplos de patrimonio, movimentos, posicoes e resultado; reportam divergencias. Nao demonstram custodia de evidencias, segregacao de funcoes, autenticao de revisores ou trilha integral de agentes/modelos/decisoes/ordens.
+- L5: - 16/16 testes existentes aprovados, Release no-build, base 172ac83: RacCorrelationIntelligenceTests (8), RacSyntheticExposureReportTests (6), MiguelFinancialAuditTests (1), MiguelIntegrityAuditTests (1). Somente objetos locais ficticios; nenhum dado privado, operacao, alteracao de politica ou migration.
+- L6: - Evidencias parciais; 12.20 permanece pendente de criterios e prova de preparacao tecnica especifica, sem ativacao. Checklists e homologacao original preservados.
 
 ## [docs/ETAPA-12-17-API-RESUMO-CAPITAL-PAPER.md](../docs/ETAPA-12-17-API-RESUMO-CAPITAL-PAPER.md)
 

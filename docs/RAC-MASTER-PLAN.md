@@ -540,3 +540,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Revisao 11.10, 11.42, 11.25 e 11.43 - evidencias consultivas (29/12/2026)
 
 [Evidencias](ETAPA-11-10-42-25-43-REVISAO-CONSULTIVA-20261229.md): 9/9 testes existentes aprovados; quatro IDs com evidencia parcial de planejamento e comparacao ficticia. 364/534 IDs com evidencia parcial e 170 sem evidencia suficiente. Restantes da etapa 11 sem evidencia suficiente: 11.41, 11.33, 11.48, 11.18; nenhuma ativacao ou operacao. Integracoes e criterios integrais permanecem pendentes.
+
+
+## Revisao 12.11 e 12.14 - diagnosticos e auditoria (29/12/2026)
+
+[Evidencias](ETAPA-12-11-14-REVISAO-CONSULTIVA-20261229.md): 16/16 testes existentes aprovados. 366/534 IDs com evidencia parcial e 168 sem evidencia suficiente. 12.20 e lacunas anteriores preservadas. Nenhuma ativacao ou operacao real.

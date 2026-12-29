@@ -1,0 +1,6 @@
+# 12.11 e 12.14 - Revisao de diagnosticos e auditoria (29/12/2026)
+
+- 12.11: RacCorrelationIntelligence calcula correlacoes em janelas de observacoes declaradas e dados alinhados; RacSyntheticExposureReport resume concentracao por classe/conta e drawdown de exemplos ficticios. Sem otimizacao de carteira, alocacao, recomendacao ou integracao de liquidez/custos e restricoes.
+- 12.14: MiguelFinancialAudit e MiguelIntegrityAudit conciliam exemplos de patrimonio, movimentos, posicoes e resultado; reportam divergencias. Nao demonstram custodia de evidencias, segregacao de funcoes, autenticao de revisores ou trilha integral de agentes/modelos/decisoes/ordens.
+- 16/16 testes existentes aprovados, Release no-build, base 172ac83: RacCorrelationIntelligenceTests (8), RacSyntheticExposureReportTests (6), MiguelFinancialAuditTests (1), MiguelIntegrityAuditTests (1). Somente objetos locais ficticios; nenhum dado privado, operacao, alteracao de politica ou migration.
+- Evidencias parciais; 12.20 permanece pendente de criterios e prova de preparacao tecnica especifica, sem ativacao. Checklists e homologacao original preservados.
