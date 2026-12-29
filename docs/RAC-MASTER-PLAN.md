@@ -647,3 +647,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [21.21 avisos regulatorios ficticios](ETAPA-21-21-AVISOS-FICTICIOS-20261229.md): 15/15 testes aprovados (5 novos); 456/534 IDs parciais, 78 sem evidencia suficiente. Fontes oficiais e integracao pendentes.
 
 29/12/2026 - [36.04 amostras ficticias de entrega](ETAPA-36-04-AMOSTRAS-ENTREGA-FICTICIAS-20261229.md): 17/17 testes aprovados (5 novos); 457/534 IDs parciais, 77 sem evidencia suficiente. Benchmark e integracao pendentes.
+
+29/12/2026 - [21.24 e 21.25 continuidade e recuperacao](ETAPA-21-24-25-CONTINUIDADE-EVIDENCIA-20261229.md): 19/19 testes existentes aprovados; 459/534 IDs parciais, 75 sem evidencia suficiente. Continuidade e recuperacao integradas pendentes.
