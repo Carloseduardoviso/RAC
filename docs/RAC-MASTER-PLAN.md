@@ -490,3 +490,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Incremento 11.35 - carteira logica ficticia (28/12/2026)
 
 [Entrega e evidencia](ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md): cadastro multiplo, edicao, arquivo, listagem e historico persistidos em fixture descartavel, 42/42 testes aprovados; 4 novos, 38 regressoes. 11.35 passa a evidencia parcial. Matriz atual: 346/534 com evidencia parcial e 188 sem prova direta suficiente. Proximo item da fila: 11.45, importacao consultiva de extratos. Repositorio oficial, API/Web, concorrencia e homologacao integral ainda pendentes; nenhuma operacao real, alteracao operacional ou migration.
+
+
+## Incremento 11.45 - extratos sinteticos (28/12/2026)
+
+[Entrega e evidencia](ETAPA-11-45-EXTRATOS-SINTETICOS-20261228.md): parser CSV consultivo e reconciliacao de caixa, 26/26 testes aprovados. 347/534 IDs com evidencia parcial, 187 sem evidencia suficiente. Posicoes, formatos reais, API/Web e integracao oficial continuam pendentes. Nenhuma operacao real ou migration.
