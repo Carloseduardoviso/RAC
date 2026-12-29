@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 561; registros extraidos: 5435.
+Documentos: 562; registros extraidos: 5438.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4059,6 +4059,12 @@ Documentos: 561; registros extraidos: 5435.
 - L11: - Os dois arquivos preservados foram revisados e tiveram seus SHA-256 conferidos antes/depois do fast-forward. Nao foi localizada evidencia historica RED especifica deste preflight; logs RED da etapa 20.02/03 de eventos sao de outro incremento. Nao alegar RED observado para estes seis testes.
 - L12: - GREEN: restauracao exclusivamente do cache local, build/teste Release --no-restore -m:1 /nr:false UseSharedCompilation=false, 32/32 aprovados (6 fatos preservados +26 regressoes puras: RacAgentCommunicationTests 7, RacSpecialistSchedulePlanTests 1, RacVersionedAgentEventTests 9, RacAgentEventOutboxTests 6, RacTaskLifecycleTests 3), zero falhas/ignorados, exit0, VSTest4,7296s. O teste concorrente do outbox usa somente MemoryStore interno. 5 avisos preexistentes CS8620/xUnit2031 em arquivos nao alterados; zero novos avisos/erros.
 - L13: - Guarda CPU26/33/26, RAM10588868/10554804/10533712 KiB, ACTION0 ACTIVE0 seis processos ociosos. Testes confirmam rota/hierarquia, DAG deterministico, paralelismo apenas declarativo, limites, risco estrutural e recusa de bypass/duplicidade/ciclos. Nenhum SQL, rede, execucao/agendamento real, ordem ou efeito operacional; nenhuma fixture de banco a limpar. Suite integral e homologacao operacional nao executadas neste lote.
+
+## [docs/ETAPA-20-25-SCORECARD-FINANCEIRO-SINTETICO-20261229.md](../docs/ETAPA-20-25-SCORECARD-FINANCEIRO-SINTETICO-20261229.md)
+
+- L1: # 20.25 - Scorecard financeiro sintetico (29/12/2026)
+- L6: ## Evidencia
+- L9: ## Limite
 
 ## [docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md](../docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md)
 
