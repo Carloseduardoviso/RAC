@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 577; registros extraidos: 5487.
+Documentos: 578; registros extraidos: 5491.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5288,6 +5288,13 @@ Documentos: 577; registros extraidos: 5487.
 - L16: ## Referencias conferidas
 - L21: ## Revalidacao focalizada
 - L25: ## Limites
+
+## [docs/ETAPAS-28-29-37-39-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-28-29-37-39-CONSOLIDACAO-LACUNAS-20261229.md)
+
+- L1: # 28.06, 29.06, 37.06 e 39.06 - Consolidacao documental
+- L16: ## Referencias conferidas
+- L20: ## Revalidacao focalizada
+- L24: ## Limites
 
 ## [docs/ETAPAS-33-34-36-42-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-33-34-36-42-CONSOLIDACAO-LACUNAS-20261229.md)
 

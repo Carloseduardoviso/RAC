@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 437/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 97 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 441/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 93 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -84,8 +84,8 @@ Nesta reconciliação individual, 437/534 IDs possuem referência direta a ensai
 | 25 | 6 | 3 | 3 | 0 | 0 |
 | 26 | 6 | 6 | 0 | 0 | 0 |
 | 27 | 6 | 6 | 0 | 0 | 0 |
-| 28 | 6 | 4 | 2 | 0 | 0 |
-| 29 | 6 | 4 | 2 | 0 | 0 |
+| 28 | 6 | 5 | 1 | 0 | 0 |
+| 29 | 6 | 5 | 1 | 0 | 0 |
 | 30 | 6 | 3 | 3 | 0 | 0 |
 | 31 | 6 | 6 | 0 | 0 | 0 |
 | 32 | 6 | 3 | 3 | 0 | 0 |
@@ -93,9 +93,9 @@ Nesta reconciliação individual, 437/534 IDs possuem referência direta a ensai
 | 34 | 6 | 6 | 0 | 0 | 0 |
 | 35 | 6 | 6 | 0 | 0 | 0 |
 | 36 | 6 | 5 | 1 | 0 | 0 |
-| 37 | 6 | 5 | 1 | 0 | 0 |
+| 37 | 6 | 6 | 0 | 0 | 0 |
 | 38 | 6 | 3 | 3 | 0 | 0 |
-| 39 | 6 | 3 | 3 | 0 | 0 |
+| 39 | 6 | 4 | 2 | 0 | 0 |
 | 40 | 6 | 6 | 0 | 0 | 0 |
 | 41 | 6 | 6 | 0 | 0 | 0 |
 | 42 | 6 | 5 | 1 | 0 | 0 |
@@ -349,3 +349,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [26.06, 27.06, 35.06 e 40.06 consolidacao documental](ETAPAS-26-27-35-40-CONSOLIDACAO-LACUNAS-20261229.md): 32/32 testes existentes revalidados; 433/534 IDs parciais, 101 sem evidencia suficiente. Atribuicoes, integracao e aceite independente pendentes.
 
 29/12/2026 - [33.06, 34.06, 36.06 e 42.06 consolidacao documental](ETAPAS-33-34-36-42-CONSOLIDACAO-LACUNAS-20261229.md): 30/30 testes existentes revalidados; 437/534 IDs parciais, 97 sem evidencia suficiente. Atribuicoes, integracao e aceite independente pendentes.
+
+29/12/2026 - [28.06, 29.06, 37.06 e 39.06 consolidacao documental](ETAPAS-28-29-37-39-CONSOLIDACAO-LACUNAS-20261229.md): 39/39 testes existentes revalidados (27 .NET, 12 Node); 441/534 IDs parciais, 93 sem evidencia suficiente. Atribuicoes, integracao e aceite independente pendentes.
