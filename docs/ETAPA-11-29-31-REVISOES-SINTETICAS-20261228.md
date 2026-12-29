@@ -1,0 +1,7 @@
+# 11.29 a 11.31 - Relatorio documental de revisoes ficticias (28/12/2026)
+
+- 11.29: exibe valor de referencia declarado versus intervalo ilustrativo de fluxos descontados. A comparacao e descritiva; declaracoes de premissas ou incerteza incompletas suprimem o intervalo, referencia ausente permanece desconhecida. Nao classifica investimentos reais nem comprova armadilhas de valor.
+- 11.30: historico em memoria de revisoes ficticias periodicas ou motivadas por evento, com referencia de evidencia, revisao sequencial, data UTC e rejeicao de duplicidades. Sem agendamento, persistencia operacional, motivacao de ordens ou acoes.
+- 11.31: projecao somente leitura do historico, ultima revisao por exemplo e contagem de evidencia incompleta; nao integra dashboard Web, custos, carteira, ou runtime.
+- 17/17 testes aprovados, 5 novos e 12 regressoes, Release: RacSyntheticValuationReviewLedgerTests, RacSyntheticDiscountedCashFlowTests e RacFundamentalFactorResearchTests. RED falhou por tipo ausente, GREEN exit 0; cinco avisos preexistentes em outras classes.
+- Tres evidencias tecnicas parciais; nenhum aceite integral. Somente dados SYNTH_ e aritmetica/documentacao offline; sem fontes reais, dados financeiros privados, autorizacao, recomendacao, ordens, integracao de agentes ou migrations.

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 540; registros extraidos: 5345.
+Documentos: 541; registros extraidos: 5350.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2573,6 +2573,14 @@ Documentos: 540; registros extraidos: 5345.
 - L16: - GREEN sessão86496, guard CPU11/0/0%, RAM 9348900/9335504/9325740 KiB, ACTION0 e seis workers ociosos estáveis. Release -m:1 --no-restore /nr:false UseSharedCompilation=false. 45/45 aprovados, 0 falhas/ignorados, 389ms, GREEN_EXIT=0. O build tinha cinco avisos preexistentes e três xUnit2031 em Assert.Single(Where) dos novos testes.
 - L17: - RETEST sessão60949 após corrigir apenas a forma dos três asserts: guard CPU7/8/2%, RAM 9715640/9706816/9703184 KiB, ACTION0 e seis workers ociosos estáveis. Mesmos cinco grupos de testes puros: RacDistributionTimelineTests, RacInstrumentCatalogTests, RacExternalListingMapTests, RacFundamentalFactorResearchTests, RacPatrimonialCashFlowAuditTests. 45/45 (10 novos +35 regressões), 0 falhas/ignorados, 272ms, RETEST_EXIT=0; build Release sem erros e somente cinco avisos preexistentes. Nenhum dado real, SQL, I/O, provedor, rede, credencial, CVM/B3 consultados.
 - L18: - O conjunto cobre estados/flags, isolamento point-in-time, idempotência/replay, versão/identidade/staleness, cadeia e origem monotônicas, conflito, regressão de estado, valores/datas nulas, limites, escopo e ausência de consolidação entre ativos.
+
+## [docs/ETAPA-11-29-31-REVISOES-SINTETICAS-20261228.md](../docs/ETAPA-11-29-31-REVISOES-SINTETICAS-20261228.md)
+
+- L1: # 11.29 a 11.31 - Relatorio documental de revisoes ficticias (28/12/2026)
+- L3: - 11.29: exibe valor de referencia declarado versus intervalo ilustrativo de fluxos descontados. A comparacao e descritiva; declaracoes de premissas ou incerteza incompletas suprimem o intervalo, referencia ausente permanece desconhecida. Nao classifica investimentos reais nem comprova armadilhas de valor.
+- L4: - 11.30: historico em memoria de revisoes ficticias periodicas ou motivadas por evento, com referencia de evidencia, revisao sequencial, data UTC e rejeicao de duplicidades. Sem agendamento, persistencia operacional, motivacao de ordens ou acoes.
+- L5: - 11.31: projecao somente leitura do historico, ultima revisao por exemplo e contagem de evidencia incompleta; nao integra dashboard Web, custos, carteira, ou runtime.
+- L6: - 17/17 testes aprovados, 5 novos e 12 regressoes, Release: RacSyntheticValuationReviewLedgerTests, RacSyntheticDiscountedCashFlowTests e RacFundamentalFactorResearchTests. RED falhou por tipo ausente, GREEN exit 0; cinco avisos preexistentes em outras classes.
 
 ## [docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md](../docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md)
 
