@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 417/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 117 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 418/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 116 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -78,7 +78,7 @@ Nesta reconciliação individual, 417/534 IDs possuem referência direta a ensai
 | 19 | 30 | 20 | 10 | 0 | 0 |
 | 20 | 30 | 20 | 10 | 0 | 0 |
 | 21 | 30 | 20 | 10 | 0 | 0 |
-| 22 | 30 | 15 | 15 | 0 | 0 |
+| 22 | 30 | 16 | 14 | 0 | 0 |
 | 23 | 30 | 22 | 8 | 0 | 0 |
 | 24 | 6 | 3 | 3 | 0 | 0 |
 | 25 | 6 | 3 | 3 | 0 | 0 |
@@ -325,3 +325,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [42.03 grafo de componentes ficticios](ETAPA-42-03-GRAFO-FICTICIO-20261229.md): 12/12 testes aprovados (6 novos); 416/534 IDs parciais, 118 sem evidencia suficiente. Simplificacao e analise arquitetural integrada pendentes.
 
 29/12/2026 - [30.04 comparacao de planejamento departamental ficticio](ETAPA-30-04-PLANEJAMENTO-FICTICIO-20261229.md): 12/12 testes aprovados (5 novos); 417/534 IDs parciais, 117 sem evidencia suficiente. Consolidacao integrada pendente.
+
+29/12/2026 - [22.14 revisao declarativa de propostas ficticias](ETAPA-22-14-REVISAO-PROPOSTAS-FICTICIAS-20261229.md): 10/10 testes aprovados (5 novos); 418/534 IDs parciais, 116 sem evidencia suficiente. Reproducao de experimento e integracao pendentes.

@@ -597,3 +597,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [42.03 grafo de componentes ficticios](ETAPA-42-03-GRAFO-FICTICIO-20261229.md): 12/12 testes aprovados (6 novos); 416/534 IDs parciais, 118 sem evidencia suficiente. Simplificacao e analise arquitetural integrada pendentes.
 
 29/12/2026 - [30.04 comparacao de planejamento departamental ficticio](ETAPA-30-04-PLANEJAMENTO-FICTICIO-20261229.md): 12/12 testes aprovados (5 novos); 417/534 IDs parciais, 117 sem evidencia suficiente. Consolidacao integrada pendente.
+
+29/12/2026 - [22.14 revisao declarativa de propostas ficticias](ETAPA-22-14-REVISAO-PROPOSTAS-FICTICIAS-20261229.md): 10/10 testes aprovados (5 novos); 418/534 IDs parciais, 116 sem evidencia suficiente. Reproducao de experimento e integracao pendentes.
