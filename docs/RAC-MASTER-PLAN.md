@@ -583,3 +583,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [23.09 Fluxos de capital sinteticos](ETAPA-23-09-FLUXOS-CAPITAL-SINTETICOS-20261229.md): 25/25 testes aprovados (5 novos); 409/534 IDs parciais, 125 sem evidencia suficiente. Fontes reais e integracao pendentes.
 
 29/12/2026 - [20.08 Volumes sinteticos](ETAPA-20-08-VOLUMES-SINTETICOS-20261229.md): 20/20 testes aprovados (6 novos); 410/534 IDs parciais, 124 sem evidencia suficiente. Fluxo real e integracao pendentes.
+
+29/12/2026 - [19.23 Ata sintetica](ETAPA-19-23-ATA-SINTETICA-20261229.md): 20/20 testes aprovados (5 novos); 411/534 IDs parciais, 123 sem evidencia suficiente. Persistencia e integracao pendentes.
