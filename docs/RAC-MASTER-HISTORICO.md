@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 582; registros extraidos: 5502.
+Documentos: 583; registros extraidos: 5505.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4793,6 +4793,12 @@ Documentos: 582; registros extraidos: 5502.
 - L9: - Primeira janela GREEN: guarda bloqueou ACTION_PRESENT antes da restauração, build ou teste; nenhuma intervenção/alteração em processos ou guarda. Nova janela distinta e autorizada após término da tarefa concorrente, sem inferir a causa do bloqueio.
 - L10: - GREEN: fonte SHA256 7D8282C168D8EDD1C9533F8AB2302F1AE34A059DF399A184A4DA4944C568B6B3, mesmos testes RED intactos. Release/cache-only, 33/33 aprovados, zero falhas/ignorados, exit 0, cinco avisos preexistentes. Classes RacSyntheticRemediationReceiptTests (8), RacInfrastructureFaultDomainAssessmentTests (6), RacRecoveryObjectiveAssessmentTests (13), RacSafetyDiagnosticsTests (6). Duração dos testes 5,1556 s. Guarda CPU 25/3/4%, RAM livre 10.345.392/10.326.748/10.326.400 KiB, ACTION_PRESENT=0.
 - L11: - Limites: ApprovalAuthenticated, OperationalRollbackVerified, OperationalIdempotenceVerified, OperationalIsolationVerified, ActionAuthorized, ExecutionAuthorized e TradingAuthorized sempre false. Hash e tempo declarados não provam aprovação, histórico, execução, isolamento, rollback, idempotência, nem não interferência operacional. Nenhum serviço, runtime, comando de recuperação, banco, credencial, rede, provedor, risco ou ordem foi acessado/alterado. Catálogo operacional/autorização independente, custódia real, prova de isolamento, ensaio controlado e homologação continuam pendentes.
+
+## [docs/ETAPA-33-05-CONTINUIDADE-OBSERVABILIDADE-20261229.md](../docs/ETAPA-33-05-CONTINUIDADE-OBSERVABILIDADE-20261229.md)
+
+- L1: # 33.05 - Continuidade e observabilidade: revalidacao isolada
+- L11: ## Evidencia
+- L14: ## Limite
 
 ## [docs/ETAPA-33-INVENTARIO-TECNICO.md](../docs/ETAPA-33-INVENTARIO-TECNICO.md)
 
