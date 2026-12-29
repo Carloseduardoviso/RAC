@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 585; registros extraidos: 5511.
+Documentos: 586; registros extraidos: 5514.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4938,6 +4938,12 @@ Documentos: 585; registros extraidos: 5511.
 - L14: - RED teste antes do codigo, SHA256 F1DCF5208A9EA6E9DA7B57F220815F69029943B97352A45C370ECF673253BB2D. Restore cache-only exit0, sete projetos dependentes compilados. CS0234 linha 3 coluna 32: contrato RAC.Application.RacSyntheticContestationReview ausente. DOTNET_EXIT1, **zero testes executados**. Guarda CPU13/7/9%, RAM livre9864212/9825792/9823748 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras, seis processos ociosos.
 - L15: - GREEN mesma base e teste inalterado; implementacao SHA256 C44F92C1B16544204DF120DE8CA5CCFFB5E8BC207A1E5D366BEFE4DC00F3320A. Release serial cache-only, restore exit0, zero erros e cinco avisos preexistentes em RacUniversityFormationDemandHttpTests, RacUniversityPracticeEvidenceHttpTests, RacLocalChecklistQueueSqlTests (2) e RacInstrumentCatalogArchiveSqlTests. NuGetAudit=false apenas para evitar rede, nao auditoria de dependencias.
 - L16: - Filtro RacSyntheticContestationReviewTests (9), RacParliamentDeliberationTests (30, incluindo 15 linhas de teoria), RacIndependentReviewerScreeningTests (5, incluindo 3 linhas de teoria), RacGovernanceFeedbackTrailTests (4): **48/48** testes distintos aprovados, zero falhas/ignorados, 4,6634 s VSTest, DOTNET_EXIT0. Guarda CPU8/14/18%, RAM livre9894304/9858564/9864016 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras, seis processos ociosos. Sem SQL, rede, votos/decisoes reais, autoridade ou fixtures persistidas. Suite geral nao executada.
+
+## [docs/ETAPA-38-03-CRONOGRAMA-EVIDENCIA-20261229.md](../docs/ETAPA-38-03-CRONOGRAMA-EVIDENCIA-20261229.md)
+
+- L1: # 38.03 - Cronograma mestre e progresso documental
+- L11: ## Evidencia
+- L14: ## Limite
 
 ## [docs/ETAPA-38-INVENTARIO-TECNICO.md](../docs/ETAPA-38-INVENTARIO-TECNICO.md)
 
