@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 570; registros extraidos: 5462.
+Documentos: 571; registros extraidos: 5465.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4715,6 +4715,12 @@ Documentos: 570; registros extraidos: 5462.
 - L23: ## Evidencia em 22/12/2026
 - L26: - GREEN Release: CPU 30/51, 57/57 aprovados (11 novos + 46 regressoes), zero falhas/ignorados, nenhuma advertencia/erro CS, exit 0, 20,3497 s. Regressao focada de hierarquia, capacidade, transferencia, treinamento, planejamento e contribuicao; incluido teste existente de SQL Reader isolado.
 - L29: - Suite integral, integracao e revisao operacional ficam a cargo da coordenacao. 30.03 parcial, demais IDs inventariados, sem homologacao integral.
+
+## [docs/ETAPA-31-04-INVENTARIO-FONTES-FICTICIAS-20261229.md](../docs/ETAPA-31-04-INVENTARIO-FONTES-FICTICIAS-20261229.md)
+
+- L1: # 31.04 - Inventario de fontes contextuais ficticias
+- L6: ## Evidencia
+- L9: ## Limite
 
 ## [docs/ETAPA-31-05-VINCULO-DOCUMENTAL-EXPOSICOES-ALERTAS.md](../docs/ETAPA-31-05-VINCULO-DOCUMENTAL-EXPOSICOES-ALERTAS.md)
 
