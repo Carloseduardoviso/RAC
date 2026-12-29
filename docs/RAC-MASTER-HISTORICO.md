@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 594; registros extraidos: 5539.
+Documentos: 595; registros extraidos: 5542.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5348,6 +5348,12 @@ Documentos: 594; registros extraidos: 5539.
 ## [docs/ETAPAS-15-22-LOTE-CINCO-EVIDENCIAS-20261229.md](../docs/ETAPAS-15-22-LOTE-CINCO-EVIDENCIAS-20261229.md)
 
 - L1: # Lote de cinco evidencias: preservacao e inventarios consultivos
+- L13: ## Evidencia
+- L16: ## Limite
+
+## [docs/ETAPAS-19-20-LOTE-CINCO-EVIDENCIAS-20261229.md](../docs/ETAPAS-19-20-LOTE-CINCO-EVIDENCIAS-20261229.md)
+
+- L1: # Lote de cinco evidencias: formacao, consentimento e infraestrutura
 - L13: ## Evidencia
 - L16: ## Limite
 
