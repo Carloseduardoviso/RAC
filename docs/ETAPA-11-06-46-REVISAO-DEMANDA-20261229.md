@@ -1,0 +1,6 @@
+# 11.06 e 11.46 - Revisao consultiva de demanda (29/12/2026)
+
+- 11.06: RacOrganizationDemand calcula capacidade e lacunas declaradas por competencia e ativo PAPER, com deduplicacao, capacidade conservadora e reconhecimento de membros pendentes. RacOrganizationHiringReview examina evidencias de revisao tecnica e de risco distintas. Nenhum agente foi criado ou ativado.
+- 11.46: ha evidencia parcial de revisao de propostas e lacunas de capacidade, sem autoridade financeira. Escopo especifico por carteira, mercado/classe, orcamento, comprovacao de identidade de revisores, persistencia, homologacao e integracao de ponta a ponta permanecem pendentes.
+- 15/15 testes existentes aprovados em Release no-build, base a4f42cd: RacOrganizationDemandTests (7), RacOrganizationDemandConservativeTests (2), RacOrganizationHiringReviewTests (6). Somente testes puros com objetos locais ficticios; sem alteracao de codigo, permissao, criacao de agente, fila, dados reais, migration ou operacao.
+- Evidencia parcial compartilhada; nao representa conclusao dos dois requisitos ou aceite operacional. Checklists e homologacao original preservados.

@@ -525,3 +525,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Incremento 11.29 a 11.31 - revisoes sinteticas (28/12/2026)
 
 [Entrega e evidencia](ETAPA-11-29-31-REVISOES-SINTETICAS-20261228.md): comparacao ilustrativa, historico de revisoes e projecao de evidencias, 17/17 testes aprovados. 356/534 IDs com evidencia parcial e 178 sem evidencia suficiente. Persistencia, dashboard Web e integracoes oficiais ainda pendentes. Nenhuma recomendacao, autorizacao ou operacao real. Proximos IDs da fila: 11.06 e 11.46.
+
+
+## Revisao 11.06 e 11.46 - demanda consultiva (29/12/2026)
+
+[Evidencias](ETAPA-11-06-46-REVISAO-DEMANDA-20261229.md): 15/15 testes existentes aprovados, demanda e revisao declaradas. 358/534 IDs com evidencia parcial e 176 sem evidencia suficiente. Escopo por carteira/classe/mercado, orcamento e integracao permanecem pendentes. Nenhum agente criado/ativado ou alteracao operacional. Proximos IDs da fila: 11.12 e 11.27.
