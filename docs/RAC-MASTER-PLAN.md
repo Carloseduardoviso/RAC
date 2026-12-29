@@ -587,3 +587,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [19.23 Ata sintetica](ETAPA-19-23-ATA-SINTETICA-20261229.md): 20/20 testes aprovados (5 novos); 411/534 IDs parciais, 123 sem evidencia suficiente. Persistencia e integracao pendentes.
 
 29/12/2026 - [21.26 Calendario de relatorios](ETAPA-21-26-CALENDARIO-RELATORIOS-20261229.md): 23/23 testes aprovados (6 novos); 412/534 IDs parciais, 122 sem evidencia suficiente. Web e integracao pendentes.
+
+29/12/2026 - [21.27 CSV executivo sintetico](ETAPA-21-27-CSV-EXECUTIVO-SINTETICO-20261229.md): 22/22 testes aprovados (6 novos); 413/534 IDs parciais, 121 sem evidencia suficiente. PDF/Excel, dados e integracao pendentes.
