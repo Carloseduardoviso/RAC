@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 409/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 125 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 410/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 124 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -76,7 +76,7 @@ Nesta reconciliação individual, 409/534 IDs possuem referência direta a ensai
 | 17 | 30 | 27 | 3 | 0 | 0 |
 | 18 | 30 | 21 | 9 | 0 | 0 |
 | 19 | 30 | 19 | 11 | 0 | 0 |
-| 20 | 30 | 18 | 12 | 0 | 0 |
+| 20 | 30 | 19 | 11 | 0 | 0 |
 | 21 | 30 | 18 | 12 | 0 | 0 |
 | 22 | 30 | 15 | 15 | 0 | 0 |
 | 23 | 30 | 22 | 8 | 0 | 0 |
@@ -309,3 +309,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [23.18 Ciclos economicos sinteticos](ETAPA-23-18-CICLOS-ECONOMICOS-SINTETICOS-20261229.md): 22/22 testes aprovados (5 novos); 408/534 IDs parciais, 126 sem evidencia suficiente. Historico autenticado e integracao pendentes.
 
 29/12/2026 - [23.09 Fluxos de capital sinteticos](ETAPA-23-09-FLUXOS-CAPITAL-SINTETICOS-20261229.md): 25/25 testes aprovados (5 novos); 409/534 IDs parciais, 125 sem evidencia suficiente. Fontes reais e integracao pendentes.
+
+29/12/2026 - [20.08 Volumes sinteticos](ETAPA-20-08-VOLUMES-SINTETICOS-20261229.md): 20/20 testes aprovados (6 novos); 410/534 IDs parciais, 124 sem evidencia suficiente. Fluxo real e integracao pendentes.

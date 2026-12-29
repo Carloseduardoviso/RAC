@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 557; registros extraidos: 5423.
+Documentos: 558; registros extraidos: 5426.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4037,6 +4037,12 @@ Documentos: 557; registros extraidos: 5423.
 - L16: - GREEN final Release -m:2: 23 aprovados, 0 reprovados, 0 ignorados, 30,6945s, DOTNET_EXIT=0. Oito cenarios SQL novos e 15 regressoes de checkpoint/outbox/mensagem. Guard CPU 23%/14%, RAM acima de 10GB. Testes Windows LocalDB descartavel, cleanup confirmado por consulta filtrada de prefixo: OUTBOX_DISPOSABLE_DATABASES_REMAINING=0. Logs RAC-stage20-producer-red.log, RAC-stage20-producer-green.log, RAC-stage20-producer-orphan-red.log e RAC-stage20-producer-final-green.log no TEMP.
 - L18: - Revisao de seguranca: sem SQL arbitrario no produtor, sem exposicao de conteudo, somente contexto SQL novo e sem tracking/tx previa, validacoes do envelope/route existentes, lock da stream antes de ler/gravar mensagens, transacao propria com disposal rollback em falha. Commit sem cancelamento em voo (resposta de falha ainda pode ter resultado incerto; reconciliar somente replay exato). Mensagem persistida nao autentica origem nem comprova entrega/consumo. Declaracao de produtor nao e credencial. DeliveryAuthorized, ExecutionAuthorized e TradingAuthorized sempre false.
 - L19: - Nenhuma alteracao em arquivos existentes do runtime, Program/worker/DI/ACL/role/migrations, DB operacional, credencial ou envio de mensagens. Fixture utiliza migration adotada, sem aplicacao operacional. Integração futura requer identidade autenticada, grants minimos aprovados, autorizacao destinatario, inbox idempotente, transporte/recibo/custodia e homologacao isolada. 20.02/03 incrementadas tecnicamente; suite integral reservada a integracao.
+
+## [docs/ETAPA-20-08-VOLUMES-SINTETICOS-20261229.md](../docs/ETAPA-20-08-VOLUMES-SINTETICOS-20261229.md)
+
+- L1: # 20.08 - Diagnostico de volumes sinteticos (29/12/2026)
+- L6: ## Evidencia
+- L9: ## Limite
 
 ## [docs/ETAPA-20-17-18-19-WORKFLOW-PREFLIGHT-ISOLADO.md](../docs/ETAPA-20-17-18-19-WORKFLOW-PREFLIGHT-ISOLADO.md)
 
