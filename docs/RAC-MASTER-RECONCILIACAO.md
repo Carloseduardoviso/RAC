@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 347/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 187 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 348/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 186 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -67,7 +67,7 @@ Nesta reconciliação individual, 347/534 IDs possuem referência direta a ensai
 |---|---:|---:|---:|---:|---:|
 | 8 | 11 | 11 | 0 | 0 | 0 |
 | 10 | 5 | 5 | 0 | 0 | 0 |
-| 11 | 48 | 27 | 21 | 0 | 0 |
+| 11 | 48 | 28 | 20 | 0 | 0 |
 | 12 | 20 | 17 | 3 | 0 | 0 |
 | 13 | 25 | 25 | 0 | 0 | 0 |
 | 14 | 25 | 20 | 5 | 0 | 0 |
@@ -237,3 +237,7 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 ## Incremento 11.45 - extratos sinteticos (28/12/2026)
 
 [Entrega e evidencia](ETAPA-11-45-EXTRATOS-SINTETICOS-20261228.md): parser CSV consultivo e reconciliacao de caixa, 26/26 testes aprovados. 347/534 IDs com evidencia parcial, 187 sem evidencia suficiente. Posicoes, formatos reais, API/Web e integracao oficial continuam pendentes. Nenhuma operacao real ou migration.
+
+## Incremento 11.14 - exposicao sintetica (28/12/2026)
+
+[Entrega e evidencia](ETAPA-11-14-EXPOSICAO-SINTETICA-20261228.md): relatorio descritivo de concentracao e drawdown global, 24/24 testes aprovados. 348/534 IDs com evidencia parcial, 186 sem evidencia suficiente. Correlacao, liquidez, integracao e controles operacionais ainda pendentes. Nenhuma operacao real ou alteracao de politicas. Proximo ID: 11.39.

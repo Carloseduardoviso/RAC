@@ -1,0 +1,6 @@
+# 11.14 - Relatorio de exposicao e drawdown sinteticos (28/12/2026)
+
+- Aritmetica consultiva de valores ficticios comparaveis na mesma unidade: total e participacao por conta e classe, concentracao por classe dentro da conta, drawdown maximo de serie global declarada.
+- Identificadores SYNTH_, valores nao negativos, limites de entrada, rejeicao de duplicidade, datas fora de ordem e saldo final divergente; denominadores zero e historico ausente nao geram percentuais inventados.
+- 24/24 testes aprovados, 6 novos e 18 regressoes, Release: RacSyntheticExposureReportTests, PaperRiskDiagnosticsTests, RacSyntheticStatementImportTests, RacSyntheticPortfolioRegistryTests. RED falhou por classe ausente; GREEN exit 0. Cinco avisos preexistentes em outras classes.
+- Escopo parcial: sem ajuste por fluxos, conversao de moedas, correlacao, liquidez, liquidacao, historico por conta/classe, integracao de dados ou parada de emergencia. Nao implementa nem modifica controles de risco, ordens, agentes, API/Web, banco operacional ou producao; sem autoridade financeira.

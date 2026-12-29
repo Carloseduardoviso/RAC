@@ -495,3 +495,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Incremento 11.45 - extratos sinteticos (28/12/2026)
 
 [Entrega e evidencia](ETAPA-11-45-EXTRATOS-SINTETICOS-20261228.md): parser CSV consultivo e reconciliacao de caixa, 26/26 testes aprovados. 347/534 IDs com evidencia parcial, 187 sem evidencia suficiente. Posicoes, formatos reais, API/Web e integracao oficial continuam pendentes. Nenhuma operacao real ou migration.
+
+
+## Incremento 11.14 - exposicao sintetica (28/12/2026)
+
+[Entrega e evidencia](ETAPA-11-14-EXPOSICAO-SINTETICA-20261228.md): relatorio descritivo de concentracao e drawdown global, 24/24 testes aprovados. 348/534 IDs com evidencia parcial, 186 sem evidencia suficiente. Correlacao, liquidez, integracao e controles operacionais ainda pendentes. Nenhuma operacao real ou alteracao de politicas. Proximo ID: 11.39.

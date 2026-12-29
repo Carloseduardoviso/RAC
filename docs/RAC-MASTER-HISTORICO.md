@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 535; registros extraidos: 5330.
+Documentos: 536; registros extraidos: 5332.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2538,6 +2538,11 @@ Documentos: 535; registros extraidos: 5330.
 - L6: - Razao positiva inteira declarada e tipo coerente SPLIT/GROUPING, identificador e fonte canonicos, digest declarado SHA-256 maiusculo nao nulo, observado <= disponivel. Eventos indisponiveis no corte nao sao validados, selecionados ou hashados; eventos conhecidos mas com vigencia futura nao alteram a posicao. Ordenacao por vigencia e ID, duplicata exata idempotente; conflito de ID ou instantes efetivos ambiguos bloqueiam. Evento anterior ou igual ao baseline exige reconciliacao independente para prevenir dupla aplicacao.
 - L8: - Todos os flags ListingVerified, SourceVerified, EntitlementVerified, ReceiptVerified, TaxTreatmentVerified e TradingAuthorized permanecem false. Sem IO, DB, migracao, API/Web, ativacao, ordem, renda, imposto, aconselhamento financeiro ou ajuste real. Eventos de subscricao, dinheiro por fracoes, custodia/revisao fiscal, fontes licenciadas, reconciliacao real e homologacao externa seguem pendentes; 11.13 e etapa 11 permanecem parciais.
 - L10: ## Evidencia
+
+## [docs/ETAPA-11-14-EXPOSICAO-SINTETICA-20261228.md](../docs/ETAPA-11-14-EXPOSICAO-SINTETICA-20261228.md)
+
+- L1: # 11.14 - Relatorio de exposicao e drawdown sinteticos (28/12/2026)
+- L5: - 24/24 testes aprovados, 6 novos e 18 regressoes, Release: RacSyntheticExposureReportTests, PaperRiskDiagnosticsTests, RacSyntheticStatementImportTests, RacSyntheticPortfolioRegistryTests. RED falhou por classe ausente; GREEN exit 0. Cinco avisos preexistentes em outras classes.
 
 ## [docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md](../docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md)
 
