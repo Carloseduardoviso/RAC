@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 547; registros extraidos: 5385.
+Documentos: 548; registros extraidos: 5393.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3854,6 +3854,17 @@ Documentos: 547; registros extraidos: 5385.
 - L50: - RED comportamental: 22/23, 1 falha comprovada (COOLDOWN esperado vs RESOURCE_PRESSURE), exit 1. Correcao preserva motivos preexistentes de cooldown, demanda e orcamento sem mascarar pressao. GREEN final: 32/32, 23 novos e 9 de regressao, 0 falhas, 0 ignorados, exit 0; tempo de testes 4,80s. Logs stage17-resource-denial-red-20261222.log e stage17-resource-denial-green-20261222.log.
 - L51: - Build dos projetos dependentes no comando de testes Release aprovado. Suite integral nao iniciada nesta frente por coordenacao de CPU e concorrencia com as etapas 08/10/14; validar na integracao antes de afirmar regressao global. Nenhum ambiente operacional acessado.
 - L52: - Checklist original permanece pendente: incremento de politica de observacao/planejamento somente, sem monitor real ou executor de prioridades.
+
+## [docs/ETAPA-17-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPA-17-REVISAO-CONSULTIVA-20261229.md)
+
+- L1: # Etapa 17 - Revisao consultiva (29/12/2026)
+- L3: - 17.01: inventario declarativo de qualidade de fontes e contexto sintetico com proveniencia, validade e abstencao. Sem monitoramento externo continuo, calendarios ou integracao Brain comprovada.
+- L4: - 17.09: RacFinancialGoalPlanning projeta cenarios hipoteticos de objetivo, custos, inflacao e contribuicoes planejadas; falta perfis individuais e integracao por objetivo. Nao recomenda investimento nem executa aporte.
+- L5: - 17.10: RacSyntheticPortfolioRegistry e RacSyntheticPortfolioReferenceReview demonstram cadastro versionado ficticio e referencias locais/globais; configuracao Web, instituicoes, agentes, estrategias, autorizacoes e controle de dupla alocacao integrados nao comprovados.
+- L6: - 17.17: BrokerPublicFeedStatusAssessment diagnostica disponibilidade, idade e qualidade de cache de cotacoes declaradas; nao consulta corretora nem comprova historico multicorretora, rejeicoes, execucao efetiva ou qualidade por conta.
+- L7: - 17.28, 17.29 e 17.30: controles moveis, homologacao integral e preparacao de ativacao respectivamente permanecem pendentes; nenhum ensaio de acesso real ou ativacao.
+- L8: - 36/36 testes existentes aprovados em Release no-build, base 721cc6b: inventario (10), contexto sintetico (13), objetivos (2), registro sintetico (4), referencias (4), diagnostico de cache (3). Apenas fixtures locais, sem rede, dados reais, credenciais, mudancas de controles, migrations ou ordens.
+- L9: - Quatro IDs com evidencia parcial. Checklists e homologacao original preservados.
 
 ## [docs/ETAPA-18-08-11-12-EVIDENCIA-ARGUMENTAL-20261227.md](../docs/ETAPA-18-08-11-12-EVIDENCIA-ARGUMENTAL-20261227.md)
 
