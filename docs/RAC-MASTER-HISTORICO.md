@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 592; registros extraidos: 5533.
+Documentos: 593; registros extraidos: 5536.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4061,6 +4061,12 @@ Documentos: 592; registros extraidos: 5533.
 - L1: # 20.08 - Diagnostico de volumes sinteticos (29/12/2026)
 - L6: ## Evidencia
 - L9: ## Limite
+
+## [docs/ETAPA-20-14-CATEGORIAS-DOCUMENTAIS-20261229.md](../docs/ETAPA-20-14-CATEGORIAS-DOCUMENTAIS-20261229.md)
+
+- L1: # 20.14 - Resumo de categorias de documentos ficticios
+- L9: ## Evidencia
+- L12: ## Limite
 
 ## [docs/ETAPA-20-15-REVISAO-DOCUMENTAL-FICTICIA-20261229.md](../docs/ETAPA-20-15-REVISAO-DOCUMENTAL-FICTICIA-20261229.md)
 
