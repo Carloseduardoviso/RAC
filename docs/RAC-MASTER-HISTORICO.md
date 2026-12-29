@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 569; registros extraidos: 5459.
+Documentos: 570; registros extraidos: 5462.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4053,6 +4053,12 @@ Documentos: 569; registros extraidos: 5459.
 ## [docs/ETAPA-20-15-REVISAO-DOCUMENTAL-FICTICIA-20261229.md](../docs/ETAPA-20-15-REVISAO-DOCUMENTAL-FICTICIA-20261229.md)
 
 - L1: # 20.15 - Revisao documental ficticia versionada
+- L6: ## Evidencia
+- L9: ## Limite
+
+## [docs/ETAPA-20-16-CALENDARIO-RETENCAO-FICTICIO-20261229.md](../docs/ETAPA-20-16-CALENDARIO-RETENCAO-FICTICIO-20261229.md)
+
+- L1: # 20.16 - Calendario de revisao de retencao ficticio
 - L6: ## Evidencia
 - L9: ## Limite
 

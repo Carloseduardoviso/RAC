@@ -605,3 +605,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [41.02 revisao versionada de snapshot economico ficticio](ETAPA-41-02-SNAPSHOT-ECONOMICO-FICTICIO-20261229.md): 10/10 testes aprovados (5 novos); 420/534 IDs parciais, 114 sem evidencia suficiente. Financial DNA e Twin integrados, persistencia e avaliacao fora da amostra pendentes.
 
 29/12/2026 - [24.05 inventario multimodal ficticio](ETAPA-24-05-INVENTARIO-MULTIMODAL-FICTICIO-20261229.md): 10/10 testes aprovados (5 novos); 421/534 IDs parciais, 113 sem evidencia suficiente. Pipeline de inferencia e avaliacao do modelo pendentes.
+
+29/12/2026 - [20.16 calendario de revisao de retencao ficticio](ETAPA-20-16-CALENDARIO-RETENCAO-FICTICIO-20261229.md): 11/11 testes aprovados (6 novos); 422/534 IDs parciais, 112 sem evidencia suficiente. Retencao persistida, arquivo e recuperacao integrados pendentes.
