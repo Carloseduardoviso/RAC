@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 548; registros extraidos: 5393.
+Documentos: 549; registros extraidos: 5405.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3920,6 +3920,21 @@ Documentos: 548; registros extraidos: 5393.
 - L54: - GREEN inicial: guarda recusou variacao de conjunto de compiladores 0 -> 6 antes de qualquer build; nenhum processo encerrado. Repeticao autorizada apos repouso natural 25s, guarda integral 3 amostras RAM ~8,73-8,76 GiB CPU10/9/2 ACTION0, seis ociosos comprovados. GREEN Release -m:1 /nr:false UseSharedCompilation=false exit0, 37/37 (10 novos e 27 regressoes Council, IndependentReviewerScreening, Hierarchy, HierarchyValidation, ScientificReviewConsensus e GovernanceFeedbackTrail), zero falhas/ignorados, VSTest 2,70s. Cinco warnings preexistentes CS8620/xUnit2031 fora dos arquivos alterados, zero erros/avisos novos. Log stage18-council-review-green-20261227.log.
 - L56: - Sem DB, migration, rede, API, voto real, credencial, ordem, configuracao, risco, deploy ou push. Incremento tecnico aprovado em teste isolado; etapa 18 permanece parcial. 18.08 ainda requer ata consultiva autenticada/persistida e 18.06/07/11/12 integracao do conselho, revisores e escalonamento; nao confundir esses requisitos de software com custodia/identidade autenticada e aceite operacional independente.
 - L58: ## Proximas lacunas tecnicas (separadas de homologacao externa)
+
+## [docs/ETAPA-18-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPA-18-REVISAO-CONSULTIVA-20261229.md)
+
+- L1: # Etapa 18 - Revisao consultiva de nove IDs (29/12/2026)
+- L3: - 18.03: regime/ATR historicos e custo/liquidez hipoteticos por candle; sem previsao calibrada, horizonte multiativo ou erro prospectivo.
+- L4: - 18.04: timeline de eventos declarados estimados, anunciados, cancelados e datas; sem fluxo de caixa projetado integral, direito a proventos ou tributos reais.
+- L5: - 18.05: sinais declarativos de alerta, contraparte e liquidez com incerteza, validade e origem; sem detectar insolvencia ou bolhas de empresas reais.
+- L6: - 18.17: exposicao/concentracao e drawdown sinteticos, rotatividade e custos hipoteticos; sem score integrado, pesos validados ou eficiencia tributaria.
+- L7: - 18.18: conservacao de custo medio em eventos societarios ficticios e custos/tributos declarados em cenarios; sem modulo fiscal integral, apuracao ou obrigacao real.
+- L8: - 18.19: permanece sem evidencia direta de regras fiscais oficiais versionadas por jurisdicao, classe, vigencia e compensacao. Premissa ilustrativa nao e regra fiscal.
+- L9: - 18.21: exposicao por conta/classe, moeda e estresse de liquidez declarados; nao ha prova de protecao multicamada integrada, suspensao ou custodia real.
+- L10: - 18.22: contexto sintetico e inventario de qualidade das fontes; radar por classe e integracao operacional pendentes.
+- L11: - 18.28: inventario documental de ferramentas e versoes em curriculo ficticio; sem instalar, executar ou afirmar auditoria de licencas, hardware, seguranca e beneficio real.
+- L12: - 99/99 testes existentes aprovados em Release no-build, base 10c91cb. Classes: ResearchMarketRegimeTests (4), PaperLiquidityStressAuditTests (4), RacDistributionTimelineTests (10), RacEarlyWarningAssessmentTests (8), RacSyntheticExposureReportTests (6), RacSyntheticRotationDiagnosticsTests (7), RacFxCashExposurePlanningTests (12), RacCorporateActionProjectionTests (12), RacScenarioOpportunityCostTests (4), RacSourceQualityInventoryTests (10), RacSyntheticMarketContextTests (13), RacSyntheticCompetencyToolInventoryTests (9). Suites compartilhadas entre IDs, sem duplicar o total.
+- L13: - Oito evidencias parciais, 18.19 sem prova direta. 18.09/10/24/25/26/27/29/30 intactos. Nenhuma alteracao de codigo, credencial, dados privados, acesso externo, agente, parametro operacional ou ordem; checkboxes e homologacao original preservados.
 
 ## [docs/ETAPA-19-INTELIGENCIA-ADAPTATIVA.md](../docs/ETAPA-19-INTELIGENCIA-ADAPTATIVA.md)
 

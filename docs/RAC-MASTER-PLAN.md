@@ -560,3 +560,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Revisao etapa 17 - evidencias consultivas (29/12/2026)
 
 [Evidencias](ETAPA-17-REVISAO-CONSULTIVA-20261229.md): 36/36 testes existentes aprovados. 17.01, 17.09, 17.10 e 17.17 com evidencia parcial. 376/534 IDs com evidencia parcial e 158 sem evidencia suficiente. 17.28, 17.29, 17.30 e tres lacunas da etapa 16 preservadas. Nenhuma operacao real ou mudanca de controles.
+
+
+## Revisao etapa 18 - evidencias consultivas (29/12/2026)
+
+[Evidencias](ETAPA-18-REVISAO-CONSULTIVA-20261229.md): 99/99 testes existentes aprovados; oito IDs com evidencia parcial, 18.19 e gates restantes preservados. 384/534 IDs com evidencia parcial e 150 sem suficiente. Nenhuma operacao, alteracao de codigo ou homologacao integral.
