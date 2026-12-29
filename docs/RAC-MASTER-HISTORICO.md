@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 538; registros extraidos: 5337.
+Documentos: 539; registros extraidos: 5343.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2549,6 +2549,15 @@ Documentos: 538; registros extraidos: 5337.
 - L1: # 11.20 - Revisao de evidencias de fontes consultivas (28/12/2026)
 - L4: - 11/11 testes existentes aprovados em Release no-build, base 6551788: DanielMarketDiscoveryTests (1) e RacSourceQualityInventoryTests (10). Casos de dado vencido/futuro, licenca ausente ou negativa, conflito, duplicidade, origem e custo desconhecidos. Nenhuma mudanca de codigo ou fonte externa.
 - L5: - Evidencia parcial: declaracoes de licenca nao equivalem a licenca autenticada, qualidade declarada nao comprova dado real e as duas rotinas nao integram fonte a instrumento multiativo. Rastreamento unificado e homologacao em dados autorizados permanecem pendentes. Nao autoriza aquisicao, negociacao, cadastro externo ou automacao financeira.
+
+## [docs/ETAPA-11-21-23-REVISAO-CONSULTIVA-20261228.md](../docs/ETAPA-11-21-23-REVISAO-CONSULTIVA-20261228.md)
+
+- L1: # Revisao 11.21 a 11.23 - evidencias consultivas (28/12/2026)
+- L3: - 11.21: DanielCandidateRanking apresenta ordenacao de observacoes ficticias por volume e spread, exclui dado vencido e duplicidade; RacFundamentalFactorResearch fornece sete diagnosticos contabeis separados em universo SYNTH. Evidencia parcial, sem ranking integrado multiativo de todos os criterios (objetivo, fundamentos, preco, liquidez, risco e confianca).
+- L4: - 11.22: busca por metodologia de preco justo, fluxo descontado e sensibilidade nao encontrou prova direta suficiente. SpotValuationCalculator apresenta marcacao a mercado, nao preco justo; os fatores contabeis explicitamente nao avaliam valor. Nao alterar classificacao de pendencia. Faltam metodologia por classe, premissas, intervalo e sensibilidade com testes independentes.
+- L5: - 11.23: IndependentResearchDeterioration declara revisao por meses negativos consecutivos e risco; ResearchFailureDiagnostics resume razoes de falha da pesquisa; RacFundamentalFactorResearch calcula diagnosticos contabeis e abstencao por evidencias incompletas. Evidencia parcial; falta integracao temporal de deterioracao de fundamentos, governanca, credito e tese, distinguindo preco isolado. Nenhuma decisao de compra ou venda.
+- L6: - 10/10 testes existentes aprovados em Release no-build, base 203fb25: DanielCandidateRankingTests (1), RacFundamentalFactorResearchTests (7), IndependentResearchDeteriorationTests (1), ResearchFailureDiagnosticsTests (1). Nenhum teste demonstra preco justo; nao converter evidencias correlatas em aceite.
+- L7: - Somente revisao documental e testes puros de exemplos declarados; sem rede, dados privados, credenciais, operacoes reais, configuracao de risco, migrations ou ativacao. Checklists e homologacao original inalterados.
 
 ## [docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md](../docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md)
 

@@ -510,3 +510,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Revisao 11.20 - fontes consultivas (28/12/2026)
 
 [Evidencia](ETAPA-11-20-EVIDENCIA-FONTES-CONSULTIVAS-20261228.md): 11/11 testes existentes aprovados; triagem consultiva e metadados declarados. 350/534 IDs com evidencia parcial, 184 sem evidencia suficiente. Integracao multiativo e licencas efetivamente verificadas permanecem pendentes. Proximo ID: 11.21.
+
+
+## Revisao 11.21 a 11.23 (28/12/2026)
+
+[Evidencias](ETAPA-11-21-23-REVISAO-CONSULTIVA-20261228.md): 10/10 testes existentes aprovados; 11.21 e 11.23 com evidencias parciais, 11.22 permanece sem prova direta suficiente de preco justo. 352/534 IDs com evidencia parcial e 182 sem evidencia suficiente. Sem mudancas de codigo ou operacao. Proxima lacuna da fila: 11.22; demais IDs preservados.
