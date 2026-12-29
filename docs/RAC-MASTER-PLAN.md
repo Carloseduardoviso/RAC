@@ -643,3 +643,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [30.01 formacao documental](ETAPA-30-01-FORMACAO-EVIDENCIA-20261229.md): 8/8 testes existentes aprovados; 454/534 IDs parciais, 80 sem evidencia suficiente. Pratica e certificacao integrada pendentes; CI remoto ainda nao validado.
 
 29/12/2026 - [18.19 referencias ficticias e vigencia](ETAPA-18-19-REFERENCIAS-FICTICIAS-20261229.md): 11/11 testes aprovados (5 novos); 455/534 IDs parciais, 79 sem evidencia suficiente. Regras fiscais reais e revisao humana pendentes.
+
+29/12/2026 - [21.21 avisos regulatorios ficticios](ETAPA-21-21-AVISOS-FICTICIOS-20261229.md): 15/15 testes aprovados (5 novos); 456/534 IDs parciais, 78 sem evidencia suficiente. Fontes oficiais e integracao pendentes.

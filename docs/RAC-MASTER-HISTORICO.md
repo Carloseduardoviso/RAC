@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 588; registros extraidos: 5521.
+Documentos: 589; registros extraidos: 5524.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4143,6 +4143,12 @@ Documentos: 588; registros extraidos: 5521.
 - L1: # Etapa 21.18/19 - inventario consultivo de qualidade de fontes
 - L7: - Validacao GREEN efetivamente executada: restore cache-only exit 0, Release zero erros e cinco avisos preexistentes fora do escopo; VSTest 19/19, zero falhas/ignorados, 360 ms, exit 0. 10 fatos RacSourceQualityInventoryTests e 9 regressoes FinancialSourceCatalogTests (1), ResearchSourceReliabilityTests (4), ResearchSourceCandidatesTests (2), ResearchLicenseMetadataTests (2). Testes exclusivamente puros com metadados sinteticos; nao houve HTTP, SQL ou rede.
 - L8: - Guarda CPU 29/30/9%, RAM livre 10465292/10429816/10513752 KiB, ACTION0/BACKUP0. SHA256 bytes executados: codigo ABCCC07AF31DF4B32F02B44A9C70749CAC0901E8C6DD149EF829C077CB0ED33B, testes 8BFFC22A19F25C8C28A4D5BE8A340B5E6442810F550D1F636D991B3F96502F89. Candidato preservado, sem prova independente de RED historico; esta nota nao alega RED.
+
+## [docs/ETAPA-21-21-AVISOS-FICTICIOS-20261229.md](../docs/ETAPA-21-21-AVISOS-FICTICIOS-20261229.md)
+
+- L1: # 21.21 - Inventario cronologico de avisos regulatorios ficticios
+- L9: ## Evidencia
+- L12: ## Limite
 
 ## [docs/ETAPA-21-26-CALENDARIO-RELATORIOS-20261229.md](../docs/ETAPA-21-26-CALENDARIO-RELATORIOS-20261229.md)
 
