@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 572; registros extraidos: 5468.
+Documentos: 573; registros extraidos: 5471.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4291,6 +4291,12 @@ Documentos: 572; registros extraidos: 5468.
 ## [docs/ETAPA-23-09-FLUXOS-CAPITAL-SINTETICOS-20261229.md](../docs/ETAPA-23-09-FLUXOS-CAPITAL-SINTETICOS-20261229.md)
 
 - L1: # 23.09 - Relatorio de fluxos de capital sinteticos (29/12/2026)
+- L6: ## Evidencia
+- L9: ## Limite
+
+## [docs/ETAPA-23-16-REVALIDACAO-BIBLIOTECA-TEMPORAL-20261229.md](../docs/ETAPA-23-16-REVALIDACAO-BIBLIOTECA-TEMPORAL-20261229.md)
+
+- L1: # 23.16 - Revalidacao de biblioteca temporal declarativa
 - L6: ## Evidencia
 - L9: ## Limite
 

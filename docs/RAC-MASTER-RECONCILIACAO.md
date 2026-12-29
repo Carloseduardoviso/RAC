@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 424/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 110 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 425/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 109 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -79,7 +79,7 @@ Nesta reconciliação individual, 424/534 IDs possuem referência direta a ensai
 | 20 | 30 | 22 | 8 | 0 | 0 |
 | 21 | 30 | 20 | 10 | 0 | 0 |
 | 22 | 30 | 16 | 14 | 0 | 0 |
-| 23 | 30 | 22 | 8 | 0 | 0 |
+| 23 | 30 | 23 | 7 | 0 | 0 |
 | 24 | 6 | 4 | 2 | 0 | 0 |
 | 25 | 6 | 3 | 3 | 0 | 0 |
 | 26 | 6 | 5 | 1 | 0 | 0 |
@@ -339,3 +339,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [31.04 inventario de fontes contextuais ficticias](ETAPA-31-04-INVENTARIO-FONTES-FICTICIAS-20261229.md): 9/9 testes aprovados (5 novos); 423/534 IDs parciais, 111 sem evidencia suficiente. Autenticidade e cobertura real pendentes.
 
 29/12/2026 - [33.01 revalidacao de recursos e energia](ETAPA-33-01-REVALIDACAO-RECURSOS-ENERGIA-20261229.md): 11/11 testes existentes aprovados; 424/534 IDs parciais, 110 sem evidencia suficiente. Inventario autenticado, saude e medicao fisica pendentes.
+
+29/12/2026 - [23.16 revalidacao de biblioteca temporal declarativa](ETAPA-23-16-REVALIDACAO-BIBLIOTECA-TEMPORAL-20261229.md): 14/14 testes existentes aprovados; 425/534 IDs parciais, 109 sem evidencia suficiente. Persistencia, integracao Brain e autenticidade historica pendentes.
