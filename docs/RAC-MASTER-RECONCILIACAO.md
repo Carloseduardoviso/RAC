@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 344/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 190 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 345/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 189 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -67,7 +67,7 @@ Nesta reconciliação individual, 344/534 IDs possuem referência direta a ensai
 |---|---:|---:|---:|---:|---:|
 | 8 | 11 | 11 | 0 | 0 | 0 |
 | 10 | 5 | 5 | 0 | 0 | 0 |
-| 11 | 48 | 24 | 24 | 0 | 0 |
+| 11 | 48 | 25 | 23 | 0 | 0 |
 | 12 | 20 | 17 | 3 | 0 | 0 |
 | 13 | 25 | 25 | 0 | 0 | 0 |
 | 14 | 25 | 20 | 5 | 0 | 0 |
@@ -225,3 +225,7 @@ Base 20f1082. Conferidos os 152 IDs classificados como REFERENCIA_TEXTUAL_REQUER
 Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial localizada e 190/534 (35,58%) revisados sem evidencia direta suficiente; 0 IDs sem triagem. A cobertura significa classificacao individual, nao conclusao tecnica ou homologacao integral. Permanecem 2 checkboxes documentais marcados e 0/534 homologados no avaliador. Os 344 com evidencia parcial tambem conservam seus limites e criterios pendentes.
 
 [Backlog consolidado de lacunas](RAC-MASTER-REVISAO-FINAL-LACUNAS-20261228.csv): 190 IDs unicos, cada um com requisito, lacuna individual, fonte e lote de revisao. A fila de desenvolvimento deve considerar implementacao/teste das lacunas, incluindo lacunas remanescentes dos 344 parciais, e manter os gates de producao em [documento separado](RAC-MASTER-GATES-PRODUCAO.md). A rodada nao autoriza ativacao ou operacoes reais, nem transforma revisao documental em aceite.
+
+## Incremento 11.05 - indicadores FII (28/12/2026)
+
+[Entrega e evidencia](ETAPA-11-05-INDICADORES-FII-SINTETICOS-20261228.md): implementacao pura de 7 indicadores declarativos, 61/61 testes aprovados; 6 novos, 55 regressoes. 11.05 passa de sem evidencia suficiente a evidencia parcial. Matriz atual: 345/534 com evidencia parcial e 189 sem prova direta suficiente. Revisao anterior de 534 continua integral, nao equivale a desenvolvimento integral. Faltam criterios integrados do requisito e de outros IDs. Proximo item da fila: 11.35, cadastro de carteiras logicas. Nenhuma ativacao, operacao real, autorizacao financeira ou migracao operacional.

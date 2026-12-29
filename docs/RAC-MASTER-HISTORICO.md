@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 532; registros extraidos: 5326.
+Documentos: 533; registros extraidos: 5327.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2527,6 +2527,10 @@ Documentos: 532; registros extraidos: 5326.
 ## [docs/ETAPA-11-04-INDICADORES-ACOES-SINTETICOS-20261228.md](../docs/ETAPA-11-04-INDICADORES-ACOES-SINTETICOS-20261228.md)
 
 - L1: # 11.04 - Indicadores contabeis de acoes em exemplos ficticios
+
+## [docs/ETAPA-11-05-INDICADORES-FII-SINTETICOS-20261228.md](../docs/ETAPA-11-05-INDICADORES-FII-SINTETICOS-20261228.md)
+
+- L1: # 11.05 - Indicadores de FII em exemplos declarados e ficticios
 
 ## [docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md](../docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md)
 
