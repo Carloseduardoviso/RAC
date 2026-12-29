@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 539; registros extraidos: 5343.
+Documentos: 540; registros extraidos: 5345.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2558,6 +2558,11 @@ Documentos: 539; registros extraidos: 5343.
 - L5: - 11.23: IndependentResearchDeterioration declara revisao por meses negativos consecutivos e risco; ResearchFailureDiagnostics resume razoes de falha da pesquisa; RacFundamentalFactorResearch calcula diagnosticos contabeis e abstencao por evidencias incompletas. Evidencia parcial; falta integracao temporal de deterioracao de fundamentos, governanca, credito e tese, distinguindo preco isolado. Nenhuma decisao de compra ou venda.
 - L6: - 10/10 testes existentes aprovados em Release no-build, base 203fb25: DanielCandidateRankingTests (1), RacFundamentalFactorResearchTests (7), IndependentResearchDeteriorationTests (1), ResearchFailureDiagnosticsTests (1). Nenhum teste demonstra preco justo; nao converter evidencias correlatas em aceite.
 - L7: - Somente revisao documental e testes puros de exemplos declarados; sem rede, dados privados, credenciais, operacoes reais, configuracao de risco, migrations ou ativacao. Checklists e homologacao original inalterados.
+
+## [docs/ETAPA-11-22-FLUXOS-DESCONTADOS-SINTETICOS-20261228.md](../docs/ETAPA-11-22-FLUXOS-DESCONTADOS-SINTETICOS-20261228.md)
+
+- L1: # 11.22 - Ilustracao de valor presente de fluxos ficticios (28/12/2026)
+- L5: - 18/18 testes aprovados, 5 novos e 13 regressoes, Release: RacSyntheticDiscountedCashFlowTests, RacFundamentalFactorResearchTests e RacFiiIndicatorIllustrationTests. RED falhou por tipo ausente; GREEN exit 0; cinco avisos preexistentes em outras classes.
 
 ## [docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md](../docs/ETAPA-11-28-PROVENTOS-DECLARACOES.md)
 

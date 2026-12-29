@@ -515,3 +515,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Revisao 11.21 a 11.23 (28/12/2026)
 
 [Evidencias](ETAPA-11-21-23-REVISAO-CONSULTIVA-20261228.md): 10/10 testes existentes aprovados; 11.21 e 11.23 com evidencias parciais, 11.22 permanece sem prova direta suficiente de preco justo. 352/534 IDs com evidencia parcial e 182 sem evidencia suficiente. Sem mudancas de codigo ou operacao. Proxima lacuna da fila: 11.22; demais IDs preservados.
+
+
+## Incremento 11.22 - fluxos descontados sinteticos (28/12/2026)
+
+[Entrega e evidencia](ETAPA-11-22-FLUXOS-DESCONTADOS-SINTETICOS-20261228.md): valor presente e sensibilidade em dados ficticios, 18/18 testes aprovados. 353/534 IDs com evidencia parcial, 181 sem evidencia suficiente. Metodologias por classe, premissas reais e integracao oficial ainda pendentes. Nenhuma recomendacao ou operacao financeira. Proximo ID: 11.29.
