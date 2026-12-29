@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 546; registros extraidos: 5378.
+Documentos: 547; registros extraidos: 5385.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3559,6 +3559,16 @@ Documentos: 546; registros extraidos: 5378.
 - L48: - Revisão adicional: Date.parse arredonda observações de sete casas para milissegundos; um recibo posterior de um tick poderia parecer simultâneo na validação DOM. RED específico reproduziu renderização indevida, NODE_EXIT=1, log stage15-receipt-web-precision-red-20261222.log. Correção normaliza UTC em sete casas para ordenação lexicográfica e recusa data default, mantendo Date.parse apenas para validade e expiração. Novo DOM 10/10 aprovado; proxy já compara DateTimeOffset com precisão total e recebeu fixtures de tick/default.
 - L49: - Regressão final: build Debug, Homologation e Release exit 0, todos os 59 testes Node Web aprovados, zero falhas/cancelados/ignorados, NODE_EXIT=0, 202,957s, execução serial. Inclui 10 DOM Brain, proxy receipt novo e regressão de rotas/painéis existentes, University e Edge. Log stage15-receipt-web-regression-20261222.log.
 - L52: - Entrega técnica parcial 15.22/25, não homologação integral de 15. Não houve consulta de dados reais, captura de recibo operacional, Graphify, migration operacional, deploy, push ou operações financeiras. Captura continua endpoint explícito API, não habilitada pela Web.
+
+## [docs/ETAPA-15-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPA-15-REVISAO-CONSULTIVA-20261229.md)
+
+- L1: # Etapa 15 - Revisao consultiva (29/12/2026)
+- L3: - 15.23: RacPromptClaimReview revisa declaracoes de fontes, citacoes, cobertura declarada e abstencao por incerteza. Nao prova verdade semantica, execucao do modelo, autenticacao da origem ou chat Web/RAG integrado.
+- L4: - 15.24: RacCognitiveMemoryConsolidation separa evidencias e hipoteses declaradas, conta origens distintas e conserva validade; RacCollectiveEvidenceClassification diferencia estados reportados de fonte, integridade, reproducao e revisao. Dashboard integral e metricas observadas do ambiente permanecem pendentes.
+- L5: - 15.28: preservacao especifica de licoes de agentes desligados e ciclo de retencao nao comprovados nesta revisao. Mecanismos genericos de metadados nao demonstram os criterios integrais; nenhuma revogacao ou acesso operacional testado.
+- L6: - 15.30: preparacao e ativacao por modulo permanecem pendentes; nenhuma ativacao de modelo, agente, ordem, codigo autonomo, alteracao de limites ou producao.
+- L7: - 28/28 testes existentes aprovados em Release no-build, base 89d6dcd: RacPromptClaimReviewTests (8), RacCognitiveMemoryConsolidationTests (18), RacCollectiveEvidenceClassificationTests (2). Apenas metadados ficticios, sem fonte externa, modelo ativo, banco real ou mudanca operacional.
+- L8: - Dois IDs com evidencia parcial; dois sem evidencia direta suficiente. Checklists e homologacao original preservados.
 
 ## [docs/ETAPA-16-01-02-LAB-CONTRAFACTUAL-PLANO.md](../docs/ETAPA-16-01-02-LAB-CONTRAFACTUAL-PLANO.md)
 
