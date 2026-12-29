@@ -591,3 +591,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [21.27 CSV executivo sintetico](ETAPA-21-27-CSV-EXECUTIVO-SINTETICO-20261229.md): 22/22 testes aprovados (6 novos); 413/534 IDs parciais, 121 sem evidencia suficiente. PDF/Excel, dados e integracao pendentes.
 
 29/12/2026 - [20.25 Scorecard financeiro sintetico](ETAPA-20-25-SCORECARD-FINANCEIRO-SINTETICO-20261229.md): 31/31 testes aprovados (5 novos); 414/534 IDs parciais, 120 sem evidencia suficiente. Ledger, Web e integracao pendentes.
+
+29/12/2026 - [42.02 Contratos de dados sinteticos](ETAPA-42-02-CONTRATOS-DADOS-SINTETICOS-20261229.md): 23/23 testes aprovados (6 novos); 415/534 IDs parciais, 119 sem evidencia suficiente. Registry e integracao pendentes.

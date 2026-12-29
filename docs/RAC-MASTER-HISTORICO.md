@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 562; registros extraidos: 5438.
+Documentos: 563; registros extraidos: 5441.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4934,6 +4934,12 @@ Documentos: 562; registros extraidos: 5438.
 - L28: ## Incremento isolado 41.03/04 - linha temporal diagnostica sintetica
 - L33: - GREEN Release: RAC.Tests filtro RacOperationalDecisionReplayTests, RacSafetyDiagnosticsTests, RacMacroVintageSnapshotTests, RacFrozenDecisionAuditTests, RacOrganizationTrainingExerciseV3Tests; 37/37 aprovados (quatro novos, 33 regressoes), zero falhas/ignorados, 267 ms de execucao dos testes, DOTNET_EXIT=0. Cache local, --no-restore, -m:1, /nr:false, UseSharedCompilation=false. Cinco avisos preexistentes CS8620/xUnit2031, nenhum erro. Janela guard CPU8/29/7%, memoria livre 9580764/9535628/9574056 KiB, ACTION0 e seis candidatos ociosos estaveis. Tentativa anterior foi abortada antes do build por ACTION1; nenhuma interrupcao de processo.
 - L34: - Revisao de escopo: somente contrato/aplicacao puros e testes sinteticos, nenhuma API, SQL, host externo, dados reais, ordem, deploy, push ou alteracao de runtime. Suite global nao executada neste ensaio. Hash nao autentica origem/historia nem substitui revisao independente. Permanecem pendentes fonte autenticada, versao historica da politica, integracao e aceite independente, protocolo regulatorio e homologacao. Este incremento nao conclui integralmente 41.03/04.
+
+## [docs/ETAPA-42-02-CONTRATOS-DADOS-SINTETICOS-20261229.md](../docs/ETAPA-42-02-CONTRATOS-DADOS-SINTETICOS-20261229.md)
+
+- L1: # 42.02 - Comparacao de contratos de dados sinteticos (29/12/2026)
+- L6: ## Evidencia
+- L9: ## Limite
 
 ## [docs/ETAPA-42-AGENDAMENTO-SISTEMICO-ISOLADO.md](../docs/ETAPA-42-AGENDAMENTO-SISTEMICO-ISOLADO.md)
 
