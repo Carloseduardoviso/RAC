@@ -575,3 +575,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [40.01 Metricas sinteticas](ETAPA-40-01-METRICAS-SINTETICAS-20261229.md): nova calculadora consultiva, 32/32 testes aprovados (6 novos); 405/534 IDs parciais e 129 sem evidencia suficiente, totais inalterados. Integracao integral pendente.
 
 29/12/2026 - [22.16 Energia e rateio sinteticos](ETAPA-22-16-ESTIMATIVA-ENERGIA-SINTETICA-20261229.md): 28/28 testes aprovados (5 novos); 406/534 IDs parciais, 128 sem evidencia suficiente. Medicao e integracao pendentes.
+
+29/12/2026 - [23.08 Matriz economica sintetica](ETAPA-23-08-MATRIZ-ECONOMICA-SINTETICA-20261229.md): 23/23 testes aprovados (5 novos); 407/534 IDs parciais, 127 sem evidencia suficiente. Dados externos e integracao pendentes.

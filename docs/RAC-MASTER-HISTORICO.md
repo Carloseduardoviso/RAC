@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 554; registros extraidos: 5414.
+Documentos: 555; registros extraidos: 5417.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4233,6 +4233,12 @@ Documentos: 554; registros extraidos: 5414.
 - L58: - GREEN Release: 19 aprovados, zero falhas/ignorados, exit 0, 9,68 s; dez novos casos e regressoes de MasterAudit, MasterRequirementProgress e planejamento.
 - L59: - Fixture gerada pelo MasterRequirementProgress real: aceita dois IDs correspondentes, checklist marcado nao concede aceite, ID desconhecido produz INVALID_PLAN. Rejeita edicao desacompanhada do inventario, identidade/checklist alterados, homologacao/revisao forjadas, chaves e IDs duplicados. Mudanca de bytes muda binding. Teste do par real no checkout reproduzido sem mutacao de nenhum dos documentos.
 - L60: - 22.06 permanece parcial: falta custodia assinada, atualidade do mapeamento, reconhecimento autenticado do consumidor e integracao operacional autorizada. Nenhum commit/push automatico, execucao de tarefas ou homologacao.
+
+## [docs/ETAPA-23-08-MATRIZ-ECONOMICA-SINTETICA-20261229.md](../docs/ETAPA-23-08-MATRIZ-ECONOMICA-SINTETICA-20261229.md)
+
+- L1: # 23.08 - Matriz economica sintetica (29/12/2026)
+- L7: ## Evidencia
+- L10: ## Limite
 
 ## [docs/ETAPA-23-22-23-COORTE-CALIBRACAO.md](../docs/ETAPA-23-22-23-COORTE-CALIBRACAO.md)
 
