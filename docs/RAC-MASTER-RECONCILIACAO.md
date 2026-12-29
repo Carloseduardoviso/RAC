@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 315/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 219 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
+Nesta reconciliação individual, 325/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 209 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
 
 ## Matriz das 44 etapas
 
@@ -78,8 +78,8 @@ Nesta reconciliação individual, 315/534 IDs possuem referência direta a ensai
 | 19 | 30 | 17 | 13 | 0 | 0 |
 | 20 | 30 | 16 | 14 | 0 | 0 |
 | 21 | 30 | 15 | 15 | 0 | 0 |
-| 22 | 30 | 9 | 21 | 0 | 0 |
-| 23 | 30 | 7 | 23 | 0 | 0 |
+| 22 | 30 | 12 | 18 | 0 | 0 |
+| 23 | 30 | 14 | 16 | 0 | 0 |
 | 24 | 6 | 2 | 4 | 0 | 0 |
 | 25 | 6 | 3 | 3 | 0 | 0 |
 | 26 | 6 | 2 | 4 | 0 | 0 |
@@ -211,3 +211,7 @@ Base 20f1082. Conferidos os 152 IDs classificados como REFERENCIA_TEXTUAL_REQUER
 ## Revisao aprofundada - lote 13 (28/12/2026)
 
 [Matriz individual do lote 13](RAC-MASTER-REVISAO-LOTE-13-20261228.csv): 44 IDs analisados nas etapas 20, 21, 15 novas evidencias parciais e 29 sem prova direta suficiente. 75/75 testes puros aprovados em 18 classes, zero falhas/ignorados, Release no-build, base de codigo 1b3b316 e documental 46e689e. Total 315/534, 219 sem prova direta suficiente. Nenhum dado real, credencial, permissao, ordem, mudanca de risco ou ativacao; checkboxes e aceite integral preservados.
+
+## Revisao aprofundada - lote 14 (28/12/2026)
+
+[Matriz individual do lote 14](RAC-MASTER-REVISAO-LOTE-14-20261228.csv): 44 IDs analisados nas etapas 22, 23, 10 novas evidencias parciais e 34 sem prova direta suficiente. 96/96 testes puros aprovados em 16 classes, zero falhas/ignorados, Release no-build, base de codigo 1b3b316 e documental c977f67. Total 325/534, 209 sem prova direta suficiente. Nenhum dado real, credencial, permissao, ordem, mudanca de risco ou ativacao; checkboxes e aceite integral preservados.
