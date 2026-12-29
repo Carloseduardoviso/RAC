@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 571; registros extraidos: 5465.
+Documentos: 572; registros extraidos: 5468.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4754,6 +4754,12 @@ Documentos: 571; registros extraidos: 5465.
 - L1: # Etapa 32 - Inventario de seguranca e hardening dos cofres legados
 - L14: ## Lacuna P0 32.02 - legados DPAPI
 - L22: ## Implementacao e evidencias
+
+## [docs/ETAPA-33-01-REVALIDACAO-RECURSOS-ENERGIA-20261229.md](../docs/ETAPA-33-01-REVALIDACAO-RECURSOS-ENERGIA-20261229.md)
+
+- L1: # 33.01 - Revalidacao de recursos e energia
+- L6: ## Evidencia
+- L9: ## Limite
 
 ## [docs/ETAPA-33-04-RECIBO-ENSAIO-FICTICIO-REVERSIVEL.md](../docs/ETAPA-33-04-RECIBO-ENSAIO-FICTICIO-REVERSIVEL.md)
 

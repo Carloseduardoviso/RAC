@@ -609,3 +609,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [20.16 calendario de revisao de retencao ficticio](ETAPA-20-16-CALENDARIO-RETENCAO-FICTICIO-20261229.md): 11/11 testes aprovados (6 novos); 422/534 IDs parciais, 112 sem evidencia suficiente. Retencao persistida, arquivo e recuperacao integrados pendentes.
 
 29/12/2026 - [31.04 inventario de fontes contextuais ficticias](ETAPA-31-04-INVENTARIO-FONTES-FICTICIAS-20261229.md): 9/9 testes aprovados (5 novos); 423/534 IDs parciais, 111 sem evidencia suficiente. Autenticidade e cobertura real pendentes.
+
+29/12/2026 - [33.01 revalidacao de recursos e energia](ETAPA-33-01-REVALIDACAO-RECURSOS-ENERGIA-20261229.md): 11/11 testes existentes aprovados; 424/534 IDs parciais, 110 sem evidencia suficiente. Inventario autenticado, saude e medicao fisica pendentes.
