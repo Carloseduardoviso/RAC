@@ -577,3 +577,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [22.16 Energia e rateio sinteticos](ETAPA-22-16-ESTIMATIVA-ENERGIA-SINTETICA-20261229.md): 28/28 testes aprovados (5 novos); 406/534 IDs parciais, 128 sem evidencia suficiente. Medicao e integracao pendentes.
 
 29/12/2026 - [23.08 Matriz economica sintetica](ETAPA-23-08-MATRIZ-ECONOMICA-SINTETICA-20261229.md): 23/23 testes aprovados (5 novos); 407/534 IDs parciais, 127 sem evidencia suficiente. Dados externos e integracao pendentes.
+
+29/12/2026 - [23.18 Ciclos economicos sinteticos](ETAPA-23-18-CICLOS-ECONOMICOS-SINTETICOS-20261229.md): 22/22 testes aprovados (5 novos); 408/534 IDs parciais, 126 sem evidencia suficiente. Historico autenticado e integracao pendentes.

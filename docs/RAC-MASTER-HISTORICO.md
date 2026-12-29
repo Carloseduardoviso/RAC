@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 555; registros extraidos: 5417.
+Documentos: 556; registros extraidos: 5420.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4239,6 +4239,12 @@ Documentos: 555; registros extraidos: 5417.
 - L1: # 23.08 - Matriz economica sintetica (29/12/2026)
 - L7: ## Evidencia
 - L10: ## Limite
+
+## [docs/ETAPA-23-18-CICLOS-ECONOMICOS-SINTETICOS-20261229.md](../docs/ETAPA-23-18-CICLOS-ECONOMICOS-SINTETICOS-20261229.md)
+
+- L1: # 23.18 - Comparacao de ciclos economicos sinteticos (29/12/2026)
+- L7: ## Evidencia
+- L10: ## Limites
 
 ## [docs/ETAPA-23-22-23-COORTE-CALIBRACAO.md](../docs/ETAPA-23-22-23-COORTE-CALIBRACAO.md)
 
