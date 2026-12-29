@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 536; registros extraidos: 5332.
+Documentos: 537; registros extraidos: 5334.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2557,6 +2557,11 @@ Documentos: 536; registros extraidos: 5332.
 ## [docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md](../docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md)
 
 - L1: # 11.35 - Cadastro de carteiras logicas em exemplos ficticios
+
+## [docs/ETAPA-11-39-REFERENCIAS-CARTEIRA-SINTETICA-20261228.md](../docs/ETAPA-11-39-REFERENCIAS-CARTEIRA-SINTETICA-20261228.md)
+
+- L1: # 11.39 - Comparacao consultiva de referencias sinteticas (28/12/2026)
+- L6: - 20/20 testes aprovados (4 novos, 16 regressoes) em Release: RacSyntheticPortfolioReferenceReviewTests, RacSyntheticExposureReportTests, PaperRiskDiagnosticsTests, RacSyntheticPortfolioRegistryTests. RED falhou por tipo ausente; GREEN exit 0; cinco avisos preexistentes em outras classes.
 
 ## [docs/ETAPA-11-45-EXTRATOS-SINTETICOS-20261228.md](../docs/ETAPA-11-45-EXTRATOS-SINTETICOS-20261228.md)
 

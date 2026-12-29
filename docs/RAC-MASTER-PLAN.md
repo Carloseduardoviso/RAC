@@ -500,3 +500,8 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 ## Incremento 11.14 - exposicao sintetica (28/12/2026)
 
 [Entrega e evidencia](ETAPA-11-14-EXPOSICAO-SINTETICA-20261228.md): relatorio descritivo de concentracao e drawdown global, 24/24 testes aprovados. 348/534 IDs com evidencia parcial, 186 sem evidencia suficiente. Correlacao, liquidez, integracao e controles operacionais ainda pendentes. Nenhuma operacao real ou alteracao de politicas. Proximo ID: 11.39.
+
+
+## Incremento 11.39 - referencias de carteira sintetica (28/12/2026)
+
+[Entrega e evidencia](ETAPA-11-39-REFERENCIAS-CARTEIRA-SINTETICA-20261228.md): comparacao consultiva de sete referencias locais/globais, 20/20 testes aprovados. 349/534 IDs com evidencia parcial, 185 sem evidencia suficiente. Politicas persistentes e integracao oficial ainda pendentes; nenhuma operacao real ou alteracao de controles. Proximo ID: 11.20.
