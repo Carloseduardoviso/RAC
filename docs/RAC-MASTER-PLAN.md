@@ -623,3 +623,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [33.06, 34.06, 36.06 e 42.06 consolidacao documental](ETAPAS-33-34-36-42-CONSOLIDACAO-LACUNAS-20261229.md): 30/30 testes existentes revalidados; 437/534 IDs parciais, 97 sem evidencia suficiente. Atribuicoes, integracao e aceite independente pendentes.
 
 29/12/2026 - [28.06, 29.06, 37.06 e 39.06 consolidacao documental](ETAPAS-28-29-37-39-CONSOLIDACAO-LACUNAS-20261229.md): 39/39 testes existentes revalidados (27 .NET, 12 Node); 441/534 IDs parciais, 93 sem evidencia suficiente. Atribuicoes, integracao e aceite independente pendentes.
+
+29/12/2026 - [25.06, 30.06, 32.06 e 38.06 consolidacao documental](ETAPAS-25-30-32-38-CONSOLIDACAO-LACUNAS-20261229.md): 24/24 testes existentes revalidados; 445/534 IDs parciais, 89 sem evidencia suficiente. Atribuicoes, integracao e aceite independente pendentes.
