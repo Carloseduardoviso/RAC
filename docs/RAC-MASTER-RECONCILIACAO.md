@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 344/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 190 mantêm a classificação mapeada e exigem revisão de critérios. Isto não significa que esses restantes não tenham código ou testes reais: não se presume conclusão ou ausência de implementação. O relatório mantém todos os checklists e estados originais inalterados.
+Nesta reconciliação individual, 344/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 190 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -63,7 +63,7 @@ Nesta reconciliação individual, 344/534 IDs possuem referência direta a ensai
 
 [Matriz CSV por ID](RAC-MASTER-RECONCILIACAO-IDS.csv): classificação original, checkbox, homologação, referência direta quando selecionada, limites, código/testes/fontes mapeados. Cada linha representa um ID único. Os arquivos de evidência direta foram localizados no checkout; o commit-base fixa a versão das fontes. Não se converte evidência de escopo parcial em aceite integral.
 
-| Etapa | IDs expansão | Evidência parcial localizada nesta rodada | Mapeados a revisar | Marcados | Homologados no avaliador |
+| Etapa | IDs expansão | Evidência parcial localizada nesta rodada | Revisados sem prova suficiente | Marcados | Homologados no avaliador |
 |---|---:|---:|---:|---:|---:|
 | 8 | 11 | 11 | 0 | 0 | 0 |
 | 10 | 5 | 5 | 0 | 0 | 0 |
@@ -219,3 +219,9 @@ Base 20f1082. Conferidos os 152 IDs classificados como REFERENCIA_TEXTUAL_REQUER
 ## Revisao aprofundada - lote 15 (28/12/2026)
 
 [Matriz individual do lote 15](RAC-MASTER-REVISAO-LOTE-15-20261228.csv): 38 IDs analisados nas etapas 24, 26, 27, 28, 29, 31, 35, 36, 37, 40, 41, 25, 32, 33, 38, 39, 42, 19 novas evidencias parciais e 19 sem prova direta suficiente. 158/158 testes puros aprovados em 24 classes, zero falhas/ignorados, Release no-build, base de codigo 1b3b316 e documental b51251d. Total 344/534, 190 sem prova direta suficiente. Nenhum dado real, credencial, permissao, ordem, mudanca de risco ou ativacao; checkboxes e aceite integral preservados.
+
+## Encerramento da rodada de revisao dos 534 IDs (28/12/2026)
+
+Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial localizada e 190/534 (35,58%) revisados sem evidencia direta suficiente; 0 IDs sem triagem. A cobertura significa classificacao individual, nao conclusao tecnica ou homologacao integral. Permanecem 2 checkboxes documentais marcados e 0/534 homologados no avaliador. Os 344 com evidencia parcial tambem conservam seus limites e criterios pendentes.
+
+[Backlog consolidado de lacunas](RAC-MASTER-REVISAO-FINAL-LACUNAS-20261228.csv): 190 IDs unicos, cada um com requisito, lacuna individual, fonte e lote de revisao. A fila de desenvolvimento deve considerar implementacao/teste das lacunas, incluindo lacunas remanescentes dos 344 parciais, e manter os gates de producao em [documento separado](RAC-MASTER-GATES-PRODUCAO.md). A rodada nao autoriza ativacao ou operacoes reais, nem transforma revisao documental em aceite.

@@ -470,3 +470,9 @@ Revisados o mapa ETAPA-08-16-MATRIZ-FECHAMENTO-UNIVERSITY.md, a guarda de declar
 ## Revisao aprofundada - lote 15 (28/12/2026)
 
 [Matriz individual do lote 15](RAC-MASTER-REVISAO-LOTE-15-20261228.csv): 38 IDs analisados nas etapas 24, 26, 27, 28, 29, 31, 35, 36, 37, 40, 41, 25, 32, 33, 38, 39, 42, 19 novas evidencias parciais e 19 sem prova direta suficiente. 158/158 testes puros aprovados em 24 classes, zero falhas/ignorados, Release no-build, base de codigo 1b3b316 e documental b51251d. Total 344/534, 190 sem prova direta suficiente. Nenhum dado real, credencial, permissao, ordem, mudanca de risco ou ativacao; checkboxes e aceite integral preservados.
+
+## Encerramento da rodada de revisao dos 534 IDs (28/12/2026)
+
+Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial localizada e 190/534 (35,58%) revisados sem evidencia direta suficiente; 0 IDs sem triagem. A cobertura significa classificacao individual, nao conclusao tecnica ou homologacao integral. Permanecem 2 checkboxes documentais marcados e 0/534 homologados no avaliador. Os 344 com evidencia parcial tambem conservam seus limites e criterios pendentes.
+
+[Backlog consolidado de lacunas](RAC-MASTER-REVISAO-FINAL-LACUNAS-20261228.csv): 190 IDs unicos, cada um com requisito, lacuna individual, fonte e lote de revisao. A fila de desenvolvimento deve considerar implementacao/teste das lacunas, incluindo lacunas remanescentes dos 344 parciais, e manter os gates de producao em [documento separado](RAC-MASTER-GATES-PRODUCAO.md). A rodada nao autoriza ativacao ou operacoes reais, nem transforma revisao documental em aceite.
