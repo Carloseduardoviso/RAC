@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 568; registros extraidos: 5456.
+Documentos: 569; registros extraidos: 5459.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4420,6 +4420,12 @@ Documentos: 568; registros extraidos: 5456.
 - L7: - RED compilacao de contrato antes de codigo: restore cache-only e 7 projetos dependentes compilados; exit1 por CS0234 RacPromptCacheReceipt inexistente e 8 CS0246 de tipos Context/Receipt/Assessment no teste novo, nenhuma execucao de teste. Guard CPU 20/17/26%, RAM livre 10539068/10509708/10504928 KiB, ACTION0/BACKUP0.
 - L8: - GREEN Release restore cache-only exit0, build zero erros e cinco avisos preexistentes fora do escopo; 46/46 testes, zero falhas/ignorados, VSTest 413 ms exit0. RacPromptCacheReceiptTests 8 novos, RacPromptClaimReviewTests 8, RacMetaEvaluationTests 8 e RacLocalAiLifecyclePreflightTests 22 (8 fatos e 14 linhas de teoria), todos puros. Guard CPU26/17/16%, RAM livre10581888/10551128/10584300 KiB ACTION0/BACKUP0.
 - L9: - SHA256 bytes executados: fonte 78E46343888E2097ADA099CE0F476413CBE8B18B9F5B39A48EC016A56F415799; teste C0809BA2BB6A1BBC31CABE103A289369C65D89CDE5EC07D187ADC0B7931DD19B, inalterado RED/GREEN. Fronteiras de expiracao, 13 divergencias de contexto, hashes esperados de artefatos, recibo ausente/invalido e canonicalizacao testados.
+
+## [docs/ETAPA-24-05-INVENTARIO-MULTIMODAL-FICTICIO-20261229.md](../docs/ETAPA-24-05-INVENTARIO-MULTIMODAL-FICTICIO-20261229.md)
+
+- L1: # 24.05 - Inventario multimodal ficticio
+- L6: ## Evidencia
+- L9: ## Limite
 
 ## [docs/ETAPA-24-43-PLANO-DIRETOR.md](../docs/ETAPA-24-43-PLANO-DIRETOR.md)
 

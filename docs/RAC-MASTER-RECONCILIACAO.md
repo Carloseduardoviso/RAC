@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 420/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 114 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 421/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 113 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -80,7 +80,7 @@ Nesta reconciliação individual, 420/534 IDs possuem referência direta a ensai
 | 21 | 30 | 20 | 10 | 0 | 0 |
 | 22 | 30 | 16 | 14 | 0 | 0 |
 | 23 | 30 | 22 | 8 | 0 | 0 |
-| 24 | 6 | 3 | 3 | 0 | 0 |
+| 24 | 6 | 4 | 2 | 0 | 0 |
 | 25 | 6 | 3 | 3 | 0 | 0 |
 | 26 | 6 | 5 | 1 | 0 | 0 |
 | 27 | 6 | 5 | 1 | 0 | 0 |
@@ -331,3 +331,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [20.15 revisao documental ficticia versionada](ETAPA-20-15-REVISAO-DOCUMENTAL-FICTICIA-20261229.md): 11/11 testes aprovados (5 novos); 419/534 IDs parciais, 115 sem evidencia suficiente. Consolidacao persistida e validacao independente pendentes.
 
 29/12/2026 - [41.02 revisao versionada de snapshot economico ficticio](ETAPA-41-02-SNAPSHOT-ECONOMICO-FICTICIO-20261229.md): 10/10 testes aprovados (5 novos); 420/534 IDs parciais, 114 sem evidencia suficiente. Financial DNA e Twin integrados, persistencia e avaliacao fora da amostra pendentes.
+
+29/12/2026 - [24.05 inventario multimodal ficticio](ETAPA-24-05-INVENTARIO-MULTIMODAL-FICTICIO-20261229.md): 10/10 testes aprovados (5 novos); 421/534 IDs parciais, 113 sem evidencia suficiente. Pipeline de inferencia e avaliacao do modelo pendentes.
