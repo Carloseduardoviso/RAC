@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 567; registros extraidos: 5453.
+Documentos: 568; registros extraidos: 5456.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4941,6 +4941,12 @@ Documentos: 567; registros extraidos: 5453.
 - L29: ## Incremento 40.05 - variabilidade pareada descritiva
 - L37: - TDD: RED falhou no Release com CS1061 (membro PairedVariation inexistente, DOTNET_EXIT=1), restore dos oito projetos somente cache local. GREEN Release sem restore, filtro RacWorkloadEfficiencyAuditTests, RacLocalAiLifecyclePreflightTests, RacOperationalResourcePolicyTests, RacCorporateCostAttributionTests e MasterValueScorecardTests: 65/65 aprovados (3 novos e 62 regressoes), zero falhas/ignorados, runner 276 ms, DOTNET_EXIT=0. Build sem erros; cinco avisos preexistentes aparecem em RED e GREEN (CS8620 nos testes University, xUnit2031 nas fixtures Queue/Catalog), nenhum nas classes alteradas.
 - L39: - Limites: distribuicoes descritivas nao sao intervalo de confianca, causalidade, retorno financeiro, custo atribuido real ou conclusao de Value Realization. Nao houve leitura de dados privados, SQL, rede, deploy, alteracao de runtime, politica ou risco, sensores, autenticacao de fonte ou revisao independente. Suite integral nao executada neste lote filtrado (conta com testes de infraestrutura fora do escopo). Etapa 40 permanece parcial; custos/beneficios reais, telemetria autenticada e homologacao integral pendentes.
+
+## [docs/ETAPA-41-02-SNAPSHOT-ECONOMICO-FICTICIO-20261229.md](../docs/ETAPA-41-02-SNAPSHOT-ECONOMICO-FICTICIO-20261229.md)
+
+- L1: # 41.02 - Revisao versionada de snapshot economico ficticio
+- L6: ## Evidencia
+- L9: ## Limite
 
 ## [docs/ETAPA-41-INVENTARIO-TECNICO.md](../docs/ETAPA-41-INVENTARIO-TECNICO.md)
 
