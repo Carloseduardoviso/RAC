@@ -1,0 +1,31 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAC | Painel executivo demonstrativo</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:clamp(12px,4vw,28px);line-height:1.55}
+header{border-bottom:1px solid #3b5069;padding-bottom:18px}h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:.4rem 0}
+.badge{display:inline-block;border:1px solid #5b775f;color:#b4f7c4;border-radius:999px;padding:5px 12px;font-weight:600;font-size:.85rem}
+section{background:#1c293a;border:1px solid #3b5069;border-radius:12px;padding:clamp(12px,3vw,22px);margin-top:18px}
+.warning{color:#ffcf8f}.table-wrap{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%}
+caption{text-align:left;font-weight:700;padding:10px 0}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #3b5069;overflow-wrap:anywhere}
+th:nth-child(2),td:nth-child(2){text-align:right}small{color:#c5d3e5}
+@media(max-width:420px){td,th{padding:9px 5px;font-size:.9rem}}
+</style>
+<script src="executive-demo.js" defer></script>
+</head>
+<body>
+<header><span class="badge">DEMONSTRACAO · SOMENTE LEITURA</span><h1>RAC | Painel executivo</h1>
+<p class="warning"><strong>Dados ficticios.</strong> Nenhuma conta, agente, fonte real ou servico e consultado.</p></header>
+<main>
+<section aria-labelledby="summary"><h2 id="summary">Resumo de exemplo</h2>
+<p id="status" aria-live="polite">Carregando exemplo local.</p>
+<div class="table-wrap"><table><caption>Indicadores declarados do periodo de exemplo</caption><thead><tr><th scope="col">Indicador</th><th scope="col">Valor</th><th scope="col">Unidade</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<small>Valores ilustrativos, sem autenticacao de origem ou homologacao do painel operacional.</small>
+</section>
+</main>
+</body>
+</html>

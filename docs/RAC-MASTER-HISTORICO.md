@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 580; registros extraidos: 5496.
+Documentos: 581; registros extraidos: 5499.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4221,6 +4221,12 @@ Documentos: 580; registros extraidos: 5496.
 - L1: # 22.16 - Estimativa de energia e rateio ficticio (29/12/2026)
 - L6: ## Evidencia
 - L9: ## Limites
+
+## [docs/ETAPA-22-28-PAINEL-EXECUTIVO-DEMONSTRATIVO-20261229.md](../docs/ETAPA-22-28-PAINEL-EXECUTIVO-DEMONSTRATIVO-20261229.md)
+
+- L1: # 22.28 - Painel executivo demonstrativo
+- L6: ## Evidencia
+- L9: ## Limite
 
 ## [docs/ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md](../docs/ETAPA-22-ATRIBUICAO-ECONOMICA-CONSULTIVA.md)
 
