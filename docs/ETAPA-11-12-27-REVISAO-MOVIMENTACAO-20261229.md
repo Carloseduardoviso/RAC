@@ -1,0 +1,6 @@
+# 11.12 e 11.27 - Revisao de diagnosticos ficticios (29/12/2026)
+
+- 11.12: RacSyntheticRotationDiagnostics compara dois snapshots de massa abstrata por classe e setor, com custos hipoteticos e rotatividade; RacSyntheticPortfolioReferenceReview compara referencias declaradas de capital, concentracao, reserva e outras metricas. Nao calcula alocacao alvo ou autoriza operacoes. Configuracao Web, impostos, persistencia e escopo multiativo integrado pendentes.
+- 11.27: diagnosticos existentes verificam consistencia dos snapshots e exibem limites declarados de movimentacao/concentracao; abstencao por evidencia insuficiente, custo simulado ou divergencia. Nao executam rebalanceamento. Frequencia, tolerancias integradas, diversificacao operacional e reconciliacao de ordens permanecem pendentes.
+- 11/11 testes existentes aprovados em Release no-build, base e9da0f4: RacSyntheticRotationDiagnosticsTests (7), RacSyntheticPortfolioReferenceReviewTests (4). Exemplos SYNTH, sem rede, banco, controle ativo ou ordem. Suite compartilhada entre requisitos, sem duplicar total.
+- Evidencias tecnicas parciais, checkboxes e homologacao original mantidos. Nenhuma mudanca de codigo, parametros reais, migracao ou ativacao.

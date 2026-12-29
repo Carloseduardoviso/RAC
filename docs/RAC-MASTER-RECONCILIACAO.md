@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 358/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 176 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 360/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 174 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -67,7 +67,7 @@ Nesta reconciliação individual, 358/534 IDs possuem referência direta a ensai
 |---|---:|---:|---:|---:|---:|
 | 8 | 11 | 11 | 0 | 0 | 0 |
 | 10 | 5 | 5 | 0 | 0 | 0 |
-| 11 | 48 | 38 | 10 | 0 | 0 |
+| 11 | 48 | 40 | 8 | 0 | 0 |
 | 12 | 20 | 17 | 3 | 0 | 0 |
 | 13 | 25 | 25 | 0 | 0 | 0 |
 | 14 | 25 | 20 | 5 | 0 | 0 |
@@ -265,3 +265,7 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 ## Revisao 11.06 e 11.46 - demanda consultiva (29/12/2026)
 
 [Evidencias](ETAPA-11-06-46-REVISAO-DEMANDA-20261229.md): 15/15 testes existentes aprovados, demanda e revisao declaradas. 358/534 IDs com evidencia parcial e 176 sem evidencia suficiente. Escopo por carteira/classe/mercado, orcamento e integracao permanecem pendentes. Nenhum agente criado/ativado ou alteracao operacional. Proximos IDs da fila: 11.12 e 11.27.
+
+## Revisao 11.12 e 11.27 - diagnosticos ficticios (29/12/2026)
+
+[Evidencias](ETAPA-11-12-27-REVISAO-MOVIMENTACAO-20261229.md): 11/11 testes existentes aprovados, comparacao de snapshots e referencias. 360/534 IDs com evidencia parcial e 174 sem evidencia suficiente. Configuracao Web, custos/impostos integrados e homologacao operacional pendentes. Sem mudancas de codigo ou operacoes. Proximos IDs da fila: 11.10 e 11.42.

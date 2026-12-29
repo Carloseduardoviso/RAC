@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 542; registros extraidos: 5355.
+Documentos: 543; registros extraidos: 5360.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2539,6 +2539,14 @@ Documentos: 542; registros extraidos: 5355.
 - L4: - 11.46: ha evidencia parcial de revisao de propostas e lacunas de capacidade, sem autoridade financeira. Escopo especifico por carteira, mercado/classe, orcamento, comprovacao de identidade de revisores, persistencia, homologacao e integracao de ponta a ponta permanecem pendentes.
 - L5: - 15/15 testes existentes aprovados em Release no-build, base a4f42cd: RacOrganizationDemandTests (7), RacOrganizationDemandConservativeTests (2), RacOrganizationHiringReviewTests (6). Somente testes puros com objetos locais ficticios; sem alteracao de codigo, permissao, criacao de agente, fila, dados reais, migration ou operacao.
 - L6: - Evidencia parcial compartilhada; nao representa conclusao dos dois requisitos ou aceite operacional. Checklists e homologacao original preservados.
+
+## [docs/ETAPA-11-12-27-REVISAO-MOVIMENTACAO-20261229.md](../docs/ETAPA-11-12-27-REVISAO-MOVIMENTACAO-20261229.md)
+
+- L1: # 11.12 e 11.27 - Revisao de diagnosticos ficticios (29/12/2026)
+- L3: - 11.12: RacSyntheticRotationDiagnostics compara dois snapshots de massa abstrata por classe e setor, com custos hipoteticos e rotatividade; RacSyntheticPortfolioReferenceReview compara referencias declaradas de capital, concentracao, reserva e outras metricas. Nao calcula alocacao alvo ou autoriza operacoes. Configuracao Web, impostos, persistencia e escopo multiativo integrado pendentes.
+- L4: - 11.27: diagnosticos existentes verificam consistencia dos snapshots e exibem limites declarados de movimentacao/concentracao; abstencao por evidencia insuficiente, custo simulado ou divergencia. Nao executam rebalanceamento. Frequencia, tolerancias integradas, diversificacao operacional e reconciliacao de ordens permanecem pendentes.
+- L5: - 11/11 testes existentes aprovados em Release no-build, base e9da0f4: RacSyntheticRotationDiagnosticsTests (7), RacSyntheticPortfolioReferenceReviewTests (4). Exemplos SYNTH, sem rede, banco, controle ativo ou ordem. Suite compartilhada entre requisitos, sem duplicar total.
+- L6: - Evidencias tecnicas parciais, checkboxes e homologacao original mantidos. Nenhuma mudanca de codigo, parametros reais, migracao ou ativacao.
 
 ## [docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md](../docs/ETAPA-11-13-EVENTOS-CORPORATIVOS-SINTETICOS.md)
 
