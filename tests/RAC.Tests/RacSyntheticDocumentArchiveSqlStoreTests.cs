@@ -71,6 +71,89 @@ public sealed class RacSyntheticDocumentArchiveSqlStoreTests
         await Assert.ThrowsAsync<ArgumentException>(()=>wrong.LoadAsync("invalid",default));
     }
 
+    [Fact]
+    public async Task Local_file_snapshot_imports_into_sql_with_exact_original_identity()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var directory=Directory.CreateTempSubdirectory("rac-doc-transfer-").FullName;
+        try
+        {
+            var local=new RacSyntheticDocumentArchiveStore(directory);
+            var id=local.Save(Archive.Create([A,B,C]));
+            using var source=File.OpenRead(Assert.Single(Directory.GetFiles(directory)));
+            Assert.Equal(id,await db.Store().ImportAsync(id,source,default));
+            Assert.True(source.CanRead);
+            Assert.Equal(local.Load(id).Entries,(await db.Store().LoadAsync(id,default)).Entries);
+            Assert.Equal(1L,await db.CountAsync());
+        }
+        finally{Directory.Delete(directory,recursive:true);}
+    }
+    [Fact]
+    public async Task Sql_export_reopens_from_file_and_restores_into_another_disposable_database()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var original=await Fixture.CreateAsync();
+        await using var restored=await Fixture.CreateAsync();
+        var id=await original.Store().SaveAsync(Archive.Create([A,B,C]),default);
+        var file=Path.Combine(Path.GetTempPath(),"rac-doc-transfer-"+Guid.NewGuid().ToString("N")+".json");
+        try
+        {
+            using(var output=new FileStream(file,FileMode.CreateNew,FileAccess.Write))
+                await original.Store().ExportAsync(id,output,default);
+            using(var input=File.OpenRead(file))
+                Assert.Equal(id,await restored.Store().ImportAsync(id,input,default));
+            var recovered=await restored.Store().QueryAsync(id,new(ConflictsOnly:true),default);
+            Assert.Equal(id,recovered.SnapshotEvidenceSha256);
+            Assert.Equal("CONFLICTING_VALUES",Assert.Single(recovered.Groups).Status);
+            Assert.Equal(1L,await restored.CountAsync());
+        }
+        finally{File.Delete(file);}
+    }
+    [Fact]
+    public async Task Import_requires_expected_identity_and_malformed_snapshot_never_inserts()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var snapshot=Archive.Create([A]);
+        using var valid=new MemoryStream();Archive.Write(valid,snapshot);valid.Position=0;
+        await Assert.ThrowsAsync<InvalidDataException>(()=>db.Store().ImportAsync(new string('A',64),valid,default));
+        using var incomplete=new MemoryStream(valid.ToArray()[..^1]);
+        await Assert.ThrowsAsync<InvalidDataException>(()=>db.Store().ImportAsync(snapshot.Review.EvidenceSha256,incomplete,default));
+        Assert.True(valid.CanRead);Assert.Equal(0L,await db.CountAsync());
+    }
+    [Fact]
+    public async Task Export_requires_new_empty_stream_and_preserves_existing_bytes()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var id=await db.Store().SaveAsync(Archive.Create([A]),default);
+        using var existing=new MemoryStream();existing.WriteByte(42);existing.Position=0;
+        await Assert.ThrowsAsync<ArgumentException>(()=>db.Store().ExportAsync(id,existing,default));
+        Assert.Equal(new byte[]{42},existing.ToArray());
+        using var fresh=new MemoryStream();
+        await db.Store().ExportAsync(id,fresh,default);
+        Assert.True(fresh.CanWrite);
+        fresh.Position=0;Assert.Equal(id,Archive.Read(fresh).Review.EvidenceSha256);
+    }
+    [Fact]
+    public async Task Repeated_import_of_same_canonical_bytes_is_idempotent()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var snapshot=Archive.Create([A,B]);
+        using var bytes=new MemoryStream();Archive.Write(bytes,snapshot);
+        var id=snapshot.Review.EvidenceSha256;
+        for(var n=0;n<2;n++)
+        {
+            bytes.Position=0;
+            Assert.Equal(id,await db.Store().ImportAsync(id,bytes,default));
+        }
+        Assert.Equal(1L,await db.CountAsync());
+        using var exported=new MemoryStream();await db.Store().ExportAsync(id,exported,default);
+        Assert.Equal(bytes.ToArray(),exported.ToArray());
+    }
+
     private sealed class Fixture:IAsyncDisposable
     {
         private readonly string name="RAC_DOCUMENT_ARCHIVE_TEST_"+Guid.NewGuid().ToString("N");

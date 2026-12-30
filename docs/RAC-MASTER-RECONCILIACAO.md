@@ -508,3 +508,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - Consulta e comparacao de snapshots documentais ficticios: [docs/ETAPA-20-15-25-05-CONSULTA-COMPARACAO-DOCUMENTAL-20261230.md](docs/ETAPA-20-15-25-05-CONSULTA-COMPARACAO-DOCUMENTAL-20261230.md), 105/105 testes .NET direcionados (6 novos; zero ignorados), 5 avisos preexistentes. Sem mudanca dos registros.
 
 - Repositorio SQL descartavel documental ficticio: [docs/ETAPA-20-15-25-05-REPOSITORIO-SQL-FICTICIO-20261230.md](docs/ETAPA-20-15-25-05-REPOSITORIO-SQL-FICTICIO-20261230.md), 110/110 testes .NET direcionados (5 novos, incluindo 4 ensaios LocalDB descartaveis; zero ignorados), 5 avisos preexistentes; zero bancos de fixture restantes. Sem migrations operacionais.
+
+- Transferencia e restauracao documental ficticia arquivo-SQL: [docs/ETAPA-20-15-25-05-TRANSFERENCIA-ARQUIVO-SQL-FICTICIO-20261230.md](docs/ETAPA-20-15-25-05-TRANSFERENCIA-ARQUIVO-SQL-FICTICIO-20261230.md), 115/115 testes .NET direcionados (5 novos ensaios LocalDB; zero ignorados), 5 avisos preexistentes; zero bancos de fixture restantes. Sem banco operacional.

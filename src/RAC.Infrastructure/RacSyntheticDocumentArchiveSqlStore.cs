@@ -57,6 +57,33 @@ internal sealed class RacSyntheticDocumentArchiveSqlStore(Func<SqlConnection> co
     public async Task<RacSyntheticDocumentArchiveQuery.Difference> CompareAsync(string priorIdentity,string candidateIdentity,CancellationToken ct)=>
         RacSyntheticDocumentArchiveQuery.Compare(await LoadAsync(priorIdentity,ct),await LoadAsync(candidateIdentity,ct));
 
+    /// <summary>Restore a caller-selected canonical fictional snapshot into the disposable store.</summary>
+    public async Task<string> ImportAsync(string expectedIdentity,Stream source,CancellationToken ct)
+    {
+        ValidateIdentity(expectedIdentity);
+        ArgumentNullException.ThrowIfNull(source);
+        if(!source.CanRead||(source.CanSeek&&source.Position!=0))
+            throw new ArgumentException("Use an unread fictional snapshot stream.",nameof(source));
+        ct.ThrowIfCancellationRequested();
+        var snapshot=Archive.Read(source);
+        if(snapshot.Review.EvidenceSha256!=expectedIdentity)
+            throw new InvalidDataException("Imported fictional snapshot does not match the declared identity.");
+        ct.ThrowIfCancellationRequested();
+        return await SaveAsync(snapshot,ct);
+    }
+
+    /// <summary>Export to a caller-owned new empty stream without replacing existing bytes.</summary>
+    public async Task ExportAsync(string identity,Stream destination,CancellationToken ct)
+    {
+        ValidateIdentity(identity);
+        ArgumentNullException.ThrowIfNull(destination);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Position!=0||destination.Length!=0)
+            throw new ArgumentException("Use a new empty seekable stream.",nameof(destination));
+        var snapshot=await LoadAsync(identity,ct);
+        ct.ThrowIfCancellationRequested();
+        Archive.Write(destination,snapshot);
+    }
+
     private async Task<SqlConnection> OpenFixtureAsync(CancellationToken ct)
     {
         var connection=connectionFactory();

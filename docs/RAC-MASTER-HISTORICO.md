@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 645; registros extraidos: 5644.
+Documentos: 646; registros extraidos: 5645.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4248,6 +4248,10 @@ Documentos: 645; registros extraidos: 5644.
 ## [docs/ETAPA-20-15-25-05-REPOSITORIO-SQL-FICTICIO-20261230.md](../docs/ETAPA-20-15-25-05-REPOSITORIO-SQL-FICTICIO-20261230.md)
 
 - L1: # Persistencia SQL descartavel de snapshots documentais ficticios
+
+## [docs/ETAPA-20-15-25-05-TRANSFERENCIA-ARQUIVO-SQL-FICTICIO-20261230.md](../docs/ETAPA-20-15-25-05-TRANSFERENCIA-ARQUIVO-SQL-FICTICIO-20261230.md)
+
+- L1: # Transferencia e restauracao de snapshots documentais ficticios
 
 ## [docs/ETAPA-20-15-REVISAO-DOCUMENTAL-FICTICIA-20261229.md](../docs/ETAPA-20-15-REVISAO-DOCUMENTAL-FICTICIA-20261229.md)
 
