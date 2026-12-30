@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 608; registros extraidos: 5578.
+Documentos: 609; registros extraidos: 5580.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5402,6 +5402,11 @@ Documentos: 608; registros extraidos: 5578.
 - L1: # Lote de cinco evidencias: governanca e seguranca defensiva
 - L13: ## Evidencia
 - L16: ## Limite
+
+## [docs/ETAPAS-19-17-28-05-OBSERVACOES-FICTICIAS-20261229.md](../docs/ETAPAS-19-17-28-05-OBSERVACOES-FICTICIAS-20261229.md)
+
+- L1: # 19.17 e 28.05 - Resumo de observacoes ficticias
+- L11: ## Limites
 
 ## [docs/ETAPAS-19-20-LOTE-CINCO-EVIDENCIAS-20261229.md](../docs/ETAPAS-19-20-LOTE-CINCO-EVIDENCIAS-20261229.md)
 
