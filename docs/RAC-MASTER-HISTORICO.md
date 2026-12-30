@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 638; registros extraidos: 5637.
+Documentos: 639; registros extraidos: 5638.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4340,6 +4340,10 @@ Documentos: 638; registros extraidos: 5637.
 ## [docs/ETAPA-21-26-27-22-16-28-ENERGIA-RELATORIO-20261230.md](../docs/ETAPA-21-26-27-22-16-28-ENERGIA-RELATORIO-20261230.md)
 
 - L1: # Energia estimada ficticia no relatorio executivo
+
+## [docs/ETAPA-21-26-27-22-28-30-04-METAS-DEPARTAMENTAIS-20261230.md](../docs/ETAPA-21-26-27-22-28-30-04-METAS-DEPARTAMENTAIS-20261230.md)
+
+- L1: # Indicadores ficticios de planejamento departamental no relatorio
 
 ## [docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md](../docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md)
 

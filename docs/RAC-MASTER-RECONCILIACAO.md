@@ -494,3 +494,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - Energia estimada ficticia em relatorios executivos: [docs/ETAPA-21-26-27-22-16-28-ENERGIA-RELATORIO-20261230.md](docs/ETAPA-21-26-27-22-16-28-ENERGIA-RELATORIO-20261230.md), 106/106 testes .NET direcionados (5 novos; zero ignorados), 5 avisos preexistentes. Sem medicao real.
 
 - Aprendizado e revisao documental ficticios em relatorios: [docs/ETAPA-20-15-21-26-27-22-19-28-APRENDIZADO-RELATORIO-20261230.md](docs/ETAPA-20-15-21-26-27-22-19-28-APRENDIZADO-RELATORIO-20261230.md), 106/106 testes .NET direcionados (5 novos; zero ignorados), 5 avisos preexistentes. Sem certificacao ou aprovacao independente.
+
+- Metas e planejamento departamental ficticios no relatorio: [docs/ETAPA-21-26-27-22-28-30-04-METAS-DEPARTAMENTAIS-20261230.md](docs/ETAPA-21-26-27-22-28-30-04-METAS-DEPARTAMENTAIS-20261230.md), 106/106 testes .NET direcionados (5 novos; zero ignorados), 5 avisos preexistentes. Sem decisao organizacional ou orcamentaria.

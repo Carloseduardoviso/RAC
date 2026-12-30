@@ -33,7 +33,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -115,6 +115,21 @@ public static class RacSyntheticExecutiveReportDemo
                     var metric=RacSyntheticLearningReportSource.Metrics[item];var value=declared[item];
                     review.Add(new(request.Environment,request.Portfolio,window,metric,value,
                         Digest(new { Fixture="demo-learning-review",Window=window,Metric=metric,Total=value })));
+                }
+            }
+            if(plan.Categories.Contains(Category.Goals))
+            {
+                RacSyntheticDepartmentPlanReview.Declaration[] departments=window==january
+                    ?[new("demo-a",10000,9000,5,4),new("demo-b",20000,25000,10,12)]
+                    :[new("demo-a",10000,10000,5,5),new("demo-b",20000,18000,10,11)];
+                primary.AddRange(RacSyntheticDepartmentReportSource.Build(request.Environment,request.Portfolio,window,departments));
+                decimal[] declared=window==january?[15m,16m,300m,340m,40m,2m,2m,2m,1m,1m]:
+                    [15m,16m,300m,280m,-20m,2m,2m,2m,2m,0m];
+                for(var item=0;item<declared.Length;item++)
+                {
+                    var metric=RacSyntheticDepartmentReportSource.Metrics[item];var value=declared[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-department-review",Window=window,Metric=metric,Total=value })));
                 }
             }
             for (var index=0;index<metrics.Length;index++)
