@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 599; registros extraidos: 5554.
+Documentos: 600; registros extraidos: 5557.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2619,6 +2619,12 @@ Documentos: 599; registros extraidos: 5554.
 
 - L1: # 11.45 - Importacao consultiva de extratos sinteticos (28/12/2026)
 - L6: - 26/26 testes aprovados, 8 novos e 18 regressoes, Release, filtro RacSyntheticStatementImportTests|RacPatrimonialCashFlowAuditTests|RacSyntheticPortfolioRegistryTests. RED inicialmente falhou por tipo ausente; primeiro GREEN falhou em 2 casos por convencao de IDs; corrigida normalizacao e nova execucao aprovada (exit 0).
+
+## [docs/ETAPA-11-48-ENSAIO-CARTEIRAS-SINTETICAS-20261229.md](../docs/ETAPA-11-48-ENSAIO-CARTEIRAS-SINTETICAS-20261229.md)
+
+- L1: # 11.48 - Ensaio integrado de componentes ficticios
+- L5: ## Evidencia
+- L15: ## Limite
 
 ## [docs/ETAPA-11-INVENTARIO-TECNICO.md](../docs/ETAPA-11-INVENTARIO-TECNICO.md)
 

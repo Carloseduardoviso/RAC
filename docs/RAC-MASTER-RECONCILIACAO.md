@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 491/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 43 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 492/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 42 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -67,7 +67,7 @@ Nesta reconciliação individual, 491/534 IDs possuem referência direta a ensai
 |---|---:|---:|---:|---:|---:|
 | 8 | 11 | 11 | 0 | 0 | 0 |
 | 10 | 5 | 5 | 0 | 0 | 0 |
-| 11 | 48 | 45 | 3 | 0 | 0 |
+| 11 | 48 | 46 | 2 | 0 | 0 |
 | 12 | 20 | 19 | 1 | 0 | 0 |
 | 13 | 25 | 25 | 0 | 0 | 0 |
 | 14 | 25 | 24 | 1 | 0 | 0 |
@@ -393,3 +393,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [Lote 21.22, 21.23, 22.23, 24.02 e 30.02](ETAPAS-21-22-24-30-LOTE-CINCO-20261229.md): 17/17 testes aprovados (10 novos); 486/534 IDs parciais, 48 sem evidencia suficiente. Integracoes e homologacao pendentes.
 
 29/12/2026 - [Lote 18.24, 18.25, 19.20, 23.25 e 23.26](ETAPAS-18-19-23-PROTOTIPO-CINCO-20261229.md): prototipo HTML local, 11/11 testes aprovados (6 novos); 491/534 IDs parciais, 43 sem evidencia suficiente. Apenas apresentacao documental; integracoes pendentes.
+
+29/12/2026 - [11.48 ensaio integrado ficticio](ETAPA-11-48-ENSAIO-CARTEIRAS-SINTETICAS-20261229.md): 17/17 testes aprovados (5 novos); 492/534 IDs parciais, 42 sem evidencia suficiente. Integracao operacional e homologacao integral pendentes.
