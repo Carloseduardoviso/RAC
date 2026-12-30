@@ -667,3 +667,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [Lote 18.24, 18.25, 19.20, 23.25 e 23.26](ETAPAS-18-19-23-PROTOTIPO-CINCO-20261229.md): prototipo HTML local, 11/11 testes aprovados (6 novos); 491/534 IDs parciais, 43 sem evidencia suficiente. Apenas apresentacao documental; integracoes pendentes.
 
 29/12/2026 - [11.48 ensaio integrado ficticio](ETAPA-11-48-ENSAIO-CARTEIRAS-SINTETICAS-20261229.md): 17/17 testes aprovados (5 novos); 492/534 IDs parciais, 42 sem evidencia suficiente. Integracao operacional e homologacao integral pendentes.
+
+29/12/2026 - [15.30, 16.30, 17.30, 18.30, 19.30 recuperacao documental ficticia](ETAPAS-15-19-RECUPERACAO-DOCUMENTAL-20261229.md): 14/14 testes (5 novos); 497/534 IDs com evidencias parciais, 37 sem evidencia suficiente. Reversao operacional e gates de ativacao continuam pendentes.
