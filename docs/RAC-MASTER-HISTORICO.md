@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 668; registros extraidos: 5671.
+Documentos: 669; registros extraidos: 5672.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5292,6 +5292,10 @@ Documentos: 668; registros extraidos: 5671.
 - L28: - GREEN Release -m:2, xUnit serial, filtro RacPatrimonialCashFlowAuditTests + RacTreasuryPlanningTests + RacFxCashExposurePlanningTests + MiguelMovementReconciliationTests + RacFinancialGoalPlanningTests + RacScenarioOpportunityCostTests: 37/37 aprovados (14 novos, 23 regres), 0 falhas, 0 ignorados, 5,4283 s testes, DOTNET_EXIT=0, PID19360. Build referenciado concluido; CPU42% e RAM livre 9604052 KiB.
 - L29: - Dados sinteticos: BRL abertura consolidada 10500 centavos, fechamento 11050, aporte 500, retirada 100, dividendo 250, taxa 100, liquido externo 550, transferencia interna de 2000 registrada uma unica vez e eliminada da variacao externa. USD independente sem variacao, nunca somado ao BRL. Resultado externo negativo preservado. Valor ausente permanece nulo; fechamento divergente e saldo negativo entre instantes produzem findings; omissao net-zero detectada pela quantidade declarada. Mesmo instante nao inventa ordem intrainstante. Duplicata identica idempotente; ID/linha conflitante retira totais. Transferencias ausente, mesmo titular mas moeda divergente, mesma conta, ordem invertida ou valor desigual bloqueiam agregacao. Entrada de outro titular inclusive futura e rejeitada antes de divulgar evidencia. Cutoff inclusivo, periodo semiaberto, offsets UTC equivalentes/dados posteriores nao alteram hash historico dentro do limite. Nenhum movimento real executado.
 - L31: ## Pendencias
+
+## [docs/ETAPA-36-02-21-26-21-27-22-28-LOTES-RELATORIO-EXECUTIVO-FICTICIO-20261230.md](../docs/ETAPA-36-02-21-26-21-27-22-28-LOTES-RELATORIO-EXECUTIVO-FICTICIO-20261230.md)
+
+- L1: # Conciliacao documental ficticia de lotes em relatorio executivo
 
 ## [docs/ETAPA-36-02-CONCILIACAO-LOTES-SINTETICOS.md](../docs/ETAPA-36-02-CONCILIACAO-LOTES-SINTETICOS.md)
 

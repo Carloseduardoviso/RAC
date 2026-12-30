@@ -828,3 +828,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 30/12/2026: [CI Web Release e navegador](CI-WEB-RELEASE-20261230.md), CI local integral c17622df aprovado (3645 .NET, 226 Web, 95 frontend; opt-in separados), reteste base 53ec2ea7 3/3 e Edge 10/10; CI integral da base nova pendente, sem alterar percentuais.
 
 - 30/12/2026: [Snapshot de caixa ficticio SQL descartavel](ETAPA-11-SQL-CAIXA-SNAPSHOT-FICTICIO-20261230.md), 66/66 direcionados (6 novos), 2 retestes, cleanup0; seis IDs com evidencia parcial ampliada.
+
+- 30/12/2026: [Conciliacao documental de lotes no relatorio executivo](ETAPA-36-02-21-26-21-27-22-28-LOTES-RELATORIO-EXECUTIVO-FICTICIO-20261230.md), 158/158 .NET direcionados, 6 novos; 25/25 Node; 130 linhas CSV conferidas na previa; cinco IDs com evidencia parcial ampliada, sem homologacao integral.

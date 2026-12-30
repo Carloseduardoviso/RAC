@@ -30,7 +30,7 @@ public sealed class RacSyntheticExecutiveReportPreferencesTests
         using var zip=new ZipArchive(new MemoryStream(preview.Package.Zip),ZipArchiveMode.Read);
         using var reader=new StreamReader(zip.GetEntry("executive-series-demo.csv")!.Open());
         var rows=reader.ReadToEnd().Split('\n',StringSplitOptions.RemoveEmptyEntries).Skip(1).ToArray();
-        Assert.Equal(12,rows.Length);
+        Assert.Equal(17,rows.Length);
         Assert.All(rows,row=>Assert.Contains(",2028-02-01,2028-03-01,",row));
         Assert.Contains(rows,row=>row.Contains(",demo-cost,BRL,98.76,"));
         Assert.Contains(rows,row=>row.Contains(",demo-count,COUNT,0,"));

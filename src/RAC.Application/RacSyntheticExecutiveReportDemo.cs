@@ -34,7 +34,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Concat(RacSyntheticUniversityCohortReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Concat(RacSyntheticUniversityCohortReportSource.Metrics).Concat(RacSyntheticBatchQualityReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -67,6 +67,36 @@ public static class RacSyntheticExecutiveReportDemo
             if(!plan.Calendar.Windows.Contains(window))return;
             if(plan.Categories.Contains(Category.Operations))
             {
+                // Purely declared batch records and dispositions; no row is actually moved.
+                var batch=window==january?"synthetic-batch-jan":"synthetic-batch-feb";
+                var a=new string('A',64);var b=new string('B',64);var c=new string('C',64);
+                RacSyntheticBatchQualityReconciliation.SourceRow[] batchInput=window==january
+                    ?[new(batch,"synthetic-row-a1","synthetic-key-a",a),
+                      new(batch,"synthetic-row-a2","synthetic-key-a",a),
+                      new(batch,"synthetic-row-b1","synthetic-key-b",b),
+                      new(batch,"synthetic-row-b2","synthetic-key-b",c)]
+                    :[new(batch,"synthetic-row-a1","synthetic-key-a",a),
+                      new(batch,"synthetic-row-b1","synthetic-key-b",b)];
+                RacSyntheticBatchQualityReconciliation.AcceptedRow[] accepted=window==january
+                    ?[new(batch,"synthetic-key-a",a,["synthetic-row-a1","synthetic-row-a2"])]
+                    :[new(batch,"synthetic-key-a",a,["synthetic-row-a1"]),
+                      new(batch,"synthetic-key-b",b,["synthetic-row-b1"])];
+                RacSyntheticBatchQualityReconciliation.QuarantineReceipt[] quarantine=window==january
+                    ?[new(batch,"synthetic-row-b1","synthetic-key-b",b),
+                      new(batch,"synthetic-row-b2","synthetic-key-b",c)]
+                    :[];
+                var batchRequest=new RacSyntheticBatchQualityReconciliation.Request(batch,
+                    window==january?["synthetic-row-a1","synthetic-row-a2","synthetic-row-b1","synthetic-row-b2"]:["synthetic-row-a1","synthetic-row-b1"],true);
+                primary.AddRange(RacSyntheticBatchQualityReportSource.Build(request.Environment,request.Portfolio,window,
+                    batchRequest,batchInput,accepted,quarantine));
+                decimal[] declaredBatch=window==january?[4m,4m,1m,1m,2m]:[2m,2m,2m,0m,0m];
+                for(var item=0;item<declaredBatch.Length;item++)
+                {
+                    var metric=RacSyntheticBatchQualityReportSource.Metrics[item];var value=declaredBatch[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-batch-review",Window=window,Metric=metric,Total=value })));
+                }
+
                 // A closed snapshot of declared fictional documents, not a monthly flow.
                 var general=RacSyntheticRetentionCalendar.Category.General;
                 var audit=RacSyntheticRetentionCalendar.Category.Audit;
