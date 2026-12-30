@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text.Json;
 using static RAC.Application.RacExecutiveReportPeriods;
 using static RAC.Application.RacSyntheticExecutiveReport;
 using Source = RAC.Application.RacSyntheticExecutiveReportReconciliation.SourceRow;
@@ -9,27 +11,60 @@ public static class RacSyntheticExecutiveReportDemo
 {
     public static RacSyntheticExecutiveReportPackage.Export Build()
     {
-        MetricKey cost = new(Category.Costs, "demo-cost", "BRL");
-        MetricKey count = new(Category.Operations, "demo-count", "COUNT");
+        MetricKey[] metrics =
+        [
+            new(Category.Operations,"demo-count","COUNT"),
+            new(Category.Risks,"demo-risk-reviews","COUNT"),
+            new(Category.Incidents,"demo-incidents","COUNT"),
+            new(Category.Strategies,"demo-strategy-reviews","COUNT"),
+            new(Category.Learning,"demo-learning-hours","HOURS"),
+            new(Category.Assets,"demo-assets-reviewed","COUNT"),
+            new(Category.Costs,"demo-cost","BRL"),
+            new(Category.Distributions,"demo-distributions","BRL"),
+            new(Category.Goals,"demo-goals-reviewed","COUNT"),
+            new(Category.Taxes,"demo-tax-estimate","BRL")
+        ];
         Window january = new(new(2028, 1, 1), new(2028, 2, 1));
         Window february = new(new(2028, 2, 1), new(2028, 3, 1));
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", Cadence.Monthly,
-            new(2028, 3, 20), 2, [cost, count]);
-        Source[] primary =
+            new(2028, 3, 20), 2, metrics);
+
+        // Simulated monthly contributions, separate from the declared review totals.
+        // Empty arrays represent a known zero in this closed fictional fixture.
+        decimal[][] januaryRecords =
         [
-            new("PAPER_DEMO","demo-executive",january,cost,123.45m,new('A',64)),
-            new("PAPER_DEMO","demo-executive",january,count,4m,new('B',64)),
-            new("PAPER_DEMO","demo-executive",february,cost,98.76m,new('C',64)),
-            new("PAPER_DEMO","demo-executive",february,count,0m,new('D',64))
+            [1m,1m,1m,1m], [1m,1m,1m], [1m], [1m,1m], [2m,3m],
+            [1m,1m,1m,1m,1m], [80m,43.45m], [5m,10m], [1m,1m], [2m,1m]
         ];
-        Source[] review =
+        decimal[][] februaryRecords =
         [
-            new("PAPER_DEMO","demo-executive",january,cost,123.45m,new('E',64)),
-            new("PAPER_DEMO","demo-executive",january,count,4m,new('F',64)),
-            new("PAPER_DEMO","demo-executive",february,cost,98.76m,new('1',64)),
-            new("PAPER_DEMO","demo-executive",february,count,0m,new('2',64))
+            [], [1m,1m], [], [1m], [2m,2.5m], [1m,1m,1m],
+            [50m,48.76m], [7.5m,5.25m], [1m], [2m,1.25m]
         ];
+        decimal[] januaryReview = [4m,3m,1m,2m,5m,5m,123.45m,15m,2m,3m];
+        decimal[] februaryReview = [0m,2m,0m,1m,4.5m,3m,98.76m,12.75m,1m,3.25m];
+        var primary = new List<Source>();
+        var review = new List<Source>();
+        AddWindow(january,januaryRecords,januaryReview);
+        AddWindow(february,februaryRecords,februaryReview);
         return RacSyntheticExecutiveReportReconciliation.Build(request,primary,review).Package;
+
+        void AddWindow(Window window, decimal[][] records, decimal[] totals)
+        {
+            for (var index=0;index<metrics.Length;index++)
+            {
+                var key=metrics[index];
+                var contributions=records[index];
+                var total=totals[index];
+                primary.Add(new(request.Environment,request.Portfolio,window,key,contributions.Sum(),
+                    Digest(new { Fixture="demo-contributions",Window=window,Metric=key,Contributions=contributions })));
+                review.Add(new(request.Environment,request.Portfolio,window,key,total,
+                    Digest(new { Fixture="demo-review-totals",Window=window,Metric=key,Total=total })));
+            }
+        }
     }
+
+    private static string Digest<T>(T value) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
 }

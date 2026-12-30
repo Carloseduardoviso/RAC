@@ -462,3 +462,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 30/12/2026 - [21.27 e 22.28 reconciliacao ficticia de duas fontes](ETAPA-21-27-22-28-RECONCILIACAO-SINTETICA-20261230.md): 44/44 testes de relatorios, 5 novos; demo integrada, pacote bloqueado em divergencias, sem fontes reais. 532/534 evidencias parciais.
 
 30/12/2026 - [CI 1139 monitor de backup](CI-1139-COMPATIBILIDADE-MONITOR-BACKUP-20261230.md): causa confirmada Get-FileHash indisponivel; RED 2 falhas reproduzidas, GREEN 13/13 sem alterar comparacao SHA-256 ou etapa criptografica. Total 57/57 local, CI remoto pendente.
+
+30/12/2026 - [21.26, 21.27 e 22.28 cobertura executiva ficticia](ETAPA-21-26-27-22-28-COBERTURA-RELATORIO-DEMO-20261230.md): 65/65 testes locais (13 novos), vinte linhas em dez categorias e duas janelas. CI 1141 de 2db81d52 aprovado em todas as etapas. Integracao operacional ainda pendente; 532/534 evidencias parciais.
