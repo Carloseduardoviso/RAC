@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 636; registros extraidos: 5635.
+Documentos: 637; registros extraidos: 5636.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4332,6 +4332,10 @@ Documentos: 636; registros extraidos: 5635.
 - L1: # 21.24 e 21.25 - Continuidade e recuperacao: revalidacao isolada
 - L10: ## Evidencia
 - L13: ## Limite
+
+## [docs/ETAPA-21-26-27-22-16-28-ENERGIA-RELATORIO-20261230.md](../docs/ETAPA-21-26-27-22-16-28-ENERGIA-RELATORIO-20261230.md)
+
+- L1: # Energia estimada ficticia no relatorio executivo
 
 ## [docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md](../docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md)
 

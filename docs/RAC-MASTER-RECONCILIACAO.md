@@ -490,3 +490,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - Arquivo local de preferencias ficticias: [docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md](docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md), 14/14 Node direcionados (5 novos, fluxo browser ampliado); suite frontend 57 aprovados, 2 ignorados, 0 falhas; Web build 0 erros/avisos. Sem armazenamento operacional.
 
 - Incidentes ficticios em relatorios executivos: [docs/ETAPA-20-21-21-27-22-28-INCIDENTES-RELATORIO-20261230.md](docs/ETAPA-20-21-21-27-22-28-INCIDENTES-RELATORIO-20261230.md), 91/91 testes .NET direcionados (5 novos; zero ignorados), 5 avisos preexistentes. Sem recuperacao operacional.
+
+- Energia estimada ficticia em relatorios executivos: [docs/ETAPA-21-26-27-22-16-28-ENERGIA-RELATORIO-20261230.md](docs/ETAPA-21-26-27-22-16-28-ENERGIA-RELATORIO-20261230.md), 106/106 testes .NET direcionados (5 novos; zero ignorados), 5 avisos preexistentes. Sem medicao real.

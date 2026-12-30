@@ -33,7 +33,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -75,6 +75,24 @@ public static class RacSyntheticExecutiveReportDemo
                     var value=declared[item];
                     review.Add(new(request.Environment,request.Portfolio,window,metric,value,
                         Digest(new { Fixture="demo-incident-review",Window=window,Metric=metric,Total=value })));
+                }
+            }
+            if(plan.Categories.Contains(Category.Costs))
+            {
+                // Energy estimates remain separate from the predeclared demo-cost metric.
+                var a=new RacCorporateCostAttribution.Recipient("demo-agent-a","demo-model");
+                var b=new RacCorporateCostAttribution.Recipient("demo-agent-b","demo-model");
+                RacSyntheticEnergyCost.Observation[] inputs=window==january
+                    ?[new("demo-energy-a","demo-meter-a",200m,5m,1m,[new(a,1)])]
+                    :[new("demo-energy-a","demo-meter-a",250m,4m,.805m,[new(a,1),new(b,1)]),
+                      new("demo-energy-b","demo-meter-b",500m,2m,1m,[new(b,1)])];
+                primary.AddRange(RacSyntheticEnergyReportSource.Build(request.Environment,request.Portfolio,window,[a,b],inputs));
+                decimal[] declared=window==january?[1m,1m,1m,1m,2m]:[2m,1.81m,2m,2m,2m];
+                for(var item=0;item<declared.Length;item++)
+                {
+                    var metric=RacSyntheticEnergyReportSource.Metrics[item];var value=declared[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-energy-review",Window=window,Metric=metric,Total=value })));
                 }
             }
             for (var index=0;index<metrics.Length;index++)

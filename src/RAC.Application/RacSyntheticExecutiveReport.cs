@@ -34,7 +34,7 @@ public static class RacSyntheticExecutiveReport
             throw new ArgumentException("Invalid fictional executive report scope.");
         var roster=request.Expected.ToArray();
         if(roster.Any(x=>x is null||!Enum.IsDefined(x.Category)||!DemoId(x.Name)||
-            x.Unit is not ("COUNT" or "BRL" or "USD" or "PERCENT" or "INDEX" or "RATIO" or "HOURS"))||
+            x.Unit is not ("COUNT" or "BRL" or "USD" or "PERCENT" or "INDEX" or "RATIO" or "HOURS" or "KWH"))||
             roster.Select(x=>x.Name).Distinct(StringComparer.Ordinal).Count()!=roster.Length)
             throw new ArgumentException("Invalid or ambiguous metric scope.");
         roster=roster.OrderBy(x=>x.Category.ToString(),StringComparer.Ordinal).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray();
