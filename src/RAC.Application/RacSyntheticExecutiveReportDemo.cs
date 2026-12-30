@@ -34,7 +34,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -65,6 +65,29 @@ public static class RacSyntheticExecutiveReportDemo
         void AddWindow(Window window, decimal[][] records, decimal[] totals)
         {
             if(!plan.Calendar.Windows.Contains(window))return;
+            if(plan.Categories.Contains(Category.Operations))
+            {
+                // A closed snapshot of declared fictional documents, not a monthly flow.
+                var general=RacSyntheticRetentionCalendar.Category.General;
+                var audit=RacSyntheticRetentionCalendar.Category.Audit;
+                RacSyntheticArchiveLifecycle.Entry[] entries=
+                [
+                    new("DEMO-ARCHIVE-A","HISTORICAL",100,general,new(2028,1,1),30,false),
+                    new("DEMO-ARCHIVE-B","HISTORICAL",200,audit,new(2028,1,1),30,false),
+                    new("DEMO-ARCHIVE-C","QUARANTINE",50,general,new(2028,1,2),null,false),
+                    new("DEMO-ARCHIVE-D","SCIENTIFIC",80,general,new(2028,1,1),60,false)
+                ];
+                if(window==february)
+                    entries=[.. entries,new("DEMO-ARCHIVE-E","INSTITUTIONAL",25,general,new(2028,2,1),0,false)];
+                primary.AddRange(RacSyntheticArchiveReportSource.Build(request.Environment,request.Portfolio,window,entries));
+                decimal[] declared=window==january?[4m,1m,1m,1m,1m]:[5m,2m,1m,1m,1m];
+                for(var item=0;item<declared.Length;item++)
+                {
+                    var metric=RacSyntheticArchiveReportSource.Metrics[item];var value=declared[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-archive-review",Window=window,Metric=metric,Total=value })));
+                }
+            }
             if(plan.Categories.Contains(Category.Incidents))
             {
                 // Every day is explicitly declared; zero-event days are not missing.

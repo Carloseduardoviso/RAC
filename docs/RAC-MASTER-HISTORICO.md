@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 659; registros extraidos: 5659.
+Documentos: 660; registros extraidos: 5660.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4318,6 +4318,10 @@ Documentos: 659; registros extraidos: 5659.
 ## [docs/ETAPA-20-21-21-27-22-28-INCIDENTES-RELATORIO-20261230.md](../docs/ETAPA-20-21-21-27-22-28-INCIDENTES-RELATORIO-20261230.md)
 
 - L1: # Incidentes ficticios e relatorios executivos
+
+## [docs/ETAPA-20-21-22-CICLO-DOCUMENTAL-RELATORIO-FICTICIO-20261230.md](../docs/ETAPA-20-21-22-CICLO-DOCUMENTAL-RELATORIO-FICTICIO-20261230.md)
+
+- L1: # Ciclo documental ficticio no relatorio executivo existente
 
 ## [docs/ETAPA-20-21-INTERVALOS-FICTICIOS-20261229.md](../docs/ETAPA-20-21-INTERVALOS-FICTICIOS-20261229.md)
 
