@@ -17,18 +17,19 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 .modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;padding-left:0;list-style:none}
 .modules li{border-left:4px solid #73b6e7}.warning{color:#ffd18b}
 [hidden]{display:none!important}
+header nav,.related{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0}.related:not(:has(a:not([hidden]))){display:none}
 </style></head><body>
 <a class="skip" href="#main">Ir para o conteúdo principal</a>
-<header><div><h1>RAC University | Currículo</h1><p>Formação planejada por competência. Somente leitura.</p></div><a href="/agent-admin.html">Voltar à administração de agentes</a></header>
+<header><div><h1>RAC University | Currículo</h1><p>Formação planejada por competência. Somente leitura.</p></div><nav aria-label="Navegacao da University"><a href="/agent-admin.html">Voltar à administração de agentes</a></nav></header>
 <main id="main" tabindex="-1">
-<a id="practiceDeclarationLink" href="/university-practice-declaration.html" hidden>Registrar declara&#231;&#227;o humana de pr&#225;tica</a>
+<nav class="related" aria-label="Consultas relacionadas da University"><a id="practiceDeclarationLink" href="/university-practice-declaration.html" hidden>Registrar declara&#231;&#227;o humana de pr&#225;tica</a>
 <a id="leadershipTaskEvidenceLink" href="/university-leadership-task-evidence.html" hidden>Estado consultivo das tarefas de lideran&#231;a</a>
 <a id="leadershipReceiptLink" href="/university-leadership-receipt.html" hidden>Recibo consultivo de lideran&#231;a</a>
-<a id="formationLink" href="/university-formation-demand.html" hidden>Demanda consultiva de forma&#231;&#227;o</a>
+<a id="formationLink" href="/university-formation-demand.html" hidden>Demanda consultiva de forma&#231;&#227;o</a></nav>
 <section class="panel"><h2>Consultar membro do cadastro</h2>
 <p>O acesso requer sessão de administrador. Consulte um agente por vez; o currículo não comprova treinamento, certificação, atividade ou autorização para negociar.</p>
 <div class="controls"><div><label for="memberId">Identidade do agente</label><input id="memberId" maxlength="80" autocomplete="off" spellcheck="false" placeholder="daniel" disabled></div><button type="button" id="consult" disabled>Consultar currículo</button></div>
-<p id="notice" role="status" aria-live="polite">Verificando sessão...</p></section>
+<p id="notice" role="status" aria-live="polite" aria-atomic="true">Verificando sessão...</p></section>
 <section class="panel" id="summary" hidden><h2>Plano de formação</h2><dl>
 <div><dt>Identidade</dt><dd id="curriculumMember">—</dd></div>
 <div><dt>Função no cadastro</dt><dd id="curriculumRole">—</dd></div>
@@ -45,7 +46,7 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <div class="controls"><div><label for="practiceModule">Módulo do currículo atual</label>
 <select id="practiceModule" disabled><option value="">Selecione o módulo</option></select></div>
 <button type="button" id="practiceConsult" disabled>Consultar declarações</button></div>
-<p id="practiceNotice" role="status" aria-live="polite"></p>
+<p id="practiceNotice" role="status" aria-live="polite" aria-atomic="true"></p>
 <div id="practiceResult" hidden><dl>
 <div><dt>Declarações do plano atual</dt><dd id="practiceDeclarationCount">-</dd></div>
 <div><dt>Declarações sobre este módulo</dt><dd id="practiceModuleCount">-</dd></div>
@@ -64,7 +65,7 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <div><label for="lessonDecisionId">Identificador da decis&#227;o</label><input id="lessonDecisionId" maxlength="36" autocomplete="off" spellcheck="false" disabled></div>
 <div><label for="lessonPacketDigest">SHA-256 do pacote</label><input id="lessonPacketDigest" maxlength="64" autocomplete="off" spellcheck="false" disabled></div>
 <button type="button" id="lessonReferenceConsult" disabled>Consultar indica&#231;&#227;o</button></div>
-<p id="lessonReferenceNotice" role="status" aria-live="polite"></p>
+<p id="lessonReferenceNotice" role="status" aria-live="polite" aria-atomic="true"></p>
 <div id="lessonReferenceResult" hidden><dl><div><dt>Estado consultivo</dt><dd id="lessonReferenceStatus">-</dd></div></dl>
 <p class="warning">Conte&#250;do, li&#231;&#227;o, pr&#225;tica, revis&#227;o independente e certifica&#231;&#227;o n&#227;o verificados. Compartilhamento, ativa&#231;&#227;o e negocia&#231;&#227;o n&#227;o autorizados.</p></div>
 </section>
@@ -72,7 +73,7 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <h3 id="competencyHeading">Lacunas de competência</h3>
 <p>Consulta individual do currículo atual. Os casos sintéticos são apenas um mínimo documental; declarações não comprovam execução, revisão independente nem certificação.</p>
 <button type="button" id="competencyConsult" disabled>Consultar lacunas</button>
-<p id="competencyNotice" role="status" aria-live="polite"></p>
+<p id="competencyNotice" role="status" aria-live="polite" aria-atomic="true"></p>
 <div id="competencyResult" hidden>
 <dl><div><dt>Declarações do plano atual</dt><dd id="competencyDeclarationCount">-</dd></div></dl>
 <ul id="competencyModules" class="modules"></ul>
@@ -82,7 +83,7 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <h3 id="retrainingHeading">Diagnóstico de reciclagem</h3>
 <p>Janela diagnóstica de 90 dias para revisão de declarações, não prazo de validade de certificação. Nenhum dado privado ou evidência bruta é exibido.</p>
 <button type="button" id="retrainingConsult" disabled>Consultar diagnóstico</button>
-<p id="retrainingNotice" role="status" aria-live="polite"></p>
+<p id="retrainingNotice" role="status" aria-live="polite" aria-atomic="true"></p>
 <div id="retrainingResult" hidden>
 <dl><div><dt>Declarações do plano atual</dt><dd id="retrainingDeclarationCount">-</dd></div>
 <div><dt>Situação consultiva</dt><dd id="retrainingStatus">-</dd></div>
@@ -96,7 +97,7 @@ dt{color:#c2d1e0;font-size:.9rem}dd{margin:5px 0 0;font-weight:600}
 <div class="controls"><div><label for="labCatalogVersion">Catalogo de simulacao</label>
 <select id="labCatalogVersion" disabled><option value="2" selected>V2 - Politicas basicas</option><option value="3">V3 - Cientifico e replay</option><option value="4">V4 - Auditoria e coordenacao</option><option value="5">V5 - Guardas sinteticas</option><option value="6">V6 - Capital e liquidez sinteticos</option></select></div>
 <button type="button" id="labConsult" disabled>Executar simulacao sintetica</button></div>
-<p id="labNotice" role="status" aria-live="polite"></p>
+<p id="labNotice" role="status" aria-live="polite" aria-atomic="true"></p>
 <div id="labResult" hidden><dl>
 <div><dt>Versão do laboratório</dt><dd id="labVersion"></dd></div>
 <div><dt>SHA-256 da simulação (não evidência de prática)</dt><dd id="labDigest"></dd></div>

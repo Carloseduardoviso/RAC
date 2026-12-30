@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 628; registros extraidos: 5627.
+Documentos: 629; registros extraidos: 5628.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5225,6 +5225,10 @@ Documentos: 628; registros extraidos: 5627.
 ## [docs/ETAPA-39-02-03-REVALIDACAO-INTERFACES-CONSULTIVAS-20261229.md](../docs/ETAPA-39-02-03-REVALIDACAO-INTERFACES-CONSULTIVAS-20261229.md)
 
 - L1: # 39.02 e 39.03 - Revalidacao de interfaces consultivas
+
+## [docs/ETAPA-39-02-05-NAVEGACAO-BRAIN-UNIVERSITY-20261230.md](../docs/ETAPA-39-02-05-NAVEGACAO-BRAIN-UNIVERSITY-20261230.md)
+
+- L1: # 39.02 e 39.05 - Navegacao acessivel do Brain e University
 
 ## [docs/ETAPA-39-04-WAR-ROOM-CICLO-VIDA.md](../docs/ETAPA-39-04-WAR-ROOM-CICLO-VIDA.md)
 

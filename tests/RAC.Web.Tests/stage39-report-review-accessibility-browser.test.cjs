@@ -7,7 +7,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
 const edge=process.env.RAC_TEST_BROWSER||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 
-for(const [page,control] of [['scientific-review.html','#refreshQueue'],['executive-report-demo.html','.download']]){
+for(const [page,control,mainId] of [['scientific-review.html','#refreshQueue','main-content'],['executive-report-demo.html','.download','main-content'],['brain-department-graph.html','#consult','main'],['university-curriculum.html','#consult','main']]){
  test('keyboard and responsive layout: '+page,{timeout:60000},async()=>{
   assert.ok(fs.existsSync(edge),'Installed browser required');
   const profile=fs.mkdtempSync(path.join(os.tmpdir(),'rac-stage39-review-'));
@@ -16,7 +16,8 @@ for(const [page,control] of [['scientific-review.html','#refreshQueue'],['execut
    calls.push({method:req.method,url:req.url});
    if(req.method!=='GET'){res.writeHead(405);return res.end()}
    if(req.url==='/api/research/human-scientific-queue'){res.writeHead(200,{'Content-Type':'application/json'});return res.end('[]')}
-   const files=['/scientific-review.html','/scientific-review.js','/executive-report-demo.html'];
+   if(req.url==='/api/auth/me'){res.writeHead(503,{'Content-Type':'application/json'});return res.end('{}')}
+   const files=['/scientific-review.html','/scientific-review.js','/executive-report-demo.html','/brain-department-graph.html','/brain-department-graph.js','/university-curriculum.html','/university-curriculum.js'];
    if(!files.includes(req.url)){res.writeHead(404);return res.end()}
    res.writeHead(200,{'Content-Type':req.url.endsWith('.js')?'application/javascript; charset=utf-8':'text/html; charset=utf-8'});
    res.end(fs.readFileSync(path.join(root,req.url.slice(1))));
@@ -67,22 +68,24 @@ for(const [page,control] of [['scientific-review.html','#refreshQueue'],['execut
      main:document.querySelectorAll('main').length,
      focusable:document.querySelector('main')?.getAttribute('tabindex'),
      skip:document.querySelector('body>a')?.getAttribute('href'),
+     namedNav:!!document.querySelector('header nav[aria-label]'),
      viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
      touch:document.querySelector(selector).getBoundingClientRect().height,
      unique:new Set([...document.querySelectorAll('[id]')].map(x=>x.id)).size===document.querySelectorAll('[id]').length
     })).toString()+')('+JSON.stringify(control)+')');
     assert.equal(layout.main,1,'One semantic main required');
     assert.equal(layout.focusable,'-1','Main must receive skip-link focus');
-    assert.equal(layout.skip,'#main-content','Keyboard bypass required');
+    assert.equal(layout.skip,'#'+mainId,'Keyboard bypass required');
+    assert.ok(layout.namedNav,'Named header navigation required');
     assert.ok(layout.touch>=44,'Primary control is too small at '+width);
     assert.ok(layout.scroll<=layout.viewport+1,'Page overflows at '+width);
     assert.ok(layout.unique,'Duplicate element IDs');
     await send('Page.bringToFront');
     await key('Tab','Tab',9);
-    assert.equal(await evaluate('document.activeElement?.getAttribute("href")'),'#main-content');
+    assert.equal(await evaluate('document.activeElement?.getAttribute("href")'),'#'+mainId);
     assert.ok(await evaluate('document.activeElement.getBoundingClientRect().top>=0 && parseFloat(getComputedStyle(document.activeElement).outlineWidth)>=2'));
     await key('Enter','Enter',13);
-    assert.equal(await evaluate('document.activeElement.id'),'main-content');
+    assert.equal(await evaluate('document.activeElement.id'),mainId);
     console.log(page+' at '+width+'x'+height+': keyboard/layout OK');
    }
    assert.ok(calls.every(x=>x.method==='GET'),'Unexpected request method');

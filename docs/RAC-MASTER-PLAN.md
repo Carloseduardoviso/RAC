@@ -746,3 +746,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 30/12/2026 - [42.02, 21.27 e 22.28 contrato de fontes executivas](ETAPA-42-02-21-27-22-28-CONTRATO-FONTES-RELATORIO-20261230.md): 98/98 testes locais (7 novos), consumidor de fontes JSON por versao integrado ao portal ficticio. Integracao operacional pendente; 532/534 evidencias parciais.
 
 30/12/2026 - [39.01/03/05 e 22.28 acessibilidade de revisao e relatorios](ETAPA-39-01-03-05-22-28-ACESSIBILIDADE-RELATORIOS-20261230.md): 17/17 Node, seis novos; Edge real em tres larguras, Web build aprovado. Dispositivos e homologacao assistiva pendentes; 532/534 evidencias parciais.
+
+30/12/2026 - [39.02/05 navegacao Brain e University](ETAPA-39-02-05-NAVEGACAO-BRAIN-UNIVERSITY-20261230.md): 38/38 Node, cinco novos, 12 combinacoes Edge, Web build aprovado. Sessao real e tecnologias assistivas pendentes; 532/534 evidencias parciais.
