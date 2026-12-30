@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 631; registros extraidos: 5630.
+Documentos: 632; registros extraidos: 5631.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5345,6 +5345,10 @@ Documentos: 631; registros extraidos: 5630.
 - L1: # 42.05 - Inventario de evidencia de incidentes
 - L11: ## Evidencia
 - L14: ## Limite
+
+## [docs/ETAPA-42-06-43-06-MAPA-PROJETOS-REQUISITOS-20261230.md](../docs/ETAPA-42-06-43-06-MAPA-PROJETOS-REQUISITOS-20261230.md)
+
+- L1: # 42.06 e 43.06 - Mapa de projetos do backlog de requisitos
 
 ## [docs/ETAPA-42-AGENDAMENTO-SISTEMICO-ISOLADO.md](../docs/ETAPA-42-AGENDAMENTO-SISTEMICO-ISOLADO.md)
 

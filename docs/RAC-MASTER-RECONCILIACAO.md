@@ -480,3 +480,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 30/12/2026 - [34.01 e 42.03 impacto do grafo literal](ETAPA-34-01-42-03-IMPACTO-GRAFO-PROJETOS-20261230.md): 12/12 testes, seis novos; CLI real 19 projetos/24 referencias, 0 ciclos, 5 caminhos alternativos. Sem remocao ou impacto runtime comprovado; 532/534 evidencias parciais.
 
 30/12/2026 - [42.01 e 43.02 mapa de dependencias do catalogo](ETAPA-42-01-43-02-MAPA-DEPENDENCIAS-CAPACIDADES-20261230.md): 13/13 testes, seis novos; nove referencias reais ligadas a tres projetos, CLI deterministico. Registry e homologacao pendentes; 532/534 evidencias parciais.
+
+30/12/2026 - [42.06 e 43.06 mapa de projetos dos requisitos](ETAPA-42-06-43-06-MAPA-PROJETOS-REQUISITOS-20261230.md): 18/18 testes (6 novos), 534 IDs processados, 533 ligados a codigo C#, 534 a projetos de testes, scripts fora de csproj preservados. 532/534 evidencias parciais; sem homologacao.

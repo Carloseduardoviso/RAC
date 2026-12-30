@@ -50,20 +50,10 @@ public static class MasterCapabilityDependencyMap
         if(!impact.AnalysisComplete||impact.GraphSha256 is null||impact.EvidenceSha256 is null)
             return new(impact.CommitId,catalog.schemaVersion,"INCOMPLETE_GRAPH",false,null,null,[],[],[]);
 
-        var projects=impact.Projects.Select(x=>
-        {
-            int separator=x.Project.LastIndexOf('/');
-            return (Impact:x,Directory:separator>0?x.Project[..(separator+1)]:null);
-        }).Where(x=>x.Directory is not null).ToArray();
         var rows=new List<Capability>();
         foreach(var item in catalog.itens.OrderBy(x=>x.id,StringComparer.Ordinal))
         {
-            var matches=CanonicalSource(item.arquivoFonte)
-                ?projects.Where(p=>item.arquivoFonte.StartsWith(p.Directory!,StringComparison.Ordinal))
-                    .OrderByDescending(p=>p.Directory!.Length).ToArray()
-                :[];
-            var chosen=matches.Length>0&&(matches.Length==1||matches[0].Directory!.Length>matches[1].Directory!.Length)
-                ?matches[0].Impact:null;
+            var chosen=ResolveProject(impact.Projects,item.arquivoFonte);
             rows.Add(new(item.id,item.categoria,item.nome,item.arquivoFonte,item.estadoVerificacao,chosen?.Project,
                 chosen?.DirectDependencies??[],chosen?.IndirectDependencies??[]));
         }
@@ -79,6 +69,20 @@ public static class MasterCapabilityDependencyMap
         })));
         return new(impact.CommitId,catalog.schemaVersion,unmapped.Length==0?"PROJECT_LEVEL_MAPPING":"UNMAPPED_CAPABILITIES",
             unmapped.Length==0,impact.GraphSha256,digest,rows.AsReadOnly(),Array.AsReadOnly(groups),Array.AsReadOnly(unmapped));
+    }
+
+    internal static MasterProjectGraphImpact.ProjectImpact? ResolveProject(
+        IReadOnlyList<MasterProjectGraphImpact.ProjectImpact> projects,string? source)
+    {
+        if(!CanonicalSource(source))return null;
+        var matches=projects.Select(x=>
+        {
+            int separator=x.Project.LastIndexOf('/');
+            return (Impact:x,Directory:separator>0?x.Project[..(separator+1)]:null);
+        }).Where(x=>x.Directory is not null&&source!.StartsWith(x.Directory,StringComparison.Ordinal))
+            .OrderByDescending(x=>x.Directory!.Length).ToArray();
+        return matches.Length>0&&(matches.Length==1||matches[0].Directory!.Length>matches[1].Directory!.Length)
+            ?matches[0].Impact:null;
     }
 
     private static bool CanonicalSource(string? source)=>
