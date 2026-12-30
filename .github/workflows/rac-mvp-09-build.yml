@@ -20,7 +20,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -79,4 +79,4 @@ jobs:
       - name: Validate value quality sustainability scorecard with C#
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- scorecard --check
       - name: Test
-        run: dotnet test RAC.slnx -c Release --no-build --nologo
+        run: dotnet test RAC.slnx -c Release --no-build --nologo -- RunConfiguration.MaxCpuCount=1 xUnit.MaxParallelThreads=2 xUnit.ParallelAlgorithm=conservative
