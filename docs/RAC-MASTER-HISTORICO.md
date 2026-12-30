@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 612; registros extraidos: 5589.
+Documentos: 613; registros extraidos: 5592.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3965,6 +3965,12 @@ Documentos: 612; registros extraidos: 5589.
 - L11: - 18.28: inventario documental de ferramentas e versoes em curriculo ficticio; sem instalar, executar ou afirmar auditoria de licencas, hardware, seguranca e beneficio real.
 - L12: - 99/99 testes existentes aprovados em Release no-build, base 10c91cb. Classes: ResearchMarketRegimeTests (4), PaperLiquidityStressAuditTests (4), RacDistributionTimelineTests (10), RacEarlyWarningAssessmentTests (8), RacSyntheticExposureReportTests (6), RacSyntheticRotationDiagnosticsTests (7), RacFxCashExposurePlanningTests (12), RacCorporateActionProjectionTests (12), RacScenarioOpportunityCostTests (4), RacSourceQualityInventoryTests (10), RacSyntheticMarketContextTests (13), RacSyntheticCompetencyToolInventoryTests (9). Suites compartilhadas entre IDs, sem duplicar o total.
 - L13: - Oito evidencias parciais, 18.19 sem prova direta. 18.09/10/24/25/26/27/29/30 intactos. Nenhuma alteracao de codigo, credencial, dados privados, acesso externo, agente, parametro operacional ou ordem; checkboxes e homologacao original preservados.
+
+## [docs/ETAPA-19-13-PROJECAO-DOCUMENTAL-GRAFO-FICTICIO-20261229.md](../docs/ETAPA-19-13-PROJECAO-DOCUMENTAL-GRAFO-FICTICIO-20261229.md)
+
+- L1: # 19.13 - Ensaio de projecao documental de grafo ficticio
+- L5: ## Evidencia
+- L12: ## Diagnostico e limites
 
 ## [docs/ETAPA-19-15-COMPARACAO-MODELOS-FICTICIOS-20261229.md](../docs/ETAPA-19-15-COMPARACAO-MODELOS-FICTICIOS-20261229.md)
 
