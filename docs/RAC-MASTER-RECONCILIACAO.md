@@ -540,3 +540,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [Painel local da conciliacao ficticia](ETAPA-11-39-PAINEL-CONCILIACAO-FICTICIA-20261230.md), 43/43 .NET, 95 frontend, 1 Edge; 8 IDs com evidencia parcial ampliada.
 
 - 30/12/2026: [Ciclo documental no relatorio executivo ficticio](ETAPA-20-21-22-CICLO-DOCUMENTAL-RELATORIO-FICTICIO-20261230.md), 131/131 .NET e 25/25 Node; cinco IDs com evidencia parcial ampliada.
+
+- 30/12/2026: [Grafo e contratos ficticios integrados](ETAPA-42-02-03-INTEGRACAO-GRAFO-CONTRATOS-FICTICIOS-20261230.md), 45/45 direcionados (6 novos), sem homologacao integral.

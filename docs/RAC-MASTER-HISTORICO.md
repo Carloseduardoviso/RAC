@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 660; registros extraidos: 5660.
+Documentos: 661; registros extraidos: 5661.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5424,6 +5424,10 @@ Documentos: 660; registros extraidos: 5660.
 ## [docs/ETAPA-42-01-43-02-MAPA-DEPENDENCIAS-CAPACIDADES-20261230.md](../docs/ETAPA-42-01-43-02-MAPA-DEPENDENCIAS-CAPACIDADES-20261230.md)
 
 - L1: # 42.01 e 43.02 - Mapa de dependencias do catalogo de capacidades
+
+## [docs/ETAPA-42-02-03-INTEGRACAO-GRAFO-CONTRATOS-FICTICIOS-20261230.md](../docs/ETAPA-42-02-03-INTEGRACAO-GRAFO-CONTRATOS-FICTICIOS-20261230.md)
+
+- L1: # Integracao documental de componentes e contratos ficticios
 
 ## [docs/ETAPA-42-02-21-27-22-28-CONTRATO-FONTES-RELATORIO-20261230.md](../docs/ETAPA-42-02-21-27-22-28-CONTRATO-FONTES-RELATORIO-20261230.md)
 
