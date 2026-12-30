@@ -32,7 +32,14 @@ try {
     if ($sidecar.PSIsContainer -or $sidecar.Length -le 0 -or $sidecar.Length -gt 256) { throw 'Invalid SHA-256 sidecar size or type' }
     $expected = (Get-Content -LiteralPath $hashFile -Raw).Trim()
     if ($expected -notmatch '\A[0-9a-fA-F]{64}\z') { throw 'Invalid SHA-256 sidecar format' }
-    $actual = (Get-FileHash -LiteralPath $latest.FullName -Algorithm SHA256).Hash
+    # Stream the same SHA-256 via the platform crypto API; independent of optional PowerShell commands.
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [System.IO.File]::OpenRead($latest.FullName)
+        try { $actual = ([System.BitConverter]::ToString($sha256.ComputeHash($stream))).Replace('-', '') }
+        finally { $stream.Dispose() }
+    }
+    finally { $sha256.Dispose() }
     if ($actual -ne $expected) { throw "SHA-256 mismatch: $($latest.Name)" }
     Import-Module (Join-Path $PSScriptRoot 'RacBackupCrypto.psm1') -Force
     $null = Test-RacBackupEncryptedFile -Path $latest.FullName -OriginalSha256 ''

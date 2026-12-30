@@ -76,6 +76,8 @@ public sealed class RacBackupMonitorTests
                     }
                     [pscustomobject]@{ LastTaskResult = $result; LastRunTime = $last }
                 }
+                Microsoft.PowerShell.Core\Import-Module Microsoft.PowerShell.Utility -ErrorAction Stop
+                function global:Get-FileHash { throw 'SYNTHETIC_GET_FILE_HASH_UNAVAILABLE' }
                 function Import-Module { param($Name, [switch]$Force) throw 'SYNTHETIC_CRYPTO_GATE' }
                 & $env:RAC_MONITOR_TEST_SCRIPT -BackupDirectory $env:RAC_MONITOR_TEST_DIRECTORY -BackupTaskName 'RAC-SYNTHETIC-ONLY'
                 exit $LASTEXITCODE

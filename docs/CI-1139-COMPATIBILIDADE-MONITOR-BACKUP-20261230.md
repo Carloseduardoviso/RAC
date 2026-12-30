@@ -1,0 +1,5 @@
+# CI 1139 - compatibilidade do monitor de backup
+
+Log integral fornecido por Carlos: 3448 aprovados, 2 falhas, 16 ignorados (3466 total). Ambas as falhas, matching e mismatch, reportaram o erro de comando Get-FileHash nao reconhecido no runner. O erro ocorre antes da comparacao e nao demonstra falha criptografica.
+
+RED local: fixture isolada com o comando indisponivel, 11/13 aprovados, mesmas duas falhas. GREEN: 13/13, incluindo os dois casos anteriores. O monitor usa SHA-256 da plataforma e le bytes por stream com descarte dos recursos. Formato esperado, comparacao, verificacao criptografica subsequente, tratamento de erros e demais assercoes permanecem. Testes de fixture nao usam backup real, agendamento real ou criptografia operacional. Suíte conjunta 57/57; resultado do novo CI remoto ainda deve ser confirmado. Sem ativacao ou implantacao.

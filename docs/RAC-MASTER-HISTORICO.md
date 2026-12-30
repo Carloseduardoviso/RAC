@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 620; registros extraidos: 5617.
+Documentos: 622; registros extraidos: 5621.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -30,6 +30,10 @@ Documentos: 620; registros extraidos: 5617.
 - L27: ## Inicie os dois serviços
 - L54: ## MVP 0.8 — Patrimônio real estimado em BRL
 - L58: ## Testes
+
+## [docs/CI-1139-COMPATIBILIDADE-MONITOR-BACKUP-20261230.md](../docs/CI-1139-COMPATIBILIDADE-MONITOR-BACKUP-20261230.md)
+
+- L1: # CI 1139 - compatibilidade do monitor de backup
 
 ## [docs/DATA-PROTECTION-MIGRATION.md](../docs/DATA-PROTECTION-MIGRATION.md)
 
@@ -4352,6 +4356,12 @@ Documentos: 620; registros extraidos: 5617.
 ## [docs/ETAPA-21-27-22-28-PORTAL-DEMO-20261230.md](../docs/ETAPA-21-27-22-28-PORTAL-DEMO-20261230.md)
 
 - L1: # 21.27 e 22.28 - download de demonstracao pelo portal RAC
+- L5: ## Evidencia
+- L9: ## Limite
+
+## [docs/ETAPA-21-27-22-28-RECONCILIACAO-SINTETICA-20261230.md](../docs/ETAPA-21-27-22-28-RECONCILIACAO-SINTETICA-20261230.md)
+
+- L1: # 21.27 e 22.28 - reconciliacao de duas fontes ficticias
 - L5: ## Evidencia
 - L9: ## Limite
 
