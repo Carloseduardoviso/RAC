@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 611; registros extraidos: 5586.
+Documentos: 612; registros extraidos: 5589.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3694,6 +3694,12 @@ Documentos: 611; registros extraidos: 5586.
 - L20: - 16.23/24: integração MCP local e avaliação A2A sem benefício comprovado; não instalar nem duplicar mensageria sem evidências de necessidade e escopo.
 - L21: - Compartilhamento com 08.16.07/10/11/19/20/22: desempenho, sincronização do escritório, auditoria, liderança e continuidade organizacional precisam usar fontes/cadastros e painéis já existentes. Não duplicar heartbeat nem cadastro da equipe; a triagem não controla credenciais, promoção, agentes ou tarefas.
 - L22: - 08.17–20: homologação, ativação controlada, estados/expiração operacionais e respectivos resultados exigem evidências distintas. As verificações sintéticas deste incremento não homologam agentes nem alteram os controles atuais.
+
+## [docs/ETAPA-16-23-24-ALTERNATIVA-DOCUMENTAL-TESTADA-20261229.md](../docs/ETAPA-16-23-24-ALTERNATIVA-DOCUMENTAL-TESTADA-20261229.md)
+
+- L1: # 16.23 e 16.24 - Avaliacao de alternativa local de documento
+- L12: ## Decisao de avaliacao
+- L15: ## Tres IDs ainda sem evidencia direta suficiente
 
 ## [docs/ETAPA-16-23-24-AVALIACAO-MCP-A2A.md](../docs/ETAPA-16-23-24-AVALIACAO-MCP-A2A.md)
 
