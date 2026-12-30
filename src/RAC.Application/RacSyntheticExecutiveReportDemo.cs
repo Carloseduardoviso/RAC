@@ -9,7 +9,11 @@ namespace RAC.Application;
 /// <summary>The fixed fictional report shown by the read-only portal demonstration.</summary>
 public static class RacSyntheticExecutiveReportDemo
 {
-    public static RacSyntheticExecutiveReportPackage.Export Build()
+    public static RacSyntheticExecutiveReportPackage.Export Build()=>
+        Preview(new(Cadence.Monthly,2,Enum.GetValues<Category>())).Package;
+
+    public static RacSyntheticExecutiveReportPreferences.PreviewResult Preview(
+        RacSyntheticExecutiveReportPreferences.Selection selection)
     {
         MetricKey[] metrics =
         [
@@ -26,9 +30,11 @@ public static class RacSyntheticExecutiveReportDemo
         ];
         Window january = new(new(2028, 1, 1), new(2028, 2, 1));
         Window february = new(new(2028, 2, 1), new(2028, 3, 1));
+        var plan=RacSyntheticExecutiveReportPreferences.Build(selection,new(2028,3,20));
         var request = new RacSyntheticExecutiveReportSeries.Request(
-            "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", Cadence.Monthly,
-            new(2028, 3, 20), 2, metrics);
+            "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
+            plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
+            metrics.Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -48,14 +54,18 @@ public static class RacSyntheticExecutiveReportDemo
         var review = new List<Source>();
         AddWindow(january,januaryRecords,januaryReview);
         AddWindow(february,februaryRecords,februaryReview);
-        return RacSyntheticExecutiveReportSourceContract.Build(request,RacSyntheticExecutiveReportSourceContract.Version,
+        var package=RacSyntheticExecutiveReportSourceContract.Build(request,RacSyntheticExecutiveReportSourceContract.Version,
             RacSyntheticExecutiveReportSourceContract.Encode(primary),RacSyntheticExecutiveReportSourceContract.Encode(review)).Package;
+        var missing=plan.Calendar.Windows.Where(w=>w!=january&&w!=february).ToArray();
+        return new(plan.Calendar,plan.Categories,Array.AsReadOnly(missing),package);
 
         void AddWindow(Window window, decimal[][] records, decimal[] totals)
         {
+            if(!plan.Calendar.Windows.Contains(window))return;
             for (var index=0;index<metrics.Length;index++)
             {
                 var key=metrics[index];
+                if(!plan.Categories.Contains(key.Category))continue;
                 var contributions=records[index];
                 var total=totals[index];
                 primary.Add(new(request.Environment,request.Portfolio,window,key,contributions.Sum(),
