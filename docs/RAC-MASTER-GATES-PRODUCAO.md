@@ -19,3 +19,17 @@ O Coordenador aceitou tratar a validacao administrativa do Grafana na implantaca
 
 ## Ordem de prontidao
 Concluir a trilha tecnica; revisar artefato/release, riscos, identidade, backup/rollback, segregacao e integracoes; validar os gates aplicaveis e obter aceite especifico. Ativar somente conforme decisao do responsavel e limites aprovados. Monitoramento e correcao continuam na etapa 44. Nenhuma conclusao tecnica significa autorizacao financeira nem garante ausencia de defeitos.
+
+## Registro de preparacao tecnica - 29/12
+
+[Ensaio isolado de cinco relatorios existentes](ETAPAS-11-12-14-20-21-RECUPERACAO-RELATORIOS-20261229.md) (41/41 testes).
+
+| ID | Preparacao comprovada | Aceite futuro ainda nao demonstrado |
+|---|---|---|
+| 11.18 | Recuperacao de relatorio de exposicao ficticia | Homologacao por classe e conta; monitoramento e retorno operacional; aceite humano e financeiro separado |
+| 12.20 | Recuperacao de relatorio de correlacao historica | Criterios tecnicos predefinidos por estrategia/conta, revisao independente, monitoramento, reversao operacional |
+| 14.25 | Recuperacao de relatorio cambial | Homologacao por modulo, mercado e conta; monitoramento e reversao operacional |
+| 20.30 | Recuperacao de relatorio de arquivo | Integracao, criterios de aceite e reversao operacional por modulo |
+| 21.30 | Recuperacao de relatorio de avisos | Aceite integrado independente, monitoramento e reversao operacional |
+
+O ensaio nao inicia operacao, nao da autorizacao de ativacao e nao substitui testes de integracao ou criterios ainda tecnicos.
