@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 613; registros extraidos: 5592.
+Documentos: 614; registros extraidos: 5599.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4293,6 +4293,16 @@ Documentos: 613; registros extraidos: 5592.
 - L1: # 22.19 - Revalidacao documental de competencias e ferramentas
 - L11: ## Evidencia
 - L14: ## Limite
+
+## [docs/ETAPA-22-21-22-REVISAO-DEFENSIVA-20261229.md](../docs/ETAPA-22-21-22-REVISAO-DEFENSIVA-20261229.md)
+
+- L1: # 22.21 e 22.22 - preparacao documental da revisao defensiva
+- L5: ## Controles e evidencias disponiveis
+- L16: ## Criterios de encerramento
+- L18: - 22.21: permanece pendente de avaliacao independente real, escopo formalmente aprovado e relatorio autentico de um profissional qualificado. Esta preparacao nao declara independencia da propria revisao.
+- L19: - 22.22: permanece pendente de evidencias proprias de avaliacao de robustez em ambiente isolado, com resultados revisados de forma independente. A suite unitária executada neste lote nao satisfaz o criterio adversarial.
+- L20: - Os dois requisitos nao dependem de ativacao de negociacao nem producao real. Separar homologacao em producao nao elimina a lacuna tecnica.
+- L21: - Preservar a classificacao atual ate evidencia especifica suficiente. 532/534 com evidencia tecnica parcial, 2 insuficientes; nenhuma homologacao integral inferida. A cobertura de evidencias nao e percentual de desenvolvimento integral.
 
 ## [docs/ETAPA-22-28-PAINEL-EXECUTIVO-DEMONSTRATIVO-20261229.md](../docs/ETAPA-22-28-PAINEL-EXECUTIVO-DEMONSTRATIVO-20261229.md)
 
