@@ -48,7 +48,8 @@ public static class RacSyntheticExecutiveReportDemo
         var review = new List<Source>();
         AddWindow(january,januaryRecords,januaryReview);
         AddWindow(february,februaryRecords,februaryReview);
-        return RacSyntheticExecutiveReportReconciliation.Build(request,primary,review).Package;
+        return RacSyntheticExecutiveReportSourceContract.Build(request,RacSyntheticExecutiveReportSourceContract.Version,
+            RacSyntheticExecutiveReportSourceContract.Encode(primary),RacSyntheticExecutiveReportSourceContract.Encode(review)).Package;
 
         void AddWindow(Window window, decimal[][] records, decimal[] totals)
         {
