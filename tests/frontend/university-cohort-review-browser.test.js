@@ -11,6 +11,7 @@ const {once} = require('node:events');
 const edge = process.env.RAC_TEST_BROWSER;
 const root = path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
 const snapshot = path.resolve(__dirname,'../../docs/fixtures/university-cohort-demo-v1.json');
+const reviewSnapshot = path.resolve(__dirname,'../../docs/fixtures/university-cohort-review-v1.json');
 const delay = ms => new Promise(resolve => setTimeout(resolve,ms));
 test('University cohort renders actual generated fictional report in isolated browser and clears the results',
   {skip:!edge,timeout:60000}, async () => {
@@ -85,19 +86,25 @@ test('University cohort renders actual generated fictional report in isolated br
       assert.equal(rows.length,report.modules.length);
       assert.deepEqual(rows.map(r=>r[0]),report.modules.map(r=>r.moduleId));
       assert.equal(rows.reduce((sum,r)=>sum+Number(r[1]),0),report.assignments);
+      const reviewNode=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#reviewSnapshot'});
+      await send('DOM.setFileInputFiles',{nodeId:reviewNode.nodeId,files:[reviewSnapshot]});
+      await waitFor("document.querySelector('#comparison')?.hidden===false",'Comparison did not render');
+      const shared=await evaluate("Array.from(document.querySelectorAll('#comparisonRows tr')).find(r=>r.children[0].textContent==='SECURITY_AND_SCOPE')?.textContent");
+      assert.ok(shared.includes('+1'));assert.ok(shared.includes('-1'));
+      assert.equal(await evaluate("document.querySelector('#deltaAssignments').textContent"),'0');
       for(const [width,height] of [[320,640],[390,844],[1366,768]]){
         await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
         const layout=await evaluate('('+(()=>{
           const region=document.querySelector('.scroll'), button=document.getElementById('clear');
           return {page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,
             regionWidth:region.clientWidth,regionScroll:region.scrollWidth,regionTab:region.tabIndex,
-            buttonHeight:button.getBoundingClientRect().height,headers:document.querySelectorAll('thead th[scope="col"]').length,
+            buttonHeight:button.getBoundingClientRect().height,headers:region.querySelectorAll('thead th[scope="col"]').length,comparisonHeaders:document.querySelectorAll('#comparison thead th[scope="col"]').length,
             caption:!!region.querySelector('caption'),main:document.querySelector('main')?.tabIndex};
         }).toString()+')()');
         assert.ok(layout.page<=layout.viewport+1,'Unexpected horizontal page scroll at '+width);
         assert.ok(layout.buttonHeight>=44);
         assert.equal(layout.regionTab,0);
-        assert.equal(layout.headers,7);
+        assert.equal(layout.headers,7);assert.equal(layout.comparisonHeaders,8);
         assert.ok(layout.caption);
         assert.equal(layout.main,-1);
         if(width<500) assert.ok(layout.regionScroll>layout.regionWidth,'Table must scroll within its region');
@@ -108,7 +115,7 @@ test('University cohort renders actual generated fictional report in isolated br
       await send('DOM.setFileInputFiles',{nodeId:node.nodeId,files:[snapshot]});
       await waitFor("document.querySelector('#results')?.hidden===false",'Second load failed');
       await evaluate("document.querySelector('#clear').click()");
-      assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#rows').children.length && !document.querySelector('#snapshot').value && !document.querySelector('#members').textContent"));
+      assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#rows').children.length && !document.querySelector('#snapshot').value && !document.querySelector('#members').textContent && document.querySelector('#comparison').hidden && !document.querySelector('#reviewSnapshot').value && !document.querySelector('#comparisonRows').children.length"));
       assert.ok(calls.some(([,url])=>url==='/university-cohort-review.js'));
       assert.ok(calls.every(([method,url])=>method==='GET'&&['/university-cohort-review.html','/university-cohort-review.js','/favicon.ico'].includes(url)));
     } finally {

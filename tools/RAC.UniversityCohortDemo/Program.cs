@@ -2,10 +2,11 @@ using System.Text.Json;
 using RAC.Application;
 using static RAC.Application.RacSyntheticUniversityCohortReview;
 
-// Fixed fictional cohort. No external input, runtime, persistence or authority.
-if (args.Length != 0)
+// Fixed fictional cohort scenarios. No external input, runtime, persistence or authority.
+var reviewScenario = args.SequenceEqual(new[]{"--scenario","review"},StringComparer.Ordinal);
+if (args.Length != 0 && !reviewScenario)
 {
-    Console.Error.WriteLine("This demonstration has no arguments. It emits a fixed fictional report to stdout.");
+    Console.Error.WriteLine("Use no arguments for the original fictional report, or --scenario review for the second fixed scenario.");
     return 2;
 }
 var asOf = new DateTimeOffset(2026,12,30,12,0,0,TimeSpan.Zero);
@@ -19,7 +20,7 @@ Member Sample(string id,string role,int? recentDays=null,bool declaredPassed=tru
     return new(id,role,observations);
 }
 var report=Evaluate(asOf,
-    [Sample("demo-a","MARKET_DISCOVERY",1),Sample("demo-b","CAPITAL_ANALYSIS",90,false),
+    [Sample("demo-a","MARKET_DISCOVERY",1),Sample("demo-b","CAPITAL_ANALYSIS",reviewScenario?1:90,reviewScenario),
      Sample("demo-c","UNDECLARED_ROLE")]);
 var payload=new { SchemaVersion=1,AsOf=asOf,Report=report };
 Console.WriteLine(JsonSerializer.Serialize(payload,new JsonSerializerOptions(JsonSerializerDefaults.Web){WriteIndented=true}));

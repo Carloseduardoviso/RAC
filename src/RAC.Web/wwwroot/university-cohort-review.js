@@ -30,13 +30,33 @@
     return {asOf:data.asOf,status:r.status,members:r.memberCount,known:r.curriculumMemberCount,
       unknown:r.unknownCurriculumMembers,assignments:r.totalRequiredModuleAssignments,modules};
   }
+  function compareSnapshots(base,review){
+    const left=new Map(base.modules.map(x=>[x.moduleId,x])),right=new Map(review.modules.map(x=>[x.moduleId,x]));
+    const modules=[...new Set([...left.keys(),...right.keys()])].sort((a,b)=>a.localeCompare(b,'en')).map(moduleId=>{
+      const a=left.get(moduleId),b=right.get(moduleId);
+      return {moduleId,presence:a&&b?'BOTH':a?'BASE_ONLY':'REVIEW_ONLY',
+        delta:a&&b?Object.fromEntries(counts.map(k=>[k,b[k]-a[k]])):null};
+    });
+    return {baseAsOf:base.asOf,reviewAsOf:review.asOf,sameAsOf:base.asOf===review.asOf,
+      delta:Object.fromEntries(['members','known','unknown','assignments'].map(k=>[k,review[k]-base[k]])),
+      modules,practiceVerified:false};
+  }
   function mount(doc){
-    const $=id=>doc.getElementById(id);let sequence=0;
+    const $=id=>doc.getElementById(id);let sequence=0,reviewSequence=0,baseModel=null,reviewModel=null;
+    const signed=value=>value>0?'+'+value:String(value);
     function reset(){
       $('results').hidden=true;$('rows').replaceChildren();
       for(const id of ['asOf','statusValue','members','known','unknown','assignments'])$(id).textContent='';
     }
-    function clear(){sequence++;$('snapshot').value='';reset();$('status').textContent='Nenhum relatorio selecionado.';}
+    function resetComparison(){
+      $('comparison').hidden=true;$('comparisonRows').replaceChildren();
+      for(const id of ['compareDates','deltaMembers','deltaKnown','deltaUnknown','deltaAssignments'])$(id).textContent='';
+    }
+    function clear(){
+      sequence++;reviewSequence++;baseModel=null;reviewModel=null;$('snapshot').value='';$('reviewSnapshot').value='';
+      reset();resetComparison();$('status').textContent='Nenhum relatorio selecionado.';
+      $('comparisonStatus').textContent='Selecione dois relatorios ficticios para comparar.';
+    }
     function render(r){
       reset();
       for(const key of ['members','known','unknown','assignments','asOf'])$(key).textContent=String(r[key]);
@@ -51,16 +71,41 @@
       }
       $('results').hidden=false;$('status').textContent='Relatorio ficticio lido. Nenhuma pratica ou certificacao foi verificada.';
     }
+    function compare(){
+      resetComparison();
+      if(!baseModel||!reviewModel){
+        $('comparisonStatus').textContent='Selecione dois relatorios ficticios para comparar.';return;
+      }
+      const r=compareSnapshots(baseModel,reviewModel);
+      $('compareDates').textContent=r.baseAsOf+' / '+r.reviewAsOf;
+      for(const [key,id] of [['members','deltaMembers'],['known','deltaKnown'],['unknown','deltaUnknown'],['assignments','deltaAssignments']])
+        $(id).textContent=signed(r.delta[key]);
+      for(const row of r.modules){
+        const tr=doc.createElement('tr'),th=doc.createElement('th');th.scope='row';th.textContent=row.moduleId;tr.appendChild(th);
+        const state=doc.createElement('td');state.textContent=({BOTH:'Ambos',BASE_ONLY:'Somente base',REVIEW_ONLY:'Somente revisao'})[row.presence];tr.appendChild(state);
+        for(const k of counts){const td=doc.createElement('td');td.textContent=row.delta?signed(row.delta[k]):'Indisponivel';tr.appendChild(td);}
+        $('comparisonRows').appendChild(tr);
+      }
+      $('comparison').hidden=false;
+      $('comparisonStatus').textContent='Diferencas descritivas (revisao menos base), sem inferir aprendizado, causalidade ou certificacao.';
+    }
     $('snapshot').addEventListener('change',async event=>{
-      const current=++sequence,file=event.target.files?.[0];reset();
+      const current=++sequence,file=event.target.files?.[0];baseModel=null;reset();compare();
       if(!file){$('status').textContent='Nenhum relatorio selecionado.';return;}
       $('status').textContent='Lendo relatorio local...';
-      try{if(file.size>maxBytes)throw Error('Too large');const model=parseSnapshot(await file.text());if(current===sequence)render(model);}
-      catch{if(current===sequence){reset();$('status').textContent='Relatorio invalido ou incompativel.';}}
+      try{if(file.size>maxBytes)throw Error('Too large');const model=parseSnapshot(await file.text());if(current===sequence){baseModel=model;render(model);compare();}}
+      catch{if(current===sequence){baseModel=null;reset();compare();$('status').textContent='Relatorio invalido ou incompativel.';}}
+    });
+    $('reviewSnapshot').addEventListener('change',async event=>{
+      const current=++reviewSequence,file=event.target.files?.[0];reviewModel=null;compare();
+      if(!file)return;
+      $('comparisonStatus').textContent='Lendo relatorio de revisao local...';
+      try{if(file.size>maxBytes)throw Error('Too large');const model=parseSnapshot(await file.text());if(current===reviewSequence){reviewModel=model;compare();}}
+      catch{if(current===reviewSequence){reviewModel=null;resetComparison();$('comparisonStatus').textContent='Relatorio de revisao invalido ou incompativel.';}}
     });
     $('clear').addEventListener('click',clear);clear();
     return {clear};
   }
-  if(typeof module!=='undefined'&&module.exports)module.exports={parseSnapshot,mount};
+  if(typeof module!=='undefined'&&module.exports)module.exports={parseSnapshot,compareSnapshots,mount};
   if(typeof document!=='undefined')mount(document);
 })();

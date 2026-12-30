@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 655; registros extraidos: 5655.
+Documentos: 656; registros extraidos: 5656.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1642,6 +1642,10 @@ Documentos: 655; registros extraidos: 5655.
 ## [docs/ETAPA-08-16-23-MATRIZ-CRITERIOS-20261228.md](../docs/ETAPA-08-16-23-MATRIZ-CRITERIOS-20261228.md)
 
 - L1: # 08.16.23 - Reconciliacao dos criterios do ciclo organizacional
+
+## [docs/ETAPA-08-16-COMPARACAO-COORTES-FICTICIAS-20261230.md](../docs/ETAPA-08-16-COMPARACAO-COORTES-FICTICIAS-20261230.md)
+
+- L1: # Comparação local de dois cenários formativos fictícios
 
 ## [docs/ETAPA-08-16-COORTE-EXPORTACAO-WEB-FICTICIA-20261230.md](../docs/ETAPA-08-16-COORTE-EXPORTACAO-WEB-FICTICIA-20261230.md)
 

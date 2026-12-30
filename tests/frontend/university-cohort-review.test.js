@@ -62,3 +62,49 @@ test('DOM renders aggregates and clears on invalid selection',async()=>{
   await nodes.get('snapshot').change({target:{files:[{size:1,text:async()=>'{'}]}});
   assert.equal(nodes.get('results').hidden,true);assert.equal(nodes.get('rows').children.length,0);
 });
+test('compares two compatible aggregate snapshots and keeps changes descriptive',()=>{
+  const first=sample(),second=sample();
+  second.report.modules[1].recentUnverified=2;second.report.modules[1].reviewRecommended=0;
+  const result=ui.compareSnapshots(parse(first),parse(second));
+  const shared=result.modules.find(x=>x.moduleId==='SECURITY_AND_SCOPE');
+  assert.equal(shared.delta.recentUnverified,1);assert.equal(shared.delta.reviewRecommended,-1);
+  assert.equal(result.delta.members,0);assert.equal(result.delta.assignments,0);
+  assert.equal(result.sameAsOf,true);assert.equal(result.practiceVerified,false);
+});
+test('a missing module is absent, not zero; comparison reports union',()=>{
+  const first=sample(),second=sample();
+  second.report.modules=second.report.modules.slice(1);second.report.totalRequiredModuleAssignments=2;
+  const r=ui.compareSnapshots(parse(first),parse(second));
+  const absent=r.modules.find(x=>x.moduleId==='ADVISORY_ONLY_CAPACITY');
+  assert.equal(absent.presence,'BASE_ONLY');assert.equal(absent.delta,null);
+  const reverse=ui.compareSnapshots(parse(second),parse(first));
+  assert.equal(reverse.modules[0].presence,'REVIEW_ONLY');assert.equal(reverse.modules[0].delta,null);
+  assert.equal(r.delta.assignments,-1);
+});
+test('compares the actual generated fixed scenarios and rejects insufficient evidence of certification',()=>{
+  const a=ui.parseSnapshot(read('docs/fixtures/university-cohort-demo-v1.json'));
+  const b=ui.parseSnapshot(read('docs/fixtures/university-cohort-review-v1.json'));
+  const r=ui.compareSnapshots(a,b),shared=r.modules.find(x=>x.moduleId==='SECURITY_AND_SCOPE');
+  assert.equal(r.delta.members,0);assert.equal(r.delta.assignments,0);
+  assert.equal(shared.delta.recentUnverified,1);assert.equal(shared.delta.reviewRecommended,-1);
+  assert.equal(r.practiceVerified,false);
+});
+test('comparison file picker and table are local and accessible',()=>{
+  const p=read('src/RAC.Web/wwwroot/university-cohort-review.html');
+  assert.match(p,/<label for="reviewSnapshot">/);assert.match(p,/<input id="reviewSnapshot" type="file"/);
+  assert.match(p,/<tbody id="comparisonRows"/);assert.match(p,/<p id="comparisonStatus" role="status"/);
+});
+test('comparison clears when either selected snapshot changes or is invalid',async()=>{
+  const nodes=new Map(),el=tag=>({tag,textContent:'',hidden:false,value:'',children:[],addEventListener(t,h){this[t]=h;},
+    replaceChildren(){this.children=[];},appendChild(c){this.children.push(c);}});
+  const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,el(id));return nodes.get(id);},createElement:el};
+  ui.mount(doc);
+  const file=(x)=>({target:{files:[{size:1000,text:async()=>JSON.stringify(x)}]}});
+  await nodes.get('reviewSnapshot').change(file(sample()));assert.equal(nodes.get('comparison').hidden,true);
+  await nodes.get('snapshot').change(file(sample()));assert.equal(nodes.get('comparison').hidden,false);
+  assert.equal(nodes.get('comparisonRows').children.length,2);
+  await nodes.get('reviewSnapshot').change(file({}));assert.equal(nodes.get('comparison').hidden,true);
+  assert.equal(nodes.get('comparisonRows').children.length,0);assert.equal(nodes.get('results').hidden,false);
+  await nodes.get('reviewSnapshot').change(file(sample()));assert.equal(nodes.get('comparison').hidden,false);
+  await nodes.get('snapshot').change(file({}));assert.equal(nodes.get('comparison').hidden,true);
+});

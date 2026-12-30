@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-30T12:00:00+00:00",
+  "report": {
+    "status": "CURRICULUM_SCOPE_INCOMPLETE",
+    "memberCount": 3,
+    "curriculumMemberCount": 2,
+    "unknownCurriculumMembers": 1,
+    "totalRequiredModuleAssignments": 12,
+    "modules": [
+      {
+        "moduleId": "ADVISORY_ONLY_CAPACITY",
+        "requiredMembers": 1,
+        "catalogCoveredMembers": 1,
+        "noDeclarations": 1,
+        "recentUnverified": 0,
+        "staleDeclarations": 0,
+        "reviewRecommended": 0
+      },
+      {
+        "moduleId": "COLLECTIVE_MEMORY_PROVENANCE",
+        "requiredMembers": 2,
+        "catalogCoveredMembers": 2,
+        "noDeclarations": 2,
+        "recentUnverified": 0,
+        "staleDeclarations": 0,
+        "reviewRecommended": 0
+      },
+      {
+        "moduleId": "COVERAGE_AND_STALENESS",
+        "requiredMembers": 1,
+        "catalogCoveredMembers": 1,
+        "noDeclarations": 1,
+        "recentUnverified": 0,
+        "staleDeclarations": 0,
+        "reviewRecommended": 0
+      },
+      {
+        "moduleId": "LEDGER_RECONCILIATION",
+        "requiredMembers": 1,
+        "catalogCoveredMembers": 1,
+        "noDeclarations": 1,
+        "recentUnverified": 0,
+        "staleDeclarations": 0,
+        "reviewRecommended": 0
+      },
+      {
+        "moduleId": "PUBLIC_DATA_INTEGRITY",
+        "requiredMembers": 1,
+        "catalogCoveredMembers": 1,
+        "noDeclarations": 1,
+        "recentUnverified": 0,
+        "staleDeclarations": 0,
+        "reviewRecommended": 0
+      },
+      {
+        "moduleId": "RECOVERY_AND_IDEMPOTENCY",
+        "requiredMembers": 2,
+        "catalogCoveredMembers": 2,
+        "noDeclarations": 2,
+        "recentUnverified": 0,
+        "staleDeclarations": 0,
+        "reviewRecommended": 0
+      },
+      {
+        "moduleId": "RISK_AND_EMERGENCY_STOP",
+        "requiredMembers": 2,
+        "catalogCoveredMembers": 2,
+        "noDeclarations": 2,
+        "recentUnverified": 0,
+        "staleDeclarations": 0,
+        "reviewRecommended": 0
+      },
+      {
+        "moduleId": "SECURITY_AND_SCOPE",
+        "requiredMembers": 2,
+        "catalogCoveredMembers": 2,
+        "noDeclarations": 0,
+        "recentUnverified": 2,
+        "staleDeclarations": 0,
+        "reviewRecommended": 0
+      }
+    ],
+    "scope": "SYNTHETIC_ONLY",
+    "practiceVerified": false,
+    "independentReviewVerified": false,
+    "certificationAuthorized": false,
+    "careerAuthorized": false,
+    "activationAuthorized": false,
+    "tradingAuthorized": false
+  }
+}
