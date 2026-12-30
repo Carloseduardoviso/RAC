@@ -76,7 +76,7 @@ public sealed class RacSyntheticLearningReportSourceTests
         using var zip=new ZipArchive(new MemoryStream(preview.Package.Zip),ZipArchiveMode.Read);
         using var reader=new StreamReader(zip.GetEntry("executive-series-demo.csv")!.Open());
         var rows=reader.ReadToEnd().Split('\n',StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(x=>x.Split(',')).ToArray();
-        Assert.Equal(22,rows.Length);
+        Assert.Equal(38,rows.Length);
         Assert.Contains(rows,r=>r[2]=="2028-01-01"&&r[5]=="demo-document-conflicting-groups"&&r[7]=="1");
         Assert.Contains(rows,r=>r[2]=="2028-02-01"&&r[5]=="demo-skill-declaration-missing"&&r[7]=="1");
         Assert.Contains(rows,r=>r[2]=="2028-02-01"&&r[5]=="demo-learning-hours"&&r[7]=="4.5");

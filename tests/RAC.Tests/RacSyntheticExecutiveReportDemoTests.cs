@@ -46,7 +46,7 @@ public sealed class RacSyntheticExecutiveReportDemoTests
     {
         var fields = ReadDemoCsv();
         var categories = Enum.GetNames<RacSyntheticExecutiveReport.Category>().OrderBy(x=>x).ToArray();
-        Assert.Equal(104, fields.Length);
+        Assert.Equal(120, fields.Length);
         Assert.Equal(2, fields.Select(x=>x[2]).Distinct().Count());
         foreach (var month in fields.GroupBy(x=>x[2]))
         {
@@ -55,7 +55,7 @@ public sealed class RacSyntheticExecutiveReportDemoTests
             Assert.Equal(6,month.Count(row=>row[4]=="Operations"));
             Assert.Equal(9,month.Count(row=>row[4]=="Risks"));
             Assert.Equal(6,month.Count(row=>row[4]=="Costs"));
-            Assert.Equal(11,month.Count(row=>row[4]=="Learning"));
+            Assert.Equal(19,month.Count(row=>row[4]=="Learning"));
             Assert.Equal(11,month.Count(row=>row[4]=="Goals"));
             Assert.All(month, row => Assert.Equal(64,row[8].Length));
         }

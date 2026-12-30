@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 661; registros extraidos: 5661.
+Documentos: 662; registros extraidos: 5662.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1487,6 +1487,10 @@ Documentos: 661; registros extraidos: 5661.
 - L15: - RED sessão34393: guard CPU5/8/17%, RAM9469692/9444416/9410832 KiB, ACTION0, idle6 estáveis; restore oito projetos somente cache 131–301ms, Release até testes. CS0246 exclusivamente store ausente, RED_EXIT=1. Nenhuma fixture SQL iniciada, CLEANUP_COUNT=0.
 - L16: - GREEN sessão45722: guard CPU5/7/13%, RAM9167876/9147408/9139416 KiB, ACTION0, idle6 estáveis; Release no-restore -m:1 /nr:false UseSharedCompilation=false e xUnit serial. **53/53 testes aprovados (6 novos +47 regressões)**, 0 falhas/ignorados, 35s, GREEN_EXIT=0; cinco avisos preexistentes sem erros. Regressões TransferPreviewHttp (5), TransferPolicy, Hierarchy e HierarchyValidation, SuccessionBoundary e DrainPolicy. Metadados LocalDB confirmaram CLEANUP_COUNT=0 nos prefixos RAC_ORG_TRANSFER_REHEARSAL_ e RAC_ORG_TRANSFER_HTTP_TEST_. Nenhuma migration ou SQL operacional.
 - L17: - Seis casos incluem alteração efetiva/replay sem evento duplicado/reversão e leitura HTTP atualizada, conflito do mesmo operation GUID, trigger append-only SQL51000, consentimento falso/distinto/expirado/longo/digest incorreto e sessão revogada, rowversion/digest stale, dois concorrentes com um único commit, rollback proposital após SaveChanges, alvo não fixture barrado pré-conexão e membro ACTIVE/não fictício negado. Asserções pós-ação/reversão/falha preservaram 21 eventos INITIAL_REGISTRY, role/state/asset, zero credenciais/tarefas/reservas/Ordens/TestnetOrders, conta PAPER pausada e posição PAPER alheia (1 unidade fictícia). Fixture descartável limpa em finally.
+
+## [docs/ETAPA-08-16-21-22-COORTE-RELATORIO-FICTICIO-20261230.md](../docs/ETAPA-08-16-21-22-COORTE-RELATORIO-FICTICIO-20261230.md)
+
+- L1: # Cobertura declarada de coorte ficticia no relatorio executivo
 
 ## [docs/ETAPA-08-16-21-DEMANDA-SUSTENTADA-ESCOPO.md](../docs/ETAPA-08-16-21-DEMANDA-SUSTENTADA-ESCOPO.md)
 

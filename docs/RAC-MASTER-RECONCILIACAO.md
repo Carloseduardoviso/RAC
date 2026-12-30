@@ -542,3 +542,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [Ciclo documental no relatorio executivo ficticio](ETAPA-20-21-22-CICLO-DOCUMENTAL-RELATORIO-FICTICIO-20261230.md), 131/131 .NET e 25/25 Node; cinco IDs com evidencia parcial ampliada.
 
 - 30/12/2026: [Grafo e contratos ficticios integrados](ETAPA-42-02-03-INTEGRACAO-GRAFO-CONTRATOS-FICTICIOS-20261230.md), 45/45 direcionados (6 novos), sem homologacao integral.
+
+- 30/12/2026: [Coorte ficticia no relatorio executivo](ETAPA-08-16-21-22-COORTE-RELATORIO-FICTICIO-20261230.md), 140/140 .NET e 37/37 Node; quatro IDs de expansao com evidencia parcial ampliada.

@@ -34,7 +34,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Concat(RacSyntheticUniversityCohortReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -124,6 +124,28 @@ public static class RacSyntheticExecutiveReportDemo
             }
             if(plan.Categories.Contains(Category.Learning))
             {
+                // Fictional coverage snapshots; these are neither verified practice nor certifications.
+                var cutoff=new DateTimeOffset(window.EndExclusive.ToDateTime(TimeOnly.MinValue,DateTimeKind.Utc));
+                RacSyntheticUniversityCohortReview.Member MemberOf(string id,string role,int? days=null,bool declaredPassed=true)
+                {
+                    var policy=RacOrganizationTrainingPolicy.Create(id,role);
+                    RacOrganizationTrainingPolicy.Observation[] observations=days.HasValue&&policy.RequiredModules.Count>0
+                        ?[new(policy.RequiredModules[0],new string('A',64),declaredPassed,cutoff.AddDays(-days.Value),policy.PlanId)]
+                        :[];
+                    return new(id,role,observations);
+                }
+                RacSyntheticUniversityCohortReview.Member[] cohort=
+                    [MemberOf("demo-cohort-a","MARKET_DISCOVERY",1),
+                     MemberOf("demo-cohort-b","CAPITAL_ANALYSIS",window==january?91:1,window==january),
+                     MemberOf("demo-cohort-c","UNDECLARED_ROLE")];
+                primary.AddRange(RacSyntheticUniversityCohortReportSource.Build(request.Environment,request.Portfolio,window,cohort));
+                decimal[] declaredCohort=window==january?[3m,2m,1m,12m,10m,1m,1m,0m]:[3m,2m,1m,12m,10m,1m,0m,1m];
+                for(var item=0;item<declaredCohort.Length;item++)
+                {
+                    var metric=RacSyntheticUniversityCohortReportSource.Metrics[item];var value=declaredCohort[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-cohort-review",Window=window,Metric=metric,Total=value })));
+                }
                 var date=window.StartInclusive.AddDays(4);
                 RacSyntheticWorkRecordReview.Record[] work=window==january
                     ?[new("demo-w1","demo-project","demo-person-a","demo-skill","demo-skill","demo-tool",1,date),
