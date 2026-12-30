@@ -782,3 +782,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - Repositorio SQL descartavel documental ficticio: [docs/ETAPA-20-15-25-05-REPOSITORIO-SQL-FICTICIO-20261230.md](docs/ETAPA-20-15-25-05-REPOSITORIO-SQL-FICTICIO-20261230.md), 110/110 testes .NET direcionados (5 novos, incluindo 4 ensaios LocalDB descartaveis; zero ignorados), 5 avisos preexistentes; zero bancos de fixture restantes. Sem migrations operacionais.
 
 - Transferencia e restauracao documental ficticia arquivo-SQL: [docs/ETAPA-20-15-25-05-TRANSFERENCIA-ARQUIVO-SQL-FICTICIO-20261230.md](docs/ETAPA-20-15-25-05-TRANSFERENCIA-ARQUIVO-SQL-FICTICIO-20261230.md), 115/115 testes .NET direcionados (5 novos ensaios LocalDB; zero ignorados), 5 avisos preexistentes; zero bancos de fixture restantes. Sem banco operacional.
+
+- 30/12/2026: [20.14 e 20.16 - categorias e revisao documental ficticia](ETAPA-20-14-20-16-CICLO-DOCUMENTAL-FICTICIO-20261230.md), 44/44 testes direcionados; integracao operacional pendente.
