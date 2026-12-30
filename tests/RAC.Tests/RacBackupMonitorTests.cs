@@ -90,7 +90,7 @@ public sealed class RacBackupMonitorTests
             var output = await stdout + await stderr;
             Assert.NotEqual(0, process.ExitCode);
             var log = await File.ReadAllTextAsync(Path.Combine(directory, "backup-monitor.log"));
-            Assert.Contains(expected, log);
+            Assert.True(log.Contains(expected, StringComparison.Ordinal), $"Scenario: {scenario}; expected: {expected}; actual synthetic monitor log: {log}; child output: {output}");
             Assert.Contains("ERROR", log);
             Assert.DoesNotContain("MONITOR=SUCCESS", output);
             Assert.DoesNotContain("SUCCESS", log);

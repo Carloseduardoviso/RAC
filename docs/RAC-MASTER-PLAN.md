@@ -724,3 +724,7 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [21.27 XLSX de serie ficticia](ETAPA-21-27-XLSX-SERIE-SINTETICA-20261229.md): 27/27 testes (5 novos), arquivo com 2 planilhas e 4 linhas validado ZIP/XML. PDF, abertura em aplicativo, download no portal e integracao operacional pendentes; 532/534 evidencias parciais.
 
 29/12/2026 - [21.27 PDF de serie ficticia](ETAPA-21-27-PDF-SERIE-SINTETICA-20261229.md): 32/32 testes (5 novos), PDF efetivamente gerado. CSV, XLSX e PDF tecnicos com fixtures; portal autenticado e integracao operacional ainda pendentes; 532/534 evidencias parciais.
+
+30/12/2026 - [21.27 e 22.28 pacote integrado offline](ETAPA-21-27-22-28-PACOTE-SERIE-SINTETICA-20261230.md): 50/50 testes aprovados (5 novos, 45 existentes); ZIP HTML/CSV/XLSX/PDF com manifesto por arquivo e digest da serie. CI remoto com falha na suite final; portal autenticado e integracao operacional pendentes. 532/534 evidencias parciais.
+
+30/12/2026 - CI 1136 confirmado pelo log enviado: 3433 aprovados, 2 falhas, 16 ignorados (3451 total); ambas falhas associadas aos casos finais de validacao do monitor de backup, mensagem interna truncada pelo xUnit. O teste usa exclusivamente fixtures sinteticas, com tarefas e criptografia substituidas. Mantido o comparador SHA-256, fluxo do monitor e todas as assercoes; adicionada mensagem integral da fixture e saida do processo quando a mesma condicao de igualdade falha. A causa remota nao esta confirmada. CI 1138 tambem falhou na suite Test, demais passos aprovados.
