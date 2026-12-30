@@ -12,7 +12,7 @@ section{background:#1c293a}label{display:block}.controls{display:grid;grid-templ
 select,input[type=number],button{font:inherit;color:inherit;min-height:44px;border:1px solid #5a7693;border-radius:8px;background:#122337;padding:8px;width:100%}
 button{width:auto;background:#2a517c}.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px}
 .categories label{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px}.categories input{width:20px;height:20px}
-#import-draft{max-width:100%;min-height:44px}.warning{color:#ffd085}[hidden]{display:none!important}#download{padding:8px 14px;background:#2a517c;border-radius:8px;color:white}
+#import-draft,#verify-package{max-width:100%;min-height:44px}#package-sha256{overflow-wrap:anywhere;word-break:break-word}.warning{color:#ffd085}[hidden]{display:none!important}#download{padding:8px 14px;background:#2a517c;border-radius:8px;color:white}
 .metric-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}.metric-list li{min-width:0;padding:14px;border:1px solid #3b5069;border-radius:8px;background:#122337;display:grid;gap:5px}.metric-list small{color:#a9d7ff}.metric-list span{font-size:1.3rem;font-weight:700}.metric-list code{overflow-wrap:anywhere;word-break:break-word}.metric-list summary{min-height:44px;cursor:pointer}.metric-list summary:focus-visible{outline:3px solid #ffd18b}
 </style><script src="/executive-report-preferences.js" defer></script></head>
 <body><a class="skip" href="#main-content">Ir para o conte&#250;do principal</a>
@@ -40,5 +40,6 @@ button{width:auto;background:#2a517c}.categories{display:grid;grid-template-colu
 </section>
 <section aria-labelledby="result-title"><h2 id="result-title">Janelas solicitadas</h2><ul id="windows"></ul>
 <a id="download" hidden download="rac-executive-preview.zip">Baixar pacote fict&#237;cio ZIP</a></section>
+<section id="package-verification" hidden aria-labelledby="package-verification-title"><h2 id="package-verification-title">Conferir arquivo ZIP</h2><p>O pacote foi conferido na gera&#231;&#227;o. SHA-256 do ZIP: <code id="package-sha256"></code></p><label for="verify-package">Selecione o arquivo baixado (at&#233; 32 MB)</label><input id="verify-package" type="file" accept=".zip,application/zip"><p id="package-verification-status" role="status" aria-atomic="true"></p><p>Compara os bytes localmente com a pr&#233;via; n&#227;o envia o arquivo nem valida autenticidade independente.</p></section>
 <section id="metric-results" hidden aria-labelledby="metric-title"><h2 id="metric-title">Indicadores fict&#237;cios reconciliados</h2><p>Mesmos valores do CSV; fim de cada per&#237;odo exclusivo. S&#227;o declara&#231;&#245;es fict&#237;cias, n&#227;o dados reais ou valida&#231;&#227;o independente.</p><ul id="metrics" class="metric-list"></ul></section>
 </main></body></html>

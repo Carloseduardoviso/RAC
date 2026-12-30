@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http');
 const {spawn}=require('node:child_process'),{once}=require('node:events');
+const {createHash}=require('node:crypto');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const route='/api/admin/executive-report-preview';
 const selected='?cadence=Monthly&periods=1&categories=Costs';
@@ -19,7 +20,7 @@ test('isolated browser selects report preferences and proxy preserves the select
   const ready=req.url===route+selected+'&format=preview';
   if(!ready&&req.url!==route+unavailable+'&format=preview'){res.writeHead(404);return res.end()}
   const w=ready?{startInclusive:'2028-02-01',endExclusive:'2028-03-01'}:{startInclusive:'2028-03-13',endExclusive:'2028-03-20'};
-  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({packageAvailable:ready,windows:[w],missingPeriods:ready?[]:[w],metrics:ready?[{period:w,category:"Costs",name:"demo-estimated-energy-cost",unit:"BRL",value:"1.81",evidenceSha256:"A".repeat(64)}]:[]}))
+  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({packageAvailable:ready,packageVerifiedAtBuild:ready,packageSha256:ready?createHash("sha256").update(fixtureZip).digest("hex").toUpperCase():null,windows:[w],missingPeriods:ready?[]:[w],metrics:ready?[{period:w,category:"Costs",name:"demo-estimated-energy-cost",unit:"BRL",value:"1.81",evidenceSha256:"A".repeat(64)}]:[]}))
  });
  const deny=http.createServer((req,res)=>{res.writeHead(403);res.end()});deny.on('connect',(_req,socket)=>socket.destroy());
  let web,browser,ws;
@@ -63,6 +64,16 @@ test('isolated browser selects report preferences and proxy preserves the select
   const zip=await fetch(base+route+selected+'&format=zip');
   assert.equal(zip.status,200);assert.equal(zip.headers.get('cache-control'),'no-store');
   assert.deepEqual(Buffer.from(await zip.arrayBuffer()),fixtureZip);
+  assert.equal(await evaluate("document.querySelector('#package-verification').hidden"),false);
+  const localZip=path.join(profile,'verified.zip');fs.writeFileSync(localZip,fixtureZip);
+  const differentZip=path.join(profile,'different.zip');fs.writeFileSync(differentZip,fixtureZip.subarray(0,5));
+  await send('DOM.enable');
+  const verificationDoc=await send('DOM.getDocument');
+  const verificationInput=await send('DOM.querySelector',{nodeId:verificationDoc.root.nodeId,selector:'#verify-package'});
+  await send('DOM.setFileInputFiles',{nodeId:verificationInput.nodeId,files:[localZip]});
+  await wait("document.querySelector('#package-verification-status').textContent.includes('corresponde')");
+  await send('DOM.setFileInputFiles',{nodeId:verificationInput.nodeId,files:[differentZip]});
+  await wait("document.querySelector('#package-verification-status').textContent.includes('diferente')");
   await evaluate("document.querySelector('#cadence').value='Weekly';document.querySelector('#cadence').dispatchEvent(new Event('input',{bubbles:true}));true");
   assert.equal(await evaluate("document.querySelector('#download').hidden"),true);
   await evaluate("document.querySelector('#preferences').requestSubmit();true");
@@ -70,6 +81,7 @@ test('isolated browser selects report preferences and proxy preserves the select
   assert.equal(await evaluate("document.querySelector('#download').hidden"),true);
   assert.match(await evaluate("document.querySelector('#windows').textContent"),/sem fonte ficticia/);
   assert.equal(await evaluate("document.querySelector('#metric-results').hidden"),true);
+  assert.equal(await evaluate("document.querySelector('#package-verification').hidden"),true);
   assert.equal(await evaluate("document.querySelectorAll('#metrics li').length"),0);
   const downloads=path.join(profile,'downloads');fs.mkdirSync(downloads);
   await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});

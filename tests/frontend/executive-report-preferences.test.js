@@ -16,7 +16,7 @@ test('empty category selection and unsupported period counts do not produce a re
 });
 test('preview reports unavailable periods without presenting a download',()=>{
  const model=ui.previewModel({packageAvailable:false,windows:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}],
-  missingPeriods:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}],metrics:[]},['Costs']);
+  packageSha256:null,packageVerifiedAtBuild:false,missingPeriods:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}],metrics:[]},['Costs']);
  assert.equal(model.available,false);assert.equal(model.windows.length,1);assert.equal(model.missing.length,1);
 });
 test('portal links to a separate preferences screen with accessible inputs',()=>{
@@ -71,13 +71,13 @@ test('local draft operations are explicit and separate from preview submission',
 
 const reportWindow={startInclusive:'2028-02-01',endExclusive:'2028-03-01'};
 const reportMetric={period:reportWindow,category:'Costs',name:'demo-estimated-energy-cost',unit:'BRL',value:'1.81',evidenceSha256:'A'.repeat(64)};
-const readyModel=()=>({packageAvailable:true,windows:[reportWindow],missingPeriods:[],metrics:[reportMetric]});
+const readyModel=()=>({packageAvailable:true,packageSha256:"A".repeat(64),packageVerifiedAtBuild:true,windows:[reportWindow],missingPeriods:[],metrics:[reportMetric]});
 test('complete preview exposes exact selected metric with evidence',()=>{
  assert.deepEqual(ui.previewModel(readyModel(),['Costs']).metrics,[reportMetric]);
 });
 test('incomplete preview never accepts partial metrics',()=>{
  assert.throws(()=>ui.previewModel({...readyModel(),packageAvailable:false},['Costs']));
- assert.deepEqual(ui.previewModel({...readyModel(),packageAvailable:false,metrics:[]},['Costs']).metrics,[]);
+ assert.deepEqual(ui.previewModel({...readyModel(),packageAvailable:false,packageSha256:null,packageVerifiedAtBuild:false,metrics:[]},['Costs']).metrics,[]);
 });
 test('metrics must belong to requested categories and windows without duplicates',()=>{
  for(const metrics of [[{...reportMetric,category:'Taxes'}],[{...reportMetric,period:{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}}],[reportMetric,reportMetric],[]]){
@@ -93,4 +93,23 @@ test('metric text preserves exact decimal and known unit and evidence format',()
 test('preview has a named read-only metrics section and the endpoint emits the metrics',()=>{
  assert.match(read('RAC.Web/wwwroot/executive-report-preferences.html'),/<section id="metric-results" hidden aria-labelledby="metric-title">/);
  assert.match(read('RAC.Api/Services/RacExecutiveReportPreviewEndpoint.cs'),/metrics=result.Metrics/);
+});
+
+test('complete preview includes exact package digest and historical verification',()=>{
+ const data=ui.previewModel(readyModel(),['Costs']);
+ assert.equal(data.packageSha256,'A'.repeat(64));
+ assert.throws(()=>ui.previewModel({...readyModel(),packageVerifiedAtBuild:false},['Costs']));
+ assert.throws(()=>ui.previewModel({...readyModel(),packageSha256:'invalid'},['Costs']));
+});
+test('local file bytes match only the selected preview digest',async()=>{
+ const {webcrypto,createHash}=require('node:crypto');
+ const bytes=new Uint8Array([80,75,3,4,0,42]);
+ const expected=createHash('sha256').update(bytes).digest('hex').toUpperCase();
+ assert.equal(await ui.matchPackage(bytes,expected,webcrypto.subtle),true);
+ assert.equal(await ui.matchPackage(new Uint8Array([80,75,3,4,0]),expected,webcrypto.subtle),false);
+});
+test('local verification is a dedicated file control, never an upload form',()=>{
+ const page=read('RAC.Web/wwwroot/executive-report-preferences.html');
+ assert.match(page,/<input id="verify-package" type="file"/);
+ assert.match(page,/<p id="package-verification-status" role="status"/);
 });

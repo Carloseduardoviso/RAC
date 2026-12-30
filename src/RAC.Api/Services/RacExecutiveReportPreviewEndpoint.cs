@@ -34,6 +34,8 @@ public static class RacExecutiveReportPreviewEndpoint
             missingPeriods=result.MissingPeriods,
             metrics=result.Metrics,
             packageAvailable=result.Package.Zip is not null,
+            packageSha256=result.Package.PackageSha256,
+            packageVerifiedAtBuild=result.Package.VerifiedAtBuild,
             status=result.Package.Status,
             preferencesPersisted=false,scheduleCreated=false,notificationsAuthorized=false,
             reportDelivered=false,tradingAuthorized=false

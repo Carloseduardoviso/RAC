@@ -770,3 +770,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - Metas e planejamento departamental ficticios no relatorio: [docs/ETAPA-21-26-27-22-28-30-04-METAS-DEPARTAMENTAIS-20261230.md](docs/ETAPA-21-26-27-22-28-30-04-METAS-DEPARTAMENTAIS-20261230.md), 106/106 testes .NET direcionados (5 novos; zero ignorados), 5 avisos preexistentes. Sem decisao organizacional ou orcamentaria.
 
 - Previa visual de indicadores reconciliados ficticios: [docs/ETAPA-21-26-27-22-28-39-01-05-PREVIA-INDICADORES-20261230.md](docs/ETAPA-21-26-27-22-28-39-01-05-PREVIA-INDICADORES-20261230.md), 125/125 direcionados (106 .NET, 19 Node, 10 novos); suite frontend 62 aprovados, 2 ignorados, zero falhas; 5 avisos .NET preexistentes. Sem dados operacionais.
+
+- Conferencia local de pacote ficticio: [docs/ETAPA-21-26-27-22-28-39-01-05-CONFERENCIA-PACOTE-20261230.md](docs/ETAPA-21-26-27-22-28-39-01-05-CONFERENCIA-PACOTE-20261230.md), 133/133 direcionados (111 .NET, 22 Node, 8 novos); suite frontend 65 aprovados, 2 ignorados, zero falhas; Web build 0 erros/avisos, 5 avisos .NET preexistentes. Sem upload ou homologacao independente.

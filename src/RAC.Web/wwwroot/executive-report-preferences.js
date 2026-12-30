@@ -37,7 +37,8 @@ function previewModel(data,selected){
   !Array.isArray(data.metrics)||!Array.isArray(selected)||selected.length<1||selected.some(x=>!categories.includes(x))||
   !data.windows.every(validWindow)||!data.missingPeriods.every(validWindow)||data.windows.length<1||data.windows.length>12||
   data.missingPeriods.length>data.windows.length||data.packageAvailable&&data.missingPeriods.length>0||
-  data.metrics.length>1200||(!data.packageAvailable&&data.metrics.length!==0))throw Error('Previa indisponivel.');
+  data.metrics.length>1200||(!data.packageAvailable&&data.metrics.length!==0)||
+  (data.packageAvailable?(data.packageVerifiedAtBuild!==true||typeof data.packageSha256!=='string'||!/^[A-F0-9]{64}$/.test(data.packageSha256)):(data.packageVerifiedAtBuild!==false||data.packageSha256!==null)))throw Error('Previa indisponivel.');
  const windows=new Set(data.windows.map(key)),seen=new Set(),covered=new Set();
  if(windows.size!==data.windows.length||data.missingPeriods.some(w=>!windows.has(key(w))))throw Error('Previa indisponivel.');
  for(const row of data.metrics){
@@ -51,14 +52,33 @@ function previewModel(data,selected){
   seen.add(identity);covered.add(key(row.period)+'/'+row.category);
  }
  if(data.packageAvailable&&data.windows.some(w=>selected.some(category=>!covered.has(key(w)+'/'+category))))throw Error('Previa indisponivel.');
- return {available:data.packageAvailable,windows:data.windows,missing:data.missingPeriods,metrics:data.metrics};
+ return {available:data.packageAvailable,windows:data.windows,missing:data.missingPeriods,metrics:data.metrics,packageSha256:data.packageSha256};
+}
+async function matchPackage(bytes,expected,subtle){
+ if(!bytes||!Number.isInteger(bytes.byteLength)||bytes.byteLength<1||bytes.byteLength>32*1024*1024||
+  typeof expected!=='string'||!/^[A-F0-9]{64}$/.test(expected)||!subtle)throw Error('Verificacao indisponivel.');
+ const digest=new Uint8Array(await subtle.digest('SHA-256',bytes));
+ return Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()===expected;
 }
 function bind(document,fetch){
  const form=document.getElementById('preferences'),status=document.getElementById('status');
  const windows=document.getElementById('windows'),download=document.getElementById('download');
  const metricResults=document.getElementById("metric-results"),metricList=document.getElementById("metrics");
- let generation=0;
- const clear=()=>{windows.replaceChildren();metricList.replaceChildren();metricResults.hidden=true;download.hidden=true;download.removeAttribute('href')};
+ const verification=document.getElementById("package-verification"),verifyFile=document.getElementById("verify-package"),verifyStatus=document.getElementById("package-verification-status"),hashText=document.getElementById("package-sha256");
+ let generation=0,verificationGeneration=0,expectedDigest=null;
+  const clear=()=>{windows.replaceChildren();metricList.replaceChildren();metricResults.hidden=true;download.hidden=true;download.removeAttribute('href');
+  expectedDigest=null;verificationGeneration++;verification.hidden=true;verifyFile.value='';verifyStatus.textContent='';hashText.textContent=''};
+ verifyFile.addEventListener('change',async()=>{
+  const file=verifyFile.files[0];verifyFile.value='';if(!file||!expectedDigest)return;
+  const current=++verificationGeneration,digest=expectedDigest;
+  verifyStatus.textContent='Conferindo arquivo local...';
+  try{
+   if(file.size<1||file.size>32*1024*1024)throw Error('Arquivo fora do limite.');
+   const matches=await matchPackage(await file.arrayBuffer(),digest,globalThis.crypto?.subtle);
+   if(current!==verificationGeneration)return;
+   verifyStatus.textContent=matches?'Arquivo corresponde ao ZIP da previa.':'Arquivo diferente do ZIP da previa.';
+  }catch{if(current===verificationGeneration)verifyStatus.textContent='Nao foi possivel conferir o arquivo local.'}
+ });
  form.addEventListener('input',()=>{generation++;clear();status.textContent='Selecao alterada. Consulte novamente.'});
  const cadenceInput=document.getElementById('cadence'),periodsInput=document.getElementById('periods');
  const selectedCategories=()=>[...document.querySelectorAll('input[name="category"]:checked')].map(x=>x.value);
@@ -110,11 +130,11 @@ function bind(document,fetch){
      summary.textContent='Resumo da evid\u00eancia';digest.textContent=metric.evidenceSha256;details.append(summary,digest);
      li.append(context,name,value,details);metricList.append(li);
     }
-    metricResults.hidden=false;download.href=endpoint+buildQuery(cadence,periods,selected,'zip');download.hidden=false;
+    expectedDigest=model.packageSha256;hashText.textContent=expectedDigest;verification.hidden=false;metricResults.hidden=false;download.href=endpoint+buildQuery(cadence,periods,selected,'zip');download.hidden=false;
    }
    status.textContent=model.available?'Pacote ficticio disponivel.':'Faltam fontes para a selecao. Nenhum pacote gerado.';
   }catch(error){if(current===generation){clear();status.textContent=error.message||'Previa indisponivel.'}}
  });
 }
-if(typeof module!=='undefined')module.exports={buildQuery,previewModel,exportDraft,importDraft,bind};
+if(typeof module!=='undefined')module.exports={buildQuery,previewModel,exportDraft,importDraft,matchPackage,bind};
 else bind(document,fetch);
