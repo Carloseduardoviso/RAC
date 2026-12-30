@@ -685,3 +685,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [18.26 e 18.27 governanca declarada](ETAPA-18-26-27-INVENTARIO-GOVERNANCA-FICTICIA-20261229.md): 24/24 testes (5 novos); 523/534 IDs parciais, 11 sem evidencia suficiente. Controle de acesso e homologacao integrada pendentes.
 
 29/12/2026 - [19.17 e 28.05 observacoes ficticias](ETAPAS-19-17-28-05-OBSERVACOES-FICTICIAS-20261229.md): 21/21 testes (5 novos); 525/534 IDs parciais, 9 sem evidencia suficiente. Selecao, arbitragem, adaptacao e integracao pendentes.
+
+29/12/2026 - [20.01, 22.07 e 22.20 auditoria de registros](ETAPAS-20-01-22-07-20-AUDITORIA-REGISTROS-FICTICIOS-20261229.md): 32/32 testes (10 novos); 528/534 IDs parciais, 6 sem evidencia suficiente. Integracoes e homologacao pendentes.

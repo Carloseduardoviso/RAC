@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 525/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 9 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 528/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 6 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -76,9 +76,9 @@ Nesta reconciliação individual, 525/534 IDs possuem referência direta a ensai
 | 17 | 30 | 30 | 0 | 0 | 0 |
 | 18 | 30 | 30 | 0 | 0 | 0 |
 | 19 | 30 | 29 | 1 | 0 | 0 |
-| 20 | 30 | 29 | 1 | 0 | 0 |
+| 20 | 30 | 30 | 0 | 0 | 0 |
 | 21 | 30 | 30 | 0 | 0 | 0 |
-| 22 | 30 | 26 | 4 | 0 | 0 |
+| 22 | 30 | 28 | 2 | 0 | 0 |
 | 23 | 30 | 30 | 0 | 0 | 0 |
 | 24 | 6 | 6 | 0 | 0 | 0 |
 | 25 | 6 | 6 | 0 | 0 | 0 |
@@ -413,3 +413,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [18.26 e 18.27 governanca declarada](ETAPA-18-26-27-INVENTARIO-GOVERNANCA-FICTICIA-20261229.md): 24/24 testes (5 novos); 523/534 IDs parciais, 11 sem evidencia suficiente. Controle de acesso e homologacao integrada pendentes.
 
 29/12/2026 - [19.17 e 28.05 observacoes ficticias](ETAPAS-19-17-28-05-OBSERVACOES-FICTICIAS-20261229.md): 21/21 testes (5 novos); 525/534 IDs parciais, 9 sem evidencia suficiente. Selecao, arbitragem, adaptacao e integracao pendentes.
+
+29/12/2026 - [20.01, 22.07 e 22.20 auditoria de registros](ETAPAS-20-01-22-07-20-AUDITORIA-REGISTROS-FICTICIOS-20261229.md): 32/32 testes (10 novos); 528/534 IDs parciais, 6 sem evidencia suficiente. Integracoes e homologacao pendentes.
