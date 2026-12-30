@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 629; registros extraidos: 5628.
+Documentos: 630; registros extraidos: 5629.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5076,6 +5076,10 @@ Documentos: 629; registros extraidos: 5628.
 - L23: - GREEN Release -m:2: 56/56 aprovados, zero falhas ou ignorados, DOTNET_EXIT=0, tempo 14,4717 s. Seis novos e 50 regressoes de RacOperationalResourcePolicy, RacOperationalResourceReader, RacOperationalWorkPlanner e RacRecoveryObjectiveAssessment. Guard CPU30%/48%, RAM8,57/8,61 GiB. Regressao existente incluiu leitura agregada de recursos Windows e SQL descartavel sem mutacoes operacionais; a nova simulacao nao consulta recursos vivos.
 - L25: - Valida entradas limitadas a 100 servicos, 1000 replicas totais, 100 dominios e 2000 dependencias, identificadores ASCII opacos, duplicatas/referencias/ciclos. Cenarios independentes por dominio, todas as dependencias obrigatorias, nenhuma deducao de capacidade ou verdadeira independencia fisica.
 - L26: - Incremento parcial 33.03. Sem qualquer infra real alterada, failover, credencial, mudanca de risco, ordem, deploy, migration ou push. Suite global e homologacao integrada pendentes; nao declarar 33.03 nem etapa 33 integralmente concluida.
+
+## [docs/ETAPA-34-01-42-03-IMPACTO-GRAFO-PROJETOS-20261230.md](../docs/ETAPA-34-01-42-03-IMPACTO-GRAFO-PROJETOS-20261230.md)
+
+- L1: # 34.01 e 42.03 - Impacto consultivo do grafo literal real
 
 ## [docs/ETAPA-34-02-04-ESCOPO-GIT-PLANO.md](../docs/ETAPA-34-02-04-ESCOPO-GIT-PLANO.md)
 

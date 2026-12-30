@@ -2,7 +2,7 @@ using System.Text.Json;
 using RAC.MasterCli;
 
 try {
-    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | inventario-dependencias-declaradas | grafo-dependencias-cache | inventario-pacotes-cache | recibo-escopo-git | inventario-migrations | comparar-migrations | grafo-projetos | comparar-grafo-projetos | consultar-indice-projetos | reconstruir-indice-projetos | validar.");
+    if(args.Length==0) throw new ArgumentException("Comandos: registrar | triar | avaliar | priorizar | radar | desempenho | experimentos | revisao-periodica | verificar-revisao-periodica | auditar | lacunas | revisar | maturidade | catalogo | scorecard | inventario-dependencias | inventario-dependencias-declaradas | grafo-dependencias-cache | inventario-pacotes-cache | recibo-escopo-git | inventario-migrations | comparar-migrations | grafo-projetos | impacto-grafo-projetos | comparar-grafo-projetos | consultar-indice-projetos | reconstruir-indice-projetos | validar.");
     // Strict dedicated grammar: do not let the generic CLI options parser
     // accept duplicate, reordered or arbitrary selectors for pinned metadata.
     if(args[0] is "consultar-indice-projetos" or "reconstruir-indice-projetos")
@@ -73,6 +73,14 @@ try {
         var manifest=MasterMigrationManifest.Query(manifestRoot,commit);
         Console.WriteLine(JsonSerializer.Serialize(manifest,ImprovementRegistry.JsonOptions));
         if(!manifest.ManifestComplete)Environment.ExitCode=2;
+        return;
+    }
+    if(args[0]=="impacto-grafo-projetos")
+    {
+        var graphRoot=FindRoot(AppContext.BaseDirectory);
+        var impact=MasterProjectGraphImpact.Command(graphRoot,args);
+        Console.WriteLine(JsonSerializer.Serialize(impact,ImprovementRegistry.JsonOptions));
+        if(!impact.AnalysisComplete)Environment.ExitCode=2;
         return;
     }
     if(args[0]=="grafo-projetos")

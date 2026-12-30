@@ -476,3 +476,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 30/12/2026 - [39.01/03/05 e 22.28 acessibilidade de revisao e relatorios](ETAPA-39-01-03-05-22-28-ACESSIBILIDADE-RELATORIOS-20261230.md): 17/17 Node, seis novos; Edge real em tres larguras, Web build aprovado. Dispositivos e homologacao assistiva pendentes; 532/534 evidencias parciais.
 
 30/12/2026 - [39.02/05 navegacao Brain e University](ETAPA-39-02-05-NAVEGACAO-BRAIN-UNIVERSITY-20261230.md): 38/38 Node, cinco novos, 12 combinacoes Edge, Web build aprovado. Sessao real e tecnologias assistivas pendentes; 532/534 evidencias parciais.
+
+30/12/2026 - [34.01 e 42.03 impacto do grafo literal](ETAPA-34-01-42-03-IMPACTO-GRAFO-PROJETOS-20261230.md): 12/12 testes, seis novos; CLI real 19 projetos/24 referencias, 0 ciclos, 5 caminhos alternativos. Sem remocao ou impacto runtime comprovado; 532/534 evidencias parciais.
