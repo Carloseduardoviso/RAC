@@ -1,0 +1,131 @@
+using Microsoft.Data.SqlClient;
+using RAC.Application;
+using RAC.Infrastructure;
+using Archive=RAC.Application.RacSyntheticDocumentRevisionArchive;
+using Entry=RAC.Application.RacSyntheticDocumentRevisionReview.Entry;
+
+namespace RAC.Tests;
+
+public sealed class RacSyntheticDocumentArchiveSqlStoreTests
+{
+    private static readonly Entry A=new("demo-1","demo-topic",1,"demo-a","demo-source-a",true);
+    private static readonly Entry B=new("demo-2","demo-topic",1,"demo-b","demo-source-b",false);
+    private static readonly Entry C=new("demo-3","demo-topic",2,"demo-c","demo-source-a",true);
+
+    [Fact]
+    public async Task Reopens_immutable_document_versions_and_consults_full_conflict()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var first=await db.Store().SaveAsync(Archive.Create([A]),default);
+        var next=await db.Store().AppendAsync(first,[B,C],default);
+        Assert.NotEqual(first,next);
+        Assert.Single((await db.Store().LoadAsync(first,default)).Entries);
+        Assert.Equal(3,(await db.Store().LoadAsync(next,default)).Entries.Count);
+        var query=await db.Store().QueryAsync(next,new(Topic:"demo-topic",Version:1,SourceId:"demo-source-a"),default);
+        Assert.Equal("CONFLICTING_VALUES",Assert.Single(query.Groups).Status);
+        var diff=await db.Store().CompareAsync(first,next,default);
+        Assert.True(diff.IsAppendOnly);
+        Assert.Equal(new[]{"demo-2","demo-3"},diff.AddedIds);
+        Assert.Equal(2L,await db.CountAsync());
+    }
+    [Fact]
+    public async Task Concurrent_identical_saves_and_retries_keep_one_row()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var snapshot=Archive.Create([A,B]);
+        var ids=await Task.WhenAll(Enumerable.Range(0,4).Select(_=>db.Store().SaveAsync(snapshot,default)));
+        Assert.Single(ids.Distinct());
+        Assert.Equal(ids[0],await db.Store().AppendAsync(ids[0],[A,A],default));
+        Assert.Equal(1L,await db.CountAsync());
+    }
+    [Fact]
+    public async Task Different_content_for_existing_declaration_does_not_add_a_version()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var first=await db.Store().SaveAsync(Archive.Create([A]),default);
+        await Assert.ThrowsAsync<ArgumentException>(()=>db.Store().AppendAsync(first,[A with{Value="demo-other"}],default));
+        Assert.Equal(A,Assert.Single((await db.Store().LoadAsync(first,default)).Entries));
+        Assert.Equal(1L,await db.CountAsync());
+    }
+    [Fact]
+    public async Task Accidental_incomplete_fixture_copy_is_not_reused_as_valid()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var snapshot=Archive.Create([A]);
+        var id=await db.Store().SaveAsync(snapshot,default);
+        await db.ReplaceFixturePayloadAsync(id);
+        await Assert.ThrowsAsync<InvalidDataException>(()=>db.Store().LoadAsync(id,default));
+        await Assert.ThrowsAsync<InvalidDataException>(()=>db.Store().SaveAsync(snapshot,default));
+        Assert.Equal(1L,await db.CountAsync());
+    }
+    [Fact]
+    public async Task Rejects_nonfixture_database_before_opening_and_invalid_identity()
+    {
+        var wrong=new RacSyntheticDocumentArchiveSqlStore(()=>new SqlConnection(new SqlConnectionStringBuilder
+        {DataSource=@"(localdb)\MSSQLLocalDB",InitialCatalog="master",IntegratedSecurity=true,Pooling=false}.ConnectionString));
+        await Assert.ThrowsAsync<ArgumentException>(()=>wrong.SaveAsync(Archive.Create([A]),default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>wrong.LoadAsync("invalid",default));
+    }
+
+    private sealed class Fixture:IAsyncDisposable
+    {
+        private readonly string name="RAC_DOCUMENT_ARCHIVE_TEST_"+Guid.NewGuid().ToString("N");
+        private SqlConnection Connect(string catalog)=>new(new SqlConnectionStringBuilder
+        {
+            DataSource=@"(localdb)\MSSQLLocalDB",InitialCatalog=catalog,IntegratedSecurity=true,
+            TrustServerCertificate=true,Pooling=false,ConnectTimeout=20
+        }.ConnectionString);
+        public RacSyntheticDocumentArchiveSqlStore Store()=>new(()=>Connect(name));
+        public static async Task<Fixture> CreateAsync()
+        {
+            var f=new Fixture();
+            try
+            {
+                await using(var master=f.Connect("master"))
+                {
+                    await master.OpenAsync();
+                    await using var cmd=master.CreateCommand();cmd.CommandText=$"CREATE DATABASE [{f.name}]";
+                    await cmd.ExecuteNonQueryAsync();
+                }
+                string? ddl=null;
+                for(var d=new DirectoryInfo(AppContext.BaseDirectory);d is not null;d=d.Parent)
+                {
+                    var path=Path.Combine(d.FullName,"docs","sql","stage20-document-archive-fixture-v1.sql");
+                    if(File.Exists(path)){ddl=await File.ReadAllTextAsync(path);break;}
+                }
+                if(ddl is null)throw new FileNotFoundException("Fictional document archive DDL unavailable.");
+                await using var connection=f.Connect(f.name);await connection.OpenAsync();
+                await using var command=connection.CreateCommand();command.CommandText=ddl;
+                await command.ExecuteNonQueryAsync();
+                return f;
+            }
+            catch{await f.DisposeAsync();throw;}
+        }
+        public async Task<long> CountAsync()
+        {
+            await using var connection=Connect(name);await connection.OpenAsync();
+            await using var command=connection.CreateCommand();command.CommandText="SELECT COUNT_BIG(*) FROM dbo.SyntheticDocumentArchive";
+            return (long)(await command.ExecuteScalarAsync())!;
+        }
+        public async Task ReplaceFixturePayloadAsync(string id)
+        {
+            await using var connection=Connect(name);await connection.OpenAsync();
+            await using var command=connection.CreateCommand();
+            command.CommandText="UPDATE dbo.SyntheticDocumentArchive SET Payload=@payload WHERE SnapshotSha256=@digest";
+            command.Parameters.Add("@payload",System.Data.SqlDbType.VarBinary,-1).Value=new byte[]{1,2,3};
+            command.Parameters.Add("@digest",System.Data.SqlDbType.Char,64).Value=id;
+            await command.ExecuteNonQueryAsync();
+        }
+        public async ValueTask DisposeAsync()
+        {
+            await using var connection=Connect("master");await connection.OpenAsync();
+            await using var command=connection.CreateCommand();
+            command.CommandText=$"IF DB_ID(N'{name}') IS NOT NULL BEGIN ALTER DATABASE [{name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{name}]; END";
+            await command.ExecuteNonQueryAsync();
+        }
+    }
+}

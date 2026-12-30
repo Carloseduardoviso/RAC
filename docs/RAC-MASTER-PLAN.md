@@ -778,3 +778,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - Repositorio documental local ficticio: [docs/ETAPA-20-15-25-05-REPOSITORIO-LOCAL-DOCUMENTAL-20261230.md](docs/ETAPA-20-15-25-05-REPOSITORIO-LOCAL-DOCUMENTAL-20261230.md), 99/99 testes .NET direcionados (6 novos; zero ignorados), 5 avisos preexistentes. Sem armazenamento operacional.
 
 - Consulta e comparacao de snapshots documentais ficticios: [docs/ETAPA-20-15-25-05-CONSULTA-COMPARACAO-DOCUMENTAL-20261230.md](docs/ETAPA-20-15-25-05-CONSULTA-COMPARACAO-DOCUMENTAL-20261230.md), 105/105 testes .NET direcionados (6 novos; zero ignorados), 5 avisos preexistentes. Sem mudanca dos registros.
+
+- Repositorio SQL descartavel documental ficticio: [docs/ETAPA-20-15-25-05-REPOSITORIO-SQL-FICTICIO-20261230.md](docs/ETAPA-20-15-25-05-REPOSITORIO-SQL-FICTICIO-20261230.md), 110/110 testes .NET direcionados (5 novos, incluindo 4 ensaios LocalDB descartaveis; zero ignorados), 5 avisos preexistentes; zero bancos de fixture restantes. Sem migrations operacionais.
