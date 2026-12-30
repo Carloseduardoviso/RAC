@@ -57,6 +57,16 @@ internal sealed class RacSyntheticDocumentArchiveSqlStore(Func<SqlConnection> co
     public async Task<RacSyntheticDocumentArchiveQuery.Difference> CompareAsync(string priorIdentity,string candidateIdentity,CancellationToken ct)=>
         RacSyntheticDocumentArchiveQuery.Compare(await LoadAsync(priorIdentity,ct),await LoadAsync(candidateIdentity,ct));
 
+    /// <summary>Projects a selected immutable fictional snapshot using the existing consultive Brain graph.</summary>
+    public async Task<RacSyntheticArchiveBrainProjection.Report> ProjectBrainAsync(string identity,
+        RacSyntheticDocumentArchiveQuery.Filter filter,DateTimeOffset observedUtc,
+        DateTimeOffset expiresUtc,DateTimeOffset asOf,CancellationToken ct)
+    {
+        var snapshot=await LoadAsync(identity,ct);
+        ct.ThrowIfCancellationRequested();
+        return RacSyntheticArchiveBrainProjection.Project(snapshot,filter,observedUtc,expiresUtc,asOf);
+    }
+
     /// <summary>Restore a caller-selected canonical fictional snapshot into the disposable store.</summary>
     public async Task<string> ImportAsync(string expectedIdentity,Stream source,CancellationToken ct)
     {

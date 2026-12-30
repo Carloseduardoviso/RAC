@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 656; registros extraidos: 5656.
+Documentos: 657; registros extraidos: 5657.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3516,6 +3516,10 @@ Documentos: 656; registros extraidos: 5656.
 ## [docs/ETAPA-15-20-25-PROJECAO-ARQUIVO-BRAIN-FICTICIO-20261230.md](../docs/ETAPA-15-20-25-PROJECAO-ARQUIVO-BRAIN-FICTICIO-20261230.md)
 
 - L1: # Consulta documental ficticia integrada ao RAC Brain
+
+## [docs/ETAPA-15-20-25-PROJECAO-BRAIN-SQL-FICTICIA-20261230.md](../docs/ETAPA-15-20-25-PROJECAO-BRAIN-SQL-FICTICIA-20261230.md)
+
+- L1: # Projecao somente leitura de arquivo documental SQL no Brain
 
 ## [docs/ETAPA-15-GRAFO-API-OWNER.md](../docs/ETAPA-15-GRAFO-API-OWNER.md)
 

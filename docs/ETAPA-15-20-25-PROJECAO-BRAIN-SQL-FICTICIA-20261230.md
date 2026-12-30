@@ -1,0 +1,7 @@
+# Projecao somente leitura de arquivo documental SQL no Brain
+
+O adaptador descartavel RacSyntheticDocumentArchiveSqlStore oferece ProjectBrainAsync para uma identidade explicita, filtro e janela declarativa de apresentacao. Reusa a leitura validada do snapshot imutavel e o mesmo projetor consultivo usado pelo arquivo local. A consulta nao escreve ou altera registros e nao concede autenticidade de fonte, autoridade, execucao ou negociacao.
+
+RED: compilacao CS1061 por metodo ausente. GREEN: 53/53 testes .NET direcionados (5 novos ensaios SQL reais e 48 regressoes), zero falhas/ignorados, cinco avisos preexistentes. Ensaios comprovam grafos equivalentes por identidade e filtro em arquivo e SQL; valores conflitantes preservados; versoes anteriores separadas; exportacao e restauracao em outro LocalDB descartavel preservam digest e nos; consulta vazia sem no ou gravacao; identidade ausente e janela invalida recusadas. Consulta posterior confirmou zero bancos RAC_DOCUMENT_ARCHIVE_TEST_ restantes.
+
+Limites: integracao ficticia isolada, nao schema/DI/API/Web operacional, Graphify, custodia independente, memorizacao real ou homologacao integral. Sem migration, deploy, permissao, ativacao de agente ou operacao financeira.

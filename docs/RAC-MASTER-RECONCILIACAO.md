@@ -532,3 +532,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [CI #1169: resiliencia de captura concorrente SQL](ETAPA-08-16-23-CLAIM-DEADLOCK-CI-20261230.md), 7/7 .NET e dois retestes 2/2; sem homologacao integral.
 
 - 30/12/2026: [Comparacao de coortes formativas ficticias](ETAPA-08-16-COMPARACAO-COORTES-FICTICIAS-20261230.md), 89 frontend e 1 Edge aprovados, dois cenarios gerados em .NET.
+
+- 30/12/2026: [Projecao Brain em SQL LocalDB ficticio](ETAPA-15-20-25-PROJECAO-BRAIN-SQL-FICTICIA-20261230.md), 53/53 direcionados (5 novos SQL), restauracao equivalente e cleanup0; sem homologacao integral.

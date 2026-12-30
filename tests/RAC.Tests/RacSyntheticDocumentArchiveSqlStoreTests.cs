@@ -154,6 +154,90 @@ public sealed class RacSyntheticDocumentArchiveSqlStoreTests
         Assert.Equal(bytes.ToArray(),exported.ToArray());
     }
 
+    private static readonly DateTimeOffset PresentationAt=new(2026,1,31,12,0,0,TimeSpan.Zero);
+
+    [Fact]
+    public async Task Sql_projection_matches_local_file_and_preserves_competing_values()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var directory=Directory.CreateTempSubdirectory("rac-doc-sql-graph-").FullName;
+        try
+        {
+            var file=new RacSyntheticDocumentArchiveStore(directory);
+            var id=file.Save(Archive.Create([A,B,C]));
+            await db.Store().SaveAsync(Archive.Create([A,B,C]),default);
+            var filter=new RacSyntheticDocumentArchiveQuery.Filter(Version:1,SourceId:"demo-source-a");
+            var direct=file.ProjectBrain(id,filter,PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt);
+            var projected=await db.Store().ProjectBrainAsync(id,filter,PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default);
+            Assert.Equal(id,projected.Query.SnapshotEvidenceSha256);
+            Assert.Equal("CONFLICTING_VALUES",Assert.Single(projected.Query.Groups).Status);
+            Assert.Equal(2,projected.Graph.Relations.Count);
+            Assert.Equal(direct.Graph.SnapshotSha256,projected.Graph.SnapshotSha256);
+            Assert.False(projected.Graph.AuthorizationVerified);
+            Assert.False(projected.Graph.OriginContentVerified);
+            Assert.False(projected.Graph.ExecutionAuthorized);
+            Assert.False(projected.Graph.TradingAuthorized);
+            Assert.Equal(1L,await db.CountAsync());
+        }
+        finally{Directory.Delete(directory,recursive:true);}
+    }
+
+    [Fact]
+    public async Task Sql_projection_keeps_old_version_without_later_conflicting_declaration()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var first=await db.Store().SaveAsync(Archive.Create([A]),default);
+        var second=await db.Store().AppendAsync(first,[B],default);
+        var oldGraph=await db.Store().ProjectBrainAsync(first,new(),PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default);
+        var newGraph=await db.Store().ProjectBrainAsync(second,new(),PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default);
+        Assert.Single(oldGraph.Graph.Relations);
+        Assert.Equal(2,newGraph.Graph.Relations.Count);
+        Assert.NotEqual(oldGraph.Graph.SnapshotSha256,newGraph.Graph.SnapshotSha256);
+        Assert.Equal(2L,await db.CountAsync());
+    }
+
+    [Fact]
+    public async Task Projection_reproduces_after_export_and_restore_to_another_fixture()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var first=await Fixture.CreateAsync();
+        await using var second=await Fixture.CreateAsync();
+        var identity=await first.Store().SaveAsync(Archive.Create([A,B,C]),default);
+        using var bytes=new MemoryStream();
+        await first.Store().ExportAsync(identity,bytes,default);
+        bytes.Position=0;
+        await second.Store().ImportAsync(identity,bytes,default);
+        var original=await first.Store().ProjectBrainAsync(identity,new(),PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default);
+        var restored=await second.Store().ProjectBrainAsync(identity,new(),PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default);
+        Assert.Equal(original.Graph.SnapshotSha256,restored.Graph.SnapshotSha256);
+        Assert.Equal(original.GroupNodes.ToArray(),restored.GroupNodes.ToArray());
+        Assert.Equal(1L,await first.CountAsync());Assert.Equal(1L,await second.CountAsync());
+    }
+
+    [Fact]
+    public async Task Sql_projection_of_empty_query_does_not_insert_or_invent_nodes()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var identity=await db.Store().SaveAsync(Archive.Create([A]),default);
+        var graph=await db.Store().ProjectBrainAsync(identity,new(Topic:"demo-absent"),PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default);
+        Assert.Empty(graph.Graph.Nodes);Assert.Empty(graph.Graph.Relations);
+        Assert.Equal("NO_SCOPED_EVIDENCE",graph.Graph.Status);Assert.Equal(1L,await db.CountAsync());
+    }
+
+    [Fact]
+    public async Task Sql_projection_rejects_unavailable_identity_and_invalid_presentation_window()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var identity=await db.Store().SaveAsync(Archive.Create([A]),default);
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>db.Store().ProjectBrainAsync(new string('F',64),new(),PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>db.Store().ProjectBrainAsync(identity,new(),PresentationAt,PresentationAt,PresentationAt,default));
+        Assert.Equal(1L,await db.CountAsync());
+    }
+
     private sealed class Fixture:IAsyncDisposable
     {
         private readonly string name="RAC_DOCUMENT_ARCHIVE_TEST_"+Guid.NewGuid().ToString("N");
