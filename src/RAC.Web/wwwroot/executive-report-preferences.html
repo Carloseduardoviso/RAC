@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC | Preferencias de relatorios ficticios</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}*{box-sizing:border-box}
+body{max-width:880px;margin:auto;padding:clamp(12px,4vw,28px);line-height:1.55}
+a{color:#a9d7ff}a,button{min-height:44px;display:inline-flex;align-items:center}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,main:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px}.skip:focus{transform:none}
+section,fieldset{border:1px solid #3b5069;border-radius:12px;padding:16px;margin:16px 0;min-width:0;overflow-wrap:anywhere}
+section{background:#1c293a}label{display:block}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+select,input[type=number],button{font:inherit;color:inherit;min-height:44px;border:1px solid #5a7693;border-radius:8px;background:#122337;padding:8px;width:100%}
+button{width:auto;background:#2a517c}.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px}
+.categories label{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px}.categories input{width:20px;height:20px}
+.warning{color:#ffd085}[hidden]{display:none!important}#download{padding:8px 14px;background:#2a517c;border-radius:8px;color:white}
+</style><script src="/executive-report-preferences.js" defer></script></head>
+<body><a class="skip" href="#main-content">Ir para o conte&#250;do principal</a>
+<header><nav aria-label="Navegacao de relatorios"><a href="/executive-report-demo.html">Voltar aos relat&#243;rios</a></nav><h1>Prefer&#234;ncias de relat&#243;rios</h1></header>
+<main id="main-content" tabindex="-1">
+<section><p class="warning">Demonstra&#231;&#227;o fict&#237;cia, somente leitura. Nenhuma prefer&#234;ncia &#233; salva, n&#227;o h&#225; agendamento ou envio de notifica&#231;&#245;es.</p>
+<p>O exemplo tem fontes fixas para janeiro e fevereiro de 2028. Outras janelas podem ser consultadas, mas sem pacote se faltarem dados.</p>
+<form id="preferences"><div class="controls">
+<div><label for="cadence">Frequ&#234;ncia</label><select id="cadence"><option value="Daily">Di&#225;ria</option><option value="Weekly">Semanal</option><option value="Monthly" selected>Mensal</option><option value="Quarterly">Trimestral</option><option value="Annual">Anual</option></select></div>
+<div><label for="periods">Per&#237;odos fechados (1 a 12)</label><input id="periods" type="number" min="1" max="12" step="1" value="2" required></div></div>
+<fieldset><legend>Categorias solicitadas</legend><div class="categories">
+<label><input name="category" type="checkbox" value="Operations" checked>Opera&#231;&#245;es</label>
+<label><input name="category" type="checkbox" value="Risks" checked>Riscos</label>
+<label><input name="category" type="checkbox" value="Incidents" checked>Incidentes</label>
+<label><input name="category" type="checkbox" value="Strategies" checked>Estrat&#233;gias</label>
+<label><input name="category" type="checkbox" value="Learning" checked>Aprendizado</label>
+<label><input name="category" type="checkbox" value="Assets" checked>Ativos</label>
+<label><input name="category" type="checkbox" value="Costs" checked>Custos</label>
+<label><input name="category" type="checkbox" value="Distributions" checked>Distribui&#231;&#245;es</label>
+<label><input name="category" type="checkbox" value="Goals" checked>Metas</label>
+<label><input name="category" type="checkbox" value="Taxes" checked>Estimativas fiscais</label>
+</div></fieldset><button type="submit">Consultar pr&#233;via</button></form>
+<p id="status" role="status" aria-atomic="true">Selecione os filtros e consulte a pr&#233;via.</p>
+</section>
+<section aria-labelledby="result-title"><h2 id="result-title">Janelas solicitadas</h2><ul id="windows"></ul>
+<a id="download" hidden download="rac-executive-preview.zip">Baixar pacote fict&#237;cio ZIP</a></section>
+</main></body></html>

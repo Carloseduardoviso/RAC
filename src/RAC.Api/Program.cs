@@ -298,6 +298,7 @@ app.MapRacLocalChecklistQueueDiagnostic();
 app.MapBrokerAccountMetadataEndpoints();
 app.MapRacPatrimonialSimulation();
 app.MapRacExecutiveReportDemoEndpoint();
+app.MapRacExecutiveReportPreviewEndpoint();
 app.MapRacPaperCapitalReviewEndpoint();
 app.MapRacInstrumentCatalogHistoryEndpoint();
 app.MapRacAgentAuthentication();

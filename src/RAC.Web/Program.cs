@@ -215,8 +215,21 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
     var patrimonialSimulation = brokerPathIsLiteral && path == "/api/admin/patrimonial-simulation";
     if (patrimonialSimulation) context.Response.Headers.CacheControl = "no-store";
 
+    // Dedicated, bounded query for fictional report preferences only.
+    const string executivePreviewPath = "/api/admin/executive-report-preview";
+    var executivePreviewQuery = context.Request.QueryString.Value;
+    var executivePreview = path == executivePreviewPath &&
+        HttpMethods.IsGet(context.Request.Method) &&
+        context.Request.ContentLength is null or 0 &&
+        !context.Request.Headers.ContainsKey("Transfer-Encoding") &&
+        executivePreviewQuery is { Length: > 0 and <= 300 } &&
+        executivePreviewQuery.All(c=>char.IsAsciiLetterOrDigit(c)||c is '?' or '&' or '=' or ',') &&
+        string.Equals(context.Features.Get<IHttpRequestFeature>()?.RawTarget,
+            executivePreviewPath+executivePreviewQuery,StringComparison.Ordinal);
+    if(executivePreview)context.Response.Headers.CacheControl="no-store";
+
     var permitted = HttpMethods.IsGet(context.Request.Method)
-        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus || successionPreview || paperCapitalReview || instrumentHistory
+        ? getRoutes.Contains(path) || validSymbolPath || marketCandlePath || strategyBacktestPath || scientificRead || improvementRead || brokerRoot || brokerProviders || brokerItem || brokerPublicStatus || successionPreview || paperCapitalReview || instrumentHistory || executivePreview
         : HttpMethods.IsPost(context.Request.Method)
             ? postRoutes.Contains(path) || policyReviewPath || scientificDecision || homologationPath || agentDiagnostic || agentCredentialIssue || improvementDecision || brokerRoot || patrimonialSimulation
             : HttpMethods.IsPut(context.Request.Method) ? brokerItem
@@ -228,6 +241,7 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
         ? "?transitionRequestId=" + context.Request.Query["transitionRequestId"][0]
         : successionPreview ? successionQuery
         : instrumentHistory ? instrumentHistoryQuery!
+        : executivePreview ? executivePreviewQuery!
         : scientificRead ? context.Request.QueryString.Value : "";
     if(scientificRead)
     {

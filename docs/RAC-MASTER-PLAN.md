@@ -756,3 +756,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 30/12/2026 - [42.06 e 43.06 mapa de projetos dos requisitos](ETAPA-42-06-43-06-MAPA-PROJETOS-REQUISITOS-20261230.md): 18/18 testes (6 novos), 534 IDs processados, 533 ligados a codigo C#, 534 a projetos de testes, scripts fora de csproj preservados. 532/534 evidencias parciais; sem homologacao.
 
 30/12/2026 - [21.26/27 e 22.28 preferencias e previa ficticia](ETAPA-21-26-27-22-28-PREFERENCIAS-RELATORIOS-20261230.md): 107/107 testes (9 novos), selecao de periodos e categorias com pacote real da demo e bloqueio de fonte faltante. UI, persistencia e operacao pendentes; 532/534 evidencias parciais.
+
+30/12/2026 - [21.26/27 e 22.28 interface de preferencias](ETAPA-21-26-27-22-28-PORTAL-PREFERENCIAS-20261230.md): 95/95 testes, 14 novos, previa e ZIP ficticios integrados a Web/API; Edge loopback e transporte fixture aprovados. Persistencia, sessao real e notificacoes pendentes; 532/534 evidencias parciais.
