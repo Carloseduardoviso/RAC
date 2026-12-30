@@ -840,3 +840,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 30/12/2026: [Compatibilidade de transicoes na linhagem documental ficticia](ETAPA-36-03-42-02-TRANSICAO-CONTRATO-LINHAGEM-FICTICIA-20261230.md), 54/54 .NET direcionados (6 novos), consulta de transicoes e reabertura de registry e arquivo temporal ficticios; dois IDs com evidencia parcial ampliada sem homologacao integral.
 
 - 30/12/2026: [Consulta Web local de transicoes de dataset ficticio](ETAPA-36-39-42-CONSULTA-LOCAL-TRANSICOES-DATASET-20261230.md), 53/53 .NET, 19/19 Node, 2/2 Edge direcionados (12 novos); fixture real de 2499 bytes reproduzida e conferida; quatro IDs com evidencia parcial ampliada, sem homologacao integral.
+
+- 30/12/2026: [Consolidacao ficticia de caixa e posicoes](ETAPA-11-CAIXA-POSICOES-CONSOLIDACAO-FICTICIA-20261230.md), 50/50 .NET direcionados (8 novos), replay de LocalDB descartavel e limpeza verificada; cinco IDs com evidencia parcial ampliada, sem homologacao integral.

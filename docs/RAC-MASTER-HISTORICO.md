@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 674; registros extraidos: 5679.
+Documentos: 675; registros extraidos: 5682.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2794,6 +2794,12 @@ Documentos: 674; registros extraidos: 5679.
 - L1: # 11.48 - Ensaio integrado de componentes ficticios
 - L5: ## Evidencia
 - L15: ## Limite
+
+## [docs/ETAPA-11-CAIXA-POSICOES-CONSOLIDACAO-FICTICIA-20261230.md](../docs/ETAPA-11-CAIXA-POSICOES-CONSOLIDACAO-FICTICIA-20261230.md)
+
+- L1: # Etapa 11 - Caixa e posicoes consolidados em revisao ficticia (30/12/2026)
+- L9: - Nao comprova sincronismo intradiario, precificacao independente, custodia, passivos, patrimonio liquido real, API/Web operacional, autenticacao, ordens ou transferencias.
+- L11: ## Evidencias
 
 ## [docs/ETAPA-11-EXPORTACAO-CONCILIACAO-FICTICIA-20261230.md](../docs/ETAPA-11-EXPORTACAO-CONCILIACAO-FICTICIA-20261230.md)
 

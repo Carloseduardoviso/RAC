@@ -114,6 +114,27 @@ public sealed class RacSyntheticPortfolioCashSqlStoreTests
         }
         throw new FileNotFoundException("Fictional fixture file unavailable.");
     }
+    [Fact]
+    public async Task Combined_review_replays_from_independent_disposable_sql_restore()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var first=await Fixture.CreateAsync();await using var second=await Fixture.CreateAsync();
+        var snapshot=Sample();var id=await first.Store().SaveAsync(snapshot,default);
+        using var archive=new MemoryStream();await first.Store().ExportAsync(id,archive,default);archive.Position=0;
+        Assert.Equal(id,await second.Store().ImportAsync(id,archive,default));
+        var recovered=await second.Store().LoadAsync(id,default);
+        var position=new RacSyntheticPortfolioPositionReview.Position("SYNTH_ASSET","EQUITY",1,700,800);
+        var declarations=new[]{A,B,C}.Select(a=>new RacSyntheticPortfolioPositionReview.Declaration(a,[position])).ToArray();
+        var statements=declarations.Select(d=>new RacSyntheticPortfolioPositionReview.Statement(d.Scope,End,d.Positions)).ToArray();
+        using var expected=new MemoryStream();using var actual=new MemoryStream();
+        RacSyntheticPortfolioCombinedReview.ExportJson(expected,snapshot,declarations,statements);
+        RacSyntheticPortfolioCombinedReview.ExportJson(actual,recovered,declarations,statements);
+        Assert.Equal(expected.ToArray(),actual.ToArray());
+        var report=RacSyntheticPortfolioCombinedReview.Build(recovered,declarations,statements);
+        Assert.Null(Assert.Single(report.Portfolios,p=>p.Currency=="BRL").DeclaredCombinedMinorUnits);
+        Assert.Equal(2100L,Assert.Single(report.Portfolios,p=>p.Currency=="USD").DeclaredCombinedMinorUnits);
+        Assert.Equal(1L,await first.CountAsync());Assert.Equal(1L,await second.CountAsync());
+    }
     private sealed class Fixture:IAsyncDisposable
     {
         private readonly string name="RAC_PORTFOLIO_CASH_TEST_"+Guid.NewGuid().ToString("N");

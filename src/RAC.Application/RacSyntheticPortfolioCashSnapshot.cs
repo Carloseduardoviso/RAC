@@ -66,6 +66,14 @@ public sealed class RacSyntheticPortfolioCashSnapshot
 
     /// <summary>Exports the reconciled view bound to this immutable fictional snapshot.</summary>
     public void ExportReviewJson(Stream destination)=>Review.WriteReportJson(destination,Report);
+    // The private canonical bytes have already passed creation or Load replay.
+    internal RacSyntheticPortfolioRegistry RestoreRegistryForReview()
+    {
+        var envelope=JsonSerializer.Deserialize<Envelope>(_bytes)
+            ?? throw new InvalidDataException("Missing fictional snapshot envelope.");
+        using var history=new MemoryStream(envelope.Content.RegistryHistory,writable:false);
+        return RacSyntheticPortfolioRegistry.Load(history);
+    }
     public static RacSyntheticPortfolioCashSnapshot Load(Stream source)
     {
         ArgumentNullException.ThrowIfNull(source);
