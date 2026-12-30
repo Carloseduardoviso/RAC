@@ -548,3 +548,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [Exportacao Brain documental ficticia](ETAPA-15-20-25-EXPORTACAO-BRAIN-DOCUMENTAL-FICTICIA-20261230.md), 54/54 direcionados (6 novos, cleanup0); cinco IDs com evidencia parcial ampliada.
 
 - 30/12/2026: [Painel local Brain documental ficticio](ETAPA-15-20-25-39-PAINEL-BRAIN-FICTICIO-20261230.md), 55/55 .NET, 102 frontend e 1 Edge; sete IDs com evidencia parcial ampliada.
+
+- 30/12/2026: [Snapshot e recuperacao de caixa ficticio](ETAPA-11-SNAPSHOT-CAIXA-FICTICIO-20261230.md), candidato 533edf14 revalidado 56/56 na base atual; seis IDs com evidencia parcial ampliada.

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 664; registros extraidos: 5664.
+Documentos: 665; registros extraidos: 5665.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2866,6 +2866,10 @@ Documentos: 664; registros extraidos: 5664.
 ## [docs/ETAPA-11-REVISAO-CAIXA-CARTEIRAS-FICTICIAS-20261230.md](../docs/ETAPA-11-REVISAO-CAIXA-CARTEIRAS-FICTICIAS-20261230.md)
 
 - L1: # Revisao de caixa por carteiras e instituicoes ficticias (11.11, 11.35, 11.36, 11.44, 11.45, 11.48)
+
+## [docs/ETAPA-11-SNAPSHOT-CAIXA-FICTICIO-20261230.md](../docs/ETAPA-11-SNAPSHOT-CAIXA-FICTICIO-20261230.md)
+
+- L1: # Etapa 11 - snapshot e recuperacao de caixa por carteiras ficticias
 
 ## [docs/ETAPA-12-01-02-17-LEITOR-CAPITAL-PAPER.md](../docs/ETAPA-12-01-02-17-LEITOR-CAPITAL-PAPER.md)
 
