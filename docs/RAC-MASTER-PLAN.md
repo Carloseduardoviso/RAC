@@ -661,3 +661,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [Lote 11.41, 17.28, 19.27, 21.28 e 33.02](ETAPAS-11-17-19-21-33-LOTE-CINCO-20261229.md): 19 verificacoes aprovadas (11 .NET, 6 Node, 2 Compose; 5 testes novos); 476/534 IDs parciais, 58 sem evidencia suficiente. Integracoes pendentes.
 
 29/12/2026 - [Lote 18.09, 18.10, 32.01, 32.03 e 38.01](ETAPAS-18-32-38-LOTE-CINCO-EVIDENCIAS-20261229.md): 26/26 testes existentes aprovados; 481/534 IDs parciais, 53 sem evidencia suficiente. Integracoes pendentes.
+
+29/12/2026 - [Lote 21.22, 21.23, 22.23, 24.02 e 30.02](ETAPAS-21-22-24-30-LOTE-CINCO-20261229.md): 17/17 testes aprovados (10 novos); 486/534 IDs parciais, 48 sem evidencia suficiente. Integracoes e homologacao pendentes.
