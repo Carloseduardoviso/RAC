@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 658; registros extraidos: 5658.
+Documentos: 659; registros extraidos: 5659.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2763,6 +2763,10 @@ Documentos: 658; registros extraidos: 5658.
 ## [docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md](../docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md)
 
 - L1: # 11.35 - Cadastro de carteiras logicas em exemplos ficticios
+
+## [docs/ETAPA-11-39-PAINEL-CONCILIACAO-FICTICIA-20261230.md](../docs/ETAPA-11-39-PAINEL-CONCILIACAO-FICTICIA-20261230.md)
+
+- L1: # Consulta Web local da conciliacao ficticia de carteiras
 
 ## [docs/ETAPA-11-39-REFERENCIAS-CARTEIRA-SINTETICA-20261228.md](../docs/ETAPA-11-39-REFERENCIAS-CARTEIRA-SINTETICA-20261228.md)
 

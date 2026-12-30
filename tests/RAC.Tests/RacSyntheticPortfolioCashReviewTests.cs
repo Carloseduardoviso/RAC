@@ -167,4 +167,17 @@ public sealed class RacSyntheticPortfolioCashReviewTests
         Assert.Throws<ArgumentException>(() => Review.ExportJson(existing, Registry(), Start, End, [A,B,C], [Fixture(A),Fixture(B),Fixture(C)]));
         Assert.Equal(new byte[] { 42 }, existing.ToArray());
     }
+    [Fact]
+    public void Browser_fixture_is_reproducible_from_the_real_export()
+    {
+        for (DirectoryInfo? dir = new(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var path = Path.Combine(dir.FullName, "docs", "fixtures", "portfolio-cash-review-v1.json");
+            if (!File.Exists(path)) continue;
+            var actual = Export(Registry(), [A,B,C], [Fixture(A),Fixture(B,1400),Fixture(C)]);
+            Assert.Equal(File.ReadAllBytes(path), actual);
+            return;
+        }
+        Assert.Fail("Versioned fictional browser fixture was not found.");
+    }
 }
