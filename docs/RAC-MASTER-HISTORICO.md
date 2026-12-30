@@ -41,6 +41,133 @@ Documentos: 614; registros extraidos: 5599.
 - L10: 5. Verify all active key files are encrypted without printing their contents. Verify protected backup and certificate recovery.
 - L11: 6. If validation fails, restore the previous image and original ring with the previous configuration. Keep real and Testnet orders disabled.
 
+## [docs/ETAPAS-11-12-14-20-21-RECUPERACAO-RELATORIOS-20261229.md](../docs/ETAPAS-11-12-14-20-21-RECUPERACAO-RELATORIOS-20261229.md)
+
+- L1: # Lote de cinco - recuperacao de relatorios de componentes existentes
+- L16: ## Limite
+
+## [docs/ETAPAS-11-17-19-21-33-LOTE-CINCO-20261229.md](../docs/ETAPAS-11-17-19-21-33-LOTE-CINCO-20261229.md)
+
+- L1: # Lote de cinco evidencias: preferencias declaradas, Web e configuracao
+- L13: ## Evidencia
+- L16: ## Limite
+
+## [docs/ETAPAS-15-19-RECUPERACAO-DOCUMENTAL-20261229.md](../docs/ETAPAS-15-19-RECUPERACAO-DOCUMENTAL-20261229.md)
+
+- L1: # Etapas 15 a 19 - Ensaio de recuperacao documental ficticia
+- L5: ## Cinco cenarios
+- L17: ## Limites
+
+## [docs/ETAPAS-15-22-LOTE-CINCO-EVIDENCIAS-20261229.md](../docs/ETAPAS-15-22-LOTE-CINCO-EVIDENCIAS-20261229.md)
+
+- L1: # Lote de cinco evidencias: preservacao e inventarios consultivos
+- L13: ## Evidencia
+- L16: ## Limite
+
+## [docs/ETAPAS-17-21-ENSAIOS-RELATORIOS-CONSULTIVOS-20261229.md](../docs/ETAPAS-17-21-ENSAIOS-RELATORIOS-CONSULTIVOS-20261229.md)
+
+- L1: # Etapas 17 a 21 - Ensaios entre componentes consultivos
+- L16: ## Limite
+
+## [docs/ETAPAS-18-19-23-PROTOTIPO-CINCO-20261229.md](../docs/ETAPAS-18-19-23-PROTOTIPO-CINCO-20261229.md)
+
+- L1: # Lote de cinco: registros demonstrativos de missoes e referencias
+- L13: ## Evidencia
+- L16: ## Limite
+
+## [docs/ETAPAS-18-32-38-LOTE-CINCO-EVIDENCIAS-20261229.md](../docs/ETAPAS-18-32-38-LOTE-CINCO-EVIDENCIAS-20261229.md)
+
+- L1: # Lote de cinco evidencias: governanca e seguranca defensiva
+- L13: ## Evidencia
+- L16: ## Limite
+
+## [docs/ETAPAS-19-17-28-05-OBSERVACOES-FICTICIAS-20261229.md](../docs/ETAPAS-19-17-28-05-OBSERVACOES-FICTICIAS-20261229.md)
+
+- L1: # 19.17 e 28.05 - Resumo de observacoes ficticias
+- L11: ## Limites
+
+## [docs/ETAPAS-19-20-LOTE-CINCO-EVIDENCIAS-20261229.md](../docs/ETAPAS-19-20-LOTE-CINCO-EVIDENCIAS-20261229.md)
+
+- L1: # Lote de cinco evidencias: formacao, consentimento e infraestrutura
+- L13: ## Evidencia
+- L16: ## Limite
+
+## [docs/ETAPAS-19-21-23-29-ENSAIOS-PESQUISA-DECLARADA-20261229.md](../docs/ETAPAS-19-21-23-29-ENSAIOS-PESQUISA-DECLARADA-20261229.md)
+
+- L1: # Lote de cinco - ensaios de pesquisa declarada e recuperacao ficticia
+- L15: ## Limites
+
+## [docs/ETAPAS-19-21-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPAS-19-21-REVISAO-CONSULTIVA-20261229.md)
+
+- L1: # Etapas 19 a 21 - revisao consultiva isolada (29/12/2026)
+
+## [docs/ETAPAS-20-01-22-07-20-AUDITORIA-REGISTROS-FICTICIOS-20261229.md](../docs/ETAPAS-20-01-22-07-20-AUDITORIA-REGISTROS-FICTICIOS-20261229.md)
+
+- L1: # 20.01, 22.07 e 22.20 - Auditoria de registros ficticios
+- L13: ## Limite
+
+## [docs/ETAPAS-21-22-24-30-LOTE-CINCO-20261229.md](../docs/ETAPAS-21-22-24-30-LOTE-CINCO-20261229.md)
+
+- L1: # Lote de cinco evidencias: historico, dados e continuidade
+- L13: ## Evidencia
+- L16: ## Limite
+
+## [docs/ETAPAS-21-23-REFERENCIAS-RELATORIOS-RECUPERACAO-20261229.md](../docs/ETAPAS-21-23-REFERENCIAS-RELATORIOS-RECUPERACAO-20261229.md)
+
+- L1: # Etapas 21, 22 e 23 - Lote isolado de cinco IDs
+- L15: ## Limites
+
+## [docs/ETAPAS-22-23-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPAS-22-23-REVISAO-CONSULTIVA-20261229.md)
+
+- L1: # Etapas 22 e 23 - revisao consultiva isolada (29/12/2026)
+
+## [docs/ETAPAS-22-26-23-14-RESUMO-HISTORICO-FICTICIO-20261229.md](../docs/ETAPAS-22-26-23-14-RESUMO-HISTORICO-FICTICIO-20261229.md)
+
+- L1: # 22.26 e 23.14 - Resumo historico descritivo ficticio
+- L5: ## Evidencia
+- L10: ## Ensaios
+- L13: ## Limites
+
+## [docs/ETAPAS-24-31-41-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-24-31-41-CONSOLIDACAO-LACUNAS-20261229.md)
+
+- L1: # 24.06, 31.06 e 41.06 - Consolidacao documental de lacunas
+- L5: ## Matriz de lacunas agrupadas, sem duplicar entregas
+- L17: ## Referencias conferidas
+- L23: ## Revalidacao focalizada
+- L27: ## Limites
+
+## [docs/ETAPAS-24-42-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPAS-24-42-REVISAO-CONSULTIVA-20261229.md)
+
+- L1: # Etapas 24 a 42 - revisao consultiva de evidencias (29/12/2026)
+
+## [docs/ETAPAS-25-30-32-38-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-25-30-32-38-CONSOLIDACAO-LACUNAS-20261229.md)
+
+- L1: # 25.06, 30.06, 32.06 e 38.06 - Consolidacao documental
+- L16: ## Referencias conferidas
+- L20: ## Revalidacao focalizada
+- L24: ## Limites
+
+## [docs/ETAPAS-26-27-35-40-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-26-27-35-40-CONSOLIDACAO-LACUNAS-20261229.md)
+
+- L1: # 26.06, 27.06, 35.06 e 40.06 - Consolidacao documental de lacunas
+- L16: ## Referencias conferidas
+- L21: ## Revalidacao focalizada
+- L25: ## Limites
+
+## [docs/ETAPAS-28-29-37-39-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-28-29-37-39-CONSOLIDACAO-LACUNAS-20261229.md)
+
+- L1: # 28.06, 29.06, 37.06 e 39.06 - Consolidacao documental
+- L16: ## Referencias conferidas
+- L20: ## Revalidacao focalizada
+- L24: ## Limites
+
+## [docs/ETAPAS-33-34-36-42-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-33-34-36-42-CONSOLIDACAO-LACUNAS-20261229.md)
+
+- L1: # 33.06, 34.06, 36.06 e 42.06 - Consolidacao documental
+- L16: ## Referencias conferidas
+- L22: ## Revalidacao focalizada
+- L26: ## Limites
+
 ## [docs/ETAPA-01-02-09-RECONCILIACAO-TECNICA-20261228.md](../docs/ETAPA-01-02-09-RECONCILIACAO-TECNICA-20261228.md)
 
 - L1: # Etapas 01, 02 e 09 - Reconciliacao do fechamento tecnico
@@ -5391,133 +5518,6 @@ Documentos: 614; registros extraidos: 5599.
 - L70: ## Incremento 44.10.02 - historico declarado de revisao periodica - 2026-12-19
 - L75: ## Incremento 44.10.03 - validacao automatica consultiva no CI - 2026-12-19
 - L80: ## Incremento 44.10.04 - conferencia local de hash de evidencia de revisao - 2026-12-19
-
-## [docs/ETAPAS-11-12-14-20-21-RECUPERACAO-RELATORIOS-20261229.md](../docs/ETAPAS-11-12-14-20-21-RECUPERACAO-RELATORIOS-20261229.md)
-
-- L1: # Lote de cinco - recuperacao de relatorios de componentes existentes
-- L16: ## Limite
-
-## [docs/ETAPAS-11-17-19-21-33-LOTE-CINCO-20261229.md](../docs/ETAPAS-11-17-19-21-33-LOTE-CINCO-20261229.md)
-
-- L1: # Lote de cinco evidencias: preferencias declaradas, Web e configuracao
-- L13: ## Evidencia
-- L16: ## Limite
-
-## [docs/ETAPAS-15-19-RECUPERACAO-DOCUMENTAL-20261229.md](../docs/ETAPAS-15-19-RECUPERACAO-DOCUMENTAL-20261229.md)
-
-- L1: # Etapas 15 a 19 - Ensaio de recuperacao documental ficticia
-- L5: ## Cinco cenarios
-- L17: ## Limites
-
-## [docs/ETAPAS-15-22-LOTE-CINCO-EVIDENCIAS-20261229.md](../docs/ETAPAS-15-22-LOTE-CINCO-EVIDENCIAS-20261229.md)
-
-- L1: # Lote de cinco evidencias: preservacao e inventarios consultivos
-- L13: ## Evidencia
-- L16: ## Limite
-
-## [docs/ETAPAS-17-21-ENSAIOS-RELATORIOS-CONSULTIVOS-20261229.md](../docs/ETAPAS-17-21-ENSAIOS-RELATORIOS-CONSULTIVOS-20261229.md)
-
-- L1: # Etapas 17 a 21 - Ensaios entre componentes consultivos
-- L16: ## Limite
-
-## [docs/ETAPAS-18-19-23-PROTOTIPO-CINCO-20261229.md](../docs/ETAPAS-18-19-23-PROTOTIPO-CINCO-20261229.md)
-
-- L1: # Lote de cinco: registros demonstrativos de missoes e referencias
-- L13: ## Evidencia
-- L16: ## Limite
-
-## [docs/ETAPAS-18-32-38-LOTE-CINCO-EVIDENCIAS-20261229.md](../docs/ETAPAS-18-32-38-LOTE-CINCO-EVIDENCIAS-20261229.md)
-
-- L1: # Lote de cinco evidencias: governanca e seguranca defensiva
-- L13: ## Evidencia
-- L16: ## Limite
-
-## [docs/ETAPAS-19-17-28-05-OBSERVACOES-FICTICIAS-20261229.md](../docs/ETAPAS-19-17-28-05-OBSERVACOES-FICTICIAS-20261229.md)
-
-- L1: # 19.17 e 28.05 - Resumo de observacoes ficticias
-- L11: ## Limites
-
-## [docs/ETAPAS-19-20-LOTE-CINCO-EVIDENCIAS-20261229.md](../docs/ETAPAS-19-20-LOTE-CINCO-EVIDENCIAS-20261229.md)
-
-- L1: # Lote de cinco evidencias: formacao, consentimento e infraestrutura
-- L13: ## Evidencia
-- L16: ## Limite
-
-## [docs/ETAPAS-19-21-23-29-ENSAIOS-PESQUISA-DECLARADA-20261229.md](../docs/ETAPAS-19-21-23-29-ENSAIOS-PESQUISA-DECLARADA-20261229.md)
-
-- L1: # Lote de cinco - ensaios de pesquisa declarada e recuperacao ficticia
-- L15: ## Limites
-
-## [docs/ETAPAS-19-21-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPAS-19-21-REVISAO-CONSULTIVA-20261229.md)
-
-- L1: # Etapas 19 a 21 - revisao consultiva isolada (29/12/2026)
-
-## [docs/ETAPAS-20-01-22-07-20-AUDITORIA-REGISTROS-FICTICIOS-20261229.md](../docs/ETAPAS-20-01-22-07-20-AUDITORIA-REGISTROS-FICTICIOS-20261229.md)
-
-- L1: # 20.01, 22.07 e 22.20 - Auditoria de registros ficticios
-- L13: ## Limite
-
-## [docs/ETAPAS-21-22-24-30-LOTE-CINCO-20261229.md](../docs/ETAPAS-21-22-24-30-LOTE-CINCO-20261229.md)
-
-- L1: # Lote de cinco evidencias: historico, dados e continuidade
-- L13: ## Evidencia
-- L16: ## Limite
-
-## [docs/ETAPAS-21-23-REFERENCIAS-RELATORIOS-RECUPERACAO-20261229.md](../docs/ETAPAS-21-23-REFERENCIAS-RELATORIOS-RECUPERACAO-20261229.md)
-
-- L1: # Etapas 21, 22 e 23 - Lote isolado de cinco IDs
-- L15: ## Limites
-
-## [docs/ETAPAS-22-23-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPAS-22-23-REVISAO-CONSULTIVA-20261229.md)
-
-- L1: # Etapas 22 e 23 - revisao consultiva isolada (29/12/2026)
-
-## [docs/ETAPAS-22-26-23-14-RESUMO-HISTORICO-FICTICIO-20261229.md](../docs/ETAPAS-22-26-23-14-RESUMO-HISTORICO-FICTICIO-20261229.md)
-
-- L1: # 22.26 e 23.14 - Resumo historico descritivo ficticio
-- L5: ## Evidencia
-- L10: ## Ensaios
-- L13: ## Limites
-
-## [docs/ETAPAS-24-31-41-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-24-31-41-CONSOLIDACAO-LACUNAS-20261229.md)
-
-- L1: # 24.06, 31.06 e 41.06 - Consolidacao documental de lacunas
-- L5: ## Matriz de lacunas agrupadas, sem duplicar entregas
-- L17: ## Referencias conferidas
-- L23: ## Revalidacao focalizada
-- L27: ## Limites
-
-## [docs/ETAPAS-24-42-REVISAO-CONSULTIVA-20261229.md](../docs/ETAPAS-24-42-REVISAO-CONSULTIVA-20261229.md)
-
-- L1: # Etapas 24 a 42 - revisao consultiva de evidencias (29/12/2026)
-
-## [docs/ETAPAS-25-30-32-38-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-25-30-32-38-CONSOLIDACAO-LACUNAS-20261229.md)
-
-- L1: # 25.06, 30.06, 32.06 e 38.06 - Consolidacao documental
-- L16: ## Referencias conferidas
-- L20: ## Revalidacao focalizada
-- L24: ## Limites
-
-## [docs/ETAPAS-26-27-35-40-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-26-27-35-40-CONSOLIDACAO-LACUNAS-20261229.md)
-
-- L1: # 26.06, 27.06, 35.06 e 40.06 - Consolidacao documental de lacunas
-- L16: ## Referencias conferidas
-- L21: ## Revalidacao focalizada
-- L25: ## Limites
-
-## [docs/ETAPAS-28-29-37-39-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-28-29-37-39-CONSOLIDACAO-LACUNAS-20261229.md)
-
-- L1: # 28.06, 29.06, 37.06 e 39.06 - Consolidacao documental
-- L16: ## Referencias conferidas
-- L20: ## Revalidacao focalizada
-- L24: ## Limites
-
-## [docs/ETAPAS-33-34-36-42-CONSOLIDACAO-LACUNAS-20261229.md](../docs/ETAPAS-33-34-36-42-CONSOLIDACAO-LACUNAS-20261229.md)
-
-- L1: # 33.06, 34.06, 36.06 e 42.06 - Consolidacao documental
-- L16: ## Referencias conferidas
-- L22: ## Revalidacao focalizada
-- L26: ## Limites
 
 ## [docs/history/MVP-0.8.md](../docs/history/MVP-0.8.md)
 

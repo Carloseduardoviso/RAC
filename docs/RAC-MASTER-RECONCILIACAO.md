@@ -423,3 +423,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [19.13 projecao de grafo ficticio](ETAPA-19-13-PROJECAO-DOCUMENTAL-GRAFO-FICTICIO-20261229.md): 21/21 testes (5 novos); 532/534 IDs parciais, 2 sem evidencia suficiente. Graphify nao extraido, revisao de seguranca e testes adversariais pendentes.
 
 29/12/2026 - [22.21/22.22: preparacao documental defensiva](ETAPA-22-21-22-REVISAO-DEFENSIVA-20261229.md). 23/23 testes unitarios existentes aprovados; 532/534 IDs com evidencia parcial e 2 insuficientes. Revisao independente e avaliacao adversarial nao realizadas; status preservados.
+
+29/12/2026 - CI #1127: frontend e build aprovados; falha de paridade C# / PowerShell reproduzida (exit 1, ordem ETAPA/ETAPAS). Ordenacao ordinal compartilhada aplicada; ambos os checks dos geradores e validar passaram, 4/4 testes MasterDocumentGenerator e 7447 linhas de historico preservadas (somente reordenacao). CI remoto apos a correcao ainda nao confirmado. 532/534 evidencias parciais, sem nova homologacao.

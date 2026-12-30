@@ -7,13 +7,18 @@ $files=@(Get-ChildItem $docs -Recurse -File -Filter '*.md' | Where-Object { $_.N
 $files+=@(Get-ChildItem $root -File -Filter '*.md')
 $rows=@()
 $index=@('# RAC Master Plan - Registro integral de requisitos e evidencias','','Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.','')
-foreach($f in ($files | Sort-Object FullName)){
- $rel=$f.FullName.Substring($root.Length+1).Replace('\','/')
+# Canonical order shared with MasterDocumentGenerator: ordinal, with suffix hyphens after base names.
+# Do not use culture-dependent Sort-Object for history paths.
+[string[]]$paths=@($files | ForEach-Object { $_.FullName })
+[string[]]$keys=@($paths | ForEach-Object { $_.Replace('-','~') })
+[Array]::Sort($keys,$paths,[StringComparer]::OrdinalIgnoreCase)
+foreach($filePath in $paths){
+ $rel=$filePath.Substring($root.Length+1).Replace('\','/')
  $link='../'+$rel
  $index+="## [$rel]($link)"
  $index+=''
  $n=0
- foreach($line in Get-Content -LiteralPath $f.FullName -Encoding UTF8){
+ foreach($line in Get-Content -LiteralPath $filePath -Encoding UTF8){
   $n++
   if($line -match '^\s*#{1,6}\s+|^\s*[-*]\s*\[[ xX]\]|^\s*\d+\.\s+|^\s*[-*]\s+.*(?:\b\d{2}\.\d{2}\b|commit|regress|teste|pendente|homolog|aprovad|conclu)'){
    $index+="- L${n}: "+$line.Trim()
