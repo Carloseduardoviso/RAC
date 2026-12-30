@@ -1482,6 +1482,11 @@
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         },
         {
+          "path": "src/RAC.Application/RacCorporateActionProjection.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
           "path": "src/RAC.Application/ResearchExperimentReplay.cs",
           "tipo": "CODIGO_MAPEADO",
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
@@ -2287,6 +2292,11 @@
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         },
         {
+          "path": "src/RAC.Application/RacDistributionTimeline.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
           "path": "src/RAC.Application/ResearchExperimentReplay.cs",
           "tipo": "CODIGO_MAPEADO",
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
@@ -2615,6 +2625,11 @@
           "path": "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/RacSyntheticMultiassetEvidenceIntegrationTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         },
         {
           "path": "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
@@ -7466,6 +7481,11 @@
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
         },
         {
+          "path": "src/RAC.Application/RacPatrimonialTransferBridge.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
           "path": "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
@@ -9325,6 +9345,11 @@
           "path": "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -10825,6 +10850,11 @@
           "path": "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -11432,6 +11462,11 @@
           "path": "src/RAC.Application/MiguelMovementReconciliation.cs",
           "tipo": "CODIGO_MAPEADO",
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
+        },
+        {
+          "path": "src/RAC.Application/RacSyntheticPaperAttribution.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         },
         {
           "path": "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
@@ -12580,6 +12615,11 @@
           "path": "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -15035,6 +15075,11 @@
           "path": "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -17830,6 +17875,11 @@
           "path": "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -21528,6 +21578,11 @@
           "fundamento": "Origem de planejamento; nao prova implementacao."
         },
         {
+          "path": "src/RAC.Application/RacSourceQualityInventory.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
           "path": "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
           "tipo": "CODIGO_MAPEADO",
           "fundamento": "Arquivo verificado por caminho; comportamento e aceite requerem revisao."
@@ -22801,6 +22856,11 @@
           "path": "docs/ETAPA-22-INTELIGENCIA-CORPORATIVA.md",
           "tipo": "DOCUMENTO_ORIGEM",
           "fundamento": "Origem de planejamento; nao prova implementacao."
+        },
+        {
+          "path": "src/RAC.Application/RacCorporateDepartmentCostReview.cs",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         },
         {
           "path": "src/RAC.Application/RacLeadershipPerformance.cs",

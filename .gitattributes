@@ -1,0 +1,7 @@
+# Byte-exact generated JSON reports use LF on all supported platforms.
+docs/RAC-MASTER-AUDITORIA.json text eol=lf
+docs/RAC-MASTER-LACUNAS.json text eol=lf
+docs/RAC-MASTER-REVISAO-PRIORIDADES.json text eol=lf
+docs/RAC-MASTER-MATURIDADE.json text eol=lf
+docs/RAC-MASTER-CATALOGO.json text eol=lf
+docs/RAC-MASTER-SCORECARD.json text eol=lf

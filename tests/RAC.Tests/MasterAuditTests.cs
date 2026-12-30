@@ -29,6 +29,7 @@ public sealed class MasterAuditTests
             Assert.Equal(1,report.resumo.comMencoesIdEmCodigo);
             string output=Path.Combine(root,"docs","audit.json");
             MasterAudit.Generate(root,output);
+            Assert.DoesNotContain("\r",File.ReadAllText(output));
             string before=File.ReadAllText(output);
             string after=MasterAudit.Serialize(MasterAudit.Analyze(root));
             Assert.Equal(before,after);

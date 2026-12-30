@@ -79,6 +79,7 @@ public sealed class MasterGapBacklogTests
             });
             string output=Path.Combine(root,"docs","lacunas.json");
             MasterGapBacklog.Generate(root,output);
+            Assert.DoesNotContain("\r",File.ReadAllText(output));
             MasterGapBacklog.Generate(root,output,true);
             File.AppendAllText(output,"alterado");
             Assert.Throws<InvalidOperationException>(()=>MasterGapBacklog.Generate(root,output,true));

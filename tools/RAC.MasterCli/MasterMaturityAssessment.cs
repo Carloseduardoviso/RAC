@@ -45,7 +45,7 @@ public static class MasterMaturityAssessment
 
     public static string Serialize(MaturityReport report)=>
         JsonSerializer.Serialize(report,new JsonSerializerOptions{
-            WriteIndented=true,
+            WriteIndented=true,NewLine="\n",
             Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping})+"\n";
 
     public static void Generate(string root,string path,bool check=false)

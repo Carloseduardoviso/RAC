@@ -38,7 +38,7 @@ public static class MasterPriorityReview
 
     public static string Serialize(ReviewReport report)=>
         JsonSerializer.Serialize(report,new JsonSerializerOptions {
-            WriteIndented=true,Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            WriteIndented=true,NewLine="\n",Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         })+"\n";
 
     public static void Generate(string root,string output,bool check=false)

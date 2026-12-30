@@ -85,7 +85,7 @@ public static class MasterValueScorecard
 
     public static string Serialize(ScoreReport report) =>
         JsonSerializer.Serialize(report,new JsonSerializerOptions {
-            WriteIndented=true,
+            WriteIndented=true,NewLine="\n",
             Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         })+"\n";
 

@@ -54,6 +54,7 @@ public sealed class MasterValueScorecardTests
             Assert.Contains(score.indicadores,metric=>metric.dominio=="SUSTENTABILIDADE"&&metric.estado=="SEM_MEDICAO_HOMOLOGADA"&&metric.numerador is null);
             var outPath=Path.Combine(root,"docs","score.json");
             MasterValueScorecard.Generate(root,outPath);
+            Assert.DoesNotContain("\r",File.ReadAllText(outPath));
             MasterValueScorecard.Generate(root,outPath,check:true);
             File.AppendAllText(outPath,"desatualizado");
             Assert.Throws<InvalidOperationException>(()=>MasterValueScorecard.Generate(root,outPath,check:true));

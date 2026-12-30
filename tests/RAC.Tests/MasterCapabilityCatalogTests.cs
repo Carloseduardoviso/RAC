@@ -41,6 +41,7 @@ public sealed class MasterCapabilityCatalogTests
             });
             var output=Path.Combine(root,"catalogo.json");
             MasterCapabilityCatalog.Generate(root,output);
+            Assert.DoesNotContain("\r",File.ReadAllText(output));
             MasterCapabilityCatalog.Generate(root,output,check:true);
             File.AppendAllText(output,"modificado");
             Assert.Throws<InvalidOperationException>(()=>MasterCapabilityCatalog.Generate(root,output,check:true));

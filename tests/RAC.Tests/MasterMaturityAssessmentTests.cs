@@ -31,6 +31,7 @@ public sealed class MasterMaturityAssessmentTests
             Assert.Equal(Enumerable.Range(1,8).ToArray(),report.niveis.Select(x=>x.nivel).ToArray());
             var path=Path.Combine(root,"docs","maturity.json");
             MasterMaturityAssessment.Generate(root,path);
+            Assert.DoesNotContain("\r",File.ReadAllText(path));
             MasterMaturityAssessment.Generate(root,path,check:true);
             File.AppendAllText(path,"alterado");
             Assert.Throws<InvalidOperationException>(()=>

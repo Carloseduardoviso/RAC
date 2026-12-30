@@ -55,7 +55,7 @@ public static class MasterCapabilityCatalog
 
     public static string Serialize(CatalogReport report)=>
         JsonSerializer.Serialize(report,new JsonSerializerOptions {
-            WriteIndented=true,
+            WriteIndented=true,NewLine="\n",
             Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         })+"\n";
 

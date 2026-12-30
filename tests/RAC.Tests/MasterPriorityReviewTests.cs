@@ -30,6 +30,7 @@ public sealed class MasterPriorityReviewTests
             });
             string output=Path.Combine(root,"docs","review.json");
             MasterPriorityReview.Generate(root,output);
+            Assert.DoesNotContain("\r",File.ReadAllText(output));
             MasterPriorityReview.Generate(root,output,check:true);
             File.AppendAllText(output,"desatualizado");
             Assert.Throws<InvalidOperationException>(()=>

@@ -142,7 +142,7 @@ public static class MasterGapBacklog
 
     public static string Serialize(BacklogReport report) =>
         JsonSerializer.Serialize(report,new JsonSerializerOptions{
-            WriteIndented=true,
+            WriteIndented=true,NewLine="\n",
             Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping})+"\n";
 
     public static void Generate(string repoRoot,string path,bool check=false)

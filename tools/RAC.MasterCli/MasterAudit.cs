@@ -178,7 +178,7 @@ public static class MasterAudit
     }
 
     public static string Serialize(AuditReport report) =>
-        JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true,
+        JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true,NewLine="\n",
             Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping})+"\n";
     public static void Generate(string repoRoot,string output,bool check=false)
     {
