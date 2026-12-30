@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 669; registros extraidos: 5672.
+Documentos: 670; registros extraidos: 5675.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2869,6 +2869,12 @@ Documentos: 669; registros extraidos: 5672.
 - L65: - [ ] 11.46 Integrar contratação dinâmica de agentes e líderes por carteira, competência e demanda, com orçamento e homologação; sem concessão de privilégios financeiros.
 - L66: - [ ] 11.47 Dashboard administrativo Web com cadastro de instituições, carteiras, objetivos, classes, capital, modos, saldos, riscos, oportunidades, histórico e parada individual/global.
 - L67: - [ ] 11.48 Homologar cadastro, cofre de segredos, permissões, isolamento, importação, reconciliação, execução simulada, concorrência, recuperação e regressão integrada.
+
+## [docs/ETAPA-11-POSICOES-MULTIATIVOS-FICTICIAS-20261230.md](../docs/ETAPA-11-POSICOES-MULTIATIVOS-FICTICIAS-20261230.md)
+
+- L1: # Conciliacao de posicoes multiativos ficticias
+- L7: - Regressao inicial 36/36 .NET direcionados (8 novos de posicoes), zero falhas/ignorados e cinco avisos anteriores; reteste com subtotais de classe 36/36 aprovado, zero falhas/ignorados (mesmos testes).
+- L8: - Evidencia parcial ampliada: 11.11, 11.36, 11.40, 11.44, 11.48. Sem importacao autorizada de extrato real, persistencia das posicoes, API/Web ou combinacao de caixa e posicoes ponta a ponta, execucao real, conciliacao de fills ou aceite independente.
 
 ## [docs/ETAPA-11-RESTAURACAO-CONSUMIDOR-CAIXA-FICTICIO-20261230.md](../docs/ETAPA-11-RESTAURACAO-CONSUMIDOR-CAIXA-FICTICIO-20261230.md)
 

@@ -556,3 +556,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [Snapshot de caixa ficticio SQL descartavel](ETAPA-11-SQL-CAIXA-SNAPSHOT-FICTICIO-20261230.md), 66/66 direcionados (6 novos), 2 retestes, cleanup0; seis IDs com evidencia parcial ampliada.
 
 - 30/12/2026: [Conciliacao documental de lotes no relatorio executivo](ETAPA-36-02-21-26-21-27-22-28-LOTES-RELATORIO-EXECUTIVO-FICTICIO-20261230.md), 158/158 .NET direcionados, 6 novos; 25/25 Node; 130 linhas CSV conferidas na previa; cinco IDs com evidencia parcial ampliada, sem homologacao integral.
+
+- 30/12/2026: conciliacao de posicoes ficticias ampliou evidencia parcial em 11.11, 11.36, 11.40, 11.44 e 11.48. Nenhum checkbox ou homologacao alterado.
