@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 627; registros extraidos: 5626.
+Documentos: 628; registros extraidos: 5627.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5217,6 +5217,10 @@ Documentos: 627; registros extraidos: 5626.
 - L1: # Etapa 38 - Governanca corporativa: inventario e escopo independente
 - L16: ## Incremento 38.05/38.04 - trilha consultiva de declaracoes de feedback
 - L24: ## Evidencia
+
+## [docs/ETAPA-39-01-03-05-22-28-ACESSIBILIDADE-RELATORIOS-20261230.md](../docs/ETAPA-39-01-03-05-22-28-ACESSIBILIDADE-RELATORIOS-20261230.md)
+
+- L1: # 39.01, 39.03, 39.05 e 22.28 - Acessibilidade nas paginas de revisao e relatorios
 
 ## [docs/ETAPA-39-02-03-REVALIDACAO-INTERFACES-CONSULTIVAS-20261229.md](../docs/ETAPA-39-02-03-REVALIDACAO-INTERFACES-CONSULTIVAS-20261229.md)
 

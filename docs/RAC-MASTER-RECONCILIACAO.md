@@ -472,3 +472,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 30/12/2026 - [42.02 validacao de registros ficticios](ETAPA-42-02-VALIDACAO-REGISTROS-FICTICIOS-20261230.md): 32/32 testes locais (8 novos), consumidor integrado a registry recuperado. CI 1144 aprovado; schemas e consumidores reais pendentes. 532/534 evidencias parciais.
 
 30/12/2026 - [42.02, 21.27 e 22.28 contrato de fontes executivas](ETAPA-42-02-21-27-22-28-CONTRATO-FONTES-RELATORIO-20261230.md): 98/98 testes locais (7 novos), consumidor de fontes JSON por versao integrado ao portal ficticio. Integracao operacional pendente; 532/534 evidencias parciais.
+
+30/12/2026 - [39.01/03/05 e 22.28 acessibilidade de revisao e relatorios](ETAPA-39-01-03-05-22-28-ACESSIBILIDADE-RELATORIOS-20261230.md): 17/17 Node, seis novos; Edge real em tres larguras, Web build aprovado. Dispositivos e homologacao assistiva pendentes; 532/534 evidencias parciais.
