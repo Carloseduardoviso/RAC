@@ -552,3 +552,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [Snapshot e recuperacao de caixa ficticio](ETAPA-11-SNAPSHOT-CAIXA-FICTICIO-20261230.md), candidato 533edf14 revalidado 56/56 na base atual; seis IDs com evidencia parcial ampliada.
 
 - 30/12/2026: [Restauracao integrada ao relatorio de caixa ficticio](ETAPA-11-RESTAURACAO-CONSUMIDOR-CAIXA-FICTICIO-20261230.md), 60/60 .NET, 6 Node e 1 Edge; seis IDs com evidencia parcial ampliada.
+
+- 30/12/2026: [Snapshot de caixa ficticio SQL descartavel](ETAPA-11-SQL-CAIXA-SNAPSHOT-FICTICIO-20261230.md), 66/66 direcionados (6 novos), 2 retestes, cleanup0; seis IDs com evidencia parcial ampliada.
