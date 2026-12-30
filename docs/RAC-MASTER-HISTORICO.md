@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 619; registros extraidos: 5614.
+Documentos: 620; registros extraidos: 5617.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4346,6 +4346,12 @@ Documentos: 619; registros extraidos: 5614.
 ## [docs/ETAPA-21-27-22-28-PACOTE-SERIE-SINTETICA-20261230.md](../docs/ETAPA-21-27-22-28-PACOTE-SERIE-SINTETICA-20261230.md)
 
 - L1: # 21.27 e 22.28 - pacote portavel de relatorios executivos ficticios
+- L5: ## Evidencia
+- L9: ## Limite
+
+## [docs/ETAPA-21-27-22-28-PORTAL-DEMO-20261230.md](../docs/ETAPA-21-27-22-28-PORTAL-DEMO-20261230.md)
+
+- L1: # 21.27 e 22.28 - download de demonstracao pelo portal RAC
 - L5: ## Evidencia
 - L9: ## Limite
 
