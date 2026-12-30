@@ -64,6 +64,8 @@ public sealed class RacSyntheticPortfolioCashSnapshot
         destination.Write(_bytes);
     }
 
+    /// <summary>Exports the reconciled view bound to this immutable fictional snapshot.</summary>
+    public void ExportReviewJson(Stream destination)=>Review.WriteReportJson(destination,Report);
     public static RacSyntheticPortfolioCashSnapshot Load(Stream source)
     {
         ArgumentNullException.ThrowIfNull(source);

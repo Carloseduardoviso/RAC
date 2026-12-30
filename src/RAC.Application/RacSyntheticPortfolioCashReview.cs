@@ -103,10 +103,14 @@ public static class RacSyntheticPortfolioCashReview
     public static void ExportJson(Stream destination, RacSyntheticPortfolioRegistry registry, DateOnly start,
         DateOnly end, IReadOnlyList<ExpectedAccount> expectedAccounts, IReadOnlyList<string> statementFixtures)
     {
-        ArgumentNullException.ThrowIfNull(destination);
-        if (!destination.CanWrite || !destination.CanSeek || destination.Position != 0 || destination.Length != 0)
-            throw new ArgumentException("Use a new, empty, seekable stream.", nameof(destination));
-        var report = Build(registry, start, end, expectedAccounts, statementFixtures);
+        ValidateExportDestination(destination);
+        WriteReportJson(destination,Build(registry,start,end,expectedAccounts,statementFixtures));
+    }
+
+    // Only the existing builder or its canonical snapshot replay supplies this report.
+    internal static void WriteReportJson(Stream destination,Report report)
+    {
+        ValidateExportDestination(destination);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(new
         {
             Schema = "RAC_SYNTHETIC_PORTFOLIO_CASH_EXPORT_V1",
@@ -114,6 +118,14 @@ public static class RacSyntheticPortfolioCashReview
         });
         destination.Write(bytes);
     }
+
+    private static void ValidateExportDestination(Stream destination)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Position!=0||destination.Length!=0)
+            throw new ArgumentException("Use a new, empty, seekable stream.",nameof(destination));
+    }
+
     private static (string Institution, string Account, string Currency) Key(ExpectedAccount account) =>
         (account.InstitutionId, account.AccountId, account.Currency);
 

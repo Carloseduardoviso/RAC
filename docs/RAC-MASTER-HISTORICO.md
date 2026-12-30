@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 665; registros extraidos: 5665.
+Documentos: 666; registros extraidos: 5666.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2862,6 +2862,10 @@ Documentos: 665; registros extraidos: 5665.
 - L65: - [ ] 11.46 Integrar contratação dinâmica de agentes e líderes por carteira, competência e demanda, com orçamento e homologação; sem concessão de privilégios financeiros.
 - L66: - [ ] 11.47 Dashboard administrativo Web com cadastro de instituições, carteiras, objetivos, classes, capital, modos, saldos, riscos, oportunidades, histórico e parada individual/global.
 - L67: - [ ] 11.48 Homologar cadastro, cofre de segredos, permissões, isolamento, importação, reconciliação, execução simulada, concorrência, recuperação e regressão integrada.
+
+## [docs/ETAPA-11-RESTAURACAO-CONSUMIDOR-CAIXA-FICTICIO-20261230.md](../docs/ETAPA-11-RESTAURACAO-CONSUMIDOR-CAIXA-FICTICIO-20261230.md)
+
+- L1: # Restauracao de caixa ficticio ligada ao consumidor de conciliacao
 
 ## [docs/ETAPA-11-REVISAO-CAIXA-CARTEIRAS-FICTICIAS-20261230.md](../docs/ETAPA-11-REVISAO-CAIXA-CARTEIRAS-FICTICIAS-20261230.md)
 

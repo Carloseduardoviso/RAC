@@ -131,4 +131,67 @@ public sealed class RacSyntheticPortfolioCashSnapshotTests
         using var source=new MemoryStream(Bytes(snapshot));source.Position=1;
         Assert.Throws<InvalidDataException>(()=>Snapshot.Load(source));
     }
+    private static byte[] ExportReview(Snapshot snapshot)
+    {
+        using var output=new MemoryStream();
+        snapshot.ExportReviewJson(output);
+        return output.ToArray();
+    }
+
+    [Fact]
+    public void Restored_snapshot_exports_exact_canonical_report_without_rereading_original_registry()
+    {
+        var registry=Registry();
+        using var original=new MemoryStream();
+        Review.ExportJson(original,registry,Start,End,[A,B,C],[Fixture(A),Fixture(B),Fixture(C)]);
+        var saved=Snapshot.Create(registry,Start,End,[A,B,C],[Fixture(A),Fixture(B),Fixture(C)]);
+        registry.Edit("SYNTH_A",2,"Later version",At.AddDays(2));
+        var restored=Restore(Bytes(saved));
+        Assert.Equal(original.ToArray(),ExportReview(restored));
+        Assert.Equal(ExportReview(saved),ExportReview(restored));
+        Assert.Equal(2,restored.Report.Portfolios.Single(x=>x.Currency=="BRL").PortfolioVersion);
+    }
+
+    [Fact]
+    public void Incomplete_restored_report_preserves_missing_discrepant_and_zero_values()
+    {
+        var snapshot=Snapshot.Create(Registry(),Start,End,[A,B,C],[Fixture(A,1400),Fixture(C)]);
+        using var json=JsonDocument.Parse(ExportReview(Restore(Bytes(snapshot))));
+        var report=json.RootElement.GetProperty("Report");
+        Assert.False(report.GetProperty("Complete").GetBoolean());
+        Assert.Equal("RECONCILIATION_REQUIRED",report.GetProperty("Accounts")[0].GetProperty("Status").GetString());
+        Assert.Equal("MISSING",report.GetProperty("Accounts")[1].GetProperty("Status").GetString());
+        Assert.Equal(JsonValueKind.Null,report.GetProperty("Portfolios")[0].GetProperty("ClosingMinorUnits").ValueKind);
+        Assert.Equal(1300L,report.GetProperty("Portfolios")[1].GetProperty("ClosingMinorUnits").GetInt64());
+        Assert.Equal(0L,report.GetProperty("Portfolios")[1].GetProperty("FeesMinorUnits").GetInt64());
+        Assert.False(report.GetProperty("TradingAuthorized").GetBoolean());
+    }
+
+    [Fact]
+    public void Restored_export_matches_existing_actual_browser_fixture_byte_for_byte()
+    {
+        var registry=new RacSyntheticPortfolioRegistry();
+        registry.Create("SYNTH_A","A",At);registry.Create("SYNTH_B","B",At);
+        var snapshot=Restore(Bytes(Snapshot.Create(registry,Start,End,[A,B,C],[Fixture(A),Fixture(B,1400),Fixture(C)])));
+        for(DirectoryInfo? dir=new(AppContext.BaseDirectory);dir is not null;dir=dir.Parent)
+        {
+            var path=Path.Combine(dir.FullName,"docs","fixtures","portfolio-cash-review-v1.json");
+            if(!File.Exists(path))continue;
+            Assert.Equal(File.ReadAllBytes(path),ExportReview(snapshot));
+            return;
+        }
+        Assert.Fail("Versioned fictional browser fixture is missing.");
+    }
+
+    [Fact]
+    public void Export_never_overwrites_destination_or_changes_snapshot_bytes()
+    {
+        var snapshot=Complete();
+        var before=Bytes(snapshot);
+        using var destination=new MemoryStream(new byte[]{42});
+        Assert.Throws<ArgumentException>(()=>snapshot.ExportReviewJson(destination));
+        Assert.Equal(new byte[]{42},destination.ToArray());
+        Assert.NotEmpty(ExportReview(snapshot));
+        Assert.Equal(before,Bytes(snapshot));
+    }
 }
