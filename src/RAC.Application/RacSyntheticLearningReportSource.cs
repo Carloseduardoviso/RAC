@@ -41,8 +41,8 @@ public static class RacSyntheticLearningReportSource
             documents.Any(x=>x is null||x.Entry is null||!InPeriod(x.Date)))
             throw new ArgumentException("Invalid fictional learning report scope.");
         var workReport=RacSyntheticWorkRecordReview.Summarize("SYNTHETIC_ONLY",window.EndExclusive.AddDays(-1),work);
-        var docReport=documents.Count==0?null:RacSyntheticDocumentRevisionReview.Review("SYNTHETIC_ONLY",
-            documents.Select(x=>x.Entry).ToArray());
+        var docReport=documents.Count==0?null:RacSyntheticDocumentRevisionArchive.Create(
+            documents.Select(x=>x.Entry).ToArray()).Review;
         var canonical=documents.OrderBy(x=>x.Entry.Id,StringComparer.Ordinal).ToArray();
         var groups=docReport?.Groups??Array.Empty<RacSyntheticDocumentRevisionReview.RevisionGroup>();
         decimal[] values=[
