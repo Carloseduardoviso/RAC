@@ -59,6 +59,16 @@
           "path": "tests/RAC.Tests/RacOrganizationHierarchyValidationTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/frontend/master-evidence-review.test.js",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
+        },
+        {
+          "path": "tests/frontend/master-progress-review.test.js",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -516,6 +526,11 @@
           "path": "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/frontend/master-progress-review.test.js",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -553,6 +568,11 @@
           "path": "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/frontend/master-progress-review.test.js",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -24052,6 +24072,11 @@
           "path": "tests/RAC.Tests/RafaelFinancialHealthTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/frontend/master-evidence-review.test.js",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true
@@ -24169,6 +24194,11 @@
           "path": "tests/RAC.Tests/RafaelFinancialHealthTests.cs",
           "tipo": "TESTE_MAPEADO",
           "fundamento": "Teste identificado por caminho; resultado e cobertura exigem validacao independente."
+        },
+        {
+          "path": "tests/frontend/master-evidence-review.test.js",
+          "tipo": "MENCAO_ID_EM_CODIGO",
+          "fundamento": "ID literal encontrado em fonte; nao prova comportamento implementado."
         }
       ],
       "requerRevisaoHumana": true

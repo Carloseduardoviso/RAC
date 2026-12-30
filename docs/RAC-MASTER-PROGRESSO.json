@@ -31,7 +31,9 @@
         "src/RAC.Domain/RacOrganizationMember.cs",
         "tests/RAC.Tests/OrganizationRegistrySqlTests.cs",
         "tests/RAC.Tests/RacOrganizationHierarchyTests.cs",
-        "tests/RAC.Tests/RacOrganizationHierarchyValidationTests.cs"
+        "tests/RAC.Tests/RacOrganizationHierarchyValidationTests.cs",
+        "tests/frontend/master-evidence-review.test.js",
+        "tests/frontend/master-progress-review.test.js"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -392,7 +394,8 @@
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
         "tests/RAC.Tests/TestnetExecutorTests.cs",
-        "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs"
+        "tests/RAC.Tests/TestnetSqlRecoveryIntegrationTests.cs",
+        "tests/frontend/master-progress-review.test.js"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -423,7 +426,8 @@
         "src/RAC.Application/PaperLiquidityStressAudit.cs",
         "src/RAC.Application/PaperProfitabilityDiagnostics.cs",
         "tests/RAC.Tests/PaperLiquidityStressAuditTests.cs",
-        "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs"
+        "tests/RAC.Tests/PaperProfitabilityDiagnosticsTests.cs",
+        "tests/frontend/master-progress-review.test.js"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -15504,7 +15508,8 @@
         "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
         "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs",
         "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
-        "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+        "tests/RAC.Tests/RafaelFinancialHealthTests.cs",
+        "tests/frontend/master-evidence-review.test.js"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -15567,7 +15572,8 @@
         "tests/RAC.Tests/RacOrganizationHiringPolicyTests.cs",
         "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs",
         "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
-        "tests/RAC.Tests/RafaelFinancialHealthTests.cs"
+        "tests/RAC.Tests/RafaelFinancialHealthTests.cs",
+        "tests/frontend/master-evidence-review.test.js"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
