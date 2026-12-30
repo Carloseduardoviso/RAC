@@ -42,15 +42,16 @@ public sealed class RacSyntheticExecutiveReportDemoTests
     }
 
     [Fact]
-    public void Portal_csv_covers_every_category_once_per_closed_month()
+    public void Portal_csv_covers_every_category_and_continuity_metrics_per_closed_month()
     {
         var fields = ReadDemoCsv();
         var categories = Enum.GetNames<RacSyntheticExecutiveReport.Category>().OrderBy(x=>x).ToArray();
-        Assert.Equal(20, fields.Length);
+        Assert.Equal(28, fields.Length);
         Assert.Equal(2, fields.Select(x=>x[2]).Distinct().Count());
         foreach (var month in fields.GroupBy(x=>x[2]))
         {
-            Assert.Equal(categories, month.Select(x=>x[4]).OrderBy(x=>x).ToArray());
+            Assert.Equal(categories, month.Select(x=>x[4]).Distinct().OrderBy(x=>x).ToArray());
+            Assert.Equal(5,month.Count(row=>row[4]=="Incidents"));
             Assert.All(month, row => Assert.Equal(64,row[8].Length));
         }
     }

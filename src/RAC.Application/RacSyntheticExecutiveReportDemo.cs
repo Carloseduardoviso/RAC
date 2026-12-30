@@ -19,7 +19,6 @@ public static class RacSyntheticExecutiveReportDemo
         [
             new(Category.Operations,"demo-count","COUNT"),
             new(Category.Risks,"demo-risk-reviews","COUNT"),
-            new(Category.Incidents,"demo-incidents","COUNT"),
             new(Category.Strategies,"demo-strategy-reviews","COUNT"),
             new(Category.Learning,"demo-learning-hours","HOURS"),
             new(Category.Assets,"demo-assets-reviewed","COUNT"),
@@ -34,22 +33,22 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
         decimal[][] januaryRecords =
         [
-            [1m,1m,1m,1m], [1m,1m,1m], [1m], [1m,1m], [2m,3m],
+            [1m,1m,1m,1m], [1m,1m,1m], [1m,1m], [2m,3m],
             [1m,1m,1m,1m,1m], [80m,43.45m], [5m,10m], [1m,1m], [2m,1m]
         ];
         decimal[][] februaryRecords =
         [
-            [], [1m,1m], [], [1m], [2m,2.5m], [1m,1m,1m],
+            [], [1m,1m], [1m], [2m,2.5m], [1m,1m,1m],
             [50m,48.76m], [7.5m,5.25m], [1m], [2m,1.25m]
         ];
-        decimal[] januaryReview = [4m,3m,1m,2m,5m,5m,123.45m,15m,2m,3m];
-        decimal[] februaryReview = [0m,2m,0m,1m,4.5m,3m,98.76m,12.75m,1m,3.25m];
+        decimal[] januaryReview = [4m,3m,2m,5m,5m,123.45m,15m,2m,3m];
+        decimal[] februaryReview = [0m,2m,1m,4.5m,3m,98.76m,12.75m,1m,3.25m];
         var primary = new List<Source>();
         var review = new List<Source>();
         AddWindow(january,januaryRecords,januaryReview);
@@ -62,6 +61,22 @@ public static class RacSyntheticExecutiveReportDemo
         void AddWindow(Window window, decimal[][] records, decimal[] totals)
         {
             if(!plan.Calendar.Windows.Contains(window))return;
+            if(plan.Categories.Contains(Category.Incidents))
+            {
+                // Every day is explicitly declared; zero-event days are not missing.
+                var fixture=Enumerable.Range(0,window.EndExclusive.DayNumber-window.StartInclusive.DayNumber)
+                    .Select(day=>new RacSyntheticIncidentReportSource.Day(window.StartInclusive.AddDays(day),
+                        window==january&&day==0?[new("DEMO-JAN-A",3600,10800,3600)]:[])).ToArray();
+                primary.AddRange(RacSyntheticIncidentReportSource.Build(request.Environment,request.Portfolio,window,fixture));
+                decimal[] declared=window==january?[1m,2m,0m,1m,1m]:[0m,0m,0m,0m,0m];
+                for(var item=0;item<declared.Length;item++)
+                {
+                    var metric=RacSyntheticIncidentReportSource.Metrics[item];
+                    var value=declared[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-incident-review",Window=window,Metric=metric,Total=value })));
+                }
+            }
             for (var index=0;index<metrics.Length;index++)
             {
                 var key=metrics[index];

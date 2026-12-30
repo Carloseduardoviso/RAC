@@ -488,3 +488,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 30/12/2026 - [21.26/27 e 22.28 interface de preferencias](ETAPA-21-26-27-22-28-PORTAL-PREFERENCIAS-20261230.md): 95/95 testes, 14 novos, previa e ZIP ficticios integrados a Web/API; Edge loopback e transporte fixture aprovados. Persistencia, sessao real e notificacoes pendentes; 532/534 evidencias parciais.
 
 - Arquivo local de preferencias ficticias: [docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md](docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md), 14/14 Node direcionados (5 novos, fluxo browser ampliado); suite frontend 57 aprovados, 2 ignorados, 0 falhas; Web build 0 erros/avisos. Sem armazenamento operacional.
+
+- Incidentes ficticios em relatorios executivos: [docs/ETAPA-20-21-21-27-22-28-INCIDENTES-RELATORIO-20261230.md](docs/ETAPA-20-21-21-27-22-28-INCIDENTES-RELATORIO-20261230.md), 91/91 testes .NET direcionados (5 novos; zero ignorados), 5 avisos preexistentes. Sem recuperacao operacional.
