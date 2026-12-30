@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 672; registros extraidos: 5677.
+Documentos: 673; registros extraidos: 5678.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5319,6 +5319,10 @@ Documentos: 672; registros extraidos: 5677.
 ## [docs/ETAPA-36-03-05-ARQUIVO-TEMPORAL-FICTICIO-20261230.md](../docs/ETAPA-36-03-05-ARQUIVO-TEMPORAL-FICTICIO-20261230.md)
 
 - L1: # Arquivo temporal ficticio: contrato e reproducao point-in-time
+
+## [docs/ETAPA-36-03-42-02-TRANSICAO-CONTRATO-LINHAGEM-FICTICIA-20261230.md](../docs/ETAPA-36-03-42-02-TRANSICAO-CONTRATO-LINHAGEM-FICTICIA-20261230.md)
+
+- L1: # Revisao de transicao de contratos na linhagem temporal ficticia
 
 ## [docs/ETAPA-36-04-AMOSTRAS-ENTREGA-FICTICIAS-20261229.md](../docs/ETAPA-36-04-AMOSTRAS-ENTREGA-FICTICIAS-20261229.md)
 

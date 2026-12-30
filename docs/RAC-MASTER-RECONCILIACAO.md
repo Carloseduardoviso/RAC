@@ -562,3 +562,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [Arquivo temporal ficticio com recuperacao canonica](ETAPA-36-03-05-ARQUIVO-TEMPORAL-FICTICIO-20261230.md), 30/30 .NET direcionados (6 novos), replay e reabertura por identidade em arquivo descartavel; dois IDs com evidencia parcial ampliada, sem homologacao integral.
 
 - 30/12/2026: [Linhagem de catalogo, contrato e arquivo temporal ficticios](ETAPA-36-01-03-05-LINHAGEM-CATALOGO-CONTRATO-TEMPORAL-FICTICIO-20261230.md), 42/42 .NET direcionados (6 novos), consulta de linhagem e replay de arquivo temporal ficticio; tres IDs com evidencia parcial ampliada sem homologacao integral.
+
+- 30/12/2026: [Compatibilidade de transicoes na linhagem documental ficticia](ETAPA-36-03-42-02-TRANSICAO-CONTRATO-LINHAGEM-FICTICIA-20261230.md), 54/54 .NET direcionados (6 novos), consulta de transicoes e reabertura de registry e arquivo temporal ficticios; dois IDs com evidencia parcial ampliada sem homologacao integral.
