@@ -33,7 +33,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -93,6 +93,28 @@ public static class RacSyntheticExecutiveReportDemo
                     var metric=RacSyntheticEnergyReportSource.Metrics[item];var value=declared[item];
                     review.Add(new(request.Environment,request.Portfolio,window,metric,value,
                         Digest(new { Fixture="demo-energy-review",Window=window,Metric=metric,Total=value })));
+                }
+            }
+            if(plan.Categories.Contains(Category.Learning))
+            {
+                var date=window.StartInclusive.AddDays(4);
+                RacSyntheticWorkRecordReview.Record[] work=window==january
+                    ?[new("demo-w1","demo-project","demo-person-a","demo-skill","demo-skill","demo-tool",1,date),
+                      new("demo-w2","demo-project","demo-person-b","demo-skill","demo-other","demo-tool",2,date)]
+                    :[new("demo-w3","demo-project","demo-person-a","demo-skill",null,"demo-tool",2,date)];
+                RacSyntheticLearningReportSource.Document[] docs=window==january
+                    ?[new(date,new("demo-d1","demo-topic",1,"demo-a","demo-source-a",true)),
+                      new(date,new("demo-d2","demo-topic",1,"demo-b","demo-source-b",false)),
+                      new(date,new("demo-d3","demo-topic",2,"demo-c","demo-source-a",false))]
+                    :[new(date,new("demo-d4","demo-topic",3,"demo-c","demo-source-a",true)),
+                      new(date,new("demo-d5","demo-topic",3,"demo-c","demo-source-b",false))];
+                primary.AddRange(RacSyntheticLearningReportSource.Build(request.Environment,request.Portfolio,window,work,docs));
+                decimal[] declared=window==january?[2m,1m,1m,0m,2m,3m,1m,0m,1m,1m]:[1m,0m,0m,1m,1m,2m,0m,1m,0m,1m];
+                for(var item=0;item<declared.Length;item++)
+                {
+                    var metric=RacSyntheticLearningReportSource.Metrics[item];var value=declared[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-learning-review",Window=window,Metric=metric,Total=value })));
                 }
             }
             for (var index=0;index<metrics.Length;index++)
