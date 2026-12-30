@@ -33,6 +33,21 @@ public sealed class RacAgentTaskStore(IDbContextFactory<RacDbContext> factory)
     public async Task<RacAgentTask?> ClaimAsync(string specialist,CancellationToken ct)
     {
         if (!RacOrganization.Specialists.Any(x=>x.Id==specialist)) throw new ArgumentException("Unknown specialist.");
+        // SQL Server 1205 selects a transaction victim and rolls it back.
+        // Retry only that known transient condition, with a fresh context.
+        for(int attempt=0;;attempt++)
+        {
+            ct.ThrowIfCancellationRequested();
+            try { return await ClaimOnceAsync(specialist,ct); }
+            catch(Exception ex) when(attempt<4 && IsDeadlock(ex))
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(50*(1<<attempt)+Random.Shared.Next(50)),ct);
+            }
+        }
+    }
+
+    private async Task<RacAgentTask?> ClaimOnceAsync(string specialist,CancellationToken ct)
+    {
         await using var db=await factory.CreateDbContextAsync(ct);
         var r=await db.AgentTasks.Where(x=>x.Specialist==specialist && x.Status=="Pending")
             .OrderBy(x=>x.UpdatedUtc).ThenBy(x=>x.Id).FirstOrDefaultAsync(ct);

@@ -56,6 +56,43 @@ public sealed class RacAgentTaskSqlIntegrationTests
     }
 
     [Fact]
+    public async Task RepeatedConcurrentClaimsKeepExactlyOneLeasePerFictitiousTask()
+    {
+        if(!OperatingSystem.IsWindows()) return;
+        var options=new DbContextOptionsBuilder<RacDbContext>()
+            .UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_CLAIM_RETRY_TEST_"+Guid.NewGuid().ToString("N")+
+                ";Integrated Security=True;Encrypt=True;TrustServerCertificate=True;Pooling=False").Options;
+        try
+        {
+            await using(var db=new RacDbContext(options)) await db.Database.MigrateAsync();
+            var store=new RacAgentTaskStore(new Factory(options));
+            var leases=new HashSet<Guid>();
+            for(int round=0;round<3;round++)
+            {
+                var task=await store.EnqueueAsync("rebeca","daniel","Synthetic claim fixture "+round,default);
+                var claims=await Task.WhenAll(Enumerable.Range(0,12).Select(_=>
+                    new RacAgentTaskStore(new Factory(options)).ClaimAsync("daniel",default)));
+                var winner=Assert.Single(claims,x=>x is not null)!;
+                Assert.Equal(task.Id,winner.Id);
+                Assert.Equal(1,winner.Attempts);
+                Assert.True(leases.Add(winner.LeaseId!.Value));
+                Assert.Null(await store.ClaimAsync("daniel",default));
+            }
+            await using var check=new RacDbContext(options);
+            var rows=await check.AgentTasks.ToListAsync();
+            Assert.Equal(3,rows.Count);
+            Assert.All(rows,x=>{Assert.Equal("Running",x.Status);Assert.Equal(1,x.Attempts);Assert.Contains(x.LeaseId!.Value,leases);});
+            Assert.False(await check.AgentMessages.AnyAsync());
+            Assert.False(await check.TestnetOrders.AnyAsync());
+        }
+        finally
+        {
+            await using var db=new RacDbContext(options);
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
+
+    [Fact]
     public async Task RenewalProtectsActiveTaskAndRejectsRecoveredLease()
     {
         if(!OperatingSystem.IsWindows()) return;
