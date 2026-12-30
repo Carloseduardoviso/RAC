@@ -736,3 +736,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 30/12/2026 - [CI 1139 monitor de backup](CI-1139-COMPATIBILIDADE-MONITOR-BACKUP-20261230.md): causa confirmada Get-FileHash indisponivel; RED 2 falhas reproduzidas, GREEN 13/13 sem alterar comparacao SHA-256 ou etapa criptografica. Total 57/57 local, CI remoto pendente.
 
 30/12/2026 - [21.26, 21.27 e 22.28 cobertura executiva ficticia](ETAPA-21-26-27-22-28-COBERTURA-RELATORIO-DEMO-20261230.md): 65/65 testes locais (13 novos), vinte linhas em dez categorias e duas janelas. CI 1141 de 2db81d52 aprovado em todas as etapas. Integracao operacional ainda pendente; 532/534 evidencias parciais.
+
+30/12/2026 - [42.02 registry de contratos ficticios](ETAPA-42-02-REGISTRY-CONTRATOS-FICTICIOS-20261230.md): 18/18 testes locais (6 novos), consulta de versoes e historico integrado ao comparador. Persistencia e consumidores reais pendentes; 532/534 evidencias parciais.

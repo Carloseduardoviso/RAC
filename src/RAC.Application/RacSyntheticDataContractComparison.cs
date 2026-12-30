@@ -53,7 +53,7 @@ public static class RacSyntheticDataContractComparison
             compatible,Array.AsReadOnly(changes.ToArray()),digest);
     }
 
-    private static Contract Normalize(Contract contract)
+    internal static Contract Normalize(Contract contract)
     {
         ArgumentNullException.ThrowIfNull(contract);
         if(!DemoId(contract.Id)||contract.Version is <1 or >1_000_000||contract.Fields is null||
