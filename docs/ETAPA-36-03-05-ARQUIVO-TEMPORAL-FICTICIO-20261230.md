@@ -1,0 +1,12 @@
+# Arquivo temporal ficticio: contrato e reproducao point-in-time
+
+Incremento parcial 36.03/36.05. RacSyntheticPointInTimeArchive usa RacPointInTimeSnapshot.Build como autoridade para validar cobertura, cadeia de predecessores, cronologia, limites e digest. O documento JSON canonico conserva contrato de dataset (dataset, schema, fonte e chaves exatas), instante de corte UTC e somente revisoes elegiveis. A consulta historica local reabre o arquivo por digest de snapshot esperado e reproduz a visao e a cadeia completa, nao apenas suas ultimas linhas. Normaliza ordenacao e instantes UTC sem transformar identificadores.
+
+A escrita aceita apenas stream vazio, posicionavel e pertencente ao chamador. A leitura nao modifica o documento, impoe limite de 8 MiB, verifica a identidade esperada e a equivalencia dos bytes canonicos apos reconstruir. Correcao capturada depois do corte nao entra no arquivo nem modifica bytes, digest ou contagem anterior; ao atingir o corte passa a compor outro snapshot. Sem sobrescrita do stream anterior, captura automatica ou selecao de schema operacional. Identidades de contrato e chaves limitadas a rotulos demo-*.
+
+RED: seis casos escritos antes da implementacao, classe inexistente (CS0234), RED_EXIT=1, 10,45 GiB RAM livres. GREEN: 30/30 testes .NET Release direcionados (6 novos, 24 regressoes de snapshot temporal, registro/arquivo de contratos e inventario de datasets), zero falhas/ignorados, GREEN_EXIT=0, 10,58 GiB livres, cinco avisos preexistentes. Ensaio real de arquivo descartavel reabriu a cadeia e manteve bytes inalterados; verificou correcao tardia e recorte posterior, UTC/ordem, identidade e documento completo/canonico, recusa de destino ocupado e de declaracao/cadeia invalida.
+
+Limites: metadados e digests declarados ficticios, nao payload real, prova independente de fonte, origem ou historicidade. Sem integracao do catalogo institucional (36.01), registry de compatibilidade de campos, persistencia/custodia operacional, ingestao, rede, API, migrations, deploy, execucao financeira ou homologacao integral. Suite global fica para consolidacao central.
+Revalidacao na mesma base ed453477: 32/32 .NET (arquivo temporal, corte, registry, comparacao e snapshot de contratos), sem falhas ou ignorados, cinco avisos preexistentes. Suite integral em CI permanece a confirmar.
+
+Base paralela 5b875a64 preservada; arquivos de codigo/teste reaplicados sem sobreposicao, 32/32 .NET novamente aprovados (zero falhas/ignorados).
