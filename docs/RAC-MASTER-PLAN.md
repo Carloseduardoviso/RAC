@@ -710,3 +710,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - Sequencia: fechar CI, priorizar criterios claramente tecnicos e funcionalidades de leitura/relatorios, conferir requisitos e dependencias, implementar o minimo faltante em lotes compatíveis, executar testes factuais, documentar evidencias e publicar cada lote validado. Dependencias exclusivas de producao real seguem em RAC-MASTER-GATES-PRODUCAO.md, sem dispensar desenvolvimento e testes tecnicos. Nenhum resultado declarativo equivale a aceite independente ou libera operacao.
 
 29/12/2026 - [21.26/27 composicao calendario e serie CSV ficticia](ETAPA-21-26-27-SERIE-RELATORIOS-SINTETICA-20261229.md): 17/17 testes (5 novos), sem exportacao parcial; API/Web, PDF/Excel e fontes operacionais ainda pendentes. 532/534 IDs continuam com evidencia tecnica parcial.
+
+29/12/2026 - [21.26/27 e 22.28 painel HTML sintetico](ETAPA-21-26-27-22-28-PAINEL-SERIE-SINTETICA-20261229.md): 22/22 testes (5 novos), par HTML/CSV efetivamente gerado; API/Web autenticada e PDF/Excel pendentes. 532/534 evidencias parciais. CI 1129: 3414/3441 aprovados, 11 falhas, 16 ignorados; os geradores e build passaram.
