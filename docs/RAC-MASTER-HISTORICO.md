@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 652; registros extraidos: 5652.
+Documentos: 653; registros extraidos: 5653.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5296,6 +5296,10 @@ Documentos: 652; registros extraidos: 5652.
 
 - L1: # Consulta documental local do Master Progress (38.03, 39.03, 39.05 e 43)
 - L9: ## Ensaio complementar no navegador Edge local
+
+## [docs/ETAPA-38-39-CONSULTA-MATRIZ-IDS-LOCAL-20261230.md](../docs/ETAPA-38-39-CONSULTA-MATRIZ-IDS-LOCAL-20261230.md)
+
+- L1: # Consulta local da matriz de reconciliacao por ID
 
 ## [docs/ETAPA-38-INVENTARIO-TECNICO.md](../docs/ETAPA-38-INVENTARIO-TECNICO.md)
 

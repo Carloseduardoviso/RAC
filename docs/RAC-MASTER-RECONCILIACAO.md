@@ -524,3 +524,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [Primeiro lote integrado das sete frentes](RAC-MASTER-LOTE-INTEGRADO-SETE-FRENTES-20261230.md), 243/243 .NET direcionados e 71 frontend aprovados (2 opt-in ignorados), 29 testes novos e 22 IDs com evidencia parcial ampliada.
 
 - Consulta do cronograma local: ensaio Edge headless 1/1 aprovado, selecao real do JSON 534 IDs e viewports 320,390,1366; sem upload.
+
+- 30/12/2026: [Consulta local da matriz por ID](ETAPA-38-39-CONSULTA-MATRIZ-IDS-LOCAL-20261230.md), filtro por etapa e evidencia, 77 frontend aprovados e 1/1 Edge real; sem alterar homologacao.

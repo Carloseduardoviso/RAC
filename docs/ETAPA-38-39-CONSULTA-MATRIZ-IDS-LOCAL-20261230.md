@@ -1,0 +1,9 @@
+# Consulta local da matriz de reconciliacao por ID
+
+A pagina de resumo do Master Progress conduz a consulta de arquivo CSV RAC-MASTER-RECONCILIACAO-IDS.csv selecionado explicitamente pelo usuario. Interpretacao estrita do formato publicado, preservando virgulas, aspas e quebras de linha, BOM, colunas, IDs unicos, etapa e classificacao. Exibe totais declarados de evidencia parcial, criterios a revisar, checklist e homologacao, mais filtro por etapa/estado e tabela de ensaios e limites. Nao transmite, armazena ou executa dados. Uma selecao invalida ou limpeza remove os resultados anteriores.
+
+Na matriz atual: 534 IDs no total, 532 parciais, dois a revisar (22.21/22.22), dois checkboxes marcados, zero homologados no avaliador. Filtro 08 apresenta 11 IDs 08.16.13-23, sem atestar a etapa 08 integral.
+
+RED: modulo novo ausente, exit 1. GREEN: 12/12 Node direcionados (6 novos); suite frontend 77 aprovados, 0 falhas, 4 opt-in ignorados (81 total). Ensaio Edge local opt-in 1/1 (novo), selecao do CSV real, filtro de etapa 08 e criterios a revisar, layout 320/390/1366, rejeicao de arquivo invalido e limpeza. Uma repeticao falhou somente na limpeza do perfil temporario (EPERM), corrigido fechamento gracioso do navegador e reteste aprovado; perfil anterior removido. Sem build .NET local adicional por concorrencia de processos no notebook; CI remoto completo pendente.
+
+Limites: integracao somente leitura com documento gerado, nao validacao externa ou autenticidade; nao conclui os IDs 08 da matriz, nem altera checklist/aceite. Sem operacao financeira, autorizacao, deploy, acesso a dados operacionais ou migracao.

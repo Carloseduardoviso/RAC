@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC | Evidencias do cronograma</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1240px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}a{color:#9dd5ff}a,button,input,select{min-height:44px}a,button{display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px}.skip:focus{transform:none}
+nav{display:flex;flex-wrap:wrap;gap:12px}section{padding:clamp(12px,3vw,20px);border:1px solid #40506a;border-radius:12px;background:#1d293a;margin:16px 0;min-width:0}label{display:block;margin:10px 0 5px}button,select{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}input{max-width:100%}.warning{color:#ffd18b}dl,.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px}dl div{background:#101827;padding:12px;border-radius:8px}dd{margin:0;font-size:1.5rem;font-weight:700}.scroll{overflow-x:auto;max-width:100%}table{width:100%;min-width:1000px;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #40506a;vertical-align:top;overflow-wrap:anywhere}th:first-child{min-width:100px}td:last-child{min-width:320px}caption{text-align:left;padding:8px}[hidden]{display:none!important}
+</style><script defer src="/master-evidence-review.js"></script></head><body>
+<a class="skip" href="#main">Ir para o conteudo principal</a>
+<header><nav aria-label="Cronograma"><a href="/master-progress-review.html">Resumo do cronograma</a><a href="/improvements.html">Melhorias</a></nav><h1>Evidencias por requisito</h1></header>
+<main id="main" tabindex="-1">
+<section><h2>Selecionar matriz local</h2>
+<p>Abra a copia de <code>docs/RAC-MASTER-RECONCILIACAO-IDS.csv</code> gerada pelo RAC. Nenhum arquivo e enviado ou armazenado. O painel apresenta declaracoes do arquivo, nao valida fontes, nao concede homologacao e nao calcula percentual global de desenvolvimento.</p>
+<label for="snapshot">Matriz CSV (ate 4 MiB)</label><input id="snapshot" type="file" accept=".csv,text/csv"><button id="clear" type="button">Limpar consulta</button>
+<p id="status" role="status" aria-atomic="true"></p></section>
+<section id="results" hidden><h2>Totais da matriz selecionada</h2><dl>
+<div><dt>IDs</dt><dd id="total"></dd></div><div><dt>Evidencia parcial</dt><dd id="partial"></dd></div><div><dt>Criterios a revisar</dt><dd id="pending"></dd></div><div><dt>Checklist marcado</dt><dd id="checked"></dd></div><div><dt>Homologacao registrada</dt><dd id="homologated"></dd></div></dl>
+<p class="warning">Evidencia parcial nao significa conclusao integral. Os totais acima descrevem o arquivo inteiro, nao a selecao abaixo.</p>
+<div class="filters"><div><label for="stage">Etapa</label><select id="stage"><option value="ALL">Todas</option></select></div><div><label for="state">Situacao da evidencia</label><select id="state"><option value="ALL">Todas</option><option value="EVIDENCIA_TECNICA_PARCIAL_LOCALIZADA">Evidencia parcial</option><option value="MAPEADO_REVISAR_CRITERIOS">Criterios a revisar</option></select></div></div>
+<p><strong id="shown"></strong> IDs na selecao</p><div class="scroll" role="region" aria-labelledby="caption" tabindex="0"><table><caption id="caption">Requisitos, ensaios declarados e limites</caption><thead><tr><th scope="col">ID</th><th scope="col">Evidencia</th><th scope="col">Checklist</th><th scope="col">Homologacao</th><th scope="col">Testes declarados</th><th scope="col">Limites e pendencias</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section></main></body></html>
