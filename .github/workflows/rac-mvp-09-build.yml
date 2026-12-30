@@ -13,6 +13,7 @@ on:
       - "tools/**"
       - "*.md"
       - "RAC.slnx"
+      - "global.json"
       - ".github/workflows/rac-mvp-09-build.yml"
 permissions:
   contents: read
@@ -24,10 +25,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "10.0.401"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Validate pinned .NET SDK
+        shell: powershell
+        run: |
+          $expected = (Get-Content global.json -Raw | ConvertFrom-Json).sdk.version
+          $actual = (dotnet --version).Trim()
+          if ($actual -ne $expected) { throw "Unexpected SDK: $actual; expected $expected." }
+          Write-Output "SDK $actual"
       - name: Validate master plan
         shell: powershell
         run: .\tools\Atualizar-RacMasterCompleto.ps1 -Check
