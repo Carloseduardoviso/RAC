@@ -98,4 +98,73 @@ public sealed class RacSyntheticPortfolioCashReviewTests
         Assert.Throws<ArgumentException>(()=>Review.Build(registry,Start,End,[A,B,C],[Fixture(A)]));
         Assert.Equal(2,registry.List(true).Count);
     }
+    private static byte[] Export(RacSyntheticPortfolioRegistry registry, Review.ExpectedAccount[] accounts, string[] statements)
+    {
+        using var stream = new MemoryStream();
+        Review.ExportJson(stream, registry, Start, End, accounts, statements);
+        return stream.ToArray();
+    }
+
+    [Fact]
+    public void Export_preserves_currency_versions_and_report_digest()
+    {
+        var registry = Registry();
+        registry.Edit("SYNTH_A", 1, "A revised", new(2026,1,2,0,0,0,TimeSpan.Zero));
+        var expected = Review.Build(registry, Start, End, [A,B,C], [Fixture(A),Fixture(B),Fixture(C)]);
+        using var json = System.Text.Json.JsonDocument.Parse(Export(registry, [A,B,C], [Fixture(A),Fixture(B),Fixture(C)]));
+        var root = json.RootElement;
+        Assert.Equal("RAC_SYNTHETIC_PORTFOLIO_CASH_EXPORT_V1", root.GetProperty("Schema").GetString());
+        var report = root.GetProperty("Report");
+        Assert.Equal(expected.EvidenceSha256, report.GetProperty("EvidenceSha256").GetString());
+        Assert.Equal("SYNTHETIC_ONLY", report.GetProperty("Scope").GetString());
+        Assert.Equal(2, report.GetProperty("Portfolios").GetArrayLength());
+        var brl = report.GetProperty("Portfolios")[0];
+        Assert.Equal("BRL", brl.GetProperty("Currency").GetString());
+        Assert.Equal(2, brl.GetProperty("PortfolioVersion").GetInt32());
+        Assert.Equal(2600L, brl.GetProperty("ClosingMinorUnits").GetInt64());
+        Assert.Equal("USD", report.GetProperty("Portfolios")[1].GetProperty("Currency").GetString());
+        Assert.False(report.GetProperty("TradingAuthorized").GetBoolean());
+        Assert.False(report.GetProperty("TransferAuthorized").GetBoolean());
+        Assert.False(report.GetProperty("CustodyVerified").GetBoolean());
+        Assert.Equal(2, registry.History("SYNTH_A").Count);
+    }
+
+    [Fact]
+    public void Export_is_byte_identical_for_permuted_inputs()
+    {
+        var registry = Registry();
+        Assert.Equal(Export(registry, [A,B,C], [Fixture(A),Fixture(B),Fixture(C)]),
+            Export(registry, [C,B,A], [Fixture(C),Fixture(B),Fixture(A)]));
+    }
+
+    [Fact]
+    public void Export_distinguishes_missing_amounts_from_zero_and_keeps_other_group()
+    {
+        using var json = System.Text.Json.JsonDocument.Parse(Export(Registry(), [A,B,C], [Fixture(A),Fixture(C)]));
+        var report = json.RootElement.GetProperty("Report");
+        Assert.False(report.GetProperty("Complete").GetBoolean());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, report.GetProperty("Portfolios")[0].GetProperty("ClosingMinorUnits").ValueKind);
+        Assert.Equal(0L, report.GetProperty("Portfolios")[1].GetProperty("FeesMinorUnits").GetInt64());
+        Assert.Equal("MISSING", report.GetProperty("Accounts")[1].GetProperty("Status").GetString());
+    }
+
+    [Fact]
+    public void Export_keeps_discrepancy_and_does_not_emit_partial_totals()
+    {
+        using var json = System.Text.Json.JsonDocument.Parse(Export(Registry(), [A,B,C], [Fixture(A),Fixture(B,1400),Fixture(C)]));
+        var report = json.RootElement.GetProperty("Report");
+        Assert.Equal(-100L, report.GetProperty("Accounts")[1].GetProperty("DifferenceMinorUnits").GetInt64());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, report.GetProperty("Portfolios")[0].GetProperty("OpeningMinorUnits").ValueKind);
+    }
+
+    [Fact]
+    public void Export_rejects_invalid_input_without_writing_and_preserves_existing_output()
+    {
+        using var empty = new MemoryStream();
+        Assert.Throws<ArgumentException>(() => Review.ExportJson(empty, Registry(), Start, End, [A,B,C], [Fixture(A),Fixture(A)]));
+        Assert.Equal(0L, empty.Length);
+        using var existing = new MemoryStream(new byte[] { 42 });
+        Assert.Throws<ArgumentException>(() => Review.ExportJson(existing, Registry(), Start, End, [A,B,C], [Fixture(A),Fixture(B),Fixture(C)]));
+        Assert.Equal(new byte[] { 42 }, existing.ToArray());
+    }
 }

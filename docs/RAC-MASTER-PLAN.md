@@ -806,3 +806,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 30/12/2026: [Comparacao de coortes formativas ficticias](ETAPA-08-16-COMPARACAO-COORTES-FICTICIAS-20261230.md), 89 frontend e 1 Edge aprovados, dois cenarios gerados em .NET.
 
 - 30/12/2026: [Projecao Brain em SQL LocalDB ficticio](ETAPA-15-20-25-PROJECAO-BRAIN-SQL-FICTICIA-20261230.md), 53/53 direcionados (5 novos SQL), restauracao equivalente e cleanup0; sem homologacao integral.
+
+- 30/12/2026: [Exportacao JSON de conciliacao ficticia](ETAPA-11-EXPORTACAO-CONCILIACAO-FICTICIA-20261230.md), 42/42 direcionados (5 novos), sem homologacao integral.

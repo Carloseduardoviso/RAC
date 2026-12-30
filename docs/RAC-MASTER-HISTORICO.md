@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 657; registros extraidos: 5657.
+Documentos: 658; registros extraidos: 5658.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2779,6 +2779,10 @@ Documentos: 657; registros extraidos: 5657.
 - L1: # 11.48 - Ensaio integrado de componentes ficticios
 - L5: ## Evidencia
 - L15: ## Limite
+
+## [docs/ETAPA-11-EXPORTACAO-CONCILIACAO-FICTICIA-20261230.md](../docs/ETAPA-11-EXPORTACAO-CONCILIACAO-FICTICIA-20261230.md)
+
+- L1: # Exportacao JSON da conciliacao de carteiras ficticias
 
 ## [docs/ETAPA-11-INVENTARIO-TECNICO.md](../docs/ETAPA-11-INVENTARIO-TECNICO.md)
 

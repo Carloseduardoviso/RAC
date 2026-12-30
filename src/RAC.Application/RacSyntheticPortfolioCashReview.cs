@@ -99,6 +99,21 @@ public static class RacSyntheticPortfolioCashReview
         return new(start, end, Array.AsReadOnly(accounts), Array.AsReadOnly(portfolios), digest);
     }
 
+    /// <summary>Exports a fresh fictional review to a new stream; never modifies the registry.</summary>
+    public static void ExportJson(Stream destination, RacSyntheticPortfolioRegistry registry, DateOnly start,
+        DateOnly end, IReadOnlyList<ExpectedAccount> expectedAccounts, IReadOnlyList<string> statementFixtures)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if (!destination.CanWrite || !destination.CanSeek || destination.Position != 0 || destination.Length != 0)
+            throw new ArgumentException("Use a new, empty, seekable stream.", nameof(destination));
+        var report = Build(registry, start, end, expectedAccounts, statementFixtures);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            Schema = "RAC_SYNTHETIC_PORTFOLIO_CASH_EXPORT_V1",
+            Report = report
+        });
+        destination.Write(bytes);
+    }
     private static (string Institution, string Account, string Currency) Key(ExpectedAccount account) =>
         (account.InstitutionId, account.AccountId, account.Currency);
 
