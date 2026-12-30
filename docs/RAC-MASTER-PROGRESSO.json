@@ -1066,6 +1066,7 @@
         "src/RAC.Application/MiguelFinancialAudit.cs",
         "src/RAC.Application/MiguelMovementReconciliation.cs",
         "src/RAC.Application/RacCollectiveMemoryReview.cs",
+        "src/RAC.Application/RacCorporateActionProjection.cs",
         "src/RAC.Application/ResearchExperimentReplay.cs",
         "src/RAC.Application/ResearchLeadershipReview.cs",
         "src/RAC.Infrastructure/MiguelAuditReader.cs",
@@ -1637,6 +1638,7 @@
       "evidenciasDocumentais": [
         "docs/ETAPA-11-MULTIATIVOS.md",
         "src/RAC.Application/RacCollectiveMemoryReview.cs",
+        "src/RAC.Application/RacDistributionTimeline.cs",
         "src/RAC.Application/ResearchExperimentReplay.cs",
         "src/RAC.Application/ResearchLeadershipReview.cs",
         "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
@@ -1834,6 +1836,7 @@
         "tests/RAC.Tests/PaperStrategyShadowComparisonTests.cs",
         "tests/RAC.Tests/PaperStrategyWalkForwardTests.cs",
         "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/RacSyntheticMultiassetEvidenceIntegrationTests.cs",
         "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
         "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
         "tests/RAC.Tests/TestnetMvp121Tests.cs"
@@ -5019,6 +5022,7 @@
         "docs/ETAPA-14-INTELIGENCIA-PATRIMONIAL.md",
         "src/RAC.Application/MiguelFinancialAudit.cs",
         "src/RAC.Application/MiguelMovementReconciliation.cs",
+        "src/RAC.Application/RacPatrimonialTransferBridge.cs",
         "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
         "tests/RAC.Tests/MiguelMovementReconciliationTests.cs"
       ],
@@ -6376,7 +6380,8 @@
         "tests/RAC.Tests/RacCollectiveMemoryAuthorizationInspectionTests.cs",
         "tests/RAC.Tests/RacCollectiveMemoryAuthorizationSqlTests.cs",
         "tests/RAC.Tests/RacCollectiveMemoryRecoverySqlTests.cs",
-        "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -7462,7 +7467,8 @@
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
-        "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -7886,6 +7892,7 @@
         "docs/ETAPA-17-INTELIGENCIA-OPERACIONAL.md",
         "src/RAC.Application/MiguelFinancialAudit.cs",
         "src/RAC.Application/MiguelMovementReconciliation.cs",
+        "src/RAC.Application/RacSyntheticPaperAttribution.cs",
         "tests/RAC.Tests/MiguelFinancialAuditTests.cs",
         "tests/RAC.Tests/MiguelMovementReconciliationTests.cs"
       ],
@@ -8650,7 +8657,8 @@
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
-        "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -10118,7 +10126,8 @@
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
-        "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -11722,7 +11731,8 @@
         "src/RAC.Application/ProductionRiskGate.cs",
         "src/RAC.Application/RacResearchPromotionGate.cs",
         "tests/RAC.Tests/ProductionRiskGateTests.cs",
-        "tests/RAC.Tests/RacResearchPromotionGateTests.cs"
+        "tests/RAC.Tests/RacResearchPromotionGateTests.cs",
+        "tests/RAC.Tests/RacSyntheticModuleDocumentRestorationTests.cs"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -13988,6 +13998,7 @@
       ],
       "evidenciasDocumentais": [
         "docs/ETAPA-21-INTELIGENCIA-COMPETITIVA.md",
+        "src/RAC.Application/RacSourceQualityInventory.cs",
         "src/RAC.Application/ValidationChain/ResearchSourceReliability.cs",
         "src/RAC.Infrastructure/RacCollectiveMemorySourceVerifier.cs",
         "src/RAC.Infrastructure/ResearchKnowledgeStore.cs",
@@ -14736,6 +14747,7 @@
       ],
       "evidenciasDocumentais": [
         "docs/ETAPA-22-INTELIGENCIA-CORPORATIVA.md",
+        "src/RAC.Application/RacCorporateDepartmentCostReview.cs",
         "src/RAC.Application/RacLeadershipPerformance.cs",
         "src/RAC.Infrastructure/RacLeadershipPerformanceReader.cs",
         "tests/RAC.Tests/RacLeadershipPerformanceBoundaryTests.cs",

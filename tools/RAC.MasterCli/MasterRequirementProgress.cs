@@ -70,7 +70,7 @@ public static class MasterRequirementProgress
 
     public static string Serialize(ProgressReport report) =>
         JsonSerializer.Serialize(report,new JsonSerializerOptions {
-            WriteIndented=true,
+            WriteIndented=true,NewLine="\n",
             Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         })+"\n";
 

@@ -72,6 +72,7 @@ public sealed class MasterRequirementProgressTests
             Assert.Empty(report.requisitos[1].testesMapeados);
             var output=Path.Combine(root.FullName,"docs","progress.json");
             MasterRequirementProgress.Generate(root.FullName,output);
+            Assert.DoesNotContain("\r",File.ReadAllText(output));
             MasterRequirementProgress.Generate(root.FullName,output,true);
             File.AppendAllText(output,"alterado");
             Assert.Throws<InvalidOperationException>(()=>
