@@ -496,3 +496,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - Aprendizado e revisao documental ficticios em relatorios: [docs/ETAPA-20-15-21-26-27-22-19-28-APRENDIZADO-RELATORIO-20261230.md](docs/ETAPA-20-15-21-26-27-22-19-28-APRENDIZADO-RELATORIO-20261230.md), 106/106 testes .NET direcionados (5 novos; zero ignorados), 5 avisos preexistentes. Sem certificacao ou aprovacao independente.
 
 - Metas e planejamento departamental ficticios no relatorio: [docs/ETAPA-21-26-27-22-28-30-04-METAS-DEPARTAMENTAIS-20261230.md](docs/ETAPA-21-26-27-22-28-30-04-METAS-DEPARTAMENTAIS-20261230.md), 106/106 testes .NET direcionados (5 novos; zero ignorados), 5 avisos preexistentes. Sem decisao organizacional ou orcamentaria.
+
+- Previa visual de indicadores reconciliados ficticios: [docs/ETAPA-21-26-27-22-28-39-01-05-PREVIA-INDICADORES-20261230.md](docs/ETAPA-21-26-27-22-28-39-01-05-PREVIA-INDICADORES-20261230.md), 125/125 direcionados (106 .NET, 19 Node, 10 novos); suite frontend 62 aprovados, 2 ignorados, zero falhas; 5 avisos .NET preexistentes. Sem dados operacionais.

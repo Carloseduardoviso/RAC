@@ -16,7 +16,7 @@ test('empty category selection and unsupported period counts do not produce a re
 });
 test('preview reports unavailable periods without presenting a download',()=>{
  const model=ui.previewModel({packageAvailable:false,windows:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}],
-  missingPeriods:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}]});
+  missingPeriods:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}],metrics:[]},['Costs']);
  assert.equal(model.available,false);assert.equal(model.windows.length,1);assert.equal(model.missing.length,1);
 });
 test('portal links to a separate preferences screen with accessible inputs',()=>{
@@ -67,4 +67,30 @@ test('local draft operations are explicit and separate from preview submission',
  assert.match(page,/<button type="button" id="export-draft"/);
  assert.match(page,/<input id="import-draft" type="file"/);
  assert.match(page,/<label for="import-draft">/);
+});
+
+const reportWindow={startInclusive:'2028-02-01',endExclusive:'2028-03-01'};
+const reportMetric={period:reportWindow,category:'Costs',name:'demo-estimated-energy-cost',unit:'BRL',value:'1.81',evidenceSha256:'A'.repeat(64)};
+const readyModel=()=>({packageAvailable:true,windows:[reportWindow],missingPeriods:[],metrics:[reportMetric]});
+test('complete preview exposes exact selected metric with evidence',()=>{
+ assert.deepEqual(ui.previewModel(readyModel(),['Costs']).metrics,[reportMetric]);
+});
+test('incomplete preview never accepts partial metrics',()=>{
+ assert.throws(()=>ui.previewModel({...readyModel(),packageAvailable:false},['Costs']));
+ assert.deepEqual(ui.previewModel({...readyModel(),packageAvailable:false,metrics:[]},['Costs']).metrics,[]);
+});
+test('metrics must belong to requested categories and windows without duplicates',()=>{
+ for(const metrics of [[{...reportMetric,category:'Taxes'}],[{...reportMetric,period:{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}}],[reportMetric,reportMetric],[]]){
+  assert.throws(()=>ui.previewModel({...readyModel(),metrics},['Costs']));
+ }
+});
+test('metric text preserves exact decimal and known unit and evidence format',()=>{
+ for(const row of [{...reportMetric,value:1.81},{...reportMetric,unit:'UNKNOWN'},{...reportMetric,evidenceSha256:'invalid'}]){
+  assert.throws(()=>ui.previewModel({...readyModel(),metrics:[row]},['Costs']));
+ }
+ assert.equal(ui.previewModel({...readyModel(),metrics:[{...reportMetric,value:'0.000000000000000001'}]},['Costs']).metrics[0].value,'0.000000000000000001');
+});
+test('preview has a named read-only metrics section and the endpoint emits the metrics',()=>{
+ assert.match(read('RAC.Web/wwwroot/executive-report-preferences.html'),/<section id="metric-results" hidden aria-labelledby="metric-title">/);
+ assert.match(read('RAC.Api/Services/RacExecutiveReportPreviewEndpoint.cs'),/metrics=result.Metrics/);
 });

@@ -13,7 +13,7 @@ public static class RacSyntheticExecutiveReportReconciliation
 {
     public sealed record SourceRow(string Environment,string Portfolio,Calendar.Window Period,
         Executive.MetricKey Metric,decimal? Value,string EvidenceSha256);
-    public sealed record Result(RacSyntheticExecutiveReportPackage.Export Package,IReadOnlyList<string> Findings);
+    public sealed record Result(RacSyntheticExecutiveReportPackage.Export Package,IReadOnlyList<string> Findings,IReadOnlyList<Executive.Observation> Accepted);
 
     public static Result Build(Series.Request request,IReadOnlyList<SourceRow> primary,IReadOnlyList<SourceRow> review)
     {
@@ -51,7 +51,8 @@ public static class RacSyntheticExecutiveReportReconciliation
             })));
             accepted.Add(new(request.Environment,request.Portfolio,period.Period,key,av,true,digest));
         }
-        return new(RacSyntheticExecutiveReportPackage.Build(request,accepted),Array.AsReadOnly(findings.ToArray()));
+        var package=RacSyntheticExecutiveReportPackage.Build(request,accepted);
+        return new(package,Array.AsReadOnly(findings.ToArray()),package.Zip is null?Array.Empty<Executive.Observation>():accepted.AsReadOnly());
     }
 
     private static Executive.Observation AsUnreconciled(SourceRow row)

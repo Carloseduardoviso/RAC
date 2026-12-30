@@ -19,7 +19,7 @@ test('isolated browser selects report preferences and proxy preserves the select
   const ready=req.url===route+selected+'&format=preview';
   if(!ready&&req.url!==route+unavailable+'&format=preview'){res.writeHead(404);return res.end()}
   const w=ready?{startInclusive:'2028-02-01',endExclusive:'2028-03-01'}:{startInclusive:'2028-03-13',endExclusive:'2028-03-20'};
-  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({packageAvailable:ready,windows:[w],missingPeriods:ready?[]:[w]}))
+  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({packageAvailable:ready,windows:[w],missingPeriods:ready?[]:[w],metrics:ready?[{period:w,category:"Costs",name:"demo-estimated-energy-cost",unit:"BRL",value:"1.81",evidenceSha256:"A".repeat(64)}]:[]}))
  });
  const deny=http.createServer((req,res)=>{res.writeHead(403);res.end()});deny.on('connect',(_req,socket)=>socket.destroy());
  let web,browser,ws;
@@ -56,6 +56,10 @@ test('isolated browser selects report preferences and proxy preserves the select
   await evaluate("document.querySelector('#periods').value='1';for(const c of document.querySelectorAll('input[name=category]')) c.checked=c.value==='Costs';document.querySelector('#preferences').requestSubmit();true");
   await wait("!document.querySelector('#download').hidden");
   assert.equal(await evaluate("document.querySelector('#download').getAttribute('href')"),route+selected+'&format=zip');
+  assert.equal(await evaluate("document.querySelector('#metric-results').hidden"),false);
+  assert.match(await evaluate("document.querySelector('#metrics').textContent"),/1\.81 BRL/);
+  assert.match(await evaluate("document.querySelector('#metrics code').textContent"),/^A{64}$/);
+  assert.equal(await evaluate("document.querySelectorAll('#metrics li').length"),1);
   const zip=await fetch(base+route+selected+'&format=zip');
   assert.equal(zip.status,200);assert.equal(zip.headers.get('cache-control'),'no-store');
   assert.deepEqual(Buffer.from(await zip.arrayBuffer()),fixtureZip);
@@ -65,6 +69,8 @@ test('isolated browser selects report preferences and proxy preserves the select
   await wait("document.querySelector('#status').textContent.includes('Faltam fontes')");
   assert.equal(await evaluate("document.querySelector('#download').hidden"),true);
   assert.match(await evaluate("document.querySelector('#windows').textContent"),/sem fonte ficticia/);
+  assert.equal(await evaluate("document.querySelector('#metric-results').hidden"),true);
+  assert.equal(await evaluate("document.querySelectorAll('#metrics li').length"),0);
   const downloads=path.join(profile,'downloads');fs.mkdirSync(downloads);
   await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
   await evaluate("document.querySelector('#export-draft').click();true");

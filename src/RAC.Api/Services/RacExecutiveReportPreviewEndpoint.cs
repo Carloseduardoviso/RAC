@@ -32,6 +32,7 @@ public static class RacExecutiveReportPreviewEndpoint
             windows=result.Calendar.Windows,
             categories=result.Categories.Select(x=>x.ToString()),
             missingPeriods=result.MissingPeriods,
+            metrics=result.Metrics,
             packageAvailable=result.Package.Zip is not null,
             status=result.Package.Status,
             preferencesPersisted=false,scheduleCreated=false,notificationsAuthorized=false,

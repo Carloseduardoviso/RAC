@@ -20,18 +20,45 @@ function importDraft(text){
   data.version!==1||!Number.isInteger(data.periods))throw Error('Arquivo de preferencias invalido.');
  return JSON.parse(exportDraft(data.cadence,data.periods,data.categories));
 }
-function previewModel(data){
- const validWindow=w=>w&&/^\d{4}-\d{2}-\d{2}$/.test(w.startInclusive)&&/^\d{4}-\d{2}-\d{2}$/.test(w.endExclusive);
+const categoryLabels={Operations:'Opera\u00e7\u00f5es',Risks:'Riscos',Incidents:'Incidentes',Strategies:'Estrat\u00e9gias',Learning:'Aprendizado',Assets:'Ativos',Costs:'Custos',Distributions:'Proventos',Goals:'Metas',Taxes:'Estimativas fiscais'};
+const metricLabels={
+ 'demo-count':'Opera\u00e7\u00f5es registradas','demo-risk-reviews':'Revis\u00f5es de risco','demo-strategy-reviews':'Revis\u00f5es de estrat\u00e9gias',
+ 'demo-learning-hours':'Horas de aprendizado','demo-assets-reviewed':'Ativos revisados','demo-cost':'Custo declarado',
+ 'demo-distributions':'Proventos declarados','demo-goals-reviewed':'Metas revisadas','demo-tax-estimate':'Estimativa fiscal',
+ 'demo-incidents':'Incidentes','demo-unavailable-hours':'Horas indispon\u00edveis','demo-concurrent-hours':'Horas simult\u00e2neas','demo-peak-incidents':'Pico de incidentes','demo-target-exceedances':'Metas de recupera\u00e7\u00e3o excedidas',
+ 'demo-estimated-kwh':'Consumo estimado','demo-estimated-energy-cost':'Custo de energia estimado','demo-energy-meter-lines':'Registros de energia','demo-energy-covered-recipients':'Destinat\u00e1rios cobertos','demo-energy-roster-recipients':'Total de destinat\u00e1rios',
+ 'demo-work-records':'Registros de trabalho','demo-skill-declared-match':'Habilidades declaradas coincidentes','demo-skill-declared-different':'Habilidades declaradas diferentes','demo-skill-declaration-missing':'Declara\u00e7\u00f5es de habilidade ausentes','demo-tool-version-pairs':'Pares ferramenta/vers\u00e3o','demo-document-records':'Registros documentais','demo-document-single-groups':'Grupos documentais simples','demo-document-repeated-groups':'Grupos repetidos','demo-document-conflicting-groups':'Grupos conflitantes','demo-document-declared-validated':'Valida\u00e7\u00f5es declaradas',
+ 'demo-department-planned-deliveries':'Entregas departamentais previstas','demo-department-declared-deliveries':'Entregas departamentais declaradas','demo-department-planned-cost':'Custo departamental previsto','demo-department-declared-cost':'Custo departamental declarado','demo-department-cost-variance':'Desvio do custo departamental','demo-department-count':'Departamentos','demo-department-cost-observations':'Observa\u00e7\u00f5es de custo','demo-department-delivery-observations':'Observa\u00e7\u00f5es de entrega','demo-department-targets-met':'Departamentos com meta atingida','demo-department-targets-below':'Departamentos abaixo da meta'
+};
+function previewModel(data,selected){
+ const validWindow=w=>w&&/^\d{4}-\d{2}-\d{2}$/.test(w.startInclusive)&&/^\d{4}-\d{2}-\d{2}$/.test(w.endExclusive)&&w.startInclusive<w.endExclusive;
+ const key=w=>w.startInclusive+'/'+w.endExclusive;
  if(!data||typeof data.packageAvailable!=='boolean'||!Array.isArray(data.windows)||!Array.isArray(data.missingPeriods)||
+  !Array.isArray(data.metrics)||!Array.isArray(selected)||selected.length<1||selected.some(x=>!categories.includes(x))||
   !data.windows.every(validWindow)||!data.missingPeriods.every(validWindow)||data.windows.length<1||data.windows.length>12||
-  data.missingPeriods.length>data.windows.length||data.packageAvailable&&data.missingPeriods.length>0)throw Error('Previa indisponivel.');
- return {available:data.packageAvailable,windows:data.windows,missing:data.missingPeriods};
+  data.missingPeriods.length>data.windows.length||data.packageAvailable&&data.missingPeriods.length>0||
+  data.metrics.length>1200||(!data.packageAvailable&&data.metrics.length!==0))throw Error('Previa indisponivel.');
+ const windows=new Set(data.windows.map(key)),seen=new Set(),covered=new Set();
+ if(windows.size!==data.windows.length||data.missingPeriods.some(w=>!windows.has(key(w))))throw Error('Previa indisponivel.');
+ for(const row of data.metrics){
+  if(!row||!validWindow(row.period)||!windows.has(key(row.period))||!selected.includes(row.category)||
+   typeof row.name!=='string'||!/^demo-[a-z0-9-]{1,75}$/.test(row.name)||
+   !['COUNT','BRL','USD','PERCENT','INDEX','RATIO','HOURS','KWH'].includes(row.unit)||
+   typeof row.value!=='string'||row.value.length>48||! /^-?\d+(?:\.\d+)?(?:E[+-]?\d+)?$/.test(row.value)||
+   typeof row.evidenceSha256!=='string'||!/^[A-F0-9]{64}$/.test(row.evidenceSha256))throw Error('Previa indisponivel.');
+  const identity=key(row.period)+'/'+row.name;
+  if(seen.has(identity))throw Error('Previa indisponivel.');
+  seen.add(identity);covered.add(key(row.period)+'/'+row.category);
+ }
+ if(data.packageAvailable&&data.windows.some(w=>selected.some(category=>!covered.has(key(w)+'/'+category))))throw Error('Previa indisponivel.');
+ return {available:data.packageAvailable,windows:data.windows,missing:data.missingPeriods,metrics:data.metrics};
 }
 function bind(document,fetch){
  const form=document.getElementById('preferences'),status=document.getElementById('status');
  const windows=document.getElementById('windows'),download=document.getElementById('download');
+ const metricResults=document.getElementById("metric-results"),metricList=document.getElementById("metrics");
  let generation=0;
- const clear=()=>{windows.replaceChildren();download.hidden=true;download.removeAttribute('href')};
+ const clear=()=>{windows.replaceChildren();metricList.replaceChildren();metricResults.hidden=true;download.hidden=true;download.removeAttribute('href')};
  form.addEventListener('input',()=>{generation++;clear();status.textContent='Selecao alterada. Consulte novamente.'});
  const cadenceInput=document.getElementById('cadence'),periodsInput=document.getElementById('periods');
  const selectedCategories=()=>[...document.querySelectorAll('input[name="category"]:checked')].map(x=>x.value);
@@ -66,14 +93,25 @@ function bind(document,fetch){
    status.textContent='Consultando previa ficticia...';
    const response=await fetch(endpoint+query,{credentials:'same-origin',cache:'no-store'});
    if(!response.ok)throw Error('Previa indisponivel. Verifique sua sessao.');
-   const model=previewModel(await response.json());if(current!==generation)return;
+   const model=previewModel(await response.json(),selected);if(current!==generation)return;
    for(const w of model.windows){
     const li=document.createElement('li');
     const absent=model.missing.some(x=>x.startInclusive===w.startInclusive&&x.endExclusive===w.endExclusive);
     li.textContent=w.startInclusive+' ate '+w.endExclusive+' (fim exclusivo)'+(absent?' - sem fonte ficticia':'');
     windows.append(li);
    }
-   if(model.available){download.href=endpoint+buildQuery(cadence,periods,selected,'zip');download.hidden=false;}
+   if(model.available){
+    for(const metric of model.metrics){
+     const li=document.createElement('li'),name=document.createElement('strong'),value=document.createElement('span'),
+      context=document.createElement('small'),details=document.createElement('details'),summary=document.createElement('summary'),digest=document.createElement('code');
+     name.textContent=metricLabels[metric.name]||metric.name;
+     value.textContent=metric.value+' '+metric.unit;
+     context.textContent=categoryLabels[metric.category]+' | '+metric.period.startInclusive+' ate '+metric.period.endExclusive;
+     summary.textContent='Resumo da evid\u00eancia';digest.textContent=metric.evidenceSha256;details.append(summary,digest);
+     li.append(context,name,value,details);metricList.append(li);
+    }
+    metricResults.hidden=false;download.href=endpoint+buildQuery(cadence,periods,selected,'zip');download.hidden=false;
+   }
    status.textContent=model.available?'Pacote ficticio disponivel.':'Faltam fontes para a selecao. Nenhum pacote gerado.';
   }catch(error){if(current===generation){clear();status.textContent=error.message||'Previa indisponivel.'}}
  });

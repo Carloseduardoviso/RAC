@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using static RAC.Application.RacExecutiveReportPeriods;
@@ -53,10 +54,13 @@ public static class RacSyntheticExecutiveReportDemo
         var review = new List<Source>();
         AddWindow(january,januaryRecords,januaryReview);
         AddWindow(february,februaryRecords,februaryReview);
-        var package=RacSyntheticExecutiveReportSourceContract.Build(request,RacSyntheticExecutiveReportSourceContract.Version,
-            RacSyntheticExecutiveReportSourceContract.Encode(primary),RacSyntheticExecutiveReportSourceContract.Encode(review)).Package;
+        var reconciliation=RacSyntheticExecutiveReportSourceContract.Build(request,RacSyntheticExecutiveReportSourceContract.Version,
+            RacSyntheticExecutiveReportSourceContract.Encode(primary),RacSyntheticExecutiveReportSourceContract.Encode(review));
         var missing=plan.Calendar.Windows.Where(w=>w!=january&&w!=february).ToArray();
-        return new(plan.Calendar,plan.Categories,Array.AsReadOnly(missing),package);
+        var previewMetrics=reconciliation.Accepted.Select(o=>new RacSyntheticExecutiveReportPreferences.PreviewMetric(
+            o.Period,o.Metric.Category.ToString(),o.Metric.Name,o.Metric.Unit,o.Value!.Value.ToString("G29",CultureInfo.InvariantCulture),
+            o.EvidenceSha256)).ToArray();
+        return new(plan.Calendar,plan.Categories,Array.AsReadOnly(missing),reconciliation.Package,Array.AsReadOnly(previewMetrics));
 
         void AddWindow(Window window, decimal[][] records, decimal[] totals)
         {

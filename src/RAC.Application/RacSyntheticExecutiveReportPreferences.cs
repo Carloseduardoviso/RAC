@@ -9,8 +9,9 @@ public static class RacSyntheticExecutiveReportPreferences
 {
     public sealed record Selection(Cadence Frequency,int PeriodCount,IReadOnlyList<Category> Categories);
     public sealed record Plan(RacExecutiveReportPeriods.Report Calendar,IReadOnlyList<Category> Categories);
+    public sealed record PreviewMetric(Window Period,string Category,string Name,string Unit,string Value,string EvidenceSha256);
     public sealed record PreviewResult(RacExecutiveReportPeriods.Report Calendar,IReadOnlyList<Category> Categories,
-        IReadOnlyList<Window> MissingPeriods,RacSyntheticExecutiveReportPackage.Export Package)
+        IReadOnlyList<Window> MissingPeriods,RacSyntheticExecutiveReportPackage.Export Package,IReadOnlyList<PreviewMetric> Metrics)
     {
         public bool ReportDelivered=>false;
         public bool ScheduleCreated=>false;
