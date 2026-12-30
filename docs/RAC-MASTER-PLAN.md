@@ -842,3 +842,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 30/12/2026: [Consulta Web local de transicoes de dataset ficticio](ETAPA-36-39-42-CONSULTA-LOCAL-TRANSICOES-DATASET-20261230.md), 53/53 .NET, 19/19 Node, 2/2 Edge direcionados (12 novos); fixture real de 2499 bytes reproduzida e conferida; quatro IDs com evidencia parcial ampliada, sem homologacao integral.
 
 - 30/12/2026: [Consolidacao ficticia de caixa e posicoes](ETAPA-11-CAIXA-POSICOES-CONSOLIDACAO-FICTICIA-20261230.md), 50/50 .NET direcionados (8 novos), replay de LocalDB descartavel e limpeza verificada; cinco IDs com evidencia parcial ampliada, sem homologacao integral.
+
+- 30/12/2026: [Registro e revisao retrospectiva de ocorrencias ficticias](ETAPA-34-05-RELATORIO-REVISAO-INCIDENTES-FICTICIOS-20261230.md), 36/36 .NET direcionados (6 novos), relatorio e exportacao local de revisoes declaradas; 34.05 evidencia parcial ampliada sem homologacao integral.

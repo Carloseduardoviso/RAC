@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 675; registros extraidos: 5682.
+Documentos: 676; registros extraidos: 5683.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5267,6 +5267,10 @@ Documentos: 675; registros extraidos: 5682.
 - L17: ## Escopo implementado
 - L56: ## Evidência RED / GREEN
 - L76: ## Pendências
+
+## [docs/ETAPA-34-05-RELATORIO-REVISAO-INCIDENTES-FICTICIOS-20261230.md](../docs/ETAPA-34-05-RELATORIO-REVISAO-INCIDENTES-FICTICIOS-20261230.md)
+
+- L1: # Relatorio retrospectivo de revisoes de incidentes comuns ficticios
 
 ## [docs/ETAPA-34-INVENTARIO-TECNICO.md](../docs/ETAPA-34-INVENTARIO-TECNICO.md)
 
