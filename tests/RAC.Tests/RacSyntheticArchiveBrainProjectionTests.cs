@@ -182,4 +182,16 @@ public sealed class RacSyntheticArchiveBrainProjectionTests : IDisposable
         Assert.Throws<ArgumentException>(()=>Projection.ExportJson(existing,snapshot,new(),At.AddMinutes(-1),At.AddMinutes(1),At));
         Assert.Equal(new byte[]{42},existing.ToArray());
     }
+    [Fact]
+    public void Versioned_browser_fixture_reproduces_exact_exported_bytes()
+    {
+        for(DirectoryInfo? dir=new(AppContext.BaseDirectory);dir is not null;dir=dir.Parent)
+        {
+            var path=Path.Combine(dir.FullName,"docs","fixtures","brain-document-review-v1.json");
+            if(!File.Exists(path))continue;
+            Assert.Equal(File.ReadAllBytes(path),Export(Archive.Create([A,B,C]),new(SourceId:"demo-source-a")));
+            return;
+        }
+        Assert.Fail("Versioned fictional Brain browser fixture is missing.");
+    }
 }

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC Brain | Consulta documental ficticia</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}a{color:#9dd5ff}a,button,input{min-height:44px}a,button{display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px}.skip:focus{transform:none}
+nav{display:flex;flex-wrap:wrap;gap:12px}section{padding:clamp(12px,3vw,20px);border:1px solid #40506a;border-radius:12px;background:#1d293a;margin:16px 0;min-width:0}
+label{display:block;margin:10px 0 5px}button{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}input{max-width:100%}
+.warning{color:#ffd18b}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+dl div{background:#101827;padding:12px;border-radius:8px;overflow-wrap:anywhere}dd{margin:0;font-weight:700}
+.scroll{overflow-x:auto;max-width:100%}table{width:100%;min-width:1050px;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #40506a;vertical-align:top;overflow-wrap:anywhere}td{max-width:240px}caption{text-align:left;padding:8px}[hidden]{display:none!important}
+</style><script defer src="/brain-document-review.js"></script></head><body>
+<a class="skip" href="#main">Ir para o conteudo principal</a>
+<header><nav aria-label="Consultas relacionadas"><a href="/master-progress-review.html">Cronograma</a></nav><h1>RAC Brain: consulta documental ficticia</h1></header>
+<main id="main" tabindex="-1"><section><h2>Selecionar exportacao local</h2>
+<p>Selecione o JSON ExportJson ou a amostra <code>docs/fixtures/brain-document-review-v1.json</code>. Use apenas declaracoes ficticias. Nenhum arquivo e enviado ou armazenado.</p>
+<label for="snapshot">Relatorio JSON (ate 16 MiB)</label><input id="snapshot" type="file" accept=".json,application/json"><button id="clear" type="button">Limpar consulta</button><p id="status" role="status" aria-atomic="true"></p></section>
+<section id="results" hidden><h2>Projecao declarada</h2><dl>
+<div><dt>Referencia</dt><dd id="asOf"></dd></div><div><dt>Janela de apresentacao</dt><dd id="window"></dd></div><div><dt>Filtro selecionado</dt><dd id="filters"></dd></div><div><dt>Grupos</dt><dd id="groupCount"></dd></div><div><dt>Nos</dt><dd id="nodeCount"></dd></div><div><dt>Relacoes</dt><dd id="relationCount"></dd></div><div><dt>Digest informado do arquivo</dt><dd id="archiveDigest"></dd></div><div><dt>Digest informado do grafo</dt><dd id="graphDigest"></dd></div></dl>
+<p class="warning">Valores concorrentes permanecem visiveis mesmo com filtro por fonte. A janela e os digests sao declarados; nao verificam conteudo, autenticidade, validacao independente ou autoridade.</p>
+<div class="scroll" role="region" aria-labelledby="caption" tabindex="0"><table><caption id="caption">Valores declarados por topico, versao e origem</caption><thead><tr><th scope="col">Topico</th><th scope="col">Versao</th><th scope="col">Situacao</th><th scope="col">Valor</th><th scope="col">Evidencia</th><th scope="col">Fonte</th><th scope="col">Validado (declaracao)</th><th scope="col">No do grupo</th><th scope="col">Digest do vinculo</th></tr></thead><tbody id="rows"></tbody></table></div></section></main></body></html>
