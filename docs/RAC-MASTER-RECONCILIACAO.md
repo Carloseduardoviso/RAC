@@ -427,3 +427,12 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - CI #1127: frontend e build aprovados; falha de paridade C# / PowerShell reproduzida (exit 1, ordem ETAPA/ETAPAS). Ordenacao ordinal compartilhada aplicada; ambos os checks dos geradores e validar passaram, 4/4 testes MasterDocumentGenerator e 7447 linhas de historico preservadas (somente reordenacao). CI remoto apos a correcao ainda nao confirmado. 532/534 evidencias parciais, sem nova homologacao.
 
 29/12/2026 - CI: seis relatorios mestre com comparacao JSON exata falhavam por terminadores de linha mistos no Windows; RED 6 falhas de regressao, GREEN 14/14 testes. Serializacao e checkout LF explicitos; 6/6 checks locais aprovados apos atualizar auditoria e backlog. 534 IDs, 532 evidencias parciais, sem homologacao adicional. CI 1128 falhou antes da compilacao no frontend; acompanhamento separado.
+
+## Consolidacao das lacunas tecnicas apos a revisao de 29/12
+
+[Matriz individual de trabalho: 534 IDs](RAC-MASTER-LACUNAS-TECNICAS-534-20261229.csv). A matriz deriva da reconciliacao individual: conserva integralmente os limites, testes declarados, fontes e mapeamentos, sem modificar checklists, aprovacao ou homologacao.
+
+- 532 IDs com evidencia parcial: revisar os criterios originais, distinguir implementacao testada de lacuna real e comprovar a integracao faltante em ambiente isolado.
+- 2 IDs sem evidencia direta suficiente: avaliacao independente de seguranca pendente; ver ETAPA-22-21-22-REVISAO-DEFENSIVA-20261229.md.
+- Triagem textual de frentes nao exclusivas: 308 mencoes a integracao/interface; 100 a persistencia/continuidade; 193 a dados/registros; 123 a validacao tecnica; 215 a controles/revisao; 36 a fontes externas ou producao; 51 limites requerem classificacao manual. Sao marcadores de busca no campo limite (incluem escopo ja testado), nao contagem verificada de lacunas implementaveis.
+- Sequencia: fechar CI, priorizar criterios claramente tecnicos e funcionalidades de leitura/relatorios, conferir requisitos e dependencias, implementar o minimo faltante em lotes compatíveis, executar testes factuais, documentar evidencias e publicar cada lote validado. Dependencias exclusivas de producao real seguem em RAC-MASTER-GATES-PRODUCAO.md, sem dispensar desenvolvimento e testes tecnicos. Nenhum resultado declarativo equivale a aceite independente ou libera operacao.
