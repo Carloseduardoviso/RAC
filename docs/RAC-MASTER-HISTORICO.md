@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 607; registros extraidos: 5576.
+Documentos: 608; registros extraidos: 5578.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3883,6 +3883,11 @@ Documentos: 607; registros extraidos: 5576.
 - L1: # 18.19 - Cobertura documental de referencias fiscais ficticias
 - L9: ## Evidencia
 - L12: ## Limite
+
+## [docs/ETAPA-18-26-27-INVENTARIO-GOVERNANCA-FICTICIA-20261229.md](../docs/ETAPA-18-26-27-INVENTARIO-GOVERNANCA-FICTICIA-20261229.md)
+
+- L1: # 18.26 e 18.27 - Inventario de declaracoes de governanca ficticia
+- L10: ## Limites
 
 ## [docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md](../docs/ETAPA-18-GOVERNANCA-AUTONOMIA.md)
 

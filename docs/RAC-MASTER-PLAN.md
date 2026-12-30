@@ -681,3 +681,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [21.20, 22.29/30 e 23.29/30 lote isolado](ETAPAS-21-23-REFERENCIAS-RELATORIOS-RECUPERACAO-20261229.md): 46/46 testes (9 novos); 516/534 IDs parciais, 18 sem evidencia suficiente. Motor de conformidade, homologacao integrada e reversao operacional pendentes.
 
 29/12/2026 - [19.22, 21.07, 23.13/19 e 29.02 pesquisa declarada](ETAPAS-19-21-23-29-ENSAIOS-PESQUISA-DECLARADA-20261229.md): 49/49 testes (5 novos); 521/534 IDs parciais, 13 sem evidencia suficiente. Integracoes e homologacao pendentes.
+
+29/12/2026 - [18.26 e 18.27 governanca declarada](ETAPA-18-26-27-INVENTARIO-GOVERNANCA-FICTICIA-20261229.md): 24/24 testes (5 novos); 523/534 IDs parciais, 11 sem evidencia suficiente. Controle de acesso e homologacao integrada pendentes.

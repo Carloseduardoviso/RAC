@@ -8,7 +8,7 @@ Relatório complementar ao [Cronograma Mestre](RAC-MASTER-PLAN.md), [Histórico]
 
 **44/44 etapas com registro técnico, 8 com revisão ou encerramento técnico delimitado/simulado (01-07 e 09), 36 parciais. Nenhuma afirmação de homologação integral das 44 etapas.** No inventário de expansão, 534/534 IDs e caminhos mapeados, 2/534 marcados (44.01 e 44.08), 0/534 homologados pelo avaliador existente; 0,37% é somente checkbox documental, não avanço global.
 
-Nesta reconciliação individual, 521/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 13 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
+Nesta reconciliação individual, 523/534 IDs possuem referência direta a ensaio anterior e limite explícito; os restantes 11 foram revisados individualmente, mas não possuem prova direta suficiente. Nenhum ID permanece sem triagem. A classificação original mapeada foi preservada para os casos sem evidência suficiente; não se presume ausência de código nem conclusão integral. Os checklists e estados de homologação originais permanecem inalterados.
 
 ## Matriz das 44 etapas
 
@@ -74,7 +74,7 @@ Nesta reconciliação individual, 521/534 IDs possuem referência direta a ensai
 | 15 | 30 | 30 | 0 | 0 | 0 |
 | 16 | 30 | 28 | 2 | 0 | 0 |
 | 17 | 30 | 30 | 0 | 0 | 0 |
-| 18 | 30 | 28 | 2 | 0 | 0 |
+| 18 | 30 | 30 | 0 | 0 | 0 |
 | 19 | 30 | 28 | 2 | 0 | 0 |
 | 20 | 30 | 29 | 1 | 0 | 0 |
 | 21 | 30 | 30 | 0 | 0 | 0 |
@@ -409,3 +409,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 29/12/2026 - [21.20, 22.29/30 e 23.29/30 lote isolado](ETAPAS-21-23-REFERENCIAS-RELATORIOS-RECUPERACAO-20261229.md): 46/46 testes (9 novos); 516/534 IDs parciais, 18 sem evidencia suficiente. Motor de conformidade, homologacao integrada e reversao operacional pendentes.
 
 29/12/2026 - [19.22, 21.07, 23.13/19 e 29.02 pesquisa declarada](ETAPAS-19-21-23-29-ENSAIOS-PESQUISA-DECLARADA-20261229.md): 49/49 testes (5 novos); 521/534 IDs parciais, 13 sem evidencia suficiente. Integracoes e homologacao pendentes.
+
+29/12/2026 - [18.26 e 18.27 governanca declarada](ETAPA-18-26-27-INVENTARIO-GOVERNANCA-FICTICIA-20261229.md): 24/24 testes (5 novos); 523/534 IDs parciais, 11 sem evidencia suficiente. Controle de acesso e homologacao integrada pendentes.
