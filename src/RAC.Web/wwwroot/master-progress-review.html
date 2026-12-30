@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAC | Consulta documental do cronograma</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,28px);line-height:1.55}
+a{color:#a9d7ff}a,button{display:inline-flex;align-items:center;min-height:44px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px;z-index:10}
+.skip:focus{transform:none}
+a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:12px}
+section{border:1px solid #3b5069;border-radius:12px;padding:clamp(10px,3vw,20px);margin:16px 0;background:#1c293a}
+main,section{min-width:0;overflow-wrap:anywhere}
+.warning{color:#ffd085}label{display:block;margin:12px 0 6px}
+input[type=file]{display:block;max-width:100%;min-height:44px}
+button{padding:8px 16px;background:#2a517c;border:1px solid #a9d7ff;color:white;border-radius:8px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px}
+dl div{border:1px solid #3b5069;padding:12px;border-radius:8px}
+dd{margin:0;font-size:1.7rem;font-weight:700}
+.scroll{overflow-x:auto;max-width:100%;border:1px solid #3b5069}
+table{border-collapse:collapse;width:100%;min-width:600px}
+caption{padding:8px;text-align:left}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #3b5069}
+</style>
+<script defer src="/master-progress-review.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Ir para o conteúdo principal</a>
+<header><nav aria-label="Navegação do cronograma"><a href="/">Voltar ao RAC</a><a href="/improvements.html">Melhorias</a></nav>
+<h1>Consulta documental do cronograma</h1></header>
+<main id="main-content" tabindex="-1">
+<section aria-labelledby="file-title">
+<h2 id="file-title">Relatório Master Progress local</h2>
+<p class="warning"><strong>Consulta somente leitura.</strong> Selecione uma cópia local de <code>docs/RAC-MASTER-PROGRESSO.json</code> gerada pelo RAC. Nenhum arquivo é enviado ao servidor ou armazenado pelo painel.</p>
+<p>O relatório cobre exclusivamente os requisitos de expansão nele inventariados, não as 44 etapas integrais. O painel confere apenas a consistência interna dos totais. Mapeamento de código e testes, checklist marcado e homologação são medidas diferentes. Nenhuma prova independente, prontidão operacional ou percentual global de conclusão é inferido.</p>
+<label for="snapshot">Selecionar JSON local (até 4 MiB)</label>
+<input id="snapshot" type="file" accept=".json,application/json">
+<button id="clear" type="button">Limpar consulta</button>
+<p id="status" role="status" aria-atomic="true">Nenhum relatório selecionado.</p>
+</section>
+<section id="results" hidden aria-labelledby="result-title">
+<h2 id="result-title">Totais declarados no arquivo</h2>
+<dl>
+<div><dt>IDs de expansão</dt><dd id="total"></dd></div>
+<div><dt>Código e testes mapeados</dt><dd id="mapped"></dd></div>
+<div><dt>Checklist marcado</dt><dd id="checked"></dd></div>
+<div><dt>Homologação registrada</dt><dd id="homologated"></dd></div>
+</dl>
+<div class="scroll" role="region" aria-labelledby="stage-caption" tabindex="0">
+<table><caption id="stage-caption">Etapas presentes no arquivo (não indica conclusão)</caption>
+<thead><tr><th scope="col">Etapa</th><th scope="col">IDs</th><th scope="col">Mapeados</th><th scope="col">Marcados</th><th scope="col">Homologados</th></tr></thead>
+<tbody id="stage-rows"></tbody></table>
+</div>
+</section>
+</main>
+</body>
+</html>

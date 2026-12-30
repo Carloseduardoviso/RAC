@@ -34,7 +34,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -119,6 +119,28 @@ public static class RacSyntheticExecutiveReportDemo
                     var metric=RacSyntheticLearningReportSource.Metrics[item];var value=declared[item];
                     review.Add(new(request.Environment,request.Portfolio,window,metric,value,
                         Digest(new { Fixture="demo-learning-review",Window=window,Metric=metric,Total=value })));
+                }
+            }
+            if(plan.Categories.Contains(Category.Risks))
+            {
+                RacSyntheticProposalReview.Proposal[] proposals=window==january
+                    ?[new("demo-proposal-a",1000,1500,RacSyntheticProposalReview.RiskLabel.Low,"demo-protocol",.1m,
+                          [new("demo-a-observation-1",10m),new("demo-a-observation-2",10.1m)]),
+                      new("demo-proposal-b",2000,null,RacSyntheticProposalReview.RiskLabel.Medium,"demo-protocol",.1m,
+                          [new("demo-b-observation-1",10m),new("demo-b-observation-2",11m)]),
+                      new("demo-proposal-c",3000,4000,RacSyntheticProposalReview.RiskLabel.Unknown,"demo-protocol",.1m,
+                          [new("demo-c-observation-1",10m)])]
+                    :[new("demo-proposal-d",1000,null,RacSyntheticProposalReview.RiskLabel.High,"demo-protocol",.1m,
+                          [new("demo-d-observation-1",5m),new("demo-d-observation-2",5.1m)]),
+                      new("demo-proposal-e",2000,3000,RacSyntheticProposalReview.RiskLabel.Low,"demo-protocol",.1m,
+                          [new("demo-e-observation-1",5m),new("demo-e-observation-2",5m)])];
+                primary.AddRange(RacSyntheticProposalReportSource.Build(request.Environment,request.Portfolio,window,proposals));
+                decimal[] declared=window==january?[3m,1m,1m,0m,1m,1m,1m,1m]:[2m,1m,0m,1m,0m,2m,0m,0m];
+                for(var item=0;item<declared.Length;item++)
+                {
+                    var metric=RacSyntheticProposalReportSource.Metrics[item];var value=declared[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-proposal-review",Window=window,Metric=metric,Total=value })));
                 }
             }
             if(plan.Categories.Contains(Category.Goals))

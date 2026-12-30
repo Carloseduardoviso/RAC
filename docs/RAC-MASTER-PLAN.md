@@ -784,3 +784,15 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - Transferencia e restauracao documental ficticia arquivo-SQL: [docs/ETAPA-20-15-25-05-TRANSFERENCIA-ARQUIVO-SQL-FICTICIO-20261230.md](docs/ETAPA-20-15-25-05-TRANSFERENCIA-ARQUIVO-SQL-FICTICIO-20261230.md), 115/115 testes .NET direcionados (5 novos ensaios LocalDB; zero ignorados), 5 avisos preexistentes; zero bancos de fixture restantes. Sem banco operacional.
 
 - 30/12/2026: [20.14 e 20.16 - categorias e revisao documental ficticia](ETAPA-20-14-20-16-CICLO-DOCUMENTAL-FICTICIO-20261230.md), 44/44 testes direcionados; integracao operacional pendente.
+
+- 30/12/2026: [Coorte formativa ficticia](ETAPA-08-16-06-REVISAO-COORTE-FICTICIA-20261230.md) (28/28 testes) e [consulta local do cronograma](ETAPA-38-39-43-CONSULTA-CRONOGRAMA-LOCAL-20261230.md) (31/31 Node), primeiro lote das frentes paralelas; sem fechamento integral.
+
+- 30/12/2026: [Revisao de caixa por carteiras e instituicoes ficticias](ETAPA-11-REVISAO-CAIXA-CARTEIRAS-FICTICIAS-20261230.md), 42/42 testes direcionados; seis IDs com evidencia parcial ampliada.
+
+- 30/12/2026: [Projecao documental ficticia no Brain](ETAPA-15-20-25-PROJECAO-ARQUIVO-BRAIN-FICTICIO-20261230.md), 38/38 testes direcionados; versoes e conflitos preservados.
+
+- 30/12/2026: [Propostas ficticias no relatorio executivo de risco](ETAPA-22-14-21-26-21-27-22-28-PROPOSTAS-RELATORIO-RISCO-FICTICIO-20261230.md), 135/135 .NET e 25/25 Node direcionados.
+
+- 30/12/2026: [Primeiro lote integrado das sete frentes](RAC-MASTER-LOTE-INTEGRADO-SETE-FRENTES-20261230.md), 243/243 .NET direcionados e 71 frontend aprovados (2 opt-in ignorados), 29 testes novos e 22 IDs com evidencia parcial ampliada.
+
+- Consulta do cronograma local: ensaio Edge headless 1/1 aprovado, selecao real do JSON 534 IDs e viewports 320,390,1366; sem upload.

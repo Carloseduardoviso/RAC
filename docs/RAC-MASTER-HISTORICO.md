@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 647; registros extraidos: 5646.
+Documentos: 652; registros extraidos: 5652.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1245,6 +1245,10 @@ Documentos: 647; registros extraidos: 5646.
 - L19: - Logs stage08-training-integrity-red-20261222.log, stage08-training-integrity-green-20261222.log, stage08-training-integrity-regression-RacOrganizationTrainingAssessmentStoreSqlTests-20261222.log, stage08-training-integrity-regression-RacOrganizationSuccessionReaderSqlTests-20261222.log, stage08-training-integrity-regression-RacOrganizationSuccessionPreviewHttpTests-20261222.log.
 - L20: - Reader limita a dois registros recentes, SQL DATALENGTH <=64.000 bytes, sem materializar corpo excedente. Versiona somente hash de snapshot de sucessao como RAC_SUCCESSION_METADATA_V2; hash da declaracao persiste V1 exatamente, comprovado com vetor independente. Casos validos e flags mantidos; INSERT malformado e empate bloqueiam proposta. Nenhum conteudo ou ator devolvido pela consulta.
 - L21: - Nao houve alteracao de schema, migration operacional, API/Program, risco, agente real, memoria real, ordem/deploy/push. Bancos descartaveis apenas. Incremento parcial 08.16.06/22; autenticidade, evidencia independente e homologacao operacional pendentes. Suite global nao executada nesta worktree.
+
+## [docs/ETAPA-08-16-06-REVISAO-COORTE-FICTICIA-20261230.md](../docs/ETAPA-08-16-06-REVISAO-COORTE-FICTICIA-20261230.md)
+
+- L1: # University: revisao consultiva de curriculo e retreinamento por coorte ficticia
 
 ## [docs/ETAPA-08-16-06-TREINAMENTO.md](../docs/ETAPA-08-16-06-TREINAMENTO.md)
 
@@ -2835,6 +2839,10 @@ Documentos: 647; registros extraidos: 5646.
 - L66: - [ ] 11.47 Dashboard administrativo Web com cadastro de instituições, carteiras, objetivos, classes, capital, modos, saldos, riscos, oportunidades, histórico e parada individual/global.
 - L67: - [ ] 11.48 Homologar cadastro, cofre de segredos, permissões, isolamento, importação, reconciliação, execução simulada, concorrência, recuperação e regressão integrada.
 
+## [docs/ETAPA-11-REVISAO-CAIXA-CARTEIRAS-FICTICIAS-20261230.md](../docs/ETAPA-11-REVISAO-CAIXA-CARTEIRAS-FICTICIAS-20261230.md)
+
+- L1: # Revisao de caixa por carteiras e instituicoes ficticias (11.11, 11.35, 11.36, 11.44, 11.45, 11.48)
+
 ## [docs/ETAPA-12-01-02-17-LEITOR-CAPITAL-PAPER.md](../docs/ETAPA-12-01-02-17-LEITOR-CAPITAL-PAPER.md)
 
 - L1: # Etapa 12.01/12.02/12.17 — leitura de capital PAPER reconciliado
@@ -3492,6 +3500,10 @@ Documentos: 647; registros extraidos: 5646.
 - L13: - Guard CPU RED 8/40%, GREEN 47/40%, Homologation 42/46%; RAM livre >9GB. Logs locais RAC-Stage14-Web-RED.log, RAC-Stage14-Web-DOM-GREEN.log, RAC-Stage14-Web-Proxy-RED.log, RAC-Stage14-Web-GREEN.log, RAC-Stage14-Web-REGRESSION.log, RAC-Stage14-Web-FINAL.log.
 - L14: - DOM VM confirma carga apenas sessao owner, nenhuma consulta real, submit JSON SYNTHETIC_PAPER, CSRF/no-store, entradas validas e negativas de stress, USD opcional, status/flags/identidades rigorosos, erro/malformed/outage e stale-response sem resultado. Proxy Web processo real + HTTP backend ficticio loopback confirma cookie isolado, POST literal e bloqueio de query/case/escape/GET/PUT/DELETE, CSRF/JSON e corpo >16KiB declarado ou chunked sem forwarding. API real foi validada na Etapa14 anterior, nao executada nesta frente; fixtures DOM/HTTP nao sao homologacao integrada ou revisao visual do browser.
 - L15: - Program Web alteracao localizada (post literal e buffer dedicado de simulacao), index/app apenas link autorizado; nenhum outro proxy, API, banco, worker, credencial, risco ou ambiente operacional modificado. Integracao com alteracoes paralelas de Program/nav precisa preservar ambas e rerodar regressao. Nenhum push/deploy ou chamada externa. Metas persistentes, multi-meta UI, dados autorizados e homologacao continuam pendentes.
+
+## [docs/ETAPA-15-20-25-PROJECAO-ARQUIVO-BRAIN-FICTICIO-20261230.md](../docs/ETAPA-15-20-25-PROJECAO-ARQUIVO-BRAIN-FICTICIO-20261230.md)
+
+- L1: # Consulta documental ficticia integrada ao RAC Brain
 
 ## [docs/ETAPA-15-GRAFO-API-OWNER.md](../docs/ETAPA-15-GRAFO-API-OWNER.md)
 
@@ -4513,6 +4525,10 @@ Documentos: 647; registros extraidos: 5646.
 - L11: - RED observado agora no projeto padrao Release com restauracao cache-only: exit1, projeto de testes nao compilou por seis diagnosticos especificos do contrato ausente (CS0234 linha4; CS0246 linha23 Request, linhas27/33/40 RacCorporateDepartmentCostReview, linha15 Assignment). Dependencias compilaram. Os sete testes preservados NAO foram executados no RED (compile-negative, nao falhas comportamentais). Nenhuma evidencia RED historica especifica foi localizada. Guarda CPU23/5/27 RAM10503916/10505888/10462172 KiB ACTION0 ACTIVE0 seis processos ociosos.
 - L12: - GREEN: build Release --no-restore -m:1 /nr:false UseSharedCompilation=false, 26/26 testes aprovados (7 novos preservados +10 RacCorporateCostAttributionTests +4 RacProjectDeliveryPlanningTests +5 RacLeadershipPerformanceTests), zero falhas/ignorados, exit0, VSTest5,2150s. Cinco avisos CS8620/xUnit2031 preexistentes em arquivos nao alterados; zero novos avisos/erros. Guarda CPU8/2/17 RAM10693176/10655660/10652304 KiB ACTION0 ACTIVE0 seis processos ociosos. Prova sintetica: custo 101 centavos compartilhados mais custo direto 20; engenharia 88, assurance 33, total 121; 8/10 entregas aceitas = 80% (ponderado). Fixtures cobrem rejeicao de populacao/alias, escopo, origem duplicada, incompletude, estimativa, zero conhecido, digest deterministico e ausencia de identidades no relatorio. Nenhum SQL/rede, dados reais ou fixture de banco a limpar. Suite integral/homologacao operacional nao executadas neste lote.
 
+## [docs/ETAPA-22-14-21-26-21-27-22-28-PROPOSTAS-RELATORIO-RISCO-FICTICIO-20261230.md](../docs/ETAPA-22-14-21-26-21-27-22-28-PROPOSTAS-RELATORIO-RISCO-FICTICIO-20261230.md)
+
+- L1: # Propostas ficticias em relatorio executivo de risco
+
 ## [docs/ETAPA-22-14-REVISAO-PROPOSTAS-FICTICIAS-20261229.md](../docs/ETAPA-22-14-REVISAO-PROPOSTAS-FICTICIAS-20261229.md)
 
 - L1: # 22.14 - Revisao declarativa de propostas ficticias
@@ -5275,6 +5291,11 @@ Documentos: 647; registros extraidos: 5646.
 - L1: # 38.03 - Cronograma mestre e progresso documental
 - L11: ## Evidencia
 - L14: ## Limite
+
+## [docs/ETAPA-38-39-43-CONSULTA-CRONOGRAMA-LOCAL-20261230.md](../docs/ETAPA-38-39-43-CONSULTA-CRONOGRAMA-LOCAL-20261230.md)
+
+- L1: # Consulta documental local do Master Progress (38.03, 39.03, 39.05 e 43)
+- L9: ## Ensaio complementar no navegador Edge local
 
 ## [docs/ETAPA-38-INVENTARIO-TECNICO.md](../docs/ETAPA-38-INVENTARIO-TECNICO.md)
 
