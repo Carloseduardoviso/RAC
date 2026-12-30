@@ -138,4 +138,78 @@ public sealed class RacSyntheticDatasetContractTransitionReviewTests : IDisposab
         Assert.Throws<ArgumentException>(()=>Inspect(1000001));
         Assert.Throws<ArgumentException>(()=>Inspect(3,binding:Map() with{TemporalSourceId="demo-other"}));
     }
+
+    private static byte[] Export(int? target, Registry.Registry? registry=null)
+    {
+        using var output=new MemoryStream();
+        Review.ExportJson(output,[Card],registry??Register(V1(),V2(),V3()),Map(),Snapshot(),target);
+        return output.ToArray();
+    }
+
+    [Fact]
+    public void Json_export_preserves_lineage_versions_changes_and_no_authority()
+    {
+        using var json=System.Text.Json.JsonDocument.Parse(Export(3));
+        var r=json.RootElement;
+        var report=Inspect(3);
+        Assert.Equal("RAC_SYNTHETIC_DATASET_TRANSITION_EXPORT_V1",r.GetProperty("Schema").GetString());
+        Assert.Equal("SYNTHETIC_ONLY",r.GetProperty("Scope").GetString());
+        Assert.Equal("DEMO-CARD",r.GetProperty("Card").GetProperty("DatasetId").GetString());
+        Assert.Equal("demo-dataset",r.GetProperty("Binding").GetProperty("TemporalDatasetId").GetString());
+        Assert.Equal(1,r.GetProperty("SelectedContract").GetProperty("Version").GetInt32());
+        Assert.Equal(3,r.GetProperty("TargetContract").GetProperty("Version").GetInt32());
+        Assert.Equal(report.Lineage.Archive.View.SnapshotSha256,
+            r.GetProperty("ArchiveSummary").GetProperty("SnapshotSha256").GetString());
+        Assert.Equal(1,r.GetProperty("ArchiveSummary").GetProperty("SelectedKeyCount").GetInt32());
+        Assert.Equal(1,r.GetProperty("BreakingTransitions").GetInt32());
+        Assert.Equal(2,r.GetProperty("Transitions").GetArrayLength());
+        Assert.Equal("NOW_REQUIRED",r.GetProperty("Transitions")[1].GetProperty("Comparison").GetProperty("Changes")[0].GetProperty("Kind").GetString());
+        Assert.Equal(report.EvidenceSha256,r.GetProperty("EvidenceSha256").GetString());
+        Assert.Equal(report.Lineage.EvidenceSha256,r.GetProperty("LineageEvidenceSha256").GetString());
+        foreach(var flag in new[]{"SourceAuthenticityVerified","HistoricalCompletenessVerified","RuntimeCompatibilityVerified",
+            "DeploymentAuthorized","SchemaActivated","TrainingAuthorized","ExecutionAuthorized","TradingAuthorized"})
+            Assert.False(r.GetProperty(flag).GetBoolean());
+        Assert.False(r.TryGetProperty("Archive",out _));
+        Assert.False(r.GetProperty("ArchiveSummary").TryGetProperty("Rows",out _));
+    }
+
+    [Theory]
+    [InlineData(null,"TARGET_UNDECLARED")]
+    [InlineData(4,"TARGET_VERSION_UNAVAILABLE")]
+    public void Unknown_target_exports_null_not_zero_or_latest(int? target,string status)
+    {
+        using var json=System.Text.Json.JsonDocument.Parse(Export(target));
+        var r=json.RootElement;
+        Assert.Equal(status,r.GetProperty("Status").GetString());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null,r.GetProperty("TargetContract").ValueKind);
+        Assert.Equal(System.Text.Json.JsonValueKind.Null,r.GetProperty("BreakingTransitions").ValueKind);
+        Assert.Equal(0,r.GetProperty("Transitions").GetArrayLength());
+        using var same=System.Text.Json.JsonDocument.Parse(Export(1));
+        Assert.Equal(0,same.RootElement.GetProperty("BreakingTransitions").GetInt32());
+    }
+
+    [Fact]
+    public void Export_is_canonical_and_preserves_destination_when_rejected()
+    {
+        Assert.Equal(Export(3),Export(3,Register(V3(),V1(),V2())));
+        using var empty=new MemoryStream();
+        Assert.Throws<ArgumentException>(()=>Review.ExportJson(empty,[Card],Register(V1()),Map(),Snapshot(),0));
+        Assert.Equal(0L,empty.Length);
+        using var existing=new MemoryStream(new byte[]{42});
+        Assert.Throws<ArgumentException>(()=>Review.ExportJson(existing,[Card],Register(V1()),Map(),Snapshot(),1));
+        Assert.Equal(new byte[]{42},existing.ToArray());
+    }
+
+    [Fact]
+    public void Browser_fixture_reproduces_existing_review_export_byte_for_byte()
+    {
+        for(DirectoryInfo? dir=new(AppContext.BaseDirectory);dir is not null;dir=dir.Parent)
+        {
+            var path=Path.Combine(dir.FullName,"docs","fixtures","dataset-contract-transition-v1.json");
+            if(!File.Exists(path))continue;
+            Assert.Equal(File.ReadAllBytes(path),Export(3));
+            return;
+        }
+        Assert.Fail("Versioned fictional transition browser fixture is missing.");
+    }
 }

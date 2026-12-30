@@ -68,4 +68,32 @@ public static class RacSyntheticDatasetContractTransitionReview
         })));
         return new(lineage,targetVersion,target,status,breaking,Array.AsReadOnly(transitions),evidence);
     }
+
+    /// <summary>Writes the selected declared metadata review, without payloads or independent verification.</summary>
+    public static void ExportJson(Stream destination,IReadOnlyList<Inventory.Entry> catalog,Registry.Registry registry,
+        Lineage.Binding binding,Archive.ArchivedSnapshot archive,int? targetVersion)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Position!=0||destination.Length!=0)
+            throw new ArgumentException("Use a new empty seekable stream.",nameof(destination));
+        var report=Inspect(catalog,registry,binding,archive,targetVersion);
+        var lineage=report.Lineage;
+        var view=lineage.Archive.View;
+        var bytes=JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            Schema="RAC_SYNTHETIC_DATASET_TRANSITION_EXPORT_V1",Scope="SYNTHETIC_ONLY",
+            lineage.Card,lineage.Binding,lineage.SelectedContract,lineage.SelectedContractSha256,
+            ArchiveSummary=new{view.ContractSha256,view.SnapshotSha256,view.CutoffUtc,
+                view.EligibleRevisionCount,SelectedKeyCount=view.Rows.Count},
+            LineageEvidenceSha256=lineage.EvidenceSha256,
+            report.RequestedTargetVersion,report.TargetContract,report.Status,report.BreakingTransitions,
+            report.Transitions,report.EvidenceSha256,
+            view.SourceAuthenticityVerified,view.HistoricalCompletenessVerified,
+            report.RuntimeCompatibilityVerified,report.DeploymentAuthorized,report.SchemaActivated,
+            lineage.CardSummary.TrainingAuthorized,view.ExecutionAuthorized,view.TradingAuthorized
+        });
+        if(bytes.Length>4*1024*1024)
+            throw new InvalidDataException("Fictional transition report exceeds export limit.");
+        destination.Write(bytes);
+    }
 }

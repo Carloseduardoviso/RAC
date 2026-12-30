@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAC | Linhagem de contrato fictício</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,28px);line-height:1.55}
+a{color:#a9d7ff}a,button{display:inline-flex;align-items:center;min-height:44px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px;z-index:10}
+.skip:focus{transform:none}
+a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:12px}
+section{border:1px solid #3b5069;border-radius:12px;padding:clamp(10px,3vw,20px);margin:16px 0;background:#1c293a}
+main,section{min-width:0;overflow-wrap:anywhere}
+.warning{color:#ffd085}label{display:block;margin:12px 0 6px}
+input[type=file]{display:block;max-width:100%;min-height:44px}
+button{padding:8px 16px;background:#2a517c;border:1px solid #a9d7ff;color:white;border-radius:8px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+dl div{border:1px solid #3b5069;padding:12px;border-radius:8px}
+dd{margin:0;font-weight:600}
+.scroll{overflow-x:auto;max-width:100%;border:1px solid #3b5069;margin:14px 0}
+table{border-collapse:collapse;width:100%;min-width:600px}
+caption{padding:8px;text-align:left;font-weight:700}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #3b5069}
+</style>
+<script defer src="dataset-contract-transition.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Ir para o conteúdo principal</a>
+<header><nav aria-label="Navegação documental"><a href="master-progress-review.html">Consultar cronograma local</a></nav><h1>Linhagem e transições de contrato</h1></header>
+<main id="main-content" tabindex="-1">
+<section aria-labelledby="file-title"><h2 id="file-title">Relatório fictício local</h2>
+<p class="warning"><strong>Somente leitura.</strong> O arquivo não é enviado, armazenado nem executado; nenhum dado real é consultado. A revisão declara comparações de versões de campos, sem validar payload, compatibilidade em runtime, autenticidade, custódia ou completude histórica. Não autoriza implantação, ativação, treinamento, execução ou negociação.</p>
+<p>Selecione o JSON de demonstração gerado pelo RAC: docs/fixtures/dataset-contract-transition-v1.json. Os hashes apresentados são declarados, não verificados pelo painel; a versão candidata não representa disponibilidade histórica no corte.</p>
+<label for="snapshot">Selecionar JSON local (até 4 MiB)</label>
+<input id="snapshot" type="file" accept=".json,application/json">
+<button id="clear" type="button">Limpar consulta</button>
+<p id="status" role="status" aria-atomic="true">Nenhum relatório selecionado.</p></section>
+<section id="results" hidden aria-labelledby="result-title">
+<h2 id="result-title">Metadados declarados</h2>
+<dl>
+<div><dt>Cartão do conjunto</dt><dd id="card"></dd></div><div><dt>Fonte declarada no catálogo</dt><dd id="catalog-source"></dd></div><div><dt>Linhas declaradas</dt><dd id="declared-rows"></dd></div><div><dt>Conjunto temporal</dt><dd id="dataset"></dd></div><div><dt>Fonte temporal</dt><dd id="temporal-source"></dd></div><div><dt>Contrato</dt><dd id="contract-id"></dd></div>
+<div><dt>Esquema temporal</dt><dd id="schema"></dd></div><div><dt>Corte UTC</dt><dd id="cutoff"></dd></div>
+<div><dt>Chaves selecionadas</dt><dd id="keys"></dd></div><div><dt>Revisões elegíveis</dt><dd id="eligible"></dd></div>
+<div><dt>Versão origem</dt><dd id="source"></dd></div><div><dt>Versão solicitada</dt><dd id="target"></dd></div>
+<div><dt>Situação declarada</dt><dd id="state"></dd></div><div><dt>Transições incompatíveis</dt><dd id="breaking"></dd></div>
+</dl>
+<details><summary>Hashes declarados</summary><dl>
+<div><dt>Revisão</dt><dd id="evidence"></dd></div><div><dt>Linhagem</dt><dd id="lineage-evidence"></dd></div><div><dt>Snapshot</dt><dd id="snapshot-evidence"></dd></div></dl></details>
+<div class="scroll" role="region" aria-labelledby="source-caption" tabindex="0"><table><caption id="source-caption">Campos da versão origem</caption><thead><tr><th scope="col">Campo</th><th scope="col">Tipo</th><th scope="col">Obrigatório</th><th scope="col">Aceita nulo</th><th scope="col">Limite</th></tr></thead><tbody id="source-rows"></tbody></table></div>
+<div class="scroll" role="region" aria-labelledby="target-caption" tabindex="0"><table><caption id="target-caption">Campos da versão candidata (se declarada)</caption><thead><tr><th scope="col">Campo</th><th scope="col">Tipo</th><th scope="col">Obrigatório</th><th scope="col">Aceita nulo</th><th scope="col">Limite</th></tr></thead><tbody id="target-rows"></tbody></table></div>
+<div class="scroll" role="region" aria-labelledby="transition-caption" tabindex="0"><table><caption id="transition-caption">Comparações adjacentes declaradas (não validação runtime)</caption><thead><tr><th scope="col">Versões</th><th scope="col">Compatibilidade declarada</th><th scope="col">Alterações</th><th scope="col">SHA-256 declarado</th></tr></thead><tbody id="transition-rows"></tbody></table></div>
+<p>Nenhuma autorização concedida.</p>
+</section></main></body></html>

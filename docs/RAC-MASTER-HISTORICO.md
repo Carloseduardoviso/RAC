@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 673; registros extraidos: 5678.
+Documentos: 674; registros extraidos: 5679.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5329,6 +5329,10 @@ Documentos: 673; registros extraidos: 5678.
 - L1: # 36.04 - Comparacao declarativa de amostras ficticias de entrega
 - L9: ## Evidencia
 - L12: ## Limite
+
+## [docs/ETAPA-36-39-42-CONSULTA-LOCAL-TRANSICOES-DATASET-20261230.md](../docs/ETAPA-36-39-42-CONSULTA-LOCAL-TRANSICOES-DATASET-20261230.md)
+
+- L1: # Consulta Web local de revisao de transicoes de contratos (36.03, 42.02, 39.03 e 39.05)
 
 ## [docs/ETAPA-36-INVENTARIO-TECNICO.md](../docs/ETAPA-36-INVENTARIO-TECNICO.md)
 
