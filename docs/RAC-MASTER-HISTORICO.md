@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 601; registros extraidos: 5560.
+Documentos: 602; registros extraidos: 5564.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4669,6 +4669,13 @@ Documentos: 601; registros extraidos: 5560.
 - L7: - Base do ensaio: 6d5248c2da72660428e50ae02b3bb4317b35aeab; RED com fonte SHA256 E6B24D3E5305764482B3AAA000E911DD180DB860AE68C65D5B56B42DE234FBAD e testes A9B5D9539978B0688BC696D658F749996353CE5149C49EDA3EA3277BC1421D78: 18 casos, 13 controles aprovados e 5 falhas esperadas, exit 1. Count -1, divergências 2/1 e 1/2, mudança após enumeração 1→2 e 1/10.001 não geravam ArgumentException. Controles de 10.001 declarados e capacidade exata de 10.000 passaram. Build Release e cache local, cinco avisos preexistentes, tempo dos testes 4,7505 s.
 - L8: - GREEN: fonte 86B798CA2ED1C41809FAAC986D2A750A44505822B3BD02E2E2927802834314ED e testes com mesmo digest RED; 35/35 aprovados, zero falhas/ignorados, exit 0; 18 RacCognitiveMemoryConsolidationTests e 17 RacScopedKnowledgeReviewTests. Release concluído, cinco avisos preexistentes; tempo dos testes 3,6268 s. Guarda CPU 6/21/9%, RAM disponível 10.562.160/10.528.236/10.516.852 KiB, ACTION_PRESENT=0, seis processos ociosos. Restauração cache-only.
 - L10: - A regressão do consumidor existente valida seu comportamento consultivo, não comprova uma nova fronteira de capacidade de todas as suas outras coleções de entrada. Nenhum SQL, acesso a fontes externas, memória real, modelo/LLM, alteração de ACL, persistência, flags de runtime ou operação financeira foi executado.
+
+## [docs/ETAPA-25-04-05-RASTREABILIDADE-DECLARADA-20261229.md](../docs/ETAPA-25-04-05-RASTREABILIDADE-DECLARADA-20261229.md)
+
+- L1: # 25.04 e 25.05 - Rastreabilidade documental ficticia
+- L5: ## Escopo
+- L10: ## Ensaios
+- L14: ## Limite
 
 ## [docs/ETAPA-25-INVENTARIO-TECNICO.md](../docs/ETAPA-25-INVENTARIO-TECNICO.md)
 

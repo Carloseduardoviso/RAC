@@ -669,3 +669,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [11.48 ensaio integrado ficticio](ETAPA-11-48-ENSAIO-CARTEIRAS-SINTETICAS-20261229.md): 17/17 testes aprovados (5 novos); 492/534 IDs parciais, 42 sem evidencia suficiente. Integracao operacional e homologacao integral pendentes.
 
 29/12/2026 - [15.30, 16.30, 17.30, 18.30, 19.30 recuperacao documental ficticia](ETAPAS-15-19-RECUPERACAO-DOCUMENTAL-20261229.md): 14/14 testes (5 novos); 497/534 IDs com evidencias parciais, 37 sem evidencia suficiente. Reversao operacional e gates de ativacao continuam pendentes.
+
+29/12/2026 - [25.04 e 25.05 rastreabilidade declarada](ETAPA-25-04-05-RASTREABILIDADE-DECLARADA-20261229.md): 16/16 testes aprovados (6 novos); 499/534 IDs parciais, 35 sem evidencia suficiente. Recuperacao autenticada, influencia e integracao ainda pendentes.
