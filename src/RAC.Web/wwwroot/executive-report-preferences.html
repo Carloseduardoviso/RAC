@@ -12,12 +12,12 @@ section{background:#1c293a}label{display:block}.controls{display:grid;grid-templ
 select,input[type=number],button{font:inherit;color:inherit;min-height:44px;border:1px solid #5a7693;border-radius:8px;background:#122337;padding:8px;width:100%}
 button{width:auto;background:#2a517c}.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px}
 .categories label{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px}.categories input{width:20px;height:20px}
-.warning{color:#ffd085}[hidden]{display:none!important}#download{padding:8px 14px;background:#2a517c;border-radius:8px;color:white}
+#import-draft{max-width:100%;min-height:44px}.warning{color:#ffd085}[hidden]{display:none!important}#download{padding:8px 14px;background:#2a517c;border-radius:8px;color:white}
 </style><script src="/executive-report-preferences.js" defer></script></head>
 <body><a class="skip" href="#main-content">Ir para o conte&#250;do principal</a>
 <header><nav aria-label="Navegacao de relatorios"><a href="/executive-report-demo.html">Voltar aos relat&#243;rios</a></nav><h1>Prefer&#234;ncias de relat&#243;rios</h1></header>
 <main id="main-content" tabindex="-1">
-<section><p class="warning">Demonstra&#231;&#227;o fict&#237;cia, somente leitura. Nenhuma prefer&#234;ncia &#233; salva, n&#227;o h&#225; agendamento ou envio de notifica&#231;&#245;es.</p>
+<section><p class="warning">Demonstra&#231;&#227;o fict&#237;cia, somente leitura. Prefer&#234;ncias podem ser exportadas e restauradas manualmente em arquivo local. N&#227;o h&#225; armazenamento no servidor, agendamento ou envio de notifica&#231;&#245;es.</p>
 <p>O exemplo tem fontes fixas para janeiro e fevereiro de 2028. Outras janelas podem ser consultadas, mas sem pacote se faltarem dados.</p>
 <form id="preferences"><div class="controls">
 <div><label for="cadence">Frequ&#234;ncia</label><select id="cadence"><option value="Daily">Di&#225;ria</option><option value="Weekly">Semanal</option><option value="Monthly" selected>Mensal</option><option value="Quarterly">Trimestral</option><option value="Annual">Anual</option></select></div>
@@ -34,6 +34,7 @@ button{width:auto;background:#2a517c}.categories{display:grid;grid-template-colu
 <label><input name="category" type="checkbox" value="Goals" checked>Metas</label>
 <label><input name="category" type="checkbox" value="Taxes" checked>Estimativas fiscais</label>
 </div></fieldset><button type="submit">Consultar pr&#233;via</button></form>
+<fieldset><legend>Arquivo local de prefer&#234;ncias</legend><button type="button" id="export-draft">Baixar prefer&#234;ncias JSON</button><label for="import-draft">Restaurar arquivo JSON (at&#233; 4 KB)</label><input id="import-draft" type="file" accept=".json,application/json"></fieldset>
 <p id="status" role="status" aria-atomic="true">Selecione os filtros e consulte a pr&#233;via.</p>
 </section>
 <section aria-labelledby="result-title"><h2 id="result-title">Janelas solicitadas</h2><ul id="windows"></ul>

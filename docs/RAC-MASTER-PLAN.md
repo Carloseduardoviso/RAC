@@ -758,3 +758,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 30/12/2026 - [21.26/27 e 22.28 preferencias e previa ficticia](ETAPA-21-26-27-22-28-PREFERENCIAS-RELATORIOS-20261230.md): 107/107 testes (9 novos), selecao de periodos e categorias com pacote real da demo e bloqueio de fonte faltante. UI, persistencia e operacao pendentes; 532/534 evidencias parciais.
 
 30/12/2026 - [21.26/27 e 22.28 interface de preferencias](ETAPA-21-26-27-22-28-PORTAL-PREFERENCIAS-20261230.md): 95/95 testes, 14 novos, previa e ZIP ficticios integrados a Web/API; Edge loopback e transporte fixture aprovados. Persistencia, sessao real e notificacoes pendentes; 532/534 evidencias parciais.
+
+- Arquivo local de preferencias ficticias: [docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md](docs/ETAPA-21-26-27-22-28-ARQUIVO-PREFERENCIAS-20261230.md), 14/14 Node direcionados (5 novos, fluxo browser ampliado); suite frontend 57 aprovados, 2 ignorados, 0 falhas; Web build 0 erros/avisos. Sem armazenamento operacional.
