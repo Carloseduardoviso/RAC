@@ -824,3 +824,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 30/12/2026: [Snapshot e recuperacao de caixa ficticio](ETAPA-11-SNAPSHOT-CAIXA-FICTICIO-20261230.md), candidato 533edf14 revalidado 56/56 na base atual; seis IDs com evidencia parcial ampliada.
 
 - 30/12/2026: [Restauracao integrada ao relatorio de caixa ficticio](ETAPA-11-RESTAURACAO-CONSUMIDOR-CAIXA-FICTICIO-20261230.md), 60/60 .NET, 6 Node e 1 Edge; seis IDs com evidencia parcial ampliada.
+
+- 30/12/2026: [CI Web Release e navegador](CI-WEB-RELEASE-20261230.md), CI local integral c17622df aprovado (3645 .NET, 226 Web, 95 frontend; opt-in separados), reteste base 53ec2ea7 3/3 e Edge 10/10; CI integral da base nova pendente, sem alterar percentuais.

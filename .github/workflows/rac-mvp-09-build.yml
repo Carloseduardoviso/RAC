@@ -80,3 +80,32 @@ jobs:
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- scorecard --check
       - name: Test
         run: dotnet test RAC.slnx -c Release --no-build --nologo -- RunConfiguration.MaxCpuCount=1 xUnit.MaxParallelThreads=2 xUnit.ParallelAlgorithm=conservative
+  web-integration:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.401"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate pinned .NET SDK
+        shell: powershell
+        run: |
+          $expected = (Get-Content global.json -Raw | ConvertFrom-Json).sdk.version
+          $actual = (dotnet --version).Trim()
+          if ($actual -ne $expected) { throw "Unexpected SDK: $actual; expected $expected." }
+      - name: Build Web Release
+        run: dotnet build src/RAC.Web/RAC.Web.csproj -c Release --nologo
+      - name: Web integration and browser tests
+        run: node --test --test-concurrency=1 tests/RAC.Web.Tests/*.test.cjs
+      - name: Explicit isolated frontend browser tests
+        shell: powershell
+        run: |
+          $edge = Join-Path ${env:ProgramFiles(x86)} "Microsoft\Edge\Application\msedge.exe"
+          if (!(Test-Path -LiteralPath $edge)) { throw "Microsoft Edge required for isolated browser tests." }
+          $env:RAC_TEST_BROWSER = $edge
+          node --test --test-concurrency=1 tests/frontend/*-browser.test.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

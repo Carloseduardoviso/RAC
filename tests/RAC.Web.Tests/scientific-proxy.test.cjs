@@ -16,7 +16,7 @@ test('real web proxy restricts scientific routes and forwards session and CSRF',
  const reserve=http.createServer();reserve.listen(0,'127.0.0.1');await once(reserve,'listening');const port=reserve.address().port;await new Promise(r=>reserve.close(r));
  const cwd=path.resolve(__dirname,'../../src/RAC.Web');
  const base='http://127.0.0.1:'+port;
- const child=spawn('dotnet',['bin/Debug/net10.0/RAC.Web.dll','--urls',base],{cwd,env:{...process.env,RacApi__BaseUrl:'http://127.0.0.1:'+backend.address().port,ASPNETCORE_ENVIRONMENT:'Development'},stdio:'ignore'});
+ const child=spawn('dotnet',['bin/Release/net10.0/RAC.Web.dll','--urls',base],{cwd,env:{...process.env,RacApi__BaseUrl:'http://127.0.0.1:'+backend.address().port,ASPNETCORE_ENVIRONMENT:'Development'},stdio:'ignore'});
  try{
   let ready=false;
   for(let i=0;i<80;i++){try{const r=await fetch(base+'/scientific-review.html');if(r.ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}

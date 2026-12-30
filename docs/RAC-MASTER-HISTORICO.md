@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 666; registros extraidos: 5666.
+Documentos: 667; registros extraidos: 5670.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -34,6 +34,13 @@ Documentos: 666; registros extraidos: 5666.
 ## [docs/CI-1139-COMPATIBILIDADE-MONITOR-BACKUP-20261230.md](../docs/CI-1139-COMPATIBILIDADE-MONITOR-BACKUP-20261230.md)
 
 - L1: # CI 1139 - compatibilidade do monitor de backup
+
+## [docs/CI-WEB-RELEASE-20261230.md](../docs/CI-WEB-RELEASE-20261230.md)
+
+- L1: # CI Web Release - correcao e ampliacao da cobertura de navegador
+- L5: - Dois testes Web de inicializacao foram corrigidos para consumir o binario Release (em vez de Debug/Homologation), sem remover assercoes.
+- L6: - Job web-integration independente compila Release e executa a suite Web serial; acrescida etapa explicita dos testes de navegador em Edge com fixtures locais. O job nao implanta nem ativa servicos operacionais.
+- L7: - Reaplicacao sobre 53ec2ea7 confirmou que os tres arquivos afetados nao divergiram desde d78c54ea; nenhuma mudanca nas evolucoes Brain/portfolio da main. Build Web sem avisos/erros, regressao 3/3 e navegador 10/10 sem falhas/ignorados, incluindo Brain documental, carteira, University e cronograma.
 
 ## [docs/DATA-PROTECTION-MIGRATION.md](../docs/DATA-PROTECTION-MIGRATION.md)
 

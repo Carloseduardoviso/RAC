@@ -42,7 +42,7 @@ test('real WEB proxy forwards only GET department route with session cookie',asy
  const port=reserve.address().port;await new Promise(r=>reserve.close(r));
  const cwd=path.resolve(__dirname,'../../src/RAC.Web');
  const base='http://127.0.0.1:'+port;
- const child=spawn('dotnet',['bin/Homologation/net10.0/RAC.Web.dll','--urls',base],{cwd,
+ const child=spawn('dotnet',['bin/Release/net10.0/RAC.Web.dll','--urls',base],{cwd,
   env:{...process.env,RacApi__BaseUrl:'http://127.0.0.1:'+backend.address().port,ASPNETCORE_ENVIRONMENT:'Development'},stdio:'ignore'});
  try {
   let ready=false;
