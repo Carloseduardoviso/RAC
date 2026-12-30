@@ -468,3 +468,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 30/12/2026 - [42.02 registry de contratos ficticios](ETAPA-42-02-REGISTRY-CONTRATOS-FICTICIOS-20261230.md): 18/18 testes locais (6 novos), consulta de versoes e historico integrado ao comparador. Persistencia e consumidores reais pendentes; 532/534 evidencias parciais.
 
 30/12/2026 - [42.02 snapshot de contratos ficticios](ETAPA-42-02-SNAPSHOT-CONTRATOS-FICTICIOS-20261230.md): 24/24 testes locais (6 novos), recuperacao de arquivo descartavel e validacao de integridade. CIs 1142 e 1143 aprovados; armazenamento operacional e consumidores reais pendentes. 532/534 evidencias parciais.
+
+30/12/2026 - [42.02 validacao de registros ficticios](ETAPA-42-02-VALIDACAO-REGISTROS-FICTICIOS-20261230.md): 32/32 testes locais (8 novos), consumidor integrado a registry recuperado. CI 1144 aprovado; schemas e consumidores reais pendentes. 532/534 evidencias parciais.
