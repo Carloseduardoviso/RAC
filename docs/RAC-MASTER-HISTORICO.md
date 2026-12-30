@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 610; registros extraidos: 5582.
+Documentos: 611; registros extraidos: 5586.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2605,6 +2605,13 @@ Documentos: 610; registros extraidos: 5582.
 - L4: - 11.30: historico em memoria de revisoes ficticias periodicas ou motivadas por evento, com referencia de evidencia, revisao sequencial, data UTC e rejeicao de duplicidades. Sem agendamento, persistencia operacional, motivacao de ordens ou acoes.
 - L5: - 11.31: projecao somente leitura do historico, ultima revisao por exemplo e contagem de evidencia incompleta; nao integra dashboard Web, custos, carteira, ou runtime.
 - L6: - 17/17 testes aprovados, 5 novos e 12 regressoes, Release: RacSyntheticValuationReviewLedgerTests, RacSyntheticDiscountedCashFlowTests e RacFundamentalFactorResearchTests. RED falhou por tipo ausente, GREEN exit 0; cinco avisos preexistentes em outras classes.
+
+## [docs/ETAPA-11-33-ENSAIO-EVIDENCIAS-MULTIATIVOS-20261229.md](../docs/ETAPA-11-33-ENSAIO-EVIDENCIAS-MULTIATIVOS-20261229.md)
+
+- L1: # 11.33 - Ensaio combinado de evidencias multiativos ficticias
+- L5: ## Evidencia
+- L10: - 41/41 testes aprovados, 5 novos e 36 regressoes, zero falhas/ignorados, Release.
+- L12: ## Limite
 
 ## [docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md](../docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md)
 
