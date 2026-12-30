@@ -73,6 +73,12 @@ public sealed class RacSyntheticDocumentArchiveStore
     public string Append(string priorIdentity,IReadOnlyList<Entry> incoming)=>
         Save(Archive.Append(Load(priorIdentity),incoming));
 
+    public RacSyntheticDocumentArchiveQuery.Result Query(string identity,RacSyntheticDocumentArchiveQuery.Filter filter)=>
+        RacSyntheticDocumentArchiveQuery.Search(Load(identity),filter);
+
+    public RacSyntheticDocumentArchiveQuery.Difference Compare(string priorIdentity,string candidateIdentity)=>
+        RacSyntheticDocumentArchiveQuery.Compare(Load(priorIdentity),Load(candidateIdentity));
+
     private string PathFor(string identity)
     {
         if(identity is not {Length:64}||!identity.All(c=>c is >='A' and <='F' or >='0' and <='9'))

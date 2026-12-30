@@ -776,3 +776,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - Arquivo local recuperavel de revisoes documentais ficticias: [docs/ETAPA-20-15-21-27-22-28-25-05-ARQUIVO-REVISAO-DOCUMENTAL-20261230.md](docs/ETAPA-20-15-21-27-22-28-25-05-ARQUIVO-REVISAO-DOCUMENTAL-20261230.md), 99/99 testes .NET direcionados (6 novos; zero ignorados), 5 avisos preexistentes. Sem memoria operacional.
 
 - Repositorio documental local ficticio: [docs/ETAPA-20-15-25-05-REPOSITORIO-LOCAL-DOCUMENTAL-20261230.md](docs/ETAPA-20-15-25-05-REPOSITORIO-LOCAL-DOCUMENTAL-20261230.md), 99/99 testes .NET direcionados (6 novos; zero ignorados), 5 avisos preexistentes. Sem armazenamento operacional.
+
+- Consulta e comparacao de snapshots documentais ficticios: [docs/ETAPA-20-15-25-05-CONSULTA-COMPARACAO-DOCUMENTAL-20261230.md](docs/ETAPA-20-15-25-05-CONSULTA-COMPARACAO-DOCUMENTAL-20261230.md), 105/105 testes .NET direcionados (6 novos; zero ignorados), 5 avisos preexistentes. Sem mudanca dos registros.
