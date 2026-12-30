@@ -34,6 +34,7 @@ public static class MasterArchitectureGuard
         // Standalone leaf tools: only their existing, literal direct dependencies.
         ["tools/RAC.HostTelemetry/RAC.HostTelemetry.csproj"] = [Infrastructure],
         ["tools/RAC.PaperRoutingHarness/RAC.PaperRoutingHarness.csproj"] = [Application],
+        ["tools/RAC.UniversityCohortDemo/RAC.UniversityCohortDemo.csproj"] = [Application],
         ["tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj"] = [Infrastructure],
         ["tools/RAC.RuntimeUpgradePlan/RAC.RuntimeUpgradePlan.csproj"] = [Infrastructure],
         ["tools/RAC.AdminSetup/RAC.AdminSetup.csproj"] = [Domain, Application, Infrastructure],

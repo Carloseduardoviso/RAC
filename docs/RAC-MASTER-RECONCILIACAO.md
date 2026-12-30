@@ -526,3 +526,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - Consulta do cronograma local: ensaio Edge headless 1/1 aprovado, selecao real do JSON 534 IDs e viewports 320,390,1366; sem upload.
 
 - 30/12/2026: [Consulta local da matriz por ID](ETAPA-38-39-CONSULTA-MATRIZ-IDS-LOCAL-20261230.md), filtro por etapa e evidencia, 77 frontend aprovados e 1/1 Edge real; sem alterar homologacao.
+
+- 30/12/2026: [Exportacao e consulta Web de coorte University ficticia](ETAPA-08-16-COORTE-EXPORTACAO-WEB-FICTICIA-20261230.md), 88/88 .NET, 84 frontend aprovados e 1/1 Edge; sem homologar etapa.
