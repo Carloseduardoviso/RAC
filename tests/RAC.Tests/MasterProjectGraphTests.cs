@@ -16,7 +16,7 @@ public sealed class MasterProjectGraphTests
         "src/RAC.HistoryResearch/RAC.HistoryResearch.csproj","tests/RAC.Tests/RAC.Tests.csproj",
         "tools/RAC.MasterCli/RAC.MasterCli.csproj","tools/RAC.LocalChecklistSmoke/RAC.LocalChecklistSmoke.csproj",FullRecovery,"tools/RAC.RuntimeUpgradePlan/RAC.RuntimeUpgradePlan.csproj",
         "tools/RAC.AdminSetup/RAC.AdminSetup.csproj","tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
-        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj","tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj", "tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj", "tests/RAC.CandidateBootstrap.Tests/RAC.CandidateBootstrap.Tests.csproj"];
+        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj","tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj", "tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj", "tests/RAC.CandidateBootstrap.Tests/RAC.CandidateBootstrap.Tests.csproj","tools/RAC.HostTelemetry/RAC.HostTelemetry.csproj","tools/RAC.PaperRoutingHarness/RAC.PaperRoutingHarness.csproj"];
 
     private sealed class Fixture:IDisposable
     {
@@ -193,7 +193,7 @@ public sealed class MasterProjectGraphTests
         var full=MasterProjectGraph.Query(f.Root,first);
         Assert.True(full.CommitVerified);Assert.True(full.ProjectDiscoveryComplete);Assert.True(full.LiteralGraphCompliant);
         Assert.Equal("LITERAL_GRAPH",full.Status);
-        Assert.Equal(first,full.CommitId);Assert.Equal(17,full.Nodes.Count);Assert.Equal(3,full.Edges.Count);
+        Assert.Equal(first,full.CommitId);Assert.Equal(19,full.Nodes.Count);Assert.Equal(3,full.Edges.Count);
         Assert.Contains(full.Edges,e=>e.Source==Application&&e.Target==Domain);
         Assert.False(full.EvaluatedBuildGraphVerified);Assert.False(full.DeploymentAuthorized);Assert.False(full.TradingAuthorized);
         Assert.Matches("^[0-9A-F]{64}$",full.GraphSha256!);
@@ -230,7 +230,7 @@ public sealed class MasterProjectGraphTests
         Assert.True(old.CommitVerified);Assert.False(old.ProjectDiscoveryComplete);
         Assert.Equal("INCOMPLETE_METADATA",old.Status);Assert.Empty(old.Nodes);Assert.Empty(old.Edges);Assert.Null(old.GraphSha256);
         var full=MasterProjectGraph.Query(f.Root,current);
-        Assert.True(full.LiteralGraphCompliant);Assert.Equal(17,full.Nodes.Count);
+        Assert.True(full.LiteralGraphCompliant);Assert.Equal(19,full.Nodes.Count);
         Assert.Contains(full.Nodes,p=>p==FullRecovery);
         Assert.Contains(full.Edges,e=>e.Source==FullRecovery&&e.Target==Infrastructure);
         var compare=MasterProjectGraphCompare.Query(f.Root,historic,current);

@@ -16,7 +16,7 @@ public sealed class MasterArchitectureGuardTests
     private const string FullRecovery = "tools/RAC.FullRecoverySchema/RAC.FullRecoverySchema.csproj";
     private static readonly string[] Known = [Domain, Application, Infrastructure, Api, Web, History, Tests,
         Master, LocalSmoke, FullRecovery, "tools/RAC.RuntimeUpgradePlan/RAC.RuntimeUpgradePlan.csproj", "tools/RAC.AdminSetup/RAC.AdminSetup.csproj", "tools/RAC.BinanceSetup/RAC.BinanceSetup.csproj",
-        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj", "tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj", "tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj", "tests/RAC.CandidateBootstrap.Tests/RAC.CandidateBootstrap.Tests.csproj"];
+        "tools/RAC.SqlTlsProbe/RAC.SqlTlsProbe.csproj", "tools/RAC.TestnetSetup/RAC.TestnetSetup.csproj", "tools/RAC.CandidateBootstrap/RAC.CandidateBootstrap.csproj", "tests/RAC.CandidateBootstrap.Tests/RAC.CandidateBootstrap.Tests.csproj","tools/RAC.HostTelemetry/RAC.HostTelemetry.csproj","tools/RAC.PaperRoutingHarness/RAC.PaperRoutingHarness.csproj"];
 
     private sealed class Fixture : IDisposable
     {
@@ -172,6 +172,12 @@ public sealed class MasterArchitectureGuardTests
         Assert.Contains(report.Edges, e => e.Source == Infrastructure && e.Target == Application);
         Assert.Contains(report.Edges, e => e.Source == Api && e.Target == Infrastructure);
         Assert.Contains(report.Edges, e => e.Source == FullRecovery && e.Target == Infrastructure);
+        const string telemetry = "tools/RAC.HostTelemetry/RAC.HostTelemetry.csproj";
+        const string paperHarness = "tools/RAC.PaperRoutingHarness/RAC.PaperRoutingHarness.csproj";
+        Assert.Equal(Infrastructure, Assert.Single(report.Edges, e => e.Source == telemetry).Target);
+        Assert.Equal(Application, Assert.Single(report.Edges, e => e.Source == paperHarness).Target);
+        Assert.DoesNotContain(report.Edges, e => e.Target == telemetry || e.Target == paperHarness);
+        Assert.False(report.DeploymentAuthorized);
     }
 
     [Fact]
