@@ -816,3 +816,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 30/12/2026: [Grafo e contratos ficticios integrados](ETAPA-42-02-03-INTEGRACAO-GRAFO-CONTRATOS-FICTICIOS-20261230.md), 45/45 direcionados (6 novos), sem homologacao integral.
 
 - 30/12/2026: [Coorte ficticia no relatorio executivo](ETAPA-08-16-21-22-COORTE-RELATORIO-FICTICIO-20261230.md), 140/140 .NET e 37/37 Node; quatro IDs de expansao com evidencia parcial ampliada.
+
+- 30/12/2026: [Exportacao Brain documental ficticia](ETAPA-15-20-25-EXPORTACAO-BRAIN-DOCUMENTAL-FICTICIA-20261230.md), 54/54 direcionados (6 novos, cleanup0); cinco IDs com evidencia parcial ampliada.

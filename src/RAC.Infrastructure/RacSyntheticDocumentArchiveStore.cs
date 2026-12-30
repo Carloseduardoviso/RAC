@@ -83,6 +83,9 @@ public sealed class RacSyntheticDocumentArchiveStore
         DateTimeOffset observedUtc,DateTimeOffset expiresUtc,DateTimeOffset asOf)=>
         RacSyntheticArchiveBrainProjection.Project(Load(identity),filter,observedUtc,expiresUtc,asOf);
 
+    public void ExportBrainJson(string identity,Stream destination,RacSyntheticDocumentArchiveQuery.Filter filter,
+        DateTimeOffset observedUtc,DateTimeOffset expiresUtc,DateTimeOffset asOf)=>
+        RacSyntheticArchiveBrainProjection.ExportJson(destination,Load(identity),filter,observedUtc,expiresUtc,asOf);
     private string PathFor(string identity)
     {
         if(identity is not {Length:64}||!identity.All(c=>c is >='A' and <='F' or >='0' and <='9'))

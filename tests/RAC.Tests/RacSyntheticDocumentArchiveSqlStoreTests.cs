@@ -238,6 +238,44 @@ public sealed class RacSyntheticDocumentArchiveSqlStoreTests
         Assert.Equal(1L,await db.CountAsync());
     }
 
+    [Fact]
+    public async Task Sql_brain_export_matches_file_and_survives_disposable_restore()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var first=await Fixture.CreateAsync();
+        await using var second=await Fixture.CreateAsync();
+        var directory=Directory.CreateTempSubdirectory("rac-doc-sql-export-").FullName;
+        try
+        {
+            var snapshot=Archive.Create([A,B,C]);
+            var id=await first.Store().SaveAsync(snapshot,default);
+            var file=new RacSyntheticDocumentArchiveStore(directory);
+            Assert.Equal(id,file.Save(snapshot));
+            var filter=new RacSyntheticDocumentArchiveQuery.Filter(Version:1,SourceId:"demo-source-a");
+            using var local=new MemoryStream();using var sql=new MemoryStream();using var restored=new MemoryStream();
+            file.ExportBrainJson(id,local,filter,PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt);
+            await first.Store().ExportBrainJsonAsync(id,sql,filter,PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default);
+            using var archive=new MemoryStream();await first.Store().ExportAsync(id,archive,default);
+            archive.Position=0;await second.Store().ImportAsync(id,archive,default);
+            await second.Store().ExportBrainJsonAsync(id,restored,filter,PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default);
+            Assert.Equal(local.ToArray(),sql.ToArray());Assert.Equal(local.ToArray(),restored.ToArray());
+            Assert.Equal(1L,await first.CountAsync());Assert.Equal(1L,await second.CountAsync());
+        }
+        finally{Directory.Delete(directory,recursive:true);}
+    }
+
+    [Fact]
+    public async Task Sql_brain_export_rejects_unavailable_identity_and_cancellation_without_output()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var id=await db.Store().SaveAsync(Archive.Create([A]),default);
+        using var empty=new MemoryStream();
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>db.Store().ExportBrainJsonAsync(new string('F',64),empty,new(),PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,default));
+        using var cancelled=new CancellationTokenSource();cancelled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>db.Store().ExportBrainJsonAsync(id,empty,new(),PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,cancelled.Token));
+        Assert.Equal(0L,empty.Length);Assert.Equal(1L,await db.CountAsync());
+    }
     private sealed class Fixture:IAsyncDisposable
     {
         private readonly string name="RAC_DOCUMENT_ARCHIVE_TEST_"+Guid.NewGuid().ToString("N");

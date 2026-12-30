@@ -46,4 +46,21 @@ public static class RacSyntheticArchiveBrainProjection
         var graph=RacBrainKnowledgeGraph.Project(Scope,bundles,asOf);
         return new(selection,groups.AsReadOnly(),graph);
     }
+    /// <summary>Writes a portable fictional projection, not an independently verified source.</summary>
+    public static void ExportJson(Stream destination,Archive.Snapshot snapshot,Query.Filter filter,
+        DateTimeOffset observedUtc,DateTimeOffset expiresUtc,DateTimeOffset asOf)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Position!=0||destination.Length!=0)
+            throw new ArgumentException("Use a new empty seekable stream.",nameof(destination));
+        var report=Project(snapshot,filter,observedUtc,expiresUtc,asOf);
+        var bytes=JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            Schema="RAC_SYNTHETIC_ARCHIVE_BRAIN_EXPORT_V1",Scope="SYNTHETIC_ONLY",
+            PresentationObservedUtc=observedUtc.ToUniversalTime(),PresentationExpiresUtc=expiresUtc.ToUniversalTime(),
+            AsOf=asOf.ToUniversalTime(),Report=report
+        });
+        if(bytes.Length>16*1024*1024)throw new InvalidDataException("Fictional projection exceeds export limit.");
+        destination.Write(bytes);
+    }
 }

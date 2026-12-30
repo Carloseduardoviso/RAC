@@ -94,6 +94,19 @@ internal sealed class RacSyntheticDocumentArchiveSqlStore(Func<SqlConnection> co
         Archive.Write(destination,snapshot);
     }
 
+    /// <summary>Exports the selected immutable fictional graph, without writing to SQL.</summary>
+    public async Task ExportBrainJsonAsync(string identity,Stream destination,
+        RacSyntheticDocumentArchiveQuery.Filter filter,DateTimeOffset observedUtc,
+        DateTimeOffset expiresUtc,DateTimeOffset asOf,CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Position!=0||destination.Length!=0)
+            throw new ArgumentException("Use a new empty seekable stream.",nameof(destination));
+        ct.ThrowIfCancellationRequested();
+        var snapshot=await LoadAsync(identity,ct);
+        ct.ThrowIfCancellationRequested();
+        RacSyntheticArchiveBrainProjection.ExportJson(destination,snapshot,filter,observedUtc,expiresUtc,asOf);
+    }
     private async Task<SqlConnection> OpenFixtureAsync(CancellationToken ct)
     {
         var connection=connectionFactory();
