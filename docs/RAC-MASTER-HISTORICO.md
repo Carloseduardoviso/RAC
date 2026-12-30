@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 676; registros extraidos: 5683.
+Documentos: 677; registros extraidos: 5684.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5259,6 +5259,10 @@ Documentos: 676; registros extraidos: 5683.
 - L15: - RED teste antes do codigo, SHA256 FD08E4A75E24973C3B97C693DBB6E70DC7C17837FC6BED21FF4A7CB8362F8642. Restore cache-only exit0 e sete projetos dependentes compilados. CS0234 linha 3 coluna 32: contrato RAC.Application.RacSyntheticReleaseRollbackReview ausente. DOTNET_EXIT1, **zero testes executados**. Guarda CPU3/11/8%, RAM livre10302420/10271700/10275200 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras.
 - L16: - GREEN mesma base e teste inalterado; implementacao SHA256 5A8427BE9A7EA31EACE1DA901E84921F884020754F6D3480E821A239576CDE53. Release serial cache-only, restore exit0, zero erros e cinco avisos preexistentes em RacUniversityFormationDemandHttpTests, RacUniversityPracticeEvidenceHttpTests, RacInstrumentCatalogArchiveSqlTests e RacLocalChecklistQueueSqlTests (2). NuGetAudit=false apenas para evitar rede, nao auditoria de dependencias.
 - L17: - Filtro RacSyntheticReleaseRollbackReviewTests (9), RacImprovementCiQualityEvidenceTests (22, incluindo 19 linhas de teorias), RacTechnicalIncidentLearningTests (8, incluindo 3 linhas de teoria): 39/39 testes distintos aprovados, zero falhas/ignorados, 4,9779 s VSTest, DOTNET_EXIT0. Guarda CPU22/13/7%, RAM livre10288216/10272872/10265748 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras. Sem SQL, rede, CI real, deploy, rollback operacional ou fixtures persistidas. Suite geral nao executada.
+
+## [docs/ETAPA-34-05-ARQUIVO-RELATORIO-INCIDENTES-FICTICIOS-20261230.md](../docs/ETAPA-34-05-ARQUIVO-RELATORIO-INCIDENTES-FICTICIOS-20261230.md)
+
+- L1: # Arquivo local de relatorios retrospectivos de incidentes ficticios
 
 ## [docs/ETAPA-34-05-INCIDENTE-TECNICO-APRENDIZADO.md](../docs/ETAPA-34-05-INCIDENTE-TECNICO-APRENDIZADO.md)
 

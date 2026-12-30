@@ -84,11 +84,7 @@ public static class RacSyntheticIncidentLearningReport
                 d.ExpiresUtc<=asOf?"DECLARED_REVIEW_EXPIRED":"DECLARED_REVIEW_AVAILABLE",
                 d.ReleaseCommit,d.TestOutcome,d.ReviewDisposition,receipt.ReceiptSha256);
         }).ToArray();
-        var evidence=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            Schema="RAC_SYNTHETIC_INCIDENT_LEARNING_REPORT_V1",Environment=environment,Portfolio=portfolio,
-            Period=window,ReviewAsOfUtc=asOf,Metrics=metrics,Rows=rows
-        })));
+        var evidence=EvidenceDigest(environment,portfolio,window,asOf,metrics,rows);
         return new(window,asOf,metrics,Array.AsReadOnly(rows),evidence);
     }
 
@@ -99,11 +95,21 @@ public static class RacSyntheticIncidentLearningReport
         if(!destination.CanWrite||!destination.CanSeek||destination.Length!=0||destination.Position!=0)
             throw new ArgumentException("Use an empty fictional report destination.",nameof(destination));
         var report=Build(environment,portfolio,window,days,bindings,reviewAsOf);
-        var bytes=JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            Schema="RAC_SYNTHETIC_INCIDENT_LEARNING_REPORT_EXPORT_V1",Scope="SYNTHETIC_ONLY",Report=report
-        });
+        var bytes=EncodeExport(report);
         if(bytes.Length>24*1024*1024)throw new InvalidDataException("Fictional report exceeds export limit.");
         destination.Write(bytes);
     }
+
+    internal static string EvidenceDigest(string environment,string portfolio,Window window,
+        DateTimeOffset asOf,IReadOnlyList<SourceRow> metrics,IReadOnlyList<Row> rows)=>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            Schema="RAC_SYNTHETIC_INCIDENT_LEARNING_REPORT_V1",Environment=environment,Portfolio=portfolio,
+            Period=window,ReviewAsOfUtc=asOf,Metrics=metrics,Rows=rows
+        })));
+
+    internal static byte[] EncodeExport(View report)=>JsonSerializer.SerializeToUtf8Bytes(new
+    {
+        Schema="RAC_SYNTHETIC_INCIDENT_LEARNING_REPORT_EXPORT_V1",Scope="SYNTHETIC_ONLY",Report=report
+    });
 }
