@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 604; registros extraidos: 5570.
+Documentos: 605; registros extraidos: 5572.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5379,6 +5379,11 @@ Documentos: 604; registros extraidos: 5570.
 
 - L1: # Lote de cinco evidencias: preservacao e inventarios consultivos
 - L13: ## Evidencia
+- L16: ## Limite
+
+## [docs/ETAPAS-17-21-ENSAIOS-RELATORIOS-CONSULTIVOS-20261229.md](../docs/ETAPAS-17-21-ENSAIOS-RELATORIOS-CONSULTIVOS-20261229.md)
+
+- L1: # Etapas 17 a 21 - Ensaios entre componentes consultivos
 - L16: ## Limite
 
 ## [docs/ETAPAS-18-19-23-PROTOTIPO-CINCO-20261229.md](../docs/ETAPAS-18-19-23-PROTOTIPO-CINCO-20261229.md)

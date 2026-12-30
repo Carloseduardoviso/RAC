@@ -675,3 +675,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 29/12/2026 - [22.26 e 23.14 resumo historico ficticio](ETAPAS-22-26-23-14-RESUMO-HISTORICO-FICTICIO-20261229.md): 25/25 testes aprovados (6 novos); 501/534 IDs parciais, 33 sem evidencia suficiente. Otimizacao, composicao e integracao pendentes.
 
 29/12/2026 - [11.18, 12.20, 14.25, 20.30 e 21.30 recuperacao de relatorios](ETAPAS-11-12-14-20-21-RECUPERACAO-RELATORIOS-20261229.md): 41/41 testes (5 novos); 506/534 IDs parciais, 28 sem evidencia suficiente. Gates de ativacao e reversao operacional permanecem pendentes.
+
+29/12/2026 - [17.29, 18.29, 19.29, 20.29 e 21.29 ensaios de componentes](ETAPAS-17-21-ENSAIOS-RELATORIOS-CONSULTIVOS-20261229.md): 62/62 testes (5 novos); 511/534 IDs parciais, 23 sem evidencia suficiente. Homologacao PAPER integrada pendente.
