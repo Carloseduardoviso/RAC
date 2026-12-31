@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 681; registros extraidos: 5688.
+Documentos: 682; registros extraidos: 5689.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1298,6 +1298,10 @@ Documentos: 681; registros extraidos: 5688.
 - L15: ## Evidencias
 - L19: - Fixtures: cargo dinamico com membro ACTIVE e pendente;
 - L28: ## Limites
+
+## [docs/ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md](../docs/ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md)
+
+- L1: # Demanda e recibos vinculados de departamentos ficticios
 
 ## [docs/ETAPA-08-16-14-CARGA-CADASTRAL-20261228.md](../docs/ETAPA-08-16-14-CARGA-CADASTRAL-20261228.md)
 

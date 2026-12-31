@@ -71,7 +71,7 @@ public sealed class RacSyntheticDepartmentReportSourceTests
         using var zip=new ZipArchive(new MemoryStream(preview.Package.Zip),ZipArchiveMode.Read);
         using var reader=new StreamReader(zip.GetEntry("executive-series-demo.csv")!.Open());
         var rows=reader.ReadToEnd().Split('\n',StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(x=>x.Split(',')).ToArray();
-        Assert.Equal(22,rows.Length);
+        Assert.Equal(32,rows.Length);
         Assert.Contains(rows,r=>r[2]=="2028-01-01"&&r[5]=="demo-department-cost-variance"&&r[7]=="40");
         Assert.Contains(rows,r=>r[2]=="2028-02-01"&&r[5]=="demo-department-targets-met"&&r[7]=="2");
         Assert.Contains(rows,r=>r[2]=="2028-02-01"&&r[5]=="demo-goals-reviewed"&&r[7]=="1");

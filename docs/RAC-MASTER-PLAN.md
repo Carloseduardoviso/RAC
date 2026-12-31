@@ -854,3 +854,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 30/12/2026: [Historico descritivo de equipamento ficticio no relatorio](ETAPA-08-16-21-21-26-21-27-22-28-HISTORICO-EQUIPAMENTO-FICTICIO-20261230.md), 183/183 .NET (6 novos),25/25 Node,166 linhas CSV conferidas com previa; cinco IDs com evidencia parcial ampliada (33.01 somente medida generica), sem homologacao integral.
 
 - 30/12/2026: [Comparacao historica de coortes ficticias por identidade](ETAPA-08-16-16-COMPARACAO-HISTORICA-COORTES-FICTICIAS-20261230.md), 58/58 .NET (6 novos, inclui guarda),12/12 Node, smoke CLI Application-only aprovado; 08.16.16 e convergencias 16.03/08 com evidencia parcial ampliada, sem homologacao integral.
+
+- 30/12/2026: [Demanda e recibos vinculados ficticios no relatorio](ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md), 194/194 .NET (6 novos),25/25 Node,176 linhas CSV conferidas com previa; cinco IDs com evidencia parcial ampliada, sem homologacao integral.

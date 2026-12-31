@@ -34,7 +34,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Concat(RacSyntheticUniversityCohortReportSource.Metrics).Concat(RacSyntheticBatchQualityReportSource.Metrics).Concat(RacSyntheticTaskQualityReportSource.Metrics).Concat(RacSyntheticEquipmentHistoryReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Concat(RacSyntheticUniversityCohortReportSource.Metrics).Concat(RacSyntheticBatchQualityReportSource.Metrics).Concat(RacSyntheticTaskQualityReportSource.Metrics).Concat(RacSyntheticEquipmentHistoryReportSource.Metrics).Concat(RacSyntheticDepartmentDeliveryReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -254,6 +254,31 @@ public static class RacSyntheticExecutiveReportDemo
             }
             if(plan.Categories.Contains(Category.Goals))
             {
+                // Separate documentary demand and receipt rosters; no inference or assignment.
+                RacSyntheticDepartmentDeliveryReportSource.Demand[] demands=window==january
+                    ?[new("demo-department-a","demo-demand-jan-a",new(2027,12,20),2),
+                      new("demo-department-b","demo-demand-jan-b",new(2028,1,1),0)]
+                    :[new("demo-department-a","demo-demand-feb-a",new(2028,2,1),3),
+                      new("demo-department-b","demo-demand-feb-b",new(2028,2,1),0)];
+                RacSyntheticDepartmentDeliveryReportSource.Coverage[] coverage=window==january
+                    ?[new("demo-department-a","demo-demand-jan-a",["demo-delivery-a1","demo-delivery-a2"]),
+                      new("demo-department-b","demo-demand-jan-b",[])]
+                    :[new("demo-department-a","demo-demand-feb-a",[]),
+                      new("demo-department-b","demo-demand-feb-b",[])];
+                RacSyntheticDepartmentDeliveryReportSource.Receipt[] receipts=window==january
+                    ?[new("demo-department-a","demo-demand-jan-a","demo-delivery-a1",new(2028,1,1)),
+                      new("demo-department-a","demo-demand-jan-a","demo-delivery-a2",new(2028,1,31))]
+                    :[];
+                primary.AddRange(RacSyntheticDepartmentDeliveryReportSource.Build(request.Environment,request.Portfolio,window,
+                    demands,coverage,receipts));
+                decimal[] declaredDemand=window==january?[2m,2m,2m,0m,2m]:[2m,3m,2m,0m,0m];
+                for(var item=0;item<declaredDemand.Length;item++)
+                {
+                    var metric=RacSyntheticDepartmentDeliveryReportSource.Metrics[item];var value=declaredDemand[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-demand-review",Window=window,Metric=metric,Total=value })));
+                }
+
                 RacSyntheticDepartmentPlanReview.Declaration[] departments=window==january
                     ?[new("demo-a",10000,9000,5,4),new("demo-b",20000,25000,10,12)]
                     :[new("demo-a",10000,10000,5,5),new("demo-b",20000,18000,10,11)];
