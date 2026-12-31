@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 677; registros extraidos: 5684.
+Documentos: 678; registros extraidos: 5685.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1353,6 +1353,10 @@ Documentos: 677; registros extraidos: 5684.
 - L15: ## Evidencias
 - L17: - GREEN Release **34/34** (6 novos e 28 regressoes), exit 0, zero
 - L28: ## Limites
+
+## [docs/ETAPA-08-16-16-HISTORICO-COORTES-FICTICIAS-20261230.md](../docs/ETAPA-08-16-16-HISTORICO-COORTES-FICTICIAS-20261230.md)
+
+- L1: # University: historico local de relatorios agregados de coortes ficticias
 
 ## [docs/ETAPA-08-16-17-DEPARTAMENTOS.md](../docs/ETAPA-08-16-17-DEPARTAMENTOS.md)
 
