@@ -12,7 +12,7 @@ if(args.Length>0&&args[0].StartsWith("--archive-",StringComparison.Ordinal))
 var reviewScenario = args.SequenceEqual(new[]{"--scenario","review"},StringComparer.Ordinal);
 if (args.Length != 0 && !reviewScenario)
 {
-    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, or --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF.");
+    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, or --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON.");
     return 2;
 }
 var asOf = new DateTimeOffset(2026,12,30,12,0,0,TimeSpan.Zero);
@@ -50,6 +50,14 @@ static int ArchiveCommand(string[] args)
         {
             RacSyntheticUniversityCohortHistoryComparison.ExportJson(Console.OpenStandardOutput(),
                 new RacSyntheticUniversityCohortArchiveStore(args[1]),args[2],cutoff,args[4],reviewCutoff);
+            return 0;
+        }
+        if(args.Length==6&&args[0]=="--archive-content-review"&&TryCutoff(args[3],out cutoff))
+        {
+            using var input=File.OpenRead(args[5]);
+            var declarations=RacSyntheticUniversityContentPlanReview.ReadDeclarations(input);
+            RacSyntheticUniversityContentPlanReview.ExportJson(Console.OpenStandardOutput(),
+                new RacSyntheticUniversityCohortArchiveStore(args[1]),args[2],cutoff,args[4],declarations);
             return 0;
         }
         if(args.Length==3&&args[0]=="--archive-versions"&&TryCutoff(args[2],out cutoff))

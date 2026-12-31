@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 691; registros extraidos: 5700.
+Documentos: 692; registros extraidos: 5701.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -3840,6 +3840,10 @@ Documentos: 691; registros extraidos: 5700.
 - L14: ## Increment
 - L21: ## Evidence
 - L23: - GREEN PID 32552: Release 59/59 passed, zero failed/skipped (9 new, 50 regression), xUnit 7.12s, process 37.04s; CPU 26/14%, RAM >=8.5 GiB, zero other logical dotnet jobs. Guard aborts PID 10712/36192 before restore/tests when CPU reached 81/80%. No DB, model, external access, privileges, activation, orders or runtime change.
+
+## [docs/ETAPA-16-03-16-05-REVISAO-DOCUMENTAL-CONTEUDO-FICTICIO-20261231.md](../docs/ETAPA-16-03-16-05-REVISAO-DOCUMENTAL-CONTEUDO-FICTICIO-20261231.md)
+
+- L1: # Revisao documental humana de conteudo formativo ficticio
 
 ## [docs/ETAPA-16-06-LABORATORIO-PRATICA-SECURITY-SCOPE.md](../docs/ETAPA-16-06-LABORATORIO-PRATICA-SECURITY-SCOPE.md)
 

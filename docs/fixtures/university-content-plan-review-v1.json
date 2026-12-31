@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "scope": "SYNTHETIC_ONLY",
+  "declarations": [
+    {
+      "declarationId": "demo-plan-row-01",
+      "moduleId": "SECURITY_AND_SCOPE",
+      "declaredRequiredMembers": 0,
+      "declaredCatalogCoveredMembers": 0
+    },
+    {
+      "declarationId": "demo-plan-row-02",
+      "moduleId": "PUBLIC_DATA_INTEGRITY",
+      "declaredRequiredMembers": null,
+      "declaredCatalogCoveredMembers": null
+    },
+    {
+      "declarationId": "demo-plan-row-03",
+      "moduleId": "SECURITY_AND_SCOPE",
+      "declaredRequiredMembers": 2,
+      "declaredCatalogCoveredMembers": 1
+    },
+    {
+      "declarationId": "demo-plan-row-04",
+      "moduleId": "OPTIONAL_TOPIC",
+      "declaredRequiredMembers": 0,
+      "declaredCatalogCoveredMembers": null
+    }
+  ]
+}
