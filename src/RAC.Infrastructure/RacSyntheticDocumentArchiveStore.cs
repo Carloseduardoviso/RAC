@@ -79,6 +79,12 @@ public sealed class RacSyntheticDocumentArchiveStore
     public RacSyntheticDocumentArchiveQuery.Difference Compare(string priorIdentity,string candidateIdentity)=>
         RacSyntheticDocumentArchiveQuery.Compare(Load(priorIdentity),Load(candidateIdentity));
 
+    public RacSyntheticDocumentArchiveQuery.ComparisonReport DescribeComparison(string priorIdentity,string candidateIdentity)=>
+        RacSyntheticDocumentArchiveQuery.DescribeComparison(Load(priorIdentity),Load(candidateIdentity));
+
+    public void ExportComparisonJson(string priorIdentity,string candidateIdentity,Stream destination)=>
+        RacSyntheticDocumentArchiveQuery.ExportComparisonJson(destination,Load(priorIdentity),Load(candidateIdentity));
+
     public RacSyntheticArchiveBrainProjection.Report ProjectBrain(string identity,RacSyntheticDocumentArchiveQuery.Filter filter,
         DateTimeOffset observedUtc,DateTimeOffset expiresUtc,DateTimeOffset asOf)=>
         RacSyntheticArchiveBrainProjection.Project(Load(identity),filter,observedUtc,expiresUtc,asOf);

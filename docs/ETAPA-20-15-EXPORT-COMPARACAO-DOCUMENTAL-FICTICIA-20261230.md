@@ -1,0 +1,11 @@
+# Exportacao descritiva da comparacao documental ficticia
+
+Incremento parcial 20.15. RacSyntheticDocumentArchiveQuery.DescribeComparison reutiliza Compare (IDs adicionados, ausentes e alterados; novos conflitos) e descreve declaracoes anteriores/candidatas e grupos completos por topico/versao, com valores concorrentes, fonte e indicacao declarada de validacao. Ausencia permanece nula. Grupos adicionados/ausentes, conflito introduzido, persistente igual, modificado ou que deixou de ser declarado sao distintos; este ultimo nao implica resolucao ou verdade validada. Nenhum valor e escolhido, mesclado ou promovido.
+
+A evidencia deterministica associa as duas identidades de snapshot, comparacao direcional e grupos/declaracoes completos em ordem canonica. Store local existente carrega apenas as duas identidades exatas. ExportComparisonJson oferece documento JSON limitado a 8 MiB, no stream vazio do chamador; nao sobrescreve arquivo nem fonte, busca outras versoes ou decide qual snapshot e valido.
+
+RED: seis casos escritos antes da implementacao, CS0117/CS1061 por metodos ausentes, RED_EXIT=1, 10,38 GiB RAM livres. GREEN: 40/40 testes .NET Release direcionados (6 novos, 34 regressoes de consulta, arquivo local, revisoes e projecao documental existente), zero falhas/ignorados, GREEN_EXIT=0, 10,43 GiB RAM livres. Ensaio descartavel exportou JSON e conferiu identidades, evidencia, entradas e grupos, preservou bytes dos dois snapshots, recusou destino ocupado e identidade desconhecida sem gravacao. Testes demonstraram conflito novo, persistente, alterado e ausente, ausencia de declaracao e ordem/direcao.
+
+Limites: consulta/exportacao local de declaracoes ficticias, nao consolida conhecimento real nem verifica fonte, validade independente, custodia, retencao operacional, ACL, acesso autentico ou homologacao. 25.05 correlato sem comprovacao de recuperacao autorizada; 08.16.22 nao abrangido. Sem dados reais/pessoais, Brain operacional, API/SQL/Web, agente, autoridade, financeiro, deploy ou migrations. Suite global reservada a consolidacao central.
+
+Consolidacao central: 57/57 testes .NET direcionados, zero falhas e ignorados, incluindo regressao dos ensaios SQL descartaveis existentes; DOTNET_EXIT=0.
