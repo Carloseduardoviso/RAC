@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 686; registros extraidos: 5695.
+Documentos: 687; registros extraidos: 5696.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5367,6 +5367,10 @@ Documentos: 686; registros extraidos: 5695.
 - L14: - RED teste original antes do codigo, SHA256 A92168995AB52AD2882FCA3460DEA2D2182C0DDC221A96D8EC5CCBE1BE26B95F, nove fatos declarados. Restore cache-only exit0 e sete projetos dependentes compilados. CS0234 linha 3 coluna 32: contrato RAC.Application.RacSyntheticBatchQualityReconciliation ausente. DOTNET_EXIT1, **zero testes executados**. Guarda CPU5/20/5%, RAM livre10091932/10064972/10035664 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras, seis processos ociosos.
 - L15: - GREEN mesma base e teste original inalterado, implementacao SHA256 235F3286156DF652DEF9AD3749BD742964B2B15366C10731F72B2D7DF0A646BA. Apos revisao da fonte, tres testes suplementares somente GREEN (nao RED) foram adicionados em RacSyntheticBatchQualityBoundaryTests, SHA256 0397FBF7FC3358AFBF8A3F51391FC5B8821056F1AC1031D80E0CD1BBA17EB598: limite agregado 600+600, hash zero em tres populacoes, contagem mutante externa e aninhada.
 - L17: - Filtro RacSyntheticBatchQualityReconciliationTests (9), RacSyntheticBatchQualityBoundaryTests (3), RacPointInTimeSnapshotTests (8), RacDeclaredVariantLineageTests (8), MiguelIntegrityAuditTests (1): **29/29** testes distintos aprovados, zero falhas/ignorados, 4,8283 s VSTest, DOTNET_EXIT0. Guarda CPU2/24/12%, RAM livre9753884/9799056/9816476 KiB, ACTION/BACKUP0 e ACTIVE0 nas tres amostras, nenhum processo de build/teste preexistente. Sem SQL, rede, dados reais, efeitos financeiros ou fixtures persistidas. Suite geral nao executada.
+
+## [docs/ETAPA-36-02-LOTE-JSON-VALIDADO-CONCILIACAO-FICTICIA-20261231.md](../docs/ETAPA-36-02-LOTE-JSON-VALIDADO-CONCILIACAO-FICTICIA-20261231.md)
+
+- L1: # Conciliacao de lote JSON ficticio validado em contrato exato
 
 ## [docs/ETAPA-36-03-05-ARQUIVO-TEMPORAL-FICTICIO-20261230.md](../docs/ETAPA-36-03-05-ARQUIVO-TEMPORAL-FICTICIO-20261230.md)
 
