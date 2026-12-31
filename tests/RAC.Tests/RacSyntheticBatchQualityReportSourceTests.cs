@@ -2,6 +2,8 @@ using RAC.Application;
 using static RAC.Application.RacExecutiveReportPeriods;
 using static RAC.Application.RacSyntheticExecutiveReport;
 using Quality=RAC.Application.RacSyntheticBatchQualityReconciliation;
+using Validated=RAC.Application.RacSyntheticValidatedBatch;
+using static RAC.Application.RacSyntheticDataContractComparison;
 using Source=RAC.Application.RacSyntheticBatchQualityReportSource;
 
 namespace RAC.Tests;
@@ -10,21 +12,31 @@ public sealed class RacSyntheticBatchQualityReportSourceTests
 {
     private const string Batch="synthetic-batch-demo";
     private static readonly Window Jan=new(new(2028,1,1),new(2028,2,1));
-    private static readonly string A=new('A',64),B=new('B',64),C=new('C',64);
-    private static readonly Quality.SourceRow First=new(Batch,"synthetic-row-a1","synthetic-key-a",A);
-    private static readonly Quality.SourceRow Duplicate=First with {RowId="synthetic-row-a2"};
-    private static readonly Quality.SourceRow Conflict1=new(Batch,"synthetic-row-b1","synthetic-key-b",B);
-    private static readonly Quality.SourceRow Conflict2=Conflict1 with {RowId="synthetic-row-b2",PayloadSha256=C};
-    private static readonly Quality.SourceRow[] Input=[First,Duplicate,Conflict1,Conflict2];
-    private static readonly Quality.Request Request=new(Batch,Input.Select(x=>x.RowId).ToArray(),true);
+    private const string Contract="demo-batch-record";
+    private static readonly RacSyntheticDataContractRegistry.Registry Registry=
+        RacSyntheticDataContractRegistry.Build("SYNTHETIC_ONLY",[
+            new(Contract,1,[new("demo-label",FieldType.Text,true,false,16),
+                new("demo-count",FieldType.Integer,false,true,null)])]);
+    private static string Compute(string json)=>Validated.CanonicalPayloadDigest(Registry,Contract,1,json);
+    private static readonly string A=Compute("""{"demo-label":"alpha"}"""),
+        B=Compute("""{"demo-label":"beta","demo-count":0}"""),C=Compute("""{"demo-label":"beta"}""");
+    private static readonly Validated.InputRow First=new(Batch,"synthetic-row-a1","synthetic-key-a",
+        """{"demo-label":"alpha"}""");
+    private static readonly Validated.InputRow Duplicate=First with {RowId="synthetic-row-a2",Json="""{ "demo-label":"alpha" }"""};
+    private static readonly Validated.InputRow Conflict1=new(Batch,"synthetic-row-b1","synthetic-key-b",
+        """{"demo-label":"beta","demo-count":0}""");
+    private static readonly Validated.InputRow Conflict2=Conflict1 with {RowId="synthetic-row-b2",Json="""{"demo-label":"beta"}"""};
+    private static readonly Validated.InputRow[] Input=[First,Duplicate,Conflict1,Conflict2];
+    private static readonly Quality.Request Request=new(Batch,
+        ["synthetic-row-a1","synthetic-row-a2","synthetic-row-b1","synthetic-row-b2"],true);
     private static readonly Quality.AcceptedRow[] Accepted=[new(Batch,First.LogicalKey,A,[First.RowId,Duplicate.RowId])];
     private static readonly Quality.QuarantineReceipt[] Quarantine=[new(Batch,Conflict1.RowId,Conflict1.LogicalKey,B),
         new(Batch,Conflict2.RowId,Conflict2.LogicalKey,C)];
 
     private static IReadOnlyList<RacSyntheticExecutiveReportReconciliation.SourceRow> Build(
-        Quality.Request request,IReadOnlyList<Quality.SourceRow> input,
+        Quality.Request request,IReadOnlyList<Validated.InputRow> input,
         IReadOnlyList<Quality.AcceptedRow> accepted,IReadOnlyList<Quality.QuarantineReceipt> quarantine)=>
-        Source.Build("PAPER_DEMO","demo-executive",Jan,request,input,accepted,quarantine);
+        Source.Build("SYNTHETIC_ONLY","PAPER_DEMO","demo-executive",Jan,Registry,Contract,1,request,input,accepted,quarantine);
 
     [Fact]
     public void Complete_batch_reports_conserved_declared_counts()
@@ -81,9 +93,9 @@ public sealed class RacSyntheticBatchQualityReportSourceTests
     [Fact]
     public void Invalid_fictional_report_scope_is_rejected()
     {
-        Assert.Throws<ArgumentException>(()=>Source.Build("LIVE","demo-executive",Jan,Request,Input,Accepted,Quarantine));
-        Assert.Throws<ArgumentException>(()=>Source.Build("PAPER_DEMO","external",Jan,Request,Input,Accepted,Quarantine));
-        Assert.Throws<ArgumentException>(()=>Source.Build("PAPER_DEMO","demo-executive",new Window(Jan.EndExclusive,Jan.EndExclusive),Request,Input,Accepted,Quarantine));
+        Assert.Throws<ArgumentException>(()=>Source.Build("SYNTHETIC_ONLY","LIVE","demo-executive",Jan,Registry,Contract,1,Request,Input,Accepted,Quarantine));
+        Assert.Throws<ArgumentException>(()=>Source.Build("SYNTHETIC_ONLY","PAPER_DEMO","external",Jan,Registry,Contract,1,Request,Input,Accepted,Quarantine));
+        Assert.Throws<ArgumentException>(()=>Source.Build("SYNTHETIC_ONLY","PAPER_DEMO","demo-executive",new Window(Jan.EndExclusive,Jan.EndExclusive),Registry,Contract,1,Request,Input,Accepted,Quarantine));
         Assert.Throws<ArgumentException>(()=>Build(Request with{SyntheticMode=false},Input,Accepted,Quarantine));
     }
 

@@ -866,3 +866,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 31/12/2026: [Comparacao historica de interrupcoes ficticias](ETAPA-34-05-COMPARACAO-ARQUIVOS-INCIDENTES-FICTICIOS-20261230.md), 31/31 .NET (6 novos); 34.05 evidencia parcial ampliada, sem homologacao integral.
 
 - 31/12/2026: [Conciliacao de lote JSON ficticio validado](ETAPA-36-02-LOTE-JSON-VALIDADO-CONCILIACAO-FICTICIA-20261231.md), 51/51 .NET (sete novos); 36.02 evidencia parcial ampliada, sem homologacao integral.
+
+- 31/12/2026: [Lote JSON ficticio validado no relatorio executivo](ETAPA-36-02-21-26-21-27-22-28-LOTE-JSON-RELATORIO-VALIDADO-20261231.md), 214/214 .NET e 25/25 Node (cinco novos); quatro IDs com evidencia parcial ampliada, sem homologacao integral.

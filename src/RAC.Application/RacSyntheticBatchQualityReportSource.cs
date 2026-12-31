@@ -2,12 +2,14 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using static RAC.Application.RacSyntheticExecutiveReport;
 using Quality=RAC.Application.RacSyntheticBatchQualityReconciliation;
+using Batch=RAC.Application.RacSyntheticValidatedBatch;
+using Registry=RAC.Application.RacSyntheticDataContractRegistry.Registry;
 using Window=RAC.Application.RacExecutiveReportPeriods.Window;
 using Source=RAC.Application.RacSyntheticExecutiveReportReconciliation.SourceRow;
 
 namespace RAC.Application;
 
-/// <summary>Projects existing fictional batch reconciliation counts into read-only reports.
+/// <summary>Projects exact-version validated fictional batch counts into read-only reports.
 /// Counts describe declarations only, not verified content or execution of any disposition.</summary>
 public static class RacSyntheticBatchQualityReportSource
 {
@@ -20,8 +22,8 @@ public static class RacSyntheticBatchQualityReportSource
         new(Category.Operations,"demo-batch-quarantine-receipts","COUNT")
     });
 
-    public static IReadOnlyList<Source> Build(string environment,string portfolio,Window window,
-        Quality.Request request,IReadOnlyList<Quality.SourceRow> input,
+    public static IReadOnlyList<Source> Build(string mode,string environment,string portfolio,Window window,
+        Registry registry,string contractId,int version,Quality.Request request,IReadOnlyList<Batch.InputRow> input,
         IReadOnlyList<Quality.AcceptedRow> accepted,IReadOnlyList<Quality.QuarantineReceipt> quarantine)
     {
         ArgumentNullException.ThrowIfNull(window);
@@ -29,13 +31,13 @@ public static class RacSyntheticBatchQualityReportSource
         if(environment is not ("PAPER_DEMO" or "TRAINING_DEMO")||!Demo(portfolio)||
             window.StartInclusive==default||span is <1 or >366)
             throw new ArgumentException("Invalid fictional batch reporting window.");
-        var report=Quality.Evaluate(request,input,accepted,quarantine);
+        var report=Batch.Evaluate(mode,registry,contractId,version,request,input,accepted,quarantine);
         decimal?[] values=[report.ExpectedSourceCount,report.InputCount,report.RetainedCount,
             report.DuplicateCount,report.QuarantinedCount];
         return Array.AsReadOnly(Metrics.Select((metric,index)=>new Source(environment,portfolio,window,metric,values[index],
             Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
             {
-                Schema="RAC_SYNTHETIC_BATCH_QUALITY_REPORT_SOURCE_V1",Environment=environment,Portfolio=portfolio,
+                Schema="RAC_SYNTHETIC_VALIDATED_BATCH_REPORT_SOURCE_V2",Environment=environment,Portfolio=portfolio,
                 Window=window,Metric=metric,Review=report.EvidenceSha256
             }))))).ToArray());
     }

@@ -101,28 +101,43 @@ public static class RacSyntheticExecutiveReportDemo
                         Digest(new { Fixture="demo-task-review",Window=window,Metric=metric,Total=value })));
                 }
 
-                // Purely declared batch records and dispositions; no row is actually moved.
+                // Exact-version fictional JSON, with separate declared lineage/receipt contents.
+                // These declarations are not actual retention or quarantine actions.
                 var batch=window==january?"synthetic-batch-jan":"synthetic-batch-feb";
-                var a=new string('A',64);var b=new string('B',64);var c=new string('C',64);
-                RacSyntheticBatchQualityReconciliation.SourceRow[] batchInput=window==january
-                    ?[new(batch,"synthetic-row-a1","synthetic-key-a",a),
-                      new(batch,"synthetic-row-a2","synthetic-key-a",a),
-                      new(batch,"synthetic-row-b1","synthetic-key-b",b),
-                      new(batch,"synthetic-row-b2","synthetic-key-b",c)]
-                    :[new(batch,"synthetic-row-a1","synthetic-key-a",a),
-                      new(batch,"synthetic-row-b1","synthetic-key-b",b)];
+                const string batchContract="demo-batch-record";
+                var batchVersion=window==january?1:2;
+                var label=new RacSyntheticDataContractComparison.Field("demo-label",
+                    RacSyntheticDataContractComparison.FieldType.Text,true,false,16);
+                var count=new RacSyntheticDataContractComparison.Field("demo-count",
+                    RacSyntheticDataContractComparison.FieldType.Integer,false,true,null);
+                var note=new RacSyntheticDataContractComparison.Field("demo-note",
+                    RacSyntheticDataContractComparison.FieldType.Text,false,true,16);
+                var batchRegistry=RacSyntheticDataContractRegistry.Build("SYNTHETIC_ONLY",
+                    [new(batchContract,1,[label,count]),new(batchContract,2,[label,count,note])]);
+                string ExpectedDigest(string declaredJson)=>RacSyntheticValidatedBatch.CanonicalPayloadDigest(
+                    batchRegistry,batchContract,batchVersion,declaredJson);
+                RacSyntheticValidatedBatch.InputRow[] batchInput=window==january
+                    ?[new(batch,"synthetic-row-a1","synthetic-key-a","""{"demo-label":"alpha","demo-count":0}"""),
+                      new(batch,"synthetic-row-a2","synthetic-key-a","""{ "demo-count":0, "demo-label":"alpha" }"""),
+                      new(batch,"synthetic-row-b1","synthetic-key-b","""{"demo-label":"beta","demo-count":0}"""),
+                      new(batch,"synthetic-row-b2","synthetic-key-b","""{"demo-label":"beta"}""")]
+                    :[new(batch,"synthetic-row-a1","synthetic-key-a","""{"demo-label":"alpha","demo-note":"review"}"""),
+                      new(batch,"synthetic-row-b1","synthetic-key-b","""{"demo-label":"beta","demo-count":null}""")];
                 RacSyntheticBatchQualityReconciliation.AcceptedRow[] accepted=window==january
-                    ?[new(batch,"synthetic-key-a",a,["synthetic-row-a1","synthetic-row-a2"])]
-                    :[new(batch,"synthetic-key-a",a,["synthetic-row-a1"]),
-                      new(batch,"synthetic-key-b",b,["synthetic-row-b1"])];
+                    ?[new(batch,"synthetic-key-a",ExpectedDigest("""{"demo-label":"alpha","demo-count":0}"""),
+                          ["synthetic-row-a1","synthetic-row-a2"])]
+                    :[new(batch,"synthetic-key-a",ExpectedDigest("""{"demo-label":"alpha","demo-note":"review"}"""),
+                          ["synthetic-row-a1"]),
+                      new(batch,"synthetic-key-b",ExpectedDigest("""{"demo-label":"beta","demo-count":null}"""),
+                          ["synthetic-row-b1"])];
                 RacSyntheticBatchQualityReconciliation.QuarantineReceipt[] quarantine=window==january
-                    ?[new(batch,"synthetic-row-b1","synthetic-key-b",b),
-                      new(batch,"synthetic-row-b2","synthetic-key-b",c)]
+                    ?[new(batch,"synthetic-row-b1","synthetic-key-b",ExpectedDigest("""{"demo-label":"beta","demo-count":0}""")),
+                      new(batch,"synthetic-row-b2","synthetic-key-b",ExpectedDigest("""{"demo-label":"beta"}"""))]
                     :[];
                 var batchRequest=new RacSyntheticBatchQualityReconciliation.Request(batch,
                     window==january?["synthetic-row-a1","synthetic-row-a2","synthetic-row-b1","synthetic-row-b2"]:["synthetic-row-a1","synthetic-row-b1"],true);
-                primary.AddRange(RacSyntheticBatchQualityReportSource.Build(request.Environment,request.Portfolio,window,
-                    batchRequest,batchInput,accepted,quarantine));
+                primary.AddRange(RacSyntheticBatchQualityReportSource.Build(request.Mode,request.Environment,request.Portfolio,window,
+                    batchRegistry,batchContract,batchVersion,batchRequest,batchInput,accepted,quarantine));
                 decimal[] declaredBatch=window==january?[4m,4m,1m,1m,2m]:[2m,2m,2m,0m,0m];
                 for(var item=0;item<declaredBatch.Length;item++)
                 {
