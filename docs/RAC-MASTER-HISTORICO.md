@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 688; registros extraidos: 5697.
+Documentos: 689; registros extraidos: 5698.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5362,6 +5362,10 @@ Documentos: 688; registros extraidos: 5697.
 ## [docs/ETAPA-36-02-21-26-21-27-22-28-LOTE-JSON-RELATORIO-VALIDADO-20261231.md](../docs/ETAPA-36-02-21-26-21-27-22-28-LOTE-JSON-RELATORIO-VALIDADO-20261231.md)
 
 - L1: # Lote JSON ficticio validado no relatorio executivo
+
+## [docs/ETAPA-36-02-21-27-LEITURA-FIXTURE-LOTE-JSON-FICTICIO-20261231.md](../docs/ETAPA-36-02-21-27-LEITURA-FIXTURE-LOTE-JSON-FICTICIO-20261231.md)
+
+- L1: # Leitura local explicita de fixture de lote JSON ficticio
 
 ## [docs/ETAPA-36-02-CONCILIACAO-LOTES-SINTETICOS.md](../docs/ETAPA-36-02-CONCILIACAO-LOTES-SINTETICOS.md)
 
