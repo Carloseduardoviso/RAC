@@ -862,3 +862,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 30/12/2026: [Comparacao documental por identidades explicitas](ETAPA-20-15-EXPORT-COMPARACAO-DOCUMENTAL-FICTICIA-20261230.md), 57/57 .NET (6 novos); 20.15 com evidencia parcial ampliada, sem homologacao integral.
 
 - 30/12/2026: [Consulta Web offline da comparacao documental ficticia](ETAPA-20-39-CONSULTA-COMPARACAO-DOCUMENTAL-WEB-20261231.md), 58/58 .NET,12/12 Node,2/2 Edge (sete novos); tres IDs com evidencia parcial ampliada, sem homologacao integral.
+
+- 31/12/2026: [Comparacao historica de interrupcoes ficticias](ETAPA-34-05-COMPARACAO-ARQUIVOS-INCIDENTES-FICTICIOS-20261230.md), 31/31 .NET (6 novos); 34.05 evidencia parcial ampliada, sem homologacao integral.

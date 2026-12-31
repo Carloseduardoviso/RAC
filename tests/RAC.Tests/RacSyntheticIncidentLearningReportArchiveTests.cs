@@ -134,4 +134,98 @@ public sealed class RacSyntheticIncidentLearningReportArchiveTests : IDisposable
         Assert.Throws<InvalidDataException>(()=>Store().Query(id,Period,Cutoff));
         Assert.Equal(bytes[..^1],File.ReadAllBytes(file));
     }
+
+    [Fact]
+    public void Comparison_preserves_missing_receipts_and_later_declared_review()
+    {
+        var prior=Save(Export([Link(null)]));
+        var current=Save(Export([Link(Review(Cutoff.AddHours(1)))],Cutoff.AddHours(2)));
+        var result=Store().Compare(prior,Period,Cutoff,current,Period,Cutoff.AddHours(2));
+        Assert.Equal(prior,result.Prior.ArchiveSha256);
+        Assert.Equal(current,result.Candidate.ArchiveSha256);
+        Assert.Null(result.Prior.Report.ReviewedCount);
+        Assert.Equal(1,result.Candidate.Report.ReviewedCount);
+        var change=Assert.Single(result.Rows);
+        Assert.Equal("CHANGED",change.Status);
+        Assert.Null(change.Prior!.ReceiptSha256);
+        Assert.NotNull(change.Candidate!.ReceiptSha256);
+        Assert.Equal("REVIEW_UNAVAILABLE",change.Prior.Status);
+        Assert.Equal("DECLARED_REVIEW_AVAILABLE",change.Candidate.Status);
+        Assert.Equal(5,result.Metrics.Count);
+        Assert.All(result.Metrics,x=>Assert.Equal(0m,x.Delta));
+        Assert.False(result.CauseEstablished);
+        Assert.False(result.SelectionMade);
+    }
+
+    [Fact]
+    public void Comparison_distinguishes_explicit_zero_removed_event_and_reverse_direction()
+    {
+        var zero=Save(Export([],days:[new(First,[]),new(First.AddDays(1),[])]));
+        var eventId=Save(Export([]));
+        var store=Store();
+        var first=store.Compare(zero,Period,Cutoff,eventId,Period,Cutoff);
+        Assert.Equal(0,first.Prior.Report.ReviewedCount);
+        Assert.Null(first.Candidate.Report.ReviewedCount);
+        Assert.Equal("ADDED",Assert.Single(first.Rows).Status);
+        Assert.Null(Assert.Single(first.Rows).Prior);
+        Assert.Equal(1m,first.Metrics[0].Delta);
+        var reverse=store.Compare(eventId,Period,Cutoff,zero,Period,Cutoff);
+        Assert.Equal("MISSING",Assert.Single(reverse.Rows).Status);
+        Assert.Null(Assert.Single(reverse.Rows).Candidate);
+        Assert.Equal(-1m,reverse.Metrics[0].Delta);
+    }
+
+    [Fact]
+    public void Comparison_demands_two_exact_identities_and_periods()
+    {
+        var id=Save(Export([]));var store=Store();
+        Assert.Throws<FileNotFoundException>(()=>store.Compare(id,Period,Cutoff,Hash('F'),Period,Cutoff));
+        Assert.Throws<ArgumentException>(()=>store.Compare(id,Period,Cutoff,id,Period,Cutoff.AddMinutes(1)));
+        Assert.Throws<ArgumentException>(()=>store.Compare(id,new(First,First.AddDays(1)),Cutoff,id,Period,Cutoff));
+        Assert.Single(Directory.GetFiles(directory));
+    }
+
+    [Fact]
+    public void Comparison_retains_expiry_changes_without_reassessment_and_does_not_mutate_files()
+    {
+        var review=Review(Start.AddMinutes(4));
+        var early=Save(Export([Link(review)],Start.AddDays(2)));
+        var late=Save(Export([Link(review)],Cutoff));
+        var files=Directory.GetFiles(directory).ToDictionary(x=>x,File.ReadAllBytes);
+        var result=Store().Compare(early,Period,Start.AddDays(2),late,Period,Cutoff);
+        var row=Assert.Single(result.Rows);
+        Assert.Equal("DECLARED_REVIEW_AVAILABLE",row.Prior!.Status);
+        Assert.Equal("DECLARED_REVIEW_EXPIRED",row.Candidate!.Status);
+        Assert.Equal(row.Prior.ReceiptSha256,row.Candidate.ReceiptSha256);
+        Assert.Equal("CHANGED",row.Status);
+        Assert.Equal(files.Count,Directory.GetFiles(directory).Length);
+        foreach(var file in files)Assert.Equal(file.Value,File.ReadAllBytes(file.Key));
+    }
+
+    [Fact]
+    public void Comparing_same_identity_yields_unchanged_metadata_and_zero_deltas()
+    {
+        var id=Save(Export([]));var result=Store().Compare(id,Period,Cutoff,id,Period,Cutoff);
+        Assert.Equal("UNCHANGED",Assert.Single(result.Rows).Status);
+        Assert.All(result.Metrics,x=>Assert.Equal(0m,x.Delta));
+        Assert.Equal(result.Prior.ArchiveSha256,result.Candidate.ArchiveSha256);
+        Assert.Single(Directory.GetFiles(directory));
+    }
+
+    [Fact]
+    public void Comparison_rejects_different_scopes_and_periods_even_if_each_archive_is_valid()
+    {
+        var id=Save(Export([]));
+        string Other(string scope,Window window,Source.Day[] days)
+        {
+            using var output=new MemoryStream();
+            Report.ExportJson(output,"TRAINING_DEMO",scope,window,days,[],Cutoff);
+            return Save(output.ToArray());
+        }
+        var other=Other("demo-other",Period,Days());
+        Assert.Throws<ArgumentException>(()=>Store().Compare(id,Period,Cutoff,other,Period,Cutoff));
+        var shorter=new Window(First,First.AddDays(1));
+        var different=Other("demo-technical",shorter,[Days()[0]]);
+        Assert.Throws<ArgumentException>(()=>Store().Compare(id,Period,Cutoff,different,shorter,Cutoff));
+    }
 }

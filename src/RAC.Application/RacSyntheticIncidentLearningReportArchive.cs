@@ -23,6 +23,48 @@ public static class RacSyntheticIncidentLearningReportArchive
         internal void WriteTo(Stream output)=>output.Write(payload);
     }
 
+    public sealed record MetricDifference(
+        RacSyntheticExecutiveReportReconciliation.SourceRow Prior,
+        RacSyntheticExecutiveReportReconciliation.SourceRow Candidate)
+    {
+        public decimal? Delta=>Candidate.Value-Prior.Value;
+    }
+
+    public sealed record RowDifference(string EventId,string Status,Learning.Row? Prior,Learning.Row? Candidate);
+
+    public sealed record Comparison(Snapshot Prior,Snapshot Candidate,IReadOnlyList<MetricDifference> Metrics,
+        IReadOnlyList<RowDifference> Rows)
+    {
+        public bool CauseEstablished=>false;
+        public bool SelectionMade=>false;
+    }
+
+    /// <summary>Describe two explicit archives of the same fictional closed period and scope.
+    /// Direction is caller-selected; differences compare declarations, not causes or validated lessons.</summary>
+    public static Comparison Compare(Snapshot prior,Snapshot candidate)
+    {
+        ArgumentNullException.ThrowIfNull(prior);
+        ArgumentNullException.ThrowIfNull(candidate);
+        var before=prior.Report;
+        var after=candidate.Report;
+        if(before.Period!=after.Period||before.Metrics[0].Environment!=after.Metrics[0].Environment||
+            before.Metrics[0].Portfolio!=after.Metrics[0].Portfolio)
+            throw new ArgumentException("Comparison requires the same fictional period and scope.");
+
+        // Read has already verified canonical metric order and unique event identifiers.
+        var metrics=before.Metrics.Zip(after.Metrics,(left,right)=>new MetricDifference(left,right)).ToArray();
+        var leftRows=before.Rows.ToDictionary(r=>r.EventId,StringComparer.Ordinal);
+        var rightRows=after.Rows.ToDictionary(r=>r.EventId,StringComparer.Ordinal);
+        var rows=leftRows.Keys.Union(rightRows.Keys,StringComparer.Ordinal).OrderBy(id=>id,StringComparer.Ordinal)
+            .Select(id=>
+            {
+                leftRows.TryGetValue(id,out var left);
+                rightRows.TryGetValue(id,out var right);
+                return new RowDifference(id,left is null?"ADDED":right is null?"MISSING":left==right?"UNCHANGED":"CHANGED",left,right);
+            }).ToArray();
+        return new(prior,candidate,Array.AsReadOnly(metrics),Array.AsReadOnly(rows));
+    }
+
     public static Snapshot Read(Stream input,string? expectedArchiveSha256=null)
     {
         ArgumentNullException.ThrowIfNull(input);

@@ -65,6 +65,10 @@ public sealed class RacSyntheticIncidentLearningReportArchiveStore
         return snapshot;
     }
 
+    public Archive.Comparison Compare(string priorIdentity,Window priorPeriod,DateTimeOffset priorCutoff,
+        string candidateIdentity,Window candidatePeriod,DateTimeOffset candidateCutoff)
+        =>Archive.Compare(Query(priorIdentity,priorPeriod,priorCutoff),Query(candidateIdentity,candidatePeriod,candidateCutoff));
+
     private Archive.Snapshot Load(string identity)
     {
         using var input=new FileStream(PathFor(identity),FileMode.Open,FileAccess.Read,FileShare.Read);

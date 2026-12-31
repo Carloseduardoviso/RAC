@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 685; registros extraidos: 5692.
+Documentos: 686; registros extraidos: 5695.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5295,6 +5295,12 @@ Documentos: 685; registros extraidos: 5692.
 ## [docs/ETAPA-34-05-ARQUIVO-RELATORIO-INCIDENTES-FICTICIOS-20261230.md](../docs/ETAPA-34-05-ARQUIVO-RELATORIO-INCIDENTES-FICTICIOS-20261230.md)
 
 - L1: # Arquivo local de relatorios retrospectivos de incidentes ficticios
+
+## [docs/ETAPA-34-05-COMPARACAO-ARQUIVOS-INCIDENTES-FICTICIOS-20261230.md](../docs/ETAPA-34-05-COMPARACAO-ARQUIVOS-INCIDENTES-FICTICIOS-20261230.md)
+
+- L1: # 34.05 — Consulta comparativa de relatórios de interrupções fictícias
+- L10: ## Verificação local isolada
+- L16: ## Limites
 
 ## [docs/ETAPA-34-05-INCIDENTE-TECNICO-APRENDIZADO.md](../docs/ETAPA-34-05-INCIDENTE-TECNICO-APRENDIZADO.md)
 
