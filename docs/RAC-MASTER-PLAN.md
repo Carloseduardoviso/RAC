@@ -850,3 +850,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 30/12/2026: [Historico agregado de revisoes formativas ficticias](ETAPA-08-16-16-HISTORICO-COORTES-FICTICIAS-20261230.md), 107/107 .NET (6 novos, inclui guard/grafo/dependencias), 12/12 Node, smoke CLI Application-only aprovado; 08.16.16 e convergencias 16.03/08 com evidencia parcial ampliada, sem homologacao integral.
 
 - 30/12/2026: [Cobertura de registros ficticios de tarefas no relatorio](ETAPA-08-16-19-21-26-21-27-22-28-REGISTROS-TAREFAS-RELATORIO-FICTICIO-20261230.md), 171/171 .NET (6 novos),25/25 Node,146 linhas CSV conferidas com previa; quatro IDs com evidencia parcial ampliada sem homologacao integral.
+
+- 30/12/2026: [Historico descritivo de equipamento ficticio no relatorio](ETAPA-08-16-21-21-26-21-27-22-28-HISTORICO-EQUIPAMENTO-FICTICIO-20261230.md), 183/183 .NET (6 novos),25/25 Node,166 linhas CSV conferidas com previa; cinco IDs com evidencia parcial ampliada (33.01 somente medida generica), sem homologacao integral.

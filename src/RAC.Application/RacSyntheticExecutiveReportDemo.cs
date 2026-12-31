@@ -34,7 +34,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Concat(RacSyntheticUniversityCohortReportSource.Metrics).Concat(RacSyntheticBatchQualityReportSource.Metrics).Concat(RacSyntheticTaskQualityReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Concat(RacSyntheticUniversityCohortReportSource.Metrics).Concat(RacSyntheticBatchQualityReportSource.Metrics).Concat(RacSyntheticTaskQualityReportSource.Metrics).Concat(RacSyntheticEquipmentHistoryReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -67,6 +67,24 @@ public static class RacSyntheticExecutiveReportDemo
             if(!plan.Calendar.Windows.Contains(window))return;
             if(plan.Categories.Contains(Category.Operations))
             {
+                // Fictional equipment samples, never retrieved from a machine.
+                RacSyntheticEquipmentHistoryReportSource.Sample[] equipmentSamples=window==january
+                    ?[new(new(2028,1,1,0,0,0,TimeSpan.Zero),0m,40m,60m),
+                      new(new(2028,1,15,0,0,0,TimeSpan.Zero),100m,null,70m),
+                      new(new(2028,1,31,0,0,0,TimeSpan.Zero),50m,20m,null)]
+                    :[new(new(2028,2,1,0,0,0,TimeSpan.Zero),0m,20m,50m),
+                      new(new(2028,2,29,0,0,0,TimeSpan.Zero),null,40m,50m)];
+                primary.AddRange(RacSyntheticEquipmentHistoryReportSource.Build(request.Environment,request.Portfolio,window,
+                    "demo-equipment-a",equipmentSamples));
+                decimal[] declaredEquipment=window==january?[3m,3m,0m,50m,2m,1m,30m,2m,1m,65m]:
+                    [2m,1m,1m,0m,2m,0m,30m,2m,0m,50m];
+                for(var item=0;item<declaredEquipment.Length;item++)
+                {
+                    var metric=RacSyntheticEquipmentHistoryReportSource.Metrics[item];var value=declaredEquipment[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-equipment-review",Window=window,Metric=metric,Total=value })));
+                }
+
                 // Fictional task records only; no agent or individual evaluation.
                 RacSyntheticTaskQualityReportSource.TaskRecord[] workRecords=window==january
                     ?[new("demo-task-a",new(2028,1,1),true,new(0,false)),

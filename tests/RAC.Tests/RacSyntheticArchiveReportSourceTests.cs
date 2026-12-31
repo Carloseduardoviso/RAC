@@ -62,7 +62,7 @@ public sealed class RacSyntheticArchiveReportSourceTests
     {
         var preview=RacSyntheticExecutiveReportDemo.Preview(new(Cadence.Monthly,2,[Category.Operations]));
         Assert.NotNull(preview.Package.Zip);
-        Assert.Equal(38,preview.Metrics.Count);
+        Assert.Equal(58,preview.Metrics.Count);
         Assert.Contains(preview.Metrics,m=>m.Period==Jan&&m.Name=="demo-archive-documents"&&m.Value=="4");
         Assert.Contains(preview.Metrics,m=>m.Period==Jan&&m.Name=="demo-archive-protected"&&m.Value=="1");
         Assert.Contains(preview.Metrics,m=>m.Period.StartInclusive==new DateOnly(2028,2,1)&&m.Name=="demo-archive-documents"&&m.Value=="5");

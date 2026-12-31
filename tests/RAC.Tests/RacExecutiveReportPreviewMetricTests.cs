@@ -12,7 +12,7 @@ public sealed class RacExecutiveReportPreviewMetricTests
     {
         var result=RacSyntheticExecutiveReportDemo.Preview(new(Cadence.Monthly,2,Enum.GetValues<Category>()));
         Assert.NotNull(result.Package.Zip);
-        Assert.Equal(146,result.Metrics.Count);
+        Assert.Equal(166,result.Metrics.Count);
         using var zip=new ZipArchive(new MemoryStream(result.Package.Zip),ZipArchiveMode.Read);
         using var reader=new StreamReader(zip.GetEntry("executive-series-demo.csv")!.Open());
         var csv=reader.ReadToEnd().Split('\n',StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(x=>x.Split(',')).ToArray();

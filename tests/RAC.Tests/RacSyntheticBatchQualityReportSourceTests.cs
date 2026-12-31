@@ -92,7 +92,7 @@ public sealed class RacSyntheticBatchQualityReportSourceTests
     {
         var preview=RacSyntheticExecutiveReportDemo.Preview(new(Cadence.Monthly,2,[Category.Operations]));
         Assert.NotNull(preview.Package.Zip);
-        Assert.Equal(38,preview.Metrics.Count);
+        Assert.Equal(58,preview.Metrics.Count);
         Assert.Contains(preview.Metrics,m=>m.Period==Jan&&m.Name=="demo-batch-input-rows"&&m.Value=="4");
         Assert.Contains(preview.Metrics,m=>m.Period==Jan&&m.Name=="demo-batch-duplicate-rows"&&m.Value=="1");
         Assert.Contains(preview.Metrics,m=>m.Period==Jan&&m.Name=="demo-batch-quarantine-receipts"&&m.Value=="2");

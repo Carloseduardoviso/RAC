@@ -83,7 +83,7 @@ public sealed class RacSyntheticTaskQualityReportSourceTests
     {
         var result=RacSyntheticExecutiveReportDemo.Preview(new(Cadence.Monthly,2,[Category.Operations]));
         Assert.NotNull(result.Package.Zip);
-        Assert.Equal(38,result.Metrics.Count);
+        Assert.Equal(58,result.Metrics.Count);
         Assert.Contains(result.Metrics,m=>m.Period==Jan&&m.Name=="demo-task-reviews-missing"&&m.Value=="1");
         Assert.Contains(result.Metrics,m=>m.Period==Jan&&m.Name=="demo-task-acceptance-percent"&&m.Value=="50");
         Assert.Contains(result.Metrics,m=>m.Period==Jan&&m.Name=="demo-task-cost-missing-records"&&m.Value=="1");
