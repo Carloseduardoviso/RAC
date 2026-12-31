@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 678; registros extraidos: 5685.
+Documentos: 679; registros extraidos: 5686.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1437,6 +1437,10 @@ Documentos: 678; registros extraidos: 5685.
 - L47: - RED PID29292 cinco falhas esperadas; GREEN PID32892 5/5, Release 0 avisos/erros. Teste adicional de identidade literal; DOM 4/4. Regressao integral no checkout isolado PID5252, 42 arquivos, 133/133 Node, zero falhas/ignorados, NODE_EXIT0; Debug/Homologation builds aprovados.
 - L48: - Commit isolado 4f229cb integrado 4495742, oito blobs exatos. Pagina consultiva vinculada ao curriculo, GET literal e cookie de sessao, datas UTC canonicas ate 366 dias, proxy 4096 bytes/limite tempo, resposta exata e particao de tarefas consistente, custo/aceite nulos e quatro autoridades falsas. Nenhuma consulta automatica de tarefas, escrita, treinamento, ordem, ativacao ou certificacao.
 - L49: - Sem dados de qualidade/custo/aceite independente ou fontes autenticadas; nao fechar requisito integral.
+
+## [docs/ETAPA-08-16-19-21-26-21-27-22-28-REGISTROS-TAREFAS-RELATORIO-FICTICIO-20261230.md](../docs/ETAPA-08-16-19-21-26-21-27-22-28-REGISTROS-TAREFAS-RELATORIO-FICTICIO-20261230.md)
+
+- L1: # Registros ficticios de tarefas em relatorio executivo
 
 ## [docs/ETAPA-08-16-19-DESEMPENHO-LIDERANCA.md](../docs/ETAPA-08-16-19-DESEMPENHO-LIDERANCA.md)
 

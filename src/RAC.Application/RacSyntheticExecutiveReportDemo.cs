@@ -34,7 +34,7 @@ public static class RacSyntheticExecutiveReportDemo
         var request = new RacSyntheticExecutiveReportSeries.Request(
             "SYNTHETIC_ONLY", "PAPER_DEMO", "demo-executive", plan.Calendar.Frequency,
             plan.Calendar.AsOfExclusive,plan.Calendar.Windows.Count,
-            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Concat(RacSyntheticUniversityCohortReportSource.Metrics).Concat(RacSyntheticBatchQualityReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
+            metrics.Concat(RacSyntheticIncidentReportSource.Metrics).Concat(RacSyntheticEnergyReportSource.Metrics).Concat(RacSyntheticLearningReportSource.Metrics).Concat(RacSyntheticDepartmentReportSource.Metrics).Concat(RacSyntheticProposalReportSource.Metrics).Concat(RacSyntheticArchiveReportSource.Metrics).Concat(RacSyntheticUniversityCohortReportSource.Metrics).Concat(RacSyntheticBatchQualityReportSource.Metrics).Concat(RacSyntheticTaskQualityReportSource.Metrics).Where(x=>plan.Categories.Contains(x.Category)).ToArray());
 
         // Simulated monthly contributions, separate from the declared review totals.
         // Empty arrays represent a known zero in this closed fictional fixture.
@@ -67,6 +67,22 @@ public static class RacSyntheticExecutiveReportDemo
             if(!plan.Calendar.Windows.Contains(window))return;
             if(plan.Categories.Contains(Category.Operations))
             {
+                // Fictional task records only; no agent or individual evaluation.
+                RacSyntheticTaskQualityReportSource.TaskRecord[] workRecords=window==january
+                    ?[new("demo-task-a",new(2028,1,1),true,new(0,false)),
+                      new("demo-task-b",new(2028,1,15),false,new(100,true)),
+                      new("demo-task-c",new(2028,1,31),null,null)]
+                    :[new("demo-task-d",new(2028,2,1),false,new(0,false)),
+                      new("demo-task-e",new(2028,2,29),false,new(100,false))];
+                primary.AddRange(RacSyntheticTaskQualityReportSource.Build(request.Environment,request.Portfolio,window,workRecords));
+                decimal[] declaredWork=window==january?[3m,2m,1m,1m,50m,1m,1m,1m]:[2m,2m,0m,0m,0m,2m,0m,0m];
+                for(var item=0;item<declaredWork.Length;item++)
+                {
+                    var metric=RacSyntheticTaskQualityReportSource.Metrics[item];var value=declaredWork[item];
+                    review.Add(new(request.Environment,request.Portfolio,window,metric,value,
+                        Digest(new { Fixture="demo-task-review",Window=window,Metric=metric,Total=value })));
+                }
+
                 // Purely declared batch records and dispositions; no row is actually moved.
                 var batch=window==january?"synthetic-batch-jan":"synthetic-batch-feb";
                 var a=new string('A',64);var b=new string('B',64);var c=new string('C',64);

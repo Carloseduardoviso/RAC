@@ -574,3 +574,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [Arquivo e recuperacao de historico de ocorrencias ficticias](ETAPA-34-05-ARQUIVO-RELATORIO-INCIDENTES-FICTICIOS-20261230.md), 36/36 .NET direcionados (6 novos), arquivo e revisao de historico ficticio por identidade; 34.05 evidencia parcial ampliada sem homologacao integral.
 
 - 30/12/2026: [Historico agregado de revisoes formativas ficticias](ETAPA-08-16-16-HISTORICO-COORTES-FICTICIAS-20261230.md), 107/107 .NET (6 novos, inclui guard/grafo/dependencias), 12/12 Node, smoke CLI Application-only aprovado; 08.16.16 e convergencias 16.03/08 com evidencia parcial ampliada, sem homologacao integral.
+
+- 30/12/2026: [Cobertura de registros ficticios de tarefas no relatorio](ETAPA-08-16-19-21-26-21-27-22-28-REGISTROS-TAREFAS-RELATORIO-FICTICIO-20261230.md), 171/171 .NET (6 novos),25/25 Node,146 linhas CSV conferidas com previa; quatro IDs com evidencia parcial ampliada sem homologacao integral.
