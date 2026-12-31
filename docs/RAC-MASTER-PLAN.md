@@ -876,3 +876,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 31/12/2026: [Conciliacao local de documentos do cronograma](ETAPA-39-03-05-CONCILIACAO-LOCAL-MASTER-20261231.md), 19/19 Node e 3/3 Edge (oito novos); dois IDs com evidencia parcial ampliada, sem homologacao integral.
 
 - 31/12/2026: [Revisao documental de conteudo formativo ficticio](ETAPA-16-03-16-05-REVISAO-DOCUMENTAL-CONTEUDO-FICTICIO-20261231.md), 65/65 .NET e 12/12 Node (seis novos); dois IDs com evidencia parcial, sem avaliacao individual ou homologacao.
+
+- 31/12/2026: [Consulta Web local de conteudo ficticio](ETAPA-16-03-16-05-WEB-REVISAO-CONTEUDO-FICTICIO-20261231.md), 25/25 .NET,21/21 Node,3/3 Edge (seis novos); quatro IDs com evidencia parcial, sem homologacao integral.

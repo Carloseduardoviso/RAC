@@ -9,3 +9,5 @@ docs/RAC-MASTER-PROGRESSO.json text eol=lf
 docs/fixtures/university-cohort-history-comparison-v1.json text eol=lf
 # PDF byte offsets depend on exact bytes; never normalize line endings.
 docs/prototipos/*.pdf binary
+
+docs/fixtures/university-content-plan-report-v1.json text eol=lf

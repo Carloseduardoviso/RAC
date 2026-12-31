@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "documentType": "SYNTHETIC_UNIVERSITY_CONTENT_PLAN_REVIEW",
+  "report": {
+    "catalogTemplate": "MARKET_DISCOVERY",
+    "archiveSha256": "23B0FA9365C65406D2022384716E7651FF9D031B1A12EDB3BF945EF6D517C525",
+    "asOf": "2026-12-30T12:00:00+00:00",
+    "archiveSourceStatus": "CURRICULUM_SCOPE_INCOMPLETE",
+    "archiveVersionStatus": "MULTIPLE_DOCUMENT_VERSIONS_AT_CUTOFF",
+    "archiveVersionIdentities": [
+      "23B0FA9365C65406D2022384716E7651FF9D031B1A12EDB3BF945EF6D517C525",
+      "D4232E549CEA87100D14A94532F23DEEDD3D77BB459EE27CE6C3068062EF607B"
+    ],
+    "modules": [
+      {
+        "moduleId": "SECURITY_AND_SCOPE",
+        "catalogPosition": 1,
+        "archivedRequiredMembers": 2,
+        "archivedCatalogCoveredMembers": 2,
+        "declarations": [
+          {
+            "declarationId": "demo-plan-row-01",
+            "documentOrder": 1,
+            "declaredRequiredMembers": 0,
+            "declaredCatalogCoveredMembers": 0,
+            "requiredMembersDelta": 2,
+            "catalogCoveredMembersDelta": 2
+          },
+          {
+            "declarationId": "demo-plan-row-03",
+            "documentOrder": 3,
+            "declaredRequiredMembers": 2,
+            "declaredCatalogCoveredMembers": 1,
+            "requiredMembersDelta": 0,
+            "catalogCoveredMembersDelta": 1
+          }
+        ],
+        "conflictingRequiredCounts": true,
+        "conflictingCoveredCounts": true,
+        "conflict": true
+      },
+      {
+        "moduleId": "RISK_AND_EMERGENCY_STOP",
+        "catalogPosition": 2,
+        "archivedRequiredMembers": 2,
+        "archivedCatalogCoveredMembers": 2,
+        "declarations": [],
+        "conflictingRequiredCounts": false,
+        "conflictingCoveredCounts": false,
+        "conflict": false
+      },
+      {
+        "moduleId": "RECOVERY_AND_IDEMPOTENCY",
+        "catalogPosition": 3,
+        "archivedRequiredMembers": 2,
+        "archivedCatalogCoveredMembers": 2,
+        "declarations": [],
+        "conflictingRequiredCounts": false,
+        "conflictingCoveredCounts": false,
+        "conflict": false
+      },
+      {
+        "moduleId": "COLLECTIVE_MEMORY_PROVENANCE",
+        "catalogPosition": 4,
+        "archivedRequiredMembers": 2,
+        "archivedCatalogCoveredMembers": 2,
+        "declarations": [],
+        "conflictingRequiredCounts": false,
+        "conflictingCoveredCounts": false,
+        "conflict": false
+      },
+      {
+        "moduleId": "PUBLIC_DATA_INTEGRITY",
+        "catalogPosition": 5,
+        "archivedRequiredMembers": 1,
+        "archivedCatalogCoveredMembers": 1,
+        "declarations": [
+          {
+            "declarationId": "demo-plan-row-02",
+            "documentOrder": 2,
+            "declaredRequiredMembers": null,
+            "declaredCatalogCoveredMembers": null,
+            "requiredMembersDelta": null,
+            "catalogCoveredMembersDelta": null
+          }
+        ],
+        "conflictingRequiredCounts": false,
+        "conflictingCoveredCounts": false,
+        "conflict": false
+      },
+      {
+        "moduleId": "COVERAGE_AND_STALENESS",
+        "catalogPosition": 6,
+        "archivedRequiredMembers": 1,
+        "archivedCatalogCoveredMembers": 1,
+        "declarations": [],
+        "conflictingRequiredCounts": false,
+        "conflictingCoveredCounts": false,
+        "conflict": false
+      },
+      {
+        "moduleId": "ADVISORY_ONLY_CAPACITY",
+        "catalogPosition": null,
+        "archivedRequiredMembers": 1,
+        "archivedCatalogCoveredMembers": 1,
+        "declarations": [],
+        "conflictingRequiredCounts": false,
+        "conflictingCoveredCounts": false,
+        "conflict": false
+      },
+      {
+        "moduleId": "LEDGER_RECONCILIATION",
+        "catalogPosition": null,
+        "archivedRequiredMembers": 1,
+        "archivedCatalogCoveredMembers": 1,
+        "declarations": [],
+        "conflictingRequiredCounts": false,
+        "conflictingCoveredCounts": false,
+        "conflict": false
+      },
+      {
+        "moduleId": "OPTIONAL_TOPIC",
+        "catalogPosition": null,
+        "archivedRequiredMembers": null,
+        "archivedCatalogCoveredMembers": null,
+        "declarations": [
+          {
+            "declarationId": "demo-plan-row-04",
+            "documentOrder": 4,
+            "declaredRequiredMembers": 0,
+            "declaredCatalogCoveredMembers": null,
+            "requiredMembersDelta": null,
+            "catalogCoveredMembersDelta": null
+          }
+        ],
+        "conflictingRequiredCounts": false,
+        "conflictingCoveredCounts": false,
+        "conflict": false
+      }
+    ],
+    "scope": "SYNTHETIC_ONLY",
+    "archiveConflict": true,
+    "practiceVerified": false,
+    "independentReviewVerified": false,
+    "certificationAuthorized": false,
+    "careerAuthorized": false,
+    "activationAuthorized": false,
+    "tradingAuthorized": false
+  }
+}

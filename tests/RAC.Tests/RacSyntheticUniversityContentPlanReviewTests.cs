@@ -148,4 +148,23 @@ public sealed class RacSyntheticUniversityContentPlanReviewTests : IDisposable
         Assert.Equal(original,File.ReadAllBytes(originalPath));
         Assert.Single(Directory.GetFiles(directory));
     }
+
+    [Fact]
+    public void Versioned_cli_browser_fixture_reproduces_direct_content_review_bytes()
+    {
+        DirectoryInfo? root=new(AppContext.BaseDirectory);
+        while(root is not null&&!File.Exists(Path.Combine(root.FullName,"docs","fixtures","university-cohort-demo-v1.json")))
+            root=root.Parent;
+        Assert.NotNull(root);
+        var folder=Path.Combine(root.FullName,"docs","fixtures");
+        using var baseline=File.OpenRead(Path.Combine(folder,"university-cohort-demo-v1.json"));
+        using var review=File.OpenRead(Path.Combine(folder,"university-cohort-review-v1.json"));
+        var store=Store();
+        var id=store.Save(baseline);
+        store.Save(review);
+        using var input=File.OpenRead(Path.Combine(folder,"university-content-plan-review-v1.json"));
+        using var output=new MemoryStream();
+        Review.ExportJson(output,store,id,Cutoff,"MARKET_DISCOVERY",Review.ReadDeclarations(input));
+        Assert.Equal(File.ReadAllBytes(Path.Combine(folder,"university-content-plan-report-v1.json")),output.ToArray());
+    }
 }

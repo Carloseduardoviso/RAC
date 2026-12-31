@@ -1,0 +1,15 @@
+# University: consulta local de revisao documental de conteudo ficticio
+
+Base 5cadbec5741f7ee6d74ee65976ccf25bc4268a9a. Evidencia parcial de 16.03 e 16.05 (visualizacao do resultado curricular documental sintetico), 39.03 e 39.05 (consulta local acessivel/responsiva). Nao constitui fechamento integral.
+
+Estende a navegacao das duas consultas existentes de coorte e historico. Seleciona exclusivamente um documento local JSON schemaVersion 1, SYNTHETIC_UNIVERSITY_CONTENT_PLAN_REVIEW, SYNTHETIC_ONLY, ate 4 MiB. Nao duplica o comparador existente: consome o resultado do CLI. Exibe modelo, identidade/corte explicitamente selecionados, alternativas e conflito. Mantem ordem de catalogo, extras ordinais e ordem original das declaracoes dentro do modulo. Contagens A/B sao meras declaracoes agregadas de fixture; zero, null desconhecido, ausencia e delta indisponivel sao distintos. Nao faz soma inferida, nao escolhe linha/versao, nao recomenda alteracoes.
+
+Valida estrutura esperada, identidades ordenadas/unicas e selecao presente, status/conflito, posicoes, IDs ficticios unicos, ordem de documento, contagens e deltas declarados consistentes, regras de ausencia e as seis flags negativas. O painel nao autentica os hashes ou prova a veracidade das declaracoes. Sem rede, armazenamento, upload, formularios, execucao ou dados operacionais. Limpa resultado anterior imediatamente, inclusive ao selecionar arquivo invalido; geracao local elimina retorno atrasado apos limpar.
+
+Fixture docs/fixtures/university-content-plan-report-v1.json, 4893 bytes (SHA256 DB2BA5199B2BFE0670B9B77BEBD673349989DE10B4FF083D64D177052A2C0AD4), exportada pelo CLI Release --archive-content-review de duas coortes ficticias existentes em diretorio descartavel no mesmo corte, com template MARKET_DISCOVERY e entrada university-content-plan-review-v1.json. O teste direto ExportJson reproduz o arquivo byte a byte, respeitando LF. Nove modulos, quatro declaracoes, duas alternativas, um conflito numerico. Diretorio descartavel removido.
+
+RED Node: modulo inexistente, exit 1. GREEN: 25/25 .NET direcionados (1 novo de paridade + 24 anteriores, zero ignorados), 21/21 Node (4 novos), 3/3 Edge (1 novo, 320/390/1366 px, selecao efetiva, preservacao de alternativas/conflito/ordem/zero/nulos, reprovacao de arquivo invalido e limpeza; CSP sem conexoes e somente GET de arquivos locais). Total 49/49, seis novos. CLI Release compila sem avisos/erros; teste .NET em 74,40s incluindo build com cinco avisos anteriores em classes nao alteradas. RAM livre antes do build 14.462.152 KiB.
+
+Limites: somente consulta documental humana com dados ficticios, sem inferencia de demanda real, competencia, pratica, revisao independente, certificacao, carreira, selecao, classificacao, contratacao, atribuicao, lideranca, autoridade, autonomia, agentes, ativacao, negociacao ou producao; nenhuma alteracao de cronograma, runtime operacional, API, migrations ou deploy.
+
+Consolidacao central: 25/25 .NET,21/21 Node,3/3 Edge, zero falhas/ignorados; DOTNET/NODE/EDGE_EXIT=0.
