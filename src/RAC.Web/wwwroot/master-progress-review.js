@@ -14,7 +14,7 @@
       ![data.totalRequisitos,data.checklistMarcado,data.codigoETestesMapeados,data.homologados].every(validCount))
       throw new Error('Snapshot incompatível.');
     const ids = new Set(), stages = new Map();
-    const model = {total:0,mapped:0,checked:0,homologated:0,percentualGlobalDisponivel:false,stages:[]};
+    const model = {total:0,mapped:0,checked:0,homologated:0,percentualGlobalDisponivel:false,stages:[],rows:[]};
     for (const row of data.requisitos) {
       if (!row || typeof row.id !== 'string' || !/^\d{2}(?:\.\d{2}){1,2}$/.test(row.id) ||
         !Number.isInteger(row.etapa) || row.etapa < 1 || row.etapa > 44 ||
@@ -23,6 +23,8 @@
         !validPaths(row.codigoMapeado) || !validPaths(row.testesMapeados))
         throw new Error('Registro incompatível.');
       ids.add(row.id);
+      model.rows.push({id:row.id,stage:row.etapa,checklist:row.checklist,homologated:row.homologado,
+        mapped:row.codigoMapeado.length>0&&row.testesMapeados.length>0});
       if (!stages.has(row.etapa))
         stages.set(row.etapa,{stage:row.etapa,total:0,mapped:0,checked:0,homologated:0});
       const group = stages.get(row.etapa);
@@ -96,5 +98,8 @@
     return {render,clear};
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {parseSnapshot,mount};
-  if (typeof document !== 'undefined') mount(document);
+  if (typeof document !== 'undefined') {
+    globalThis.RacMasterProgress={parseSnapshot};
+    if (document.getElementById('snapshot')&&document.getElementById('stage-rows')) mount(document);
+  }
 })();

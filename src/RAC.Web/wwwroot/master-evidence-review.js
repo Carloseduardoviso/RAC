@@ -102,5 +102,8 @@
     return {clear};
   }
   if(typeof module!=='undefined'&&module.exports)module.exports={parseSnapshot,select,mount};
-  if(typeof document!=='undefined')mount(document);
+  if(typeof document!=='undefined'){
+    globalThis.RacMasterEvidence={parseSnapshot};
+    if(document.getElementById('snapshot')&&document.getElementById('rows'))mount(document);
+  }
 })();

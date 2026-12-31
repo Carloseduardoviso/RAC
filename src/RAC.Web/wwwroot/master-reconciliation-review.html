@@ -1,0 +1,26 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC | Conciliação documental do cronograma</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1240px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}a{color:#9dd5ff}a,button,input{min-height:44px}a,button{display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px}.skip:focus{transform:none}
+nav{display:flex;flex-wrap:wrap;gap:12px}section{padding:clamp(12px,3vw,20px);border:1px solid #40506a;border-radius:12px;background:#1d293a;margin:16px 0;min-width:0;overflow-wrap:anywhere}label{display:block;margin:10px 0 5px}button{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}input{max-width:100%}.warning{color:#ffd18b}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px}dl div{background:#101827;padding:12px;border-radius:8px}dd{margin:0;font-weight:700}.scroll{overflow-x:auto;max-width:100%;margin:14px 0}table{width:100%;min-width:1100px;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #40506a;vertical-align:top;overflow-wrap:anywhere}caption{text-align:left;padding:8px}[hidden]{display:none!important}
+</style>
+<script defer src="master-progress-review.js"></script><script defer src="master-evidence-review.js"></script><script defer src="master-reconciliation-review.js"></script>
+</head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><nav aria-label="Cronograma"><a href="master-progress-review.html">Resumo do cronograma</a><a href="master-evidence-review.html">Evidências por ID</a></nav><h1>Conciliação documental do cronograma</h1></header>
+<main id="main" tabindex="-1"><section><h2>Selecionar os dois documentos locais</h2>
+<p>Selecione uma cópia local do JSON Master Progress e da matriz CSV de reconciliação gerados pelo RAC. Nenhum arquivo é enviado, armazenado ou alterado. A comparação mostra apenas IDs, etapas e estados equivalentes: checklist, homologação registrada e presença simultânea de mapeamentos de código e testes. A etapa é validada pelo ID em cada documento.</p>
+<p class="warning">Classificação original, situação de evidências, testes declarados, caminhos e fontes não são comparados nem apresentados. Consistência documental não prova desenvolvimento, execução de testes, autenticidade, homologação independente ou percentual global.</p>
+<label for="progress-file">Master Progress JSON (até 4 MiB)</label><input id="progress-file" type="file" accept=".json,application/json"><p id="progress-status" role="status" aria-atomic="true"></p>
+<label for="evidence-file">Matriz de reconciliação CSV (até 4 MiB)</label><input id="evidence-file" type="file" accept=".csv,text/csv"><p id="evidence-status" role="status" aria-atomic="true"></p>
+<button id="clear" type="button">Limpar comparação</button><p id="status" role="status" aria-atomic="true"></p></section>
+<section id="results" hidden><h2>Consistência dos campos declarados</h2><p><strong id="consistency"></strong></p><dl>
+<div><dt>IDs no JSON</dt><dd id="progressTotal"></dd></div><div><dt>IDs no CSV</dt><dd id="evidenceTotal"></dd></div><div><dt>IDs comuns</dt><dd id="common"></dd></div>
+<div><dt>Somente JSON</dt><dd id="progressOnly"></dd></div><div><dt>Somente CSV</dt><dd id="evidenceOnly"></dd></div><div><dt>IDs comuns divergentes</dt><dd id="divergentIds"></dd></div>
+<div><dt>Checklist divergente</dt><dd id="checklistDifferences"></dd></div><div><dt>Homologação divergente</dt><dd id="homologationDifferences"></dd></div><div><dt>Presença de mapeamento divergente</dt><dd id="mappingDifferences"></dd></div></dl>
+<p>Os totais por campo podem se sobrepor. Uma etapa ausente em um documento não equivale a zero conhecido. O total comum representa presença nos dois documentos, não correspondência dos estados.</p>
+<div class="scroll" role="region" aria-labelledby="stage-caption" tabindex="0"><table><caption id="stage-caption">Presença e divergências por etapa declarada</caption><thead><tr><th scope="col">Etapa</th><th scope="col">JSON</th><th scope="col">CSV</th><th scope="col">Comuns</th><th scope="col">Só JSON</th><th scope="col">Só CSV</th><th scope="col">Comuns divergentes</th><th scope="col">Checklist</th><th scope="col">Homologação</th><th scope="col">Mapeamento</th></tr></thead><tbody id="stage-rows"></tbody></table></div>
+<div class="scroll" role="region" aria-labelledby="difference-caption" tabindex="0"><table><caption id="difference-caption">IDs ausentes ou com campos divergentes</caption><thead><tr><th scope="col">ID</th><th scope="col">Etapa</th><th scope="col">Situação</th><th scope="col">Campos</th></tr></thead><tbody id="difference-rows"></tbody></table></div>
+<p>Nenhum documento foi escolhido como prevalente, nenhuma homologação foi concedida.</p></section></main></body></html>

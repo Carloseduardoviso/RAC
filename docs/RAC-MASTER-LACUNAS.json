@@ -35,7 +35,8 @@
         "tests/RAC.Tests/RacOrganizationHierarchyTests.cs",
         "tests/RAC.Tests/RacOrganizationHierarchyValidationTests.cs",
         "tests/frontend/master-evidence-review.test.js",
-        "tests/frontend/master-progress-review.test.js"
+        "tests/frontend/master-progress-review.test.js",
+        "tests/frontend/master-reconciliation-review.test.js"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -18135,7 +18136,8 @@
         "tests/RAC.Tests/RacSafetyDiagnosticsTests.cs",
         "tests/RAC.Tests/RafaelCapitalAnalysisTests.cs",
         "tests/RAC.Tests/RafaelFinancialHealthTests.cs",
-        "tests/frontend/master-evidence-review.test.js"
+        "tests/frontend/master-evidence-review.test.js",
+        "tests/frontend/master-reconciliation-review.test.js"
       ],
       "lacunas": [
         "VALIDAR_COMPORTAMENTO_E_ACEITE",
@@ -26784,6 +26786,7 @@
         "tests/RAC.Tests/RacAgentTaskSqlIntegrationTests.cs",
         "tests/RAC.Tests/ResearchExperimentPlanTests.cs",
         "tests/RAC.Tests/ResearchExperimentReplayTests.cs",
+        "tests/frontend/master-reconciliation-review.test.js",
         "tools/RAC.MasterCli/ImprovementBoundedFile.cs",
         "tools/RAC.MasterCli/MasterDependencyInventory.cs",
         "tools/RAC.MasterCli/MasterProjectCoverage.cs",

@@ -598,3 +598,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 31/12/2026: [Leitura local explicita de lote JSON ficticio](ETAPA-36-02-21-27-LEITURA-FIXTURE-LOTE-JSON-FICTICIO-20261231.md), 219/219 .NET (cinco novos); dois IDs com evidencia parcial ampliada, sem homologacao integral.
 
 - 31/12/2026: [Sincronizacao do teste Web local](ETAPA-34-CI-SINCRONIZACAO-BROWSER-20261231.md), regressao 15/15 e consolidacao 9/9; causa remota nao comprovada, quatro assercoes preservadas, sem alterar homologacao.
+
+- 31/12/2026: [Conciliacao local de documentos do cronograma](ETAPA-39-03-05-CONCILIACAO-LOCAL-MASTER-20261231.md), 19/19 Node e 3/3 Edge (oito novos); dois IDs com evidencia parcial ampliada, sem homologacao integral.
