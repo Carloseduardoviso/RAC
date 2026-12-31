@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 682; registros extraidos: 5689.
+Documentos: 683; registros extraidos: 5690.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1353,6 +1353,10 @@ Documentos: 682; registros extraidos: 5689.
 ## [docs/ETAPA-08-16-16-COMPARACAO-HISTORICA-COORTES-FICTICIAS-20261230.md](../docs/ETAPA-08-16-16-COMPARACAO-HISTORICA-COORTES-FICTICIAS-20261230.md)
 
 - L1: # University: comparacao documental diretamente do arquivo de formacao ficticia
+
+## [docs/ETAPA-08-16-16-CONSULTA-HISTORICA-COORTE-WEB-20261231.md](../docs/ETAPA-08-16-16-CONSULTA-HISTORICA-COORTE-WEB-20261231.md)
+
+- L1: # Consulta Web local da comparacao historica de coortes ficticias
 
 ## [docs/ETAPA-08-16-16-EXPLICACAO-LIDERANCA-20261228.md](../docs/ETAPA-08-16-16-EXPLICACAO-LIDERANCA-20261228.md)
 

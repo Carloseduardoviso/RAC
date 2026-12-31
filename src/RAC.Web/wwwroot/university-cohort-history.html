@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC University | Comparação histórica fictícia</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}a{color:#9dd5ff}a,button,input{min-height:44px}a,button{display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px}.skip:focus{transform:none}
+nav{display:flex;flex-wrap:wrap;gap:12px}section{padding:clamp(12px,3vw,20px);border:1px solid #40506a;border-radius:12px;background:#1d293a;margin:16px 0;min-width:0;overflow-wrap:anywhere}label{display:block;margin:10px 0 5px}button{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}input{max-width:100%}.warning{color:#ffd18b}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}dl div{background:#101827;padding:12px;border-radius:8px;overflow-wrap:anywhere}dd{margin:0;font-weight:700}.scroll{overflow-x:auto;max-width:100%}table{width:100%;min-width:1100px;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #40506a;vertical-align:top;overflow-wrap:anywhere}caption{text-align:left;padding:8px}[hidden]{display:none!important}
+</style><script defer src="university-cohort-history.js"></script></head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><nav aria-label="Consultas relacionadas"><a href="university-cohort-review.html">Coorte fictícia</a></nav><h1>University: comparação histórica de coortes fictícias</h1></header>
+<main id="main" tabindex="-1"><section><h2>Selecionar um documento de comparação</h2>
+<p>Selecione o JSON de saída da ferramenta RAC.UniversityCohortDemo com <code>--archive-compare</code>, ou <code>docs/fixtures/university-cohort-history-comparison-v1.json</code>. O documento já contém a seleção e a comparação calculadas; esta consulta apenas apresenta as declarações. Nenhum arquivo é enviado, armazenado ou executado.</p>
+<p class="warning">Dados agregados fictícios. Identidades e alternativas não são autenticadas pelo painel; conflito não elege uma versão. Não verifica prática, revisão independente, certificação, carreira, competência ou aprendizagem, nem autoriza ativação, treinamento, execução ou negociação.</p>
+<label for="snapshot">Comparação JSON local (até 4 MiB)</label><input id="snapshot" type="file" accept=".json,application/json"><button id="clear" type="button">Limpar consulta</button><p id="status" role="status" aria-atomic="true"></p></section>
+<section id="results" hidden><h2>Seleções e alternativas declaradas</h2>
+<dl><div><dt>Relação dos cortes</dt><dd id="relation"></dd></div><div><dt>Mesmo documento</dt><dd id="same-document"></dd></div></dl>
+<h3>Base</h3><dl>
+<div><dt>Identidade SHA-256</dt><dd id="base-identity"></dd></div><div><dt>Corte UTC</dt><dd id="base-cutoff"></dd></div><div><dt>Situação de origem</dt><dd id="base-source-status"></dd></div><div><dt>Versões declaradas no corte</dt><dd id="base-version-status"></dd></div><div><dt>Conflito</dt><dd id="base-conflict"></dd></div>
+<div><dt>Membros declarados</dt><dd id="base-members"></dd></div><div><dt>Currículos identificados</dt><dd id="base-known"></dd></div><div><dt>Currículos não identificados</dt><dd id="base-unknown"></dd></div><div><dt>Atribuições de módulos</dt><dd id="base-assignments"></dd></div></dl>
+<ul id="base-versions" aria-label="Alternativas declaradas da base"></ul>
+<h3>Revisão</h3><dl>
+<div><dt>Identidade SHA-256</dt><dd id="review-identity"></dd></div><div><dt>Corte UTC</dt><dd id="review-cutoff"></dd></div><div><dt>Situação de origem</dt><dd id="review-source-status"></dd></div><div><dt>Versões declaradas no corte</dt><dd id="review-version-status"></dd></div><div><dt>Conflito</dt><dd id="review-conflict"></dd></div>
+<div><dt>Membros declarados</dt><dd id="review-members"></dd></div><div><dt>Currículos identificados</dt><dd id="review-known"></dd></div><div><dt>Currículos não identificados</dt><dd id="review-unknown"></dd></div><div><dt>Atribuições de módulos</dt><dd id="review-assignments"></dd></div></dl>
+<ul id="review-versions" aria-label="Alternativas declaradas da revisão"></ul>
+<h3>Diferenças descritivas (revisão menos base)</h3><dl><div><dt>Delta membros</dt><dd id="delta-members"></dd></div><div><dt>Delta identificados</dt><dd id="delta-known"></dd></div><div><dt>Delta não identificados</dt><dd id="delta-unknown"></dd></div><div><dt>Delta atribuições</dt><dd id="delta-assignments"></dd></div></dl>
+<p>Cada célula exibe base / revisão / delta declarado. Módulo ausente não equivale a zero. Não há classificação de membros ou eleição de versão.</p>
+<div class="scroll" role="region" aria-labelledby="caption" tabindex="0"><table><caption id="caption">Contagens e diferenças declaradas por módulo</caption><thead><tr><th scope="col">Módulo</th><th scope="col">Presença</th><th scope="col">Membros</th><th scope="col">Com catálogo</th><th scope="col">Sem declaração</th><th scope="col">Recente não verificada</th><th scope="col">Obsoleta</th><th scope="col">Revisão declarada</th></tr></thead><tbody id="module-rows"></tbody></table></div>
+<p>Nenhuma autorização concedida; não é evidência de certificação.</p></section></main></body></html>

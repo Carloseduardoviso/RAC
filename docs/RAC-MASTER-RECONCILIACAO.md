@@ -582,3 +582,5 @@ Cobertura da triagem: 534/534 (100%); 344/534 (64,42%) com evidencia parcial loc
 - 30/12/2026: [Comparacao historica de coortes ficticias por identidade](ETAPA-08-16-16-COMPARACAO-HISTORICA-COORTES-FICTICIAS-20261230.md), 58/58 .NET (6 novos, inclui guarda),12/12 Node, smoke CLI Application-only aprovado; 08.16.16 e convergencias 16.03/08 com evidencia parcial ampliada, sem homologacao integral.
 
 - 30/12/2026: [Demanda e recibos vinculados ficticios no relatorio](ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md), 194/194 .NET (6 novos),25/25 Node,176 linhas CSV conferidas com previa; cinco IDs com evidencia parcial ampliada, sem homologacao integral.
+
+- 30/12/2026: [Consulta Web local de comparacao historica de coortes ficticias](ETAPA-08-16-16-CONSULTA-HISTORICA-COORTE-WEB-20261231.md), 59/59 .NET,17/17 Node,2/2 Edge (7 novos); fixture CLI 9046 bytes reproduzida; cinco IDs com evidencia parcial ampliada, sem homologacao integral.

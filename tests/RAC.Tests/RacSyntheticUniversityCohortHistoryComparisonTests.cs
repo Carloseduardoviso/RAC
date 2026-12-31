@@ -155,4 +155,20 @@ public sealed class RacSyntheticUniversityCohortHistoryComparisonTests : IDispos
         Assert.Equal(files.Count,Directory.GetFiles(directory).Length);
         foreach(var file in files)Assert.Equal(file.Value,File.ReadAllBytes(file.Key));
     }
+
+    [Fact]
+    public void Versioned_cli_browser_fixture_reproduces_direct_comparison_bytes()
+    {
+        DirectoryInfo? root=new(AppContext.BaseDirectory);
+        while(root is not null&&!File.Exists(Path.Combine(root.FullName,"docs","fixtures","university-cohort-demo-v1.json")))
+            root=root.Parent;
+        Assert.NotNull(root);
+        var folder=Path.Combine(root.FullName,"docs","fixtures");
+        using var baseline=File.OpenRead(Path.Combine(folder,"university-cohort-demo-v1.json"));
+        using var review=File.OpenRead(Path.Combine(folder,"university-cohort-review-v1.json"));
+        var a=Store().Save(baseline);var b=Store().Save(review);
+        using var output=new MemoryStream();
+        Comparison.ExportJson(output,Store(),a,Cutoff,b,Cutoff);
+        Assert.Equal(File.ReadAllBytes(Path.Combine(folder,"university-cohort-history-comparison-v1.json")),output.ToArray());
+    }
 }

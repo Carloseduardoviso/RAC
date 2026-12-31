@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "documentType": "SYNTHETIC_UNIVERSITY_COHORT_HISTORY_COMPARISON",
+  "report": {
+    "base": {
+      "archiveSha256": "23B0FA9365C65406D2022384716E7651FF9D031B1A12EDB3BF945EF6D517C525",
+      "asOf": "2026-12-30T12:00:00+00:00",
+      "sourceStatus": "CURRICULUM_SCOPE_INCOMPLETE",
+      "counts": {
+        "memberCount": 3,
+        "curriculumMemberCount": 2,
+        "unknownCurriculumMembers": 1,
+        "totalRequiredModuleAssignments": 12
+      },
+      "versionStatus": "MULTIPLE_DOCUMENT_VERSIONS_AT_CUTOFF",
+      "versionIdentities": [
+        "23B0FA9365C65406D2022384716E7651FF9D031B1A12EDB3BF945EF6D517C525",
+        "D4232E549CEA87100D14A94532F23DEEDD3D77BB459EE27CE6C3068062EF607B"
+      ],
+      "conflict": true
+    },
+    "review": {
+      "archiveSha256": "D4232E549CEA87100D14A94532F23DEEDD3D77BB459EE27CE6C3068062EF607B",
+      "asOf": "2026-12-30T12:00:00+00:00",
+      "sourceStatus": "CURRICULUM_SCOPE_INCOMPLETE",
+      "counts": {
+        "memberCount": 3,
+        "curriculumMemberCount": 2,
+        "unknownCurriculumMembers": 1,
+        "totalRequiredModuleAssignments": 12
+      },
+      "versionStatus": "MULTIPLE_DOCUMENT_VERSIONS_AT_CUTOFF",
+      "versionIdentities": [
+        "23B0FA9365C65406D2022384716E7651FF9D031B1A12EDB3BF945EF6D517C525",
+        "D4232E549CEA87100D14A94532F23DEEDD3D77BB459EE27CE6C3068062EF607B"
+      ],
+      "conflict": true
+    },
+    "cutoffRelation": "SAME_CUTOFF",
+    "delta": {
+      "memberCount": 0,
+      "curriculumMemberCount": 0,
+      "unknownCurriculumMembers": 0,
+      "totalRequiredModuleAssignments": 0
+    },
+    "modules": [
+      {
+        "moduleId": "ADVISORY_ONLY_CAPACITY",
+        "presence": "BOTH",
+        "baseCounts": {
+          "moduleId": "ADVISORY_ONLY_CAPACITY",
+          "requiredMembers": 1,
+          "catalogCoveredMembers": 1,
+          "noDeclarations": 1,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "reviewCounts": {
+          "moduleId": "ADVISORY_ONLY_CAPACITY",
+          "requiredMembers": 1,
+          "catalogCoveredMembers": 1,
+          "noDeclarations": 1,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "delta": {
+          "requiredMembers": 0,
+          "catalogCoveredMembers": 0,
+          "noDeclarations": 0,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        }
+      },
+      {
+        "moduleId": "COLLECTIVE_MEMORY_PROVENANCE",
+        "presence": "BOTH",
+        "baseCounts": {
+          "moduleId": "COLLECTIVE_MEMORY_PROVENANCE",
+          "requiredMembers": 2,
+          "catalogCoveredMembers": 2,
+          "noDeclarations": 2,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "reviewCounts": {
+          "moduleId": "COLLECTIVE_MEMORY_PROVENANCE",
+          "requiredMembers": 2,
+          "catalogCoveredMembers": 2,
+          "noDeclarations": 2,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "delta": {
+          "requiredMembers": 0,
+          "catalogCoveredMembers": 0,
+          "noDeclarations": 0,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        }
+      },
+      {
+        "moduleId": "COVERAGE_AND_STALENESS",
+        "presence": "BOTH",
+        "baseCounts": {
+          "moduleId": "COVERAGE_AND_STALENESS",
+          "requiredMembers": 1,
+          "catalogCoveredMembers": 1,
+          "noDeclarations": 1,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "reviewCounts": {
+          "moduleId": "COVERAGE_AND_STALENESS",
+          "requiredMembers": 1,
+          "catalogCoveredMembers": 1,
+          "noDeclarations": 1,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "delta": {
+          "requiredMembers": 0,
+          "catalogCoveredMembers": 0,
+          "noDeclarations": 0,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        }
+      },
+      {
+        "moduleId": "LEDGER_RECONCILIATION",
+        "presence": "BOTH",
+        "baseCounts": {
+          "moduleId": "LEDGER_RECONCILIATION",
+          "requiredMembers": 1,
+          "catalogCoveredMembers": 1,
+          "noDeclarations": 1,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "reviewCounts": {
+          "moduleId": "LEDGER_RECONCILIATION",
+          "requiredMembers": 1,
+          "catalogCoveredMembers": 1,
+          "noDeclarations": 1,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "delta": {
+          "requiredMembers": 0,
+          "catalogCoveredMembers": 0,
+          "noDeclarations": 0,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        }
+      },
+      {
+        "moduleId": "PUBLIC_DATA_INTEGRITY",
+        "presence": "BOTH",
+        "baseCounts": {
+          "moduleId": "PUBLIC_DATA_INTEGRITY",
+          "requiredMembers": 1,
+          "catalogCoveredMembers": 1,
+          "noDeclarations": 1,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "reviewCounts": {
+          "moduleId": "PUBLIC_DATA_INTEGRITY",
+          "requiredMembers": 1,
+          "catalogCoveredMembers": 1,
+          "noDeclarations": 1,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "delta": {
+          "requiredMembers": 0,
+          "catalogCoveredMembers": 0,
+          "noDeclarations": 0,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        }
+      },
+      {
+        "moduleId": "RECOVERY_AND_IDEMPOTENCY",
+        "presence": "BOTH",
+        "baseCounts": {
+          "moduleId": "RECOVERY_AND_IDEMPOTENCY",
+          "requiredMembers": 2,
+          "catalogCoveredMembers": 2,
+          "noDeclarations": 2,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "reviewCounts": {
+          "moduleId": "RECOVERY_AND_IDEMPOTENCY",
+          "requiredMembers": 2,
+          "catalogCoveredMembers": 2,
+          "noDeclarations": 2,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "delta": {
+          "requiredMembers": 0,
+          "catalogCoveredMembers": 0,
+          "noDeclarations": 0,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        }
+      },
+      {
+        "moduleId": "RISK_AND_EMERGENCY_STOP",
+        "presence": "BOTH",
+        "baseCounts": {
+          "moduleId": "RISK_AND_EMERGENCY_STOP",
+          "requiredMembers": 2,
+          "catalogCoveredMembers": 2,
+          "noDeclarations": 2,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "reviewCounts": {
+          "moduleId": "RISK_AND_EMERGENCY_STOP",
+          "requiredMembers": 2,
+          "catalogCoveredMembers": 2,
+          "noDeclarations": 2,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "delta": {
+          "requiredMembers": 0,
+          "catalogCoveredMembers": 0,
+          "noDeclarations": 0,
+          "recentUnverified": 0,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        }
+      },
+      {
+        "moduleId": "SECURITY_AND_SCOPE",
+        "presence": "BOTH",
+        "baseCounts": {
+          "moduleId": "SECURITY_AND_SCOPE",
+          "requiredMembers": 2,
+          "catalogCoveredMembers": 2,
+          "noDeclarations": 0,
+          "recentUnverified": 1,
+          "staleDeclarations": 0,
+          "reviewRecommended": 1
+        },
+        "reviewCounts": {
+          "moduleId": "SECURITY_AND_SCOPE",
+          "requiredMembers": 2,
+          "catalogCoveredMembers": 2,
+          "noDeclarations": 0,
+          "recentUnverified": 2,
+          "staleDeclarations": 0,
+          "reviewRecommended": 0
+        },
+        "delta": {
+          "requiredMembers": 0,
+          "catalogCoveredMembers": 0,
+          "noDeclarations": 0,
+          "recentUnverified": 1,
+          "staleDeclarations": 0,
+          "reviewRecommended": -1
+        }
+      }
+    ],
+    "scope": "SYNTHETIC_ONLY",
+    "sameDocument": false,
+    "practiceVerified": false,
+    "independentReviewVerified": false,
+    "certificationAuthorized": false,
+    "careerAuthorized": false,
+    "activationAuthorized": false,
+    "tradingAuthorized": false
+  }
+}
