@@ -128,4 +128,30 @@ public sealed class RacSyntheticDocumentArchiveComparisonReportTests : IDisposab
         Assert.Equal(0,unknown.Length);
         Assert.Equal(3,Directory.GetFiles(root).Length);
     }
+
+    [Fact]
+    public void Versioned_offline_fixture_matches_the_existing_store_export_byte_for_byte()
+    {
+        var e=new Entry("demo-5","demo-other-topic",1,"demo-a","demo-source-a",false);
+        var f=new Entry("demo-6","demo-other-topic",1,"demo-b","demo-source-b",false);
+        var g=new Entry("demo-7","demo-introduced",2,"demo-c","demo-source-c",true);
+        var h=new Entry("demo-8","demo-introduced",2,"demo-d","demo-source-d",false);
+        var i=new Entry("demo-9","demo-static",1,"demo-a","demo-source-a",true);
+        var store=Store();
+        var prior=store.Save(Archive.Create([A,B,C,e,f,g,i]));
+        var candidate=store.Save(Archive.Create([A,D,e,f with{DeclaredValidated=true},g,h,i]));
+        var before=Directory.GetFiles(root).ToDictionary(x=>x,File.ReadAllBytes);
+        using var output=new MemoryStream();
+        store.ExportComparisonJson(prior,candidate,output);
+        foreach(var file in before)Assert.Equal(file.Value,File.ReadAllBytes(file.Key));
+        Assert.Equal(before.Count,Directory.GetFiles(root).Length);
+        for(DirectoryInfo? dir=new(AppContext.BaseDirectory);dir is not null;dir=dir.Parent)
+        {
+            var path=Path.Combine(dir.FullName,"docs","fixtures","document-archive-comparison-v1.json");
+            if(!File.Exists(path))continue;
+            Assert.Equal(File.ReadAllBytes(path),output.ToArray());
+            return;
+        }
+        Assert.Fail("Versioned fictional documentary comparison browser fixture is missing.");
+    }
 }

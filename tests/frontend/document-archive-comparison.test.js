@@ -1,0 +1,68 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const path=require('node:path'),fs=require('node:fs');
+const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const ui=require('../../src/RAC.Web/wwwroot/document-archive-comparison.js');
+const fixture=()=>JSON.parse(read('docs/fixtures/document-archive-comparison-v1.json'));
+const parse=x=>ui.parseComparison(JSON.stringify(x));
+test('consumes actual .NET comparison and preserves explicit identity and declaration states',()=>{
+ const r=parse(fixture());
+ assert.notEqual(r.Summary.PriorEvidenceSha256,r.Summary.CandidateEvidenceSha256);
+ assert.deepEqual(r.Summary.AddedIds,['demo-4','demo-8']);
+ assert.deepEqual(r.Summary.MissingIds,['demo-2','demo-3']);
+ assert.deepEqual(r.Summary.ChangedIds,['demo-6']);assert.equal(r.Summary.IsAppendOnly,false);
+ assert.deepEqual(r.Summary.NewConflicts,[{Topic:'demo-introduced',Version:2}]);
+ const old=r.Groups.find(g=>g.Key.Topic==='demo-topic');
+ assert.equal(old.Status,'CONFLICT_NO_LONGER_DECLARED');assert.equal(old.Prior.Values.length,2);
+ assert.equal(old.Candidate.Values.length,1);assert.equal(r.SelectionMade,false);
+ assert.equal(r.IndependentValidationVerified,false);
+ const missing=r.Entries.find(x=>x.Id==='demo-2');assert.equal(missing.Candidate,null);
+ assert.equal(missing.Prior.SourceId,'demo-source-b');
+});
+test('refuses inconsistent authority, groups, values, provenance and summary claims',()=>{
+ for(const alter of [
+  r=>r.SelectionMade=true,r=>r.RecordsModified=true,r=>r.Summary.IndependentValidationVerified=true,
+  r=>r.Summary.AddedIds=[],r=>r.Summary.IsAppendOnly=true,r=>r.Summary.NewConflicts=[],
+  r=>r.Entries.find(x=>x.Id==='demo-2').Candidate=r.Entries.find(x=>x.Id==='demo-2').Prior,
+  r=>r.Groups.find(x=>x.Key.Topic==='demo-topic').Status='CONFLICT_UNCHANGED',
+  r=>r.Groups.find(x=>x.Key.Topic==='demo-topic').Prior.Values.pop(),
+  r=>r.Groups.find(x=>x.Key.Topic==='demo-other-topic').Candidate.Values[0].Evidence[0].SourceId='demo-unexpected',
+  r=>r.Groups.push(r.Groups[0]),r=>r.EvidenceSha256='invalid']){
+   const f=fixture();alter(f.Report);assert.throws(()=>parse(f));
+ }
+ const f=fixture();f.Scope='REAL';assert.throws(()=>parse(f));assert.throws(()=>ui.parseComparison('{'));
+ assert.throws(()=>ui.parseComparison(' '.repeat(8*1024*1024+1)));
+});
+test('group presence distinguishes missing, changed, introduced, unchanged and no longer declared conflicts',()=>{
+ const r=parse(fixture());
+ const statuses=new Set(r.Groups.map(g=>g.Status));
+ for(const status of ['GROUP_ADDED','GROUP_MISSING','CONFLICT_CHANGED','CONFLICT_INTRODUCED','UNCHANGED','CONFLICT_NO_LONGER_DECLARED'])
+  assert.ok(statuses.has(status),status);
+ const changed=r.Entries.find(x=>x.Id==='demo-6');
+ assert.equal(changed.Prior.DeclaredValidated,false);assert.equal(changed.Candidate.DeclaredValidated,true);
+});
+test('offline page exposes one accessible local input and links from documentary consultation',()=>{
+ const p=read('src/RAC.Web/wwwroot/document-archive-comparison.html');
+ assert.match(p,/<a class="skip" href="#main">/);assert.match(p,/<main id="main" tabindex="-1">/);
+ assert.equal((p.match(/type="file"/g)||[]).length,1);
+ assert.match(p,/<label for="snapshot">/);assert.match(p,/<p id="status" role="status" aria-atomic="true">/);
+ assert.doesNotMatch(p,/<form\b/);assert.match(read('src/RAC.Web/wwwroot/brain-document-review.html'),/href="\/document-archive-comparison.html"/);
+ assert.doesNotMatch(read('src/RAC.Web/wwwroot/document-archive-comparison.js'),/\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage/);
+});
+test('DOM keeps before/after source and all competing declarations; clear removes stale display',()=>{
+ const map=new Map(),el=tag=>({tag,textContent:'',hidden:false,value:'',children:[],addEventListener(n,h){this[n]=h;},
+  replaceChildren(){this.children=[];},appendChild(child){this.children.push(child);}});
+ const doc={getElementById(id){if(!map.has(id))map.set(id,el(id));return map.get(id);},createElement:el};
+ const view=ui.mount(doc),r=parse(fixture());view.render(r);
+ assert.equal(map.get('prior-identity').textContent,r.Summary.PriorEvidenceSha256);
+ assert.equal(map.get('candidate-identity').textContent,r.Summary.CandidateEvidenceSha256);
+ assert.equal(map.get('entry-rows').children.length,5);
+ const missing=map.get('entry-rows').children.find(tr=>tr.children[0].textContent==='demo-2');
+ assert.ok(missing.children[2].textContent.includes('demo-source-b'));assert.equal(missing.children[3].textContent,'Ausente');
+ const conflict=map.get('group-rows').children.find(tr=>tr.children[0].textContent==='demo-topic / 1');
+ assert.match(conflict.children[1].textContent,/não resolvido/);
+ assert.match(conflict.children[2].textContent,/demo-source-a/);assert.match(conflict.children[2].textContent,/demo-source-b/);
+ assert.doesNotMatch(conflict.children[3].textContent,/demo-source-b/);
+ view.clear();assert.equal(map.get('results').hidden,true);
+ assert.equal(map.get('group-rows').children.length,0);assert.equal(map.get('prior-identity').textContent,'');
+});

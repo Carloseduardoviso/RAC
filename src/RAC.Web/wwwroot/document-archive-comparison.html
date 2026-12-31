@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC | Comparação documental fictícia</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}a{color:#9dd5ff}a,button,input{min-height:44px}a,button{display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px}.skip:focus{transform:none}
+nav{display:flex;flex-wrap:wrap;gap:12px}section{padding:clamp(12px,3vw,20px);border:1px solid #40506a;border-radius:12px;background:#1d293a;margin:16px 0;min-width:0;overflow-wrap:anywhere}label{display:block;margin:10px 0 5px}button{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}input{max-width:100%}.warning{color:#ffd18b}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}dl div{background:#101827;padding:12px;border-radius:8px;overflow-wrap:anywhere}dd{margin:0;font-weight:700}.scroll{overflow-x:auto;max-width:100%;margin:14px 0}table{width:100%;min-width:900px;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;padding:10px;border-bottom:1px solid #40506a;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}caption{text-align:left;padding:8px}[hidden]{display:none!important}
+</style><script defer src="document-archive-comparison.js"></script></head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><nav aria-label="Consultas relacionadas"><a href="brain-document-review.html">Consulta documental</a></nav><h1>Comparação documental fictícia</h1></header>
+<main id="main" tabindex="-1"><section><h2>Selecionar exportação de comparação</h2>
+<p>Abra apenas um JSON fictício produzido por <code>ExportComparisonJson</code>, ou a amostra <code>docs/fixtures/document-archive-comparison-v1.json</code>. O documento já contém as duas identidades explícitas. Nenhum arquivo é enviado, armazenado, executado ou modificado.</p>
+<p class="warning">Valores concorrentes, origens e indicações de validação são declarações. Ausência não demonstra exclusão autorizada; conflito que deixa de ser declarado não é resolução. Esta consulta não verifica autenticidade, custódia, fonte ou validade independente e não seleciona versão, valor ou evidência verdadeira.</p>
+<label for="snapshot">Comparação JSON local (até 8 MiB)</label><input id="snapshot" type="file" accept=".json,application/json"><button id="clear" type="button">Limpar consulta</button><p id="status" role="status" aria-atomic="true"></p></section>
+<section id="results" hidden><h2>Identidades e resumo declarado</h2><dl>
+<div><dt>Snapshot anterior</dt><dd id="prior-identity"></dd></div><div><dt>Snapshot candidato</dt><dd id="candidate-identity"></dd></div><div><dt>Digest da comparação</dt><dd id="comparison-digest"></dd></div>
+<div><dt>Declarações adicionadas</dt><dd id="added-count"></dd></div><div><dt>Declarações ausentes</dt><dd id="missing-count"></dd></div><div><dt>Declarações alteradas</dt><dd id="changed-count"></dd></div><div><dt>Novos conflitos declarados</dt><dd id="conflict-count"></dd></div><div><dt>Apenas acréscimos (sem alteração ou ausência)</dt><dd id="append-only"></dd></div>
+</dl><p>As contagens descrevem a comparação fornecida, não uma alteração executada.</p>
+<div class="scroll" role="region" aria-labelledby="entries-caption" tabindex="0"><table><caption id="entries-caption">Diferenças das declarações (anterior / candidato)</caption><thead><tr><th scope="col">Identidade</th><th scope="col">Situação</th><th scope="col">Anterior</th><th scope="col">Candidato</th></tr></thead><tbody id="entry-rows"></tbody></table></div>
+<div class="scroll" role="region" aria-labelledby="groups-caption" tabindex="0"><table><caption id="groups-caption">Grupos completos, valores e proveniência declarados</caption><thead><tr><th scope="col">Tópico / versão</th><th scope="col">Situação comparativa</th><th scope="col">Anterior</th><th scope="col">Candidato</th></tr></thead><tbody id="group-rows"></tbody></table></div>
+<p>Nenhum registro modificado. Nenhuma seleção ou validação independente realizada.</p></section></main></body></html>

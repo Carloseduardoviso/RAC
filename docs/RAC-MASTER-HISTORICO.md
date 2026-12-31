@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 684; registros extraidos: 5691.
+Documentos: 685; registros extraidos: 5692.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4405,6 +4405,10 @@ Documentos: 684; registros extraidos: 5691.
 - L1: # 20.25 - Scorecard financeiro sintetico (29/12/2026)
 - L6: ## Evidencia
 - L9: ## Limite
+
+## [docs/ETAPA-20-39-CONSULTA-COMPARACAO-DOCUMENTAL-WEB-20261231.md](../docs/ETAPA-20-39-CONSULTA-COMPARACAO-DOCUMENTAL-WEB-20261231.md)
+
+- L1: # Consulta Web offline da comparacao documental ficticia
 
 ## [docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md](../docs/ETAPA-20-INTELIGENCIA-SISTEMICA.md)
 
