@@ -362,6 +362,18 @@ app.MapMethods("/api/{**path}", ["GET", "POST", "DELETE", "PUT"], async (HttpCon
         foreach (var cookie in setCookies) context.Response.Headers.Append("Set-Cookie", cookie);
     context.Response.Headers.CacheControl = "no-store";
     context.Response.StatusCode = (int)response.StatusCode;
+
+    // Preserve the attachment contract only for the two fixed fictional report downloads.
+    // Names are constants; no arbitrary upstream filename or header is accepted.
+    if(response.StatusCode==System.Net.HttpStatusCode.OK&&
+        string.Equals(response.Content.Headers.ContentType?.MediaType,"application/zip",StringComparison.OrdinalIgnoreCase))
+    {
+        if(executivePreview&&executivePreviewQuery!.EndsWith("&format=zip",StringComparison.Ordinal))
+            return Results.File(body,"application/zip","rac-executive-preview.zip");
+        if(path=="/api/admin/executive-report-demo"&&HttpMethods.IsGet(context.Request.Method)&&
+            !context.Request.QueryString.HasValue)
+            return Results.File(body,"application/zip","rac-executive-demo.zip");
+    }
     return Results.Bytes(body, response.Content.Headers.ContentType?.ToString() ?? "application/json");
 });
 await app.RunAsync();
