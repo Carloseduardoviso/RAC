@@ -21,7 +21,7 @@
  const equalRow=(a,b)=>!!a&&!!b&&rowKeys.every(key=>a[key]===b[key]);
  const samePeriod=(a,b)=>!!a&&!!b&&a.StartInclusive===b.StartInclusive&&a.EndExclusive===b.EndExclusive;
  function day(s){
-  if(typeof s!=='string'||!(/^\d{4}-\d{2}-\d{2}$/).test(s)||s==='0001-01-01')invalid();
+  if(typeof s!=='string'||!(/^\d{4}-\d{2}-\d{2}$/).test(s)||s.startsWith('0000-')||s==='0001-01-01')invalid();
   const d=new Date(s+'T00:00:00Z');
   if(!Number.isFinite(d.valueOf())||d.toISOString().slice(0,10)!==s)invalid();
   return d.valueOf();
@@ -82,13 +82,15 @@
    const a=validateMetric(m.Prior,r.Prior,i,span),b=validateMetric(m.Candidate,r.Candidate,i,span);
    if(scaled(m.Delta,36600)!==b-a)invalid();
   }
-  const counts=[{events:0,reviewed:0,rejected:0,unknown:0},{events:0,reviewed:0,rejected:0,unknown:0}];
+  const counts=Array.from({length:2},()=>({events:0,reviewed:0,rejected:0,unknown:0,perDay:new Map()}));
   for(const [i,rw] of r.Rows.entries()){
    if(!rw||!eventId(rw.EventId)||(i>0&&r.Rows[i-1].EventId>=rw.EventId)||(rw.Prior===null&&rw.Candidate===null))invalid();
    for(const [side,index] of [['Prior',0],['Candidate',1]]){
     const row=rw[side];validateRow(row,rw.EventId,r[side]);
     if(row===null)continue;
     const c=counts[index];c.events++;
+    const dayCount=(c.perDay.get(row.Date)??0)+1;
+    if(dayCount>100)invalid();c.perDay.set(row.Date,dayCount);
     if(row.ReviewDisposition==='REVIEWED')c.reviewed++;
     else if(row.ReviewDisposition==='REJECTED')c.rejected++;
     else c.unknown++;
@@ -100,6 +102,10 @@
    const h=r[side],c=counts[index];
    if(c.events>36600||r.Metrics[0][side].Value!==c.events||h.KnownReviewedCount!==c.reviewed||
     h.KnownRejectedCount!==c.rejected||h.UnavailableReviewCount!==c.unknown)invalid();
+   // Only aggregate relationships guaranteed by the producer, not inferred durations.
+   const [count,unavailable,concurrent,peak,exceedances]=r.Metrics.map(metric=>metric[side].Value);
+   if(concurrent>unavailable||peak>count||exceedances>count||
+     (count===0&&(unavailable!==0||concurrent!==0||peak!==0||exceedances!==0)))invalid();
   }
   if(r.Prior.ArchiveSha256===r.Candidate.ArchiveSha256&&
     (r.Prior.EvidenceSha256!==r.Candidate.EvidenceSha256||r.Prior.ReviewAsOfUtc!==r.Candidate.ReviewAsOfUtc||
