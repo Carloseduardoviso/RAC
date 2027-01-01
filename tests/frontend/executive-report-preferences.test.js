@@ -15,8 +15,10 @@ test('empty category selection and unsupported period counts do not produce a re
  assert.throws(()=>ui.buildQuery('Monthly','13',['Costs'],'preview'));
 });
 test('preview reports unavailable periods without presenting a download',()=>{
- const model=ui.previewModel({packageAvailable:false,windows:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}],
-  packageSha256:null,packageVerifiedAtBuild:false,missingPeriods:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}],metrics:[]},['Costs']);
+ const model=ui.previewModel({frequency:'Monthly',categories:['Costs'],status:'EVIDENCE_INCOMPLETE',
+  preferencesPersisted:false,scheduleCreated:false,notificationsAuthorized:false,reportDelivered:false,tradingAuthorized:false,
+  packageAvailable:false,windows:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}],
+  packageSha256:null,packageVerifiedAtBuild:false,missingPeriods:[{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}],metrics:[]},['Costs'],'Monthly','1');
  assert.equal(model.available,false);assert.equal(model.windows.length,1);assert.equal(model.missing.length,1);
 });
 test('portal links to a separate preferences screen with accessible inputs',()=>{
@@ -123,23 +125,41 @@ test('preview window boundaries must match the selected closed calendar cadence'
   packageAvailable:false,packageSha256:null,packageVerifiedAtBuild:false,status:'EVIDENCE_INCOMPLETE'};
  assert.equal(ui.previewModel(missing,['Costs'],'Weekly','1').available,false);
 });
+test('preview accepts each producer calendar cadence without guessing a time zone',()=>{
+ for(const [frequency,startInclusive,endExclusive] of [
+  ['Daily','2028-02-29','2028-03-01'],['Weekly','2028-02-07','2028-02-14'],
+  ['Monthly','2028-02-01','2028-03-01'],['Quarterly','2027-10-01','2028-01-01'],
+  ['Annual','2027-01-01','2028-01-01']]){
+  const window={startInclusive,endExclusive};
+  const input={...wireReady(),frequency,windows:[window],metrics:[{...reportMetric,period:window}]};
+  assert.equal(ui.previewModel(input,['Costs'],frequency,'1').available,true);
+ }
+ for(const [frequency,startInclusive,endExclusive] of [
+  ['Weekly','2028-02-06','2028-02-13'],['Quarterly','2027-11-01','2028-02-01'],
+  ['Annual','2027-02-01','2028-02-01']]){
+  const window={startInclusive,endExclusive};
+  const input={...wireReady(),frequency,windows:[window],metrics:[{...reportMetric,period:window}]};
+  assert.throws(()=>ui.previewModel(input,['Costs'],frequency,'1'));
+ }
+});
 test('complete preview exposes exact selected metric with evidence',()=>{
- assert.deepEqual(ui.previewModel(readyModel(),['Costs']).metrics,[reportMetric]);
+ assert.deepEqual(ui.previewModel(wireReady(),['Costs'],'Monthly','1').metrics,[reportMetric]);
 });
 test('incomplete preview never accepts partial metrics',()=>{
- assert.throws(()=>ui.previewModel({...readyModel(),packageAvailable:false},['Costs']));
- assert.deepEqual(ui.previewModel({...readyModel(),packageAvailable:false,packageSha256:null,packageVerifiedAtBuild:false,metrics:[]},['Costs']).metrics,[]);
+ assert.throws(()=>ui.previewModel({...wireReady(),packageAvailable:false},['Costs'],'Monthly','1'));
+ assert.deepEqual(ui.previewModel({...wireReady(),packageAvailable:false,packageSha256:null,packageVerifiedAtBuild:false,
+  status:'EVIDENCE_INCOMPLETE',metrics:[]},['Costs'],'Monthly','1').metrics,[]);
 });
 test('metrics must belong to requested categories and windows without duplicates',()=>{
  for(const metrics of [[{...reportMetric,category:'Taxes'}],[{...reportMetric,period:{startInclusive:'2028-01-01',endExclusive:'2028-02-01'}}],[reportMetric,reportMetric],[]]){
-  assert.throws(()=>ui.previewModel({...readyModel(),metrics},['Costs']));
+  assert.throws(()=>ui.previewModel({...wireReady(),metrics},['Costs'],'Monthly','1'));
  }
 });
 test('metric text preserves exact decimal and known unit and evidence format',()=>{
  for(const row of [{...reportMetric,value:1.81},{...reportMetric,unit:'UNKNOWN'},{...reportMetric,evidenceSha256:'invalid'}]){
-  assert.throws(()=>ui.previewModel({...readyModel(),metrics:[row]},['Costs']));
+  assert.throws(()=>ui.previewModel({...wireReady(),metrics:[row]},['Costs'],'Monthly','1'));
  }
- assert.equal(ui.previewModel({...readyModel(),metrics:[{...reportMetric,value:'0.000000000000000001'}]},['Costs']).metrics[0].value,'0.000000000000000001');
+ assert.equal(ui.previewModel({...wireReady(),metrics:[{...reportMetric,value:'0.000000000000000001'}]},['Costs'],'Monthly','1').metrics[0].value,'0.000000000000000001');
 });
 test('preview has a named read-only metrics section and the endpoint emits the metrics',()=>{
  assert.match(read('RAC.Web/wwwroot/executive-report-preferences.html'),/<section id="metric-results" hidden aria-labelledby="metric-title">/);
@@ -147,10 +167,10 @@ test('preview has a named read-only metrics section and the endpoint emits the m
 });
 
 test('complete preview includes exact package digest and historical verification',()=>{
- const data=ui.previewModel(readyModel(),['Costs']);
+ const data=ui.previewModel(wireReady(),['Costs'],'Monthly','1');
  assert.equal(data.packageSha256,'A'.repeat(64));
- assert.throws(()=>ui.previewModel({...readyModel(),packageVerifiedAtBuild:false},['Costs']));
- assert.throws(()=>ui.previewModel({...readyModel(),packageSha256:'invalid'},['Costs']));
+ assert.throws(()=>ui.previewModel({...wireReady(),packageVerifiedAtBuild:false},['Costs'],'Monthly','1'));
+ assert.throws(()=>ui.previewModel({...wireReady(),packageSha256:'invalid'},['Costs'],'Monthly','1'));
 });
 test('local file bytes match only the selected preview digest',async()=>{
  const {webcrypto,createHash}=require('node:crypto');

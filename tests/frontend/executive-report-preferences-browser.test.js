@@ -16,6 +16,7 @@ const scriptPath = '/executive-report-preferences.js';
 const endpoint = '/api/admin/executive-report-preview';
 const query = '?cadence=Monthly&periods=1&categories=Costs&format=preview';
 const unavailableQuery = '?cadence=Monthly&periods=3&categories=Costs&format=preview';
+const mismatchQuery = '?cadence=Monthly&periods=2&categories=Costs&format=preview';
 const delay = ms => new Promise(resolve => setTimeout(resolve,ms));
 
 test('executive report renders fictional preview, compares local ZIP and clears unavailable selection in Chromium',
@@ -36,9 +37,9 @@ test('executive report renders fictional preview, compares local ZIP and clears 
         scheduleCreated:false,notificationsAuthorized:false,reportDelivered:false,tradingAuthorized:false};
     const ready = {...base,windows:[feb],missingPeriods:[],metrics:[
         {period:feb,category:'Costs',name:'demo-estimated-energy-cost',unit:'BRL',value:'1.81',evidenceSha256:evidence}
-    ],packageAvailable:true,packageSha256:digest,packageVerifiedAtBuild:true,status:'AVAILABLE'};
+    ],packageAvailable:true,packageSha256:digest,packageVerifiedAtBuild:true,status:'DECLARED_PACKAGE_ONLY'};
     const missing = {...base,windows:[dec,jan,feb],missingPeriods:[dec],metrics:[],
-        packageAvailable:false,packageSha256:null,packageVerifiedAtBuild:false,status:'INCOMPLETE'};
+        packageAvailable:false,packageSha256:null,packageVerifiedAtBuild:false,status:'EVIDENCE_INCOMPLETE'};
     const calls = [];
     const server = http.createServer((req,res) => {
         calls.push([req.method,req.url]);
@@ -49,9 +50,10 @@ test('executive report renders fictional preview, compares local ZIP and clears 
             res.setHeader('Content-Type',req.url===pagePath?'text/html; charset=utf-8':'application/javascript; charset=utf-8');
             return res.end(fs.readFileSync(path.join(root,req.url.slice(1))));
         }
-        if(req.url===endpoint+query||req.url===endpoint+unavailableQuery){
+        if(req.url===endpoint+query||req.url===endpoint+unavailableQuery||req.url===endpoint+mismatchQuery){
             res.setHeader('Content-Type','application/json');
-            return res.end(JSON.stringify(req.url===endpoint+query?ready:missing));
+            // For the two-period request the fixture deliberately returns the one-period response.
+            return res.end(JSON.stringify(req.url===endpoint+unavailableQuery?missing:ready));
         }
         res.statusCode=404;res.end();
     });
@@ -109,8 +111,11 @@ test('executive report renders fictional preview, compares local ZIP and clears 
         await evaluate("document.querySelector('#preferences').requestSubmit()");
         await waitFor("document.querySelector('#status').textContent.includes('Faltam fontes')",'Missing periods not displayed');
         assert.ok(await evaluate("document.querySelector('#windows').children.length===3 && document.querySelector('#metric-results').hidden && document.querySelector('#download').hidden && document.querySelector('#package-verification').hidden"));
-        assert.deepEqual(calls.filter(([,u])=>u.startsWith(endpoint)),[['GET',endpoint+query],['GET',endpoint+unavailableQuery]]);
-        assert.ok(calls.every(([method,u])=>method==='GET'&&[pagePath,scriptPath,'/favicon.ico',endpoint+query,endpoint+unavailableQuery].includes(u)));
+        await evaluate("document.querySelector('#periods').value='2';document.querySelector('#preferences').requestSubmit()");
+        await waitFor("document.querySelector('#status').textContent==='Previa indisponivel.'",'Mismatched preview was not refused');
+        assert.ok(await evaluate("document.querySelector('#windows').children.length===0 && document.querySelector('#metric-results').hidden && document.querySelector('#download').hidden && !document.querySelector('#download').hasAttribute('href') && document.querySelector('#package-verification').hidden"));
+        assert.deepEqual(calls.filter(([,u])=>u.startsWith(endpoint)),[['GET',endpoint+query],['GET',endpoint+unavailableQuery],['GET',endpoint+mismatchQuery]]);
+        assert.ok(calls.every(([method,u])=>method==='GET'&&[pagePath,scriptPath,'/favicon.ico',endpoint+query,endpoint+unavailableQuery,endpoint+mismatchQuery].includes(u)));
     } finally {
         if(ws)ws.close();
         if(browser)browser.kill();

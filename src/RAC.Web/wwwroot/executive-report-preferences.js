@@ -35,17 +35,40 @@ const metricLabels={
  'demo-demand-departments':'Departamentos com demanda fict\u00edcia','demo-demand-declared-deliveries':'Entregas previstas na demanda declarada','demo-demand-covered-departments':'Departamentos com lista de recibos reconciliada','demo-demand-unknown-departments':'Departamentos com cobertura desconhecida','demo-demand-linked-deliveries':'Recibos vinculados declarados',
  'demo-department-planned-deliveries':'Entregas departamentais previstas','demo-department-declared-deliveries':'Entregas departamentais declaradas','demo-department-planned-cost':'Custo departamental previsto','demo-department-declared-cost':'Custo departamental declarado','demo-department-cost-variance':'Desvio do custo departamental','demo-department-count':'Departamentos','demo-department-cost-observations':'Observa\u00e7\u00f5es de custo','demo-department-delivery-observations':'Observa\u00e7\u00f5es de entrega','demo-department-targets-met':'Departamentos com meta atingida','demo-department-targets-below':'Departamentos abaixo da meta'
 };
-function previewModel(data,selected){
- const validWindow=w=>w&&/^\d{4}-\d{2}-\d{2}$/.test(w.startInclusive)&&/^\d{4}-\d{2}-\d{2}$/.test(w.endExclusive)&&w.startInclusive<w.endExclusive;
+function previewModel(data,selected,cadence,periods){
+ buildQuery(cadence,periods,selected,'preview');
+ const expected=[...selected].sort();
+ const passiveFlags=['preferencesPersisted','scheduleCreated','notificationsAuthorized','reportDelivered','tradingAuthorized'];
+ const calendarDate=text=>{
+  if(typeof text!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(text)||text.startsWith('0000'))return null;
+  const date=new Date(text+'T00:00:00Z');
+  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===text?date:null;
+ };
+ const validWindow=w=>w&&calendarDate(w.startInclusive)&&calendarDate(w.endExclusive)&&w.startInclusive<w.endExclusive;
+ const closedWindow=w=>{
+  if(!validWindow(w))return false;
+  const start=calendarDate(w.startInclusive),end=calendarDate(w.endExclusive);
+  const days=(end-start)/86400000;
+  if(cadence==='Daily')return days===1;
+  if(cadence==='Weekly')return days===7&&start.getUTCDay()===1&&end.getUTCDay()===1;
+  if(start.getUTCDate()!==1||end.getUTCDate()!==1)return false;
+  const months=(end.getUTCFullYear()-start.getUTCFullYear())*12+end.getUTCMonth()-start.getUTCMonth();
+  if(cadence==='Monthly')return months===1;
+  if(cadence==='Quarterly')return months===3&&start.getUTCMonth()%3===0&&end.getUTCMonth()%3===0;
+  return cadence==='Annual'&&months===12&&start.getUTCMonth()===0&&end.getUTCMonth()===0;
+ };
  const key=w=>w.startInclusive+'/'+w.endExclusive;
- if(!data||typeof data.packageAvailable!=='boolean'||!Array.isArray(data.windows)||!Array.isArray(data.missingPeriods)||
-  !Array.isArray(data.metrics)||!Array.isArray(selected)||selected.length<1||selected.some(x=>!categories.includes(x))||
-  !data.windows.every(validWindow)||!data.missingPeriods.every(validWindow)||data.windows.length<1||data.windows.length>12||
+ if(!data||typeof data.packageAvailable!=='boolean'||data.frequency!==cadence||
+  !Array.isArray(data.categories)||data.categories.length!==expected.length||expected.some((x,i)=>data.categories[i]!==x)||
+  passiveFlags.some(flag=>data[flag]!==false)||data.status!==(data.packageAvailable?'DECLARED_PACKAGE_ONLY':'EVIDENCE_INCOMPLETE')||
+  !Array.isArray(data.windows)||!Array.isArray(data.missingPeriods)||!Array.isArray(data.metrics)||
+  data.windows.length!==Number(periods)||!data.windows.every(closedWindow)||!data.missingPeriods.every(validWindow)||
+  data.windows.some((w,i)=>i>0&&data.windows[i-1].endExclusive!==w.startInclusive)||
   data.missingPeriods.length>data.windows.length||data.packageAvailable&&data.missingPeriods.length>0||
   data.metrics.length>1200||(!data.packageAvailable&&data.metrics.length!==0)||
   (data.packageAvailable?(data.packageVerifiedAtBuild!==true||typeof data.packageSha256!=='string'||!/^[A-F0-9]{64}$/.test(data.packageSha256)):(data.packageVerifiedAtBuild!==false||data.packageSha256!==null)))throw Error('Previa indisponivel.');
- const windows=new Set(data.windows.map(key)),seen=new Set(),covered=new Set();
- if(windows.size!==data.windows.length||data.missingPeriods.some(w=>!windows.has(key(w))))throw Error('Previa indisponivel.');
+ const windows=new Set(data.windows.map(key)),missingKeys=new Set(data.missingPeriods.map(key)),seen=new Set(),covered=new Set();
+ if(windows.size!==data.windows.length||missingKeys.size!==data.missingPeriods.length||data.missingPeriods.some(w=>!windows.has(key(w))))throw Error('Previa indisponivel.');
  for(const row of data.metrics){
   if(!row||!validWindow(row.period)||!windows.has(key(row.period))||!selected.includes(row.category)||
    typeof row.name!=='string'||!/^demo-[a-z0-9-]{1,75}$/.test(row.name)||
@@ -118,7 +141,7 @@ function bind(document,fetch){
    status.textContent='Consultando previa ficticia...';
    const response=await fetch(endpoint+query,{credentials:'same-origin',cache:'no-store'});
    if(!response.ok)throw Error('Previa indisponivel. Verifique sua sessao.');
-   const model=previewModel(await response.json(),selected);if(current!==generation)return;
+   const model=previewModel(await response.json(),selected,cadence,periods);if(current!==generation)return;
    for(const w of model.windows){
     const li=document.createElement('li');
     const absent=model.missing.some(x=>x.startInclusive===w.startInclusive&&x.endExclusive===w.endExclusive);
