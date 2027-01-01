@@ -81,3 +81,34 @@ test('pagination bounds the rendered view to 100 event declarations and clears o
  view.clear();assert.equal(map.get('event-rows').children.length,0);
  assert.equal(map.get('next-page').disabled,true);assert.equal(map.get('page-status').textContent,'');
 });
+
+test('refuses impossible calendar or derived producer relationships with otherwise consistent metadata',()=>{
+ const set=(r,index,side,value)=>{
+  const metric=r.Metrics[index];metric[side].Value=value;
+  metric.Delta=Math.round((metric.Candidate.Value-metric.Prior.Value)*1000000)/1000000;
+ };
+ const impossibleYear=JSON.parse(JSON.stringify(fixture()).replaceAll('2028-','0000-'));
+ assert.throws(()=>parse(impossibleYear));
+ for(const alter of [
+  r=>set(r,2,'Prior',3), // concurrent hours exceed unavailable hours
+  r=>set(r,4,'Candidate',4), // target exceedances exceed event count
+  r=>set(r,3,'Prior',4) // peak exceeds event count
+ ]){const f=fixture();alter(f.Report);assert.throws(()=>parse(f));}
+ // Zero prior events, with all row counts/statuses and deltas coherent, but nonzero hours.
+ const zero=fixture(),r=zero.Report;
+ Object.assign(r.Prior,{KnownReviewedCount:0,KnownRejectedCount:0,UnavailableReviewCount:0,ReviewedCount:0,RejectedCount:0});
+ r.Rows=r.Rows.filter(x=>x.Candidate!==null).map(x=>({...x,Prior:null,Status:'ADDED'}));
+ set(r,0,'Prior',0);set(r,2,'Prior',0);set(r,3,'Prior',0);set(r,4,'Prior',0);
+ assert.throws(()=>parse(zero));
+ // Day 2028-02-01 already contains two candidate events; 99 additions would exceed its
+ // 100-event producer limit even though global totals and declaration statuses reconcile.
+ const over=fixture(),q=over.Report;
+ const source=q.Rows.find(x=>x.EventId==='DEMO-D').Candidate;
+ for(let i=0;i<99;i++){
+  const id='DEMO-EXTRA-'+String(i).padStart(2,'0');
+  q.Rows.push({EventId:id,Status:'ADDED',Prior:null,Candidate:{...source,Date:'2028-02-01',EventId:id}});
+ }
+ q.Rows.sort((a,b)=>a.EventId<b.EventId?-1:a.EventId>b.EventId?1:0);
+ q.Candidate.UnavailableReviewCount+=99;set(q,0,'Candidate',102);
+ assert.throws(()=>parse(over));
+});
