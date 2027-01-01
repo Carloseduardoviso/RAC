@@ -106,6 +106,86 @@ public sealed class RacDeclaredCompetencyReviewTests
         Assert.Throws<ArgumentException>(()=>Evaluate(f with{Details=f.Details.Append(f.Details[0]).ToArray()}));
     }
 
+    private static RacDeclaredCompetencyReview.HistoryReport EvaluateWithHistory(Fixture f,
+        IReadOnlyList<RacOrganizationTrainingPolicy.Observation> history)
+        =>RacDeclaredCompetencyReview.EvaluateWithHistory(Plan,Policy,f.Roster,f.Declared,history,
+            f.Criteria,f.Details,f.Reviews,f.Nominations,TimeSpan.FromDays(30),Now);
+
+    [Fact]
+    public void HistoricalReviewLinksCurrentLatestAndUsesExistingDiagnosticWithoutDiscardingOldPass()
+    {
+        var f=Create();
+        var older=f.Declared[0] with{ObservedUtc=Now.AddDays(-100),EvidenceSha256=Digest("older-pass")};
+        var history=f.Declared.Append(older).ToArray();
+        var result=EvaluateWithHistory(f,history);
+        var reversed=EvaluateWithHistory(f with{Declared=f.Declared.Reverse().ToArray()},history.Reverse().ToArray());
+        Assert.Equal("DECLARED_HISTORY_COMPETENCY_REVIEW_READY",result.Status);
+        Assert.Equal("DECLARED_COMPETENCY_REVIEW_READY",result.CurrentReviewStatus);
+        Assert.Equal("RECENT_DECLARATIONS_UNVERIFIED",result.HistoricalReview.Status);
+        Assert.Equal(1,result.HistoricalReview.Modules[0].StalePassedCount);
+        Assert.Equal(1,result.HistoricalReview.Modules[0].RecentPassedCount);
+        Assert.Equal(result.Status,reversed.Status);
+        Assert.Equal(result.HistoricalReview.Modules.Select(m=>(m.ModuleId,m.Status)),
+            reversed.HistoricalReview.Modules.Select(m=>(m.ModuleId,m.Status)));
+        AssertHistoryNoAuthority(result);
+        AssertHistoryNoAuthority(reversed);
+    }
+
+    [Fact]
+    public void PriorNegativeOrDigestReuseKeepsHistoricalReviewRecommendedWithoutOverwritingCurrentReview()
+    {
+        var f=Create();
+        var oldNegative=f.Declared[0] with{Passed=false,ObservedUtc=Now.AddDays(-4),EvidenceSha256=Digest("older-negative")};
+        var oldReuse=f.Declared[0] with{ObservedUtc=Now.AddDays(-5)};
+        foreach(var older in new[]{oldNegative,oldReuse})
+        {
+            var result=EvaluateWithHistory(f,f.Declared.Append(older).ToArray());
+            Assert.Equal("DECLARED_COMPETENCY_REVIEW_READY",result.CurrentReviewStatus);
+            Assert.Equal("REVIEW_AND_RETRAINING_RECOMMENDED",result.HistoricalReview.Status);
+            Assert.Equal("REVIEW_AND_RETRAINING_RECOMMENDED",result.Status);
+            Assert.Contains(result.HistoricalReview.Modules,m=>m.RecentFailedCount>0||m.ReusedDigestObservationCount>0);
+            AssertHistoryNoAuthority(result);
+        }
+    }
+
+    [Fact]
+    public void HistoricalReadinessDoesNotReplaceMissingCurrentPracticalDetail()
+    {
+        var f=Create();
+        var result=EvaluateWithHistory(f with{Details=f.Details[..^1]},f.Declared);
+        Assert.Equal("COMPETENCY_REVIEW_INCOMPLETE",result.CurrentReviewStatus);
+        Assert.Equal("RECENT_DECLARATIONS_UNVERIFIED",result.HistoricalReview.Status);
+        Assert.Equal("DECLARED_HISTORY_COMPETENCY_REVIEW_INCOMPLETE",result.Status);
+        Assert.Contains(result.CurrentModules,m=>m.Reasons.Contains("MISSING_PRACTICAL_EVIDENCE"));
+        AssertHistoryNoAuthority(result);
+    }
+
+    [Fact]
+    public void MissingMismatchedOrAmbiguousLatestHistoryCannotBackCurrentDeclaration()
+    {
+        var f=Create();
+        var selected=f.Declared[0];
+        Assert.Throws<ArgumentException>(()=>EvaluateWithHistory(f,f.Declared[1..]));
+        Assert.Throws<ArgumentException>(()=>EvaluateWithHistory(f with{Declared=f.Declared[..^1]},f.Declared));
+        Assert.Throws<ArgumentException>(()=>EvaluateWithHistory(f,f.Declared.Append(
+            selected with{ObservedUtc=selected.ObservedUtc.AddDays(1),EvidenceSha256=Digest("newer-history")}).ToArray()));
+        Assert.Throws<ArgumentException>(()=>EvaluateWithHistory(f,f.Declared.Append(
+            selected with{EvidenceSha256=Digest("ambiguous-history")}).ToArray()));
+        Assert.Throws<ArgumentException>(()=>EvaluateWithHistory(f,f.Declared.Select(row=>row==selected
+            ?row with{Passed=false}:row).ToArray()));
+    }
+
+    private static void AssertHistoryNoAuthority(RacDeclaredCompetencyReview.HistoryReport result)
+    {
+        Assert.False(result.HistoryVerified);
+        Assert.False(result.PracticeVerified);
+        Assert.False(result.IndependentReviewVerified);
+        Assert.False(result.CertificationAuthorized);
+        Assert.False(result.CareerAuthorized);
+        Assert.False(result.ActivationAuthorized);
+        Assert.False(result.TradingAuthorized);
+    }
+
     private static void AssertNoAuthority(RacCompetencyTrainingReview.Report result)
     {
         Assert.False(result.PracticeVerified);
