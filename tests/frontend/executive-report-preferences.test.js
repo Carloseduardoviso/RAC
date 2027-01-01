@@ -72,6 +72,44 @@ test('local draft operations are explicit and separate from preview submission',
 const reportWindow={startInclusive:'2028-02-01',endExclusive:'2028-03-01'};
 const reportMetric={period:reportWindow,category:'Costs',name:'demo-estimated-energy-cost',unit:'BRL',value:'1.81',evidenceSha256:'A'.repeat(64)};
 const readyModel=()=>({packageAvailable:true,packageSha256:"A".repeat(64),packageVerifiedAtBuild:true,windows:[reportWindow],missingPeriods:[],metrics:[reportMetric]});
+const passiveFlags=['preferencesPersisted','scheduleCreated','notificationsAuthorized','reportDelivered','tradingAuthorized'];
+const wireReady=()=>({...readyModel(),frequency:'Monthly',categories:['Costs'],status:'DECLARED_PACKAGE_ONLY',
+ preferencesPersisted:false,scheduleCreated:false,notificationsAuthorized:false,reportDelivered:false,tradingAuthorized:false});
+test('preview response must correspond to the exact requested frequency, period count and categories',()=>{
+ const input=wireReady();
+ assert.equal(ui.previewModel(input,['Costs'],'Monthly','1').available,true);
+ for(const [data,selected,cadence,periods] of [
+  [{...input,frequency:'Weekly'},['Costs'],'Monthly','1'],
+  [{...input,categories:['Costs','Taxes']},['Costs'],'Monthly','1'],
+  [{...input,categories:['Costs','Costs']},['Costs'],'Monthly','1'],
+  [{...input,categories:[]},['Costs'],'Monthly','1'],
+  [{...input,categories:undefined},['Costs'],'Monthly','1'],
+  [input,['Costs'],'Monthly','2'],
+  [input,['Costs'],'Monthly','13'],
+  [input,['Costs','Costs'],'Monthly','1']])
+  assert.throws(()=>ui.previewModel(data,selected,cadence,periods));
+});
+test('preview response preserves the producer passive scope and package state',()=>{
+ const input=wireReady();
+ for(const flag of passiveFlags)
+  for(const value of [true,null,undefined,'false'])
+   assert.throws(()=>ui.previewModel({...input,[flag]:value},['Costs'],'Monthly','1'));
+ assert.throws(()=>ui.previewModel({...input,status:'EVIDENCE_INCOMPLETE'},['Costs'],'Monthly','1'));
+ const missing={...input,packageAvailable:false,packageSha256:null,packageVerifiedAtBuild:false,
+  metrics:[],missingPeriods:[reportWindow],status:'EVIDENCE_INCOMPLETE'};
+ assert.equal(ui.previewModel(missing,['Costs'],'Monthly','1').available,false);
+ assert.throws(()=>ui.previewModel({...missing,status:'DECLARED_PACKAGE_ONLY'},['Costs'],'Monthly','1'));
+});
+test('preview preserves canonical ordering for distinct selected categories and closed windows',()=>{
+ const prior={startInclusive:'2028-01-01',endExclusive:'2028-02-01'};
+ const data={...wireReady(),categories:['Costs','Operations'],windows:[prior,reportWindow],
+  metrics:[{...reportMetric,period:prior},reportMetric,
+   {...reportMetric,period:prior,category:'Operations',name:'demo-count'},
+   {...reportMetric,category:'Operations',name:'demo-count'}]};
+ assert.equal(ui.previewModel(data,['Operations','Costs'],'Monthly','2').metrics.length,4);
+ assert.throws(()=>ui.previewModel({...data,categories:['Operations','Costs']},['Operations','Costs'],'Monthly','2'));
+ assert.throws(()=>ui.previewModel({...data,windows:[reportWindow,prior]},['Operations','Costs'],'Monthly','2'));
+});
 test('complete preview exposes exact selected metric with evidence',()=>{
  assert.deepEqual(ui.previewModel(readyModel(),['Costs']).metrics,[reportMetric]);
 });
