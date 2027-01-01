@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 695; registros extraidos: 5731.
+Documentos: 696; registros extraidos: 5737.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4377,6 +4377,15 @@ Documentos: 695; registros extraidos: 5731.
 - L1: # 20.14 - Resumo de categorias de documentos ficticios
 - L9: ## Evidencia
 - L12: ## Limite
+
+## [docs/ETAPA-20-15-21-26-22-28-39-05-EQUIPE-TECNICA-LOTE01-20270101.md](../docs/ETAPA-20-15-21-26-22-28-39-05-EQUIPE-TECNICA-LOTE01-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 01
+- L14: ## Validacao conjunta
+- L16: - .NET Release: 51/51 testes direcionados, duas execucoes (segunda sem novo aviso, cinco avisos preexistentes). Inclui testes novos de memoria, SQL e HTTP. Bancos exclusivos de teste remanescentes: 0.
+- L17: - Frontend: 144 aprovados, 13 ignorados no fluxo sem navegador; 16/16 no glob Chromium explicito, nenhum ignorado. Perfil temporario residual da falha anterior removido apos confirmar ausencia de processo associado; zero perfis content-plan remanescentes.
+- L18: - Integracao revisada, sem sobreposicao entre arquivos. Sem suite .NET integral local; CI remoto separado. Evidencias parciais das etapas relacionadas, nao alterar aceite independente, homologacao ou porcentagem global.
+- L20: ## Proxima rodada
 
 ## [docs/ETAPA-20-15-21-26-27-22-19-28-APRENDIZADO-RELATORIO-20261230.md](../docs/ETAPA-20-15-21-26-27-22-19-28-APRENDIZADO-RELATORIO-20261230.md)
 
