@@ -90,3 +90,46 @@ test('local topic filter narrows only groups, reports visible counts and resets 
  filter.value='demo-topic';filter.input();view.clear();
  assert.equal(filter.value,'');assert.equal(count.textContent,'');assert.equal(groups.children.length,0);
 });
+test('local identity filter narrows declarations without changing groups, summary or provenance',async()=>{
+ const map=new Map(),el=tag=>({tag,textContent:'',hidden:false,value:'',children:[],addEventListener(n,h){this[n]=h;},
+  replaceChildren(){this.children=[];},appendChild(child){this.children.push(child);}});
+ const doc={getElementById(id){if(!map.has(id))map.set(id,el(id));return map.get(id);},createElement:el};
+ const view=ui.mount(doc),r=parse(fixture());view.render(r);
+ const filter=doc.getElementById('entry-filter'),status=doc.getElementById('entry-filter-status'),rows=map.get('entry-rows');
+ assert.equal(status.textContent,'Exibindo '+r.Entries.length+' de '+r.Entries.length+' declarações.');
+ filter.value=' DEMO-2 ';filter.input();
+ assert.equal(rows.children.length,1);assert.equal(rows.children[0].children[0].textContent,'demo-2');
+ assert.match(rows.children[0].children[2].textContent,/demo-source-b/);
+ assert.equal(rows.children[0].children[3].textContent,'Ausente');
+ assert.equal(status.textContent,'Exibindo 1 de '+r.Entries.length+' declarações.');
+ const groupCount=map.get('group-rows').children.length;
+ filter.value='sem-correspondencia';filter.input();
+ assert.equal(rows.children.length,0);assert.equal(status.textContent,'Exibindo 0 de '+r.Entries.length+' declarações.');
+ assert.equal(map.get('group-rows').children.length,groupCount);
+ assert.equal(map.get('added-count').textContent,String(r.Summary.AddedIds.length));
+ assert.equal(map.get('missing-count').textContent,String(r.Summary.MissingIds.length));
+ filter.value='';filter.input();assert.equal(rows.children.length,r.Entries.length);
+ filter.value='demo-2';filter.input();
+ await map.get('snapshot').change({target:{files:[{size:100,text:async()=>JSON.stringify(fixture())}]}});
+ assert.equal(filter.value,'');assert.equal(rows.children.length,r.Entries.length);
+ filter.value='demo-2';filter.input();view.clear();
+ assert.equal(filter.value,'');assert.equal(status.textContent,'');assert.equal(rows.children.length,0);
+});
+test('identity filter is labelled and announces result count without changing document',()=>{
+ const page=read('src/RAC.Web/wwwroot/document-archive-comparison.html');
+ assert.match(page,/<label for="entry-filter">/);
+ assert.match(page,/<input id="entry-filter" type="search" maxlength="80" aria-controls="entry-rows" aria-describedby="entry-filter-status">/);
+ assert.match(page,/<p id="entry-filter-status" role="status" aria-atomic="true">/);
+});
+test('late local file read cannot repopulate results after clearing',async()=>{
+ const map=new Map(),el=tag=>({tag,textContent:'',hidden:false,value:'',children:[],addEventListener(n,h){this[n]=h;},
+  replaceChildren(){this.children=[];},appendChild(child){this.children.push(child);}});
+ const doc={getElementById(id){if(!map.has(id))map.set(id,el(id));return map.get(id);},createElement:el};
+ const view=ui.mount(doc);let finish;
+ const delayed=map.get('snapshot').change({target:{files:[{size:100,text:()=>new Promise(resolve=>{finish=resolve;})}]}});
+ view.clear();finish(JSON.stringify(fixture()));await delayed;
+ assert.equal(map.get('results').hidden,true);
+ assert.equal(map.get('entry-rows').children.length,0);
+ assert.equal(map.get('group-rows').children.length,0);
+ assert.equal(map.get('status').textContent,'Nenhum relatório selecionado.');
+});
