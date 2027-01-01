@@ -321,10 +321,32 @@ public sealed class RacSyntheticDocumentArchiveSqlStoreTests
 
         using var beforeReport=new MemoryStream();
         using var afterReport=new MemoryStream();
-        RacSyntheticDocumentArchiveQuery.ExportComparisonJson(beforeReport,
-            await original.Store().LoadAsync(oldId,default),await original.Store().LoadAsync(newId,default));
-        RacSyntheticDocumentArchiveQuery.ExportComparisonJson(afterReport,recoveredOld,recoveredNew);
+        using var restoredReport=new MemoryStream();
+        RacSyntheticDocumentArchiveQuery.ExportComparisonJson(beforeReport,recoveredOld,recoveredNew);
+        await original.Store().ExportComparisonJsonAsync(oldId,newId,afterReport,default);
+        await restored.Store().ExportComparisonJsonAsync(oldId,newId,restoredReport,default);
         Assert.Equal(beforeReport.ToArray(),afterReport.ToArray());
+        Assert.Equal(beforeReport.ToArray(),restoredReport.ToArray());
+
+        // The existing file-store export uses the same explicit selection and consumer schema.
+        var directory=Directory.CreateTempSubdirectory("rac-doc-sql-comparison-").FullName;
+        try
+        {
+            var local=new RacSyntheticDocumentArchiveStore(directory);
+            Assert.Equal(oldId,local.Save(recoveredOld));Assert.Equal(newId,local.Save(recoveredNew));
+            using var localReport=new MemoryStream();
+            local.ExportComparisonJson(oldId,newId,localReport);
+            Assert.Equal(localReport.ToArray(),restoredReport.ToArray());
+            Assert.Equal(2,Directory.GetFiles(directory).Length);
+        }
+        finally{Directory.Delete(directory,recursive:true);}
+
+        using var reverse=new MemoryStream();
+        await restored.Store().ExportComparisonJsonAsync(newId,oldId,reverse,default);
+        using var reverseExpected=new MemoryStream();
+        RacSyntheticDocumentArchiveQuery.ExportComparisonJson(reverseExpected,recoveredNew,recoveredOld);
+        Assert.Equal(reverseExpected.ToArray(),reverse.ToArray());
+        Assert.False(reverse.ToArray().SequenceEqual(restoredReport.ToArray()));
 
         using var oldRoundTrip=new MemoryStream();
         using var newRoundTrip=new MemoryStream();
@@ -334,6 +356,45 @@ public sealed class RacSyntheticDocumentArchiveSqlStoreTests
         Assert.Equal(newBytes.ToArray(),newRoundTrip.ToArray());
         Assert.Equal(2L,await original.CountAsync());
         Assert.Equal(2L,await restored.CountAsync());
+    }
+
+    [Fact]
+    public async Task Sql_comparison_export_refuses_invalid_destination_selection_and_cancel_before_connection()
+    {
+        var opens=0;
+        var store=new RacSyntheticDocumentArchiveSqlStore(()=>{opens++;throw new InvalidOperationException("No fixture connection expected.");});
+        var prior=new string('A',64);var candidate=new string('B',64);
+        using var existing=new MemoryStream();existing.WriteByte(42);existing.Position=0;
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ExportComparisonJsonAsync(prior,candidate,existing,default));
+        Assert.Equal(new byte[]{42},existing.ToArray());Assert.Equal(0L,existing.Position);
+        using var displaced=new MemoryStream();displaced.Position=1;
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ExportComparisonJsonAsync(prior,candidate,displaced,default));
+        Assert.Equal(0L,displaced.Length);Assert.Equal(1L,displaced.Position);
+        using var empty=new MemoryStream();
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ExportComparisonJsonAsync("invalid",candidate,empty,default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ExportComparisonJsonAsync(prior,"invalid",empty,default));
+        using var cancelled=new CancellationTokenSource();cancelled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.ExportComparisonJsonAsync(prior,candidate,empty,cancelled.Token));
+        Assert.Equal(0L,empty.Length);Assert.Equal(0,opens);
+    }
+
+    [Fact]
+    public async Task Sql_comparison_export_requires_both_available_canonical_snapshots_without_output_on_failure()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var store=db.Store();
+        var prior=await store.SaveAsync(Archive.Create([A]),default);
+        var candidate=await store.AppendAsync(prior,[B],default);
+        using var empty=new MemoryStream();
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>store.ExportComparisonJsonAsync(prior,new string('F',64),empty,default));
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>store.ExportComparisonJsonAsync(new string('F',64),candidate,empty,default));
+        await db.ReplaceFixturePayloadAsync(candidate);
+        await Assert.ThrowsAsync<InvalidDataException>(()=>store.ExportComparisonJsonAsync(prior,candidate,empty,default));
+        Assert.Equal(0L,empty.Length);
+        Assert.Equal(0L,empty.Position);
+        Assert.Equal(2L,await db.CountAsync());
+        Assert.Equal(A,Assert.Single((await store.LoadAsync(prior,default)).Entries));
     }
 
     private sealed class Fixture:IAsyncDisposable
