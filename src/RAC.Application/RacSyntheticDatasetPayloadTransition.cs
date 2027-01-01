@@ -83,6 +83,9 @@ public static class RacSyntheticDatasetPayloadTransition
                 // existing version-specific declaration with no coercion.
                 _=Utf8.GetCharCount(bytes);
                 using var document=JsonDocument.Parse(bytes,new JsonDocumentOptions{MaxDepth=16});
+                // JsonDocument decodes escaped strings lazily; check them before handing
+                // the tree to the declaration validator, without echoing exceptions.
+                RequireDecodedStrings(document.RootElement);
                 sourceValidation=Validate(registry,source,document.RootElement);
                 targetValidation=target is null?null:Validate(registry,target,document.RootElement);
             }
@@ -94,6 +97,35 @@ public static class RacSyntheticDatasetPayloadTransition
             rows.Add(new(row.Key,row.Version,row.PayloadSha256,sourceValidation,targetValidation));
         }
         return new(transition,Array.AsReadOnly(rows.ToArray()));
+    }
+
+    private static void RequireDecodedStrings(JsonElement element)
+    {
+        // The document is alive and each accessor is used only for its own kind.
+        // InvalidOperationException here therefore reflects lazy string decoding.
+        try
+        {
+            switch(element.ValueKind)
+            {
+                case JsonValueKind.String:
+                    _=element.GetString();
+                    break;
+                case JsonValueKind.Object:
+                    foreach(var property in element.EnumerateObject())
+                    {
+                        _=property.Name;
+                        RequireDecodedStrings(property.Value);
+                    }
+                    break;
+                case JsonValueKind.Array:
+                    foreach(var value in element.EnumerateArray())RequireDecodedStrings(value);
+                    break;
+            }
+        }
+        catch(InvalidOperationException)
+        {
+            throw new JsonException("Malformed fictional JSON string.");
+        }
     }
 
     private static Validator.Result Validate(Registry.Registry registry,Contract contract,JsonElement record)
