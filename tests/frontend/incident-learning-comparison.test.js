@@ -62,3 +62,22 @@ test('page uses a labelled local input and keyboard-accessible tables without ne
  assert.doesNotMatch(read('src/RAC.Web/wwwroot/incident-learning-comparison.js'),/\bfetch\s*\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage/);
  assert.match(read('src/RAC.Web/wwwroot/document-archive-comparison.html'),/href="incident-learning-comparison.html"/);
 });
+
+test('pagination bounds the rendered view to 100 event declarations and clears old pages',()=>{
+ const map=new Map(),element=tag=>({tag,textContent:'',hidden:false,disabled:false,value:'',children:[],
+  addEventListener(n,h){this[n]=h;},replaceChildren(){this.children=[];},appendChild(child){this.children.push(child);}});
+ const doc={getElementById(id){if(!map.has(id))map.set(id,element(id));return map.get(id);},createElement:element};
+ const view=ui.mount(doc),r=parse(fixture());
+ // Exercise only pagination of a large in-memory view; the versioned producer fixture above
+ // remains the unmodified, byte-exact contract for the parser.
+ view.render({...r,Rows:Array.from({length:101},(_,i)=>({...r.Rows[0],EventId:'DEMO-PAGE-'+i}))});
+ assert.equal(map.get('event-rows').children.length,100);
+ assert.equal(map.get('previous-page').disabled,true);assert.equal(map.get('next-page').disabled,false);
+ map.get('next-page').click();
+ assert.equal(map.get('event-rows').children.length,1);
+ assert.equal(map.get('event-rows').children[0].children[0].textContent,'DEMO-PAGE-100');
+ assert.equal(map.get('next-page').disabled,true);
+ map.get('previous-page').click();assert.equal(map.get('event-rows').children.length,100);
+ view.clear();assert.equal(map.get('event-rows').children.length,0);
+ assert.equal(map.get('next-page').disabled,true);assert.equal(map.get('page-status').textContent,'');
+});

@@ -1,0 +1,33 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC | Incidentes fictícios: comparação histórica</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}a{color:#9dd5ff}a,button,input{min-height:44px}a,button{display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px}.skip:focus{transform:none}
+nav{display:flex;flex-wrap:wrap;gap:12px}section{padding:clamp(12px,3vw,20px);border:1px solid #40506a;border-radius:12px;background:#1d293a;margin:16px 0;min-width:0;overflow-wrap:anywhere}label{display:block;margin:10px 0 5px}button{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}button:disabled{opacity:.65}input{max-width:100%}.warning{color:#ffd18b}
+.scroll{overflow-x:auto;max-width:100%;margin:14px 0}table{width:100%;min-width:640px;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;padding:10px;border-bottom:1px solid #40506a;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}caption{text-align:left;padding:8px}[hidden]{display:none!important}
+#metric-table{min-width:920px}#event-table{min-width:780px}.pagination{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+</style><script defer src="incident-learning-comparison.js"></script></head><body>
+<a class="skip" href="#main">Ir para o conteúdo principal</a>
+<header><nav aria-label="Consultas relacionadas"><a href="document-archive-comparison.html">Comparação documental</a></nav><h1>Incidentes fictícios: comparação histórica</h1></header>
+<main id="main" tabindex="-1"><section><h2>Selecionar comparação</h2>
+<p>Abra um JSON fictício produzido por <code>ExportComparisonJson</code> para incidentes retrospectivos. O documento contém as duas identidades explicitamente selecionadas pelo exportador. Nenhum arquivo é enviado, armazenado, executado ou alterado.</p>
+<p class="warning">Esta tela exibe apenas declarações. O resultado não comprova a origem, a identidade de revisores, a causa de incidentes ou a validade de lições; não seleciona versão nem autoriza implantação. “Desconhecido” não é zero.</p>
+<label for="snapshot">Comparação JSON local (até 8 MiB)</label><input id="snapshot" type="file" accept=".json,application/json"><button id="clear" type="button">Limpar</button><p id="status" role="status" aria-atomic="true"></p></section>
+<section id="results" hidden><h2>Período, identidades e contagens declaradas</h2><p>Período: <strong id="period"></strong> | Contexto fictício: <strong id="scope"></strong></p>
+<div class="scroll" role="region" aria-labelledby="versions-caption" tabindex="0"><table><caption id="versions-caption">Versões comparadas (direção escolhida na exportação)</caption>
+<thead><tr><th scope="col">Campo</th><th scope="col">Anterior</th><th scope="col">Candidato</th></tr></thead><tbody>
+<tr><th scope="row">SHA-256 do arquivo declarado</th><td id="prior-identity"></td><td id="candidate-identity"></td></tr>
+<tr><th scope="row">SHA-256 da evidência declarada</th><td id="prior-evidence"></td><td id="candidate-evidence"></td></tr>
+<tr><th scope="row">Corte UTC</th><td id="prior-cutoff"></td><td id="candidate-cutoff"></td></tr>
+<tr><th scope="row">Total revisado declarado</th><td id="prior-reviewed"></td><td id="candidate-reviewed"></td></tr>
+<tr><th scope="row">Total rejeitado declarado</th><td id="prior-rejected"></td><td id="candidate-rejected"></td></tr>
+<tr><th scope="row">Revisados conhecidos</th><td id="prior-known-reviewed"></td><td id="candidate-known-reviewed"></td></tr>
+<tr><th scope="row">Rejeitados conhecidos</th><td id="prior-known-rejected"></td><td id="candidate-known-rejected"></td></tr>
+<tr><th scope="row">Revisão indisponível</th><td id="prior-unknown"></td><td id="candidate-unknown"></td></tr></tbody></table></div>
+<div class="scroll" role="region" aria-labelledby="metrics-caption" tabindex="0"><table id="metric-table"><caption id="metrics-caption">Métricas retrospectivas (delta = candidato menos anterior)</caption>
+<thead><tr><th scope="col">Métrica</th><th scope="col">Unidade</th><th scope="col">Anterior</th><th scope="col">Candidato</th><th scope="col">Delta</th><th scope="col">Digest declarado</th></tr></thead><tbody id="metric-rows"></tbody></table></div>
+<div class="pagination"><button id="previous-page" type="button">Anterior</button><button id="next-page" type="button">Próxima</button><p id="page-status" role="status" aria-atomic="true"></p></div>
+<div class="scroll" role="region" aria-labelledby="events-caption" tabindex="0"><table id="event-table"><caption id="events-caption">Declarações dos eventos antes e depois (100 por página)</caption>
+<thead><tr><th scope="col">Evento</th><th scope="col">Situação</th><th scope="col">Anterior</th><th scope="col">Candidato</th></tr></thead><tbody id="event-rows"></tbody></table></div>
+<p>Ausência em uma versão não demonstra exclusão autorizada. Nenhum registro é modificado, nenhuma causa determinada e nenhuma implantação é autorizada.</p></section></main></body></html>
