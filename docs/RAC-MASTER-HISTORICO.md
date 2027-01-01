@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 703; registros extraidos: 5773.
+Documentos: 704; registros extraidos: 5776.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5496,6 +5496,12 @@ Documentos: 703; registros extraidos: 5773.
 ## [docs/ETAPA-36-03-05-ARQUIVO-TEMPORAL-FICTICIO-20261230.md](../docs/ETAPA-36-03-05-ARQUIVO-TEMPORAL-FICTICIO-20261230.md)
 
 - L1: # Arquivo temporal ficticio: contrato e reproducao point-in-time
+
+## [docs/ETAPA-36-03-42-02-EQUIPE-TECNICA-LOTE08-20270101.md](../docs/ETAPA-36-03-42-02-EQUIPE-TECNICA-LOTE08-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 08
+- L5: - RED 15bfce99: quatro testes de processo falharam no ramo isolado apenas porque o comando ainda nao existia. GREEN 78d36097: CLI offline existente RAC.UniversityCohortDemo recebe exclusivamente dataset-payload-transition --scenario compatible|breaking|unavailable, com duas entradas ficticias fixas e declaracoes de versoes. Usa RacSyntheticDatasetPayloadTransition real, ligando o hash dos bytes ao recorte temporal e avaliando o contrato de origem e candidato. Sem aceitar arquivo, argumento livre de payload ou caminho externo; recusa selecao incompleta/invalida com exit 2 e diagnostico fixo, sem JSON parcial.
+- L7: - Regressoes no ramo isolado e central: 14/14 Node CLI de tres arquivos explicitos, quatro testes novos e dez anteriores, zero falhas/ignorados, exit 0. Restore local cache-only e build Release de RAC.UniversityCohortDemo, exit 0, zero avisos/erros. O passo CI existente Validate passive CLI fixtures passou a incluir o novo arquivo (466c13d2), mantendo os dois anteriores e os mesmos argumentos, permissao, etapa e propagacao de exit code. O comando Node identico foi executado localmente, nao houve dispatch CI remoto.
 
 ## [docs/ETAPA-36-03-42-02-TRANSICAO-CONTRATO-LINHAGEM-FICTICIA-20261230.md](../docs/ETAPA-36-03-42-02-TRANSICAO-CONTRATO-LINHAGEM-FICTICIA-20261230.md)
 
