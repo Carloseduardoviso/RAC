@@ -13,7 +13,7 @@ Referencia historica: [ensaio 62](ETAPA-02-17-STARTUP-CANDIDATO-62-EVIDENCIAS.md
 | Transicao e retorno de schema | Ensaio descartavel 62 -> 63 -> 62 -> 63, dois registros ficticios preservados, sem backfill, zero residuos | Verificado em LocalDB |
 | Perfil de acesso SQL | 1/1 teste dedicado aprovado utilizando migration atual e perfil existente em banco descartavel; zero residuos | Verificado em LocalDB |
 | Contrato HTTP | 14/14 testes de curriculo e consulta dos membros, sem operacoes reais; 15/15 testes do navegador local e Ana 3/3 adicionais | Verificado localmente |
-| CI remoto | #1210 42/42; #1211 build-and-test aprovado, Web 14/15 (timeout Page.navigate na Ana), ainda sem novo aceite remoto | Pendente |
+| CI remoto | #1213 (09569d16), 42/42 passos aprovados: Web e build-and-test; #1211 e #1212 superados, causas anteriores inconclusivas | Verificado no commit 09569d16 |
 | Integracao integral da candidata | Nao houve startup da nova API nem prova de integracao entre os tres servicos | Pendente |
 | Aceite independente | Nenhum aceite atribuido pela revisao documental | Pendente |
 
