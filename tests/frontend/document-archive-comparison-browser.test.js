@@ -97,27 +97,48 @@ test('documentary comparison preserves competing declarations and provenance in 
       assert.ok(noLonger[3].includes('demo-source-a')&&!noLonger[3].includes('demo-source-b'));
       const missing=await evaluate("Array.from(document.querySelectorAll('#entry-rows tr')).find(r=>r.children[0].textContent==='demo-2')?.children[3].textContent");
       assert.equal(missing,'Ausente');
+      // At the small viewport, reach the search using keyboard navigation from the clear control.
+      await evaluate("document.querySelector('#clear').focus()");
+      await send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9,nativeVirtualKeyCode:9});
+      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9,nativeVirtualKeyCode:9});
+      assert.equal(await evaluate("document.activeElement.id"),'entry-filter');
+      await send('Input.insertText',{text:' DEMO-2 '});
+      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#entry-rows tr'),r=>[r.children[0].textContent,r.children[3].textContent])"),[['demo-2','Ausente']]);
+      assert.match(await evaluate("document.querySelector('#entry-rows tr').children[2].textContent"),/demo-source-b/);
+      assert.equal(await evaluate("document.querySelector('#entry-filter-status').textContent"),'Exibindo 1 de '+report.Report.Entries.length+' declarações.');
+      assert.equal(await evaluate("document.querySelector('#group-rows').children.length"),rows.length);
+      assert.deepEqual(await evaluate("['prior-identity','candidate-identity','added-count','missing-count','changed-count','conflict-count'].map(id=>document.getElementById(id).textContent)"),values);
+      await evaluate("document.querySelector('#entry-filter').value='inexistente';document.querySelector('#entry-filter').dispatchEvent(new Event('input',{bubbles:true}))");
+      assert.equal(await evaluate("document.querySelector('#entry-rows').children.length"),0);
+      assert.equal(await evaluate("document.querySelector('#entry-filter-status').textContent"),'Exibindo 0 de '+report.Report.Entries.length+' declarações.');
+      await evaluate("document.querySelector('#entry-filter').value='';document.querySelector('#entry-filter').dispatchEvent(new Event('input',{bubbles:true}))");
+      assert.equal(await evaluate("document.querySelector('#entry-rows').children.length"),report.Report.Entries.length);
+      await evaluate("document.querySelector('#entry-filter').value='demo-2';document.querySelector('#entry-filter').dispatchEvent(new Event('input',{bubbles:true}))");
       for(const [width,height] of [[320,640],[390,844],[1366,768]]){
         await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
         const layout=await evaluate('('+(()=>{
-          const regions=[...document.querySelectorAll('.scroll')],button=document.getElementById('clear');
+          const regions=[...document.querySelectorAll('.scroll')],button=document.getElementById('clear'),filter=document.getElementById('entry-filter');
           return {page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,
             regions:regions.map(region=>({width:region.clientWidth,scroll:region.scrollWidth,tab:region.tabIndex,
               caption:!!region.querySelector('caption'),headers:region.querySelectorAll('thead th[scope="col"]').length})),
-            buttonHeight:button.getBoundingClientRect().height,main:document.querySelector('main')?.tabIndex};
+            buttonHeight:button.getBoundingClientRect().height,filterHeight:filter.getBoundingClientRect().height,filterWidth:filter.getBoundingClientRect().width,filterLabel:filter.labels.length,main:document.querySelector('main')?.tabIndex};
         }).toString()+')()');
         assert.ok(layout.page<=layout.viewport+1,'Unexpected horizontal page scroll at '+width);
-        assert.ok(layout.buttonHeight>=44);assert.equal(layout.regions.length,2);
+        assert.ok(layout.buttonHeight>=44);assert.ok(layout.filterHeight>=44&&layout.filterWidth<=layout.viewport);assert.equal(layout.filterLabel,1);assert.equal(layout.regions.length,2);
         assert.ok(layout.regions.every(r=>r.tab===0&&r.caption&&r.headers===4));assert.equal(layout.main,-1);
         if(width<500)assert.ok(layout.regions.every(r=>r.scroll>r.width),'Table must scroll within its region');
       }
       await send('DOM.setFileInputFiles',{nodeId:node.nodeId,files:[invalid]});
       await waitFor("document.querySelector('#status')?.textContent.includes('incompat')",'Invalid document not rejected');
-      assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#group-rows').children.length"));
+      assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#group-rows').children.length && !document.querySelector('#entry-filter').value && !document.querySelector('#entry-filter-status').textContent"));
       await send('DOM.setFileInputFiles',{nodeId:node.nodeId,files:[snapshot]});
       await waitFor("document.querySelector('#results')?.hidden===false",'Second load failed');
+      assert.equal(await evaluate("document.querySelector('#entry-filter').value"),'');
+      assert.equal(await evaluate("document.querySelector('#entry-rows').children.length"),report.Report.Entries.length);
+      await evaluate("document.querySelector('#entry-filter').value='demo-2';document.querySelector('#entry-filter').dispatchEvent(new Event('input',{bubbles:true}))");
+      assert.equal(await evaluate("document.querySelector('#entry-rows').children.length"),1);
       await evaluate("document.querySelector('#clear').click()");
-      assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#group-rows').children.length && !document.querySelector('#snapshot').value && !document.querySelector('#prior-identity').textContent && !document.querySelector('#entry-rows').children.length"));
+      assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#group-rows').children.length && !document.querySelector('#entry-filter').value && !document.querySelector('#entry-filter-status').textContent && !document.querySelector('#snapshot').value && !document.querySelector('#prior-identity').textContent && !document.querySelector('#entry-rows').children.length"));
       assert.ok(calls.some(([,url])=>url==='/document-archive-comparison.js'));
       assert.ok(calls.every(([method,url])=>method==='GET'&&['/document-archive-comparison.html','/document-archive-comparison.js','/favicon.ico'].includes(url)));
     } finally {
