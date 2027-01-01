@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 702; registros extraidos: 5767.
+Documentos: 703; registros extraidos: 5773.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2478,6 +2478,15 @@ Documentos: 702; registros extraidos: 5767.
 - L13: ## Evidencias
 - L15: - GREEN Release: 13/13 testes (6 novos e 7 regressoes), exit 0,
 - L21: ## Limites
+
+## [docs/ETAPA-10-23-11-48-14-17-18-36-03-39-05-42-02-EQUIPE-TECNICA-LOTE07-20270101.md](../docs/ETAPA-10-23-11-48-14-17-18-36-03-39-05-42-02-EQUIPE-TECNICA-LOTE07-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 07
+- L5: - Etapas 11.48/39.05: RED dd3b162c / GREEN 3491ce84, RED 65c3ea49 / GREEN 299de4a6. Consumidor Web local do relatorio combinado verifica a consistencia dos totais declarados por ativo/classe frente as linhas de posicao e valores marcados. Precisao fixa e faixa explicita da quantidade usando unidades inteiras limitadas; rejeita divergencias e entradas nao representaveis. Nao autentica o arquivo, nao infere preco real nem autoridade financeira. Frente isolada: 174 testes frontend aprovados, 16 testes de browser ignorados nesse fluxo, sete novos. A fixture existente continua sendo a exportacao .NET real ficticia, sem nova geracao de payload.
+- L6: - Etapas 36.03/42.02: RED 89db74c4 / GREEN 958891ff, RED b1a08ba1 / GREEN 94b85066. Componente puro RacSyntheticDatasetPayloadTransition liga exatamente as chaves/revisoes selecionadas pelo arquivo temporal aos bytes fornecidos e ao hash declarado; cobertura unica obrigatoria, limites de 250 registros, 64 KiB por payload e 4 MiB no total, parse JSON de profundidade limitada, UTF-8 e strings escapadas verificadas. Reutiliza o validador existente da versao de origem e da versao candidata quando disponivel; distingue cadeia de mudancas declaradas da validade do payload e ausencia de alvo de resultado negativo. Sem coercao, sem adocao de schema, sem prova de custodia, origem, completude ou compatibilidade runtime. Nenhuma flag de autorizacao ou verificacao real positiva. Frente isolada: 64/64 .NET, 12 novos.
+- L7: - Etapas 10.23/11.48: RED 9f3a7bcd / GREEN a78c2534, RED 3b43e346 / GREEN 42cb9c8d. RacSyntheticPortfolioBalanceReconciliation compara apenas observacoes numericas ficticias explicitamente mapeadas a conta e ativo de grupo BRL de conta unica no snapshot combinado. Exige rótulos de data/moeda/ativo fornecidos, que nao sao validados como realidade independente. Sem alocar caixa agregado a contas, sem converter moeda, sem tratar caixa disponivel como liquidado fora deste exemplo, sem executar roteamento, ordem, liquidacao ou operacao. Posicao explicitamente vazia e conciliada preserva zero, ativo nao observado em posicoes nao vazias permanece desconhecido, falta de observacao/conciliacao produz NOT_OBSERVED. Frente isolada: 54/54 .NET, seis novos.
+- L8: - Etapas 11.45/11.48/14.17/14.18: d9c4bc17, somente teste de integracao test-only. Vincula CSVs ficticios de dois meses, hashes de bytes exatos, conta/periodo/abertura/fechamento/fluxos e IDs de evidencia e movimento declarados separadamente pelo autor, sem usar os IDs fixos internos do importador como prova independente. Recupera snapshots de caixa e compara grana por moeda com o compositor RacPatrimonialPeriodContinuity existente; preserva USD zero. O caso de duas divergencias BRL compensadas deixa os totais de cada janela iguais, mas o compositor bloqueia a continuidade por conta, suprime valores e digest. Todas as flags financeiras continuam false. 44/44 .NET dirigidos, um novo. Sem adapter novo, sem vínculo independente autenticado, sem prova de contabilidade operacional.
+- L9: - Regressao central d9c4bc17: 240/240 testes .NET em 33 classes explicitamente selecionadas, zero falhas/ignorados, cinco avisos preexistentes em outros arquivos (CS8620/xUnit2031); 174/190 Node frontend (16 testes browser ignorados nesse fluxo), Edge explicito combinado 1/1. Exit 0 em todos. Consulta somente de catalogo LocalDB dos cinco prefixos temporarios (cash, combinado, competencia, documento, executivo) confirmou zero bancos residuais. As contagens das frentes isoladas incluem regressoes e nao devem ser somadas ao total central.
 
 ## [docs/ETAPA-10-23-25-ENSAIO-EXECUCAO-PAPER-20261228.md](../docs/ETAPA-10-23-25-ENSAIO-EXECUCAO-PAPER-20261228.md)
 
