@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 700; registros extraidos: 5758.
+Documentos: 701; registros extraidos: 5762.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1396,6 +1396,13 @@ Documentos: 700; registros extraidos: 5758.
 ## [docs/ETAPA-08-16-15-RECONCILIACAO-CONTRATACAO-20261228.md](../docs/ETAPA-08-16-15-RECONCILIACAO-CONTRATACAO-20261228.md)
 
 - L1: # 08.16.15 - Reconciliacao da contratacao virtual de lideres
+
+## [docs/ETAPA-08-16-16-11-EQUIPE-TECNICA-LOTE05-20270101.md](../docs/ETAPA-08-16-16-11-EQUIPE-TECNICA-LOTE05-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 05
+- L5: - Etapa 11: snapshot combinado de caixa e posicoes ficticias persistido integralmente em tabela de fixture independente, com adaptador interno nao registrado. Restauracao por identidade em segundo LocalDB descartavel, igualdade byte a byte do snapshot e relatorio, sem exigir declaracoes de posicoes externas. Estado ausente preservado como desconhecido (BRL), total USD conhecido, quatro flags de autorizacao/verificacao falsas. Identidades diferentes mantem linhas distintas; concorrencia idempotente, importacao divergente recusada, destino ocupado preservado. RED f8720999 (CS0246: adaptador ausente); GREEN d8dd1014, 27/27 dirigidos no ramo isolado, quatro testes novos. DDL somente sob docs/sql e nao incluido nas migrations.
+- L6: - 08.16.16: 9b8147d0, teste de integracao entre declaracao de treinamento ficticia em SQL descartavel e revisao consultiva existente. Junta detalhes praticos declarados explicitamente por identidade completa; nao deriva pratica ou revisao independente do indicador de aprovacao. Declaracao isolada/parcial permanece incompleta; fixture completa fica pronta apenas para revisao declarada. Nenhuma certificacao, carreira, ativacao ou negociacao autorizada; membro continua REGISTERED e revisor ficticio apenas em memoria. Banco removido ao final; sem alteracao de codigo operacional.
+- L7: - Regressao conjunta de sete classes em 9b8147d0: 45/45 testes .NET, cinco novos, zero falhas/ignorados. Cinco avisos preexistentes de nulidade/analisador em outros arquivos; nenhum erro. Zero bancos descartaveis residuais dos tres prefixos de fixture conferidos. Juiz aprovou os dois escopos.
 
 ## [docs/ETAPA-08-16-16-COMPARACAO-HISTORICA-COORTES-FICTICIAS-20261230.md](../docs/ETAPA-08-16-16-COMPARACAO-HISTORICA-COORTES-FICTICIAS-20261230.md)
 
