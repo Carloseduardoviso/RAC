@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 699; registros extraidos: 5750.
+Documentos: 700; registros extraidos: 5758.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2796,6 +2796,17 @@ Documentos: 699; registros extraidos: 5750.
 
 - L1: # 11.14 - Relatorio de exposicao e drawdown sinteticos (28/12/2026)
 - L5: - 24/24 testes aprovados, 6 novos e 18 regressoes, Release: RacSyntheticExposureReportTests, PaperRiskDiagnosticsTests, RacSyntheticStatementImportTests, RacSyntheticPortfolioRegistryTests. RED falhou por classe ausente; GREEN exit 0. Cinco avisos preexistentes em outras classes.
+
+## [docs/ETAPA-11-20-15-21-27-25-05-39-05-EQUIPE-TECNICA-LOTE04-20270101.md](../docs/ETAPA-11-20-15-21-27-25-05-39-05-EQUIPE-TECNICA-LOTE04-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 04
+- L5: - 20.15/25.05: adapter SQL exporta comparacao documental JSON com duas identidades explicitas, destino vazio e cancelamento, reutilizando renderer canonico. RED a0ed93cd (CS1061 metodo ausente); GREEN 35d39f27. Fixture LocalDB descartavel existente e restore reverso: igualdade byte a byte entre arquivo original, SQL e SQL restaurado, sem ampliar schema.
+- L6: - 11/36: testes de recuperacao do snapshot combinado com posicoes divergentes/ausentes/inesperadas, totais desconhecidos separados de moeda conhecida, digest adulterado e limite de tamanho. 024162f8: 63/63 testes direcionados combinados SQL/snapshot.
+- L7: - 39.03/39.05/42.02: regressao de navegacao real por teclado em seis visores existentes, links e fixtures locais, limpeza ao retornar. Teste inicial falhou por expectativa de campo incorreto (graphDigest era projecao JS); corrigido para Report.Graph.SnapshotSha256 raw, sem enfraquecer. 0b8b63df: Chromium 1/1. Juiz exigiu validacao DevTools e encerramento proprio antes de limpeza.
+- L8: - 21.26/21.27/22.28: previa executiva vincula exatamente retorno a selecao, frequencia, categorias, janelas calendarias contiguas e flags passivas. RED comprovado com 4 falhas; GREEN 73e468fd 23/23 Node direcionados, browser fixture com resposta incompatível recusada/limpa. Juiz exigiu controles de isolamento e cleanup, confirmados em f665d067.
+- L9: - QA/CI: passo adicional apos Build executa dois testes CLI passivos ja postos no repositorio; 614672e4, 10/10 locais, revisao estatica aprovada. CI remoto deste SHA ainda nao executado. Nenhuma alteracao de permissao, etapas existentes, skips ou timeout.
+- L10: - Regressoes integradas f665d067: 139/139 .NET direcionados (binario compilado em 024162f8, demais mudancas JS/CI/docs), 158 frontend aprovados e 15 ignorados no fluxo sem browser, 10/10 CLI, 18/18 Chromium explicitos sem skip. Causa da primeira assercao browser corrigida por teste real, nao inferida. Juiz e observador revisaram o escopo.
+- L11: - QA identificou que suite .NET integral local inclui homologacao que inicia API e workers; nao a executar com dados reais ou rede no notebook e nao desativar guardas. Manter CI separado e opt-ins live desativados; recortes locais nao substituem CI integral do SHA final.
 
 ## [docs/ETAPA-11-20-EVIDENCIA-FONTES-CONSULTIVAS-20261228.md](../docs/ETAPA-11-20-EVIDENCIA-FONTES-CONSULTIVAS-20261228.md)
 
