@@ -153,6 +153,70 @@ public sealed class RacSyntheticPortfolioCombinedSnapshotTests
     }
 
     [Fact]
+    public void Restored_snapshot_preserves_position_discrepancies_and_unknown_totals()
+    {
+        var cash=CashFixture();
+        var declarations=Declarations();
+        var statements=Statements(declarations);
+        var changedEquity=Equity with { MarkedMinorUnits=1201 };
+        statements[0]=new(A,End,[changedEquity,Other]);
+        using var originalExport=new MemoryStream();
+        Combined.ExportJson(originalExport,cash,declarations,statements);
+        var snapshot=Snapshot.Create(cash,declarations,statements);
+
+        // Observation fixtures can be discarded after saving the self-contained snapshot.
+        statements[0]=new(A,End,[]);
+        var restored=Restore(snapshot);
+        Assert.Equal(Persist(snapshot),Persist(restored));
+        Assert.Equal(originalExport.ToArray(),Export(restored));
+        Assert.False(restored.Report.Complete);
+        Assert.Equal("RECONCILIATION_REQUIRED",Assert.Single(restored.Report.Accounts,x=>x.Scope==A).PositionStatus);
+        var rows=Assert.Single(restored.Report.PositionReview.Accounts,x=>x.Scope==A).Positions;
+        var changed=Assert.Single(rows,x=>x.AssetId==Equity.AssetId);
+        Assert.Equal("POSITION_MISMATCH",changed.Status);
+        Assert.Equal(Equity,changed.Expected);
+        Assert.Equal(changedEquity,changed.Observed);
+        var missing=Assert.Single(rows,x=>x.AssetId==Fund.AssetId);
+        Assert.Equal("POSITION_MISSING",missing.Status);
+        Assert.Equal(Fund,missing.Expected);
+        Assert.Null(missing.Observed);
+        var unexpected=Assert.Single(rows,x=>x.AssetId==Other.AssetId);
+        Assert.Equal("UNEXPECTED_POSITION",unexpected.Status);
+        Assert.Null(unexpected.Expected);
+        Assert.Equal(Other,unexpected.Observed);
+        var brl=Assert.Single(restored.Report.Portfolios,x=>x.Currency=="BRL");
+        Assert.Equal(2600L,brl.ClosingCashMinorUnits);
+        Assert.Null(brl.PositionsMarkedMinorUnits);
+        Assert.Null(brl.DeclaredCombinedMinorUnits);
+        Assert.Equal(1550L,Assert.Single(restored.Report.Portfolios,x=>x.Currency=="USD").DeclaredCombinedMinorUnits);
+    }
+
+    [Fact]
+    public void Altered_envelope_digest_does_not_reopen()
+    {
+        var declarations=Declarations();
+        var snapshot=Snapshot.Create(CashFixture(),declarations,Statements(declarations));
+        var original=System.Text.Encoding.UTF8.GetString(Persist(snapshot));
+        var digest=snapshot.SnapshotSha256;
+        var replacement=(digest[0]=='A'?'B':'A')+digest[1..];
+        Assert.Contains(digest,original,StringComparison.Ordinal);
+        var changed=original.Replace(digest,replacement,StringComparison.Ordinal);
+        // JSON remains structurally valid and its declared content has not changed.
+        using var document=JsonDocument.Parse(changed);
+        Assert.Equal(replacement,document.RootElement.GetProperty("SnapshotSha256").GetString());
+        using var source=new MemoryStream(System.Text.Encoding.UTF8.GetBytes(changed),writable:false);
+        Assert.Throws<InvalidDataException>(()=>Snapshot.Load(source));
+    }
+
+    [Fact]
+    public void Oversized_snapshot_stream_is_rejected_before_reading()
+    {
+        using var oversized=new MemoryStream(new byte[16*1024*1024+1],writable:false);
+        Assert.Throws<InvalidDataException>(()=>Snapshot.Load(oversized));
+        Assert.Equal(0L,oversized.Position);
+    }
+
+    [Fact]
     public void Save_and_review_export_preserve_existing_destination_bytes()
     {
         var declarations=Declarations();
