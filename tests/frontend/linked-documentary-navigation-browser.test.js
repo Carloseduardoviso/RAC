@@ -131,7 +131,10 @@ test('keyboard navigates the linked local documentary views with independent fil
    assert.equal(await evaluate("Number(document.querySelector('#common').textContent)"),total);
    await follow('master-progress-review');await follow('brain-document-review');
    await select('snapshot',brain);await rendered('#rows');
-   const digest=JSON.parse(fs.readFileSync(brain,'utf8')).graphDigest;
+   // The exported .NET contract names the digest inside Report.Graph;
+   // graphDigest is the consumer projection, not a top-level fixture field.
+   const digest=JSON.parse(fs.readFileSync(brain,'utf8')).Report.Graph.SnapshotSha256;
+   assert.match(digest,/^[A-F0-9]{64}$/,'Expected declared fixture digest');
    assert.equal(await evaluate("document.querySelector('#graphDigest').textContent"),digest);
    await follow('document-archive-comparison');await select('snapshot',comparison);await rendered('#group-rows');
    assert.equal(await evaluate("document.querySelector('#group-rows').children.length"),JSON.parse(fs.readFileSync(comparison,'utf8')).Report.Groups.length);
