@@ -83,6 +83,14 @@ test('documentary comparison preserves competing declarations and provenance in 
       assert.deepEqual(values,[report.Report.Summary.PriorEvidenceSha256,report.Report.Summary.CandidateEvidenceSha256,'2','2','1','1']);
       const rows=await evaluate("Array.from(document.querySelectorAll('#group-rows tr'),r=>Array.from(r.children,c=>c.textContent))");
       assert.equal(rows.length,report.Report.Groups.length);
+      await evaluate("const filter=document.querySelector('#group-filter');filter.value=' DEMO-OTHER-TOPIC ';filter.dispatchEvent(new Event('input',{bubbles:true}))");
+      assert.equal(await evaluate("document.querySelector('#group-rows').children.length"),1);
+      assert.equal(await evaluate("document.querySelector('#group-filter-status').textContent"),"Exibindo 1 de "+rows.length+" grupos.");
+      assert.equal(await evaluate("document.querySelector('#entry-rows').children.length"),report.Report.Entries.length);
+      await evaluate("document.querySelector('#group-filter').value='inexistente';document.querySelector('#group-filter').dispatchEvent(new Event('input',{bubbles:true}))");
+      assert.equal(await evaluate("document.querySelector('#group-rows').children.length"),0);
+      await evaluate("document.querySelector('#group-filter').value='';document.querySelector('#group-filter').dispatchEvent(new Event('input',{bubbles:true}))");
+      assert.equal(await evaluate("document.querySelector('#group-rows').children.length"),rows.length);
       const noLonger=rows.find(r=>r[0]==='demo-topic / 1');
       assert.ok(noLonger[1].includes('não resolvido'));
       assert.ok(noLonger[2].includes('demo-source-a')&&noLonger[2].includes('demo-source-b'));
