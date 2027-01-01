@@ -92,6 +92,9 @@ public sealed class RacSyntheticDocumentArchiveStore
     public void ExportBrainJson(string identity,Stream destination,RacSyntheticDocumentArchiveQuery.Filter filter,
         DateTimeOffset observedUtc,DateTimeOffset expiresUtc,DateTimeOffset asOf)=>
         RacSyntheticArchiveBrainProjection.ExportJson(destination,Load(identity),filter,observedUtc,expiresUtc,asOf);
+    public RacCognitiveMemorySnapshot ConsolidateMemory(string identity,RacSyntheticDocumentArchiveQuery.Filter filter,
+        DateTimeOffset observedUtc,DateTimeOffset expiresUtc,DateTimeOffset asOf)=>
+        RacSyntheticArchiveMemoryConsolidation.Consolidate(Load(identity),filter,observedUtc,expiresUtc,asOf);
     private string PathFor(string identity)
     {
         if(identity is not {Length:64}||!identity.All(c=>c is >='A' and <='F' or >='0' and <='9'))
