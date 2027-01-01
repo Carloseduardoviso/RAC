@@ -78,12 +78,12 @@
   return r;
  }
  function mount(doc){
-  const $=id=>doc.getElementById(id);let sequence=0,groups=[];
+  const $=id=>doc.getElementById(id);let sequence=0,groups=[],entries=[];
   const ids=['prior-identity','candidate-identity','comparison-digest','added-count','missing-count','changed-count',
    'conflict-count','append-only'];
   function reset(){
    $('results').hidden=true;for(const id of ids)$(id).textContent='';
-   $('entry-rows').replaceChildren();$('group-rows').replaceChildren();groups=[];$('group-filter').value='';$('group-filter-status').textContent='';
+   $('entry-rows').replaceChildren();$('group-rows').replaceChildren();groups=[];$('group-filter').value='';$('group-filter-status').textContent='';entries=[];$('entry-filter').value='';$('entry-filter-status').textContent='';
   }
   function clear(){sequence++;$('snapshot').value='';reset();$('status').textContent='Nenhum relatório selecionado.';}
   const describe=e=>e===null?'Ausente':[
@@ -100,6 +100,13 @@
    values.forEach((value,i)=>{const cell=doc.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=String(value);tr.appendChild(cell);});
    $(id).appendChild(tr);
   }
+  function renderEntries(){
+   const query=$('entry-filter').value.trim().toLowerCase();
+   const visible=entries.filter(e=>e.Id.includes(query));
+   $('entry-rows').replaceChildren();
+   for(const e of visible)row('entry-rows',[e.Id,entryLabels[e.Status],describe(e.Prior),describe(e.Candidate)]);
+   $('entry-filter-status').textContent='Exibindo '+visible.length+' de '+entries.length+' declarações.';
+  }
   function renderGroups(){
    const query=$('group-filter').value.trim().toLowerCase();
    const visible=groups.filter(g=>g.Key.Topic.includes(query));
@@ -111,7 +118,7 @@
    reset();const s=r.Summary,values=[s.PriorEvidenceSha256,s.CandidateEvidenceSha256,r.EvidenceSha256,
     s.AddedIds.length,s.MissingIds.length,s.ChangedIds.length,s.NewConflicts.length,s.IsAppendOnly?'Sim':'Não'];
    ids.forEach((id,i)=>$(id).textContent=String(values[i]));
-   for(const e of r.Entries)row('entry-rows',[e.Id,entryLabels[e.Status],describe(e.Prior),describe(e.Candidate)]);
+   entries=r.Entries;renderEntries();
    groups=r.Groups;renderGroups();
    $('results').hidden=false;$('status').textContent='Comparação documental lida. Identidades, fontes e validações apenas declaradas, não verificadas.';
   }
@@ -122,7 +129,7 @@
    try{if(file.size>maxBytes)throw Error('Arquivo grande.');const r=parseComparison(await file.text());if(current===sequence)render(r);}
    catch{if(current===sequence)$('status').textContent='Relatório inválido ou incompatível.';}
   });
-  $('group-filter').addEventListener('input',renderGroups);$('clear').addEventListener('click',clear);clear();return {clear,render};
+  $('entry-filter').addEventListener('input',renderEntries);$('group-filter').addEventListener('input',renderGroups);$('clear').addEventListener('click',clear);clear();return {clear,render};
  }
  if(typeof module!=='undefined'&&module.exports)module.exports={parseComparison,mount};
  if(typeof document!=='undefined')mount(document);
