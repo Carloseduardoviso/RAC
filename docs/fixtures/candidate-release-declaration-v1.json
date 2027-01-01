@@ -1,0 +1,38 @@
+{
+  "documentType": "RAC_CANDIDATE_RELEASE_DECLARATION",
+  "schemaVersion": 1,
+  "scope": "SYNTHETIC_ONLY",
+  "sourceCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "sourceTreeState": "DECLARED_CLEAN",
+  "api": {
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "imageId": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "manifestDigest": null,
+    "baseImageDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "publishedBinarySha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "platform": "linux/amd64",
+    "runtimeVersion": "10.0.16",
+    "runtimeUid": 1654
+  },
+  "web": {
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "imageId": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "manifestDigest": null,
+    "baseImageDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "publishedBinarySha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "platform": "linux/amd64",
+    "runtimeVersion": "10.0.16",
+    "runtimeUid": 1654
+  },
+  "schemaInventory": {
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "count": 63,
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "evidenceReferences": {
+    "ci": null,
+    "independentReview": null,
+    "passiveIntegration": null,
+    "rollback": null
+  }
+}

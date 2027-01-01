@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RAC candidate release declaration (fictional, non-authorizing)",
+  "type": "object",
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "scope",
+    "sourceCommit",
+    "sourceTreeState",
+    "api",
+    "web",
+    "schemaInventory",
+    "evidenceReferences"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "documentType": {
+      "const": "RAC_CANDIDATE_RELEASE_DECLARATION"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "scope": {
+      "const": "SYNTHETIC_ONLY"
+    },
+    "sourceCommit": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?!0{40}(?![\\s\\S]))[a-f0-9]{40}(?![\\s\\S])"
+        }
+      ]
+    },
+    "sourceTreeState": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "const": "DECLARED_CLEAN"
+        }
+      ]
+    },
+    "api": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "revision",
+            "imageId",
+            "manifestDigest",
+            "baseImageDigest",
+            "publishedBinarySha256",
+            "platform",
+            "runtimeVersion",
+            "runtimeUid"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "type": "string",
+              "pattern": "^(?!0{40}(?![\\s\\S]))[a-f0-9]{40}(?![\\s\\S])"
+            },
+            "imageId": {
+              "type": "string",
+              "pattern": "^sha256:(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "manifestDigest": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^sha256:(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+                }
+              ]
+            },
+            "baseImageDigest": {
+              "type": "string",
+              "pattern": "^sha256:(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "publishedBinarySha256": {
+              "type": "string",
+              "pattern": "^(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "platform": {
+              "const": "linux/amd64"
+            },
+            "runtimeVersion": {
+              "type": "string",
+              "pattern": "^[0-9]{1,2}\\.[0-9]{1,2}\\.[0-9]{1,4}(?![\\s\\S])"
+            },
+            "runtimeUid": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        }
+      ]
+    },
+    "web": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "revision",
+            "imageId",
+            "manifestDigest",
+            "baseImageDigest",
+            "publishedBinarySha256",
+            "platform",
+            "runtimeVersion",
+            "runtimeUid"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "type": "string",
+              "pattern": "^(?!0{40}(?![\\s\\S]))[a-f0-9]{40}(?![\\s\\S])"
+            },
+            "imageId": {
+              "type": "string",
+              "pattern": "^sha256:(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "manifestDigest": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^sha256:(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+                }
+              ]
+            },
+            "baseImageDigest": {
+              "type": "string",
+              "pattern": "^sha256:(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "publishedBinarySha256": {
+              "type": "string",
+              "pattern": "^(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "platform": {
+              "const": "linux/amd64"
+            },
+            "runtimeVersion": {
+              "type": "string",
+              "pattern": "^[0-9]{1,2}\\.[0-9]{1,2}\\.[0-9]{1,4}(?![\\s\\S])"
+            },
+            "runtimeUid": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        }
+      ]
+    },
+    "schemaInventory": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "revision",
+            "count",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "type": "string",
+              "pattern": "^(?!0{40}(?![\\s\\S]))[a-f0-9]{40}(?![\\s\\S])"
+            },
+            "count": {
+              "const": 63
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+            }
+          }
+        }
+      ]
+    },
+    "evidenceReferences": {
+      "type": "object",
+      "required": [
+        "ci",
+        "independentReview",
+        "passiveIntegration",
+        "rollback"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ci": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "revision",
+                "sha256"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "revision": {
+                  "type": "string",
+                  "pattern": "^(?!0{40}(?![\\s\\S]))[a-f0-9]{40}(?![\\s\\S])"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+                }
+              }
+            }
+          ]
+        },
+        "independentReview": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "revision",
+                "sha256"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "revision": {
+                  "type": "string",
+                  "pattern": "^(?!0{40}(?![\\s\\S]))[a-f0-9]{40}(?![\\s\\S])"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+                }
+              }
+            }
+          ]
+        },
+        "passiveIntegration": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "revision",
+                "sha256"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "revision": {
+                  "type": "string",
+                  "pattern": "^(?!0{40}(?![\\s\\S]))[a-f0-9]{40}(?![\\s\\S])"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+                }
+              }
+            }
+          ]
+        },
+        "rollback": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "revision",
+                "sha256"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "revision": {
+                  "type": "string",
+                  "pattern": "^(?!0{40}(?![\\s\\S]))[a-f0-9]{40}(?![\\s\\S])"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^(?!0{64}(?![\\s\\S]))[a-f0-9]{64}(?![\\s\\S])"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
