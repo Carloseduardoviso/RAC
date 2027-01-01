@@ -21,10 +21,24 @@ function waitForExit(child,graceMs){
     });
 }
 
+
+async function runWithCleanup(body,cleanup){
+    let result,bodyError,bodyFailed=false;
+    try{result=await body();}
+    catch(error){bodyError=error;bodyFailed=true;}
+    try{await cleanup();}
+    catch(cleanupError){
+        if(bodyFailed)throw new AggregateError([bodyError,cleanupError],'Test body and cleanup both failed');
+        throw cleanupError;
+    }
+    if(bodyFailed)throw bodyError;
+    return result;
+}
+
 // Only the child spawned with this test's disposable profile is stopped.
 // The three-second grace follows other isolated-browser tests; exit failure is fatal.
 async function shutdownIsolatedBrowser(child,socket,graceMs=3000){
-    try{
+    return runWithCleanup(async()=>{
         if(!child||exited(child))return;
         if(socket?.readyState===1){
             let closeError;
@@ -34,9 +48,9 @@ async function shutdownIsolatedBrowser(child,socket,graceMs=3000){
         }
         if(!exited(child))child.kill();
         if(!await waitForExit(child,graceMs))throw Error('Owned isolated browser did not exit; profile retained');
-    }finally{
+    },async()=>{
         if(socket)socket.close();
-    }
+    });
 }
 
-module.exports={shutdownIsolatedBrowser};
+module.exports={shutdownIsolatedBrowser,runWithCleanup};

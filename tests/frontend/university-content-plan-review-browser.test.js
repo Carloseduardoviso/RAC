@@ -7,7 +7,7 @@ const path = require('node:path');
 const os = require('node:os');
 const {spawn} = require('node:child_process');
 const {once} = require('node:events');
-const {shutdownIsolatedBrowser} = require('./isolated-browser-shutdown');
+const {shutdownIsolatedBrowser,runWithCleanup} = require('./isolated-browser-shutdown');
 
 const edge = process.env.RAC_TEST_BROWSER;
 const root = path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
@@ -32,7 +32,7 @@ test('university documentary content report displays fictional declarations in i
       res.end(fs.readFileSync(path.join(root,file)));
     });
     let browser,ws;
-    try {
+    await runWithCleanup(async()=>{
       server.listen(0,'127.0.0.1');
       await once(server,'listening');
       const url='http://127.0.0.1:'+server.address().port+'/university-content-plan-review.html';
@@ -112,13 +112,11 @@ test('university documentary content report displays fictional declarations in i
       assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#rows').children.length && !document.querySelector('#snapshot').value && !document.querySelector('#identity').textContent && !document.querySelector('#versions').children.length"));
       assert.ok(calls.some(([,url])=>url==='/university-content-plan-review.js'));
       assert.ok(calls.every(([method,url])=>method==='GET'&&['/university-content-plan-review.html','/university-content-plan-review.js','/favicon.ico'].includes(url)));
-    } finally {
-      try {
-        await shutdownIsolatedBrowser(browser,ws);
-      } finally {
+    },async()=>{
+      await runWithCleanup(()=>shutdownIsolatedBrowser(browser,ws),async()=>{
         server.closeAllConnections();
         await new Promise(resolve=>server.close(resolve));
-      }
+      });
       await fs.promises.rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
-    }
+    });
 });

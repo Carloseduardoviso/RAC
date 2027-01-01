@@ -2,7 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {EventEmitter}=require('node:events');
-const {shutdownIsolatedBrowser}=require('./isolated-browser-shutdown');
+const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutdown');
 
 class OwnedChildFixture extends EventEmitter {
     exitCode=null;
@@ -64,4 +64,39 @@ test('failure to stop own child remains a cleanup failure',async()=>{
     assert.equal(child.exitCode,null);
     assert.equal(socket.closed,true);
     assert.equal(child.listenerCount('exit'),0);
+});
+
+test('preserves both body and cleanup errors in their original order',async()=>{
+    const bodyError=new Error('assertion failed');
+    const cleanupError=new Error('profile removal failed');
+    const order=[];
+    await assert.rejects(runWithCleanup(async()=>{
+        order.push('body');throw bodyError;
+    },async()=>{
+        order.push('cleanup');throw cleanupError;
+    }),error=>{
+        assert.ok(error instanceof AggregateError);
+        assert.deepEqual(error.errors,[bodyError,cleanupError]);
+        return true;
+    });
+    assert.deepEqual(order,['body','cleanup']);
+});
+test('propagates original body failure if cleanup succeeds',async()=>{
+    const original=new Error('assertion failed');
+    let cleaned=0;
+    await assert.rejects(runWithCleanup(async()=>{throw original;},async()=>{cleaned++;}),
+        error=>error===original);
+    assert.equal(cleaned,1);
+});
+test('propagates cleanup failure if body succeeds',async()=>{
+    const cleanupError=new Error('profile removal failed');
+    await assert.rejects(runWithCleanup(async()=>42,async()=>{throw cleanupError;}),
+        error=>error===cleanupError);
+});
+test('returns the original result only after successful cleanup',async()=>{
+    const order=[];
+    const result=await runWithCleanup(async()=>{order.push('body');return 42;},
+        async()=>{order.push('cleanup');});
+    assert.equal(result,42);
+    assert.deepEqual(order,['body','cleanup']);
 });
