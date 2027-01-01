@@ -7,6 +7,7 @@ const path = require('node:path');
 const os = require('node:os');
 const {spawn} = require('node:child_process');
 const {once} = require('node:events');
+const {shutdownIsolatedBrowser} = require('./isolated-browser-shutdown');
 
 const edge = process.env.RAC_TEST_BROWSER;
 const root = path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
@@ -112,10 +113,12 @@ test('university documentary content report displays fictional declarations in i
       assert.ok(calls.some(([,url])=>url==='/university-content-plan-review.js'));
       assert.ok(calls.every(([method,url])=>method==='GET'&&['/university-content-plan-review.html','/university-content-plan-review.js','/favicon.ico'].includes(url)));
     } finally {
-      if(ws) ws.close();
-      if(browser) browser.kill();
-      server.closeAllConnections();
-      await new Promise(resolve=>server.close(resolve));
-      fs.rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+      try {
+        await shutdownIsolatedBrowser(browser,ws);
+      } finally {
+        server.closeAllConnections();
+        await new Promise(resolve=>server.close(resolve));
+      }
+      await fs.promises.rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
     }
 });
