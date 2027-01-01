@@ -70,6 +70,33 @@ public sealed class RacSyntheticDocumentRevisionArchiveTests
         Assert.Throws<InvalidDataException>(()=>Archive.Read(changed));
         Assert.Throws<InvalidDataException>(()=>Archive.Read(truncated));
     }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Existing_destination_is_never_overwritten_or_appended(bool append)
+    {
+        var prior=Bytes(Create(A));
+        using var output=new MemoryStream();
+        output.Write(prior);
+        output.Position=append?output.Length:0;
+        var expectedPosition=output.Position;
+        Assert.Throws<ArgumentException>(()=>Archive.Write(output,Create(A,B)));
+        Assert.Equal(expectedPosition,output.Position);
+        Assert.Equal(prior,output.ToArray());
+        using var original=new MemoryStream(output.ToArray());
+        Assert.Equal(A,Assert.Single(Archive.Read(original).Entries));
+    }
+
+    [Fact]
+    public void Empty_destination_with_nonzero_position_is_rejected_without_padding()
+    {
+        using var output=new MemoryStream();
+        output.Position=1;
+        Assert.Throws<ArgumentException>(()=>Archive.Write(output,Create(A)));
+        Assert.Equal(0L,output.Length);
+        Assert.Equal(1L,output.Position);
+    }
+
     [Fact]
     public void Unknown_or_unbounded_entries_are_not_archived()
     {
