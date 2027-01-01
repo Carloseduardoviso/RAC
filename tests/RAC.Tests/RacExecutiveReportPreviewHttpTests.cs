@@ -88,7 +88,7 @@ public sealed class RacExecutiveReportPreviewHttpTests
             var metrics=preview.GetProperty("metrics").EnumerateArray().ToArray();
             Assert.Equal(6,metrics.Length);
             Assert.All(metrics,m=>Assert.Equal("Costs",m.GetProperty("category").GetString()));
-            var energy=Assert.Single(metrics.Where(x=>x.GetProperty("name").GetString()=="demo-estimated-energy-cost"));
+            var energy=Assert.Single(metrics,x=>x.GetProperty("name").GetString()=="demo-estimated-energy-cost");
             Assert.Equal("1.81",energy.GetProperty("value").GetString());
             Assert.Equal("BRL",energy.GetProperty("unit").GetString());
             Assert.True(preview.GetProperty("packageAvailable").GetBoolean());
