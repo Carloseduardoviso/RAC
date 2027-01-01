@@ -12,13 +12,15 @@ if(args.Length>0&&args[0]=="batch-quality")
     return BatchQualityCommand(args);
 if(args.Length>0&&args[0]=="dataset-payload-transition")
     return DatasetPayloadTransitionCommand(args);
+if(args.Length>0&&args[0]=="competency-review")
+    return DeclaredCompetencyReviewCommand(args);
 if(args.Length>0&&args[0].StartsWith("--archive-",StringComparison.Ordinal))
     return ArchiveCommand(args);
 
 var reviewScenario = args.SequenceEqual(new[]{"--scenario","review"},StringComparer.Ordinal);
 if (args.Length != 0 && !reviewScenario)
 {
-    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON, batch-quality --fixture LOCAL_JSON, or dataset-payload-transition --scenario compatible|breaking|unavailable.");
+    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON, batch-quality --fixture LOCAL_JSON, dataset-payload-transition --scenario compatible|breaking|unavailable, or competency-review --scenario complete|incomplete|mismatch.");
     return 2;
 }
 var asOf = new DateTimeOffset(2026,12,30,12,0,0,TimeSpan.Zero);
@@ -86,6 +88,70 @@ static int DatasetPayloadTransitionCommand(string[] args)
     return 0;
 }
 
+
+static int DeclaredCompetencyReviewCommand(string[] args)
+{
+    // Three fixed fictional declarations only. No caller-supplied member,
+    // evidence, file, clock or roster, and no operational permission grant.
+    if(args.Length!=3||args[1]!="--scenario"||args[2] is not ("complete" or "incomplete" or "mismatch"))
+    {
+        Console.Error.WriteLine("Select exactly one fixed fictional competency review scenario.");
+        return 2;
+    }
+    const string member="demo-member";
+    const string reviewer="demo-reviewer";
+    const string reviewerRole="AUDIT";
+    var now=new DateTimeOffset(2027,1,1,12,0,0,TimeSpan.Zero);
+    static string Digest(string s)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(s)));
+    var plan=RacOrganizationTrainingPolicy.Create(member,"MARKET_DISCOVERY");
+    var policy=Digest("fictional-policy");
+    // The pure hierarchy validator requires canonical virtual founding roles;
+    // this roster is constructed in memory, never read from an active registry.
+    var roster=RacOrganization.Leaders.Select(x=>new RacCompetencyTrainingReview.RegistryMember(
+        x.Id,x.Role,x.ReportsTo,"REGISTERED"))
+        .Append(new(member,plan.Role,"rebeca","REGISTERED"))
+        .Append(new(reviewer,reviewerRole,"carlos","ACTIVE")).ToArray();
+    var criteria=plan.RequiredModules.Select(m=>new RacCompetencyCertification.Criterion(
+        m,Digest("criterion-"+m),now.AddDays(-3),16)).ToArray();
+    var details=criteria.Select(c=>new RacCompetencyCertification.PracticalEvidence(
+        c.ModuleId,plan.PlanId,policy,Digest("fixture-"+c.ModuleId),c.CriterionSha256,
+        now.AddDays(-2),"TRAINING_ISOLATED",16,16)).ToArray();
+    var reviews=details.Select(p=>new RacCompetencyCertification.Review(
+        p.ModuleId,plan.PlanId,policy,reviewer,p.EvidenceSha256,p.CriterionSha256,
+        Digest("review-"+p.ModuleId),now.AddDays(-1),true)).ToArray();
+    var nominations=criteria.Select(c=>new RacCompetencyTrainingReview.Nomination(
+        c.ModuleId,plan.PlanId,policy,c.CriterionSha256,reviewer,reviewerRole,
+        now.AddDays(-3),Digest("nomination-"+c.ModuleId))).ToArray();
+    var declarations=details.Select(p=>new RacOrganizationTrainingPolicy.Observation(
+        p.ModuleId,p.EvidenceSha256,true,p.ObservedUtc,p.PlanId)).ToArray();
+    if(args[2]=="incomplete")
+        details=details[..^1];
+    else if(args[2]=="mismatch")
+        details[0]=details[0] with{EvidenceSha256=Digest("unrelated-fictional-document")};
+
+    RacCompetencyTrainingReview.Report result;
+    try
+    {
+        result=RacDeclaredCompetencyReview.Evaluate(plan,policy,roster,declarations,criteria,
+            details,reviews,nominations,TimeSpan.FromDays(30),now);
+    }
+    catch(ArgumentException)
+    {
+        Console.Error.WriteLine("Inconsistent fictional competency declaration.");
+        return 2;
+    }
+    // Show a documentary assessment only, not identity, evidence bytes or digests.
+    var report=new
+    {
+        Schema="RAC_DECLARED_COMPETENCY_REVIEW_DEMO_V1",Scope="SYNTHETIC_ONLY",
+        Scenario=args[2],result.Status,
+        Modules=result.Modules.Select(x=>new{x.ModuleId,x.MinimumCatalogCases,x.Reasons}),
+        result.PracticeVerified,result.IndependentReviewVerified,result.CertificationAuthorized,
+        result.CareerAuthorized,result.ActivationAuthorized,result.TradingAuthorized
+    };
+    JsonSerializer.Serialize(Console.OpenStandardOutput(),report);
+    return 0;
+}
 static int BatchQualityCommand(string[] args)
 {
     if(args.Length!=3||args[1]!="--fixture"||string.IsNullOrWhiteSpace(args[2]))
