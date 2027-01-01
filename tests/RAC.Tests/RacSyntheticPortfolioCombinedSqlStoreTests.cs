@@ -98,6 +98,62 @@ public sealed class RacSyntheticPortfolioCombinedSqlStoreTests
     }
 
     [Fact]
+    public async Task Precancelled_operations_leave_existing_snapshot_and_empty_outputs_unchanged()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var original=Sample();
+        var candidate=Sample(true);
+        var store=db.Store();
+        var originalId=await store.SaveAsync(original,default);
+        using var ct=new CancellationTokenSource();
+        ct.Cancel();
+        using var input=new MemoryStream(Bytes(candidate),false);
+        using var snapshotOutput=new MemoryStream();
+        using var reportOutput=new MemoryStream();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.SaveAsync(candidate,ct.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.ImportAsync(candidate.SnapshotSha256,input,ct.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.LoadAsync(originalId,ct.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.ExportAsync(originalId,snapshotOutput,ct.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.ExportReviewJsonAsync(originalId,reportOutput,ct.Token));
+
+        Assert.Equal(0L,input.Position);
+        Assert.Equal(0L,snapshotOutput.Length);
+        Assert.Equal(0L,snapshotOutput.Position);
+        Assert.Equal(0L,reportOutput.Length);
+        Assert.Equal(0L,reportOutput.Position);
+        Assert.Equal(1L,await db.CountAsync());
+        Assert.Equal(Bytes(original),Bytes(await store.LoadAsync(originalId,default)));
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>store.LoadAsync(candidate.SnapshotSha256,default));
+    }
+
+    [Fact]
+    public async Task Truncated_restore_leaves_independent_destination_snapshot_unchanged()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var source=await Fixture.CreateAsync();
+        await using var destination=await Fixture.CreateAsync();
+        var preserved=Sample();
+        var candidate=Sample(true);
+        var preservedId=await destination.Store().SaveAsync(preserved,default);
+        var candidateId=await source.Store().SaveAsync(candidate,default);
+        using var archive=new MemoryStream();
+        await source.Store().ExportAsync(candidateId,archive,default);
+        var exported=archive.ToArray();
+        using var truncated=new MemoryStream(exported[..^1],false);
+
+        await Assert.ThrowsAsync<InvalidDataException>(()=>destination.Store().ImportAsync(candidateId,truncated,default));
+
+        Assert.Equal(1L,await destination.CountAsync());
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>destination.Store().LoadAsync(candidateId,default));
+        using var unchanged=new MemoryStream();
+        await destination.Store().ExportAsync(preservedId,unchanged,default);
+        Assert.Equal(Bytes(preserved),unchanged.ToArray());
+        Assert.Equal(exported,Bytes(await source.Store().LoadAsync(candidateId,default)));
+    }
+
+    [Fact]
     public async Task Nonfixture_connection_is_rejected_before_open()
     {
         var store=new RacSyntheticPortfolioCombinedSqlStore(()=>new SqlConnection(
