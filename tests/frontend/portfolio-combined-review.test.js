@@ -1,0 +1,103 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const ui=()=>require('../../src/RAC.Web/wwwroot/portfolio-combined-review.js');
+// Hand-authored contract inputs for unit tests; not a claim of producer evidence.
+function fixture(){
+  const scope=(p,i,a,c)=>({PortfolioId:p,InstitutionId:i,AccountId:a,Currency:c});
+  const a=scope('SYNTH_A','SYNTH_INSTITUTION1','SYNTH_ACCOUNT1','BRL');
+  const b=scope('SYNTH_A','SYNTH_INSTITUTION2','SYNTH_ACCOUNT2','BRL');
+  const c=scope('SYNTH_B','SYNTH_INSTITUTION1','SYNTH_ACCOUNT3','USD');
+  const flags={Scope:'SYNTHETIC_ONLY',TradingAuthorized:false,TransferAuthorized:false,CustodyVerified:false,MarketPricesVerified:false};
+  const p=(id,name,currency,expected,reconciled,marked)=>({PortfolioId:id,PortfolioVersion:1,PortfolioName:name,Currency:currency,ExpectedAccounts:expected,ReconciledAccounts:reconciled,MarkedMinorUnits:marked,CostBasisMinorUnits:0,UnrealizedMinorUnits:marked,Assets:[],Classes:[]});
+  const position={AsOf:'2026-02-01',EvidenceSha256:'C'.repeat(64),Complete:true,...flags,
+    Accounts:[a,b,c].map(Scope=>({Scope,Status:'RECONCILED',Positions:[]})),
+    Portfolios:[p('SYNTH_A','A','BRL',2,2,0),p('SYNTH_B','B','USD',1,1,0)]};
+  const combined=(p,cashCount,closing,amount)=>({PortfolioId:p.PortfolioId,PortfolioVersion:p.PortfolioVersion,PortfolioName:p.PortfolioName,Currency:p.Currency,ExpectedAccounts:p.ExpectedAccounts,CashReconciledAccounts:cashCount,PositionReconciledAccounts:p.ReconciledAccounts,ClosingCashMinorUnits:closing,PositionsMarkedMinorUnits:p.MarkedMinorUnits,DeclaredCombinedMinorUnits:amount});
+  return {Schema:'RAC_SYNTHETIC_PORTFOLIO_COMBINED_EXPORT_V1',Report:{AsOf:position.AsOf,CashSnapshotSha256:'A'.repeat(64),CashReviewSha256:'B'.repeat(64),PositionReviewSha256:position.EvidenceSha256,EvidenceSha256:'D'.repeat(64),Complete:false,...flags,
+    Accounts:[{Scope:a,CashStatus:'RECONCILED',PositionStatus:'RECONCILED'},{Scope:b,CashStatus:'MISSING',PositionStatus:'RECONCILED'},{Scope:c,CashStatus:'RECONCILED',PositionStatus:'RECONCILED'}],
+    Portfolios:[combined(position.Portfolios[0],1,null,null),combined(position.Portfolios[1],1,1300,1300)],PositionReview:position}};
+}
+const parse=x=>ui().parseSnapshot(JSON.stringify(x));
+test('reports missing cash separately from known zero position value and keeps currencies apart',()=>{
+  const model=parse(fixture());
+  assert.equal(model.complete,false);assert.equal(model.accounts.length,3);
+  assert.deepEqual(model.portfolios.map(p=>[p.currency,p.closing,p.marked,p.combined]),[['BRL',null,0,null],['USD',1300,0,1300]]);
+  assert.equal(model.accounts[1].cashStatus,'MISSING');
+});
+test('rejects incompatible export, non-synthetic IDs, false flags missing or asserted at either level and invalid dates',()=>{
+  for(const nested of [false,true])for(const k of ['TradingAuthorized','TransferAuthorized','CustodyVerified','MarketPricesVerified']){
+    for(const v of [true,undefined]){const x=fixture();(nested?x.Report.PositionReview:x.Report)[k]=v;assert.throws(()=>parse(x));}
+  }
+  const mutations=[x=>x.Schema='OTHER',x=>x.Report.Scope='REAL',x=>x.Report.PositionReview.Scope='REAL',
+    x=>x.Report.AsOf='2026-02-30',x=>x.Report.AsOf='0000-01-01',x=>x.Report.Accounts[0].Scope.AccountId='REAL',
+    x=>x.Report.PositionReview.AsOf='2026-02-02',x=>x.Report.PositionReviewSha256='E'.repeat(64)];
+  for(const change of mutations){const x=fixture();change(x);assert.throws(()=>parse(x));}
+  assert.throws(()=>ui().parseSnapshot(' '.repeat(8*1024*1024+1)));
+});
+test('rejects inconsistent account identities, coverage, completeness and combined totals',()=>{
+  const mutations=[r=>r.Accounts[1].Scope={...r.Accounts[0].Scope},r=>r.PositionReview.Accounts[1].Scope={...r.PositionReview.Accounts[0].Scope},
+    r=>r.Accounts[1].PositionStatus='STATEMENT_MISSING',r=>r.Portfolios[0].ClosingCashMinorUnits=0,r=>r.Portfolios[0].DeclaredCombinedMinorUnits=0,
+    r=>r.Portfolios[1].DeclaredCombinedMinorUnits=1301,r=>r.Portfolios[1].PositionsMarkedMinorUnits=null,
+    r=>r.Portfolios[1].ClosingCashMinorUnits=Number.MAX_SAFE_INTEGER+1,r=>r.Portfolios[1].ExpectedAccounts=2,
+    r=>r.Portfolios[0].CashReconciledAccounts=2,r=>r.Portfolios.pop(),r=>r.PositionReview.Portfolios.pop(),r=>r.Complete=true,
+    r=>r.Portfolios[1].PortfolioVersion=2,r=>delete r.Portfolios[0].ClosingCashMinorUnits,r=>r.Portfolios[1].PortfolioName=' B '];
+  for(const change of mutations){const x=fixture();change(x.Report);assert.throws(()=>parse(x));}
+});
+test('local accessible page provides clear control, related navigation and no upload or persistence',()=>{
+  const h=read('src/RAC.Web/wwwroot/portfolio-combined-review.html');
+  assert.match(h,/<label for="snapshot">/);assert.match(h,/<p id="status" role="status"/);
+  assert.match(h,/<tbody id="portfolioRows"/);assert.match(h,/<tbody id="accountRows"/);
+  assert.match(read('src/RAC.Web/wwwroot/portfolio-cash-review.html'),/href="\/portfolio-combined-review.html"/);
+  assert.doesNotMatch(read('src/RAC.Web/wwwroot/portfolio-combined-review.js'),/\bfetch\s*\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage/);
+});
+test('DOM shows values as text, clears on invalid input or explicit clear and ignores delayed previous file',async()=>{
+  const nodes=new Map(),el=tag=>({tag,textContent:'',hidden:false,value:'',children:[],addEventListener(t,h){this[t]=h;},replaceChildren(){this.children=[];},appendChild(c){this.children.push(c);}});
+  const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,el(id));return nodes.get(id);},createElement:el};
+  ui().mount(doc);
+  const load=text=>nodes.get('snapshot').change({target:{files:[{size:1000,text}]}});
+  await load(async()=>JSON.stringify(fixture()));
+  assert.equal(nodes.get('results').hidden,false);assert.equal(nodes.get('portfolioRows').children.length,2);
+  assert.deepEqual(nodes.get('portfolioRows').children[0].children.slice(-3).map(c=>c.textContent),['Indisponivel','0','Indisponivel']);
+  assert.deepEqual(nodes.get('portfolioRows').children[1].children.slice(-3).map(c=>c.textContent),['1300','0','1300']);
+  let resolve;const old=load(()=>new Promise(r=>resolve=r));await load(async()=>'{');resolve(JSON.stringify(fixture()));await old;
+  assert.equal(nodes.get('results').hidden,true);assert.equal(nodes.get('portfolioRows').children.length,0);
+  await load(async()=>JSON.stringify(fixture()));nodes.get('clear').click();assert.equal(nodes.get('results').hidden,true);assert.equal(nodes.get('accountRows').children.length,0);
+});
+
+
+test('reads versioned exact restored export: missing cash, known zero, and missing positions remain distinct',()=>{
+  const model=ui().parseSnapshot(read('docs/fixtures/portfolio-combined-review-v1.json'));
+  assert.equal(model.complete,false);
+  assert.equal(model.accounts.length,4);
+  assert.deepEqual(model.portfolios.map(p=>[p.currency,p.closing,p.marked,p.combined]),[['BRL',null,0,null],['USD',1300,250,1550],['EUR',1300,null,null]]);
+  assert.equal(model.accounts.find(a=>a.account==='SYNTH_ACCOUNT2').cashStatus,'MISSING');
+  assert.equal(model.accounts.find(a=>a.account==='SYNTH_ACCOUNT4').positionStatus,'STATEMENT_MISSING');
+});
+
+
+test('rejects portfolio identity outside registry syntax and control characters even in matching nested names',()=>{
+  const x=fixture();for(const a of [...x.Report.Accounts,...x.Report.PositionReview.Accounts])if(a.Scope.PortfolioId==='SYNTH_A')a.Scope.PortfolioId='SYNTH_A_' ;
+  for(const p of [...x.Report.Portfolios,...x.Report.PositionReview.Portfolios])if(p.PortfolioId==='SYNTH_A')p.PortfolioId='SYNTH_A_';
+  assert.throws(()=>parse(x));
+  const y=fixture();y.Report.Portfolios[0].PortfolioName=y.Report.PositionReview.Portfolios[0].PortfolioName='A\u0007B';
+  assert.throws(()=>parse(y));
+});
+test('rejects account status inconsistent with detailed position declarations',()=>{
+  const x=fixture(),pos={AssetId:'SYNTH_ETF',AssetClass:'ETF',Quantity:1,CostBasisMinorUnits:1,MarkedMinorUnits:2};
+  x.Report.PositionReview.Accounts[0].Positions=[{AssetId:pos.AssetId,Expected:pos,Observed:null,Status:'POSITION_MISSING'}];
+  assert.throws(()=>parse(x));
+  const y=fixture();y.Report.PositionReview.Accounts[0].Positions=[{AssetId:pos.AssetId,Expected:pos,Observed:{...pos,MarkedMinorUnits:3},Status:'RECONCILED'}];
+  assert.throws(()=>parse(y));
+});
+test('rejects portfolio marked total inconsistent with asset subtotals and known asset values in incomplete group',()=>{
+  const x=fixture();x.Report.PositionReview.Portfolios[1].Assets=[{AssetId:'SYNTH_ETF',AssetClass:'ETF',Quantity:1,CostBasisMinorUnits:1,MarkedMinorUnits:2,UnrealizedMinorUnits:1}];
+  assert.throws(()=>parse(x));
+  const y=fixture(),r=y.Report,p=r.PositionReview;
+  r.Accounts[0].PositionStatus=p.Accounts[0].Status='RECONCILIATION_REQUIRED';p.Complete=false;
+  p.Accounts[0].Positions=[{AssetId:'SYNTH_ETF',Expected:{AssetId:'SYNTH_ETF',AssetClass:'ETF',Quantity:1,CostBasisMinorUnits:1,MarkedMinorUnits:2},Observed:null,Status:'POSITION_MISSING'}];
+  p.Portfolios[0].ReconciledAccounts=r.Portfolios[0].PositionReconciledAccounts=1;
+  p.Portfolios[0].MarkedMinorUnits=r.Portfolios[0].PositionsMarkedMinorUnits=null;
+  p.Portfolios[0].Assets=[{AssetId:'SYNTH_ETF',AssetClass:'ETF',Quantity:null,CostBasisMinorUnits:null,MarkedMinorUnits:2,UnrealizedMinorUnits:null}];
+  assert.throws(()=>parse(y));
+});
