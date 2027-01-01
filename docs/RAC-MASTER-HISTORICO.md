@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 697; registros extraidos: 5743.
+Documentos: 699; registros extraidos: 5750.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -207,6 +207,19 @@ Documentos: 697; registros extraidos: 5743.
 - L22: - foundation-simulator.trx: 15 aprovados, zero falhas; SHA256 3D9071AC4A5E84FD2EEAEF3E5E1D600C6D1685CA1433414BABFA07725542C2B7
 - L23: - Frontend: 33 testes, 31 aprovados, 2 ignorados, zero falhas; exit 0.
 - L25: - Checklist tecnico de revisao concluido (14/14). Escopo historico original numerado nao recuperado; aceite independente, testes ignorados e homologacao integral permanecem abertos. Sem operacoes reais.
+
+## [docs/ETAPA-02-17-21-26-34-05-39-05-EQUIPE-TECNICA-LOTE03-20270101.md](../docs/ETAPA-02-17-21-26-34-05-39-05-EQUIPE-TECNICA-LOTE03-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 03
+- L5: - 21.26/22.28: proxy Web preserva nomes fixos dos dois downloads ZIP ficticios, sem ampliar rotas. RED 894f48e5: HTTP 200 application/zip, Content-Disposition ausente. GREEN dbf3eb98: Web real em processo descartavel com unica URL loopback e ambiente reduzido, API minima LocalDB descartavel com sessao sintetica; teste 1/1 confirmou bytes, nomes, ausencia de disposition na previa/422 e remocao do DB. O juiz exigiu isolamento antes de autorizar teste; corrigido.
+- L6: - 39.03/39.05: filtro local literal por identidade na comparacao documental, independente dos grupos e resumo. 9/9 Node; Chromium real confirma teclado, tres viewports, ausencia e limpeza. Sem alterar rotina concorrente de fechamento do navegador.
+- L7: - 34.05: consumidor offline da fixture real de 6330 bytes e SHA-256 3D6A85D45AB3321370F664B3A27F8846612C2C9C017FAC05BFD623EC50D1AAFE. Compara versoes, cinco metricas, antes/depois, quatro estados e proveniencia declarada; zero distinto de desconhecido, 8 MiB/100 linhas por pagina. Juiz devolveu inconsistencias derivaveis do produtor e isolamento/cleanup Chromium; corrigidos e reavaliados. Nenhuma autentificacao de fonte nem inferencia causal.
+- L8: - 02.17: manifesto e validador declarativo de candidata ficticia, identidade de API/Web, fontes, imagens/binarios, plataforma e inventario schema 63; ausencia e referencias externas nao verificadas permanecem distintas. Seis testes; sete flags de aceite/execucao falsas. Nao inspeciona imagens reais nem substitui recibos.
+- L9: - Validacao conjunta 9f132b4b: 92/92 .NET direcionados (sem rebuild apos mudancas apenas JS/docs). 816b73da: 153 frontend aprovados / 14 ignorados no fluxo sem browser, 10/10 CLI e manifesto, 17/17 Chromium explicitos sem falha/skip; git diff --check aprovado.
+
+## [docs/ETAPA-02-17-CANDIDATE-RELEASE-DECLARATION.md](../docs/ETAPA-02-17-CANDIDATE-RELEASE-DECLARATION.md)
+
+- L1: # Declaracao ficticia de identidade da release candidata (02.17 / 34.04)
 
 ## [docs/ETAPA-02-17-CUTOVER-OPERACIONAL-62-EVIDENCIAS.md](../docs/ETAPA-02-17-CUTOVER-OPERACIONAL-62-EVIDENCIAS.md)
 
