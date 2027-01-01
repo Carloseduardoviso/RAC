@@ -57,6 +57,22 @@ internal sealed class RacSyntheticDocumentArchiveSqlStore(Func<SqlConnection> co
     public async Task<RacSyntheticDocumentArchiveQuery.Difference> CompareAsync(string priorIdentity,string candidateIdentity,CancellationToken ct)=>
         RacSyntheticDocumentArchiveQuery.Compare(await LoadAsync(priorIdentity,ct),await LoadAsync(candidateIdentity,ct));
 
+    /// <summary>Exports two explicit immutable fictional snapshots through the existing comparison renderer.</summary>
+    public async Task ExportComparisonJsonAsync(string priorIdentity,string candidateIdentity,Stream destination,CancellationToken ct)
+    {
+        ValidateIdentity(priorIdentity);
+        ValidateIdentity(candidateIdentity);
+        ArgumentNullException.ThrowIfNull(destination);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Position!=0||destination.Length!=0)
+            throw new ArgumentException("Use a new empty seekable fictional comparison destination.",nameof(destination));
+        ct.ThrowIfCancellationRequested();
+        var prior=await LoadAsync(priorIdentity,ct);
+        ct.ThrowIfCancellationRequested();
+        var candidate=await LoadAsync(candidateIdentity,ct);
+        ct.ThrowIfCancellationRequested();
+        RacSyntheticDocumentArchiveQuery.ExportComparisonJson(destination,prior,candidate);
+    }
+
     /// <summary>Projects a selected immutable fictional snapshot using the existing consultive Brain graph.</summary>
     public async Task<RacSyntheticArchiveBrainProjection.Report> ProjectBrainAsync(string identity,
         RacSyntheticDocumentArchiveQuery.Filter filter,DateTimeOffset observedUtc,
