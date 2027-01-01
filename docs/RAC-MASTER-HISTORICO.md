@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 695; registros extraidos: 5730.
+Documentos: 695; registros extraidos: 5731.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -4529,6 +4529,7 @@ Documentos: 695; registros extraidos: 5730.
 ## [docs/ETAPA-21-26-27-22-28-39-01-05-CONFERENCIA-PACOTE-20261230.md](../docs/ETAPA-21-26-27-22-28-39-01-05-CONFERENCIA-PACOTE-20261230.md)
 
 - L1: # Conferencia local do pacote de relatorios ficticios
+- L11: ## Regressao automatizada em Chromium - 01/01/2027
 
 ## [docs/ETAPA-21-26-27-22-28-39-01-05-PREVIA-INDICADORES-20261230.md](../docs/ETAPA-21-26-27-22-28-39-01-05-PREVIA-INDICADORES-20261230.md)
 
