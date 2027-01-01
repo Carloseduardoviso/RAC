@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 695; registros extraidos: 5728.
+Documentos: 695; registros extraidos: 5730.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -550,6 +550,8 @@ Documentos: 695; registros extraidos: 5728.
 - L33: 3. Confirmar schema 63 em alvo ficticio, integridade e principio do menor privilegio, sem alteracao dos artefatos historicos. Qualquer divergencia interrompe o ensaio.
 - L34: 4. Somente verificacoes passivas de integracao e saudabilidade, usando dados ficticios e contexto de teste. Nao ativar agentes, negociar ou conceder autoridade financeira.
 - L35: 5. Registrar resultados efetivamente observados, ausencia de residuos e preservacao dos servicos originais. Submeter a revisao humana e distinguir aceite local de homologacao operacional.
+- L39: ## Verificacao automatizada
+- L41: - Verificacao automatizada adicionada: RacCandidateSchemaInventoryTests confere os metadados do assembly EF, 63 IDs unicos e ordenados, ultimo ID e os digests 62/63, com conexao fechada antes e depois. Release: 3/3 testes direcionados aprovados (1 novo, roundtrip 63 e perfil SQL), zero residuos. Nenhuma alteracao no runtime ou no bootstrap historico.
 
 ## [docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md](../docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md)
 

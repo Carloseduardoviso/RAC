@@ -35,3 +35,7 @@ Referencia historica: [ensaio 62](ETAPA-02-17-STARTUP-CANDIDATO-62-EVIDENCIAS.md
 5. Registrar resultados efetivamente observados, ausencia de residuos e preservacao dos servicos originais. Submeter a revisao humana e distinguir aceite local de homologacao operacional.
 
 Este documento nao e um script de execucao, nao permite deployment nem migration operacional. O roteiro antigo permanece inerte. A versao instalada 9792436 continua distinta da candidata e os 534 itens do inventario permanecem sem nova homologacao.
+
+## Verificacao automatizada
+
+- Verificacao automatizada adicionada: RacCandidateSchemaInventoryTests confere os metadados do assembly EF, 63 IDs unicos e ordenados, ultimo ID e os digests 62/63, com conexao fechada antes e depois. Release: 3/3 testes direcionados aprovados (1 novo, roundtrip 63 e perfil SQL), zero residuos. Nenhuma alteracao no runtime ou no bootstrap historico.
