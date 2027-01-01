@@ -8,6 +8,7 @@ const os = require('node:os');
 const {createHash} = require('node:crypto');
 const {spawn} = require('node:child_process');
 const {once} = require('node:events');
+const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutdown');
 
 const edge = process.env.RAC_TEST_BROWSER;
 const root = path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
@@ -27,8 +28,6 @@ test('executive report renders fictional preview, compares local ZIP and clears 
     const zip = Buffer.concat([Buffer.from([0x50,0x4b,0x05,0x06]),Buffer.alloc(18)]);
     const digest = createHash('sha256').update(zip).digest('hex').toUpperCase();
     const good = path.join(profile,'fictional.zip'), different = path.join(profile,'different.zip');
-    fs.writeFileSync(good,zip);
-    fs.writeFileSync(different,Buffer.concat([zip,Buffer.from([1])]));
     const feb = {startInclusive:'2028-02-01',endExclusive:'2028-03-01'};
     const jan = {startInclusive:'2028-01-01',endExclusive:'2028-02-01'};
     const dec = {startInclusive:'2027-12-01',endExclusive:'2028-01-01'};
@@ -57,23 +56,36 @@ test('executive report renders fictional preview, compares local ZIP and clears 
         }
         res.statusCode=404;res.end();
     });
-    let browser,ws;
-    try {
+    let browser,ws,startupError;
+    const pending=new Map();
+    await runWithCleanup(async()=>{
+        fs.writeFileSync(good,zip,{flag:'wx'});
+        fs.writeFileSync(different,Buffer.concat([zip,Buffer.from([1])]),{flag:'wx'});
         server.listen(0,'127.0.0.1');
         await once(server,'listening');
         const url='http://127.0.0.1:'+server.address().port+pagePath;
         browser=spawn(edge,['--headless=new','--disable-gpu','--disable-background-networking',
             '--disable-sync','--disable-component-update','--no-first-run','--no-default-browser-check',
-            '--user-data-dir='+profile,'--remote-debugging-port=0','about:blank'],{stdio:'ignore'});
+            '--disable-extensions','--disable-quic','--no-proxy-server',
+            '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+            '--user-data-dir='+profile,'--remote-debugging-address=127.0.0.1',
+            '--remote-debugging-port=0','about:blank'],{stdio:'ignore',windowsHide:true});
+        browser.once('error',error=>{startupError=error;});
         const portFile=path.join(profile,'DevToolsActivePort');
-        for(let i=0;i<100&&!fs.existsSync(portFile);i++)await delay(100);
-        assert.ok(fs.existsSync(portFile),'Isolated browser did not start');
+        for(let i=0;i<100&&!fs.existsSync(portFile)&&!startupError&&browser.exitCode===null&&browser.signalCode===null;i++)await delay(100);
+        assert.ifError(startupError);assert.ok(fs.existsSync(portFile),'Isolated browser did not start');
         const port=fs.readFileSync(portFile,'utf8').split(/\r?\n/)[0];
+        assert.ok(/^[1-9]\d{0,4}$/.test(port)&&Number(port)<=65535,'Invalid DevTools port');
         const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
         const page=targets.find(target=>target.type==='page');assert.ok(page);
-        ws=new WebSocket(page.webSocketDebuggerUrl);
+        const socketUrl=new URL(page.webSocketDebuggerUrl);
+        assert.equal(socketUrl.protocol,'ws:','Unexpected DevTools protocol');
+        assert.equal(socketUrl.hostname,'127.0.0.1','DevTools must remain loopback');
+        assert.equal(Number(socketUrl.port||'80'),Number(port),'Unexpected DevTools port');
+        assert.ok(!socketUrl.username&&!socketUrl.password,'Unexpected DevTools credentials');
+        ws=new WebSocket(socketUrl);
         await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
-        let id=0;const pending=new Map();
+        let id=0;
         ws.addEventListener('message',event=>{
             const msg=JSON.parse(event.data),item=pending.get(msg.id);
             if(!item)return;pending.delete(msg.id);clearTimeout(item.timer);
@@ -116,11 +128,14 @@ test('executive report renders fictional preview, compares local ZIP and clears 
         assert.ok(await evaluate("document.querySelector('#windows').children.length===0 && document.querySelector('#metric-results').hidden && document.querySelector('#download').hidden && !document.querySelector('#download').hasAttribute('href') && document.querySelector('#package-verification').hidden"));
         assert.deepEqual(calls.filter(([,u])=>u.startsWith(endpoint)),[['GET',endpoint+query],['GET',endpoint+unavailableQuery],['GET',endpoint+mismatchQuery]]);
         assert.ok(calls.every(([method,u])=>method==='GET'&&[pagePath,scriptPath,'/favicon.ico',endpoint+query,endpoint+unavailableQuery,endpoint+mismatchQuery].includes(u)));
-    } finally {
-        if(ws)ws.close();
-        if(browser)browser.kill();
-        server.closeAllConnections();
-        await new Promise(resolve=>server.close(resolve));
-        fs.rmSync(profile,{recursive:true,force:true,maxRetries:8,retryDelay:250});
-    }
+    },async()=>{
+        for(const request of pending.values())clearTimeout(request.timer);
+        pending.clear();
+        await runWithCleanup(()=>shutdownIsolatedBrowser(browser?.pid?browser:null,ws),async()=>{
+            server.closeAllConnections();
+            if(server.listening)await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+        });
+        assert.ok(!browser?.pid||browser.exitCode!==null||browser.signalCode!==null,'Owned browser exit unconfirmed; profile retained');
+        await fs.promises.rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:250});
+    });
 });
