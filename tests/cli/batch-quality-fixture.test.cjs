@@ -2,7 +2,7 @@
 
 // Explicit process-level check: use a prebuilt local RAC.UniversityCohortDemo DLL.
 // RAC_TEST_BATCH_CLI_DLL=<absolute DLL path> node --test tests/cli/batch-quality-fixture.test.cjs
-// No restore, compilation, network access, service startup or automatic CI invocation.
+// No restore, compilation, network access or service startup; CI supplies the prebuilt Release DLL explicitly.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

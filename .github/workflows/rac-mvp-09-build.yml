@@ -45,6 +45,14 @@ jobs:
         run: dotnet restore RAC.slnx
       - name: Build
         run: dotnet build RAC.slnx -c Release --no-restore --nologo
+      - name: Validate passive CLI fixtures
+        shell: powershell
+        run: |
+          $demo = Join-Path (Get-Location).Path "tools\RAC.UniversityCohortDemo\bin\Release\net10.0\RAC.UniversityCohortDemo.dll"
+          if (!(Test-Path -LiteralPath $demo -PathType Leaf)) { throw "Missing Release demo DLL from solution build." }
+          $env:RAC_TEST_BATCH_CLI_DLL = (Resolve-Path -LiteralPath $demo).Path
+          node --test --test-concurrency=1 tests/cli/batch-quality-fixture.test.cjs tests/cli/candidate-release-manifest.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Validate C# master generator parity with PowerShell
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- gerar-master --check
       - name: Validate master evidence with C#
