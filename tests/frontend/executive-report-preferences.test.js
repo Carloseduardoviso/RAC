@@ -110,6 +110,19 @@ test('preview preserves canonical ordering for distinct selected categories and 
  assert.throws(()=>ui.previewModel({...data,categories:['Operations','Costs']},['Operations','Costs'],'Monthly','2'));
  assert.throws(()=>ui.previewModel({...data,windows:[reportWindow,prior]},['Operations','Costs'],'Monthly','2'));
 });
+test('preview window boundaries must match the selected closed calendar cadence',()=>{
+ const input=wireReady();
+ for(const window of [
+  {startInclusive:'2028-02-02',endExclusive:'2028-03-02'},
+  {startInclusive:'2028-02-01',endExclusive:'2028-02-08'},
+  {startInclusive:'2028-02-30',endExclusive:'2028-03-01'},
+  {startInclusive:'0000-02-01',endExclusive:'0000-03-01'}])
+  assert.throws(()=>ui.previewModel({...input,windows:[window],metrics:[{...reportMetric,period:window}]},['Costs'],'Monthly','1'));
+ const weekly={startInclusive:'2028-02-07',endExclusive:'2028-02-14'};
+ const missing={...input,frequency:'Weekly',windows:[weekly],missingPeriods:[weekly],metrics:[],
+  packageAvailable:false,packageSha256:null,packageVerifiedAtBuild:false,status:'EVIDENCE_INCOMPLETE'};
+ assert.equal(ui.previewModel(missing,['Costs'],'Weekly','1').available,false);
+});
 test('complete preview exposes exact selected metric with evidence',()=>{
  assert.deepEqual(ui.previewModel(readyModel(),['Costs']).metrics,[reportMetric]);
 });
