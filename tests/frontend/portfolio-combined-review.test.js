@@ -151,6 +151,11 @@ test('combines repeat assets per currency group with distinct class counts and f
   q.Classes=[{AssetClass:'ETF',AssetCount:2,CostBasisMinorUnits:400,MarkedMinorUnits:350,UnrealizedMinorUnits:-50}];
   q.CostBasisMinorUnits=400;q.MarkedMinorUnits=350;q.UnrealizedMinorUnits=-50;a.PositionsMarkedMinorUnits=350;
   assert.deepEqual(parse(x).portfolios.map(p=>[p.currency,p.marked,p.combined]),[['BRL',350,null],['USD',0,1300]]);
+  const range=structuredClone(x),positions=range.Report.PositionReview,aggregate=positions.Portfolios[0].Assets[0];
+  for(const account of positions.Accounts.slice(0,2)){const row=account.Positions[0];row.Expected.Quantity=row.Observed.Quantity=5000000;}
+  aggregate.Quantity=10000000;assert.equal(parse(range).portfolios[0].marked,350);
+  positions.Accounts[0].Positions[0].Expected.Quantity=positions.Accounts[0].Positions[0].Observed.Quantity=5000000.00000001;
+  aggregate.Quantity=10000000.00000001;assert.throws(()=>parse(range));
   q.Classes[0].AssetCount=3;assert.throws(()=>parse(x));
 });
 test('rejects conflicting declared classifications of a repeated asset across currency scopes',()=>{

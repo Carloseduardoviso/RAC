@@ -31,6 +31,18 @@
     }
     return a.Status==='STATEMENT_MISSING'?'STATEMENT_MISSING':a.Positions.every(row=>row.Status==='RECONCILED')?'RECONCILED':'RECONCILIATION_REQUIRED';
   }
+  const quantityScale=100000000, maxQuantityUnits=10000000*quantityScale;
+  // Constrain the Number range so all adjacent 8-decimal producer units remain
+  // distinguishable and scaled integers remain safe. This validates parsed
+  // values only: it cannot authenticate the JSON or its original decimal token.
+  function quantityUnits(value){
+    if(typeof value!=='number'||!Number.isFinite(value)||value<=0||value>maxQuantityUnits/quantityScale)
+      throw Error('Unsupported quantity range');
+    const units=Math.round(value*quantityScale);
+    if(!Number.isSafeInteger(units)||units<=0||units>maxQuantityUnits||units/quantityScale!==value)
+      throw Error('Unsupported quantity precision');
+    return units;
+  }
   function collectPositionGroups(accounts){
     const groups=new Map(),classifications=new Map();
     for(const account of accounts){
@@ -39,17 +51,15 @@
       for(const row of account.Positions){
         for(const value of [row.Expected,row.Observed]){
           if(!value)continue;
+          quantityUnits(value.Quantity);
           if(classifications.has(row.AssetId)&&classifications.get(row.AssetId)!==value.AssetClass)throw Error('Inconsistent asset classification');
           classifications.set(row.AssetId,value.AssetClass);
         }
         const value=row.Expected??row.Observed;
-        const sum=assets.get(row.AssetId)||{assetClass:value.AssetClass,quantity:0,correction:0,cost:0,marked:0};
-        // Decimal quantities in the producer are JSON numbers here; compensated summation
-        // bounds binary rounding drift, not evidence of exact decimal precision.
-        const delta=value.Quantity-sum.correction,next=sum.quantity+delta;
-        sum.correction=(next-sum.quantity)-delta;sum.quantity=next;
+        const sum=assets.get(row.AssetId)||{assetClass:value.AssetClass,units:0,cost:0,marked:0};
+        sum.units+=quantityUnits(value.Quantity);
         sum.cost+=value.CostBasisMinorUnits;sum.marked+=value.MarkedMinorUnits;
-        if(!count(sum.cost)||!count(sum.marked)||!Number.isFinite(sum.quantity))throw Error('Unsafe position subtotal');
+        if(!count(sum.cost)||!count(sum.marked)||!Number.isSafeInteger(sum.units)||sum.units>maxQuantityUnits)throw Error('Unsafe position subtotal');
         assets.set(row.AssetId,sum);
       }
     }
@@ -58,10 +68,6 @@
   const amountsAgree=(row,cost,marked,complete)=>complete?
     count(cost)&&count(marked)&&row.CostBasisMinorUnits===cost&&row.MarkedMinorUnits===marked&&row.UnrealizedMinorUnits===marked-cost:
     row.CostBasisMinorUnits===null&&row.MarkedMinorUnits===null&&row.UnrealizedMinorUnits===null;
-  function quantitiesAgree(actual,expected){
-    return typeof actual==='number'&&Number.isFinite(actual)&&actual>0&&
-      Math.abs(actual-expected)<=4*Number.EPSILON*Math.max(actual,expected);
-  }
   function verifyPositionTotals(q,complete,assets){
     if(!assets||q.Assets.length!==assets.size||q.Assets.length>2000)throw Error('Inconsistent asset coverage');
     const seen=new Set(),classes=new Map();let cost=0,marked=0;
@@ -69,7 +75,7 @@
       const sum=row&&assets.get(row.AssetId);
       if(!sum||seen.has(row.AssetId)||row.AssetClass!==sum.assetClass||
         !amountsAgree(row,sum.cost,sum.marked,complete)||
-        (complete?!quantitiesAgree(row.Quantity,sum.quantity):row.Quantity!==null))throw Error('Inconsistent asset subtotal');
+        (complete?quantityUnits(row.Quantity)!==sum.units:row.Quantity!==null))throw Error('Inconsistent asset subtotal');
       seen.add(row.AssetId);
       const group=classes.get(sum.assetClass)||{count:0,cost:0,marked:0};
       group.count++;group.cost+=sum.cost;group.marked+=sum.marked;classes.set(sum.assetClass,group);
