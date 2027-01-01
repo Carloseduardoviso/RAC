@@ -69,6 +69,17 @@ public sealed class RacSyntheticIncidentLearningReportArchiveStore
         string candidateIdentity,Window candidatePeriod,DateTimeOffset candidateCutoff)
         =>Archive.Compare(Query(priorIdentity,priorPeriod,priorCutoff),Query(candidateIdentity,candidatePeriod,candidateCutoff));
 
+    /// <summary>Reopens the two explicitly selected archives for a read-only fictional export.</summary>
+    public void ExportComparisonJson(Stream destination,string priorIdentity,Window priorPeriod,DateTimeOffset priorCutoff,
+        string candidateIdentity,Window candidatePeriod,DateTimeOffset candidateCutoff)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Length!=0||destination.Position!=0)
+            throw new ArgumentException("Use an empty fictional comparison destination.",nameof(destination));
+        Archive.ExportComparisonJson(destination,Query(priorIdentity,priorPeriod,priorCutoff),
+            Query(candidateIdentity,candidatePeriod,candidateCutoff));
+    }
+
     private Archive.Snapshot Load(string identity)
     {
         using var input=new FileStream(PathFor(identity),FileMode.Open,FileAccess.Read,FileShare.Read);

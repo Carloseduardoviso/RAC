@@ -65,6 +65,40 @@ public static class RacSyntheticIncidentLearningReportArchive
         return new(prior,candidate,Array.AsReadOnly(metrics),Array.AsReadOnly(rows));
     }
 
+    /// <summary>Exports an explicit fictional before/after comparison as canonical JSON.
+    /// Includes declared metadata only; preserves the separate identities and review cutoffs.</summary>
+    public static void ExportComparisonJson(Stream destination,Snapshot prior,Snapshot candidate)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Length!=0||destination.Position!=0)
+            throw new ArgumentException("Use an empty fictional comparison destination.",nameof(destination));
+        var comparison=Compare(prior,candidate);
+        var bytes=JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            Schema="RAC_SYNTHETIC_INCIDENT_LEARNING_COMPARISON_EXPORT_V1",Scope="SYNTHETIC_ONLY",
+            Report=new
+            {
+                Prior=Header(comparison.Prior),Candidate=Header(comparison.Candidate),
+                comparison.Metrics,comparison.Rows,comparison.CauseEstablished,comparison.SelectionMade
+            }
+        });
+        if(bytes.Length>2*MaxBytes)throw new InvalidDataException("Fictional comparison exceeds export limit.");
+        destination.Write(bytes);
+
+        static object Header(Snapshot snapshot)
+        {
+            var report=snapshot.Report;
+            return new
+            {
+                snapshot.ArchiveSha256,report.EvidenceSha256,report.Period,report.ReviewAsOfUtc,
+                report.Metrics[0].Environment,report.Metrics[0].Portfolio,
+                report.KnownReviewedCount,report.KnownRejectedCount,report.UnavailableReviewCount,
+                report.ReviewedCount,report.RejectedCount,report.SourceAuthenticityVerified,
+                report.ReviewerAuthenticated,report.LessonValidated,report.DeploymentAuthorized
+            };
+        }
+    }
+
     public static Snapshot Read(Stream input,string? expectedArchiveSha256=null)
     {
         ArgumentNullException.ThrowIfNull(input);
