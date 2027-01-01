@@ -55,6 +55,8 @@ public static class RacSyntheticDocumentRevisionArchive
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(snapshot);
+        if(!output.CanWrite||!output.CanSeek||output.Position!=0||output.Length!=0)
+            throw new ArgumentException("Use a new empty seekable fictional archive destination.",nameof(output));
         var payload=Encode(snapshot);
         if(payload.Length>MaxBytes)throw new InvalidDataException("Fictional archive exceeds size limit.");
         output.Write(payload);
