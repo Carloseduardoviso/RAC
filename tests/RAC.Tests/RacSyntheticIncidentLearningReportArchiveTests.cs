@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using RAC.Application;
 using RAC.Infrastructure;
 using Receipt = RAC.Application.RacTechnicalIncidentLearning;
@@ -227,5 +228,105 @@ public sealed class RacSyntheticIncidentLearningReportArchiveTests : IDisposable
         var shorter=new Window(First,First.AddDays(1));
         var different=Other("demo-technical",shorter,[Days()[0]]);
         Assert.Throws<ArgumentException>(()=>Store().Compare(id,Period,Cutoff,different,shorter,Cutoff));
+    }
+
+    private byte[] ExportComparison(string before,DateTimeOffset beforeCutoff,string after,DateTimeOffset afterCutoff)
+    {
+        using var destination=new MemoryStream();
+        Store().ExportComparisonJson(destination,before,Period,beforeCutoff,after,Period,afterCutoff);
+        return destination.ToArray();
+    }
+
+    [Fact]
+    public void Comparison_export_keeps_explicit_versions_cutoffs_receipt_declarations_and_flags()
+    {
+        var prior=Save(Export([Link(null)]));
+        var laterCutoff=Cutoff.AddHours(2);
+        var receipt=Review(Cutoff.AddHours(1));
+        var candidate=Save(Export([Link(receipt)],laterCutoff));
+        var files=Directory.GetFiles(directory).ToDictionary(x=>x,File.ReadAllBytes);
+        var bytes=ExportComparison(prior,Cutoff,candidate,laterCutoff);
+
+        using var document=JsonDocument.Parse(bytes);
+        var root=document.RootElement;
+        Assert.Equal("RAC_SYNTHETIC_INCIDENT_LEARNING_COMPARISON_EXPORT_V1",root.GetProperty("Schema").GetString());
+        Assert.Equal("SYNTHETIC_ONLY",root.GetProperty("Scope").GetString());
+        var report=root.GetProperty("Report");
+        var before=report.GetProperty("Prior");
+        var after=report.GetProperty("Candidate");
+        Assert.Equal(prior,before.GetProperty("ArchiveSha256").GetString());
+        Assert.Equal(candidate,after.GetProperty("ArchiveSha256").GetString());
+        Assert.Equal(Store().Query(prior,Period,Cutoff).Report.EvidenceSha256,before.GetProperty("EvidenceSha256").GetString());
+        Assert.Equal(Store().Query(candidate,Period,laterCutoff).Report.EvidenceSha256,after.GetProperty("EvidenceSha256").GetString());
+        Assert.Equal(Cutoff,before.GetProperty("ReviewAsOfUtc").GetDateTimeOffset());
+        Assert.Equal(laterCutoff,after.GetProperty("ReviewAsOfUtc").GetDateTimeOffset());
+        Assert.Equal("2028-02-01",before.GetProperty("Period").GetProperty("StartInclusive").GetString());
+        Assert.Equal("2028-02-03",after.GetProperty("Period").GetProperty("EndExclusive").GetString());
+        Assert.Equal("TRAINING_DEMO",before.GetProperty("Environment").GetString());
+        Assert.Equal("demo-technical",after.GetProperty("Portfolio").GetString());
+        Assert.Equal(JsonValueKind.Null,before.GetProperty("ReviewedCount").ValueKind);
+        Assert.Equal(1,after.GetProperty("ReviewedCount").GetInt32());
+        Assert.Equal(0,after.GetProperty("RejectedCount").GetInt32());
+        Assert.Equal(1,before.GetProperty("UnavailableReviewCount").GetInt32());
+        Assert.Equal(0,after.GetProperty("UnavailableReviewCount").GetInt32());
+        var row=Assert.Single(report.GetProperty("Rows").EnumerateArray());
+        Assert.Equal("CHANGED",row.GetProperty("Status").GetString());
+        Assert.Equal(JsonValueKind.Null,row.GetProperty("Prior").GetProperty("ReceiptSha256").ValueKind);
+        Assert.Equal(receipt.ReceiptSha256,row.GetProperty("Candidate").GetProperty("ReceiptSha256").GetString());
+        Assert.All(report.GetProperty("Metrics").EnumerateArray(),metric=>Assert.Equal(0m,metric.GetProperty("Delta").GetDecimal()));
+        Assert.False(report.GetProperty("CauseEstablished").GetBoolean());
+        Assert.False(report.GetProperty("SelectionMade").GetBoolean());
+        foreach(var version in new[]{before,after})
+        foreach(var flag in new[]{"SourceAuthenticityVerified","ReviewerAuthenticated","LessonValidated","DeploymentAuthorized"})
+            Assert.False(version.GetProperty(flag).GetBoolean());
+        var json=Encoding.UTF8.GetString(bytes);
+        Assert.DoesNotContain(Recorder.ToString(),json,StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(Reviewer.ToString(),json,StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(bytes,ExportComparison(prior,Cutoff.ToOffset(TimeSpan.FromHours(-4)),candidate,laterCutoff));
+        Assert.Equal(files.Count,Directory.GetFiles(directory).Length);
+        foreach(var file in files)Assert.Equal(file.Value,File.ReadAllBytes(file.Key));
+    }
+
+    [Fact]
+    public void Comparison_export_keeps_zero_distinct_from_unknown_and_direction()
+    {
+        var zero=Save(Export([],days:[new(First,[]),new(First.AddDays(1),[])]));
+        var unknown=Save(Export([]));
+        using var forward=JsonDocument.Parse(ExportComparison(zero,Cutoff,unknown,Cutoff));
+        var first=forward.RootElement.GetProperty("Report");
+        Assert.Equal(0,first.GetProperty("Prior").GetProperty("ReviewedCount").GetInt32());
+        Assert.Equal(JsonValueKind.Null,first.GetProperty("Candidate").GetProperty("ReviewedCount").ValueKind);
+        var added=Assert.Single(first.GetProperty("Rows").EnumerateArray());
+        Assert.Equal("ADDED",added.GetProperty("Status").GetString());
+        Assert.Equal(JsonValueKind.Null,added.GetProperty("Prior").ValueKind);
+        Assert.Equal(1m,first.GetProperty("Metrics")[0].GetProperty("Delta").GetDecimal());
+
+        using var reverse=JsonDocument.Parse(ExportComparison(unknown,Cutoff,zero,Cutoff));
+        var second=reverse.RootElement.GetProperty("Report");
+        var removed=Assert.Single(second.GetProperty("Rows").EnumerateArray());
+        Assert.Equal("MISSING",removed.GetProperty("Status").GetString());
+        Assert.Equal(JsonValueKind.Null,removed.GetProperty("Candidate").ValueKind);
+        Assert.Equal(-1m,second.GetProperty("Metrics")[0].GetProperty("Delta").GetDecimal());
+    }
+
+    [Fact]
+    public void Comparison_export_rejects_wrong_selection_and_preserves_destination()
+    {
+        var identity=Save(Export([]));
+        var store=Store();
+        using var empty=new MemoryStream();
+        Assert.Throws<FileNotFoundException>(()=>store.ExportComparisonJson(empty,identity,Period,Cutoff,Hash('F'),Period,Cutoff));
+        Assert.Throws<ArgumentException>(()=>store.ExportComparisonJson(empty,identity,Period,Cutoff,identity,Period,Cutoff.AddMinutes(1)));
+        Assert.Throws<ArgumentException>(()=>store.ExportComparisonJson(empty,identity,new(First,First.AddDays(1)),Cutoff,identity,Period,Cutoff));
+        Assert.Equal(0L,empty.Length);
+        empty.Position=1;
+        Assert.Throws<ArgumentException>(()=>store.ExportComparisonJson(empty,identity,Period,Cutoff,identity,Period,Cutoff));
+        Assert.Equal(0L,empty.Length);
+        using var existing=new MemoryStream();
+        existing.WriteByte(42);
+        existing.Position=0;
+        Assert.Throws<ArgumentException>(()=>store.ExportComparisonJson(existing,identity,Period,Cutoff,identity,Period,Cutoff));
+        Assert.Equal(new byte[]{42},existing.ToArray());
+        Assert.Single(Directory.GetFiles(directory));
     }
 }
