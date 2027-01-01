@@ -81,9 +81,11 @@ public static class RacSyntheticPortfolioBalanceReconciliation
                 throw new ArgumentException("Mapping requires an exact single-account fictional BRL group.");
 
             long? cash = account.CashStatus == "RECONCILED" ? group.ClosingCashMinorUnits : null;
-            // Only a complete reconciled position statement establishes absence as zero.
+            // A complete, reconciled and explicitly empty position statement establishes zero.
+            // A nonempty statement for another asset says nothing about the mapped asset.
             decimal? quantity = positions.Status == "RECONCILED"
-                ? positions.Positions.SingleOrDefault(p => p.AssetId == map.AssetId)?.Observed?.Quantity ?? 0m
+                ? positions.Positions.Count == 0 ? 0m :
+                    positions.Positions.SingleOrDefault(p => p.AssetId == map.AssetId)?.Observed?.Quantity
                 : null;
             known.TryGetValue(map.Source, out var observation);
             long? balanceCash = observation?.Balance.AvailableCashCents;
