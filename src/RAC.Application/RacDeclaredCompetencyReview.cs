@@ -7,6 +7,60 @@ namespace RAC.Application;
 /// </summary>
 public static class RacDeclaredCompetencyReview
 {
+    // The current declaration and supplied historical diagnostic are distinct.
+    // Neither matching the latest rows nor reviewing them verifies their origin.
+    public sealed record HistoryReport(string Status,string CurrentReviewStatus,
+        IReadOnlyList<RacCompetencyTrainingReview.ModuleGap> CurrentModules,
+        RacUniversityRetrainingReview.Report HistoricalReview)
+    {
+        public bool HistoryVerified=>false;
+        public bool PracticeVerified=>false;
+        public bool IndependentReviewVerified=>false;
+        public bool CertificationAuthorized=>false;
+        public bool CareerAuthorized=>false;
+        public bool ActivationAuthorized=>false;
+        public bool TradingAuthorized=>false;
+    }
+
+    public static HistoryReport EvaluateWithHistory(
+        RacOrganizationTrainingPolicy.Plan plan,string currentPolicySha256,
+        IReadOnlyList<RacCompetencyTrainingReview.RegistryMember> roster,
+        IReadOnlyList<RacOrganizationTrainingPolicy.Observation> declarations,
+        IReadOnlyList<RacOrganizationTrainingPolicy.Observation> history,
+        IReadOnlyList<RacCompetencyCertification.Criterion> criteria,
+        IReadOnlyList<RacCompetencyCertification.PracticalEvidence> details,
+        IReadOnlyList<RacCompetencyCertification.Review> reviews,
+        IReadOnlyList<RacCompetencyTrainingReview.Nomination> nominations,
+        TimeSpan validFor,DateTimeOffset now,bool revoked=false)
+    {
+        var current=Evaluate(plan,currentPolicySha256,roster,declarations,criteria,
+            details,reviews,nominations,validFor,now,revoked);
+        var historical=RacUniversityRetrainingReview.Evaluate(plan,history,now);
+
+        // The current snapshot cannot omit a module present in the supplied
+        // history, silently select an older row, or choose between equal times.
+        var selected=declarations.ToDictionary(x=>x.ModuleId,StringComparer.Ordinal);
+        var groups=history.GroupBy(x=>x.ModuleId,StringComparer.Ordinal).ToArray();
+        if(groups.Length!=selected.Count)
+            throw new ArgumentException("Current declaration history scope differs.");
+        foreach(var group in groups)
+        {
+            var latestTime=group.Max(x=>x.ObservedUtc);
+            var latestRows=group.Where(x=>x.ObservedUtc==latestTime).ToArray();
+            if(latestRows.Length!=1||!selected.TryGetValue(group.Key,out var declared)||
+                declared.ObservedUtc!=latestRows[0].ObservedUtc||declared.PlanId!=latestRows[0].PlanId||
+                declared.Passed!=latestRows[0].Passed||
+                !string.Equals(declared.EvidenceSha256,latestRows[0].EvidenceSha256,StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Current declaration is not the unique latest historical row.");
+        }
+
+        var status=current.Status=="DECLARED_COMPETENCY_REVIEW_READY"&&
+            historical.Status=="RECENT_DECLARATIONS_UNVERIFIED"?"DECLARED_HISTORY_COMPETENCY_REVIEW_READY":
+            current.Status=="RETRAINING_REQUIRED"||historical.Status=="REVIEW_AND_RETRAINING_RECOMMENDED"?
+                "REVIEW_AND_RETRAINING_RECOMMENDED":"DECLARED_HISTORY_COMPETENCY_REVIEW_INCOMPLETE";
+        return new(status,current.Status,current.Modules,historical);
+    }
+
     public static RacCompetencyTrainingReview.Report Evaluate(
         RacOrganizationTrainingPolicy.Plan plan,string currentPolicySha256,
         IReadOnlyList<RacCompetencyTrainingReview.RegistryMember> roster,
