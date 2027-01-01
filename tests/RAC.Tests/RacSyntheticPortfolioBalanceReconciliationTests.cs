@@ -19,7 +19,7 @@ public sealed class RacSyntheticPortfolioBalanceReconciliationTests
         $"source,account,currency,start,end,opening,closing,count\n{a.InstitutionId},{a.AccountId},{a.Currency},2026-01-01,2026-02-01,{cash},{cash},0\nline,booked,kind,amount";
 
     private static Snapshot Fixture(int? cash, bool positionStatement = true, bool emptyPositions = false,
-        bool extraAccount = false)
+        bool extraAccount = false, bool otherAsset = false)
     {
         var registry = new RacSyntheticPortfolioRegistry();
         registry.Create("SYNTH_A", "Fictional portfolio", At);
@@ -27,7 +27,7 @@ public sealed class RacSyntheticPortfolioBalanceReconciliationTests
         var cashSnapshot = RacSyntheticPortfolioCashSnapshot.Create(registry, Start, End, accounts,
             cash.HasValue ? accounts.Select(a => Statement(a, cash.Value)).ToArray() : []);
         var declarations = accounts.Select(a => new Positions.Declaration(a,
-            emptyPositions ? [] : [Asset])).ToArray();
+            emptyPositions ? [] : otherAsset ? [Asset with { AssetId = "SYNTH_OTHER" }] : [Asset])).ToArray();
         return Snapshot.Create(cashSnapshot, declarations,
             positionStatement ? declarations.Select(d => new Positions.Statement(d.Scope, End, d.Positions)).ToArray() : []);
     }
@@ -96,6 +96,19 @@ public sealed class RacSyntheticPortfolioBalanceReconciliationTests
         var empty = Review.Compare(Fixture(0, emptyPositions: true), [Mapping], [Initial(0, 0)]);
         Assert.True(empty.DeclaredMatchComplete);
         Assert.Equal(0m, Assert.Single(empty.Rows).DeclaredQuantity);
+    }
+
+    [Fact]
+    public void A_reconciled_nonempty_statement_for_another_asset_does_not_establish_zero_for_the_mapped_asset()
+    {
+        var report = Review.Compare(Fixture(0, otherAsset: true), [Mapping], [Initial(0, 0)]);
+        var row = Assert.Single(report.Rows);
+        Assert.Equal("MATCH", row.CashStatus);
+        Assert.Equal("NOT_OBSERVED", row.QuantityStatus);
+        Assert.Null(row.DeclaredQuantity);
+        Assert.False(report.DeclaredMatchComplete);
+        Assert.False(report.ObservationAssetVerified);
+        Assert.False(report.TradingAuthorized);
     }
 
     [Fact]
