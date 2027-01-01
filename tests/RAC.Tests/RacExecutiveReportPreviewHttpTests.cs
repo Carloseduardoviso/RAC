@@ -33,15 +33,21 @@ public sealed class RacExecutiveReportPreviewHttpTests
     {
         if(!OperatingSystem.IsWindows())return;
         // A uniquely named disposable database and ephemeral data-protection keys: no operational host/configuration.
+        var fixtureDatabase="RAC_EXECUTIVE_HTTP_TEST_"+Guid.NewGuid().ToString("N");
         var connection=new SqlConnectionStringBuilder
         {
             DataSource=@"(localdb)\MSSQLLocalDB",
-            InitialCatalog="RAC_EXECUTIVE_HTTP_TEST_"+Guid.NewGuid().ToString("N"),
+            InitialCatalog=fixtureDatabase,
             IntegratedSecurity=true,TrustServerCertificate=true,Pooling=false,ConnectTimeout=15
         }.ConnectionString;
         var options=new DbContextOptionsBuilder<RacDbContext>().UseSqlServer(connection).Options;
-        var builder=WebApplication.CreateBuilder();
-        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        using var apiIsolation=new WebFixtureDirectory();
+        var builder=WebApplication.CreateBuilder(new WebApplicationOptions
+            {EnvironmentName="Production",ContentRootPath=apiIsolation.Root,Args=Array.Empty<string>()});
+        // Do not use ambient appsettings/host endpoints. The only API binding is explicit loopback.
+        builder.Configuration.Sources.Clear();
+        builder.WebHost.ConfigureKestrel(kestrel=>kestrel.Listen(IPAddress.Loopback,0));
+        Assert.Empty(builder.Configuration.Sources);
         builder.Services.AddDbContextFactory<RacDbContext>(o=>o.UseSqlServer(connection));
         builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
         builder.Services.AddRacAuthentication(true);
@@ -57,6 +63,8 @@ public sealed class RacExecutiveReportPreviewHttpTests
         {
             await using (var db=new RacDbContext(options))
             {
+                Assert.Equal(fixtureDatabase,db.Database.GetDbConnection().Database);
+                Assert.Equal(@"(localdb)\MSSQLLocalDB",db.Database.GetDbConnection().DataSource);
                 await db.GetService<IMigrator>().MigrateAsync(SessionMigration);
                 var owner=new RacUser
                 {
@@ -68,9 +76,13 @@ public sealed class RacExecutiveReportPreviewHttpTests
                 await db.SaveChangesAsync();
             }
             await app.StartAsync();
+            var apiOrigin=new Uri(Assert.Single(app.Urls));
+            Assert.Equal("http",apiOrigin.Scheme);
+            Assert.Equal("127.0.0.1",apiOrigin.Host);
+            Assert.True(apiOrigin.Port>0);
             using var client=new HttpClient(new HttpClientHandler
                 {UseCookies=true,AllowAutoRedirect=false,UseProxy=false})
-                {BaseAddress=new Uri(app.Urls.Single())};
+                {BaseAddress=apiOrigin};
             client.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader,"1");
             using(var login=await client.PostAsJsonAsync("/api/auth/login",new{UserName=ownerName,Password=password}))
                 Assert.Equal(HttpStatusCode.OK,login.StatusCode);
@@ -145,6 +157,7 @@ public sealed class RacExecutiveReportPreviewHttpTests
                 await app.DisposeAsync();
                 await using var db=new RacDbContext(options);
                 await db.Database.EnsureDeletedAsync();
+                Assert.False(await db.Database.CanConnectAsync());
             }
         }
     }
@@ -160,43 +173,58 @@ public sealed class RacExecutiveReportPreviewHttpTests
         var configuration=new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
         var dll=System.IO.Path.Combine(webRoot,"bin",configuration,"net10.0","RAC.Web.dll");
         Assert.True(File.Exists(dll),"Expected RAC.Web build output.");
-        var start=new ProcessStartInfo("dotnet")
+        // Use only the built artifact, not its checkout configuration. No inherited host, Kestrel,
+        // proxy, connection-string or credential environment is provided to the child.
+        using var isolation=new WebFixtureDirectory();
+        var dotnet=System.IO.Path.GetFullPath(System.IO.Path.Combine(
+            System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(),"..","..","..","dotnet.exe"));
+        Assert.True(File.Exists(dotnet),"Expected the installed .NET host.");
+        var start=new ProcessStartInfo(dotnet)
         {
-            WorkingDirectory=webRoot,UseShellExecute=false,CreateNoWindow=true,
+            WorkingDirectory=isolation.Root,UseShellExecute=false,CreateNoWindow=true,
             RedirectStandardOutput=true,RedirectStandardError=true
         };
+        start.Environment.Clear();
+        var windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        start.Environment["SystemRoot"]=windows;
+        start.Environment["WINDIR"]=windows;
+        start.Environment["DOTNET_ROOT"]=System.IO.Path.GetDirectoryName(dotnet)!;
+        start.Environment["NO_PROXY"]="127.0.0.1,localhost";
+        foreach(var name in new[]{"HOME","USERPROFILE","APPDATA","LOCALAPPDATA","TEMP","TMP"})
+            start.Environment[name]=isolation.Root;
+        start.Environment["ASPNETCORE_ENVIRONMENT"]="Production";
+        start.Environment["DOTNET_ENVIRONMENT"]="Production";
         start.ArgumentList.Add(dll);
-        start.ArgumentList.Add("--urls");start.ArgumentList.Add("http://127.0.0.1:0");
+        start.ArgumentList.Add("--contentRoot");start.ArgumentList.Add(isolation.Root);
+        start.ArgumentList.Add("--Kestrel:Endpoints:Fixture:Url");start.ArgumentList.Add("http://127.0.0.1:0");
         start.ArgumentList.Add("--RacApi:BaseUrl");start.ArgumentList.Add(upstream.AbsoluteUri);
         start.ArgumentList.Add("--Logging:LogLevel:Microsoft.Hosting.Lifetime");start.ArgumentList.Add("Information");
-        start.Environment["RacApi__BaseUrl"]=upstream.AbsoluteUri;
-        start.Environment["ASPNETCORE_URLS"]="http://127.0.0.1:0";
-        start.Environment["ASPNETCORE_ENVIRONMENT"]="Development";
-        start.Environment["DOTNET_ENVIRONMENT"]="Development";
-        start.Environment["NO_PROXY"]="127.0.0.1,localhost";
-        start.Environment.Remove("RAC_SQLSERVER_CONNECTION_FILE");
-        start.Environment.Remove("RAC_SQLSERVER_CONNECTION");
-        var ready=new TaskCompletionSource<Uri>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var addresses=new List<string>();
+        var ready=new TaskCompletionSource<string[]>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var web=new Process{StartInfo=start,EnableRaisingEvents=true};
         web.Exited+=(_,_)=>ready.TrySetException(new InvalidOperationException("Web fixture exited before readiness."));
         web.OutputDataReceived+=(_,e)=>
         {
             const string prefix="Now listening on: ";
             var line=e.Data?.Trim();
-            if(line is not null&&line.StartsWith(prefix,StringComparison.Ordinal)&&
-                Uri.TryCreate(line[prefix.Length..],UriKind.Absolute,out var url)&&
-                url.Scheme=="http"&&url.Host=="127.0.0.1"&&url.Port>0)
-                ready.TrySetResult(url);
+            if(line is null)return;
+            if(line.StartsWith(prefix,StringComparison.Ordinal))addresses.Add(line[prefix.Length..]);
+            // Lifetime reports every bound address before the application-started message.
+            if(line.StartsWith("Application started.",StringComparison.Ordinal))
+                ready.TrySetResult(addresses.ToArray());
         };
         Assert.True(web.Start(),"Web fixture could not start.");
         try
         {
             web.BeginOutputReadLine();
             web.BeginErrorReadLine();
-            var origin=await ready.Task.WaitAsync(TimeSpan.FromSeconds(20));
+            var address=Assert.Single(await ready.Task.WaitAsync(TimeSpan.FromSeconds(20)));
+            Assert.True(Uri.TryCreate(address,UriKind.Absolute,out var origin)&&
+                origin.Scheme=="http"&&origin.Host=="127.0.0.1"&&origin.Port>0,
+                "Expected exactly one dynamically bound loopback Web fixture address.");
             using var client=new HttpClient(new HttpClientHandler
                 {UseCookies=true,AllowAutoRedirect=false,UseProxy=false})
-                {BaseAddress=origin,Timeout=TimeSpan.FromSeconds(30)};
+                {BaseAddress=origin!,Timeout=TimeSpan.FromSeconds(30)};
             client.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader,"1");
             using(var login=await client.PostAsJsonAsync("/api/auth/login",new{UserName=ownerName,Password=password}))
                 Assert.Equal(HttpStatusCode.OK,login.StatusCode);
@@ -236,6 +264,15 @@ public sealed class RacExecutiveReportPreviewHttpTests
             if(!web.HasExited)web.Kill(entireProcessTree:true);
             await web.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
         }
+    }
+
+    private sealed class WebFixtureDirectory : IDisposable
+    {
+        public string Root { get; }=System.IO.Path.Combine(System.IO.Path.GetTempPath(),
+            "RAC_EXECUTIVE_WEB_FIXTURE_"+Guid.NewGuid().ToString("N"));
+
+        public WebFixtureDirectory()=>Directory.CreateDirectory(Root);
+        public void Dispose()=>Directory.Delete(Root,true);
     }
 
     private static void AssertPassive(JsonElement preview)
