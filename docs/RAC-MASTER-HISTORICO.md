@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 701; registros extraidos: 5762.
+Documentos: 702; registros extraidos: 5767.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1396,6 +1396,14 @@ Documentos: 701; registros extraidos: 5762.
 ## [docs/ETAPA-08-16-15-RECONCILIACAO-CONTRATACAO-20261228.md](../docs/ETAPA-08-16-15-RECONCILIACAO-CONTRATACAO-20261228.md)
 
 - L1: # 08.16.15 - Reconciliacao da contratacao virtual de lideres
+
+## [docs/ETAPA-08-16-16-11-39-05-EQUIPE-TECNICA-LOTE06-20270101.md](../docs/ETAPA-08-16-16-11-39-05-EQUIPE-TECNICA-LOTE06-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 06
+- L5: - Etapa 11: 249c79ac, regressao em LocalDB descartavel. Pre-cancelamento do salvamento, importacao, consulta e das duas exportacoes preserva os bytes e a posicao das saidas, nao le a entrada cancelada, nao acrescenta registro e conserva o snapshot original. Restauracao truncada entre dois bancos descartaveis rejeitada, sem modificar o snapshot independente de destino ou o de origem. 15/15 testes .NET dirigidos no ramo isolado, dois novos, zero bases residuais. Testes apenas, sem defeito de codigo encontrado.
+- L6: - 08.16.16: RED 82054b7c, GREEN 4df36364. Compositor puro e nao registrado associa detalhes de pratica declarados explicitamente a declaracoes existentes, por identidade de modulo/plano/digest/instante e consistencia do estado declarado; recusa detalhes divergentes ou duplicados. Reutiliza avaliador consultivo existente, nao deriva evidencia do resultado booleano. Os cinco testes novos comprovam ausencia, inconsistencias, duplicatas, ordem independente e ausencia de autoridade; o teste SQL existente passa a consumir o compositor em vez de reproduzir a juncao no proprio teste. Pratica, revisao independente, certificacao, carreira, ativacao e negociacao continuam nao autorizadas. 27/27 .NET direcionados na frente isolada, cinco novos.
+- L7: - Etapas 11/39.05: e06d0d57, visor local de relatorio combinado exportado pelo snapshot ficticio restaurado. Fixture versionada de 4217 bytes SHA256 ECB13E14A2AADEE4B799BB00C28765ABBAAA5847EC012E9F90FDD7695D95F631, igualdade exata com exportador .NET. Preserva zero conhecido separado de desconhecido BRL/EUR e total USD; validacao do contrato e consistencia, sem presumir origem/digest autenticado ou autoridade. Navegacao/limpeza da selecao no Chromium isolado, sem rede externa/persistencia ou operacao financeira. Frente isolada: 17/17 .NET, 167 Node aprovados/16 ignorados no fluxo sem browser, Edge real 1/1.
+- L8: - Regressao central e06d0d57: 176/176 .NET em 24 classes explicitamente selecionadas, zero falhas/ignorados, cinco avisos preexistentes CS8620/xUnit2031 em outros arquivos; 167/183 Node frontend (16 testes browser ignorados nesse fluxo), Edge explicito combinado 1/1. Zero bancos descartaveis residuais dos tres prefixos cash/combinado/competencia. Juiz revisou os tres escopos.
 
 ## [docs/ETAPA-08-16-16-11-EQUIPE-TECNICA-LOTE05-20270101.md](../docs/ETAPA-08-16-16-11-EQUIPE-TECNICA-LOTE05-20270101.md)
 
