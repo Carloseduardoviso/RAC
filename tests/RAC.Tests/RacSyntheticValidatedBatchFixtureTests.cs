@@ -138,6 +138,90 @@ public sealed class RacSyntheticValidatedBatchFixtureTests
     }
 
     [Fact]
+    public void Aggregate_json_export_keeps_known_zero_and_excludes_input_identifiers()
+    {
+        using var input=new MemoryStream(Fixture());
+        using var output=new MemoryStream();
+        Assert.True(RacSyntheticBatchQualityProjection.ExportJson(input,output));
+        Assert.True(input.CanRead);
+        Assert.True(output.CanWrite);
+        var text=System.Text.Encoding.UTF8.GetString(output.ToArray());
+        using var document=JsonDocument.Parse(text);
+        var root=document.RootElement;
+        Assert.Equal(1,root.GetProperty("SchemaVersion").GetInt32());
+        Assert.Equal("SYNTHETIC_BATCH_QUALITY_PROJECTION",root.GetProperty("DocumentType").GetString());
+        Assert.Equal("SYNTHETIC_ONLY",root.GetProperty("Scope").GetString());
+        Assert.Equal("VALIDATED_SYNTHETIC_BATCH_ONLY",root.GetProperty("Status").GetString());
+        var metrics=root.GetProperty("Metrics").EnumerateArray().ToArray();
+        Assert.Equal(5,metrics.Length);
+        Assert.Equal(new decimal[]{2,2,0,0,2},metrics.Select(x=>x.GetProperty("Value").GetDecimal()).ToArray());
+        Assert.All(metrics,x=>
+        {
+            Assert.Equal("Operations",x.GetProperty("Category").GetString());
+            Assert.Equal("COUNT",x.GetProperty("Unit").GetString());
+            Assert.Equal("PAPER_DEMO",x.GetProperty("Environment").GetString());
+            Assert.Equal(64,x.GetProperty("EvidenceSha256").GetString()!.Length);
+        });
+        Assert.Equal("demo-batch-retained-rows",metrics[2].GetProperty("Name").GetString());
+        Assert.Equal("demo-batch-quarantine-receipts",metrics[4].GetProperty("Name").GetString());
+        foreach(var flag in new[]{"SourceAuthenticityVerified","DataQualityVerified","QuarantineExecuted","ExecutionAuthorized"})
+            Assert.False(root.GetProperty(flag).GetBoolean());
+        foreach(var privateValue in new[]{A.RowId,A.LogicalKey,Receipts[0].PayloadSha256,A.Json,BatchId})
+            Assert.DoesNotContain(privateValue,text,StringComparison.Ordinal);
+        Assert.DoesNotContain("\"Input\"",text,StringComparison.Ordinal);
+        Assert.DoesNotContain("\"Contracts\"",text,StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Incomplete_aggregate_export_preserves_unknown_without_claiming_completion()
+    {
+        using var input=new MemoryStream(Fixture(receipts:[Receipts[0]]));
+        using var output=new MemoryStream();
+        Assert.False(RacSyntheticBatchQualityProjection.ExportJson(input,output));
+        using var document=JsonDocument.Parse(output.ToArray());
+        var root=document.RootElement;
+        Assert.Equal("INCOMPLETE_VALIDATED_SYNTHETIC_BATCH",root.GetProperty("Status").GetString());
+        Assert.False(root.GetProperty("ExecutionAuthorized").GetBoolean());
+        var metrics=root.GetProperty("Metrics").EnumerateArray().ToArray();
+        Assert.Equal(5,metrics.Length);
+        Assert.Equal(2m,metrics[0].GetProperty("Value").GetDecimal());
+        Assert.All(metrics.Skip(1),x=>Assert.Equal(JsonValueKind.Null,x.GetProperty("Value").ValueKind));
+    }
+
+    [Fact]
+    public void Invalid_fixture_does_not_emit_partial_output_and_existing_destination_is_rejected()
+    {
+        using var invalid=new MemoryStream(Fixture(mode:"LIVE"));
+        using var output=new MemoryStream();
+        Assert.Throws<InvalidDataException>(()=>RacSyntheticBatchQualityProjection.ExportJson(invalid,output));
+        Assert.Equal(0,output.Length);
+        using var valid=new MemoryStream(Fixture());
+        output.WriteByte(42);
+        Assert.Throws<ArgumentException>(()=>RacSyntheticBatchQualityProjection.ExportJson(valid,output));
+        Assert.Equal(new byte[]{42},output.ToArray());
+        Assert.Equal(0,valid.Position);
+    }
+
+    [Fact]
+    public void Committed_cli_fixture_produces_the_same_passive_aggregate_contract()
+    {
+        DirectoryInfo? root=new(AppContext.BaseDirectory);
+        while(root is not null&&!File.Exists(Path.Combine(root.FullName,"RAC.slnx")))root=root.Parent;
+        Assert.NotNull(root);
+        var path=Path.Combine(root.FullName,"docs","fixtures","synthetic-batch-quality-fixture-v1.json");
+        var before=File.ReadAllBytes(path);
+        using(var input=File.OpenRead(path))
+        using(var output=new MemoryStream())
+        {
+            Assert.True(RacSyntheticBatchQualityProjection.ExportJson(input,output));
+            using var document=JsonDocument.Parse(output.ToArray());
+            Assert.Equal(new decimal[]{1,1,1,0,0},document.RootElement.GetProperty("Metrics").EnumerateArray()
+                .Select(x=>x.GetProperty("Value").GetDecimal()).ToArray());
+        }
+        Assert.Equal(before,File.ReadAllBytes(path));
+    }
+
+    [Fact]
     public void Registry_digest_mode_and_file_size_are_strict()
     {
         Assert.Throws<InvalidDataException>(()=>Read(Fixture(digest:new string('A',64))));

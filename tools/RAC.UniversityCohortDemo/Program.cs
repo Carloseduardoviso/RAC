@@ -6,13 +6,15 @@ using Archive=RAC.Application.RacSyntheticUniversityCohortArchive;
 
 // Fixed fictional reports and an explicitly selected local aggregate archive.
 // No operational data source, runtime or authority.
+if(args.Length>0&&args[0]=="batch-quality")
+    return BatchQualityCommand(args);
 if(args.Length>0&&args[0].StartsWith("--archive-",StringComparison.Ordinal))
     return ArchiveCommand(args);
 
 var reviewScenario = args.SequenceEqual(new[]{"--scenario","review"},StringComparer.Ordinal);
 if (args.Length != 0 && !reviewScenario)
 {
-    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, or --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON.");
+    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON, or batch-quality --fixture LOCAL_JSON.");
     return 2;
 }
 var asOf = new DateTimeOffset(2026,12,30,12,0,0,TimeSpan.Zero);
@@ -29,6 +31,38 @@ Archive.ExportJson(Console.OpenStandardOutput(),asOf,
     [Sample("demo-a","MARKET_DISCOVERY",1),Sample("demo-b","CAPITAL_ANALYSIS",reviewScenario?1:90,reviewScenario),
      Sample("demo-c","UNDECLARED_ROLE")]);
 return 0;
+
+static int BatchQualityCommand(string[] args)
+{
+    if(args.Length!=3||args[1]!="--fixture"||string.IsNullOrWhiteSpace(args[2]))
+    {
+        Console.Error.WriteLine("Select exactly one local fictional JSON fixture.");
+        return 2;
+    }
+    try
+    {
+        // Reject remote/redirected paths before opening any file. Only the explicitly selected fixture is read.
+        var path=Path.GetFullPath(args[2]);
+        var root=Path.GetPathRoot(path);
+        if(root is null||args[2].StartsWith("//",StringComparison.Ordinal)||
+            args[2].StartsWith(@"\\",StringComparison.Ordinal)||root.StartsWith(@"\\",StringComparison.Ordinal)||
+            new DriveInfo(root).DriveType is not (DriveType.Fixed or DriveType.Ram))
+            throw new InvalidDataException("Local fixture required.");
+        for(var directory=Path.GetDirectoryName(path);!string.IsNullOrEmpty(directory);directory=Path.GetDirectoryName(directory))
+            if((File.GetAttributes(directory)&FileAttributes.ReparsePoint)!=0)
+                throw new InvalidDataException("Local fixture required.");
+        if((File.GetAttributes(path)&(FileAttributes.Directory|FileAttributes.ReparsePoint))!=0)
+            throw new InvalidDataException("Local fixture required.");
+
+        using var input=File.OpenRead(path);
+        return RacSyntheticBatchQualityProjection.ExportJson(input,Console.OpenStandardOutput())?0:2;
+    }
+    catch(Exception ex) when(ex is ArgumentException or IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException)
+    {
+        Console.Error.WriteLine("Invalid or unavailable fictional batch fixture.");
+        return 2;
+    }
+}
 
 static int ArchiveCommand(string[] args)
 {

@@ -1,0 +1,54 @@
+{
+  "Schema": "RAC_SYNTHETIC_VALIDATED_BATCH_FIXTURE_V1",
+  "Mode": "SYNTHETIC_ONLY",
+  "Environment": "PAPER_DEMO",
+  "Portfolio": "demo-executive",
+  "Window": {
+    "StartInclusive": "2028-01-01",
+    "EndExclusive": "2028-02-01"
+  },
+  "RegistrySha256": "E00AA18BC075A6CE90F5A32468D12E71EB3711F49BFD4819138D6CF197CC24AF",
+  "Contracts": [
+    {
+      "Id": "demo-record",
+      "Version": 1,
+      "Fields": [
+        {
+          "Name": "demo-count",
+          "Type": 1,
+          "Required": true,
+          "Nullable": false,
+          "MaxLength": null
+        }
+      ]
+    }
+  ],
+  "ContractId": "demo-record",
+  "Version": 1,
+  "Request": {
+    "BatchId": "synthetic-batch-cli",
+    "ExpectedSourceRowIds": [
+      "synthetic-row-cli"
+    ],
+    "SyntheticMode": true
+  },
+  "Input": [
+    {
+      "BatchId": "synthetic-batch-cli",
+      "RowId": "synthetic-row-cli",
+      "LogicalKey": "synthetic-key-cli",
+      "Json": "{\"demo-count\":0}"
+    }
+  ],
+  "Accepted": [
+    {
+      "BatchId": "synthetic-batch-cli",
+      "LogicalKey": "synthetic-key-cli",
+      "PayloadSha256": "2EE0CAF0725D5D6487596B62A89A2ECD482AAFC3442CBA94C97B11918922238C",
+      "SourceRowIds": [
+        "synthetic-row-cli"
+      ]
+    }
+  ],
+  "Quarantine": []
+}
