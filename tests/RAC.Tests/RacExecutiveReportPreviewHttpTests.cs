@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
@@ -48,6 +49,7 @@ public sealed class RacExecutiveReportPreviewHttpTests
         app.UseRacSecurity();
         app.MapRacAuthentication();
         app.MapRacExecutiveReportPreviewEndpoint();
+        app.MapRacExecutiveReportDemoEndpoint();
 
         var password=Guid.NewGuid().ToString("N")+"Aa!"; // Generated only for the disposable fixture.
         const string ownerName="synthetic-executive-owner";
@@ -128,6 +130,12 @@ public sealed class RacExecutiveReportPreviewHttpTests
             Assert.Equal(HttpStatusCode.UnprocessableEntity,absentZip.StatusCode);
             Assert.True(absentZip.Headers.CacheControl?.NoStore);
             Assert.Empty(await absentZip.Content.ReadAsByteArrayAsync());
+
+            using var fixedDemo=await client.GetAsync("/api/admin/executive-report-demo");
+            Assert.Equal(HttpStatusCode.OK,fixedDemo.StatusCode);
+            Assert.Equal("rac-executive-demo.zip",fixedDemo.Content.Headers.ContentDisposition?.FileName?.Trim('"'));
+            var fixedBytes=await fixedDemo.Content.ReadAsByteArrayAsync();
+            await AssertThroughWebProxy(app,ownerName,password,bytes,fixedBytes);
         }
         finally
         {
@@ -138,6 +146,95 @@ public sealed class RacExecutiveReportPreviewHttpTests
                 await using var db=new RacDbContext(options);
                 await db.Database.EnsureDeletedAsync();
             }
+        }
+    }
+
+    // The built Web process has only the explicitly selected loopback API fixture as its backend.
+    private static async Task AssertThroughWebProxy(WebApplication api,string ownerName,string password,
+        byte[] expectedZip,byte[] expectedFixedZip)
+    {
+        var upstream=new Uri(api.Urls.Single());
+        Assert.Equal("127.0.0.1",upstream.Host);
+        var webRoot=System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory,
+            "..","..","..","..","..","src","RAC.Web"));
+        var configuration=new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+        var dll=System.IO.Path.Combine(webRoot,"bin",configuration,"net10.0","RAC.Web.dll");
+        Assert.True(File.Exists(dll),"Expected RAC.Web build output.");
+        var start=new ProcessStartInfo("dotnet")
+        {
+            WorkingDirectory=webRoot,UseShellExecute=false,CreateNoWindow=true,
+            RedirectStandardOutput=true,RedirectStandardError=true
+        };
+        start.ArgumentList.Add(dll);
+        start.ArgumentList.Add("--urls");start.ArgumentList.Add("http://127.0.0.1:0");
+        start.ArgumentList.Add("--RacApi:BaseUrl");start.ArgumentList.Add(upstream.AbsoluteUri);
+        start.ArgumentList.Add("--Logging:LogLevel:Microsoft.Hosting.Lifetime");start.ArgumentList.Add("Information");
+        start.Environment["RacApi__BaseUrl"]=upstream.AbsoluteUri;
+        start.Environment["ASPNETCORE_URLS"]="http://127.0.0.1:0";
+        start.Environment["ASPNETCORE_ENVIRONMENT"]="Development";
+        start.Environment["DOTNET_ENVIRONMENT"]="Development";
+        start.Environment["NO_PROXY"]="127.0.0.1,localhost";
+        start.Environment.Remove("RAC_SQLSERVER_CONNECTION_FILE");
+        start.Environment.Remove("RAC_SQLSERVER_CONNECTION");
+        var ready=new TaskCompletionSource<Uri>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var web=new Process{StartInfo=start,EnableRaisingEvents=true};
+        web.Exited+=(_,_)=>ready.TrySetException(new InvalidOperationException("Web fixture exited before readiness."));
+        web.OutputDataReceived+=(_,e)=>
+        {
+            const string prefix="Now listening on: ";
+            var line=e.Data?.Trim();
+            if(line is not null&&line.StartsWith(prefix,StringComparison.Ordinal)&&
+                Uri.TryCreate(line[prefix.Length..],UriKind.Absolute,out var url)&&
+                url.Scheme=="http"&&url.Host=="127.0.0.1"&&url.Port>0)
+                ready.TrySetResult(url);
+        };
+        Assert.True(web.Start(),"Web fixture could not start.");
+        try
+        {
+            web.BeginOutputReadLine();
+            web.BeginErrorReadLine();
+            var origin=await ready.Task.WaitAsync(TimeSpan.FromSeconds(20));
+            using var client=new HttpClient(new HttpClientHandler
+                {UseCookies=true,AllowAutoRedirect=false,UseProxy=false})
+                {BaseAddress=origin,Timeout=TimeSpan.FromSeconds(30)};
+            client.DefaultRequestHeaders.Add(RacAuthentication.CsrfHeader,"1");
+            using(var login=await client.PostAsJsonAsync("/api/auth/login",new{UserName=ownerName,Password=password}))
+                Assert.Equal(HttpStatusCode.OK,login.StatusCode);
+
+            using(var previewResponse=await client.GetAsync(Path+Selection+"preview"))
+            {
+                Assert.Equal(HttpStatusCode.OK,previewResponse.StatusCode);
+                Assert.True(previewResponse.Headers.CacheControl?.NoStore);
+                Assert.Null(previewResponse.Content.Headers.ContentDisposition);
+                using var preview=JsonDocument.Parse(await previewResponse.Content.ReadAsByteArrayAsync());
+                Assert.Equal(Convert.ToHexString(SHA256.HashData(expectedZip)),
+                    preview.RootElement.GetProperty("packageSha256").GetString());
+                AssertPassive(preview.RootElement);
+            }
+            foreach(var item in new[]{
+                (Target:Path+Selection+"zip",Name:"rac-executive-preview.zip",Bytes:expectedZip),
+                (Target:"/api/admin/executive-report-demo",Name:"rac-executive-demo.zip",Bytes:expectedFixedZip)})
+            {
+                using var response=await client.GetAsync(item.Target);
+                Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+                Assert.True(response.Headers.CacheControl?.NoStore);
+                Assert.Equal("application/zip",response.Content.Headers.ContentType?.MediaType);
+                var disposition=response.Content.Headers.ContentDisposition;
+                Assert.NotNull(disposition);
+                Assert.Equal("attachment",disposition.DispositionType);
+                Assert.Equal(item.Name,disposition.FileName?.Trim('"'));
+                Assert.Equal(item.Bytes,await response.Content.ReadAsByteArrayAsync());
+            }
+            using var absent=await client.GetAsync(Path+Incomplete+"zip");
+            Assert.Equal(HttpStatusCode.UnprocessableEntity,absent.StatusCode);
+            Assert.True(absent.Headers.CacheControl?.NoStore);
+            Assert.Null(absent.Content.Headers.ContentDisposition);
+            Assert.Empty(await absent.Content.ReadAsByteArrayAsync());
+        }
+        finally
+        {
+            if(!web.HasExited)web.Kill(entireProcessTree:true);
+            await web.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
         }
     }
 
