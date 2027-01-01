@@ -276,6 +276,66 @@ public sealed class RacSyntheticDocumentArchiveSqlStoreTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>db.Store().ExportBrainJsonAsync(id,empty,new(),PresentationAt.AddMinutes(-1),PresentationAt.AddMinutes(1),PresentationAt,cancelled.Token));
         Assert.Equal(0L,empty.Length);Assert.Equal(1L,await db.CountAsync());
     }
+    [Fact]
+    public async Task Two_explicit_document_versions_restore_in_reverse_order_and_preserve_conflict_report()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var original=await Fixture.CreateAsync();
+        await using var restored=await Fixture.CreateAsync();
+        var oldId=await original.Store().SaveAsync(Archive.Create([A,C]),default);
+        var changed=A with{SourceId="demo-source-other"};
+        var newId=await original.Store().SaveAsync(Archive.Create([changed,B]),default);
+        Assert.NotEqual(oldId,newId);
+
+        using var oldBytes=new MemoryStream();
+        using var newBytes=new MemoryStream();
+        await original.Store().ExportAsync(oldId,oldBytes,default);
+        await original.Store().ExportAsync(newId,newBytes,default);
+
+        // The caller selects two immutable snapshots by identity, not insertion order.
+        newBytes.Position=0;
+        Assert.Equal(newId,await restored.Store().ImportAsync(newId,newBytes,default));
+        oldBytes.Position=0;
+        Assert.Equal(oldId,await restored.Store().ImportAsync(oldId,oldBytes,default));
+        newBytes.Position=0;
+        Assert.Equal(newId,await restored.Store().ImportAsync(newId,newBytes,default));
+
+        var recoveredOld=await restored.Store().LoadAsync(oldId,default);
+        var recoveredNew=await restored.Store().LoadAsync(newId,default);
+        Assert.Equal(new[]{A,C},recoveredOld.Entries.ToArray());
+        Assert.Equal(new[]{changed,B},recoveredNew.Entries.ToArray());
+
+        var report=RacSyntheticDocumentArchiveQuery.DescribeComparison(recoveredOld,recoveredNew);
+        Assert.Equal(oldId,report.Summary.PriorEvidenceSha256);
+        Assert.Equal(newId,report.Summary.CandidateEvidenceSha256);
+        Assert.Equal(new[]{"demo-2"},report.Summary.AddedIds.ToArray());
+        Assert.Equal(new[]{"demo-3"},report.Summary.MissingIds.ToArray());
+        Assert.Equal(new[]{"demo-1"},report.Summary.ChangedIds.ToArray());
+        Assert.False(report.Summary.IsAppendOnly);
+        var conflict=report.Groups.Single(x=>x.Key.Topic=="demo-topic"&&x.Key.Version==1);
+        Assert.Equal("CONFLICT_INTRODUCED",conflict.Status);
+        Assert.Equal(new[]{changed,B},conflict.Candidate!.Values.SelectMany(x=>x.Evidence).ToArray());
+        Assert.False(report.RecordsModified);
+        Assert.False(report.SelectionMade);
+        Assert.False(report.IndependentValidationVerified);
+
+        using var beforeReport=new MemoryStream();
+        using var afterReport=new MemoryStream();
+        RacSyntheticDocumentArchiveQuery.ExportComparisonJson(beforeReport,
+            await original.Store().LoadAsync(oldId,default),await original.Store().LoadAsync(newId,default));
+        RacSyntheticDocumentArchiveQuery.ExportComparisonJson(afterReport,recoveredOld,recoveredNew);
+        Assert.Equal(beforeReport.ToArray(),afterReport.ToArray());
+
+        using var oldRoundTrip=new MemoryStream();
+        using var newRoundTrip=new MemoryStream();
+        await restored.Store().ExportAsync(oldId,oldRoundTrip,default);
+        await restored.Store().ExportAsync(newId,newRoundTrip,default);
+        Assert.Equal(oldBytes.ToArray(),oldRoundTrip.ToArray());
+        Assert.Equal(newBytes.ToArray(),newRoundTrip.ToArray());
+        Assert.Equal(2L,await original.CountAsync());
+        Assert.Equal(2L,await restored.CountAsync());
+    }
+
     private sealed class Fixture:IAsyncDisposable
     {
         private readonly string name="RAC_DOCUMENT_ARCHIVE_TEST_"+Guid.NewGuid().ToString("N");
