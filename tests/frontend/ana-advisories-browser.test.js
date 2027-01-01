@@ -6,6 +6,7 @@ const os=require("node:os");
 const path=require("node:path");
 const {spawn}=require("node:child_process");
 const {once}=require("node:events");
+const {commandTimeoutMessage}=require("./browser-timeout-diagnostics");
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const edge=process.env.RAC_TEST_BROWSER;
 test("Ana history renders in isolated Chromium browser",{skip:!edge,timeout:60000},async()=>{
@@ -13,13 +14,17 @@ test("Ana history renders in isolated Chromium browser",{skip:!edge,timeout:6000
     const root=path.join(__dirname,"../../src/RAC.Web/wwwroot");
     const profile=fs.mkdtempSync(path.join(os.tmpdir(),"rac-ana-browser-"));
     const calls=[];
+    let documentRequests=0,advisoryRequests=0,advisoryResponses=0;
     const timers=new Set();
     const server=http.createServer((req,res)=>{
         res.setHeader("Cache-Control","no-store");
         res.setHeader("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'");
+        if(req.url==="/"&&req.method==="GET")documentRequests++;
         if(req.url==="/api/ana/advisories"){
             calls.push(req.method);
             if(req.method!=="GET"){res.statusCode=405;return res.end();}
+            advisoryRequests++;
+            res.once("finish",()=>{advisoryResponses++;});
             res.setHeader("Content-Type","application/json");
             // A slow, entirely local fixture exercises the former six-second polling boundary.
             const timer=setTimeout(()=>{
@@ -84,8 +89,14 @@ test("Ana history renders in isolated Chromium browser",{skip:!edge,timeout:6000
         function send(method,params={},timeout=4000){
             return new Promise((resolve,reject)=>{
                 const n=++id;
+                const started=performance.now();
                 const timer=setTimeout(()=>{
-                    pending.delete(n);reject(Error("DevTools command timed out: "+method));
+                    pending.delete(n);
+                    reject(Error(commandTimeoutMessage(method,{
+                        elapsedMs:performance.now()-started,socketState:ws.readyState,
+                        browserExited:browser.exitCode!==null||browser.signalCode!==null,
+                        documentRequests,advisoryRequests,advisoryResponses
+                    })));
                 },timeout);
                 pending.set(n,{resolve,reject,timer});
                 ws.send(JSON.stringify({id:n,method,params}));
