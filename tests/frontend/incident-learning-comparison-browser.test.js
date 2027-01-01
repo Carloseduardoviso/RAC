@@ -8,6 +8,7 @@ const os=require('node:os');
 const {createHash}=require('node:crypto');
 const {spawn}=require('node:child_process');
 const {once}=require('node:events');
+const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutdown');
 
 const edge=process.env.RAC_TEST_BROWSER;
 const root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
@@ -32,16 +33,18 @@ test('historical fictional incident comparison reads the real fixture in an isol
    res.setHeader('Content-Type',file.endsWith('.js')?'application/javascript; charset=utf-8':'text/html; charset=utf-8');
    res.end(fs.readFileSync(path.join(root,file)));
   });
-  let browser,ws,browserExited,startupError;
+  let browser,ws,startupError;
   const pending=new Map();
-  try{
+  await runWithCleanup(async()=>{
    fs.writeFileSync(invalid,'{}',{flag:'wx'});
    server.listen(0,'127.0.0.1');await once(server,'listening');
    const url='http://127.0.0.1:'+server.address().port+html;
    browser=spawn(edge,['--headless=new','--disable-gpu','--disable-background-networking','--disable-sync',
-    '--disable-component-update','--no-first-run','--no-default-browser-check','--user-data-dir='+profile,
+    '--disable-component-update','--no-first-run','--no-default-browser-check',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1','--no-proxy-server',
+    '--user-data-dir='+profile,
     '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','about:blank'],{stdio:'ignore'});
-   browserExited=new Promise(resolve=>{browser.once('exit',resolve);browser.once('error',error=>{startupError=error;resolve();});});
+   browser.once('error',error=>{startupError=error;});
    const portFile=path.join(profile,'DevToolsActivePort');
    for(let i=0;i<100&&!fs.existsSync(portFile)&&!startupError&&browser.exitCode===null;i++)await delay(100);
    assert.ifError(startupError);assert.ok(fs.existsSync(portFile),'Isolated browser did not start');
@@ -130,21 +133,15 @@ test('historical fictional incident comparison reads the real fixture in an isol
    assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#event-rows').children.length"));
    assert.ok(calls.some(([,request])=>request===html)&&calls.some(([,request])=>request===script));
    assert.ok(calls.every(([method,request])=>method==='GET'&&[html,script,'/favicon.ico'].includes(request)));
-  }finally{
+  },async()=>{
    for(const request of pending.values())clearTimeout(request.timer);
    pending.clear();
-   if(ws?.readyState===WebSocket.OPEN){
-    try{ws.send(JSON.stringify({id:999999,method:'Browser.close'}));}catch{}
-   }
-   if(browser&&browser.exitCode===null&&browser.signalCode===null){
-    await Promise.race([browserExited,delay(3000)]);
-    if(browser.exitCode===null&&browser.signalCode===null&&!startupError){
-     browser.kill();await Promise.race([browserExited,delay(3000)]);
-    }
-   }
-   if(ws)ws.close();
-   server.closeAllConnections();
-   await new Promise(resolve=>server.close(resolve));
-   fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:200});
-  }
+   // Confirm the owned child has exited before removing its profile. A failed
+   // shutdown preserves both the test error and cleanup error via the helper.
+   await runWithCleanup(()=>shutdownIsolatedBrowser(browser?.pid?browser:null,ws),async()=>{
+    server.closeAllConnections();
+    if(server.listening)await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+   });
+   await fs.promises.rm(profile,{recursive:true,force:true,maxRetries:10,retryDelay:200});
+  });
  });
