@@ -20,7 +20,7 @@ test('isolated browser selects report preferences and proxy preserves the select
   const ready=req.url===route+selected+'&format=preview';
   if(!ready&&req.url!==route+unavailable+'&format=preview'){res.writeHead(404);return res.end()}
   const w=ready?{startInclusive:'2028-02-01',endExclusive:'2028-03-01'}:{startInclusive:'2028-03-13',endExclusive:'2028-03-20'};
-  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({packageAvailable:ready,packageVerifiedAtBuild:ready,packageSha256:ready?createHash("sha256").update(fixtureZip).digest("hex").toUpperCase():null,windows:[w],missingPeriods:ready?[]:[w],metrics:ready?[{period:w,category:"Costs",name:"demo-estimated-energy-cost",unit:"BRL",value:"1.81",evidenceSha256:"A".repeat(64)}]:[]}))
+  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({frequency:ready?'Monthly':'Weekly',categories:['Costs'],status:ready?'DECLARED_PACKAGE_ONLY':'EVIDENCE_INCOMPLETE',preferencesPersisted:false,scheduleCreated:false,notificationsAuthorized:false,reportDelivered:false,tradingAuthorized:false,packageAvailable:ready,packageVerifiedAtBuild:ready,packageSha256:ready?createHash("sha256").update(fixtureZip).digest("hex").toUpperCase():null,windows:[w],missingPeriods:ready?[]:[w],metrics:ready?[{period:w,category:"Costs",name:"demo-estimated-energy-cost",unit:"BRL",value:"1.81",evidenceSha256:"A".repeat(64)}]:[]}))
  });
  const deny=http.createServer((req,res)=>{res.writeHead(403);res.end()});deny.on('connect',(_req,socket)=>socket.destroy());
  let web,browser,ws;
