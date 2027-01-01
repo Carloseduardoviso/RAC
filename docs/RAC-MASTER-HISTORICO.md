@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 704; registros extraidos: 5776.
+Documentos: 705; registros extraidos: 5779.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1419,6 +1419,12 @@ Documentos: 704; registros extraidos: 5776.
 ## [docs/ETAPA-08-16-16-CONSULTA-HISTORICA-COORTE-WEB-20261231.md](../docs/ETAPA-08-16-16-CONSULTA-HISTORICA-COORTE-WEB-20261231.md)
 
 - L1: # Consulta Web local da comparacao historica de coortes ficticias
+
+## [docs/ETAPA-08-16-16-EQUIPE-TECNICA-LOTE09-20270101.md](../docs/ETAPA-08-16-16-EQUIPE-TECNICA-LOTE09-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 09
+- L5: - RED 4daa0f15: quatro testes de processo, reproduzindo ausencia do comando no worktree de origem (57d2e943). GREEN d265cc62: comando offline competency-review --scenario complete|incomplete|mismatch no CLI RAC.UniversityCohortDemo, com declaracoes, criterios, evidencias, designacoes e revisoes ficticias fixas; composicao pelo helper real RacDeclaredCompetencyReview existente. Complete relata prontidao declarada consultiva; incomplete preserva detalhe pratico ausente; mismatch recusa identidade divergente com exit 2 e diagnostico fixo, sem JSON parcial. Argumento livre ou extra recusado. Saida somente estado consultivo e metadados do avaliador; seis flags de verificacao/autorizacao false.
+- L6: - Juiz aprovou escopo de 7642a5c8. Regressoes isolada e central: 18/18 Node CLI de quatro arquivos explicitos, quatro novos e quatorze anteriores, zero falhas/ignorados, exit 0. Restore cache-only e build Release de RAC.UniversityCohortDemo aprovados, zero avisos/erros. Workflow aafed884 adicionou exclusivamente o novo arquivo ao passo Validate passive CLI fixtures, preservando os tres anteriores, argumentos existentes e propagacao do exit code. Comando identico testado localmente; nenhum dispatch CI remoto.
 
 ## [docs/ETAPA-08-16-16-EXPLICACAO-LIDERANCA-20261228.md](../docs/ETAPA-08-16-16-EXPLICACAO-LIDERANCA-20261228.md)
 
