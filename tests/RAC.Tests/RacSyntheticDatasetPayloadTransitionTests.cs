@@ -89,7 +89,7 @@ public sealed class RacSyntheticDatasetPayloadTransitionTests
     {
         var a=A();var b=B();var archive=Snapshot(a,b);
         Review.Result Check(params Review.Payload[] payloads)=>Review.Inspect([Card],Contracts(),Map(),archive,2,payloads);
-        Assert.Throws<ArgumentException>(()=>Check(new("demo-a",a)));
+        Assert.Throws<ArgumentException>(()=>Check(new Review.Payload("demo-a",a)));
         Assert.Throws<ArgumentException>(()=>Check(new("demo-a",a),new("demo-a",a)));
         Assert.Throws<ArgumentException>(()=>Check(new("demo-a",a),new("demo-foreign",b)));
         Assert.Throws<ArgumentException>(()=>Check(new("demo-a",a),new("demo-b",b),new("demo-foreign",b)));
