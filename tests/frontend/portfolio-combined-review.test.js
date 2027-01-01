@@ -160,3 +160,18 @@ test('rejects conflicting declared classifications of a repeated asset across cu
   q.Classes=[{AssetClass:'FII',AssetCount:1,CostBasisMinorUnits:null,MarkedMinorUnits:null,UnrealizedMinorUnits:null}];
   assert.throws(()=>parse(x));
 });
+test('rejects quantity discrepancies of one 8-decimal unit even near supported upper bound',()=>{
+  const x=actualExport(),p=x.Report.PositionReview,a=p.Accounts[2].Positions[0],q=p.Portfolios[1].Assets[0];
+  a.Expected.Quantity=a.Observed.Quantity=q.Quantity=9999999.99999999;
+  assert.equal(parse(x).portfolios[1].marked,250);
+  q.Quantity=9999999.99999998;assert.throws(()=>parse(x));
+});
+test('refuses unsupported large quantities and noncanonical parsed precision instead of claiming agreement',()=>{
+  const set=(source,declared)=>{const x=actualExport(),p=x.Report.PositionReview,a=p.Accounts[2].Positions[0];
+    a.Expected.Quantity=a.Observed.Quantity=source;p.Portfolios[1].Assets[0].Quantity=declared;return x;};
+  assert.throws(()=>parse(set(1e12,1e12+0.0005)));
+  assert.throws(()=>parse(set(1e12,1e12)));
+  assert.throws(()=>parse(set(0.000000001,0.000000001)));
+  assert.throws(()=>parse(set(0.3,0.1+0.2)));
+  assert.match(read('src/RAC.Web/wwwroot/portfolio-combined-review.html'),/10\.000\.000.*8 casas decimais/);
+});
