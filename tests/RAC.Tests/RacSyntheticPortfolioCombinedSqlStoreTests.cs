@@ -1,0 +1,157 @@
+using Microsoft.Data.SqlClient;
+using RAC.Application;
+using RAC.Infrastructure;
+using Snapshot=RAC.Application.RacSyntheticPortfolioCombinedSnapshot;
+using Cash=RAC.Application.RacSyntheticPortfolioCashSnapshot;
+using Positions=RAC.Application.RacSyntheticPortfolioPositionReview;
+using Review=RAC.Application.RacSyntheticPortfolioCashReview;
+
+namespace RAC.Tests;
+
+public sealed class RacSyntheticPortfolioCombinedSqlStoreTests
+{
+    private static readonly DateOnly Start=new(2026,1,1),End=new(2026,2,1);
+    private static readonly DateTimeOffset At=new(2026,1,1,0,0,0,TimeSpan.Zero);
+    private static readonly Review.ExpectedAccount A=new("SYNTH_A","SYNTH_BROKER1","SYNTH_ACCOUNT1","BRL");
+    private static readonly Review.ExpectedAccount B=new("SYNTH_A","SYNTH_BROKER2","SYNTH_ACCOUNT2","BRL");
+    private static readonly Review.ExpectedAccount C=new("SYNTH_B","SYNTH_BROKER1","SYNTH_ACCOUNT3","USD");
+    private static RacSyntheticPortfolioRegistry Registry()
+    {
+        var r=new RacSyntheticPortfolioRegistry();
+        r.Create("SYNTH_A","A",At);r.Create("SYNTH_B","B",At);return r;
+    }
+    private static string FixtureText(Review.ExpectedAccount a,int closing=1300)=>
+        $"source,account,currency,start,end,opening,closing,count\n{a.InstitutionId},{a.AccountId},{a.Currency},2026-01-01,2026-02-01,1000,{closing},2\nline,booked,kind,amount\nSYNTH_1,2026-01-05,Contribution,500\nSYNTH_2,2026-01-08,Expense,200";
+    private static Snapshot Sample(bool missing=false)
+    {
+        var cash=Cash.Create(Registry(),Start,End,[A,B,C],[FixtureText(A),FixtureText(B),FixtureText(C)]);
+        var position=new Positions.Position("SYNTH_ASSET","EQUITY",1,700,800);
+        Positions.Declaration[] declarations=[new(A,[position]),new(B,[]),new(C,[position])];
+        Positions.Statement[] statements=declarations.Where(d=>!missing||d.Scope!=B).Select(d=>new Positions.Statement(d.Scope,End,d.Positions)).ToArray();
+        return Snapshot.Create(cash,declarations,statements);
+    }
+    private static byte[] Bytes(Snapshot snapshot){using var s=new MemoryStream();snapshot.Save(s);return s.ToArray();}
+    private static byte[] ReportBytes(Snapshot snapshot){using var s=new MemoryStream();snapshot.ExportReviewJson(s);return s.ToArray();}
+
+    [Fact]
+    public async Task Combined_snapshot_roundtrip_and_independent_restore_preserve_exact_report()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var first=await Fixture.CreateAsync();
+        await using var second=await Fixture.CreateAsync();
+        var snapshot=Sample(true);
+        var id=await first.Store().SaveAsync(snapshot,default);
+        Assert.Equal(snapshot.SnapshotSha256,id);
+        using var archive=new MemoryStream();
+        await first.Store().ExportAsync(id,archive,default);
+        Assert.Equal(Bytes(snapshot),archive.ToArray());
+        archive.Position=0;
+        Assert.Equal(id,await second.Store().ImportAsync(id,archive,default));
+        var recovered=await second.Store().LoadAsync(id,default);
+        Assert.Equal(Bytes(snapshot),Bytes(recovered));
+        using var review=new MemoryStream();
+        await second.Store().ExportReviewJsonAsync(id,review,default);
+        Assert.Equal(ReportBytes(snapshot),review.ToArray());
+        Assert.Equal("STATEMENT_MISSING",Assert.Single(recovered.Report.Accounts,x=>x.Scope==B).PositionStatus);
+        Assert.Null(Assert.Single(recovered.Report.Portfolios,x=>x.Currency=="BRL").DeclaredCombinedMinorUnits);
+        Assert.Equal(2100L,Assert.Single(recovered.Report.Portfolios,x=>x.Currency=="USD").DeclaredCombinedMinorUnits);
+        Assert.False(recovered.Report.TradingAuthorized);
+        Assert.False(recovered.Report.TransferAuthorized);
+        Assert.False(recovered.Report.CustodyVerified);
+        Assert.False(recovered.Report.MarketPricesVerified);
+        Assert.Equal(1L,await first.CountAsync());
+        Assert.Equal(1L,await second.CountAsync());
+    }
+
+    [Fact]
+    public async Task Idempotent_saves_and_different_statements_preserve_separate_snapshots()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var complete=Sample();
+        var ids=await Task.WhenAll(Enumerable.Range(0,4).Select(_=>db.Store().SaveAsync(complete,default)));
+        Assert.All(ids,id=>Assert.Equal(complete.SnapshotSha256,id));
+        var missing=Sample(true);
+        var other=await db.Store().SaveAsync(missing,default);
+        Assert.NotEqual(ids[0],other);
+        Assert.True((await db.Store().LoadAsync(ids[0],default)).Report.Complete);
+        Assert.False((await db.Store().LoadAsync(other,default)).Report.Complete);
+        Assert.Equal(2L,await db.CountAsync());
+    }
+
+    [Fact]
+    public async Task Rejected_import_and_missing_identity_leave_destinations_intact()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var sample=Sample();
+        var identity=await db.Store().SaveAsync(sample,default);
+        using var bytes=new MemoryStream(Bytes(sample),false);
+        await Assert.ThrowsAsync<InvalidDataException>(()=>db.Store().ImportAsync(new string('F',64),bytes,default));
+        using var missing=new MemoryStream();
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>db.Store().ExportReviewJsonAsync(new string('F',64),missing,default));
+        using var existing=new MemoryStream(new byte[]{42});
+        await Assert.ThrowsAsync<ArgumentException>(()=>db.Store().ExportAsync(identity,existing,default));
+        Assert.Equal(new byte[]{42},existing.ToArray());
+        Assert.Equal(0L,missing.Length);
+        Assert.Equal(1L,await db.CountAsync());
+    }
+
+    [Fact]
+    public async Task Nonfixture_connection_is_rejected_before_open()
+    {
+        var store=new RacSyntheticPortfolioCombinedSqlStore(()=>new SqlConnection(
+            "Server=(localdb)\\MSSQLLocalDB;Database=RAC_NOT_A_FIXTURE;Integrated Security=true;Connect Timeout=1"));
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.LoadAsync(new string('A',64),default));
+    }
+    private static string FixturePath(params string[] parts)
+    {
+        for(DirectoryInfo? d=new(AppContext.BaseDirectory);d is not null;d=d.Parent)
+        {
+            var path=Path.Combine(new[]{d.FullName}.Concat(parts).ToArray());
+            if(File.Exists(path))return path;
+        }
+        throw new FileNotFoundException("Fictional fixture file unavailable.");
+    }
+    private sealed class Fixture:IAsyncDisposable
+    {
+        private readonly string name="RAC_PORTFOLIO_COMBINED_TEST_"+Guid.NewGuid().ToString("N");
+        private SqlConnection Connect(string catalog)=>new(new SqlConnectionStringBuilder
+        {
+            DataSource=@"(localdb)\MSSQLLocalDB",InitialCatalog=catalog,IntegratedSecurity=true,
+            TrustServerCertificate=true,Pooling=false,ConnectTimeout=20
+        }.ConnectionString);
+        public RacSyntheticPortfolioCombinedSqlStore Store()=>new(()=>Connect(name));
+        public static async Task<Fixture> CreateAsync()
+        {
+            var f=new Fixture();
+            try
+            {
+                await using(var master=f.Connect("master"))
+                {
+                    await master.OpenAsync();
+                    await using var command=master.CreateCommand();command.CommandText=$"CREATE DATABASE [{f.name}]";
+                    await command.ExecuteNonQueryAsync();
+                }
+                var ddl=await File.ReadAllTextAsync(FixturePath("docs","sql","stage11-portfolio-combined-fixture-v1.sql"));
+                await using var connection=f.Connect(f.name);await connection.OpenAsync();
+                await using var cmd=connection.CreateCommand();cmd.CommandText=ddl;await cmd.ExecuteNonQueryAsync();
+                return f;
+            }
+            catch{await f.DisposeAsync();throw;}
+        }
+        public async Task<long> CountAsync()
+        {
+            await using var connection=Connect(name);await connection.OpenAsync();
+            await using var command=connection.CreateCommand();command.CommandText="SELECT COUNT_BIG(*) FROM dbo.SyntheticPortfolioCombined";
+            return (long)(await command.ExecuteScalarAsync())!;
+        }
+        public async ValueTask DisposeAsync()
+        {
+            await using var connection=Connect("master");await connection.OpenAsync();
+            await using var command=connection.CreateCommand();
+            command.CommandText=$"IF DB_ID(N'{name}') IS NOT NULL BEGIN ALTER DATABASE [{name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{name}]; END";
+            await command.ExecuteNonQueryAsync();
+        }
+    }
+}
