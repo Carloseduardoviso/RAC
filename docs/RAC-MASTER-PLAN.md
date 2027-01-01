@@ -878,3 +878,5 @@ Ciclo por entrega: conferir a implementacao, desenvolver somente a lacuna em amb
 - 31/12/2026: [Revisao documental de conteudo formativo ficticio](ETAPA-16-03-16-05-REVISAO-DOCUMENTAL-CONTEUDO-FICTICIO-20261231.md), 65/65 .NET e 12/12 Node (seis novos); dois IDs com evidencia parcial, sem avaliacao individual ou homologacao.
 
 - 31/12/2026: [Consulta Web local de conteudo ficticio](ETAPA-16-03-16-05-WEB-REVISAO-CONTEUDO-FICTICIO-20261231.md), 25/25 .NET,21/21 Node,3/3 Edge (seis novos); quatro IDs com evidencia parcial, sem homologacao integral.
+
+- 31/12/2026: [Consolidacao de CI, prontidao e release candidata](ETAPA-08-16-05-17-VALIDACAO-CANDIDATA-20261231.md), CI #1207-1209 42/42 cada, 27/27 testes existentes, 2/2 imagens verificadas e Web 4/4 HTTP 200 em isolamento; 532/534 evidencias parciais mantidas, sem homologacao integral ou implantacao.

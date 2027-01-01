@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 693; registros extraidos: 5702.
+Documentos: 694; registros extraidos: 5713.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1198,6 +1198,20 @@ Documentos: 693; registros extraidos: 5702.
 
 ## [docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md](../docs/ETAPA-08-16-05-17-28-PRE-IMPLANTACAO.md)
 
+
+## [docs/ETAPA-08-16-05-17-VALIDACAO-CANDIDATA-20261231.md](../docs/ETAPA-08-16-05-17-VALIDACAO-CANDIDATA-20261231.md)
+
+- L1: # Consolidacao de verificacoes tecnicas - 31/12/2026
+- L5: ## CI e qualidade
+- L7: - GitHub Actions #1207, #1208 e #1209: 42/42 passos aprovados em cada execucao, incluindo build/test e integracao Web. #1209 corresponde a base acima.
+- L9: - O CI aprovado nao substitui validacao operacional da versao instalada.
+- L11: ## Monitoramento e prontidao
+- L13: - Regressao isolada de monitoramento de membros: 15/15 testes existentes aprovados, incluidos isolamento dos 21 IDs, expiracao, falha, cancelamento e mapeamento PAPER.
+- L14: - Regressao adicional: 12/12 testes existentes de relatorios consultivos, tratamento de evidencias e declaracoes de isolamento; total 27/27, zero falhas.
+- L15: - Consulta administrativa de atividade: oito membros observados, treze sem observacao. Registro cadastral, ciclo observado e homologacao sao criterios distintos. Nenhum membro foi ativado nesta verificacao.
+- L18: ## Release candidata
+- L20: - Build local Linux amd64 das duas imagens do commit 2030cab9, em worktree isolada: API e Web aprovadas, com revisao conferida e sem substituir os servicos.
+- L25: ## Cronograma e limites
 
 ## [docs/ETAPA-08-16-05-MEMORIA-FILA-CREDENCIAL.md](../docs/ETAPA-08-16-05-MEMORIA-FILA-CREDENCIAL.md)
 
