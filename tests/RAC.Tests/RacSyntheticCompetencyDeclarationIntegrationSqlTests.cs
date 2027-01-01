@@ -101,13 +101,7 @@ public sealed class RacSyntheticCompetencyDeclarationIntegrationSqlTests
             RacCompetencyTrainingReview.Report Evaluate(RacCompetencyCertification.PracticalEvidence[] details,
                 RacCompetencyCertification.Review[] explicitReviews,RacCompetencyTrainingReview.Nomination[] explicitNominations)
             {
-                // The test joins explicit details to recovered observations by
-                // the full declaration identity. It never creates details from
-                // a Boolean pass, archive hash, or simulation result.
-                var matched=details.Where(p=>recovered.Any(o=>o.PlanId==p.PlanId&&o.ModuleId==p.ModuleId&&
-                    o.EvidenceSha256==p.EvidenceSha256&&o.ObservedUtc==p.ObservedUtc&&
-                    o.Passed==(p.PassedChecks==p.EvaluatedChecks))).ToArray();
-                return RacCompetencyTrainingReview.Evaluate(plan,policy,roster,criteria,matched,explicitReviews,
+                return RacDeclaredCompetencyReview.Evaluate(plan,policy,roster,recovered,criteria,details,explicitReviews,
                     explicitNominations,TimeSpan.FromDays(30),now);
             }
 
