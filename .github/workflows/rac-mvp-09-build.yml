@@ -51,7 +51,7 @@ jobs:
           $demo = Join-Path (Get-Location).Path "tools\RAC.UniversityCohortDemo\bin\Release\net10.0\RAC.UniversityCohortDemo.dll"
           if (!(Test-Path -LiteralPath $demo -PathType Leaf)) { throw "Missing Release demo DLL from solution build." }
           $env:RAC_TEST_BATCH_CLI_DLL = (Resolve-Path -LiteralPath $demo).Path
-          node --test --test-concurrency=1 tests/cli/batch-quality-fixture.test.cjs tests/cli/candidate-release-manifest.test.cjs
+          node --test --test-concurrency=1 tests/cli/batch-quality-fixture.test.cjs tests/cli/candidate-release-manifest.test.cjs tests/cli/dataset-payload-transition.test.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Validate C# master generator parity with PowerShell
         run: dotnet run --project tools/RAC.MasterCli/RAC.MasterCli.csproj -c Release --no-build -- gerar-master --check
