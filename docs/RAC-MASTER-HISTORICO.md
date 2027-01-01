@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 694; registros extraidos: 5718.
+Documentos: 695; registros extraidos: 5728.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -537,6 +537,19 @@ Documentos: 694; registros extraidos: 5718.
 - L22: - Worker principal nao grava tick quando pausado: baseline historico prova apenas monitor PAPER. Proposta de observabilidade minima: counter BCL RAC.Worker/rac.worker.paused_ticks, sem tags, somente apos TickAsync concluir e retornar Running=false/flags false; log informativo constante RAC_WORKER_PAUSED_TICK_OK uma vez por processo. Sem os dados do estado no log e sem metric exporter, endpoint, DB write ou mudanca de risco. Teste RED/GREEN preparado no Worker real em LocalDB GUID com snapshot lock; duas iteracoes, marcador unico sem tags, cancelamento e falha nao emitem marcador, checkpoint e zero ordens preservados. Novo build de API exigido apos alteracao. O marcador significa iteracao pausada concluida, nao trade/execucao ou RTO.
 - L25: ## Encerramento e evidencias
 - L28: ## Resultado do teste isolado Worker (25/12/2026)
+
+## [docs/ETAPA-02-17-STARTUP-CANDIDATO-63-PLANO.md](../docs/ETAPA-02-17-STARTUP-CANDIDATO-63-PLANO.md)
+
+- L1: # Etapa 02.17 - Revisao do ensaio candidato de schema 63
+- L7: ## Matriz de evidencias e lacunas
+- L20: ## Identidade e integridade
+- L26: - Metodo: IDs a partir dos arquivos de migracao no commit, ordenados ordinalmente, unidos por LF, UTF-8 sem terminador final; sha 62 confere com o pin historico. Novo ID: 20261227000000_OrganizationDemandEvaluationEvidence.
+- L29: ## Criterios de aceite para eventual novo ensaio
+- L31: 1. Revisao independente da nova especificacao e de sua compatibilidade com o inventario completo/fixo, artefatos verificados e perfil protegido; nenhum acesso ao banco ou credenciais operacionais.
+- L32: 2. Ambiente exclusivamente descartavel, com identidade unica, recursos limitados, sem portas externas, sem rede de operacao ou dados reais. Registrar baseline do ambiente atual e criterios de interrupcao antes de qualquer ensaio.
+- L33: 3. Confirmar schema 63 em alvo ficticio, integridade e principio do menor privilegio, sem alteracao dos artefatos historicos. Qualquer divergencia interrompe o ensaio.
+- L34: 4. Somente verificacoes passivas de integracao e saudabilidade, usando dados ficticios e contexto de teste. Nao ativar agentes, negociar ou conceder autoridade financeira.
+- L35: 5. Registrar resultados efetivamente observados, ausencia de residuos e preservacao dos servicos originais. Submeter a revisao humana e distinguir aceite local de homologacao operacional.
 
 ## [docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md](../docs/ETAPA-02-17-TLS-PERFIL-V2-ISOLADO.md)
 
