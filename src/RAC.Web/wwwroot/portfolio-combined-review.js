@@ -31,17 +31,59 @@
     }
     return a.Status==='STATEMENT_MISSING'?'STATEMENT_MISSING':a.Positions.every(row=>row.Status==='RECONCILED')?'RECONCILED':'RECONCILIATION_REQUIRED';
   }
-  function verifyMarkedTotals(q,complete){
-    const seen=new Set();let marked=0;
-    if(q.Assets.length>2000)throw Error('Too many asset rows');
-    for(const row of q.Assets){
-      if(!row||!synthetic(row.AssetId)||!assetClass(row.AssetClass)||seen.has(row.AssetId)||
-        (complete?!count(row.MarkedMinorUnits):row.MarkedMinorUnits!==null))throw Error('Invalid asset subtotal');
-      seen.add(row.AssetId);
-      if(complete){marked+=row.MarkedMinorUnits;if(!count(marked))throw Error('Unsafe asset subtotal');}
+  function collectPositionGroups(accounts){
+    const groups=new Map(),classifications=new Map();
+    for(const account of accounts){
+      const key=portfolioKey(account.Scope.PortfolioId,account.Scope.Currency);
+      const assets=groups.get(key)||new Map();groups.set(key,assets);
+      for(const row of account.Positions){
+        for(const value of [row.Expected,row.Observed]){
+          if(!value)continue;
+          if(classifications.has(row.AssetId)&&classifications.get(row.AssetId)!==value.AssetClass)throw Error('Inconsistent asset classification');
+          classifications.set(row.AssetId,value.AssetClass);
+        }
+        const value=row.Expected??row.Observed;
+        const sum=assets.get(row.AssetId)||{assetClass:value.AssetClass,quantity:0,correction:0,cost:0,marked:0};
+        // Decimal quantities in the producer are JSON numbers here; compensated summation
+        // bounds binary rounding drift, not evidence of exact decimal precision.
+        const delta=value.Quantity-sum.correction,next=sum.quantity+delta;
+        sum.correction=(next-sum.quantity)-delta;sum.quantity=next;
+        sum.cost+=value.CostBasisMinorUnits;sum.marked+=value.MarkedMinorUnits;
+        if(!count(sum.cost)||!count(sum.marked)||!Number.isFinite(sum.quantity))throw Error('Unsafe position subtotal');
+        assets.set(row.AssetId,sum);
+      }
     }
-    if(complete&&marked!==q.MarkedMinorUnits)throw Error('Inconsistent marked total');
-    if(q.Classes.some(c=>!c||!assetClass(c.AssetClass)||(complete?!count(c.MarkedMinorUnits):c.MarkedMinorUnits!==null)))throw Error('Invalid class subtotal');
+    return groups;
+  }
+  const amountsAgree=(row,cost,marked,complete)=>complete?
+    count(cost)&&count(marked)&&row.CostBasisMinorUnits===cost&&row.MarkedMinorUnits===marked&&row.UnrealizedMinorUnits===marked-cost:
+    row.CostBasisMinorUnits===null&&row.MarkedMinorUnits===null&&row.UnrealizedMinorUnits===null;
+  function quantitiesAgree(actual,expected){
+    return typeof actual==='number'&&Number.isFinite(actual)&&actual>0&&
+      Math.abs(actual-expected)<=4*Number.EPSILON*Math.max(actual,expected);
+  }
+  function verifyPositionTotals(q,complete,assets){
+    if(!assets||q.Assets.length!==assets.size||q.Assets.length>2000)throw Error('Inconsistent asset coverage');
+    const seen=new Set(),classes=new Map();let cost=0,marked=0;
+    for(const row of q.Assets){
+      const sum=row&&assets.get(row.AssetId);
+      if(!sum||seen.has(row.AssetId)||row.AssetClass!==sum.assetClass||
+        !amountsAgree(row,sum.cost,sum.marked,complete)||
+        (complete?!quantitiesAgree(row.Quantity,sum.quantity):row.Quantity!==null))throw Error('Inconsistent asset subtotal');
+      seen.add(row.AssetId);
+      const group=classes.get(sum.assetClass)||{count:0,cost:0,marked:0};
+      group.count++;group.cost+=sum.cost;group.marked+=sum.marked;classes.set(sum.assetClass,group);
+      cost+=sum.cost;marked+=sum.marked;
+    }
+    if(q.Classes.length!==classes.size)throw Error('Inconsistent class coverage');
+    const seenClasses=new Set();
+    for(const row of q.Classes){
+      const group=row&&classes.get(row.AssetClass);
+      if(!group||seenClasses.has(row.AssetClass)||row.AssetCount!==group.count||
+        !amountsAgree(row,group.cost,group.marked,complete))throw Error('Inconsistent class subtotal');
+      seenClasses.add(row.AssetClass);
+    }
+    if(!amountsAgree(q,cost,marked,complete))throw Error('Inconsistent portfolio subtotal');
   }
   function parseSnapshot(text){
     if(typeof text!=='string'||new TextEncoder().encode(text).length>maxBytes)throw Error('Invalid size');
@@ -71,13 +113,13 @@
     }
     if(seenPositionAccounts.size!==scopes.size||r.Complete!==accounts.every(a=>a.cashStatus==='RECONCILED'&&a.positionStatus==='RECONCILED')||
       p.Complete!==accounts.every(a=>a.positionStatus==='RECONCILED'))throw Error('Inconsistent completeness');
-    const positionGroups=new Map();
+    const positionGroups=new Map(),declaredAssets=collectPositionGroups(p.Accounts);
     for(const q of p.Portfolios){
       if(!validPortfolio(q)||!Array.isArray(q.Assets)||!Array.isArray(q.Classes))throw Error('Invalid position portfolio');
       const k=portfolioKey(q.PortfolioId,q.Currency),g=groups.get(k);
       if(!g||positionGroups.has(k)||q.ExpectedAccounts!==g.expected||q.ReconciledAccounts!==g.position||
         (g.expected===g.position?!count(q.MarkedMinorUnits):q.MarkedMinorUnits!==null))throw Error('Inconsistent position portfolio');
-      verifyMarkedTotals(q,g.expected===g.position);
+      verifyPositionTotals(q,g.expected===g.position,declaredAssets.get(k));
       positionGroups.set(k,q);
     }
     const seen=new Set(),versions=new Map();
