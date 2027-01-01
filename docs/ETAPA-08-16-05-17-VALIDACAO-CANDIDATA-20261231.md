@@ -27,3 +27,13 @@ Base de codigo: 2030cab9e82705301533367762e87f4b7c56c1dc. Registro de verificaco
 Inventario de expansao mantido com 534 IDs unicos, 532 classificados com evidencia tecnica parcial e 2 mapeados para revisar criterios. Nenhum status de homologacao ou checkbox foi alterado por estas verificacoes. Nao confundir cobertura parcial com desenvolvimento integral.
 
 Pendentes: revisar criterios tecnicos remanescentes, validar integracao da release candidata em ambiente de teste apropriado, atividade dos membros sem observacao e aceite independente da homologacao. Implantacao, credenciais, migracoes operacionais, ativacao de agentes e negociacao real nao foram realizadas.
+
+
+## Revalidacao de integracao - 01/01/2027
+
+- CI #1210 do commit documental 098a4bf4: 42/42 passos aprovados (build/test e web-integration).
+- Base de codigo 2030cab9: 14/14 testes HTTP de curriculo e consulta administrativa dos membros, em LocalDB descartavel, zero falhas e zero bancos temporarios remanescentes.
+- Inventario de migracoes: a imagem anterior 9792436 possui 62 migracoes; a base candidata 2030cab9 possui 63. A nova migracao e 20261227000000_OrganizationDemandEvaluationEvidence. O bootstrap historico exige exatamente 62 IDs; seus scripts versionados continuam bloqueados para execucao. Nao reutilizar seu aceite para a candidata atual.
+- Ensaio existente Migration63RoundTripPreservesExistingSyntheticDemandAndNoBackfill executado em Windows LocalDB descartavel: 1/1 aprovado, transicao 62->63->62->63, preservacao de dois registros ficticios, sem backfill e sem ordens. Zero bancos temporarios remanescentes.
+- Revisoes e IDs das duas imagens candidatas reconfirmados; API, Web e SQL instalados continuam saudaveis e na versao anterior. Nao houve startup da API candidata nem alteracao operacional.
+- Proxima lacuna: revisao separada do ensaio integral com inventario exato de 63 migracoes, mantendo o bloqueio de execucao, o isolamento e os criterios de aceite. A revisao e o teste LocalDB nao comprovam startup integrado, operacao ou homologacao.

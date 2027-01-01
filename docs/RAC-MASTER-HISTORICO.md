@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 694; registros extraidos: 5713.
+Documentos: 694; registros extraidos: 5718.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1212,6 +1212,11 @@ Documentos: 694; registros extraidos: 5713.
 - L18: ## Release candidata
 - L20: - Build local Linux amd64 das duas imagens do commit 2030cab9, em worktree isolada: API e Web aprovadas, com revisao conferida e sem substituir os servicos.
 - L25: ## Cronograma e limites
+- L32: ## Revalidacao de integracao - 01/01/2027
+- L34: - CI #1210 do commit documental 098a4bf4: 42/42 passos aprovados (build/test e web-integration).
+- L35: - Base de codigo 2030cab9: 14/14 testes HTTP de curriculo e consulta administrativa dos membros, em LocalDB descartavel, zero falhas e zero bancos temporarios remanescentes.
+- L37: - Ensaio existente Migration63RoundTripPreservesExistingSyntheticDemandAndNoBackfill executado em Windows LocalDB descartavel: 1/1 aprovado, transicao 62->63->62->63, preservacao de dois registros ficticios, sem backfill e sem ordens. Zero bancos temporarios remanescentes.
+- L39: - Proxima lacuna: revisao separada do ensaio integral com inventario exato de 63 migracoes, mantendo o bloqueio de execucao, o isolamento e os criterios de aceite. A revisao e o teste LocalDB nao comprovam startup integrado, operacao ou homologacao.
 
 ## [docs/ETAPA-08-16-05-MEMORIA-FILA-CREDENCIAL.md](../docs/ETAPA-08-16-05-MEMORIA-FILA-CREDENCIAL.md)
 
