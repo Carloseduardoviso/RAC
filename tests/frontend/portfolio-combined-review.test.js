@@ -101,3 +101,62 @@ test('rejects portfolio marked total inconsistent with asset subtotals and known
   p.Portfolios[0].Assets=[{AssetId:'SYNTH_ETF',AssetClass:'ETF',Quantity:null,CostBasisMinorUnits:null,MarkedMinorUnits:2,UnrealizedMinorUnits:null}];
   assert.throws(()=>parse(y));
 });
+
+const actualExport=()=>JSON.parse(read('docs/fixtures/portfolio-combined-review-v1.json'));
+test('rejects inconsistent declared asset components even when total marked value agrees',()=>{
+  const mutations=[
+    a=>a.AssetId='SYNTH_OTHER',a=>a.AssetClass='FII',a=>a.Quantity=2,
+    a=>a.CostBasisMinorUnits=199,a=>a.UnrealizedMinorUnits=51,
+    a=>delete a.Quantity
+  ];
+  for(const change of mutations){
+    const x=actualExport(),a=x.Report.PositionReview.Portfolios[1].Assets[0];
+    change(a);assert.throws(()=>parse(x),change.toString());
+  }
+});
+test('rejects malformed class membership, totals and portfolio cost or difference',()=>{
+  const changes=[
+    q=>q.Classes=[],q=>q.Classes.push({...q.Classes[0]}),
+    q=>q.Classes[0].AssetClass='FII',q=>q.Classes[0].AssetCount=2,
+    q=>q.Classes[0].MarkedMinorUnits=251,q=>q.Classes[0].CostBasisMinorUnits=201,
+    q=>q.Classes[0].UnrealizedMinorUnits=51,q=>q.CostBasisMinorUnits=201,
+    q=>q.UnrealizedMinorUnits=49,q=>delete q.Classes[0].AssetCount
+  ];
+  for(const change of changes){
+    const x=actualExport();change(x.Report.PositionReview.Portfolios[1]);assert.throws(()=>parse(x),change.toString());
+  }
+});
+test('incomplete group preserves asset identity and class count, but refuses every known component',()=>{
+  const x=actualExport(),q=x.Report.PositionReview.Portfolios[2],account=x.Report.PositionReview.Accounts[3];
+  const expected={AssetId:'SYNTH_ETF',AssetClass:'ETF',Quantity:1,CostBasisMinorUnits:200,MarkedMinorUnits:250};
+  account.Positions=[{AssetId:expected.AssetId,Expected:expected,Observed:null,Status:'STATEMENT_MISSING'}];
+  q.Assets=[{AssetId:expected.AssetId,AssetClass:expected.AssetClass,Quantity:null,CostBasisMinorUnits:null,MarkedMinorUnits:null,UnrealizedMinorUnits:null}];
+  q.Classes=[{AssetClass:'ETF',AssetCount:1,CostBasisMinorUnits:null,MarkedMinorUnits:null,UnrealizedMinorUnits:null}];
+  assert.deepEqual(parse(x).portfolios.map(p=>[p.currency,p.marked]),[['BRL',0],['USD',250],['EUR',null]]);
+  const mutations=[
+    q=>q.Assets=[],q=>q.Assets[0].Quantity=0,q=>q.Assets[0].CostBasisMinorUnits=0,q=>q.Assets[0].UnrealizedMinorUnits=0,
+    q=>q.Classes[0].AssetCount=0,q=>q.Classes[0].CostBasisMinorUnits=0,q=>q.Classes[0].UnrealizedMinorUnits=0,
+    q=>q.CostBasisMinorUnits=0,q=>q.UnrealizedMinorUnits=0
+  ];
+  for(const change of mutations){const y=structuredClone(x);change(y.Report.PositionReview.Portfolios[2]);assert.throws(()=>parse(y),change.toString());}
+});
+test('combines repeat assets per currency group with distinct class counts and fractional quantities',()=>{
+  const x=fixture(),r=x.Report,p=r.PositionReview,q=p.Portfolios[0],a=r.Portfolios[0];
+  const position=(AssetId,Quantity,CostBasisMinorUnits,MarkedMinorUnits)=>({AssetId,AssetClass:'ETF',Quantity,CostBasisMinorUnits,MarkedMinorUnits});
+  const line=value=>({AssetId:value.AssetId,Expected:value,Observed:{...value},Status:'RECONCILED'});
+  p.Accounts[0].Positions=[line(position('SYNTH_ETF',0.1,300,100)),line(position('SYNTH_ETF2',1,0,50))];
+  p.Accounts[1].Positions=[line(position('SYNTH_ETF',0.2,100,200))];
+  const asset=(...args)=>{const row=position(...args);return {...row,UnrealizedMinorUnits:row.MarkedMinorUnits-row.CostBasisMinorUnits};};
+  q.Assets=[asset('SYNTH_ETF',0.3,400,300),asset('SYNTH_ETF2',1,0,50)];
+  q.Classes=[{AssetClass:'ETF',AssetCount:2,CostBasisMinorUnits:400,MarkedMinorUnits:350,UnrealizedMinorUnits:-50}];
+  q.CostBasisMinorUnits=400;q.MarkedMinorUnits=350;q.UnrealizedMinorUnits=-50;a.PositionsMarkedMinorUnits=350;
+  assert.deepEqual(parse(x).portfolios.map(p=>[p.currency,p.marked,p.combined]),[['BRL',350,null],['USD',0,1300]]);
+  q.Classes[0].AssetCount=3;assert.throws(()=>parse(x));
+});
+test('rejects conflicting declared classifications of a repeated asset across currency scopes',()=>{
+  const x=actualExport(),q=x.Report.PositionReview.Portfolios[2],a=x.Report.PositionReview.Accounts[3];
+  a.Positions=[{AssetId:'SYNTH_ETF',Expected:{AssetId:'SYNTH_ETF',AssetClass:'FII',Quantity:1,CostBasisMinorUnits:200,MarkedMinorUnits:250},Observed:null,Status:'STATEMENT_MISSING'}];
+  q.Assets=[{AssetId:'SYNTH_ETF',AssetClass:'FII',Quantity:null,CostBasisMinorUnits:null,MarkedMinorUnits:null,UnrealizedMinorUnits:null}];
+  q.Classes=[{AssetClass:'FII',AssetCount:1,CostBasisMinorUnits:null,MarkedMinorUnits:null,UnrealizedMinorUnits:null}];
+  assert.throws(()=>parse(x));
+});
