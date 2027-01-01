@@ -161,6 +161,20 @@ public sealed class RacSyntheticDatasetPayloadTransitionTests
         Assert.DoesNotContain(Convert.ToBase64String(input),serialized);
     }
 
+    [Theory]
+    [InlineData("""{"demo-label":"\uD800"}""")]
+    [InlineData("""{"\uD800":"fictitious-invalid-name","demo-label":"a"}""")]
+    public void Lone_unicode_surrogate_escape_is_invalid_json_without_echo(string json)
+    {
+        var result=Run(2,Bytes(json),B());
+        Assert.False(result.Rows[0].Source.Valid);Assert.False(result.Rows[0].Target!.Valid);
+        Assert.Contains(result.Rows[0].Source.Findings,f=>f.Code=="INVALID_JSON");
+        Assert.Contains(result.Rows[0].Target!.Findings,f=>f.Code=="INVALID_JSON");
+        var serialized=System.Text.Json.JsonSerializer.Serialize(result);
+        Assert.DoesNotContain("\\uD800",serialized);
+        Assert.DoesNotContain("fictitious-invalid-name",serialized);
+    }
+
     [Fact]
     public void Payload_size_is_bounded_before_validation()
     {
