@@ -37,13 +37,21 @@ test('keyboard navigates the linked local documentary views with independent fil
     '--disable-component-update','--no-first-run','--no-default-browser-check','--disable-extensions','--disable-quic',
     '--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
     '--user-data-dir='+profile,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',windowsHide:true});
+   let startupError;browser.once('error',error=>{startupError=error;});
    const file=path.join(profile,'DevToolsActivePort');
-   for(let i=0;i<100&&!fs.existsSync(file);i++)await delay(100);
-   assert.ok(fs.existsSync(file),'Isolated browser did not start');
+   for(let i=0;i<100&&!fs.existsSync(file)&&!startupError&&browser.exitCode===null;i++)await delay(100);
+   assert.ifError(startupError);assert.ok(fs.existsSync(file),'Isolated browser did not start');
    const port=fs.readFileSync(file,'utf8').split(/\r?\n/)[0];
+   assert.ok(/^[1-9]\d{0,4}$/.test(port)&&Number(port)<=65535,'Invalid DevTools port');
    const targets=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();
    const page=targets.find(x=>x.type==='page');assert.ok(page,'Isolated page missing');
-   ws=new WebSocket(page.webSocketDebuggerUrl);
+   const socketUrl=new URL(page.webSocketDebuggerUrl);
+   assert.equal(socketUrl.protocol,'ws:','Unexpected DevTools protocol');
+   assert.equal(socketUrl.hostname,'127.0.0.1','DevTools must remain loopback');
+   // URL normalizes the default ws port; compare its effective value.
+   assert.equal(Number(socketUrl.port||'80'),Number(port),'Unexpected DevTools port');
+   assert.ok(!socketUrl.username&&!socketUrl.password,'Unexpected DevTools credentials');
+   ws=new WebSocket(socketUrl);
    await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
    const pending=new Map(),pageRequests=[];let next=0;
    ws.addEventListener('message',event=>{
@@ -139,6 +147,7 @@ test('keyboard navigates the linked local documentary views with independent fil
    await runWithCleanup(()=>shutdownIsolatedBrowser(browser,ws),async()=>{
     if(server.listening){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
    });
+   assert.ok(!browser||browser.exitCode!==null||browser.signalCode!==null,'Owned browser exit unconfirmed; profile retained');
    await fs.promises.rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
   });
 });
