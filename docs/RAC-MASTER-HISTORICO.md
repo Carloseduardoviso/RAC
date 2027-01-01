@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 696; registros extraidos: 5737.
+Documentos: 697; registros extraidos: 5743.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2828,6 +2828,15 @@ Documentos: 696; registros extraidos: 5737.
 - L5: ## Evidencia
 - L10: - 41/41 testes aprovados, 5 novos e 36 regressoes, zero falhas/ignorados, Release.
 - L12: ## Limite
+
+## [docs/ETAPA-11-34-05-36-02-21-27-EQUIPE-TECNICA-LOTE02-20270101.md](../docs/ETAPA-11-34-05-36-02-21-27-EQUIPE-TECNICA-LOTE02-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 02
+- L5: - 34.05: exportacao JSON canonica da comparacao de dois arquivos de incidentes ficticios, datas de corte explicitas, proveniencia declarada, preservacao da origem e destino vazio. RED bbb7846c falhou somente por metodo ausente (CS1061); GREEN a691690b.
+- L6: - 36.02/21.27: CLI batch-quality de fixture JSON local explicita, somente agregados e hashes declarativos, ausencia distinta de zero. 1d694a6c: 30/30 testes direcionados de incidente e lote; CLI restaurada de cache local, build sem aviso/erro, execucao real exit 0 com [1,1,1,0,0]. Teste manual 312e764d: quatro recusas/resultado incompleto exit 2, 4/4 testes de processo, arquivos preservados.
+- L7: - 11/36: snapshot combinado ficticio de caixa e posicoes, restauracao autossuficiente, preservacao de identidade/corte, exportacao reproduzivel e limites. RED 33d2c132 falhou por classe ausente (CS0234); GREEN 88e9834c: 33/33 regressao direcionada, seis testes novos. Nao prova persistencia SQL ou conciliacao operacional.
+- L8: - 34.05: gerador deterministico de fixture real do exportador, teste 62557e49 aprovado 1/1; 6330 bytes, SHA-256 3D6A85D45AB3321370F664B3A27F8846612C2C9C017FAC05BFD623EC50D1AAFE, quatro estados e distincoes declarativas. Consumidor Web offline a desenvolver com bytes exatos.
+- L9: - O juiz revisou os recortes, nao conferiu aceite integral. O observador confirmou uma sobreposicao independente em teste Chromium de comparacao no primeiro lote; integracao final deve preservar ambas as mudancas em base limpa e revalidar.
 
 ## [docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md](../docs/ETAPA-11-35-CARTEIRAS-LOGICAS-SINTETICAS-20261228.md)
 
