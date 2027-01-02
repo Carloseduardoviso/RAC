@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 706; registros extraidos: 5784.
+Documentos: 707; registros extraidos: 5789.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1404,6 +1404,14 @@ Documentos: 706; registros extraidos: 5784.
 - L6: - 08.16.16: RED 82054b7c, GREEN 4df36364. Compositor puro e nao registrado associa detalhes de pratica declarados explicitamente a declaracoes existentes, por identidade de modulo/plano/digest/instante e consistencia do estado declarado; recusa detalhes divergentes ou duplicados. Reutiliza avaliador consultivo existente, nao deriva evidencia do resultado booleano. Os cinco testes novos comprovam ausencia, inconsistencias, duplicatas, ordem independente e ausencia de autoridade; o teste SQL existente passa a consumir o compositor em vez de reproduzir a juncao no proprio teste. Pratica, revisao independente, certificacao, carreira, ativacao e negociacao continuam nao autorizadas. 27/27 .NET direcionados na frente isolada, cinco novos.
 - L7: - Etapas 11/39.05: e06d0d57, visor local de relatorio combinado exportado pelo snapshot ficticio restaurado. Fixture versionada de 4217 bytes SHA256 ECB13E14A2AADEE4B799BB00C28765ABBAAA5847EC012E9F90FDD7695D95F631, igualdade exata com exportador .NET. Preserva zero conhecido separado de desconhecido BRL/EUR e total USD; validacao do contrato e consistencia, sem presumir origem/digest autenticado ou autoridade. Navegacao/limpeza da selecao no Chromium isolado, sem rede externa/persistencia ou operacao financeira. Frente isolada: 17/17 .NET, 167 Node aprovados/16 ignorados no fluxo sem browser, Edge real 1/1.
 - L8: - Regressao central e06d0d57: 176/176 .NET em 24 classes explicitamente selecionadas, zero falhas/ignorados, cinco avisos preexistentes CS8620/xUnit2031 em outros arquivos; 167/183 Node frontend (16 testes browser ignorados nesse fluxo), Edge explicito combinado 1/1. Zero bancos descartaveis residuais dos tres prefixos cash/combinado/competencia. Juiz revisou os tres escopos.
+
+## [docs/ETAPA-08-16-16-11-48-14-17-18-15-19-16-08-20-01-22-20-25-03-39-05-EQUIPE-TECNICA-LOTE11-20270101.md](../docs/ETAPA-08-16-16-11-48-14-17-18-15-19-16-08-20-01-22-20-25-03-39-05-EQUIPE-TECNICA-LOTE11-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 11
+- L5: - A - 08.16.16/16.08: CLI competency-history-review com tres cenarios fixos; usa revisao historica existente, preserva negativo anterior, recusa divergencia/argumentos invalidos, sem certificar pratica ou autorizar. RED 4d6ae66d, GREEN 3ab37fde; central 70e6baee/c4837711; 22/22 CLI dirigidos, quatro novos.
+- L6: - B - 11.48/14.17/14.18: leitura de continuidade dos snapshots mensais ficticios em SQL descartavel, 2 a 12 meses, exige SHA/periodo declarados, valida limites e cancelamento, sem escrita; reusa continuidade existente. RED adf0034c, GREEN 19bf8d1c; central 89463db6/70555b8d; 15/15 .NET, tres novos; zero DB residual.
+- L7: - C - 15.19/25.03/39.05: exportacao de revisao cognitiva hipotetica e consulta Web de arquivo explicitamente local, conflitos preservados e somente HYPOTHESIS, digest declarado nao verificado. Fixture real gerada em teste de 1206 bytes SHA-256 707FD4C69F8E3651E1AF1AB03DD92C2BA90BA4D6021C943144A6AA354E751BBA com igualdade de bytes. RED 21cc9c33, GREEN afdb8795; central 3d2ffcfd/e2ea14a9; 61/61 .NET e 22/22 Node; nove novos. Nao executado navegador explicito para esta pagina. Reset oculta metadados sinteticos; nao ha armazenamento.
+- L8: - D - 20.01/22.20: revisao de recibos declarados do pacote real de demonstracao ficticio, identidade de ZIP e evidencia distintas, ausencia/divergencia preservadas, sem confirmar entrega. RED 8a2fd41b, GREEN ac16e824; central 55289182/3e58497b; 35/35 .NET, quatro novos.
 
 ## [docs/ETAPA-08-16-16-11-48-14-17-18-15-19-16-08-20-01-22-20-25-03-EQUIPE-TECNICA-LOTE10-20270101.md](../docs/ETAPA-08-16-16-11-48-14-17-18-15-19-16-08-20-01-22-20-25-03-EQUIPE-TECNICA-LOTE10-20270101.md)
 
