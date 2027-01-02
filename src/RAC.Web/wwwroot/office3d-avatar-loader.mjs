@@ -11,6 +11,8 @@ const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const list=(v,max)=>Array.isArray(v)&&v.length<=max;
 const humanProfile='reviewed-human-v2';
 const humanManifest=Object.freeze({schemaVersion:1,id:'rac-human-male-demo-v2',source:'RAC-MPFB-CC0-reviewed',license:'CC0-assets-RAC-output',demoOnly:true,size:4804352,sha256:'dfe9119acce98f51ada3b6629f9cceac62d27fb86b1bcfaaa8f1c867a0ced7c3'});
+const femaleManifest=Object.freeze({schemaVersion:1,id:'rac-human-female-demo-v2',source:'RAC-MPFB-CC0-reviewed',license:'CC0-assets-RAC-output',demoOnly:true,size:4404232,sha256:'3033bcdcf3092bf80d97675dfea28e8151b981cadb36def92f4c42e5463c2317'});
+const isApprovedHuman=manifest=>object(manifest)&&[humanManifest,femaleManifest].some(m=>Object.entries(m).every(([k,v])=>manifest[k]===v));
 function hasUriOrExtension(value){
  if(!object(value)&&!Array.isArray(value))return false;
  return Object.entries(value).some(([key,v])=>key==='uri'||key==='extensions'||hasUriOrExtension(v));
@@ -64,7 +66,7 @@ export function inspectAvatarGlb(bytes,profile='fixture'){
 }
 export async function validateAvatarBytes(bytes,manifest){
  // Human bytes and provenance identifier are immutable; no arbitrary upload or caller-generated digest can extend this policy.
- const human=object(manifest)&&Object.entries(humanManifest).every(([k,v])=>manifest[k]===v);
+ const human=isApprovedHuman(manifest);
  const fixture=object(manifest)&&manifest.schemaVersion===1&&manifest.id==='rac-rig-fixture-v1'&&manifest.source==='RAC-original-fixture'&&manifest.license==='RAC-original'&&manifest.demoOnly===true&&integer(manifest.size,MAX_BYTES)&&/^[0-9a-f]{64}$/.test(manifest.sha256??'');
  if(!human&&!fixture)reject();
  if(!(bytes instanceof Uint8Array)||bytes.byteLength!==manifest.size)reject();
@@ -82,11 +84,11 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
   const manager=new LoadingManager();
   // Embedded binary only. Even if a loader feature tries to resolve a URL, stop it.
   // Only loader-generated Blob URLs for the verified self-contained image views. The JSON forbids every URI.
-  const human=manifest.id===humanManifest.id;
+  const human=isApprovedHuman(manifest);
   manager.setURLModifier(url=>human&&typeof url==='string'&&url.startsWith('blob:')?url:reject());
   const model=await new GLTFLoader(manager).parseAsync(copy.buffer,'');
   let mesh=false;model.scene.traverse(o=>{if(o.isSkinnedMesh)mesh=true;});
-  if(human)model.scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){const cutout=/eyebrow|short01/i.test(m.name);m.transparent=false;m.depthWrite=true;m.alphaTest=cutout?.35:0;m.needsUpdate=true;}});
+  if(human)model.scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){const cutout=/eyebrow|short01|ponytail01/i.test(m.name);m.transparent=false;m.depthWrite=true;m.alphaTest=cutout?.35:0;m.needsUpdate=true;}});
   if(!mesh||model.animations.length!==requiredClips.length||!requiredClips.every(name=>model.animations.some(a=>a.name===name)))reject();
   const instances=new Set(),clips=model.animations.slice();let disposed=false;
   function instantiate(){
@@ -111,27 +113,34 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
   }};
  }catch{return {kind:'fallback',reason:'avatar-unavailable',avatar:fallbackFactory()};}
 }
-export async function loadPinnedHumanAvatar(fallbackFactory){
+async function loadLocalPinnedAvatar(url,manifest,fallbackFactory){
  if(typeof fallbackFactory!=='function')throw new TypeError('Fallback factory required');
  let reader;
  try{
-  const url=new URL('./office3d-assets/human-male-demo-v2.glb',import.meta.url);
+
   if(url.origin!==globalThis.location?.origin||!['http:','https:'].includes(url.protocol))reject();
-  const response=await fetch(url.href,{method:'GET',redirect:'error',credentials:'omit',cache:'no-store'});
+  const response=await fetch(url.href,{method:'GET',redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)});
   if(!response.ok||response.url!==url.href||!response.body)reject();
   const length=response.headers.get('content-length');
-  if(length!==null&&Number(length)!==humanManifest.size)reject();
-  reader=response.body.getReader();const bytes=new Uint8Array(humanManifest.size);let offset=0;
+  if(length!==null&&Number(length)!==manifest.size)reject();
+  reader=response.body.getReader();const bytes=new Uint8Array(manifest.size);let offset=0;
   while(true){
    const {done,value}=await reader.read();if(done)break;
    if(!(value instanceof Uint8Array)||offset+value.byteLength>bytes.byteLength)reject();
    bytes.set(value,offset);offset+=value.byteLength;
   }
   if(offset!==bytes.byteLength)reject();
-  return await loadAvatarOrFallback(bytes,humanManifest,fallbackFactory);
+  return await loadAvatarOrFallback(bytes,manifest,fallbackFactory);
  }catch{try{await reader?.cancel();}catch{}return {kind:'fallback',reason:'avatar-unavailable',avatar:fallbackFactory()};}
 }
+export function loadPinnedHumanAvatar(fallbackFactory){
+ return loadLocalPinnedAvatar(new URL('./office3d-assets/human-male-demo-v2.glb',import.meta.url),humanManifest,fallbackFactory);
+}
+export function loadPinnedFemaleAvatar(fallbackFactory){
+ return loadLocalPinnedAvatar(new URL('./office3d-assets/human-female-demo-v2.glb',import.meta.url),femaleManifest,fallbackFactory);
+}
 export function clipForProjectedState(state,phase){
+ if(state?.status==='seated'&&phase==='confirmed-return-transition')return 'stand_to_sit';
  if(state?.status==='visiting'||state?.status==='returning'){
   switch(phase){
    case 'stand':return state.status==='returning'?'stand_idle':'sit_to_stand';

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
 const {buildLayout}=require('../../src/RAC.Web/wwwroot/office3d-core.js');
 const leader=(id,seat)=>({id,name:id,kind:'leader',approved:true,seat});
 const roster=[leader('rebeca','left'),leader('carlos','center'),leader('ana','right'),...Array.from({length:13},(_,i)=>({id:'a'+i,name:'Agent '+i,kind:'agent',approved:true})),...Array.from({length:7},(_,i)=>({id:'s'+i,name:'Spec '+i,kind:'specialist',approved:true}))];
@@ -97,6 +97,7 @@ test('avatar focus frames single station from its front side rather than hiding 
  assert.ok(plan.position.x<m.position.x&&plan.position.z<m.position.z);
  assert.ok(plan.position.y>plan.target.y&&plan.target.y>visualFloorY(m.floor));
  const mobile=avatarFocusPlan(m,3/4);assert.ok(Math.abs(mobile.position.x-mobile.target.x)>Math.abs(plan.position.x-plan.target.x));
+ const ana=layout.members.find(m=>m.id==='ana'),leader=avatarFocusPlan(ana,16/9);assert.ok(leader.position.x>ana.position.x);assert.ok(leader.position.z>ana.position.z-.5);
  assert.throws(()=>avatarFocusPlan(null,1),/focus/i);
 });
 test('each station has larger physical monitors, one name screen and observed status only',()=>{
@@ -116,4 +117,9 @@ test('each station has larger physical monitors, one name screen and observed st
  const a=layout.members.find(m=>m.kind==='agent');
  assert.equal(monitorPanelPlan(a,'working').find(p=>p.role==='status').text,'Trabalhando (fixture)');
  assert.equal(monitorPanelPlan(a,'invented').find(p=>p.role==='status').text,'Desconhecido');
+});
+test('seat height follows the measured generic human rig instead of intersecting its pelvis',()=>{
+ assert.equal(chairSeatY('a01',true),.45);assert.equal(chairSeatY('ana',true),.40);
+ assert.equal(chairSeatY('a01',false),.58);assert.equal(chairSeatY('rebeca',false),.58);
+ assert.ok(chairSeatY('ana',true)+.05<.50);assert.ok(chairSeatY('a01',true)+.05<.546);
 });

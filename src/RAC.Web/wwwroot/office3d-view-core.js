@@ -38,9 +38,9 @@
   return station.tvTopics.map((topic,i)=>({topic,x:position.x,y:2.75+i*1.25,z:position.z-2.05,width:2.64,height:1.08,normal:'+z'}));
  }
  function avatarFocusPlan(member,aspect){
-  if(member?.kind!=='agent'||![member.position?.x,member.position?.z,aspect].every(Number.isFinite)||aspect<=0)throw new Error('Invalid avatar focus');
-  const {x,z}=member.position,y=visualFloorY(member.floor),zoom=Math.max(1,1.2/aspect);
-  return {floor:member.floor,target:{x,y:y+.90,z:z-.30},position:{x:x-3.2*zoom,y:y+2.10*zoom,z:z-2.15*zoom}};
+  if(!['agent','leader'].includes(member?.kind)||![member.position?.x,member.position?.z,aspect].every(Number.isFinite)||aspect<=0)throw new Error('Invalid avatar focus');
+  const {x,z}=member.position,y=visualFloorY(member.floor),zoom=Math.max(1,1.2/aspect),side=member.kind==="leader"&&member.seat==="right"?1:-1;
+  return {floor:member.floor,target:{x,y:y+.90,z:z-.30},position:{x:x+side*3.2*zoom,y:y+(member.kind==="leader"?1.80:2.10)*zoom,z:z-(member.kind==="leader"?.20:2.15)*zoom}};
  }
  const observedText=Object.freeze({unknown:'Desconhecido',working:'Trabalhando (fixture)',idle:'Tarefa concluída (fixture)',paused:'Pausado (fixture)',visiting:'Visita registrada (fixture)',returning:'Retorno registrado (fixture)',conversing:'Conversa registrada (fixture)',seated:'Retorno concluído (fixture)','at-destination':'Chegada registrada (fixture)'});
  function monitorPanelPlan(member,status){
@@ -50,6 +50,9 @@
   const state=Object.hasOwn(observedText,status)?observedText[status]:observedText.unknown;
   return Array.from({length:count},(_,i)=>({x:member.position.x+(i-(count-1)/2)*.98,y:1.35,z:member.position.z-1,width:.94,height:.64,role:i===primary?'name':i===secondary?'status':'unknown',text:i===primary?member.name:i===secondary?state:'SEM FONTE',rearName:i===primary?member.name:null}));
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan});
+ function chairSeatY(memberId,hasReviewedModel){
+  return hasReviewedModel&&memberId==='a01'?.45:hasReviewedModel&&memberId==='ana'?.40:.58;
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);
