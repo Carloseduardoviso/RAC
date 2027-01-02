@@ -74,7 +74,7 @@ public sealed class RacTaskLifecyclePilotExportTests
         Assert.Equal(new[]{"Claimed","Completed"},events.Where(e=>e.GetProperty("taskId").GetString()==task.Id.ToString("D")).Select(e=>e.GetProperty("kind").GetString()));
         Assert.Equal(new[]{"Claimed","LeaseExpired","Claimed","Failed"},events.Where(e=>e.GetProperty("taskId").GetString()==retryTask.Id.ToString("D")).Select(e=>e.GetProperty("kind").GetString()));
         var json=Encoding.UTF8.GetString(bytes);
-        foreach(var forbidden in new[]{f.Name,"SYNTHETIC_PAYLOAD_NOT_EXPORTED","EXCHANGE_HEALTH","lease","description","Leader"})
+        foreach(var forbidden in new[]{f.Name,"SYNTHETIC_PAYLOAD_NOT_EXPORTED","EXCHANGE_HEALTH","leaseId","leaseUntilUtc","description","Leader"})
             Assert.DoesNotContain(forbidden,json,StringComparison.OrdinalIgnoreCase);
         var output=Environment.GetEnvironmentVariable("RAC_TASK_HISTORY_EXPORT_FIXTURE");
         if(output is not null)
