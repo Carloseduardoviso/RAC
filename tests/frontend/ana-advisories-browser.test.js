@@ -47,7 +47,7 @@ test("Ana history renders in isolated Chromium browser",{skip:!edge,timeout:6000
         browser=spawn(edge,["--headless=new","--disable-gpu","--disable-background-networking","--disable-sync",
             "--disable-component-update","--no-first-run","--no-default-browser-check",
             "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
-            "--user-data-dir="+profile,"--remote-debugging-port=0","about:blank"],{stdio:"ignore"});
+            "--user-data-dir="+profile,"--remote-debugging-port=0",url],{stdio:"ignore"});
         const portFile=path.join(profile,"DevToolsActivePort");
         const startupDeadline=performance.now()+15000;
         let target;
@@ -57,14 +57,14 @@ test("Ana history renders in isolated Chromium browser",{skip:!edge,timeout:6000
                 if(/^\d+$/.test(port)){
                     try {
                         const targets=await (await fetch("http://127.0.0.1:"+port+"/json/list",{signal:AbortSignal.timeout(1000)})).json();
-                        target=targets.find(t=>t.type==="page"&&t.url==="about:blank");
+                        target=targets.find(t=>t.type==="page"&&t.url===url);
                     } catch {}
                 }
             }
             if(target)break;
             await delay(100);
         }
-        assert.ok(target,"Isolated blank test target missing");
+        assert.ok(target,"Isolated local fixture target missing: "+JSON.stringify({documentRequests,advisoryRequests,advisoryResponses}));
         ws=new WebSocket(target.webSocketDebuggerUrl);
         await new Promise((resolve,reject)=>{
             const timer=setTimeout(()=>reject(Error("DevTools connection timed out")),5000);
@@ -107,8 +107,7 @@ test("Ana history renders in isolated Chromium browser",{skip:!edge,timeout:6000
             if(result.exceptionDetails)throw Error("Browser evaluation unavailable");
             return result.result?.value;
         }
-        const navigation=await send("Page.navigate",{url},10000);
-        assert.ok(!navigation.errorText,"Navigation to local fixture failed");
+        // Start the isolated browser at the fixture URL; do not depend on a redundant navigation RPC.
         const stateExpression="location.href==="+JSON.stringify(url)+" ? ({locationMatches:true,readyState:document.readyState,hasHistory:!!document.getElementById('history'),articles:document.querySelectorAll('#history article').length,notice:document.getElementById('notice')?.textContent,refreshDisabled:document.getElementById('refresh')?.disabled}) : ({locationMatches:false})";
         const renderDeadline=performance.now()+16000;
         let state=null,ready=false;
@@ -123,6 +122,7 @@ test("Ana history renders in isolated Chromium browser",{skip:!edge,timeout:6000
             await delay(100);
         }
         assert.ok(ready,"Local fixture did not render before deadline: "+JSON.stringify({state,fixtureRequests:calls}));
+        assert.ok(documentRequests>0&&advisoryRequests>0&&advisoryResponses>0,"Expected completed local fixture requests");
         const stdout=await evaluate("document.documentElement.outerHTML");
         assert.match(stdout,/class="ana-critical"/);
         assert.match(stdout,/isolated-risk-id/);
