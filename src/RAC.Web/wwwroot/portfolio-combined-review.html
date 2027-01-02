@@ -4,10 +4,10 @@
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
 *{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}
-a{color:#9dd5ff}a,button,input{min-height:44px}a,button{display:inline-flex;align-items:center}
+a{color:#9dd5ff}a,button,input,select{min-height:44px}a,button{display:inline-flex;align-items:center}
 :focus-visible{outline:3px solid #ffd18b;outline-offset:3px}.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px}.skip:focus{transform:none}
 nav{display:flex;flex-wrap:wrap;gap:12px}section{padding:clamp(12px,3vw,20px);border:1px solid #40506a;border-radius:12px;background:#1d293a;margin:16px 0;min-width:0}
-label{display:block;margin:10px 0 5px}button{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}input{max-width:100%}
+label{display:block;margin:10px 0 5px}button{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}input,select{max-width:100%}
 .warning{color:#ffd18b}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
 dl div{background:#101827;padding:12px;border-radius:8px;overflow-wrap:anywhere}dd{margin:0;font-weight:700}
 .scroll{overflow-x:auto;max-width:100%}table{width:100%;min-width:820px;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #40506a;vertical-align:top;overflow-wrap:anywhere}td{max-width:240px}caption{text-align:left;padding:8px}[hidden]{display:none!important}
@@ -23,4 +23,8 @@ dl div{background:#101827;padding:12px;border-radius:8px;overflow-wrap:anywhere}
 <p class="warning">Valores em unidades monetarias menores, sem somar moedas diferentes. Indisponivel nao equivale a zero. A soma declarada exige caixa e posicoes disponiveis. Digests informados, nao autenticados. A consulta nao valida precos, custodia, nem autoriza negociacao ou transferencia.</p>
 <div class="scroll" role="region" aria-labelledby="portfolioCaption" tabindex="0"><table><caption id="portfolioCaption">Totais declarados por carteira e moeda</caption><thead><tr><th scope="col">Carteira</th><th scope="col">Nome</th><th scope="col">Versao</th><th scope="col">Moeda</th><th scope="col">Contas</th><th scope="col">Caixas conciliados</th><th scope="col">Posicoes conciliadas</th><th scope="col">Caixa final</th><th scope="col">Posicoes marcadas</th><th scope="col">Total declarado</th></tr></thead><tbody id="portfolioRows"></tbody></table></div>
 <div class="scroll" role="region" aria-labelledby="accountCaption" tabindex="0"><table><caption id="accountCaption">Cobertura declarada por conta ficticia</caption><thead><tr><th scope="col">Carteira</th><th scope="col">Instituicao</th><th scope="col">Conta</th><th scope="col">Moeda</th><th scope="col">Caixa</th><th scope="col">Posicoes</th></tr></thead><tbody id="accountRows"></tbody></table></div>
+<h3>Posicoes declaradas por ativo</h3>
+<p>Escolha uma conta para consultar os detalhes ja validados. Valores esperados e observados sao declarados, nao autenticados. Nao ha recomendacao ou autorizacao de operacao.</p>
+<label for="positionAccount">Conta ficticia (carteira / instituicao / conta / moeda)</label><select id="positionAccount" disabled></select><p id="positionStatus" role="status" aria-atomic="true"></p>
+<div class="scroll" role="region" aria-labelledby="positionCaption" tabindex="0"><table><caption id="positionCaption">Posicoes da conta selecionada (custos e marcacoes em unidades monetarias menores da moeda indicada)</caption><thead><tr><th scope="col">Ativo</th><th scope="col">Classe</th><th scope="col">Situacao</th><th scope="col">Quantidade esperada</th><th scope="col">Custo esperado</th><th scope="col">Marcacao esperada</th><th scope="col">Quantidade observada</th><th scope="col">Custo observado</th><th scope="col">Marcacao observada</th></tr></thead><tbody id="positionRows"></tbody></table></div>
 </section></main></body></html>
