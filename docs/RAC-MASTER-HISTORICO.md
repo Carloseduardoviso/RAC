@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 712; registros extraidos: 5803.
+Documentos: 713; registros extraidos: 5804.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5547,6 +5547,10 @@ Documentos: 712; registros extraidos: 5803.
 ## [docs/ETAPA-36-03-05-ARQUIVO-TEMPORAL-FICTICIO-20261230.md](../docs/ETAPA-36-03-05-ARQUIVO-TEMPORAL-FICTICIO-20261230.md)
 
 - L1: # Arquivo temporal ficticio: contrato e reproducao point-in-time
+
+## [docs/ETAPA-36-03-42-02-03-EQUIPE-TECNICA-LOTE15-CONTRATOS-20270102.md](../docs/ETAPA-36-03-42-02-03-EQUIPE-TECNICA-LOTE15-CONTRATOS-20270102.md)
+
+- L1: # Equipe tecnica RAC - sublote 15 contratos de componentes
 
 ## [docs/ETAPA-36-03-42-02-EQUIPE-TECNICA-LOTE08-20270101.md](../docs/ETAPA-36-03-42-02-EQUIPE-TECNICA-LOTE08-20270101.md)
 

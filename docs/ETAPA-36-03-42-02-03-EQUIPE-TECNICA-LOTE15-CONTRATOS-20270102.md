@@ -1,0 +1,9 @@
+# Equipe tecnica RAC - sublote 15 contratos de componentes
+
+Data: 02/01/2027. Base remota 03237dcd. Requisitos 36.03/42.02/42.03: evidencia tecnica parcial de consumo offline da revisao de dependencias e contratos declarados existente.
+
+Novo comando fixo component-contract-review --scenario mixed no CLI de demonstracao. Reutiliza RacSyntheticDataContractSnapshot.Write e Read em MemoryStream, confere bytes e SHA do registro canonico recuperado antes do RacSyntheticComponentContractReview.Build; nao reaproveita registro original. Cinco relacoes preservam estados SAME/COMPATIBLE/BREAKING/UNAVAILABLE/MISSING, ciclo e duplicata declarados; desconhecido separado de zero. Testes recalculam SHA do registro/transicoes/snapshot/grafo/revisao independentemente e verificam linhas, determinismo da saida e rejeicao de argumentos sem eco ou JSON parcial. Cinco flags false; nenhum arquivo escolhido pelo chamador, rede, operacao real, autorizacao ou inferencia de compatibilidade operacional.
+
+RED adba155d: tres testes processo falharam por comando ausente apos build cache-only. GREEN ce331442: build 0 erros/avisos, 25/25 CLI dirigidos (tres novos), revisao estatica independente aprovada; comandos anteriores preservados. Integracao 125e3962 apenas acrescenta novo arquivo de teste a lista explicita CI sem remover testes/flags. Regressao completa da lista passiva CLI no binario compilado do mesmo codigo: 31/31, zero falhas/ignorados. Sem suite local integral.
+
+Os 534 IDs ainda requerem revisao individual; nenhum aceite integral adicional atribuido. 22.21/22.22 permanecem revisao independente, sem testes ofensivos. Frente 3D e preparo de artefatos distintos, sem dados reais, migrations operacionais, deploy, runtime ou operacoes financeiras. Main local concorrente preservada; nenhum push pela frente.
