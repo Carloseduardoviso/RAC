@@ -238,3 +238,15 @@ test('compact building scales complete stations by 1.3, keeps TV widths clear an
  for(const point of route.filter(p=>p.action.includes('elevator')))assert.equal(visualRoutePosition(layout,point).x,-8*stationScale);
  assert.ok((5.9*stationScale)<visualFloorY(1)-1);
 });
+test('LOD hysteresis keeps full detail for focus/active/large avatars and only enters low detail at 150px',()=>{
+ const {lodDetailForProjection,projectedAvatarHeight}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+ assert.equal(lodDetailForProjection(150,'high',false),'low');
+ assert.equal(lodDetailForProjection(151,'high',false),'high');
+ assert.equal(lodDetailForProjection(179,'low',false),'low');
+ assert.equal(lodDetailForProjection(181,'low',false),'high');
+ assert.equal(lodDetailForProjection(50,'low',true),'high');
+ assert.equal(lodDetailForProjection(NaN,'low',false),'high');
+ assert.ok(projectedAvatarHeight(1.8,40,900,36)<projectedAvatarHeight(1.8,20,900,36));
+ assert.ok(projectedAvatarHeight(1.8,20,1800,36)>projectedAvatarHeight(1.8,20,900,36));
+ assert.equal(projectedAvatarHeight(1.8,0,900,36),Infinity);
+});

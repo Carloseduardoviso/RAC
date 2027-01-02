@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),http=requir
 const {spawn}=require('node:child_process'),{once}=require('node:events');
 const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutdown');
 const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
-const files=new Set(['/office3d-render-batching.mjs','/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/office3d-assets/human-female-bob-demo.glb','/office3d-assets/human-male-short-demo.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
+const files=new Set(['/office3d-static-lod.mjs','/office3d-assets/human-static-lod-male-base.glb','/office3d-assets/human-static-lod-female-ponytail.glb','/office3d-assets/human-static-lod-female-bob.glb','/office3d-assets/human-static-lod-male-short.glb','/office3d-render-batching.mjs','/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/office3d-assets/human-female-bob-demo.glb','/office3d-assets/human-male-short-demo.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function tvHeaderComponents(png,color=[49,95,158],minArea=100,minWidth=18,minHeight=3){
  const zlib=require('node:zlib');const input=Buffer.from(png,'base64');assert.equal(input.readUInt32BE(0),0x89504e47);
@@ -31,14 +31,14 @@ function tvHeaderComponents(png,color=[49,95,158],minArea=100,minWidth=18,minHei
  }
  return components;
 }
-test('isolated Edge renders a real local WebGL building, expands floors and keeps fictitious status explicit',{skip:!edge,timeout:process.env.RAC_OFFICE3D_BENCHMARK?240000:120000},async()=>{
+test('isolated Edge renders a real local WebGL building, expands floors and keeps fictitious status explicit',{skip:!edge,timeout:process.env.RAC_OFFICE3D_BENCHMARK?300000:150000},async()=>{
  assert.ok(fs.existsSync(edge),'Installed isolated browser required');
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'rac-office3d-browser-')),calls=[],pending=new Map();
- let failAvatar=false;
+ let failAvatar=false,failLod=false;
  const server=http.createServer((req,res)=>{
   calls.push([req.method,req.url]);res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' blob:; img-src blob:; base-uri 'none'; form-action 'none'");
-  if(req.method!=='GET'||!files.has(req.url)||(failAvatar&&req.url==='/office3d-assets/human-male-demo-v2.glb')){res.statusCode=404;return res.end();}
+  if(req.method!=='GET'||!files.has(req.url)||(failAvatar&&req.url==='/office3d-assets/human-male-demo-v2.glb')||(failLod&&req.url==='/office3d-assets/human-static-lod-male-base.glb')){res.statusCode=404;return res.end();}
   const type=req.url.endsWith('.html')?'text/html':req.url.endsWith('.css')?'text/css':req.url.endsWith('.glb')?'model/gltf-binary':'application/javascript';
   res.setHeader('Content-Type',type+'; charset=utf-8');res.end(fs.readFileSync(path.join(root,req.url.slice(1))));
  });
@@ -114,7 +114,13 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.equal(shell.width,30.5);assert.equal(shell.depth,13.8);
   const batchCounts=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.batchCounts)");
   assert.ok(batchCounts.batches>20&&batchCounts.instances>500&&batchCounts.savedCalls>300);
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.loadedLodProfiles"),'4');
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.lowLodCount"),'17');
+  assert.ok(await evaluate("Number(document.querySelector('#office3d-canvas').dataset.humanTriangles)<220000"));
   const initialPresentations=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanPresentations)");
+  assert.equal(initialPresentations.filter(x=>x.geometryDetail==='low').length,17);
+  assert.equal(initialPresentations.filter(x=>x.geometryDetail==='rig').length,4);
+  assert.ok(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.lodProjections).every(x=>!x.visible||x.detail!=='low'||x.heightPx<=180)"));
   assert.equal(initialPresentations.filter(x=>x.presentation==='static').length,17);
   assert.equal(new Set(initialPresentations.map(x=>x.profile)).size,4);
   assert.equal(await evaluate("document.querySelector('#person-focus').options.length"),22);
@@ -136,6 +142,15 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
     const sample=await evaluate('RacOffice3dBenchmark.measure(2000,5000)');assert.equal(sample.humanCount,21);
     assert.ok(sample.sampleCount>0&&sample.p95Ms>=sample.p50Ms);assert.equal(sample.samplesMs.length,sample.sampleCount);results.push({level:21,rep,...sample});
    }
+   assert.equal(await evaluate('RacOffice3dBenchmark.setStaticDetail("high")'),'0');
+   for(const mode of ['all','0'])for(let rep=0;rep<3;rep++){
+    await evaluate("document.querySelector('#floor-select').value='"+mode+"';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
+    const sample=await evaluate('RacOffice3dBenchmark.measure(2000,5000)');
+    assert.equal(sample.humanCount,21);assert.equal(sample.lowLodCount,0);assert.equal(sample.detail,'high');
+    assert.ok(sample.sampleCount>0&&sample.samplesMs.length===sample.sampleCount);
+    results.push({level:21,rep,...sample});
+   }
+   await evaluate('RacOffice3dBenchmark.setStaticDetail("auto")');
    assert.equal(await evaluate('RacOffice3dBenchmark.setPopulation(null)'),21);
    await evaluate("document.querySelector('#floor-select').value='all';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
    if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'population-benchmark.json'),JSON.stringify({backend:'Edge SwiftShader software',batchCounts,measurements:results},null,2));
@@ -144,6 +159,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   await waitFor("document.querySelector('#roster-list')?.children.length===23 && document.querySelector('#floor-select').options.length===6",'Expansion failed');
   assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.sceneCounts)"),{skyline:5,accent:25,cabinet:23});
   assert.deepEqual(await evaluate("({humans:document.querySelector('#office3d-canvas').dataset.humanCount,rigs:document.querySelector('#office3d-canvas').dataset.rigCount,meshes:document.querySelector('#office3d-canvas').dataset.humanMeshes})"),{humans:'23',rigs:'4',meshes:'138'});
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.lowLodCount"),'19');
   await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");await delay(300);
   const overviewClip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
   const overview=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:overviewClip});
@@ -177,6 +193,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   await evaluate("document.querySelector('#person-focus').value='s2';document.querySelector('#person-focus').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.view"),'avatar');
   assert.equal(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanPresentations).find(x=>x.id==='s2').presentation"),'rig');
+  assert.equal(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanPresentations).find(x=>x.id==='s2').geometryDetail"),'rig');
   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.rigCount"),'5');
   await evaluate("document.querySelector('#person-focus').value='';document.querySelector('#person-focus').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanPresentations).find(x=>x.id==='s2').presentation"),'static');
@@ -245,7 +262,12 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   }
   const screenshot=await send('Page.captureScreenshot',{format:'png'});
   assert.ok(screenshot.data.length>20000,'Expected rendered frame');
-  failAvatar=true;await send('Page.reload');
+  failLod=true;await send('Page.reload');
+  await waitFor("document.readyState==='complete' && document.querySelector('#office3d-canvas')?.dataset.loadedLodProfiles==='3'",'Missing LOD did not preserve high source');
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.humanCount"),'21');
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.loadedProfiles"),'4');
+  assert.ok(await evaluate("Number(document.querySelector('#office3d-canvas').dataset.highStaticCount)>0"));
+  failLod=false;failAvatar=true;await send('Page.reload');
   await waitFor("document.readyState==='complete' && document.querySelector('#avatar-status')?.textContent.includes('indisponivel')",'Pinned model failure did not retain maquette');
   const surviving=initialPresentations.filter(x=>x.profile!=='male-base').map(x=>x.id).sort();
   assert.deepEqual(await evaluate("({count:document.querySelector('#office3d-canvas').dataset.humanCount,canvas:document.querySelector('#office3d-canvas').hidden,rows:document.querySelector('#roster-list').children.length})"),{count:String(surviving.length),canvas:false,rows:21});

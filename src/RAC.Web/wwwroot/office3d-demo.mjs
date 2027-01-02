@@ -2,7 +2,7 @@ import * as THREE from './vendor/three-0.188.0/three.module.js';
 import {batchStaticFurniture} from './office3d-render-batching.mjs';
 import {loadPinnedHumanAvatar,loadPinnedFemaleAvatar,loadPinnedBobAvatar,loadPinnedShortAvatar,clipForProjectedState} from './office3d-avatar-loader.mjs';
 const {buildLayout,projectEvents}=window.RacOffice3d;
-const {visualFloorY,cameraPlan,placeLabels,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible,stationScale,stationOffset,officeShellPlan,visualStationPosition,visualRoutePosition}=window.RacOffice3dView;
+const {visualFloorY,cameraPlan,placeLabels,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible,stationScale,stationOffset,officeShellPlan,visualStationPosition,visualRoutePosition,projectedAvatarHeight,lodDetailForProjection}=window.RacOffice3dView;
 const shell=officeShellPlan();
 const dom=id=>document.getElementById(id);
 const canvas=dom('office3d-canvas'),status=dom('office3d-status'),floorSelect=dom('floor-select'),scenarioSelect=dom('scenario-select'),eventSelect=dom('event-select'),list=dom('roster-list'),fallback=dom('office3d-fallback');
@@ -33,7 +33,7 @@ sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.r
 const fill=new THREE.DirectionalLight(0x81b8f5,.9);fill.position.set(16,9,-8);scene.add(fill);
 let environmentTarget=null;const geometryCache=new Map();
 let renderer=null,layout=null,states=[],floors=[],actor=null,frame=0,disposed=false,labelAt=0;const labelLayer=dom('scene-labels'),avatarStatus=dom('avatar-status'),focusButton=dom('avatar-focus'),anaFocusButton=dom('ana-avatar-focus'),personFocus=dom('person-focus'),cameraAngle=dom('camera-angle');
-let focusAvatar=null,modelsSettled=false,populationLimit=Infinity;
+let focusAvatar=null,modelsSettled=false,populationLimit=Infinity,benchmarkForceHigh=false;
 const riggedTemplates=new Map(),riggedInstances=new Set(),humanInstances=new Set();
 let selectedPopulation=new Set();
 const benchmarkMode=location.hash==='#benchmark';
@@ -280,10 +280,10 @@ function human(parent,mat,member,standing=false){
  const template=templateFor(member),appearance=avatarAppearance(member),observed=states.find(s=>s.id===member.id);
  if(template?.kind==='rigged'){
   const presentation=avatarPresentation(member,observed?.status,focusAvatar,standing),group=new THREE.Group();
-  const instance=presentation==='rig'?template.instantiate(appearance.clothTint):template.instantiateStatic('idle_seated',appearance.clothTint);
+  const instance=presentation==='rig'?template.instantiate(appearance.clothTint):template.instantiateStatic('idle_seated',appearance.clothTint,template.hasStaticLod?'low':'high');
   parent.add(group);group.add(instance.scene);instance.scene.traverse(o=>{if(o.isMesh){o.castShadow=presentation==='rig';o.receiveShadow=true;}});
   group.rotation.y=standing?0:Math.PI;
-  const avatar={id:member.id,group,instance,limbs:[],clip:null,action:null,profile:appearance.profile,presentation};humanInstances.add(avatar);
+  const avatar={id:member.id,group,instance,limbs:[],clip:null,action:null,profile:appearance.profile,presentation,template,clothTint:appearance.clothTint,lodSelection:"high"};humanInstances.add(avatar);
   if(presentation==='rig'){
    riggedInstances.add(avatar);
    const phase=observed?.status==='seated'&&!reduced.matches?'confirmed-return-transition':undefined;
@@ -367,6 +367,38 @@ function createNightEnvironment(){
  try{environmentTarget=generator.fromScene(room,.07);scene.environment=environmentTarget.texture;scene.environmentIntensity=.82;}
  finally{generator.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}
 }
+function refreshStaticDetails(){
+ if(!renderer||!layout||disposed)return;
+ world.updateMatrixWorld(true);
+ const projections=[],v=new THREE.Vector3(),height=1.37*stationScale;
+ for(const avatar of humanInstances){
+  if(avatar.presentation!=='static')continue;
+  let visible=true;for(let o=avatar.group;o;o=o.parent)if(!o.visible){visible=false;break;}
+  // Use a conservative nearest depth for the entire seated body, in actual render pixels.
+  avatar.group.getWorldPosition(v);v.y+=height/2;v.applyMatrix4(camera.matrixWorldInverse);
+  const px=projectedAvatarHeight(height,-v.z-.65*stationScale,canvas.height,camera.fov);
+  const detail=benchmarkForceHigh||!avatar.template.hasStaticLod?'high':!visible?'low':lodDetailForProjection(px,avatar.lodSelection,avatar.id===focusAvatar);
+  if(avatar.instance.geometryDetail!==detail){
+   const next=avatar.template.instantiateStatic('idle_seated',avatar.clothTint,detail);
+   next.scene.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
+   avatar.group.add(next.scene);avatar.instance.dispose();avatar.instance=next;
+  }
+  // Hidden bodies may use the cheap asset, but re-entry to view uses the 150px entry threshold.
+  avatar.lodSelection=visible?avatar.instance.geometryDetail:'high';
+  projections.push({id:avatar.id,visible,heightPx:Number.isFinite(px)?px:null,detail:avatar.instance.geometryDetail});
+ }
+ let low=0,high=0,triangles=0;
+ for(const avatar of humanInstances){
+  if(avatar.presentation==='static'){if(avatar.instance.geometryDetail==='low')low++;else high++;}
+  avatar.instance.scene.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position?.count??0)/3;});
+ }
+ canvas.dataset.humanPresentations=JSON.stringify([...humanInstances].map(a=>({id:a.id,profile:a.profile,presentation:a.presentation,geometryDetail:a.presentation==='rig'?'rig':a.instance.geometryDetail})));
+ canvas.dataset.lowLodCount=String(low);canvas.dataset.highStaticCount=String(high);canvas.dataset.humanTriangles=String(triangles);canvas.dataset.lodProjections=JSON.stringify(projections);
+ if(modelsSettled){
+  const missing=layout.members.length-humanInstances.size;
+  avatarStatus.textContent=humanInstances.size+' de '+layout.members.length+' avatares humanos ficticios; '+riggedInstances.size+' rigs, '+low+' poses humanas LOD distante, '+high+' poses detalhadas. '+(missing?'Modelo indisponivel ou limite de benchmark: '+missing+' maquetes de fallback.':'Quatro fontes revisadas, sem identidade real.');
+ }
+}
 function fit(){
  if(!renderer||!layout||disposed)return;
  const width=Math.min(canvas.clientWidth||1000,1920),height=Math.min(Math.max(1,canvas.clientHeight||Math.round(width*9/16)),1080);
@@ -379,11 +411,11 @@ function fit(){
  if(focusAvatar){
   const m=layout.members.find(m=>m.id===focusAvatar),p=avatarFocusPlan(m,camera.aspect);
   camera.position.set(p.position.x,p.position.y,p.position.z);
-  camera.lookAt(p.target.x,p.target.y,p.target.z);camera.updateProjectionMatrix();camera.updateMatrixWorld();render();renderLabels(true);return;
+  camera.lookAt(p.target.x,p.target.y,p.target.z);camera.updateProjectionMatrix();camera.updateMatrixWorld();refreshStaticDetails();render();renderLabels(true);return;
  }
  const plan=people?peopleCameraPlan(layout,selected,camera.aspect):cameraPlan(layout,selected,camera.aspect),targetZ=plan.targetZ??0;
  camera.position.set(plan.targetX+plan.distance*plan.yaw,plan.targetY+plan.distance*plan.pitch,targetZ+plan.distance*(plan.depth??1));
- camera.lookAt(plan.targetX,plan.targetY,targetZ);camera.updateProjectionMatrix();camera.updateMatrixWorld();render();renderLabels(true);
+ camera.lookAt(plan.targetX,plan.targetY,targetZ);camera.updateProjectionMatrix();camera.updateMatrixWorld();refreshStaticDetails();render();renderLabels(true);
 }
 function updateVisibility(){
  const value=floorSelect.value;canvas.dataset.view=focusAvatar?'avatar':value==='all'?'cutaway':'floor';
@@ -542,6 +574,10 @@ if(benchmarkMode){
    if(!modelsSettled||measuring||!renderer||actor||eventSelect.value!=='none'||![2,3,6,12,21,null].includes(count))throw new Error('Benchmark unavailable');
    focusAvatar=null;populationLimit=count===null?Infinity:count;buildScene();return humanInstances.size;
   },
+  setStaticDetail(mode){
+   if(!modelsSettled||measuring||!renderer||actor||eventSelect.value!=='none'||!['high','auto'].includes(mode))throw new Error('Benchmark unavailable');
+   benchmarkForceHigh=mode==='high';focusAvatar=null;buildScene();return canvas.dataset.lowLodCount;
+  },
   async measure(warmupMs=500,sampleMs=1500){
    if(!modelsSettled||measuring||!renderer||actor||document.hidden||eventSelect.value!=='none'||!Number.isInteger(warmupMs)||warmupMs<250||warmupMs>2000||!Number.isInteger(sampleMs)||sampleMs<1000||sampleMs>5000)throw new Error('Benchmark unavailable');
    measuring=true;
@@ -559,7 +595,7 @@ if(benchmarkMode){
     });
     if(!samples.length)throw new Error('No frame samples');
     const sorted=samples.slice().sort((a,b)=>a-b),percentile=p=>sorted[Math.min(sorted.length-1,Math.ceil(p*sorted.length)-1)];
-    return {humanCount:humanInstances.size,rigCount:riggedInstances.size,mode:canvas.dataset.view,width:canvas.width,height:canvas.height,pixelRatio:renderer.getPixelRatio(),sampleCount:samples.length,samplesMs:samples.slice(0,2048),rawTruncated:samples.length>2048,p50Ms:percentile(.5),p95Ms:percentile(.95),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,shadows:sun.castShadow};
+    return {humanCount:humanInstances.size,rigCount:riggedInstances.size,detail:benchmarkForceHigh?"high":"auto",lowLodCount:Number(canvas.dataset.lowLodCount),highStaticCount:Number(canvas.dataset.highStaticCount),humanTriangles:Number(canvas.dataset.humanTriangles),mode:canvas.dataset.view,width:canvas.width,height:canvas.height,pixelRatio:renderer.getPixelRatio(),sampleCount:samples.length,samplesMs:samples.slice(0,2048),rawTruncated:samples.length>2048,p50Ms:percentile(.5),p95Ms:percentile(.95),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,shadows:sun.castShadow};
    }finally{measuring=false;}
   }
  });
@@ -581,6 +617,6 @@ if(!renderer)avatarStatus.textContent='WebGL indisponivel; lista textual preserv
 if(renderer)Promise.all([loadPinnedHumanAvatar(()=>null),loadPinnedFemaleAvatar(()=>null),loadPinnedBobAvatar(()=>null),loadPinnedShortAvatar(()=>null)]).then(results=>{
  if(disposed||!renderer){for(const r of results)r.dispose?.();return;}
  for(const [i,profile] of ['male-base','female-ponytail','female-bob','male-short'].entries())if(results[i].kind==='rigged')riggedTemplates.set(profile,results[i]);
- modelsSettled=true;canvas.dataset.loadedProfiles=String(riggedTemplates.size);
+ modelsSettled=true;canvas.dataset.loadedProfiles=String(riggedTemplates.size);canvas.dataset.loadedLodProfiles=String([...riggedTemplates.values()].filter(t=>t.hasStaticLod).length);
  update();
 });

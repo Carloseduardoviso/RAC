@@ -62,3 +62,25 @@ test('seated LOD bounds match the authored source pose in Three coordinates with
  assert.throws(()=>assertSeatedBounds(group,[[0,0,0],[NaN,1,1]]),/bounds/i);
  g.dispose();m.dispose();
 });
+test('four reviewed geometry-only artifacts preserve exact source hashes, distinct UV meshes and seated bounds',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),{inspectStaticLodGlb,parseStaticLod,assertSeatedBounds}=await api(),{MeshStandardMaterial}=await three();
+ const dir=path.resolve(__dirname,'../../src/RAC.Web/wwwroot/office3d-assets');
+ const variants=[
+  ['male-base','human-male-demo-v2',7349,'a1e4b127e631b655114fc43a527320b6ea8ff8de0e60d0240813fa699ef988c1'],
+  ['female-ponytail','human-female-demo-v2',7796,'9aa6eae25e107c5c2e7dbd18a89b410d29888ba133dabc8f9c4537baf8ded7bb'],
+  ['female-bob','human-female-bob-demo',7130,'f8e2808cc4bb8d132408f81df911169c534cc9e08c96f295c0ed8968cc4ea1ce'],
+  ['male-short','human-male-short-demo',7026,'5e649dc9f24d6cbec33884c39cc77588eecded88220c810f1534f0b02c728e99']
+ ];
+ for(const [variant,source,triangles,hash] of variants){
+  const prefix='human-static-lod-'+variant,meta=JSON.parse(fs.readFileSync(path.join(dir,prefix+'.provenance.json'),'utf8'));
+  const src=JSON.parse(fs.readFileSync(path.join(dir,source+'.json'),'utf8')),bytes=new Uint8Array(fs.readFileSync(path.join(dir,prefix+'.glb')));
+  assert.equal(meta.sourceSha256,src.sha256);assert.equal(meta.sha256,hash);assert.equal(meta.lodTriangles,triangles);assert.ok(meta.lodTriangles<meta.sourceTriangles*.45);
+  assert.equal(meta.license,'CC0-assets-RAC-output');assert.equal(meta.texturesIncluded,false);assert.equal(meta.pose,'idle_seated');
+  assert.equal(inspectStaticLodGlb(bytes,meta).materials.length,6);
+  const materials=new Map(meta.components.map(c=>[c.sourceMaterial,new MeshStandardMaterial()]));
+  const scene=await parseStaticLod(bytes,meta,materials);assert.doesNotThrow(()=>assertSeatedBounds(scene,meta.sourceBoundsBlender));
+  const list=[];scene.traverse(o=>{if(o.isMesh)list.push(o)});
+  assert.equal(list.length,6);assert.ok(list.every(o=>[...materials.values()].includes(o.material)));
+  for(const o of list)o.geometry.dispose();for(const m of materials.values())m.dispose();
+ }
+});

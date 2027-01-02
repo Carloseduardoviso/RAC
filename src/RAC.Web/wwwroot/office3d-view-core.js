@@ -142,6 +142,14 @@
  function occluderVisible(kind,angle,selection,focusedId){
   return !(['tv','architecture'].includes(kind)&&angle==='people'&&selection!=='all'&&!focusedId);
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible,stationScale:SCALE,stationOffset,officeShellPlan,visualStationPosition,visualRoutePosition});
+ function projectedAvatarHeight(height,depth,pixels,fov){
+  if(![height,depth,pixels,fov].every(Number.isFinite)||height<=0||depth<=0||pixels<=0||fov<=0||fov>=179)return Infinity;
+  return height*pixels/(2*Math.tan(fov*Math.PI/360)*depth);
+ }
+ function lodDetailForProjection(heightPx,previous,forceHigh){
+  if(forceHigh===true||!Number.isFinite(heightPx)||heightPx<0)return 'high';
+  return heightPx<=(previous==='low'?180:150)?'low':'high';
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible,stationScale:SCALE,stationOffset,officeShellPlan,visualStationPosition,visualRoutePosition,projectedAvatarHeight,lodDetailForProjection});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);
