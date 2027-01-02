@@ -2,6 +2,7 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using RAC.Application;
 using Snapshot=RAC.Application.RacSyntheticPortfolioCombinedSnapshot;
+using BalanceReview=RAC.Application.RacSyntheticPortfolioBalanceReconciliation;
 
 namespace RAC.Infrastructure;
 
@@ -46,6 +47,37 @@ internal sealed class RacSyntheticPortfolioCombinedSqlStore(Func<SqlConnection> 
         var bytes=await FindAsync(connection,null,identity,ct)??throw new FileNotFoundException("Fictional snapshot unavailable.");
         ct.ThrowIfCancellationRequested();
         return Decode(bytes,identity);
+    }
+
+    /// <summary>Reuses the passive comparison of explicitly declared observations
+    /// on an exact restored fictional snapshot. Never queries a router or changes balances.</summary>
+    public async Task<BalanceReview.Report> ReviewDeclaredBalancesAsync(string identity,
+        IReadOnlyList<BalanceReview.Mapping> mappings,IReadOnlyList<BalanceReview.Observation> observations,
+        CancellationToken ct)
+    {
+        ValidateIdentity(identity);
+        ArgumentNullException.ThrowIfNull(mappings);
+        ArgumentNullException.ThrowIfNull(observations);
+        ct.ThrowIfCancellationRequested();
+        if(mappings.Count is <1 or >26||observations.Count>26)
+            throw new ArgumentException("Invalid fictional balance selection.");
+
+        // Preserve bounded caller declarations across the asynchronous restore.
+        var declared=mappings.Take(27).ToArray();
+        var supplied=observations.Take(27).ToArray();
+        if(declared.Length!=mappings.Count||declared.Length is <1 or >26||
+            supplied.Length!=observations.Count||supplied.Length>26||
+            declared.Any(x=>x is null||x.Scope is null)||supplied.Any(x=>x is null||x.Balance is null)||
+            declared.Select(x=>x.Source).Distinct(StringComparer.Ordinal).Count()!=declared.Length||
+            declared.Select(x=>x.Scope).Distinct().Count()!=declared.Length||
+            supplied.Select(x=>x.Source).Distinct(StringComparer.Ordinal).Count()!=supplied.Length)
+            throw new ArgumentException("Invalid or duplicate fictional balance declaration.");
+        ct.ThrowIfCancellationRequested();
+        var snapshot=await LoadAsync(identity,ct);
+        ct.ThrowIfCancellationRequested();
+        var report=BalanceReview.Compare(snapshot,declared,supplied);
+        ct.ThrowIfCancellationRequested();
+        return report;
     }
 
     public async Task<string> ImportAsync(string expectedIdentity,Stream source,CancellationToken ct)

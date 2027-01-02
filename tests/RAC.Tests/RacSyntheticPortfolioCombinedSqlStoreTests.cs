@@ -164,7 +164,8 @@ public sealed class RacSyntheticPortfolioCombinedSqlStoreTests
     private static Snapshot BalanceSample(int? cash,bool positionStatement=true,bool emptyPositions=false)
     {
         var text=$"source,account,currency,start,end,opening,closing,count\n{A.InstitutionId},{A.AccountId},{A.Currency},2026-01-01,2026-02-01,{cash},{cash},0\nline,booked,kind,amount";
-        var snapshot=Cash.Create(Registry(),Start,End,[A],cash.HasValue?[text]:[]);
+        var registry=new RacSyntheticPortfolioRegistry();registry.Create(A.PortfolioId,"A",At);
+        var snapshot=Cash.Create(registry,Start,End,[A],cash.HasValue?[text]:[]);
         var position=new Positions.Position("SYNTH_ASSET","EQUITY",2,700,800);
         Positions.Declaration[] declared=[new(A,emptyPositions?[]:[position])];
         Positions.Statement[] observed=positionStatement?[new(A,End,declared[0].Positions)]:[];
