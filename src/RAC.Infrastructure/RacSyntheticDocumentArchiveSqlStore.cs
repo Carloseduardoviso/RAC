@@ -83,6 +83,27 @@ internal sealed class RacSyntheticDocumentArchiveSqlStore(Func<SqlConnection> co
         return RacSyntheticArchiveBrainProjection.Project(snapshot,filter,observedUtc,expiresUtc,asOf);
     }
 
+    /// <summary>Exports the existing hypothetical projection from a restored
+    /// fictional archive. No operational memory persistence or proof of authority.</summary>
+    public async Task ExportMemoryJsonAsync(string identity,Stream destination,
+        RacSyntheticDocumentArchiveQuery.Filter filter,DateTimeOffset observedUtc,
+        DateTimeOffset expiresUtc,DateTimeOffset asOf,CancellationToken ct)
+    {
+        ValidateIdentity(identity);
+        ArgumentNullException.ThrowIfNull(destination);
+        ArgumentNullException.ThrowIfNull(filter);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Position!=0||destination.Length!=0)
+            throw new ArgumentException("Use a new empty seekable stream.",nameof(destination));
+        ct.ThrowIfCancellationRequested();
+        var snapshot=await LoadAsync(identity,ct);
+        ct.ThrowIfCancellationRequested();
+        // Reuse the bounded exporter and check cancellation before disclosing bytes.
+        using var buffer=new MemoryStream();
+        RacSyntheticArchiveMemoryConsolidation.ExportJson(buffer,snapshot,filter,observedUtc,expiresUtc,asOf);
+        ct.ThrowIfCancellationRequested();
+        buffer.WriteTo(destination);
+    }
+
     /// <summary>Restore a caller-selected canonical fictional snapshot into the disposable store.</summary>
     public async Task<string> ImportAsync(string expectedIdentity,Stream source,CancellationToken ct)
     {
