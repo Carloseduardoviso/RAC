@@ -5,6 +5,7 @@ using Snapshot=RAC.Application.RacSyntheticPortfolioCombinedSnapshot;
 using Cash=RAC.Application.RacSyntheticPortfolioCashSnapshot;
 using Positions=RAC.Application.RacSyntheticPortfolioPositionReview;
 using Review=RAC.Application.RacSyntheticPortfolioCashReview;
+using BalanceReview=RAC.Application.RacSyntheticPortfolioBalanceReconciliation;
 
 namespace RAC.Tests;
 
@@ -160,6 +161,111 @@ public sealed class RacSyntheticPortfolioCombinedSqlStoreTests
             "Server=(localdb)\\MSSQLLocalDB;Database=RAC_NOT_A_FIXTURE;Integrated Security=true;Connect Timeout=1"));
         await Assert.ThrowsAsync<ArgumentException>(()=>store.LoadAsync(new string('A',64),default));
     }
+    private static Snapshot BalanceSample(int? cash,bool positionStatement=true,bool emptyPositions=false)
+    {
+        var text=$"source,account,currency,start,end,opening,closing,count\n{A.InstitutionId},{A.AccountId},{A.Currency},2026-01-01,2026-02-01,{cash},{cash},0\nline,booked,kind,amount";
+        var snapshot=Cash.Create(Registry(),Start,End,[A],cash.HasValue?[text]:[]);
+        var position=new Positions.Position("SYNTH_ASSET","EQUITY",2,700,800);
+        Positions.Declaration[] declared=[new(A,emptyPositions?[]:[position])];
+        Positions.Statement[] observed=positionStatement?[new(A,End,declared[0].Positions)]:[];
+        return Snapshot.Create(snapshot,declared,observed);
+    }
+    private static readonly BalanceReview.Mapping Mapping=new("EXEMPLO_A",A,"SYNTH_ASSET");
+    private static BalanceReview.Observation Observation(int cash,int quantity)=>
+        new("EXEMPLO_A",End,"BRL","SYNTH_ASSET",new RacPaperRoutingSimulation.Balance(cash,quantity,0));
+
+    private static void AssertPassive(BalanceReview.Report report)
+    {
+        Assert.Equal("DECLARED_BALANCE_COMPARISON_ONLY",report.Scope);
+        Assert.False(report.ObservationTimeVerified);
+        Assert.False(report.ObservationCurrencyVerified);
+        Assert.False(report.ObservationAssetVerified);
+        Assert.False(report.TradingAuthorized);
+        Assert.False(report.TransferAuthorized);
+        Assert.False(report.CustodyVerified);
+        Assert.False(report.SettlementVerified);
+    }
+
+    [Fact]
+    public async Task Restored_single_account_snapshot_reuses_exact_declared_balance_comparison()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var source=await Fixture.CreateAsync();
+        await using var restored=await Fixture.CreateAsync();
+        var snapshot=BalanceSample(1300);
+        var identity=await source.Store().SaveAsync(snapshot,default);
+        using var archive=new MemoryStream();
+        await source.Store().ExportAsync(identity,archive,default);
+        archive.Position=0;
+        Assert.Equal(identity,await restored.Store().ImportAsync(identity,archive,default));
+        var observation=Observation(1300,2);
+        var expected=BalanceReview.Compare(snapshot,[Mapping],[observation]);
+        var actual=await restored.Store().ReviewDeclaredBalancesAsync(identity,[Mapping],[observation],default);
+        Assert.True(actual.DeclaredMatchComplete);
+        Assert.Equal(expected.EvidenceSha256,actual.EvidenceSha256);
+        Assert.Equal(expected.Rows,actual.Rows);
+        Assert.Equal(identity,actual.SnapshotSha256);
+        AssertPassive(actual);
+        var mismatch=await restored.Store().ReviewDeclaredBalancesAsync(identity,[Mapping],[Observation(1299,2)],default);
+        Assert.False(mismatch.DeclaredMatchComplete);
+        Assert.Equal("MISMATCH",Assert.Single(mismatch.Rows).CashStatus);
+        Assert.Equal("MATCH",Assert.Single(mismatch.Rows).QuantityStatus);
+        AssertPassive(mismatch);
+        Assert.Equal(Bytes(snapshot),Bytes(await restored.Store().LoadAsync(identity,default)));
+        Assert.Equal(1L,await source.CountAsync());
+        Assert.Equal(1L,await restored.CountAsync());
+    }
+
+    [Fact]
+    public async Task Persistence_preserves_known_zero_unknown_and_rejects_ambiguous_mapping()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var zero=BalanceSample(0,emptyPositions:true);
+        var missing=BalanceSample(0,positionStatement:false);
+        var ambiguous=Sample();
+        var zeroId=await db.Store().SaveAsync(zero,default);
+        var missingId=await db.Store().SaveAsync(missing,default);
+        var ambiguousId=await db.Store().SaveAsync(ambiguous,default);
+        var report=await db.Store().ReviewDeclaredBalancesAsync(zeroId,[Mapping],[Observation(0,0)],default);
+        var row=Assert.Single(report.Rows);
+        Assert.True(report.DeclaredMatchComplete);
+        Assert.Equal(0L,row.DeclaredCashMinorUnits);
+        Assert.Equal(0m,row.DeclaredQuantity);
+        var absent=await db.Store().ReviewDeclaredBalancesAsync(zeroId,[Mapping],[],default);
+        Assert.False(absent.DeclaredMatchComplete);
+        Assert.Equal("NOT_OBSERVED",Assert.Single(absent.Rows).CashStatus);
+        Assert.Null(Assert.Single(absent.Rows).FixtureCashMinorUnits);
+        var incomplete=await db.Store().ReviewDeclaredBalancesAsync(missingId,[Mapping],[Observation(0,0)],default);
+        Assert.False(incomplete.DeclaredMatchComplete);
+        Assert.Equal("NOT_OBSERVED",Assert.Single(incomplete.Rows).QuantityStatus);
+        Assert.Null(Assert.Single(incomplete.Rows).DeclaredQuantity);
+        AssertPassive(report);AssertPassive(absent);AssertPassive(incomplete);
+        await Assert.ThrowsAsync<ArgumentException>(()=>db.Store().ReviewDeclaredBalancesAsync(ambiguousId,[Mapping],[Observation(1300,2)],default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>db.Store().ReviewDeclaredBalancesAsync(zeroId,[Mapping],[Observation(0,0) with{DeclaredAsOf=Start}],default));
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>db.Store().ReviewDeclaredBalancesAsync(new string('F',64),[Mapping],[],default));
+        Assert.Equal(Bytes(zero),Bytes(await db.Store().LoadAsync(zeroId,default)));
+        Assert.Equal(Bytes(missing),Bytes(await db.Store().LoadAsync(missingId,default)));
+        Assert.Equal(Bytes(ambiguous),Bytes(await db.Store().LoadAsync(ambiguousId,default)));
+        Assert.Equal(3L,await db.CountAsync());
+    }
+
+    [Fact]
+    public async Task Invalid_or_cancelled_selection_does_not_open_fixture_connection()
+    {
+        var snapshot=BalanceSample(0,emptyPositions:true);
+        var opens=0;
+        var store=new RacSyntheticPortfolioCombinedSqlStore(()=>{opens++;throw new InvalidOperationException("Unexpected fixture read");});
+        var id=snapshot.SnapshotSha256;
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ReviewDeclaredBalancesAsync("invalid",[Mapping],[],default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ReviewDeclaredBalancesAsync(id,[],[],default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ReviewDeclaredBalancesAsync(id,[Mapping,Mapping],[],default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ReviewDeclaredBalancesAsync(id,[Mapping],[Observation(0,0),Observation(0,0)],default));
+        using var ct=new CancellationTokenSource();ct.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.ReviewDeclaredBalancesAsync(id,[Mapping],[],ct.Token));
+        Assert.Equal(0,opens);
+    }
+
     private static string FixturePath(params string[] parts)
     {
         for(DirectoryInfo? d=new(AppContext.BaseDirectory);d is not null;d=d.Parent)
