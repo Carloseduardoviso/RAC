@@ -14,13 +14,7 @@ public sealed class RacAgentTaskStore(IDbContextFactory<RacDbContext> factory,bo
         if(!recordLifecycleHistory)return db;
         try
         {
-            var connection=db.Database.GetDbConnection();
-            const string prefix="RAC_TASK_LIFECYCLE_HISTORY_TEST_";
-            if(db.Database.ProviderName!="Microsoft.EntityFrameworkCore.SqlServer" ||
-               !string.Equals(connection.DataSource,@"(localdb)\MSSQLLocalDB",StringComparison.OrdinalIgnoreCase) ||
-               !connection.Database.StartsWith(prefix,StringComparison.Ordinal) ||
-               !Guid.TryParseExact(connection.Database[prefix.Length..],"N",out _))
-                throw new InvalidOperationException("Lifecycle history pilot requires a uniquely named disposable LocalDB database.");
+            RacTaskLifecyclePilotBoundary.Require(db);
             return db;
         }
         catch {await db.DisposeAsync();throw;}
