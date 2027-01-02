@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAC | Dependências e contratos fictícios</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,28px);line-height:1.55}
+a{color:#a9d7ff}a,button{display:inline-flex;align-items:center;min-height:44px}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px;z-index:10}
+.skip:focus{transform:none}
+a:focus-visible,button:focus-visible,input:focus-visible,main:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:12px}
+section{border:1px solid #3b5069;border-radius:12px;padding:clamp(10px,3vw,20px);margin:16px 0;background:#1c293a}
+main,section{min-width:0;overflow-wrap:anywhere}
+.warning{color:#ffd085}label{display:block;margin:12px 0 6px}
+input[type=file]{display:block;max-width:100%;min-height:44px}
+button{padding:8px 16px;background:#2a517c;border:1px solid #a9d7ff;color:white;border-radius:8px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+dl div{border:1px solid #3b5069;padding:12px;border-radius:8px}
+dd{margin:0;font-weight:600}
+.scroll{overflow-x:auto;max-width:100%;border:1px solid #3b5069;margin:14px 0}
+table{border-collapse:collapse;width:100%;min-width:600px}
+caption{padding:8px;text-align:left;font-weight:700}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #3b5069}
+</style>
+<script defer src="component-contract-review.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Ir para o conteúdo principal</a>
+<header><nav aria-label="Navegação documental"><a href="dataset-contract-transition.html">Linhagem de contratos</a></nav><h1>Dependências e contratos fictícios</h1></header>
+<main id="main-content" tabindex="-1">
+<section aria-labelledby="file-title"><h2 id="file-title">Selecionar relatório local</h2>
+<p class="warning"><strong>Somente leitura.</strong> O arquivo não é enviado, armazenado nem executado. Nenhum sistema real é inspecionado. Compatibilidade declarada não comprova compatibilidade em runtime, autenticidade de origem nem autoriza alterações ou implantação.</p>
+<p>Selecione o JSON gerado pelo CLI de demonstração <code>component-contract-review --scenario mixed</code>. Hashes são declarados, não autenticados. Não informado não equivale a zero.</p>
+<label for="snapshot">Selecionar JSON local (até 4 MiB)</label><input id="snapshot" type="file" accept=".json,application/json"><button id="clear" type="button">Limpar consulta</button>
+<p id="status" role="status" aria-atomic="true">Nenhum relatório selecionado.</p></section>
+<section id="results" hidden aria-labelledby="result-title"><h2 id="result-title">Metadados do cenário declarado</h2>
+<dl><div><dt>Cenário</dt><dd id="scenario"></dd></div><div><dt>Vínculos únicos</dt><dd id="unique"></dd></div><div><dt>Ciclos declarados</dt><dd id="cycles"></dd></div><div><dt>Duplicatas declaradas</dt><dd id="duplicates"></dd></div></dl>
+<details><summary>Hashes declarados</summary><dl><div><dt>Snapshot</dt><dd id="snapshot-digest"></dd></div><div><dt>Registro</dt><dd id="registry-digest"></dd></div><div><dt>Grafo</dt><dd id="graph-digest"></dd></div><div><dt>Revisão</dt><dd id="review-digest"></dd></div></dl></details>
+<div class="scroll" role="region" aria-labelledby="edges-caption" tabindex="0"><table><caption id="edges-caption">Vínculos e histórico declarados</caption><thead><tr><th scope="col">Origem</th><th scope="col">Destino</th><th scope="col">Contrato e versões</th><th scope="col">Situação</th><th scope="col">Transições incompatíveis</th><th scope="col">Digests das comparações adjacentes</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Nenhuma autorização concedida.</p></section></main></body></html>
