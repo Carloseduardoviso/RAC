@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 715; registros extraidos: 5816.
+Documentos: 717; registros extraidos: 5818.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1369,6 +1369,10 @@ Documentos: 715; registros extraidos: 5816.
 - L1: # Equipe tecnica RAC - lote coordenado 16
 - L5: - A - 08.16.14/30.04/39.05: contrato puro office-activity-fixture de declaracoes sinteticas imutaveis. Identidades opacas de membro/evento/tarefa, UTC canonico, sequencia contigua por ator, replay identico deduplicado, conflito/ordem/cutoff/recipient/tarefa invalido rejeita integralmente; limite 512 membros/8192 eventos. Inicio e conclusao exigem declaracao explicita e mesmo ator; interacao exige destinatario explicito. Frescor 60 s, antigo permanece como declaracao, ausencia UNKNOWN e nunca convertido em ociosidade/trabalho. Copias congeladas, flags de origem/atividade/movimento/execucao/negociacao false. Nao consome eventos operacionais nem outbox de mensagens, nao registra rota/API/DB, nao infere deslocamento ou anima; sem integracao ao renderer nesta rodada. RED ccd23103 (sete falhas modulo ausente), GREEN a282c702; central e2fe2338/376bd6ab; 18/18 Node isolados, sete novos.
 - L6: - C - 36.03/42.02/42.03/39.05: consumidor Web local separado do CLI fixo component-contract-review existente. Schema estrito de grafo/relacoes/declaracoes e cinco estados, flags false, digest declarado nao autenticado; preserva desconhecido null vs zero, ciclo/duplicata e contagens, sem payload bruto. Entrada local limitada 4 MiB, textContent, limpeza de metadados e corrida de arquivo, nenhuma rede/persistencia. RED c6a83eef (duas falhas link/modulo ausentes), GREEN 1832cf25; central 31115fc5/5a61002d. 8/8 Node estatico, dois novos; tres novos testes de processo consomem stdout real do CLI existente (sem fixture duplicada), incluindo rejeicao e DOM, passaram na regressao central. Nao executado navegador explicito desta pagina.
+
+## [docs/ETAPA-08-16-14-30-04-39-05-EQUIPE-TECNICA-LOTE17-ATIVIDADE-20270102.md](../docs/ETAPA-08-16-14-30-04-39-05-EQUIPE-TECNICA-LOTE17-ATIVIDADE-20270102.md)
+
+- L1: # Equipe tecnica RAC - sublote 17 consulta de atividade declarada
 
 ## [docs/ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md](../docs/ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md)
 
@@ -5673,6 +5677,10 @@ Documentos: 715; registros extraidos: 5816.
 - L34: - GREEN: 23/23 aprovados, seis novos e 17 preexistentes, zero falhas/ignorados, exit 0; duracao reportada 383,6929 ms.
 - L37: - Os 17 testes antigos mantem seus casos e assertions; somente stubs inertes do ambiente de navegador foram acrescentados ao harness. Os seis testes novos foram preservados entre RED/GREEN.
 - L45: ## Limites
+
+## [docs/ETAPA-39-05-41-01-ESCRITORIO-3D-ESCALA-ATIVIDADE-20270102.md](../docs/ETAPA-39-05-41-01-ESCRITORIO-3D-ESCALA-ATIVIDADE-20270102.md)
+
+- L1: # Integracao 3D demonstrativa - escala compacta e sublote 17
 
 ## [docs/ETAPA-39-05-PWA-SEM-CACHE-PRIVADO.md](../docs/ETAPA-39-05-PWA-SEM-CACHE-PRIVADO.md)
 
