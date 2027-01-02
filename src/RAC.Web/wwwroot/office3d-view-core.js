@@ -10,7 +10,7 @@
   const viewHeight=mode==='all'?Math.max(18,top+9):panelFloor?12:12.5;
   const viewWidth=mode==='all'?40:kind==='leader'?16:kind==='specialist'?25:21;
   const distance=Math.max(viewHeight,viewWidth/aspect)/(2*Math.tan(FOV*Math.PI/360));
-  return {mode,floor,targetX:kind==='leader'?0:kind==='specialist'?10.5:kind==='agent'?-1:4,targetY:mode==='all'?top/2+2.2:visualFloorY(floor)+(panelFloor?2.7:1.1),distance,viewHeight,pitch:mode==='all'?.18:panelFloor?.20:.47};
+  return {mode,floor,targetX:kind==='leader'?0:kind==='specialist'?10.5:kind==='agent'?-1:4,targetY:mode==='all'?top/2+2.2:visualFloorY(floor)+(panelFloor?2.7:1.1),distance,viewHeight,pitch:mode==='all'?.18:panelFloor?.20:.34,yaw:mode==='all'?.18:panelFloor?.13:.19};
  }
  function placeLabels(candidates,viewportWidth,viewportHeight){
   if(!Array.isArray(candidates)||!Number.isFinite(viewportWidth)||!Number.isFinite(viewportHeight)||viewportWidth<=0||viewportHeight<=0)return [];
@@ -53,6 +53,22 @@
  function chairSeatY(memberId,hasReviewedModel){
   return hasReviewedModel&&memberId==='a01'?.45:hasReviewedModel&&memberId==='ana'?.40:.58;
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY});
+ function nightThemePlan(kind){
+  const accents={agent:[0x3ac6e6,0x456cf0],specialist:[0xa572f0,0x35c0d8],leader:[0xe4bb72,0x7853c6]};
+  if(!Object.hasOwn(accents,kind))throw new Error('Invalid theme floor');
+  return {floor:{color:0x18232e,roughness:.24,metalness:.32},wall:0x192535,desk:0x382c2d,fabric:0x293846,metal:0x263644,accent:accents[kind][0],secondary:accents[kind][1]};
+ }
+ function skylineLayout(seed){
+  if(!Number.isInteger(seed)||seed<1||seed>0xffffffff)throw new Error('Invalid skyline seed');
+  let state=seed>>>0,random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return(state>>>0)/4294967296;};
+  return Array.from({length:38},(_,i)=>{
+   const x=i*26+Math.floor(random()*14),width=18+Math.floor(random()*28),height=42+Math.floor(random()*154),windows=[];
+   for(let wx=5;wx<width-3;wx+=8)for(let wy=8;wy<height-5;wy+=12){
+    if(windows.length>=70)break;if(random()>.40)windows.push({x:wx,y:wy,warm:random()>.55});
+   }
+   return {x,width,height,tone:Math.floor(random()*3),windows};
+  });
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);

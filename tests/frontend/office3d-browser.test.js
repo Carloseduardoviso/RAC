@@ -19,8 +19,9 @@ function tvHeaderComponents(png,color=[49,95,158],minArea=100,minWidth=18,minHei
   for(let x=0;x<stride;x++){const i=y*stride+x,a=x>=bpp?pixels[i-bpp]:0,b=y?pixels[i-stride]:0,c=y&&x>=bpp?pixels[i-stride-bpp]:0;
    pixels[i]=(raw[y*(stride+1)+1+x]+(f===0?0:f===1?a:f===2?b:f===3?Math.floor((a+b)/2):paeth(a,b,c)))&255;
   }
-  for(let x=0;x<w;x++){const i=y*stride+x*bpp;if(Math.abs(pixels[i]-color[0])<=6&&Math.abs(pixels[i+1]-color[1])<=6&&Math.abs(pixels[i+2]-color[2])<=6)mask[y*w+x]=1;}
+  for(let x=0;x<w;x++){const i=y*stride+x*bpp;if(color&&Math.abs(pixels[i]-color[0])<=6&&Math.abs(pixels[i+1]-color[1])<=6&&Math.abs(pixels[i+2]-color[2])<=6)mask[y*w+x]=1;}
  }
+ if(color===null){let dark=0;for(let i=0;i<pixels.length;i+=bpp)if(Math.max(pixels[i],pixels[i+1],pixels[i+2])<110)dark++;return dark/(w*h);}
  const components=[];
  for(let i=0;i<mask.length;i++){if(!mask[i])continue;mask[i]=0;const todo=[i];let count=0,minX=w,maxX=0,minY=h,maxY=0;
   for(let p=0;p<todo.length;p++){const v=todo[p],x=v%w,y=Math.floor(v/w);count++;minX=Math.min(x,minX);maxX=Math.max(x,maxX);minY=Math.min(y,minY);maxY=Math.max(y,maxY);
@@ -70,6 +71,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
    const clip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
    const image=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip});
    if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,name+'.png'),Buffer.from(image.data,'base64'));
+   assert.ok(tvHeaderComponents(image.data,null)>=.60,name+' night scene too bright');
    const headers=tvHeaderComponents(image.data);
    assert.equal(headers.length,expected,name+' visible TV headers from rendered pixels: '+JSON.stringify(headers));
    const nameHeaders=tvHeaderComponents(image.data,[30,177,139],35,12,2);
@@ -81,6 +83,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   await waitFor("document.querySelector('#roster-list')?.children.length===21 && document.querySelector('#office3d-canvas')?.dataset.renderer==='WebGL'",'WebGL scene did not initialize');
   const normal=await evaluate("({render:!document.querySelector('#office3d-canvas').hidden, fallback:document.querySelector('#office3d-fallback').hidden, gl:!!document.querySelector('#office3d-canvas').getContext('webgl2'), floors:document.querySelector('#floor-select').options.length, unknown:[...document.querySelectorAll('#roster-list li')].every(x=>x.textContent.includes('Desconhecido')), title:document.querySelector('.badge').textContent})");
   assert.deepEqual(normal,{render:true,fallback:true,gl:true,floors:4,unknown:true,title:'DEMONSTRAÇÃO'});
+  assert.deepEqual(await evaluate("({theme:document.querySelector('#office3d-canvas').dataset.theme,lighting:document.querySelector('#office3d-canvas').dataset.lighting,shadows:document.querySelector('#office3d-canvas').dataset.shadows,counts:JSON.parse(document.querySelector('#office3d-canvas').dataset.sceneCounts)})"),{theme:'executive-night-original',lighting:'procedural-ibl',shadows:'false',counts:{skyline:3,accent:15,cabinet:21}});
   assert.deepEqual(await evaluate("({monitors:document.querySelector('#office3d-canvas').dataset.monitors,tvs:document.querySelector('#office3d-canvas').dataset.tvs})"),{monitors:'45',tvs:'24'});
   assert.equal(await evaluate("document.querySelectorAll('#scene-labels .floor-tag').length"),3);
   await waitFor("document.querySelector('#office3d-canvas').dataset.humanAvatar==='v2'",'Pinned human model did not render');
@@ -89,9 +92,16 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanClips)"),[{id:'a01',clip:'idle_seated'},{id:'ana',clip:'idle_seated'}]);
   await evaluate("document.querySelector('#scenario-select').value='expanded';document.querySelector('#scenario-select').dispatchEvent(new Event('change'))");
   await waitFor("document.querySelector('#roster-list')?.children.length===23 && document.querySelector('#floor-select').options.length===6",'Expansion failed');
+  assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.sceneCounts)"),{skyline:5,accent:25,cabinet:23});
+  await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");await delay(300);
+  const overviewClip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
+  const overview=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:overviewClip});
+  assert.ok(tvHeaderComponents(overview.data,null)>=.60);
+  if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'full-cutaway.png'),Buffer.from(overview.data,'base64'));
   assert.deepEqual(await evaluate("['rebeca','carlos','ana','a13','s7'].map(id=>document.querySelector('[data-member='+id+']').dataset.floor)"),['5','5','5','2','4']);
   await evaluate("document.querySelector('#floor-select').value='4';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelector('#floor-select').value"),'4');
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.shadows"),'true');
   assert.deepEqual(await evaluate("({monitors:document.querySelector('#office3d-canvas').dataset.monitors,tvs:document.querySelector('#office3d-canvas').dataset.tvs})"),{monitors:'49',tvs:'27'});
   const monitorNames=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.monitorNames)");
   const monitorStates=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.monitorStates)");
@@ -119,6 +129,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   const humanClip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
   const humanScreenshot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:humanClip});
   assert.ok(humanScreenshot.data.length>20000);
+  assert.ok(tvHeaderComponents(humanScreenshot.data,null)>=.60,'Agent night scene too bright');
   const agentNames=tvHeaderComponents(humanScreenshot.data,[30,177,139],35,12,2);
   assert.equal(agentNames.length,12,'Rendered agent monitor names: '+JSON.stringify(agentNames));
   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'agents-human.png'),Buffer.from(humanScreenshot.data,'base64'));

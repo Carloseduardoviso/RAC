@@ -136,3 +136,9 @@ test('original executive night theme is bounded and distinct by floor, with lowe
  const layout=buildLayout(roster);
  for(const view of ['all','0','2','4']){const p=cameraPlan(layout,view,16/9);assert.ok(p.yaw>=.10&&p.yaw<=.25);assert.ok(p.pitch<=.36);}
 });
+test('night renderer uses original generated skyline, reflective IBL, physical cabinets and bounded shadow mode',()=>{
+ const js=fs.readFileSync(path.resolve(__dirname,'../../src/RAC.Web/wwwroot/office3d-demo.mjs'),'utf8');
+ for(const part of ['panoramicSkyline','skylineLayout(73)','createNightEnvironment','PMREMGenerator','roundBoxGeometry','pedestal','decorateNightFloor','shadowMap.enabled','plan.distance*plan.yaw'])assert.ok(js.includes(part),part);
+ assert.doesNotMatch(js,/https?:\/\//);
+ assert.match(js,/sun\.castShadow=index!==null/);
+});
