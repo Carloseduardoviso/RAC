@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 721; registros extraidos: 5824.
+Documentos: 722; registros extraidos: 5827.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -196,6 +196,12 @@ Documentos: 721; registros extraidos: 5824.
 - L1: # Equipe tecnica RAC - lote 18 observacao de artefatos e recuperacao schema 64
 - L5: - A - 01/09/42.02: novo recibo v2 de observacao de artefatos gerenciados, MasterManagedArtifactReceipt. Le somente quatro DLLs explicitamente selecionadas (Api, Web, Infrastructure, Application), limite 64 MiB por arquivo, SHA-256 esperado dos mesmos bytes inspecionados via PEReader, sem carregar/executar assembly. Verifica nome, revisao declarada em AssemblyInformationalVersion, IDs de migration64 exatos, ordem/unicidade, ultimo e prefixos 62/63 historicos; rejeita divergencia, bytes invalidos, identidade errada e metadados alterados mesmo com hash recalculado. Recibo sem caminhos ou dados brutos, oito flags false; atributos PE e identidade sao declaracoes observadas e nao autenticacao/custodia independente, OCI/plataforma/runtime/aceite nao inferidos. RED e2aaf746 CS0234 componente ausente, GREEN ef8f9b37; 6/6 .NET isolados (cinco novos, mais inventario). Manifesto declarativo v1 historico intocado. Teste leu assemblies compiladas na worktree de desenvolvimento; nao sao artefatos publicados do commit final.
 - L6: - B - 08.16.18/30.04: ensaio de integracao do backup/restauracao independente de schema64 populado, exclusivamente dois LocalDB GUID descartaveis e diretorio/backup proprios. Origem com tarefa legado default-off e historico/recibo ficticio, COPY_ONLY/CHECKSUM, VERIFYONLY, restore independente e DBCC; compara bytes/digest canonicos de tarefas/rowversions/recibos/eventos e inventario64, origem intacta, tabelas financeiras vazias. Alteraçao de historico e downgrade populado recusados com erro esperado e estado preservado, sem baixar protecao. Commit 1deb5703 teste-only, GREEN direto de integracao (nao se fabrica RED); 13/13 .NET isolados, um novo. Ausencia exata dos dois bancos GUID e diretorio/arquivo proprios verificada ao limpar. Nao comprova backup, custodia, criptografia ou rollback operacional.
+
+## [docs/ETAPA-01-09-39-42-EQUIPE-TECNICA-LOTE19-CLI-HARDWARE-20270102.md](../docs/ETAPA-01-09-39-42-EQUIPE-TECNICA-LOTE19-CLI-HARDWARE-20270102.md)
+
+- L1: # Equipe tecnica RAC - lote 19 recibo CLI e benchmark 3D estatico
+- L5: - 01/09/42.02: teste-only 2cdddb32 cobre o processo real da CLI ja existente recibo-artefatos-gerenciados com quatro caminhos locais e hashes explicitos. Recibo JSON de metadados dos quatro arquivos compilados na revisao f5f347fd (64 migrations e prefixos), oito flags false; cinco entradas recusadas, exit nao-zero, stdout vazio, stderr generico, nenhum caminho selecionado, bytes preservados. Nao carregou/executou DLLs selecionadas. Regressao dirigida MasterManagedArtifactReceiptTests e RacCandidateSchemaInventoryTests 8/8, dois testes novos, 0 falhas/ignorados, repetida na compilacao anterior com fontes e testes .NET identicos ao merge. Nao representa pacote portavel final nem identidade/custodia/aceite de artefato.
+- L6: - 39.03/39.05: benchmark 3D estatico opt-in hardware 437a28c2, detalhes em docs/superpowers/plans/2027-01-02-rac-office3d-hardware-fhd.md. Hardware Intel Iris Xe Direct3D11 corroborado via Edge isolado; 1920x1080 drawing buffer DPR1 forcado, 21/23 humanos, corte/piso e auto/high, tres repeticoes por grupo: 24/24 janelas, 7236 intervalos RAF brutos, p50 16,7ms, pior p95 16,9ms, meta estatica p95 <=50ms atingida. SHA256 do registro bruto 3530D7637905FE75C379A27A1B18F3525B075919BCC9DA31AEA6A689698DB3DC verificado em revisao independente. Resultado restrito ao laboratorio headless estatico; nao prova frames apresentados, 60 FPS operacional, animacoes simultaneas, viewport normal ou producao. Preserva ensaios software e tentativa inicial inconclusiva. Sem alteracao de renderer, driver, perfil do usuario ou configuracao.
 
 ## [docs/ETAPA-01-09-ACEITE-ARTEFATO-b51e9692-20270101.md](../docs/ETAPA-01-09-ACEITE-ARTEFATO-b51e9692-20270101.md)
 
