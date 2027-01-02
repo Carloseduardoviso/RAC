@@ -1,3 +1,3 @@
-three.core.js -text
+three.core.js -text whitespace=-space-before-tab
 three.module.js -text
 LICENSE -text
