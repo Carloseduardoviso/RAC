@@ -16,13 +16,15 @@ if(args.Length>0&&args[0]=="competency-review")
     return DeclaredCompetencyReviewCommand(args);
 if(args.Length>0&&args[0]=="competency-history-review")
     return DeclaredCompetencyReviewCommand(args,withHistory:true);
+if(args.Length>0&&args[0]=="competency-tool-review")
+    return DeclaredCompetencyReviewCommand(args,withTools:true);
 if(args.Length>0&&args[0].StartsWith("--archive-",StringComparison.Ordinal))
     return ArchiveCommand(args);
 
 var reviewScenario = args.SequenceEqual(new[]{"--scenario","review"},StringComparer.Ordinal);
 if (args.Length != 0 && !reviewScenario)
 {
-    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON, batch-quality --fixture LOCAL_JSON, dataset-payload-transition --scenario compatible|breaking|unavailable, competency-review --scenario complete|incomplete|mismatch, or competency-history-review --scenario recent|review-required|mismatch.");
+    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON, batch-quality --fixture LOCAL_JSON, dataset-payload-transition --scenario compatible|breaking|unavailable, competency-review --scenario complete|incomplete|mismatch, competency-history-review --scenario recent|review-required|mismatch, or competency-tool-review --scenario complete|tool-missing|tool-revoked|practice-incomplete.");
     return 2;
 }
 var asOf = new DateTimeOffset(2026,12,30,12,0,0,TimeSpan.Zero);
@@ -91,19 +93,21 @@ static int DatasetPayloadTransitionCommand(string[] args)
 }
 
 
-static int DeclaredCompetencyReviewCommand(string[] args,bool withHistory=false)
+static int DeclaredCompetencyReviewCommand(string[] args,bool withHistory=false,bool withTools=false)
 {
-    // Three fixed fictional declarations only. No caller-supplied member,
+    // Fixed fictional declarations only. No caller-supplied member,
     // evidence, file, clock or roster, and no operational permission grant.
     if(args.Length!=3||args[1]!="--scenario"||
         (withHistory?args[2] is not ("recent" or "review-required" or "mismatch"):
+            withTools?args[2] is not ("complete" or "tool-missing" or "tool-revoked" or "practice-incomplete"):
             args[2] is not ("complete" or "incomplete" or "mismatch")))
     {
         Console.Error.WriteLine(withHistory?"Select exactly one fixed fictional competency history scenario.":
+            withTools?"Select exactly one fixed fictional competency tool review scenario.":
             "Select exactly one fixed fictional competency review scenario.");
         return 2;
     }
-    const string member="demo-member";
+    var member=withTools?"synthetic-specialist-review":"demo-member";
     const string reviewer="demo-reviewer";
     const string reviewerRole="AUDIT";
     var now=new DateTimeOffset(2027,1,1,12,0,0,TimeSpan.Zero);
@@ -163,7 +167,7 @@ static int DeclaredCompetencyReviewCommand(string[] args,bool withHistory=false)
         });
         return 0;
     }
-    if(args[2]=="incomplete")
+    if(args[2] is "incomplete" or "practice-incomplete")
         details=details[..^1];
     else if(args[2]=="mismatch")
         details[0]=details[0] with{EvidenceSha256=Digest("unrelated-fictional-document")};
@@ -178,6 +182,38 @@ static int DeclaredCompetencyReviewCommand(string[] args,bool withHistory=false)
     {
         Console.Error.WriteLine("Inconsistent fictional competency declaration.");
         return 2;
+    }
+    if(withTools)
+    {
+        // Separate fixed tool declarations share only the subject, canonical
+        // curriculum and cutoff. Never infer a tool receipt from a practice pass,
+        // or practical evidence from a tool inventory finding.
+        var requirements=plan.RequiredModules.Select((module,index)=>
+            new RacSyntheticCompetencyToolInventory.Requirement(module,$"synthetic-tool-{index}","v1",
+                Digest("tool-artifact-"+module))).ToArray();
+        var receipts=requirements.Select(x=>new RacSyntheticCompetencyToolInventory.Evidence(
+            plan.MemberId,plan.Role,plan.PlanId,x.ModuleId,x.ToolId,x.Version,x.ArtifactSha256,
+            "TRAINING_ISOLATED",Digest("tool-source-"+x.ModuleId),
+            now.AddDays(-2),now.AddDays(-1),now.AddDays(5),false)).ToArray();
+        if(args[2]=="tool-missing")receipts=receipts[1..];
+        else if(args[2]=="tool-revoked")receipts[0]=receipts[0] with{Revoked=true};
+        var inventory=RacSyntheticCompetencyToolInventory.Build(
+            new(plan.MemberId,plan.Role,plan.PlanId,now,true),requirements,receipts);
+        // No composite readiness or authority. Keep independent assessment results.
+        JsonSerializer.Serialize(Console.OpenStandardOutput(),new
+        {
+            Schema="RAC_DECLARED_COMPETENCY_TOOL_REVIEW_DEMO_V1",Scope="SYNTHETIC_ONLY",Scenario=args[2],
+            CompetencyReviewStatus=result.Status,ToolInventoryStatus=inventory.Status,
+            CompetencyModules=result.Modules.Select(x=>new{x.ModuleId,x.MinimumCatalogCases,x.Reasons}),
+            ToolModules=inventory.Modules.Select(x=>new{x.ModuleId,x.RequiredToolCount,x.CoveredToolCount,x.Findings}),
+            inventory.ExpectedModuleCount,inventory.FullyCoveredModuleCount,
+            inventory.ExpectedToolBindingCount,inventory.CoveredToolBindingCount,
+            result.PracticeVerified,result.IndependentReviewVerified,result.CertificationAuthorized,
+            result.CareerAuthorized,result.ActivationAuthorized,result.TradingAuthorized,
+            inventory.IndependentEvidenceAuthenticated,inventory.ToolHomologationVerified,
+            inventory.ToolUseAuthorized,inventory.RoleChangeAuthorized,inventory.HiringAuthorized
+        });
+        return 0;
     }
     // Show a documentary assessment only, not identity, evidence bytes or digests.
     var report=new
