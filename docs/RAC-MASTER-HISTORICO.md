@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 719; registros extraidos: 5820.
+Documentos: 720; registros extraidos: 5821.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1363,6 +1363,10 @@ Documentos: 719; registros extraidos: 5820.
 - L15: ## Evidencias
 - L19: - Fixtures: cargo dinamico com membro ACTIVE e pendente;
 - L28: ## Limites
+
+## [docs/ETAPA-08-16-14-19-30-04-HISTORICO-TAREFAS-MIGRATION64-20270102.md](../docs/ETAPA-08-16-14-19-30-04-HISTORICO-TAREFAS-MIGRATION64-20270102.md)
+
+- L1: # Equipe tecnica RAC - piloto de historico de tarefas e compatibilidade migration 64
 
 ## [docs/ETAPA-08-16-14-30-04-36-03-39-05-42-02-03-EQUIPE-TECNICA-LOTE16-20270102.md](../docs/ETAPA-08-16-14-30-04-36-03-39-05-42-02-03-EQUIPE-TECNICA-LOTE16-20270102.md)
 
