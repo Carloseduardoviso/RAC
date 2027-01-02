@@ -1,0 +1,9 @@
+# Equipe tecnica RAC - sublote de carteira 13
+
+Data: 01/01/2027. Base remota 73e4d796. Requisitos 10.23/11.48: evidencia parcial da integracao consultiva de saldos declarados com snapshot combinado de caixa e posicoes recuperado de SQL descartavel.
+
+O metodo interno e nao registrado ReviewDeclaredBalancesAsync usa LoadAsync por identidade SHA exata e Decode do snapshot restaurado, limita e copia declaracoes antes da leitura (26/26), verifica cancelamento, rejeita declaracoes ambiguas e reutiliza Compare existente sem novo calculo. Preserva zero conhecido, NOT_OBSERVED, divergencia de fonte/ativo/data/moeda e ausencia. O comparador exige conta unica BRL e escopo ficticio. Nao instancia roteador, nao altera saldos/bytes, nao grava novas decisoes, nao comprova custodia/liquidacao e mantem sete flags de autoridade false.
+
+RED 34a96fbb: compilacao cache-only reproduziu CS1061 metodo ausente. GREEN 5adf3126: tres novos cenarios SQL descartaveis (duas bases distintas e recuperacao por identidade, divergencia/zero/ausencia, invalidacao/cancelamento sem consulta), fixture ajustada para conta unica exigida pelo comparador, sem enfraquecer assercoes. 15/15 testes dirigidos Release (RacSyntheticPortfolioCombinedSqlStoreTests e RacSyntheticPortfolioBalanceReconciliationTests), tres novos, zero falhas/ignorados, zero bancos residuais. Revisao estatica independente aprovou diff de dois arquivos e preservacao do comportamento anterior; git diff --check aprovado. Suite integral local nao executada.
+
+Este sublote nao inclui a frente 3D nem a preparacao de artefatos. Os 534 IDs ainda requerem revisao individual, nenhum aceite integral adicional atribuido; 22.21/22.22 permanecem revisao independente. Sem operacoes financeiras reais, dados reais, deploy, migrations operacionais ou testes ofensivos. Main local concorrente preservada, nenhum push pela frente.

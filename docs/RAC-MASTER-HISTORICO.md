@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 709; registros extraidos: 5797.
+Documentos: 710; registros extraidos: 5798.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -2523,6 +2523,10 @@ Documentos: 709; registros extraidos: 5797.
 - L7: - Etapas 10.23/11.48: RED 9f3a7bcd / GREEN a78c2534, RED 3b43e346 / GREEN 42cb9c8d. RacSyntheticPortfolioBalanceReconciliation compara apenas observacoes numericas ficticias explicitamente mapeadas a conta e ativo de grupo BRL de conta unica no snapshot combinado. Exige rótulos de data/moeda/ativo fornecidos, que nao sao validados como realidade independente. Sem alocar caixa agregado a contas, sem converter moeda, sem tratar caixa disponivel como liquidado fora deste exemplo, sem executar roteamento, ordem, liquidacao ou operacao. Posicao explicitamente vazia e conciliada preserva zero, ativo nao observado em posicoes nao vazias permanece desconhecido, falta de observacao/conciliacao produz NOT_OBSERVED. Frente isolada: 54/54 .NET, seis novos.
 - L8: - Etapas 11.45/11.48/14.17/14.18: d9c4bc17, somente teste de integracao test-only. Vincula CSVs ficticios de dois meses, hashes de bytes exatos, conta/periodo/abertura/fechamento/fluxos e IDs de evidencia e movimento declarados separadamente pelo autor, sem usar os IDs fixos internos do importador como prova independente. Recupera snapshots de caixa e compara grana por moeda com o compositor RacPatrimonialPeriodContinuity existente; preserva USD zero. O caso de duas divergencias BRL compensadas deixa os totais de cada janela iguais, mas o compositor bloqueia a continuidade por conta, suprime valores e digest. Todas as flags financeiras continuam false. 44/44 .NET dirigidos, um novo. Sem adapter novo, sem vínculo independente autenticado, sem prova de contabilidade operacional.
 - L9: - Regressao central d9c4bc17: 240/240 testes .NET em 33 classes explicitamente selecionadas, zero falhas/ignorados, cinco avisos preexistentes em outros arquivos (CS8620/xUnit2031); 174/190 Node frontend (16 testes browser ignorados nesse fluxo), Edge explicito combinado 1/1. Exit 0 em todos. Consulta somente de catalogo LocalDB dos cinco prefixos temporarios (cash, combinado, competencia, documento, executivo) confirmou zero bancos residuais. As contagens das frentes isoladas incluem regressoes e nao devem ser somadas ao total central.
+
+## [docs/ETAPA-10-23-11-48-EQUIPE-TECNICA-LOTE13-CARTEIRA-20270101.md](../docs/ETAPA-10-23-11-48-EQUIPE-TECNICA-LOTE13-CARTEIRA-20270101.md)
+
+- L1: # Equipe tecnica RAC - sublote de carteira 13
 
 ## [docs/ETAPA-10-23-25-ENSAIO-EXECUCAO-PAPER-20261228.md](../docs/ETAPA-10-23-25-ENSAIO-EXECUCAO-PAPER-20261228.md)
 
