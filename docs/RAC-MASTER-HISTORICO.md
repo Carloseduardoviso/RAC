@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 710; registros extraidos: 5798.
+Documentos: 711; registros extraidos: 5799.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5462,6 +5462,10 @@ Documentos: 710; registros extraidos: 5798.
 ## [docs/ETAPA-34-05-RELATORIO-REVISAO-INCIDENTES-FICTICIOS-20261230.md](../docs/ETAPA-34-05-RELATORIO-REVISAO-INCIDENTES-FICTICIOS-20261230.md)
 
 - L1: # Relatorio retrospectivo de revisoes de incidentes comuns ficticios
+
+## [docs/ETAPA-34-CI-1220-STARTUP-FIXTURE-ANA-20270101.md](../docs/ETAPA-34-CI-1220-STARTUP-FIXTURE-ANA-20270101.md)
+
+- L1: # CI 1220 - inicializacao da fixture Ana no navegador
 
 ## [docs/ETAPA-34-CI-SINCRONIZACAO-BROWSER-20261231.md](../docs/ETAPA-34-CI-SINCRONIZACAO-BROWSER-20261231.md)
 
