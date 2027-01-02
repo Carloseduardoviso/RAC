@@ -109,13 +109,17 @@
       g.expected++;if(a.CashStatus==='RECONCILED')g.cash++;if(a.PositionStatus==='RECONCILED')g.position++;groups.set(k,g);
       return {portfolioId:s.PortfolioId,institution:s.InstitutionId,account:s.AccountId,currency:s.Currency,cashStatus:a.CashStatus,positionStatus:a.PositionStatus};
     });
-    const seenPositionAccounts=new Set();
+    const seenPositionAccounts=new Set(),positionDetails=[];
     for(const a of p.Accounts){
       const s=a?.Scope;
       if(!validScope(s)||!positionStatuses.includes(a.Status)||!Array.isArray(a.Positions)||a.Positions.length>2000)throw Error('Invalid position account');
       const id=accountKey(s),source=scopes.get(id);
       if(!source||seenPositionAccounts.has(id)||source.Scope.PortfolioId!==s.PortfolioId||source.PositionStatus!==a.Status||positionStatus(a)!==a.Status)throw Error('Inconsistent position account');
       seenPositionAccounts.add(id);
+      const side=x=>x===null?null:{quantity:x.Quantity,cost:x.CostBasisMinorUnits,marked:x.MarkedMinorUnits};
+      positionDetails.push({portfolioId:s.PortfolioId,institution:s.InstitutionId,account:s.AccountId,currency:s.Currency,
+        status:a.Status,positions:a.Positions.map(row=>({assetId:row.AssetId,assetClass:(row.Expected??row.Observed).AssetClass,
+          status:row.Status,expected:side(row.Expected),observed:side(row.Observed)}))});
     }
     if(seenPositionAccounts.size!==scopes.size||r.Complete!==accounts.every(a=>a.cashStatus==='RECONCILED'&&a.positionStatus==='RECONCILED')||
       p.Complete!==accounts.every(a=>a.positionStatus==='RECONCILED'))throw Error('Inconsistent completeness');
@@ -144,15 +148,18 @@
         closing:q.ClosingCashMinorUnits,marked:q.PositionsMarkedMinorUnits,combined:q.DeclaredCombinedMinorUnits};
     });
     if(seen.size!==groups.size||positionGroups.size!==groups.size)throw Error('Missing portfolio groups');
-    return {asOf:r.AsOf,complete:r.Complete,digest:r.EvidenceSha256,cashDigest:r.CashReviewSha256,cashSnapshotDigest:r.CashSnapshotSha256,positionDigest:r.PositionReviewSha256,accounts,portfolios};
+    return {asOf:r.AsOf,complete:r.Complete,digest:r.EvidenceSha256,cashDigest:r.CashReviewSha256,cashSnapshotDigest:r.CashSnapshotSha256,positionDigest:r.PositionReviewSha256,accounts,portfolios,positionDetails};
   }
   function mount(doc){
-    const $=id=>doc.getElementById(id);let sequence=0;
+    const $=id=>doc.getElementById(id);let sequence=0,positionDetails=[];
     const value=x=>x===null?'Indisponivel':String(x);
-    const labels={RECONCILED:'Conciliado',RECONCILIATION_REQUIRED:'Divergencia / revisao',MISSING:'Extrato ausente',STATEMENT_MISSING:'Declaracao de posicoes ausente'};
+    const labels={RECONCILED:'Conciliado',RECONCILIATION_REQUIRED:'Divergencia / revisao',MISSING:'Extrato ausente',STATEMENT_MISSING:'Declaracao de posicoes ausente',POSITION_MISSING:'Posicao ausente',UNEXPECTED_POSITION:'Posicao inesperada',POSITION_MISMATCH:'Divergencia de posicao'};
     const summary=['asOf','state','digest','cashDigest','cashSnapshotDigest','positionDigest','accountCount','portfolioCount'];
     function reset(){
       $('results').hidden=true;$('portfolioRows').replaceChildren();$('accountRows').replaceChildren();
+      positionDetails=[];
+      $('positionAccount').replaceChildren();$('positionAccount').value='';$('positionAccount').disabled=true;
+      $('positionRows').replaceChildren();$('positionStatus').textContent='';
       for(const id of summary)$(id).textContent='';
     }
     function clear(){sequence++;$('snapshot').value='';reset();$('status').textContent='Nenhum relatorio selecionado.';}
@@ -161,12 +168,36 @@
       values.forEach((v,i)=>{const td=doc.createElement(i===0?'th':'td');if(i===0)td.scope='row';td.textContent=value(v);tr.appendChild(td);});
       $(target).appendChild(tr);
     }
+    function renderPositions(){
+      const select=$('positionAccount');
+      $('positionRows').replaceChildren();
+      const selected=positionDetails.find((_,index)=>String(index)===select.value);
+      if(!selected){
+        select.value='';$('positionStatus').textContent='Nenhuma conta selecionada.';return;
+      }
+      const status=selected.status==='STATEMENT_MISSING'?'Declaracao de posicoes ausente.':
+        selected.positions.length===0?'Declaracao de posicoes explicitamente vazia.':
+        labels[selected.status]+': '+selected.positions.length+' posicao(oes) declarada(s).';
+      $('positionStatus').textContent=status;
+      for(const p of selected.positions)row('positionRows',[p.assetId,p.assetClass,labels[p.status],
+        p.expected?.quantity??null,p.expected?.cost??null,p.expected?.marked??null,
+        p.observed?.quantity??null,p.observed?.cost??null,p.observed?.marked??null]);
+    }
     function render(r){
       reset();$('asOf').textContent=r.asOf;$('state').textContent=r.complete?'Completo no escopo declarado':'Incompleto no escopo declarado';
       for(const id of ['digest','cashDigest','cashSnapshotDigest','positionDigest'])$(id).textContent=r[id];
       $('accountCount').textContent=String(r.accounts.length);$('portfolioCount').textContent=String(r.portfolios.length);
       for(const p of r.portfolios)row('portfolioRows',[p.id,p.name,p.version,p.currency,p.expected,p.cash,p.position,p.closing,p.marked,p.combined]);
       for(const a of r.accounts)row('accountRows',[a.portfolioId,a.institution,a.account,a.currency,labels[a.cashStatus],labels[a.positionStatus]]);
+      positionDetails=r.positionDetails;
+      const select=$('positionAccount'),placeholder=doc.createElement('option');
+      placeholder.value='';placeholder.textContent='Selecione uma conta';select.appendChild(placeholder);
+      positionDetails.forEach((account,index)=>{
+        const option=doc.createElement('option');option.value=String(index);
+        option.textContent=[account.portfolioId,account.institution,account.account,account.currency].join(' / ');
+        select.appendChild(option);
+      });
+      select.disabled=false;select.value='';renderPositions();
       $('results').hidden=false;$('status').textContent='Relatorio ficticio lido localmente; autenticidade nao verificada.';
     }
     $('snapshot').addEventListener('change',async event=>{
@@ -176,6 +207,7 @@
       try{if(file.size>maxBytes)throw Error('Too large');const model=parseSnapshot(await file.text());if(current===sequence)render(model);}
       catch{if(current===sequence){reset();$('status').textContent='Relatorio invalido ou incompativel.';}}
     });
+    $('positionAccount').addEventListener('change',renderPositions);
     $('clear').addEventListener('click',clear);clear();
     return {clear};
   }
