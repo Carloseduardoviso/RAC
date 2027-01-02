@@ -2,6 +2,8 @@ import * as THREE from './vendor/three-0.188.0/three.module.js';
 import {batchStaticFurniture} from './office3d-render-batching.mjs';
 import {loadPinnedHumanAvatar,loadPinnedFemaleAvatar,loadPinnedBobAvatar,loadPinnedShortAvatar,clipForProjectedState} from './office3d-avatar-loader.mjs';
 const {buildLayout,projectEvents}=window.RacOffice3d;
+const {planRoutes,samplePlan}=window.RacOffice3dElevator;
+const {eventsFor,isDualTravel,dualStepMs}=window.RacOffice3dDualFixture;
 const {visualFloorY,cameraPlan,placeLabels,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible,stationScale,stationOffset,officeShellPlan,visualStationPosition,visualRoutePosition,projectedAvatarHeight,lodDetailForProjection}=window.RacOffice3dView;
 const shell=officeShellPlan();
 const dom=id=>document.getElementById(id);
@@ -36,6 +38,10 @@ let renderer=null,layout=null,states=[],floors=[],actor=null,frame=0,disposed=fa
 let focusAvatar=null,modelsSettled=false,populationLimit=Infinity,benchmarkForceHigh=false;
 const riggedTemplates=new Map(),riggedInstances=new Set(),humanInstances=new Set();
 let selectedPopulation=new Set();
+const dualActors=new Map();
+let dualPlan=null,dualCabin=null,dualRequested=false,dualSeatReady=false,dualSeatAnimating=false,dualUiKey='';
+const dualPanel=dom('dual-motion-panel'),dualStatus=dom('dual-motion-status'),dualList=dom('dual-motion-list');
+const hasTravelActors=()=>!!actor||dualActors.size>0||dualSeatAnimating;
 const benchmarkMode=location.hash==='#benchmark';
 function selectPopulation(){
  const priority=['a01','ana','rebeca','carlos'];
@@ -277,7 +283,7 @@ function playRig(avatar,name){
 }
 function human(parent,mat,member,standing=false){
  // Declared fictional avatar assignments only, never infer identity or gender from a name.
- const template=templateFor(member),appearance=avatarAppearance(member),observed=states.find(s=>s.id===member.id);
+ const template=templateFor(member),appearance=avatarAppearance(member),observed=dualRequested&&!dualPlan?null:states.find(s=>s.id===member.id);
  if(template?.kind==='rigged'){
   const presentation=avatarPresentation(member,observed?.status,focusAvatar,standing),group=new THREE.Group();
   const instance=presentation==='rig'?template.instantiate(appearance.clothTint):template.instantiateStatic('idle_seated',appearance.clothTint,template.hasStaticLod?'low':'high');
@@ -286,7 +292,7 @@ function human(parent,mat,member,standing=false){
   const avatar={id:member.id,group,instance,limbs:[],clip:null,action:null,profile:appearance.profile,presentation,template,clothTint:appearance.clothTint,lodSelection:"high"};humanInstances.add(avatar);
   if(presentation==='rig'){
    riggedInstances.add(avatar);
-   const phase=observed?.status==='seated'&&!reduced.matches?'confirmed-return-transition':undefined;
+   const phase=observed?.status==='seated'&&!reduced.matches&&(eventSelect.value!=='dual-returned'||dualSeatReady)?'confirmed-return-transition':undefined;
    playRig(avatar,standing?'stand_idle':clipForProjectedState(observed,phase));
   }
   return avatar;
@@ -306,7 +312,7 @@ function human(parent,mat,member,standing=false){
 }
 function disposeWorld(){
  for(const avatar of humanInstances)avatar.instance.dispose();humanInstances.clear();riggedInstances.clear();
- delete canvas.dataset.humanClip;delete canvas.dataset.humanClips;
+ delete canvas.dataset.humanClip;delete canvas.dataset.humanClips;delete canvas.dataset.dualMotion;
  const geometry=new Set(),material=new Set();
  world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)geometry.add(o.geometry);for(const m of [].concat(o.material||[]))material.add(m);});
  world.clear();for(const g of geometry)g.dispose();geometryCache.clear();const textures=new Set();for(const m of material){if(m.map)textures.add(m.map);m.dispose();}for(const t of textures)t.dispose();
@@ -421,6 +427,7 @@ function updateVisibility(){
  const value=floorSelect.value;canvas.dataset.view=focusAvatar?'avatar':value==='all'?'cutaway':'floor';
  for(let i=0;i<floors.length;i++)floors[i].visible=value==='all'||Number(value)===i;
  if(actor)actor.group.visible=value==='all'||Math.abs(actor.group.position.y-visualFloorY(Number(value)))<3;
+ dualVisibility(value);
  fit();
 }
 function showRoster(){
@@ -431,9 +438,71 @@ function showRoster(){
   li.dataset.member=m.id;li.dataset.floor=String(m.floor+1);list.append(li);
  }
 }
+const dualPhaseLabels={...phaseName,'wait-at-seat':'Aguardando sua vez no posto','wait-for-cabin':'Aguardando cabine vazia',complete:'Trajeto demonstrado',seat:'Sentando após retorno declarado',seated:'Sentado após retorno declarado'};
+function dualName(id){return layout.members.find(m=>m.id===id)?.name||id;}
+function dualUi(rows,cabin,elapsed,complete=false,reducedMotion=false){
+ const summary={scope:'SYNTHETIC_VISUAL_ONLY',event:eventSelect.value,elapsedMs:elapsed,actors:rows,cabin,complete,arrivalInferred:false};
+ canvas.dataset.dualMotion=JSON.stringify(summary);
+ const key=JSON.stringify([rows.map(r=>[r.id,r.phase]),cabin?.phase,cabin?.occupant,complete,reducedMotion]);
+ if(dualUiKey===key)return;dualUiKey=key;dualPanel.hidden=false;
+ dualStatus.textContent=(reducedMotion?'Trajetórias fictícias destacadas sem animação. ':complete?'Demonstração concluída. ':'Demonstração de fila e reserva visual. ')+
+  (cabin?(cabin.occupant?'Cabine reservada: '+dualName(cabin.occupant):cabin.phase==='reposition-empty'?'Cabine vazia retornando ao embarque.':'Cabine disponível na demonstração.'):'')+
+  ' Nenhuma chegada real inferida.';
+ dualList.replaceChildren(...rows.map(r=>{const li=document.createElement('li');li.textContent=dualName(r.id)+' — '+(dualPhaseLabels[r.phase]||r.phase);return li;}));
+}
+function dualUnavailable(){
+ dualPanel.hidden=false;dualList.replaceChildren();dualStatus.textContent='Demonstração dupla indisponível; nenhum movimento executado.';
+}
+function createDualCabin(mat){
+ const g=new THREE.Group();g.scale.setScalar(stationScale);world.add(g);
+ box(g,mat.metal,1.30,.07,1.30,0,.025,0);
+ box(g,mat.metal,1.38,.10,1.38,0,2.42,0);
+ for(const x of [-.61,.61])for(const z of [-.61,.61]){
+  box(g,mat.metal,.075,2.36,.075,x,1.23,z);
+  box(g,accentMaterial(mat,0x4ac7e7),.028,2.15,.027,x,1.23,z+.04);
+ }
+ return g;
+}
+function dualVisibility(value){
+ for(const a of dualActors.values())a.group.visible=value==='all'||Math.abs(a.group.position.y-visualFloorY(Number(value)))<3;
+ if(dualCabin)dualCabin.visible=value==='all'||Math.abs(dualCabin.position.y-visualFloorY(Number(value)))<3;
+}
+function applyDualFrame(sample,dt,elapsed,reducedMotion=false){
+ const rows=[];
+ for(const row of sample.actors){
+  const a=dualActors.get(row.id),p=row.position,prior=a.group.position.clone();
+  a.group.position.set(p.x,p.y,p.z);
+  const moving=row.phase.startsWith('walk')||['enter-elevator','exit-elevator'].includes(row.phase);
+  const dx=p.x-prior.x,dz=p.z-prior.z;
+  if(moving&&Math.hypot(dx,dz)>.001)a.group.rotation.y=Math.atan2(dx,dz);
+  if(row.phase==='stand'&&row.status==='visiting')a.group.rotation.y=Math.PI;
+  const clip=['wait-at-seat','wait-for-cabin','complete'].includes(row.phase)?'stand_idle':clipForProjectedState(row,row.phase);
+  playRig(a,clip);a.instance.mixer.update(dt/1000);
+  rows.push({id:row.id,phase:row.phase,clip:a.clip,position:{x:a.group.position.x,y:a.group.position.y,z:a.group.position.z}});
+ }
+ const c=sample.cabin;dualCabin.position.set(c.position.x,c.position.y,c.position.z);
+ dualVisibility(floorSelect.value);
+ dualUi(rows,{phase:c.phase,occupant:c.occupant,position:{x:dualCabin.position.x,y:dualCabin.position.y,z:dualCabin.position.z}},elapsed,elapsed>=dualPlan.durationMs,reducedMotion);
+}
+function dualSeatRows(avatars,elapsed,complete,reducedMotion=false){
+ const rows=avatars.map(a=>{const p=a.group.getWorldPosition(new THREE.Vector3());return {id:a.id,phase:a.clip==='stand_to_sit'?'seat':'seated',clip:a.clip,position:{x:p.x,y:p.y,z:p.z}};});
+ dualUi(rows,null,elapsed,complete,reducedMotion);
+}
 function buildScene(){
- cancelAnimationFrame(frame);frame=0;actor=null;disposeWorld();selectPopulation();
- const mat=materials(),animated=states.find(v=>v.route.length>0),batchCounts={batches:0,instances:0,savedCalls:0};
+ cancelAnimationFrame(frame);frame=0;actor=null;dualActors.clear();dualPlan=null;dualCabin=null;dualSeatAnimating=false;dualUiKey='';
+ dualPanel.hidden=true;dualStatus.textContent='';dualList.replaceChildren();
+ disposeWorld();selectPopulation();
+ dualRequested=isDualTravel(eventSelect.value);
+ dualSeatReady=eventSelect.value==='dual-returned'&&['a01','a07'].every(id=>{const m=layout.members.find(x=>x.id===id);return m&&templateFor(m)?.kind==='rigged';});
+ if(dualRequested){
+  try{
+   const candidate=planRoutes(layout,eventsFor(eventSelect.value),now);
+   if(candidate.actors.every(r=>templateFor(layout.members.find(m=>m.id===r.id))?.kind==='rigged'))dualPlan=candidate;
+  }catch{}
+  if(!dualPlan)dualUnavailable();
+ }
+ const movingIds=new Set(dualPlan?.actorOrder||[]);
+ const mat=materials(),animated=dualRequested?null:states.find(v=>v.route.length>0),batchCounts={batches:0,instances:0,savedCalls:0};
  floors=layout.floors.map(f=>{
   const g=new THREE.Group();g.position.y=visualFloorY(f.index);world.add(g);
   box(g,mat.slab,shell.width,.25,shell.depth,shell.centerX,-.18,0);box(g,mat.edge,shell.width,.13,.13,shell.centerX,.08,shell.maxZ-.1);
@@ -449,12 +518,31 @@ function buildScene(){
   for(const m of layout.members.filter(m=>m.floor===f.index)){
    if(m.kind!=='leader')desk(stationRoot,mat,m,tvGroup);else deskScreens(stationRoot,mat,m,tvGroup);
    chair(stationRoot,mat,m.position.x,m.position.z,m);
-   if(animated?.id!==m.id){const avatar=human(stationRoot,mat,m);avatar.group.position.set(m.position.x,0,m.position.z);}
+   if(animated?.id!==m.id&&!movingIds.has(m.id)){const avatar=human(stationRoot,mat,m);avatar.group.position.set(m.position.x,0,m.position.z);}
   }
   for(const target of [g,architecture,tvGroup,stationRoot,elevatorGroup]){const counts=batchStaticFurniture(target);for(const key of Object.keys(batchCounts))batchCounts[key]+=counts[key];}
   return g;
  });
  canvas.dataset.batchCounts=JSON.stringify(batchCounts);canvas.dataset.stationScale=String(stationScale);canvas.dataset.shell=JSON.stringify(shell);
+ if(dualPlan){
+  for(const route of dualPlan.actors){
+   const member=layout.members.find(m=>m.id===route.id),a=human(world,mat,member,true);
+   a.group.scale.setScalar(stationScale);a.group.position.set(route.start.x,route.start.y,route.start.z);dualActors.set(route.id,a);
+  }
+  dualCabin=createDualCabin(mat);
+  if(reduced.matches)applyDualFrame(samplePlan(dualPlan,dualPlan.durationMs),0,dualPlan.durationMs,true);
+  else{
+   let elapsed=0,last=null;
+   applyDualFrame(samplePlan(dualPlan,0),0,0);
+   const tick=stamp=>{
+    if(disposed||!dualPlan||dualActors.size!==2)return;
+    if(document.hidden){last=null;frame=requestAnimationFrame(tick);return;}
+    const dt=dualStepMs(last,stamp);last=stamp;elapsed=Math.min(dualPlan.durationMs,elapsed+dt);
+    applyDualFrame(samplePlan(dualPlan,elapsed),dt,elapsed);render();
+    if(elapsed>=dualPlan.durationMs){frame=0;return;}frame=requestAnimationFrame(tick);
+   };frame=requestAnimationFrame(tick);
+  }
+ }
  if(animated){
   const member=layout.members.find(m=>m.id===animated.id);
   actor=human(world,mat,member,true);actor.id=member.id;actor.group.scale.setScalar(stationScale);
@@ -489,7 +577,7 @@ function buildScene(){
   }
  }
  const btcAvatar=[...riggedInstances].find(a=>a.id==='a01'),btcState=states.find(s=>s.id==='a01');
- if(!animated&&!reduced.matches&&btcAvatar&&['working','seated'].includes(btcState?.status)){
+ if(!dualRequested&&eventSelect.value!=='dual-returned'&&!animated&&!reduced.matches&&btcAvatar&&['working','seated'].includes(btcState?.status)){
   let last=null,elapsed=0;
   const tick=stamp=>{
    if(disposed||!riggedInstances.has(btcAvatar))return;
@@ -501,6 +589,29 @@ function buildScene(){
    }
    render();frame=requestAnimationFrame(tick);
   };frame=requestAnimationFrame(tick);
+ }
+ if(eventSelect.value==='dual-returned'){
+  if(!dualSeatReady)dualUnavailable();
+  else{
+   const avatars=['a01','a07'].map(id=>[...riggedInstances].find(a=>a.id===id));
+   if(reduced.matches)dualSeatRows(avatars,0,true,true);
+   else{
+    let last=null,elapsed=0;dualSeatAnimating=true;dualSeatRows(avatars,0,false);
+    const tick=stamp=>{
+     if(disposed||!dualSeatAnimating)return;
+     if(document.hidden){last=null;frame=requestAnimationFrame(tick);return;}
+     const dt=dualStepMs(last,stamp);last=stamp;elapsed+=dt;
+     for(const a of avatars)if(a.clip==='stand_to_sit'){
+      a.instance.mixer.update(dt/1000);
+      if(elapsed>=a.action.getClip().duration*1000)playRig(a,'idle_seated');
+     }
+     const complete=avatars.every(a=>a.clip==='idle_seated');
+     dualSeatRows(avatars,elapsed,complete);render();
+     if(complete){dualSeatAnimating=false;refreshFocusButtons();frame=0;return;}
+     frame=requestAnimationFrame(tick);
+    };frame=requestAnimationFrame(tick);
+   }
+  }
  }
  canvas.dataset.humanAvatar=[...humanInstances].some(a=>a.id==='a01')?'v2':'fallback';
  canvas.dataset.humanIds=JSON.stringify([...humanInstances].map(a=>a.id));
@@ -526,7 +637,7 @@ function buildScene(){
 }
 function update(){
  const roster=[...leaders,...specialists,...agents,...(scenarioSelect.value==='expanded'?extra:[])];
- layout=buildLayout(roster,undefined,layout||undefined);states=projectEvents(layout,histories[eventSelect.value]||[],now);
+ layout=buildLayout(roster,undefined,layout||undefined);states=projectEvents(layout,eventsFor(eventSelect.value)||histories[eventSelect.value]||[],now);
  const prev=floorSelect.value;floorSelect.replaceChildren(new Option('Prédio em corte','all'));
  for(const f of layout.floors)floorSelect.add(new Option('Andar '+(f.index+1)+' · '+kindName[f.kind],String(f.index)));
  floorSelect.value=[...floorSelect.options].some(x=>x.value===prev)?prev:'all';
@@ -536,21 +647,21 @@ function update(){
 const focusEntries=[{id:'a01',button:focusButton,label:'Aproximar avatar BTC'},{id:'ana',button:anaFocusButton,label:'Aproximar avatar Ana'}];
 function refreshFocusButtons(){
  const available=new Set([...humanInstances].map(a=>a.id));
- if(actor||!available.has(focusAvatar))focusAvatar=null;
+ if(hasTravelActors()||!available.has(focusAvatar))focusAvatar=null;
  for(const e of focusEntries){
-  e.button.disabled=!!actor||!available.has(e.id);
+  e.button.disabled=hasTravelActors()||!available.has(e.id);
   e.button.setAttribute('aria-pressed',String(focusAvatar===e.id));
   e.button.textContent=focusAvatar===e.id?'Voltar ao andar':e.label;
  }
  personFocus.replaceChildren(new Option('Sem aproximacao',''));
  for(const m of layout.members)if(available.has(m.id))personFocus.add(new Option(m.name,m.id));
- personFocus.disabled=!!actor||!available.size;personFocus.value=focusAvatar||'';
+ personFocus.disabled=hasTravelActors()||!available.size;personFocus.value=focusAvatar||'';
 }
 scenarioSelect.addEventListener('change',()=>{focusAvatar=null;update();});
 eventSelect.addEventListener('change',()=>{focusAvatar=null;floorSelect.value='all';update();});
 floorSelect.addEventListener('change',()=>{const wasFocus=focusAvatar;focusAvatar=null;if(wasFocus)buildScene();else{refreshFocusButtons();updateVisibility();}});
 function focusMember(id){
- if(actor)return;
+ if(hasTravelActors())return;
  focusAvatar=id||null;
  if(focusAvatar)floorSelect.value=String(layout.members.find(m=>m.id===focusAvatar).floor);
  buildScene();
@@ -571,15 +682,15 @@ if(benchmarkMode){
  let measuring=false;
  window.RacOffice3dBenchmark=Object.freeze({
   setPopulation(count){
-   if(!modelsSettled||measuring||!renderer||actor||eventSelect.value!=='none'||![2,3,6,12,21,null].includes(count))throw new Error('Benchmark unavailable');
+   if(!modelsSettled||measuring||!renderer||hasTravelActors()||eventSelect.value!=='none'||![2,3,6,12,21,null].includes(count))throw new Error('Benchmark unavailable');
    focusAvatar=null;populationLimit=count===null?Infinity:count;buildScene();return humanInstances.size;
   },
   setStaticDetail(mode){
-   if(!modelsSettled||measuring||!renderer||actor||eventSelect.value!=='none'||!['high','auto'].includes(mode))throw new Error('Benchmark unavailable');
+   if(!modelsSettled||measuring||!renderer||hasTravelActors()||eventSelect.value!=='none'||!['high','auto'].includes(mode))throw new Error('Benchmark unavailable');
    benchmarkForceHigh=mode==='high';focusAvatar=null;buildScene();return canvas.dataset.lowLodCount;
   },
   async measure(warmupMs=500,sampleMs=1500){
-   if(!modelsSettled||measuring||!renderer||actor||document.hidden||eventSelect.value!=='none'||!Number.isInteger(warmupMs)||warmupMs<250||warmupMs>2000||!Number.isInteger(sampleMs)||sampleMs<1000||sampleMs>5000)throw new Error('Benchmark unavailable');
+   if(!modelsSettled||measuring||!renderer||hasTravelActors()||document.hidden||eventSelect.value!=='none'||!Number.isInteger(warmupMs)||warmupMs<250||warmupMs>2000||!Number.isInteger(sampleMs)||sampleMs<1000||sampleMs>5000)throw new Error('Benchmark unavailable');
    measuring=true;
    try{
     const samples=[];let first=null,previous=null;
