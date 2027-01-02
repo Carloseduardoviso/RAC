@@ -1,0 +1,21 @@
+{
+    "version":  "0.188.0",
+    "license":  "MIT",
+    "originalTarballSha512":  "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==",
+    "source":  "package/examples/jsm/",
+    "modification":  "Replace exact from \u0027three\u0027; with from \u0027../../three.module.js\u0027; (local browser resolution, no import map/CDN)",
+    "files":  {
+                  "loaders/GLTFLoader.js":  {
+                                                "localSha256":  "58b7fa314db1e0522e95e8ed5a7b1718158c395cd677d3f942efcd9800efe51c",
+                                                "originalSha256":  "717f702725ebd3b22b5af22f89695b6389b4e0d9c8b5c30ac2a1031f1ed4a671"
+                                            },
+                  "utils/SkeletonUtils.js":  {
+                                                 "localSha256":  "28017bf37d0ecb0c4be6048db759ff14df729a562464830b064d4cc239c5af17",
+                                                 "originalSha256":  "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
+                                             },
+                  "utils/BufferGeometryUtils.js":  {
+                                                       "localSha256":  "fce03e7da65f31f96c186500c581ef8268e6ccdc506f28cf60282d525326d89d",
+                                                       "originalSha256":  "fd5a27dce7880979e264b79395d35f123a86835a9ef5b90dc5b4db697abc40c6"
+                                                   }
+              }
+}

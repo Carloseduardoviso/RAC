@@ -72,4 +72,7 @@ test('clip selection never fabricates work, conversation or arrival from unknown
  assert.equal(clipForProjectedState({status:'unknown'},'travel-elevator'),'idle_seated');
  assert.equal(clipForProjectedState({status:'at-destination'}),'stand_idle');
  assert.equal(clipForProjectedState({status:'seated'}),'idle_seated');
+ assert.equal(clipForProjectedState({status:'returning'},'stand'),'stand_idle');
+ assert.equal(clipForProjectedState({status:'__proto__'}),'idle_seated');
+ assert.equal(clipForProjectedState({status:'visiting'},'toString'),'stand_idle');
 });
