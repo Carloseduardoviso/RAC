@@ -83,6 +83,22 @@ test('combined fictional portfolio renders exact restored export in isolated Chr
     assert.equal(accounts.find(r=>r[2]==='SYNTH_ACCOUNT4')[5],'Declaracao de posicoes ausente');
     assert.deepEqual(await evaluate("['digest','cashDigest','cashSnapshotDigest','positionDigest'].map(id=>document.getElementById(id).textContent)"),
       [report.EvidenceSha256,report.CashReviewSha256,report.CashSnapshotSha256,report.PositionReviewSha256]);
+    const selectAccount=async account=>evaluate('('+((account)=>{
+      const select=document.getElementById('positionAccount');
+      const option=Array.from(select.options).find(o=>o.textContent.includes(account));
+      if(!option)return false;
+      select.value=option.value;select.dispatchEvent(new Event('change'));return true;
+    }).toString()+')('+JSON.stringify(account)+')');
+    assert.equal(await evaluate("document.getElementById('positionAccount').value"),'');
+    assert.equal(await evaluate("document.getElementById('positionRows').children.length"),0);
+    assert.equal(await selectAccount('SYNTH_ACCOUNT3'),true);
+    assert.deepEqual(await evaluate("Array.from(document.querySelector('#positionRows tr').children,c=>c.textContent)"),
+      ['SYNTH_ETF','ETF','Conciliado','1','200','250','1','200','250']);
+    assert.equal(await selectAccount('SYNTH_ACCOUNT1'),true);
+    assert.ok(await evaluate("!document.getElementById('positionRows').children.length && document.getElementById('positionStatus').textContent.includes('explicitamente vazia')"));
+    assert.equal(await selectAccount('SYNTH_ACCOUNT4'),true);
+    assert.ok(await evaluate("!document.getElementById('positionRows').children.length && document.getElementById('positionStatus').textContent.includes('ausente')"));
+    assert.equal(await selectAccount('SYNTH_ACCOUNT3'),true);
     for(const [width,height] of [[320,640],[390,844],[1366,768]]){
       await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
       const layout=await evaluate('('+(()=>{
@@ -93,16 +109,17 @@ test('combined fictional portfolio renders exact restored export in isolated Chr
       }).toString()+')()');
       assert.ok(layout.page<=layout.viewport+1,'Unexpected document overflow at '+width);
       assert.ok(layout.clear>=44);assert.equal(layout.main,-1);
-      assert.deepEqual(layout.regions.map(r=>r.headers),[10,6]);assert.ok(layout.regions.every(r=>r.tab===0&&r.caption));
+      assert.deepEqual(layout.regions.map(r=>r.headers),[10,6,9]);assert.ok(layout.regions.every(r=>r.tab===0&&r.caption));
       if(width<500)assert.ok(layout.regions.every(r=>r.scroll>r.width),'Tables must scroll inside regions');
     }
     await evaluate("document.querySelector('#snapshot').focus()");
     await key('Tab','Tab',9);assert.equal(await evaluate('document.activeElement.id'),'clear');await key('Enter','Enter',13);
-    assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#snapshot').value && !document.querySelector('#digest').textContent && !document.querySelector('#portfolioRows').children.length && !document.querySelector('#accountRows').children.length"));
+    assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#snapshot').value && !document.querySelector('#digest').textContent && !document.querySelector('#portfolioRows').children.length && !document.querySelector('#accountRows').children.length && !document.querySelector('#positionRows').children.length && !document.querySelector('#positionAccount').value && document.querySelector('#positionAccount').disabled"));
     await send('DOM.setFileInputFiles',{nodeId:node.nodeId,files:[snapshot]});await waitFor("document.querySelector('#results')?.hidden===false",'Second load failed');
+    assert.equal(await selectAccount('SYNTH_ACCOUNT3'),true);
     await send('DOM.setFileInputFiles',{nodeId:node.nodeId,files:[invalid]});
     await waitFor("document.querySelector('#status')?.textContent.includes('incompat')",'Invalid document was not rejected');
-    assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#portfolioRows').children.length"));
+    assert.ok(await evaluate("document.querySelector('#results').hidden && !document.querySelector('#portfolioRows').children.length && !document.querySelector('#positionRows').children.length && !document.querySelector('#positionAccount').value && document.querySelector('#positionAccount').disabled"));
     assert.ok(calls.some(([,request])=>request===html)&&calls.some(([,request])=>request===script));
     assert.ok(calls.every(([method,request])=>method==='GET'&&[html,script,'/favicon.ico'].includes(request)));
   },async()=>{

@@ -180,3 +180,62 @@ test('refuses unsupported large quantities and noncanonical parsed precision ins
   assert.throws(()=>parse(set(0.3,0.1+0.2)));
   assert.match(read('src/RAC.Web/wwwroot/portfolio-combined-review.html'),/10\.000\.000.*8 casas decimais/);
 });
+test('preserves exact validated position sides and distinguishes empty from absent declarations',()=>{
+  const model=parse(actualExport());
+  const details=model.positionDetails;
+  assert.equal(details.length,4);
+  const usd=details.find(a=>a.account==='SYNTH_ACCOUNT3');
+  assert.deepEqual(usd.positions,[{assetId:'SYNTH_ETF',assetClass:'ETF',status:'RECONCILED',
+    expected:{quantity:1,cost:200,marked:250},observed:{quantity:1,cost:200,marked:250}}]);
+  assert.deepEqual(details.find(a=>a.account==='SYNTH_ACCOUNT1').positions,[]);
+  assert.equal(details.find(a=>a.account==='SYNTH_ACCOUNT1').status,'RECONCILED');
+  assert.deepEqual(details.find(a=>a.account==='SYNTH_ACCOUNT4').positions,[]);
+  assert.equal(details.find(a=>a.account==='SYNTH_ACCOUNT4').status,'STATEMENT_MISSING');
+});
+
+test('keeps distinct expected and observed values in a declared divergence without inventing totals',()=>{
+  const x=actualExport(),r=x.Report,p=r.PositionReview,a=p.Accounts[2],q=p.Portfolios[1],group=r.Portfolios[1];
+  a.Status=r.Accounts[2].PositionStatus='RECONCILIATION_REQUIRED';p.Complete=false;
+  a.Positions[0].Status='POSITION_MISMATCH';a.Positions[0].Observed={...a.Positions[0].Observed,Quantity:2,CostBasisMinorUnits:0,MarkedMinorUnits:400};
+  q.ReconciledAccounts=group.PositionReconciledAccounts=0;
+  q.CostBasisMinorUnits=q.MarkedMinorUnits=q.UnrealizedMinorUnits=group.PositionsMarkedMinorUnits=group.DeclaredCombinedMinorUnits=null;
+  for(const entry of [...q.Assets,...q.Classes])entry.CostBasisMinorUnits=entry.MarkedMinorUnits=entry.UnrealizedMinorUnits=null;
+  q.Assets[0].Quantity=null;
+  const model=parse(x),row=model.positionDetails.find(a=>a.account==='SYNTH_ACCOUNT3').positions[0];
+  assert.deepEqual(row,{assetId:'SYNTH_ETF',assetClass:'ETF',status:'POSITION_MISMATCH',
+    expected:{quantity:1,cost:200,marked:250},observed:{quantity:2,cost:0,marked:400}});
+  assert.equal(model.portfolios.find(a=>a.currency==='USD').combined,null);
+  a.Positions[0].Observed=null;a.Positions[0].Status='POSITION_MISSING';
+  assert.equal(parse(x).positionDetails.find(a=>a.account==='SYNTH_ACCOUNT3').positions[0].observed,null);
+  a.Positions[0].Status='RECONCILED';assert.throws(()=>parse(x));
+});
+
+test('only selected account details render and stale or invalid files clear selection and rows',async()=>{
+  const nodes=new Map(),el=tag=>({tag,textContent:'',hidden:false,value:'',children:[],disabled:false,addEventListener(t,h){this[t]=h;},replaceChildren(){this.children=[];},appendChild(c){this.children.push(c);}});
+  const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,el(id));return nodes.get(id);},createElement:el};
+  ui().mount(doc);
+  const load=text=>nodes.get('snapshot').change({target:{files:[{size:1000,text}]}});
+  const sel=nodes.get('positionAccount'),rows=nodes.get('positionRows'),status=nodes.get('positionStatus');
+  const choose=account=>{const option=sel.children.find(o=>o.textContent.includes(account));assert.ok(option);sel.value=option.value;sel.change();};
+  await load(async()=>JSON.stringify(actualExport()));
+  assert.equal(sel.value,'');assert.equal(sel.children.length,5);assert.equal(rows.children.length,0);
+  choose('SYNTH_ACCOUNT3');
+  assert.deepEqual(rows.children[0].children.map(c=>c.textContent),['SYNTH_ETF','ETF','Conciliado','1','200','250','1','200','250']);
+  choose('SYNTH_ACCOUNT1');assert.equal(rows.children.length,0);assert.match(status.textContent,/explicitamente vazia/);
+  choose('SYNTH_ACCOUNT4');assert.equal(rows.children.length,0);assert.match(status.textContent,/ausente/);
+  choose('SYNTH_ACCOUNT3');sel.value='99';sel.change();assert.equal(rows.children.length,0);
+  choose('SYNTH_ACCOUNT3');let resolve;const old=load(()=>new Promise(r=>resolve=r));
+  assert.equal(sel.value,'');assert.equal(rows.children.length,0);
+  await load(async()=>'{');resolve(JSON.stringify(actualExport()));await old;
+  assert.equal(sel.disabled,true);assert.equal(rows.children.length,0);assert.equal(nodes.get('results').hidden,true);
+  await load(async()=>JSON.stringify(actualExport()));choose('SYNTH_ACCOUNT3');nodes.get('clear').click();
+  assert.equal(sel.value,'');assert.equal(sel.disabled,true);assert.equal(rows.children.length,0);
+});
+
+test('existing page offers bounded accessible local account position detail without persistence',()=>{
+  const h=read('src/RAC.Web/wwwroot/portfolio-combined-review.html');
+  assert.match(h,/<label for="positionAccount">/);assert.match(h,/<select id="positionAccount"/);
+  assert.match(h,/<p id="positionStatus" role="status"/);assert.match(h,/<tbody id="positionRows"/);
+  assert.match(h,/esperad[ao]/i);assert.match(h,/observad[ao]/i);
+  assert.doesNotMatch(read('src/RAC.Web/wwwroot/portfolio-combined-review.js'),/\bfetch\s*\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage/);
+});
