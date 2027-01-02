@@ -26,7 +26,7 @@
   for(const e of d.events){
    if(!exact(e,eventFields)||typeof e.taskId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(e.taskId)||
       e.taskId==='00000000-0000-0000-0000-000000000000'||e.memberId!=='lucas'||!Number.isSafeInteger(e.attempt)||e.attempt<1||e.attempt>3||
-      !Object.hasOwn(labels,e.kind)||!timestamp(e.occurredUtc)||e.occurredUtc>d.asOf)invalid();
+      typeof e.kind!=='string'||!Object.hasOwn(labels,e.kind)||!timestamp(e.occurredUtc)||e.occurredUtc>d.asOf)invalid();
    let group=groups.at(-1);
    if(!group||group.taskId!==e.taskId){
     if(group&&group.taskId>=e.taskId)invalid();
