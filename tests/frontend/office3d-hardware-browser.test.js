@@ -99,6 +99,14 @@ test('opt-in offline Edge hardware proof, exact Full HD buffers and 21/23 humans
   try{
    if(browserCdp)browserCdp.close();
    await runWithCleanup(()=>shutdownIsolatedBrowser(browser?.pid?browser:null,page?.socket),async()=>{server.closeAllConnections();if(server.listening)await new Promise((resolve,reject)=>server.close(e=>e?reject(e):resolve()));});
-  }finally{await fs.promises.rm(profile,{recursive:true,force:true,maxRetries:10,retryDelay:200});save();}
+  }catch(e){report.status='UNAVAILABLE';report.cleanup='UNCONFIRMED';throw e;}
+  finally{
+   // Never remove a profile if its owned browser has not exited.
+   if(!browser||browser.exitCode!==null||browser.signalCode!==null){
+    try{await fs.promises.rm(profile,{recursive:true,force:true,maxRetries:10,retryDelay:200});report.profileRemoved=true;}
+    catch(e){report.status='UNAVAILABLE';report.profileRemoved=false;throw e;}
+   }else{report.status='UNAVAILABLE';report.profileRemoved=false;}
+   save();
+  }
  });
 });
