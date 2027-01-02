@@ -63,7 +63,7 @@ test('nearby labels can relocate without covering one another',()=>{
 });
 test('renderer uses per-person monitor and TV topic contracts with explicit unknown display',()=>{
  const js=fs.readFileSync(path.resolve(__dirname,'../../src/RAC.Web/wwwroot/office3d-demo.mjs'),'utf8');
- assert.match(js,/station\.tvTopics/);assert.match(js,/station\.tvs/);assert.match(js,/SEM FONTE/);assert.match(js,/THREE\.CanvasTexture/);assert.match(js,/person-'\+m\.id/);
+ assert.match(js,/tvPanelPlan\(station,\{x,z\}\)/);assert.match(js,/tvMaterial\(mat,p\.topic\)/);assert.match(js,/station\.tvs/);assert.match(js,/SEM FONTE/);assert.match(js,/THREE\.CanvasTexture/);assert.match(js,/person-'\+m\.id/);
 });
 test('visitor labels follow visible actor, not its home floor',()=>{
  const member={id:'visitor',floor:0},other={id:'resident',floor:2};

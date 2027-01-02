@@ -6,10 +6,11 @@
   if(!Array.isArray(layout?.floors)||!layout.floors.length||!Number.isFinite(aspect)||aspect<=0)throw new Error('Invalid view');
   const mode=selection==='all'?'all':'floor',floor=mode==='all'?null:Number(selection);
   if(mode==='floor'&&(!Number.isInteger(floor)||floor<0||floor>=layout.floors.length))throw new Error('Invalid floor selection');
-  const top=visualFloorY(layout.floors.length-1),viewHeight=mode==='all'?Math.max(18,top+7):17;
-  const viewWidth=mode==='all'?40:layout.floors[floor].kind==='leader'?29:36;
+  const top=visualFloorY(layout.floors.length-1),kind=mode==='floor'?layout.floors[floor].kind:null,panelFloor=kind==='specialist'||kind==='leader';
+  const viewHeight=mode==='all'?Math.max(18,top+9):panelFloor?12:17;
+  const viewWidth=mode==='all'?40:kind==='leader'?16:kind==='specialist'?25:36;
   const distance=Math.max(viewHeight,viewWidth/aspect)/(2*Math.tan(FOV*Math.PI/360));
-  return {mode,floor,targetX:mode==='floor'&&layout.floors[floor].kind==='leader'?0:4,targetY:mode==='all'?top/2+1.2:visualFloorY(floor)+1.1,distance,viewHeight,pitch:mode==='all'?.18:.47};
+  return {mode,floor,targetX:kind==='leader'?0:kind==='specialist'?10.5:4,targetY:mode==='all'?top/2+2.2:visualFloorY(floor)+(panelFloor?2.7:1.1),distance,viewHeight,pitch:mode==='all'?.18:panelFloor?.20:.47};
  }
  function placeLabels(candidates,viewportWidth,viewportHeight){
   if(!Array.isArray(candidates)||!Number.isFinite(viewportWidth)||!Number.isFinite(viewportHeight)||viewportWidth<=0||viewportHeight<=0)return [];
@@ -32,6 +33,10 @@
   if(animated?.id===member.id)return animated.visible===true;
   return selection==='all'||member.floor===Number(selection);
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible});
+ function tvPanelPlan(station,position){
+  if(!Number.isInteger(station?.tvs)||station.tvs<0||station.tvs>3||station.tvTopics?.length!==station.tvs||![position?.x,position?.z].every(Number.isFinite))throw new Error('Invalid TV panel');
+  return station.tvTopics.map((topic,i)=>({topic,x:position.x,y:2.75+i*1.25,z:position.z-2.05,width:2.64,height:1.08,normal:'+z'}));
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);

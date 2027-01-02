@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three-0.188.0/three.module.js';
 const {buildLayout,projectEvents}=window.RacOffice3d;
-const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible}=window.RacOffice3dView;
+const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan}=window.RacOffice3dView;
 const dom=id=>document.getElementById(id);
 const canvas=dom('office3d-canvas'),status=dom('office3d-status'),floorSelect=dom('floor-select'),scenarioSelect=dom('scenario-select'),eventSelect=dom('event-select'),list=dom('roster-list'),fallback=dom('office3d-fallback');
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -88,14 +88,14 @@ function tvMaterial(mat,topic){
  if(mat.tvCache.has(topic))return mat.tvCache.get(topic);
  const image=document.createElement('canvas');image.width=384;image.height=160;const ctx=image.getContext('2d');
  if(!ctx)return mat.metal;
- ctx.fillStyle='#122536';ctx.fillRect(0,0,384,160);ctx.fillStyle='#254858';ctx.fillRect(0,0,384,39);
- ctx.fillStyle='#e2f3f2';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText(topic,192,25,360);
+ ctx.fillStyle='#142941';ctx.fillRect(0,0,384,160);ctx.fillStyle='#315f9e';ctx.fillRect(3,3,378,45);ctx.fillStyle='#ffb84d';ctx.fillRect(3,3,378,7);
+ ctx.fillStyle='#e2f3f2';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText(topic,192,35,360);
  ctx.strokeStyle='#416575';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(25,52);ctx.lineTo(25,140);ctx.lineTo(360,140);ctx.stroke();
  ctx.setLineDash([9,7]);ctx.beginPath();ctx.moveTo(42,93);ctx.lineTo(345,93);ctx.stroke();ctx.setLineDash([]);
  ctx.fillStyle='#e5cb97';ctx.font='bold 24px system-ui';ctx.fillText('SEM FONTE',192,88,340);
  ctx.font='13px system-ui';ctx.fillText('Dados desconhecidos · fixture',192,118,350);
  const texture=new THREE.CanvasTexture(image);texture.colorSpace=THREE.SRGBColorSpace;
- const material=new THREE.MeshBasicMaterial({map:texture});mat.tvCache.set(topic,material);return material;
+ const material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});mat.tvCache.set(topic,material);return material;
 }
 function deskScreens(parent,mat,station,x,z,memberId){
  for(let i=0;i<station.computers;i++){
@@ -106,13 +106,17 @@ function deskScreens(parent,mat,station,x,z,memberId){
   screen.userData.officeDisplay='monitor';screen.userData.memberId=memberId;
   keyboard(parent,mat,x+dx,z-.63);
  }
- for(let i=0;i<station.tvs;i++){
-  const dx=(i-(station.tvs-1)/2)*.86,topic=station.tvTopics[i];
-  box(parent,mat.metal,.80,.50,.12,x+dx,2.28,z-1.35);
-  const display=box(parent,tvMaterial(mat,topic),.75,.45,.02,x+dx,2.28,z-1.28);
-  display.userData.officeDisplay='tv';display.userData.memberId=memberId;display.userData.topic=topic;
+ const panels=tvPanelPlan(station,{x,z});
+ for(const p of panels){
+  box(parent,mat.metal,p.width+.10,p.height+.10,.12,p.x,p.y,p.z-.07);
+  const display=new THREE.Mesh(new THREE.PlaneGeometry(p.width,p.height),tvMaterial(mat,p.topic));
+  display.position.set(p.x,p.y,p.z+.005);parent.add(display);
+  display.userData.officeDisplay='tv';display.userData.memberId=memberId;display.userData.topic=p.topic;
  }
- if(station.tvs)box(parent,mat.metal,.10,1.20,.10,x,1.64,z-1.42);
+ if(panels.length){
+  const top=panels.at(-1).y+.59;
+  for(const dx of [-1.18,1.18])box(parent,mat.metal,.07,top,.10,x+dx,top/2,panels[0].z-.20);
+ }
 }
 function desk(parent,mat,station,x,z,memberId){
  deskSurface(parent,mat,x,z);deskScreens(parent,mat,station,x,z,memberId);
