@@ -62,11 +62,12 @@ test('opt-in offline Edge hardware proof, exact Full HD buffers and 21/23 humans
   await page.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await page.send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/office3d-demo.html#benchmark'});
   await wait("document.readyState==='complete' && document.querySelector('#roster-list')?.children.length===21",'Demo unavailable');
-  const webgl=await evaluate("(()=>{const c=document.querySelector('#office3d-canvas');const gl=c.getContext('webgl2');const e=gl?.getExtension('WEBGL_debug_renderer_info');return {vendor:e?gl.getParameter(e.UNMASKED_VENDOR_WEBGL):null,renderer:e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):null}})()");
+  const webgl=await evaluate("(()=>{const c=document.querySelector('#office3d-canvas');const gl=c.getContext('webgl2');const e=gl?.getExtension('WEBGL_debug_renderer_info');return {vendor:e?gl.getParameter(e.UNMASKED_VENDOR_WEBGL):null,renderer:e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):null,webglVersion:gl?gl.getParameter(gl.VERSION):null,webgl2Context:!!gl}})()");
   const info=await browserCdp.send('SystemInfo.getInfo');
-  report.gpu={...webgl,webgl2:info.gpu?.featureStatus?.webgl2??null,gpuCompositing:info.gpu?.featureStatus?.gpu_compositing??null,
+  report.gpu={...webgl,webgl:info.gpu?.featureStatus?.webgl??null,webgl2:info.gpu?.featureStatus?.webgl2??null,gpuCompositing:info.gpu?.featureStatus?.gpu_compositing??null,
    deviceVendors:(info.gpu?.devices??[]).map(d=>d.vendorId).filter(Number.isSafeInteger)};
   report.backend=classifyRenderer(report.gpu);save();
+  if(process.env.RAC_OFFICE3D_HARDWARE_DIAGNOSE==='1'){report.diagnosticOnly=true;return;}
   assert.equal(report.backend,'HARDWARE','Hardware not corroborated; no performance evidence accepted');
   await wait("document.querySelector('#office3d-canvas')?.dataset.humanCount==='21' && document.querySelector('#office3d-canvas')?.dataset.loadedLodProfiles==='4'",'Human models unavailable');
   // Set only this isolated benchmark canvas, not CSS shipped with RAC.
