@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 720; registros extraidos: 5821.
+Documentos: 721; registros extraidos: 5824.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -190,6 +190,12 @@ Documentos: 720; registros extraidos: 5821.
 - L40: 3. Tres ciclos de um minuto, janela 15min: ensaio virtual e relogio real (120,01s entre primeiro e terceiro), 2/2 anteriores.
 - L41: 4. Pareceres/duplicidade/ledger: duas linhas, zero duplicidade, saldo/posicao/fill/trava inalterados, zero ordens, Testnet ou tarefas, conforme prova anterior.
 - L42: 5. Retorno ao perfil sem revisao persistida: novo teste RacAnaCapitalRollbackSqlTests usa LocalDB GUID exclusivamente. Dois providers DI sucessivos, primeiro com opt-in, segundo sem componente persistido; revisao consultiva anterior preservada por fingerprint, motivos e data, nova linha idempotente, saldo PAPER 80 e trava intactos; zero ordens, Testnet, tarefas, fills e posicoes. Sem iniciar worker ativo ou modificar configuracao operacional.
+
+## [docs/ETAPA-01-09-08-16-18-30-04-42-02-EQUIPE-TECNICA-LOTE18-RELEASE64-20270102.md](../docs/ETAPA-01-09-08-16-18-30-04-42-02-EQUIPE-TECNICA-LOTE18-RELEASE64-20270102.md)
+
+- L1: # Equipe tecnica RAC - lote 18 observacao de artefatos e recuperacao schema 64
+- L5: - A - 01/09/42.02: novo recibo v2 de observacao de artefatos gerenciados, MasterManagedArtifactReceipt. Le somente quatro DLLs explicitamente selecionadas (Api, Web, Infrastructure, Application), limite 64 MiB por arquivo, SHA-256 esperado dos mesmos bytes inspecionados via PEReader, sem carregar/executar assembly. Verifica nome, revisao declarada em AssemblyInformationalVersion, IDs de migration64 exatos, ordem/unicidade, ultimo e prefixos 62/63 historicos; rejeita divergencia, bytes invalidos, identidade errada e metadados alterados mesmo com hash recalculado. Recibo sem caminhos ou dados brutos, oito flags false; atributos PE e identidade sao declaracoes observadas e nao autenticacao/custodia independente, OCI/plataforma/runtime/aceite nao inferidos. RED e2aaf746 CS0234 componente ausente, GREEN ef8f9b37; 6/6 .NET isolados (cinco novos, mais inventario). Manifesto declarativo v1 historico intocado. Teste leu assemblies compiladas na worktree de desenvolvimento; nao sao artefatos publicados do commit final.
+- L6: - B - 08.16.18/30.04: ensaio de integracao do backup/restauracao independente de schema64 populado, exclusivamente dois LocalDB GUID descartaveis e diretorio/backup proprios. Origem com tarefa legado default-off e historico/recibo ficticio, COPY_ONLY/CHECKSUM, VERIFYONLY, restore independente e DBCC; compara bytes/digest canonicos de tarefas/rowversions/recibos/eventos e inventario64, origem intacta, tabelas financeiras vazias. Alteraçao de historico e downgrade populado recusados com erro esperado e estado preservado, sem baixar protecao. Commit 1deb5703 teste-only, GREEN direto de integracao (nao se fabrica RED); 13/13 .NET isolados, um novo. Ausencia exata dos dois bancos GUID e diretorio/arquivo proprios verificada ao limpar. Nao comprova backup, custodia, criptografia ou rollback operacional.
 
 ## [docs/ETAPA-01-09-ACEITE-ARTEFATO-b51e9692-20270101.md](../docs/ETAPA-01-09-ACEITE-ARTEFATO-b51e9692-20270101.md)
 
