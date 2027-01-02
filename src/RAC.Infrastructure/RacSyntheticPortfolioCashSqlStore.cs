@@ -2,6 +2,8 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using RAC.Application;
 using Snapshot=RAC.Application.RacSyntheticPortfolioCashSnapshot;
+using Continuity=RAC.Application.RacPatrimonialPeriodContinuity;
+using Bridge=RAC.Application.RacSyntheticCashSnapshotPeriodContinuity;
 
 namespace RAC.Infrastructure;
 
@@ -46,6 +48,64 @@ internal sealed class RacSyntheticPortfolioCashSqlStore(Func<SqlConnection> conn
         var bytes=await FindAsync(connection,null,identity,ct)??throw new FileNotFoundException("Fictional snapshot unavailable.");
         ct.ThrowIfCancellationRequested();
         return Decode(bytes,identity);
+    }
+
+    public sealed record MonthReference(string SnapshotSha256,Continuity.MonthInput DeclaredMonth);
+
+    /// <summary>Read-only review of exact caller-selected fictional monthly snapshots.</summary>
+    public async Task<Bridge.BoundReport> ReviewContinuityAsync(Continuity.Request request,
+        IReadOnlyList<MonthReference> references,CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(references);
+        ct.ThrowIfCancellationRequested();
+        var start=request.StartUtc.ToUniversalTime();
+        if(request.Mode!=RacPatrimonialSimulation.SyntheticMode||request.OwnerId!="synth_owner"||
+            request.Months is <2 or >12||references.Count!=request.Months||
+            request.ExpectedAccounts is null||request.ExpectedAccounts.Count is <1 or >64||
+            start==default||start.Day!=1||start.TimeOfDay!=TimeSpan.Zero||start.Year>=9999||
+            request.EvaluatedUtc<start.AddMonths(request.Months))
+            throw new ArgumentException("Invalid fictional continuity selection.");
+
+        var accounts=request.ExpectedAccounts.Take(65).ToArray();
+        var selected=references.Take(13).ToArray();
+        if(accounts.Length!=request.ExpectedAccounts.Count||accounts.Any(a=>a is null)||
+            accounts.Distinct().Count()!=accounts.Length||selected.Length!=request.Months||
+            selected.Any(x=>x is null||x.DeclaredMonth is null)||
+            selected.Select(x=>x.SnapshotSha256).Distinct(StringComparer.Ordinal).Count()!=selected.Length)
+            throw new ArgumentException("Invalid or duplicate fictional continuity selection.");
+
+        // Freeze and bound supplied declarations before any SQL connection.
+        var ordered=selected.OrderBy(x=>x.DeclaredMonth.StartUtc).ToArray();
+        var frozen=new List<MonthReference>();
+        int movements=0;
+        for(int i=0;i<ordered.Length;i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var reference=ordered[i];var month=reference.DeclaredMonth;
+            ValidateIdentity(reference.SnapshotSha256);
+            if(month.StartUtc!=start.AddMonths(i)||month.Statements is null||
+                month.Statements.Count!=accounts.Length||month.Movements is null||
+                month.Movements.Count>10000-movements)
+                throw new ArgumentException("Invalid fictional monthly declarations.");
+            var statements=month.Statements.Take(accounts.Length+1).ToArray();
+            var rows=month.Movements.Take(10001-movements).ToArray();
+            if(statements.Length!=accounts.Length||rows.Length!=month.Movements.Count||
+                rows.Length>10000-movements||statements.Any(x=>x is null)||rows.Any(x=>x is null))
+                throw new ArgumentException("Invalid fictional receipt capacity.");
+            movements+=rows.Length;
+            frozen.Add(reference with{DeclaredMonth=month with{Statements=statements,Movements=rows}});
+        }
+        var inputs=new List<Bridge.Input>();
+        foreach(var reference in frozen)
+        {
+            ct.ThrowIfCancellationRequested();
+            inputs.Add(new(await LoadAsync(reference.SnapshotSha256,ct),reference.DeclaredMonth));
+        }
+        ct.ThrowIfCancellationRequested();
+        var report=Bridge.Evaluate(request with{ExpectedAccounts=accounts},inputs.AsReadOnly());
+        ct.ThrowIfCancellationRequested();
+        return report;
     }
 
     public async Task<string> ImportAsync(string expectedIdentity,Stream source,CancellationToken ct)
