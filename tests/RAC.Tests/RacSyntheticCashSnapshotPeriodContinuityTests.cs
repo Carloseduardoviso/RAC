@@ -5,6 +5,7 @@ using static RAC.Application.RacPatrimonialCashFlowAudit;
 using Review = RAC.Application.RacSyntheticPortfolioCashReview;
 using Snapshot = RAC.Application.RacSyntheticPortfolioCashSnapshot;
 using Continuity = RAC.Application.RacPatrimonialPeriodContinuity;
+using Bridge = RAC.Application.RacSyntheticCashSnapshotPeriodContinuity;
 
 namespace RAC.Tests;
 
@@ -172,5 +173,99 @@ public sealed class RacSyntheticCashSnapshotPeriodContinuityTests
         Assert.Empty(rejected.Currencies);
         Assert.Null(rejected.EvidenceSha256);
         NoAuthority(rejected);
+    }
+
+    private static (Snapshot First, Snapshot Second, Continuity.MonthInput JanInput,
+        Continuity.MonthInput FebInput, Continuity.Request Request) BoundFixture(bool compensated = false)
+    {
+        var january = new[]
+        {
+            Bind(Csv(A, "2026-01-01,2026-02-01,100,150,1", "SYNTH_JAN_A,2026-01-05,Contribution,50"),
+                A, Jan, "statement-jan-a", 100, 150, "movement-jan-a", "synth_jan_a", amount: 50),
+            Bind(Csv(B, "2026-01-01,2026-02-01,200,200,0"), B, Jan, "statement-jan-b", 200, 200),
+            Bind(Csv(Usd, "2026-01-01,2026-02-01,0,0,0"), Usd, Jan, "statement-jan-usd", 0, 0)
+        };
+        var february = new[]
+        {
+            Bind(Csv(A, compensated ? "2026-02-01,2026-03-01,160,130,1" : "2026-02-01,2026-03-01,150,120,1",
+                "SYNTH_FEB_A,2026-02-05,Expense,30"), A, Feb, "statement-feb-a",
+                compensated ? 160 : 150, compensated ? 130 : 120, "movement-feb-a", "synth_feb_a", MovementKind.Expense, 30),
+            Bind(Csv(B, compensated ? "2026-02-01,2026-03-01,190,190,0" : "2026-02-01,2026-03-01,200,200,0"),
+                B, Feb, "statement-feb-b", compensated ? 190 : 200, compensated ? 190 : 200),
+            Bind(Csv(Usd, "2026-02-01,2026-03-01,0,0,0"), Usd, Feb, "statement-feb-usd", 0, 0)
+        };
+        return (RestoreWindow(Jan, january), RestoreWindow(Feb, february), Month(Jan, january),
+            Month(Feb, february), new Continuity.Request("SYNTHETIC_PAPER", "synth_owner", Jan, 2, Mar, Scopes.Select(Native).ToArray()));
+    }
+
+    [Fact]
+    public void Bound_review_reuses_exact_snapshot_rows_and_declared_evidence_without_authority()
+    {
+        var f = BoundFixture();
+        var result = Bridge.Evaluate(f.Request, [new(f.Second, f.FebInput), new(f.First, f.JanInput)]);
+        Assert.True(result.Continuity.Reconciled);
+        MatchMonth(f.First, result.Continuity.Months[0]);
+        MatchMonth(f.Second, result.Continuity.Months[1]);
+        Assert.Equal(0L, Assert.Single(result.Continuity.Currencies, x => x.Currency == "USD").ClosingMinorUnits);
+        Assert.Equal(new[] { f.First.SnapshotSha256, f.Second.SnapshotSha256 }, result.Months.Select(m => m.SnapshotSha256));
+        Assert.Matches("^[A-F0-9]{64}$", result.BindingSha256!);
+        NoAuthority(result.Continuity);
+        Assert.False(result.IndependentEvidenceAuthenticated);
+        var reordered = Bridge.Evaluate(f.Request, [new(f.First, f.JanInput with { Statements = f.JanInput.Statements.Reverse().ToArray() }),
+            new(f.Second, f.FebInput)]);
+        Assert.Equal(result.BindingSha256, reordered.BindingSha256);
+        var alternative = f.JanInput with { Movements = [f.JanInput.Movements[0] with { EvidenceId = "declared-receipt" }] };
+        Assert.NotEqual(result.BindingSha256, Bridge.Evaluate(f.Request, [new(f.First, alternative), new(f.Second, f.FebInput)]).BindingSha256);
+    }
+
+    [Fact]
+    public void Changed_declaration_is_rejected_even_when_its_financial_aggregates_are_unchanged()
+    {
+        var f = BoundFixture();
+        var movement = Assert.Single(f.JanInput.Movements);
+        foreach (var changed in new[]
+        {
+            movement with { SourceLineId = "different-line" },
+            movement with { BookedUtc = movement.BookedUtc.AddDays(1) },
+            movement with { SourceEvidenceSha256 = new string('A', 64) },
+            movement with { EvidenceId = "synth_mov_1" }
+        })
+        {
+            var changedMonth = f.JanInput with { Movements = [changed] };
+            Assert.Throws<ArgumentException>(() => Bridge.Evaluate(f.Request, [new(f.First, changedMonth), new(f.Second, f.FebInput)]));
+        }
+        // A missing or duplicated receipt cannot preserve exact source-row coverage.
+        foreach (var invalid in new[] { f.JanInput with { Movements = [] },
+            f.JanInput with { Movements = [movement, movement] },
+            f.JanInput with { Statements = f.JanInput.Statements.Skip(1).ToArray() } })
+            Assert.Throws<ArgumentException>(() => Bridge.Evaluate(f.Request, [new(f.First, invalid), new(f.Second, f.FebInput)]));
+    }
+
+    [Fact]
+    public void Bound_compensated_month_preserves_existing_continuity_block()
+    {
+        var f = BoundFixture(compensated: true);
+        var result = Bridge.Evaluate(f.Request, [new(f.First, f.JanInput), new(f.Second, f.FebInput)]);
+        Assert.False(result.Continuity.Reconciled);
+        Assert.Contains("ACCOUNT_CONTINUITY_MISMATCH", result.Continuity.Findings);
+        Assert.Empty(result.Continuity.Months);
+        Assert.Null(result.BindingSha256);
+        Assert.False(result.IndependentEvidenceAuthenticated);
+        NoAuthority(result.Continuity);
+    }
+
+    [Fact]
+    public void Bound_review_requires_the_exact_period_and_complete_native_account_scope()
+    {
+        var f = BoundFixture();
+        Assert.Throws<ArgumentException>(() => Bridge.Evaluate(f.Request, [new(f.First, f.JanInput), new(f.First, f.FebInput)]));
+        Assert.Throws<ArgumentException>(() => Bridge.Evaluate(f.Request with { ExpectedAccounts = [Native(A), Native(B)] },
+            [new(f.First, f.JanInput), new(f.Second, f.FebInput)]));
+        Assert.Throws<ArgumentException>(() => Bridge.Evaluate(f.Request, [new(f.First, f.JanInput)]));
+        var registry = new RacSyntheticPortfolioRegistry();
+        registry.Create("SYNTH_PORTFOLIO", "Fictional portfolio", Jan);
+        var partial = Snapshot.Create(registry, new DateOnly(2026, 1, 1), new DateOnly(2026, 2, 1), Scopes, []);
+        Assert.False(partial.Report.Complete);
+        Assert.Throws<ArgumentException>(() => Bridge.Evaluate(f.Request, [new(partial, f.JanInput), new(f.Second, f.FebInput)]));
     }
 }
