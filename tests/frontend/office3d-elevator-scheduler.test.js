@@ -60,7 +60,20 @@ test('one, stale, unconfirmed, shared destination, mixed direction and intersect
 });
 test('sampling rejects invalid time and is stable at cabin handoff boundaries',()=>{
  const {planRoutes,samplePlan}=load(),p=planRoutes(buildLayout(roster()),visits,now);
- assert.throws(()=>samplePlan(p,-1));assert.throws(()=>samplePlan(p,NaN));
+ assert.throws(()=>samplePlan(p,-1));assert.throws(()=>samplePlan(p,NaN));assert.throws(()=>samplePlan({...p},0));
  for(const s of p.cabin){const sample=samplePlan(p,s.startMs);assert.equal(sample.cabin.phase,s.phase);assert.equal(sample.cabin.occupant,s.occupant);}
  assert.ok(Object.isFrozen(p)&&Object.isFrozen(p.actors)&&Object.isFrozen(p.actors[0].segments));
+});
+test('both moving actors remain separated; boarding waits outside an empty repositioning cabin',()=>{
+ const {planRoutes,samplePlan}=load(),p=planRoutes(buildLayout(roster(true)),visits,now);
+ const waiting=segment(get(p,'a07'),'wait-for-cabin');assert.ok(waiting);
+ const mid=samplePlan(p,(waiting.startMs+waiting.endMs)/2),b=mid.actors.find(x=>x.id==='a07');
+ assert.equal(b.phase,'wait-for-cabin');assert.equal(mid.cabin.phase,'reposition-empty');assert.equal(mid.cabin.occupant,null);
+ assert.ok(Math.abs(b.position.z-mid.cabin.position.z)>=1.8);
+ for(let t=0;t<=p.durationMs;t+=5){
+  const {actors,cabin}=samplePlan(p,t);
+  assert.ok(Math.hypot(...['x','y','z'].map(k=>actors[0].position[k]-actors[1].position[k]))>=1);
+  const inside=actors.filter(a=>['enter-elevator','travel-elevator','exit-elevator'].includes(a.phase));
+  assert.ok(inside.length<=1);assert.equal(cabin.occupant,inside[0]?.id??null);
+ }
 });
