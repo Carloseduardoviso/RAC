@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Data.SqlClient;
 using RAC.Application;
 using RAC.Infrastructure;
@@ -395,6 +396,113 @@ public sealed class RacSyntheticDocumentArchiveSqlStoreTests
         Assert.Equal(0L,empty.Position);
         Assert.Equal(2L,await db.CountAsync());
         Assert.Equal(A,Assert.Single((await store.LoadAsync(prior,default)).Entries));
+    }
+
+    // Reuse the existing browser fixture's exact fictional declarations; no
+    // projection, digest or memory eligibility is inferred by the SQL adapter.
+    private static Archive.Snapshot MemoryFixture()=>Archive.Create([
+        new("demo-a","demo-topic",1,"demo-value-a","demo-source-a",true),
+        new("demo-b","demo-topic",1,"demo-value-b","demo-source-b",true),
+        new("demo-c","demo-topic",2,"demo-value-c","demo-source-a",true),
+        new("demo-d","demo-topic",2,"demo-value-c","demo-source-b",false)]);
+    private static readonly DateTimeOffset MemoryAt=new(2026,1,31,12,0,0,TimeSpan.Zero);
+    private static byte[] ArchiveBytes(Archive.Snapshot snapshot)
+    {
+        using var stream=new MemoryStream();Archive.Write(stream,snapshot);return stream.ToArray();
+    }
+    private static byte[] MemoryBrowserFixture()
+    {
+        for(DirectoryInfo? d=new(AppContext.BaseDirectory);d is not null;d=d.Parent)
+        {
+            var path=Path.Combine(d.FullName,"docs","fixtures","brain-memory-review-v1.json");
+            if(File.Exists(path))return File.ReadAllBytes(path);
+        }
+        throw new FileNotFoundException("Fictional memory browser fixture unavailable.");
+    }
+    private static void AssertNoMemoryAuthority(JsonElement report)
+    {
+        foreach(var flag in new[]{"OriginVerified","AuthorizationVerified","PromotionAuthorized",
+            "ExecutionAuthorized","TradingAuthorized"})
+            Assert.False(report.GetProperty(flag).GetBoolean());
+    }
+
+    [Fact]
+    public async Task Memory_export_from_independent_sql_restore_reuses_exact_existing_browser_fixture()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var original=await Fixture.CreateAsync();
+        await using var restored=await Fixture.CreateAsync();
+        var snapshot=MemoryFixture();
+        var id=await original.Store().SaveAsync(snapshot,default);
+        using var archive=new MemoryStream();
+        await original.Store().ExportAsync(id,archive,default);
+        var before=archive.ToArray();
+        archive.Position=0;
+        Assert.Equal(id,await restored.Store().ImportAsync(id,archive,default));
+        var filter=new RacSyntheticDocumentArchiveQuery.Filter(SourceId:"demo-source-a");
+        using var output=new MemoryStream();
+        await restored.Store().ExportMemoryJsonAsync(id,output,filter,MemoryAt.AddMinutes(-1),MemoryAt.AddMinutes(1),MemoryAt,default);
+        using var expected=new MemoryStream();
+        RacSyntheticArchiveMemoryConsolidation.ExportJson(expected,snapshot,filter,MemoryAt.AddMinutes(-1),MemoryAt.AddMinutes(1),MemoryAt);
+        Assert.Equal(expected.ToArray(),output.ToArray());
+        Assert.Equal(MemoryBrowserFixture(),output.ToArray());
+        using var json=JsonDocument.Parse(output.ToArray());
+        var root=json.RootElement;var report=root.GetProperty("Report");
+        Assert.Equal(id,root.GetProperty("ArchiveEvidenceSha256").GetString());
+        Assert.Equal("PARTIAL_QUARANTINED",report.GetProperty("Status").GetString());
+        Assert.Equal("CONTRADICTORY_CLAIM",Assert.Single(report.GetProperty("Reasons").EnumerateArray()).GetString());
+        var claim=Assert.Single(report.GetProperty("Claims").EnumerateArray());
+        Assert.Equal(0,claim.GetProperty("EvidenceDigests").GetArrayLength());
+        Assert.Equal(id,Assert.Single(claim.GetProperty("HypothesisDigests").EnumerateArray()).GetString());
+        AssertNoMemoryAuthority(report);
+        using var emptySelection=new MemoryStream();
+        await restored.Store().ExportMemoryJsonAsync(id,emptySelection,new(Topic:"demo-absent"),
+            MemoryAt.AddMinutes(-1),MemoryAt.AddMinutes(1),MemoryAt,default);
+        using var none=JsonDocument.Parse(emptySelection.ToArray());
+        var noReport=none.RootElement.GetProperty("Report");
+        Assert.Equal("NO_CURRENT_METADATA",noReport.GetProperty("Status").GetString());
+        Assert.Empty(noReport.GetProperty("Claims").EnumerateArray());
+        AssertNoMemoryAuthority(noReport);
+        Assert.Equal(before,ArchiveBytes(await original.Store().LoadAsync(id,default)));
+        Assert.Equal(before,ArchiveBytes(await restored.Store().LoadAsync(id,default)));
+        Assert.Equal(1L,await original.CountAsync());
+        Assert.Equal(1L,await restored.CountAsync());
+    }
+
+    [Fact]
+    public async Task Memory_export_missing_or_invalid_window_leaves_empty_destination_and_snapshot_unchanged()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var snapshot=MemoryFixture();var id=await db.Store().SaveAsync(snapshot,default);
+        using var output=new MemoryStream();
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>db.Store().ExportMemoryJsonAsync(new string('F',64),output,new(),
+            MemoryAt.AddMinutes(-1),MemoryAt.AddMinutes(1),MemoryAt,default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>db.Store().ExportMemoryJsonAsync(id,output,new(),MemoryAt,MemoryAt,MemoryAt,default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>db.Store().ExportMemoryJsonAsync(id,output,new(Version:0),
+            MemoryAt.AddMinutes(-1),MemoryAt.AddMinutes(1),MemoryAt,default));
+        Assert.Equal(0L,output.Length);Assert.Equal(0L,output.Position);
+        Assert.Equal(1L,await db.CountAsync());
+        Assert.Equal(ArchiveBytes(snapshot),ArchiveBytes(await db.Store().LoadAsync(id,default)));
+    }
+
+    [Fact]
+    public async Task Memory_export_rejects_displaced_nonempty_invalid_identity_and_cancelled_before_fixture_read()
+    {
+        int opens=0;
+        var store=new RacSyntheticDocumentArchiveSqlStore(()=>{opens++;throw new InvalidOperationException("Unexpected fixture connection.");});
+        var id=MemoryFixture().Review.EvidenceSha256;
+        using var existing=new MemoryStream();existing.WriteByte(42);existing.Position=0;
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ExportMemoryJsonAsync(id,existing,new(),MemoryAt.AddMinutes(-1),MemoryAt.AddMinutes(1),MemoryAt,default));
+        Assert.Equal(new byte[]{42},existing.ToArray());Assert.Equal(0L,existing.Position);
+        using var shifted=new MemoryStream();shifted.Position=1;
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ExportMemoryJsonAsync(id,shifted,new(),MemoryAt.AddMinutes(-1),MemoryAt.AddMinutes(1),MemoryAt,default));
+        Assert.Equal(0L,shifted.Length);Assert.Equal(1L,shifted.Position);
+        using var empty=new MemoryStream();
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ExportMemoryJsonAsync("invalid",empty,new(),MemoryAt.AddMinutes(-1),MemoryAt.AddMinutes(1),MemoryAt,default));
+        using var ct=new CancellationTokenSource();ct.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.ExportMemoryJsonAsync(id,empty,new(),MemoryAt.AddMinutes(-1),MemoryAt.AddMinutes(1),MemoryAt,ct.Token));
+        Assert.Equal(0,opens);Assert.Equal(0L,empty.Position);Assert.Equal(0L,empty.Length);
     }
 
     private sealed class Fixture:IAsyncDisposable
