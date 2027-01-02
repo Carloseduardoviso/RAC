@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 713; registros extraidos: 5804.
+Documentos: 714; registros extraidos: 5807.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1351,6 +1351,12 @@ Documentos: 713; registros extraidos: 5804.
 - L15: ## Evidencias
 - L19: - Fixtures: cargo dinamico com membro ACTIVE e pendente;
 - L28: ## Limites
+
+## [docs/ETAPA-08-16-14-30-04-36-03-39-05-42-02-03-EQUIPE-TECNICA-LOTE16-20270102.md](../docs/ETAPA-08-16-14-30-04-36-03-39-05-42-02-03-EQUIPE-TECNICA-LOTE16-20270102.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 16
+- L5: - A - 08.16.14/30.04/39.05: contrato puro office-activity-fixture de declaracoes sinteticas imutaveis. Identidades opacas de membro/evento/tarefa, UTC canonico, sequencia contigua por ator, replay identico deduplicado, conflito/ordem/cutoff/recipient/tarefa invalido rejeita integralmente; limite 512 membros/8192 eventos. Inicio e conclusao exigem declaracao explicita e mesmo ator; interacao exige destinatario explicito. Frescor 60 s, antigo permanece como declaracao, ausencia UNKNOWN e nunca convertido em ociosidade/trabalho. Copias congeladas, flags de origem/atividade/movimento/execucao/negociacao false. Nao consome eventos operacionais nem outbox de mensagens, nao registra rota/API/DB, nao infere deslocamento ou anima; sem integracao ao renderer nesta rodada. RED ccd23103 (sete falhas modulo ausente), GREEN a282c702; central e2fe2338/376bd6ab; 18/18 Node isolados, sete novos.
+- L6: - C - 36.03/42.02/42.03/39.05: consumidor Web local separado do CLI fixo component-contract-review existente. Schema estrito de grafo/relacoes/declaracoes e cinco estados, flags false, digest declarado nao autenticado; preserva desconhecido null vs zero, ciclo/duplicata e contagens, sem payload bruto. Entrada local limitada 4 MiB, textContent, limpeza de metadados e corrida de arquivo, nenhuma rede/persistencia. RED c6a83eef (duas falhas link/modulo ausentes), GREEN 1832cf25; central 31115fc5/5a61002d. 8/8 Node estatico, dois novos; tres novos testes de processo consomem stdout real do CLI existente (sem fixture duplicada), incluindo rejeicao e DOM, passaram na regressao central. Nao executado navegador explicito desta pagina.
 
 ## [docs/ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md](../docs/ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md)
 
