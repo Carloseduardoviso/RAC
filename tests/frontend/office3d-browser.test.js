@@ -5,6 +5,7 @@ const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutd
 const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
 const files=new Set(['/office3d-static-lod.mjs','/office3d-assets/human-static-lod-male-base.glb','/office3d-assets/human-static-lod-female-ponytail.glb','/office3d-assets/human-static-lod-female-bob.glb','/office3d-assets/human-static-lod-male-short.glb','/office3d-render-batching.mjs','/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/office3d-assets/human-female-bob-demo.glb','/office3d-assets/human-male-short-demo.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
 for(const resource of ['/office-activity-fixture.js','/office3d-activity-bridge.js','/office3d-activity-panel.js'])files.add(resource);
+files.add('/office3d-pilot-history.js');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function tvHeaderComponents(png,color=[49,95,158],minArea=100,minWidth=18,minHeight=3){
  const zlib=require('node:zlib');const input=Buffer.from(png,'base64');assert.equal(input.readUInt32BE(0),0x89504e47);
@@ -103,6 +104,28 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   await waitFor("document.querySelector('#roster-list')?.children.length===21 && document.querySelector('#office3d-canvas')?.dataset.renderer==='WebGL'",'WebGL scene did not initialize');
   await waitFor("document.querySelector('#office3d-activity-list').children.length===3",'Fictional timeline did not initialize');
   assert.ok(await evaluate("document.querySelector('#office3d-activity-status').textContent.includes('2027-01-02T01:30:00.000Z') && document.querySelector('#office3d-activity-list').textContent.includes('fixture-member-gamma')"));
+  if(process.env.RAC_TASK_HISTORY_EXPORT_FIXTURE){
+   const dir=process.env.RAC_TASK_HISTORY_EXPORT_FIXTURE;
+   const loadFile=async filename=>{
+    const {root}=await send('DOM.getDocument');
+    const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#pilot-history-file'});assert.ok(nodeId);
+    await send('DOM.setFileInputFiles',{nodeId,files:[filename]});
+   };
+   const before=await evaluate("document.querySelector('#office3d-status').textContent");
+   const full=path.join(dir,'task-history.json'),claim=path.join(dir,'task-history-claim.json'),empty=path.join(dir,'task-history-empty.json');
+   assert.ok([full,claim,empty].every(f=>fs.existsSync(f)));
+   await loadFile(full);await waitFor("document.querySelector('#pilot-history-list').children.length===2 && document.querySelector('#pilot-history-status').textContent.includes('6 transições')",'Actual SQL history file failed');
+   assert.ok(await evaluate("document.querySelector('#pilot-history-list').textContent.includes('Expiração registrada') && document.querySelector('#pilot-history-list').textContent.includes('Falha registrada')"));
+   await loadFile(claim);await waitFor("document.querySelector('#pilot-history-list').children.length===1 && document.querySelector('#pilot-history-status').textContent.includes('1 transições')",'Actual cutoff prefix failed');
+   await loadFile(empty);await waitFor("document.querySelector('#pilot-history-list').children.length===0 && document.querySelector('#pilot-history-status').textContent.includes('Sem histórico')",'Actual empty file failed');
+   await loadFile(full);await waitFor("document.querySelector('#pilot-history-list').children.length===2",'Valid local history did not reload');
+   const invalid=path.join(profile,'invalid-pilot-history.json');fs.writeFileSync(invalid,Buffer.from('{invalid'));
+   await loadFile(invalid);await waitFor("document.querySelector('#pilot-history-list').children.length===0 && document.querySelector('#pilot-history-status').textContent.includes('inválido')",'Invalid file did not clear history');
+   await evaluate("document.querySelector('#pilot-history-clear').click()");
+   assert.equal(await evaluate("document.querySelector('#pilot-history-file').value"),'');
+   assert.equal(await evaluate("document.querySelector('#office3d-status').textContent"),before);
+   assert.ok(await evaluate("document.querySelector('#event-select').value==='none' && [...document.querySelectorAll('#roster-list li')].every(x=>x.textContent.includes('Desconhecido'))"));
+  }
   const normal=await evaluate("({render:!document.querySelector('#office3d-canvas').hidden, fallback:document.querySelector('#office3d-fallback').hidden, gl:!!document.querySelector('#office3d-canvas').getContext('webgl2'), floors:document.querySelector('#floor-select').options.length, unknown:[...document.querySelectorAll('#roster-list li')].every(x=>x.textContent.includes('Desconhecido')), title:document.querySelector('.badge').textContent})");
   assert.deepEqual(normal,{render:true,fallback:true,gl:true,floors:4,unknown:true,title:'DEMONSTRAÇÃO'});
   assert.deepEqual(await evaluate("({theme:document.querySelector('#office3d-canvas').dataset.theme,lighting:document.querySelector('#office3d-canvas').dataset.lighting,shadows:document.querySelector('#office3d-canvas').dataset.shadows,counts:JSON.parse(document.querySelector('#office3d-canvas').dataset.sceneCounts)})"),{theme:'executive-night-original',lighting:'procedural-ibl',shadows:'false',counts:{skyline:3,accent:15,cabinet:21}});
