@@ -1,3 +1,7 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -182,6 +186,167 @@ public sealed class RacTaskLifecycleHistorySqlTests
         await f.Store().FinishAsync(known.Id,"lucas",knownRun.LeaseId.Value,true,default);
         Assert.Equal(Kind.Completed,(await f.Events(known.Id))[1].EventKind);
     }
+
+    [Fact]
+    public async Task PopulatedSchema64BackupRestoresExactHistoryAndStillRefusesDestructiveDowngrade()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        const string previous="20261227000000_OrganizationDemandEvaluationEvidence";
+        const string current="20270102000000_TaskLifecycleHistory";
+        const string expectedInventory="CC549D4B81554852273F257E749E0B1C15F503A0C1EC5E96D3E2BD3462BB77DF";
+        var directory=Directory.CreateTempSubdirectory("rac-task-history-backup-fixture-");
+        var backup=Path.Combine(directory.FullName,"history.bak");
+        var source=new Fixture();
+        var target=new Fixture();
+        string Q(string value)=>"N'"+value.Replace("'","''")+"'";
+        static string Digest(byte[] bytes)=>Convert.ToHexString(SHA256.HashData(bytes));
+        static string FileDigest(string path)
+        {
+            using var input=File.OpenRead(path);
+            return Convert.ToHexString(SHA256.HashData(input));
+        }
+        try
+        {
+            // This connection is only for our two disposable GUID-named fixture databases.
+            await using var sql=new SqlConnection(
+                @"Server=(localdb)\MSSQLLocalDB;Database=master;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;Pooling=False");
+            await sql.OpenAsync();
+            async Task Execute(string statement)
+            {
+                await using var command=new SqlCommand(statement,sql){CommandTimeout=120};
+                await command.ExecuteNonQueryAsync();
+            }
+            async Task<bool> Exists(string name)
+            {
+                await using var command=new SqlCommand("SELECT CASE WHEN DB_ID(@name) IS NULL THEN 0 ELSE 1 END",sql);
+                command.Parameters.Add("@name",System.Data.SqlDbType.NVarChar,128).Value=name;
+                return (await command.ExecuteScalarAsync()) switch { 0=>false, 1=>true, _=>throw new InvalidOperationException("Fixture identity check unavailable.") };
+            }
+
+            // Establish both fresh GUID identities before assuming ownership
+            // and arranging cleanup; never remove a preexisting database.
+            Assert.NotEqual(source.Name,target.Name);
+            Assert.False(await Exists(source.Name));
+            Assert.False(await Exists(target.Name));
+            await using(source)
+            await using(target)
+            {
+                await source.Setup();
+                var legacy=await source.Store(false).EnqueueAsync("ana","lucas","EXCHANGE_HEALTH",default);
+                var legacyRun=(await source.Store(false).ClaimAsync("lucas",default))!;
+                Assert.Equal(legacy.Id,legacyRun.Id);
+                await source.Store(false).FinishAsync(legacy.Id,"lucas",legacyRun.LeaseId!.Value,true,default);
+                var task=await source.Store().EnqueueAsync("ana","lucas","EXCHANGE_HEALTH",default);
+                var running=(await source.Store().ClaimAsync("lucas",default))!;
+                Assert.Equal(task.Id,running.Id);
+                var report=RacAgentCommunication.Create("lucas","ana",RacMessageKind.Report,
+                    "Synthetic restored lifecycle receipt",task.Id,DateTimeOffset.UtcNow);
+                await source.Store().CompleteWithReportAsync(task.Id,"lucas",running.LeaseId!.Value,report,default);
+
+                async Task<byte[]> Snapshot(Fixture fixture)
+                {
+                    await using var db=fixture.CreateDbContext();
+                    var migrations=(await db.Database.GetAppliedMigrationsAsync()).ToArray();
+                    Assert.Equal(64,migrations.Length);
+                    Assert.Equal(current,migrations[^1]);
+                    Assert.Equal(db.Database.GetMigrations().ToArray(),migrations);
+                    Assert.Equal(expectedInventory,Digest(Encoding.UTF8.GetBytes(string.Join("\n",migrations))));
+                    Assert.False(db.Database.HasPendingModelChanges());
+                    var tasks=await db.AgentTasks.AsNoTracking().OrderBy(x=>x.Id).ToArrayAsync();
+                    Assert.Equal(2,tasks.Length);
+                    Assert.Contains(tasks,x=>x.Id==legacy.Id);
+                    Assert.Contains(tasks,x=>x.Id==task.Id);
+                    Assert.All(tasks,x=>
+                    {
+                        Assert.Equal("Completed",x.Status);
+                        Assert.Equal(1,x.Attempts);
+                        Assert.Null(x.LeaseId);
+                        Assert.Null(x.LeaseUntilUtc);
+                    });
+                    var receipts=await db.AgentMessages.AsNoTracking().OrderBy(x=>x.Id).ToArrayAsync();
+                    var receipt=Assert.Single(receipts);
+                    Assert.Equal(report.Id,receipt.Id);
+                    Assert.Equal(task.Id,receipt.CorrelationId);
+                    Assert.Equal(report.Sender,receipt.Sender);
+                    Assert.Equal(report.Recipient,receipt.Recipient);
+                    Assert.Equal(report.Kind.ToString(),receipt.Kind);
+                    Assert.Equal(report.Content,receipt.Content);
+                    Assert.Equal(report.CreatedUtc,receipt.CreatedUtc);
+                    var raw=await db.TaskLifecycleEvents.AsNoTracking().OrderBy(x=>x.Attempt)
+                        .ThenBy(x=>x.EventKind).ToArrayAsync();
+                    Assert.Equal(2,raw.Length);
+                    Assert.All(raw,x=>Assert.Equal(task.Id,x.TaskId)); // no history backfill for legacy task
+                    var history=Restore(task.Id,"lucas",raw.Select(x=>
+                        new Event(x.TaskId,x.MemberId,x.Attempt,x.EventKind,x.OccurredUtc)).ToArray());
+                    Assert.Equal(new[]{Kind.Claimed,Kind.Completed},history.Events.Select(x=>x.EventKind));
+                    Assert.False(history.OriginVerified);
+                    Assert.False(history.ActivityVerified);
+                    Assert.False(history.MovementInferred);
+                    Assert.False(history.ExecutionAuthorized);
+                    Assert.False(history.TradingAuthorized);
+                    Assert.Empty(await db.Orders.AsNoTracking().ToArrayAsync());
+                    Assert.Empty(await db.TestnetOrders.AsNoTracking().ToArrayAsync());
+                    Assert.Empty(await db.PaperAccounts.AsNoTracking().ToArrayAsync());
+                    // Canonical comparison of the exact fixture data, including
+                    // rowversions/receipt/timestamps; no operational data exported.
+                    return JsonSerializer.SerializeToUtf8Bytes(new
+                    {
+                        Migrations=migrations,
+                        Tasks=tasks.Select(x=>new{x.Id,x.Leader,x.Specialist,x.Description,x.Status,x.Attempts,
+                            x.UpdatedUtc,x.LeaseId,x.LeaseUntilUtc,x.Version}),
+                        Receipts=receipts.Select(x=>new{x.Id,x.CorrelationId,x.Sender,x.Recipient,x.Kind,x.Content,x.CreatedUtc}),
+                        Events=history.Events
+                    });
+                }
+
+                var original=await Snapshot(source);
+                var originalDigest=Digest(original);
+                await Execute($"BACKUP DATABASE [{source.Name}] TO DISK={Q(backup)} WITH INIT, COPY_ONLY, CHECKSUM");
+                await Execute($"RESTORE VERIFYONLY FROM DISK={Q(backup)} WITH CHECKSUM");
+                var backupDigest=FileDigest(backup);
+                var moves=new List<string>();
+                await using(var command=new SqlCommand($"RESTORE FILELISTONLY FROM DISK={Q(backup)}",sql))
+                await using(var reader=await command.ExecuteReaderAsync())
+                {
+                    while(await reader.ReadAsync())
+                        moves.Add("MOVE "+Q(reader.GetString(0))+" TO "+
+                            Q(Path.Combine(directory.FullName,$"restored-{moves.Count}.db")));
+                }
+                Assert.True(moves.Count>=2);
+                Assert.False(await Exists(target.Name));
+                await Execute($"RESTORE DATABASE [{target.Name}] FROM DISK={Q(backup)} WITH CHECKSUM, RECOVERY, {string.Join(", ",moves)}");
+                await Execute($"DBCC CHECKDB([{target.Name}]) WITH NO_INFOMSGS, ALL_ERRORMSGS");
+                Assert.True(await Exists(target.Name));
+                var recovered=await Snapshot(target);
+                Assert.Equal(original,recovered);
+                Assert.Equal(originalDigest,Digest(recovered));
+
+                // A populated restored fixture must reject the specific
+                // append-only and downgrade guards without losing history.
+                await using(var db=target.CreateDbContext())
+                {
+                    var update=await Assert.ThrowsAsync<SqlException>(()=>db.Database.ExecuteSqlRawAsync(
+                        "UPDATE rac.TaskLifecycleEvents SET OccurredUtc=OccurredUtc WHERE TaskId={0}",task.Id));
+                    Assert.Contains(update.Errors.Cast<SqlError>(),e=>e.Number==51000&&
+                        e.Message.Contains("Task lifecycle history is append-only.",StringComparison.Ordinal));
+                    var downgrade=await Assert.ThrowsAsync<SqlException>(()=>db.GetService<IMigrator>().MigrateAsync(previous));
+                    Assert.Contains(downgrade.Errors.Cast<SqlError>(),e=>e.Number==51000&&
+                        e.Message.Contains("Task lifecycle history cannot be discarded.",StringComparison.Ordinal));
+                }
+                Assert.Equal(original,await Snapshot(target));
+                Assert.Equal(original,await Snapshot(source));
+                Assert.Equal(backupDigest,FileDigest(backup));
+            }
+            Assert.False(await Exists(source.Name));
+            Assert.False(await Exists(target.Name));
+        }
+        finally
+        {
+            directory.Delete(true);
+            Assert.False(Directory.Exists(directory.FullName));
+        }
+    }
+
     private sealed class InvalidNameFactory:IDbContextFactory<RacDbContext>
     {
         public RacDbContext CreateDbContext()=>new(new DbContextOptionsBuilder<RacDbContext>()
