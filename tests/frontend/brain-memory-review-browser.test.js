@@ -115,7 +115,7 @@ test('Brain memory renders actual hypothetical export in isolated browser and cl
       await send('DOM.setFileInputFiles',{nodeId:node.nodeId,files:[snapshot]});
       await waitFor("document.querySelector('#results')?.hidden===false",'Second load failed');
       await evaluate("document.querySelector('#clear').focus()");
-      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
       await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
       await waitFor(empty+" && !document.querySelector('#snapshot').value",'Keyboard clear must erase all result metadata');
       assert.ok(calls.some(([,url])=>url==='/brain-memory-review.js'));

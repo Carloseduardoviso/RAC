@@ -45,7 +45,11 @@
   function mount(doc){
     const get=id=>doc.getElementById(id),input=get('snapshot'),results=get('results'),rows=get('rows'),status=get('status');
     let generation=0;
-    function reset(){results.hidden=true;rows.replaceChildren();status.textContent='';}
+    function reset(){
+      results.hidden=true;rows.replaceChildren();status.textContent='';
+      for(const id of ['asOf','filters','archiveDigest','snapshotDigest','reportStatus','reasons'])
+        get(id).textContent='';
+    }
     get('clear').addEventListener('click',()=>{generation++;input.value='';reset();});
     input.addEventListener('change',async e=>{
       const current=++generation;reset();
