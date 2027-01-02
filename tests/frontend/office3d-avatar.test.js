@@ -122,3 +122,18 @@ test('3D preview requests only the reviewed local avatar; selects one generic BT
  assert.match(loader,/new URL\('\.\/office3d-assets\/human-male-demo-v2\.glb',import\.meta\.url\)/);
  assert.match(loader,/redirect:'error'/);assert.match(loader,/getReader\(\)/);
 });
+test('approved female V2 is a distinct pinned CC0 artifact, not an alias of the BTC male fixture',async()=>{
+ const {inspectAvatarGlb,validateAvatarBytes}=await api();
+ const bytes=new Uint8Array(fs.readFileSync(path.join(assets,'human-female-demo-v2.glb')));
+ const manifest=JSON.parse(fs.readFileSync(path.join(assets,'human-female-demo-v2.json'),'utf8'));
+ const provenance=JSON.parse(fs.readFileSync(path.join(assets,'human-female-demo-v2.provenance.json'),'utf8'));
+ assert.equal(await validateAvatarBytes(bytes,manifest),true);
+ assert.notEqual(manifest.sha256,JSON.parse(fs.readFileSync(path.join(assets,'human-male-demo-v2.json'),'utf8')).sha256);
+ assert.deepEqual(provenance.asset,manifest);assert.equal(provenance.selectedAssets.files.length,23);
+ assert.ok(provenance.selectedAssets.files.every(f=>f.license==='CC0'));assert.equal(provenance.effectiveCore.coreFiles.length,17);
+ const json=inspectAvatarGlb(bytes,'reviewed-human-v2');assert.equal(json.images.length,6);assert.equal(json.skins[0].joints.length,53);
+ assert.ok(json.meshes.some(m=>m.name.includes('ponytail01')));
+ assert.equal(json.meshes.reduce((n,m)=>n+m.primitives.reduce((sum,p)=>sum+json.accessors[p.indices].count/3,0),0),19287);
+ const male=JSON.parse(fs.readFileSync(path.join(assets,'human-male-demo-v2.json'),'utf8'));
+ await assert.rejects(validateAvatarBytes(bytes,{...male,sha256:sha(bytes),size:bytes.length}));
+});

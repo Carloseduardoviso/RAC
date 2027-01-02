@@ -1,0 +1,9 @@
+{
+    "schemaVersion":  1,
+    "id":  "rac-human-female-demo-v2",
+    "source":  "RAC-MPFB-CC0-reviewed",
+    "license":  "CC0-assets-RAC-output",
+    "demoOnly":  true,
+    "size":  4404232,
+    "sha256":  "3033bcdcf3092bf80d97675dfea28e8151b981cadb36def92f4c42e5463c2317"
+}
