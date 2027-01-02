@@ -38,3 +38,8 @@ test('3D page mounts explicit local-file panel independent of renderer',()=>{
  assert.match(html,/<section[^>]+aria-labelledby="pilot-history-heading"/);
  assert.match(html,/id="pilot-history-status"[^>]+role="status"/);
 });
+test('terminal kind token must be a primitive string, never a coerced property key',()=>{
+ const {parseBytes}=load();
+ for(const kind of [['Completed'],['Claimed'],[['Completed']],{value:'Completed'},true,42])
+  assert.throws(()=>parseBytes(encode({...root,events:[e,{...e,kind}]})));
+});
