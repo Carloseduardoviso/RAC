@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
 const {buildLayout}=require('../../src/RAC.Web/wwwroot/office3d-core.js');
 const leader=(id,seat)=>({id,name:id,kind:'leader',approved:true,seat});
 const roster=[leader('rebeca','left'),leader('carlos','center'),leader('ana','right'),...Array.from({length:13},(_,i)=>({id:'a'+i,name:'Agent '+i,kind:'agent',approved:true})),...Array.from({length:7},(_,i)=>({id:'s'+i,name:'Spec '+i,kind:'specialist',approved:true}))];
@@ -73,4 +73,20 @@ test('visitor labels follow visible actor, not its home floor',()=>{
  assert.equal(isMemberLabelVisible(other,'2',{id:'visitor',visible:true}),true);
  assert.equal(isMemberLabelVisible(other,'0',{id:'visitor',visible:true}),false);
  assert.equal(isMemberLabelVisible(other,'all',null),true);
+});
+test('TVs are larger elevated forward-facing panels that cannot overlap adjacent desks',()=>{
+ const layout=buildLayout(roster);
+ for(const m of layout.members){
+  const panels=tvPanelPlan(m.station,m.position);
+  assert.equal(panels.length,m.station.tvs);
+  for(const [i,p] of panels.entries()){
+   assert.equal(p.topic,m.station.tvTopics[i]);assert.ok(p.width>=2.4&&p.width<3);assert.ok(p.height>=1);
+   assert.ok(p.y-p.height/2>2);assert.ok(p.z<m.position.z-1.5);assert.equal(p.normal,'+z');
+   assert.ok(p.y+p.height/2<visualFloorY(1)-1);
+   if(i)assert.ok(p.y-p.height/2>panels[i-1].y+panels[i-1].height/2);
+  }
+ }
+ const spec=cameraPlan(layout,'2',16/9),leader=cameraPlan(layout,'4',16/9);
+ assert.ok(spec.targetX>8);assert.ok(spec.targetY>visualFloorY(2)+2);
+ assert.ok(leader.targetY>visualFloorY(4)+2);assert.ok(leader.pitch<.3&&spec.pitch<.3);
 });
