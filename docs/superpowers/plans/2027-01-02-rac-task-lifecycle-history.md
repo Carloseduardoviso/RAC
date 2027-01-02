@@ -1,0 +1,19 @@
+# Ciclo de vida de tarefa — contrato puro e limites
+
+Escopo: histórico imutável por tarefa, sem acesso a banco, API, mensagens, renderer, contas, ordens ou execução. Identificador opaco do membro, GUID da tarefa, tentativa positiva limitada pelo lifecycle existente (3), espécie de evento e instante canônico UTC. Sem descrição, conteúdo, destinatário, lease, dados financeiros ou permissão. Cada evento é uma declaração de transição: não comprova por si só o commit de origem, trabalho atual, presença ou movimento.
+
+- Identidade única lógica (TaskId, Attempt, Kind); igualdade exata da declaração é replay idempotente, conflito falha fechado. Estado histórico não é alterado. Restore exige ordem e ausência de duplicatas.
+- Primeira observação precisa ser CLAIMED na tentativa 1; nenhuma reconstrução de eventos legados. COMPLETED, FAILED e LEASE_EXPIRED são desfechos mutuamente exclusivos de uma tentativa. Só expiração permite nova CLAIMED com tentativa consecutiva; última expiração deixa histórico encerrado sem inventar um FAILED explícito. UTC não retrocede por tarefa. Renovação de lease não emite evento de atividade.
+- Registro de evento não substitui o lifecycle, verificação de lease, rowversion ou transação. Não invocar o contrato a partir de eventos da cena.
+
+## Rotas candidatas (não ativadas)
+
+A política existente declara seis rotas: Rebeca→Daniel MARKET_DISCOVERY; Rebeca→Gabriel QUANTITATIVE_RESEARCH; Carlos→Rafael CAPITAL_ANALYSIS; Carlos→Samuel LIQUIDITY_COST_ANALYSIS; Carlos→Miguel AUDIT; Ana→Lucas EXCHANGE_HEALTH. Para uma primeira fase, considerar apenas Ana/Lucas EXCHANGE_HEALTH, relatório consultivo de conectividade sem ordens, e Carlos/Miguel AUDIT, relatório consultivo de integridade (pode ler dados financeiros; não expor conteúdo). Nenhuma é habilitada por este contrato. As demais envolvem pesquisa/análise de mercado/capital/custos e requerem revisão separada de elegibilidade, inclusive rota encadeada dinâmica. Não classificar uma tarefa desconhecida por substring, nem usar nomes de exibição como identidade.
+
+## Persistência futura (não implementada)
+
+Tabela append-only nova e migration específica. Só aceitar novas tarefas elegíveis iniciadas sob o recurso, não retropreencher estado legado. Inserção da transição na mesma transação EF que o SaveChanges do task store, incluindo report/encadeamento atômicos quando aplicável. PK/unique (TaskId, Attempt, Kind) e restrições de forma, validação íntegra do histórico sob transação, ordenação por tentativa e fase, UTC explícito. Concorrência por rowversion e rollback: se claim perdeu, nenhum evento; erro de inserção não pode confirmar tarefa sem histórico. Reconciliação de retry após commit incerto por igualdade exata, rejeitar divergência, não nova transição. Expiração deve registrar LEASE_EXPIRED (não concluir ficticiamente), renovação não gera eventos.
+
+LocalDB descartável futuro: testar migration 63→64→63 apenas schema vazio, não remover história; forçar rollback após tentativa de inserção, claims concorrentes, disputa conclusão/expiração, erro de report, replay exato e conflito, reabertura/restart e verificação de igualdade de registros, limites e ausência de conteúdo. Exercitar dados sintéticos e verificar que tarefa/evento/report permanecem atomicamente consistentes, nenhuma alteração de operação real. API/documentação de leitura owner-only e autorização separada podem ser consideradas após persistência e revisão.
+## Evidência técnica
+RED 478bbb70: compilação real do projeto falhou com CS0234/CS0246 por ausência do contrato (55,27 s). GREEN: dotnet test Release, filtro exclusivo RacTaskLifecycleHistoryTests | RacTaskLifecycleTests, 9/9 aprovados (6 novos e 3 regressões), zero falhas/ignorados, 32,86 s. Avisos de nulabilidade/analisadores preexistentes em testes não alterados. Não executados SQL, API, migrations ou suíte integral. Contrato puro, sem qualquer consumidor operacional.
