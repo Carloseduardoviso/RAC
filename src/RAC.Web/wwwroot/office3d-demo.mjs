@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three-0.188.0/three.module.js';
+import {loadPinnedHumanAvatar,clipForProjectedState} from './office3d-avatar-loader.mjs';
 const {buildLayout,projectEvents}=window.RacOffice3d;
-const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan}=window.RacOffice3dView;
+const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan}=window.RacOffice3dView;
 const dom=id=>document.getElementById(id);
 const canvas=dom('office3d-canvas'),status=dom('office3d-status'),floorSelect=dom('floor-select'),scenarioSelect=dom('scenario-select'),eventSelect=dom('event-select'),list=dom('roster-list'),fallback=dom('office3d-fallback');
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,7 +26,8 @@ const camera=new THREE.PerspectiveCamera(36,16/9,.1,2500);
 const world=new THREE.Group();scene.add(world);
 scene.add(new THREE.HemisphereLight(0xe6f4ff,0x60748a,2.3));
 const sun=new THREE.DirectionalLight(0xffefe1,2.7);sun.position.set(-15,25,25);scene.add(sun);
-let renderer=null,layout=null,states=[],floors=[],actor=null,frame=0,disposed=false,labelAt=0;const labelLayer=dom('scene-labels');
+let renderer=null,layout=null,states=[],floors=[],actor=null,frame=0,disposed=false,labelAt=0;const labelLayer=dom('scene-labels'),avatarStatus=dom('avatar-status'),focusButton=dom('avatar-focus');
+let riggedTemplate=null,focusAvatar=false;const riggedInstances=new Set();
 const materials=()=>({
   slab:new THREE.MeshStandardMaterial({color:0x9b8069,roughness:.78}),
  woodGrain:new THREE.MeshStandardMaterial({color:0x856d59,roughness:.88}),
@@ -121,7 +123,23 @@ function deskScreens(parent,mat,station,x,z,memberId){
 function desk(parent,mat,station,x,z,memberId){
  deskSurface(parent,mat,x,z);deskScreens(parent,mat,station,x,z,memberId);
 }
+function playRig(avatar,name){
+ if(!avatar?.instance||avatar.clip===name)return;
+ const clip=avatar.instance.clips.find(c=>c.name===name);if(!clip)return;
+ avatar.instance.mixer.stopAllAction();
+ const action=avatar.instance.mixer.clipAction(clip);action.reset();
+ if(name==='sit_to_stand'||name==='stand_to_sit'){action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;}
+ action.play();avatar.instance.mixer.update(0);avatar.clip=name;canvas.dataset.humanClip=name;
+}
 function human(parent,mat,member,standing=false){
+ // Exactly one generic human demonstration. Identity and activity remain fixture data.
+ if(member.id==='a01'&&riggedTemplate?.kind==='rigged'){
+  const group=new THREE.Group(),instance=riggedTemplate.instantiate();parent.add(group);group.add(instance.scene);
+  group.rotation.y=standing?0:Math.PI;
+  const avatar={group,instance,limbs:[],clip:null};riggedInstances.add(avatar);
+  playRig(avatar,standing?'stand_idle':clipForProjectedState(states.find(s=>s.id===member.id)));
+  return avatar;
+ }
  const h=new THREE.Group();parent.add(h);
  const body=member.kind==='leader'?mat.leader:member.kind==='specialist'?mat.specialist:mat.shirt;
  const hip=standing?.83:.62;
@@ -136,6 +154,8 @@ function human(parent,mat,member,standing=false){
  return {group:h,limbs};
 }
 function disposeWorld(){
+ for(const avatar of riggedInstances)avatar.instance.dispose();riggedInstances.clear();
+ delete canvas.dataset.humanClip;
  const geometry=new Set(),material=new Set();
  world.traverse(o=>{if(o.geometry)geometry.add(o.geometry);for(const m of [].concat(o.material||[]))material.add(m);});
  world.clear();for(const g of geometry)g.dispose();const textures=new Set();for(const m of material){if(m.map)textures.add(m.map);m.dispose();}for(const t of textures)t.dispose();
@@ -153,7 +173,7 @@ function renderLabels(force=false){
  }
  if(all)for(const f of layout.floors)tag('floor-'+f.index,'Andar '+(f.index+1),kindName[f.kind]+' · '+f.members.length,new THREE.Vector3(-11.7,visualFloorY(f.index)+1.8,5.8),5,107,true);
  const animated=actor?{id:actor.id,visible:actor.group.visible}:null;
- for(const m of layout.members.filter(m=>isMemberLabelVisible(m,selection,animated))){
+ for(const m of layout.members.filter(m=>isMemberLabelVisible(m,selection,animated)&&(!focusAvatar||m.id==='a01'))){
   const observed=states.find(s=>s.id===m.id),p=actor?.id===m.id?actor.group.position.clone():new THREE.Vector3(m.position.x,visualFloorY(m.floor),m.position.z);
   p.y+=1.9;
   tag('person-'+m.id,m.name,stateName[observed?.status]||stateName.unknown,p,actor?.id===m.id?4:m.kind==='leader'?4:2,all?94:112);
@@ -173,12 +193,17 @@ function fit(){
  const width=Math.min(canvas.clientWidth||1000,1920),height=Math.min(Math.max(1,canvas.clientHeight||Math.round(width*9/16)),1080);
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25,1920/width,1080/height));
  renderer.setSize(width,height,false);camera.aspect=width/height;
+ if(focusAvatar){
+  const m=layout.members.find(m=>m.id==='a01'),p=avatarFocusPlan(m,camera.aspect);
+  camera.position.set(p.position.x,p.position.y,p.position.z);
+  camera.lookAt(p.target.x,p.target.y,p.target.z);camera.updateProjectionMatrix();camera.updateMatrixWorld();render();renderLabels(true);return;
+ }
  const plan=cameraPlan(layout,floorSelect.value,camera.aspect);
  camera.position.set(plan.targetX,plan.targetY+plan.distance*plan.pitch,plan.distance);
  camera.lookAt(plan.targetX,plan.targetY,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();render();renderLabels(true);
 }
 function updateVisibility(){
- const value=floorSelect.value;canvas.dataset.view=value==='all'?'cutaway':'floor';
+ const value=floorSelect.value;canvas.dataset.view=focusAvatar?'avatar':value==='all'?'cutaway':'floor';
  for(let i=0;i<floors.length;i++)floors[i].visible=value==='all'||Number(value)===i;
  if(actor)actor.group.visible=value==='all'||Math.abs(actor.group.position.y-visualFloorY(Number(value)))<3;
  fit();
@@ -214,26 +239,47 @@ function buildScene(){
   const route=animated.route;
   const pos=p=>new THREE.Vector3(p.position.x,visualFloorY(p.floor??p.toFloor),p.position.z);
   actor.group.position.copy(pos(route[0]));
-  if(reduced.matches){actor.group.position.copy(pos(route.at(-1)));status.textContent+=' · trajetória destacada sem animação.';}
+  if(reduced.matches){actor.group.position.copy(pos(route.at(-1)));playRig(actor,'stand_idle');status.textContent+=' · trajetória destacada sem animação.';}
   else{
-   const durations=route.map(p=>p.action==='travel-elevator'?1200:p.action.startsWith('walk')?1000:350);
+   const durations=route.map(p=>p.action==='travel-elevator'?1200:p.action.startsWith('walk')||(p.action==='stand'&&actor.instance)?1000:350);
    let t=0,last=null,index=0,source=pos(route[0]),lastPhase='';
    const tick=stamp=>{
     if(disposed||!actor)return;
     if(document.hidden){last=null;frame=requestAnimationFrame(tick);return;}
-    if(last!==null)t+=Math.min(80,stamp-last);last=stamp;
+    const dt=last===null?0:Math.min(80,stamp-last);t+=dt;last=stamp;
     while(index<route.length&&t>=durations[index]){t-=durations[index];source=pos(route[index]);index++;}
-    if(index===route.length){actor.group.position.copy(pos(route.at(-1)));actor.group.visible=floorSelect.value==='all'||Math.abs(actor.group.position.y-visualFloorY(Number(floorSelect.value)))<3;status.textContent='Trajeto fictício demonstrado; chegada real não inferida.';render();renderLabels(true);frame=0;return;}
+    if(index===route.length){actor.group.position.copy(pos(route.at(-1)));playRig(actor,'stand_idle');actor.group.visible=floorSelect.value==='all'||Math.abs(actor.group.position.y-visualFloorY(Number(floorSelect.value)))<3;status.textContent='Trajeto fictício demonstrado; chegada real não inferida.';render();renderLabels(true);frame=0;return;}
     const step=route[index],target=pos(step);
     actor.group.position.copy(source).lerp(target,Math.min(1,t/durations[index]));
     if(lastPhase!==step.action){lastPhase=step.action;status.textContent='Evento fictício: '+phaseName[step.action]+(step.action==='travel-elevator'?' ('+(step.direction==='up'?'subida':'descida')+')':'');}
-    const walking=step.action.startsWith('walk');
+        const walking=step.action.startsWith('walk');
+    if(actor.instance){
+     playRig(actor,clipForProjectedState(animated,step.action));
+     const dx=target.x-source.x,dz=target.z-source.z;
+     if(walking&&Math.hypot(dx,dz)>.001)actor.group.rotation.y=Math.atan2(dx,dz);
+     if(step.action==='stand'&&animated.status==='visiting')actor.group.rotation.y=Math.PI;
+     actor.instance.mixer.update(dt/1000);
+    }
     actor.limbs.forEach((limb,i)=>limb.rotation.x=walking?Math.sin(t/95)*(i%2?-.38:.38):0);
     const selected=floorSelect.value;actor.group.visible=selected==='all'||Math.abs(actor.group.position.y-visualFloorY(Number(selected)))<3;
     render();frame=requestAnimationFrame(tick);
    };frame=requestAnimationFrame(tick);
   }
  }
+ if(!animated&&!reduced.matches&&states.some(s=>s.id==='a01'&&s.status==='working')&&riggedInstances.size){
+  const avatar=[...riggedInstances][0];let last=null;
+  const tick=stamp=>{if(disposed||!riggedInstances.has(avatar))return;if(document.hidden){last=null;frame=requestAnimationFrame(tick);return;}
+   const dt=last===null?0:Math.min(80,stamp-last);last=stamp;
+   avatar.instance.mixer.update(dt/1000);render();frame=requestAnimationFrame(tick);
+  };frame=requestAnimationFrame(tick);
+ }
+ canvas.dataset.humanAvatar=riggedInstances.size===1?'v2':'fallback';
+ focusButton.disabled=riggedInstances.size!==1||!!animated;
+ if(focusButton.disabled)focusAvatar=false;
+ focusButton.setAttribute('aria-pressed',String(focusAvatar));focusButton.textContent=focusAvatar?'Voltar ao andar':'Aproximar avatar BTC';
+ canvas.dataset.humanCount=String(riggedInstances.size);
+ let skinned=0;for(const avatar of riggedInstances)avatar.instance.scene.traverse(o=>{if(o.isSkinnedMesh)skinned++;});
+ canvas.dataset.humanMeshes=String(skinned);
  const counts={monitor:0,tv:0};world.traverse(o=>{if(o.userData.officeDisplay)counts[o.userData.officeDisplay]++;});canvas.dataset.monitors=String(counts.monitor);canvas.dataset.tvs=String(counts.tv);
  updateVisibility();
 }
@@ -246,13 +292,20 @@ function update(){
  status.textContent=layout.members.length+' personagens fictícios · '+layout.floors.length+' andares · '+(states.every(s=>s.status==='unknown')?'atividades desconhecidas':'evento confirmado somente no fixture');
  showRoster();if(renderer)buildScene();
 }
-scenarioSelect.addEventListener('change',update);
-eventSelect.addEventListener('change',()=>{floorSelect.value='all';update();});
-floorSelect.addEventListener('change',updateVisibility);
+scenarioSelect.addEventListener('change',()=>{focusAvatar=false;update();});
+eventSelect.addEventListener('change',()=>{focusAvatar=false;floorSelect.value='all';update();});
+floorSelect.addEventListener('change',()=>{focusAvatar=false;focusButton.setAttribute('aria-pressed','false');focusButton.textContent='Aproximar avatar BTC';updateVisibility();});
+focusButton.addEventListener('click',()=>{
+ if(focusButton.disabled)return;
+ focusAvatar=!focusAvatar;
+ if(focusAvatar)floorSelect.value=String(layout.members.find(m=>m.id==='a01').floor);
+ focusButton.setAttribute('aria-pressed',String(focusAvatar));focusButton.textContent=focusAvatar?'Voltar ao andar':'Aproximar avatar BTC';
+ updateVisibility();
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
 let resize=null;
 function cleanup(){
- disposed=true;cancelAnimationFrame(frame);resize?.disconnect();disposeWorld();renderer?.dispose();
+ disposed=true;cancelAnimationFrame(frame);resize?.disconnect();disposeWorld();riggedTemplate?.dispose?.();renderer?.dispose();
 }
 window.addEventListener('pagehide',cleanup,{once:true});
 try{
@@ -265,3 +318,11 @@ try{
  renderer?.dispose();renderer=null;canvas.hidden=true;fallback.hidden=false;
 }
 update();
+if(!renderer)avatarStatus.textContent='WebGL indisponivel; lista textual preservada.';
+if(renderer)loadPinnedHumanAvatar(()=>null).then(result=>{
+ if(disposed||!renderer){result.dispose?.();return;}
+ if(result.kind==='rigged'){
+  riggedTemplate=result;avatarStatus.textContent='Avatar humano masculino de exemplo (BTC): modelo 3D local; demais personagens continuam como maquetes.';
+  update();
+ }else avatarStatus.textContent='Modelo humano indisponivel; maquetes preservadas.';
+});

@@ -37,6 +37,11 @@
   if(!Number.isInteger(station?.tvs)||station.tvs<0||station.tvs>3||station.tvTopics?.length!==station.tvs||![position?.x,position?.z].every(Number.isFinite))throw new Error('Invalid TV panel');
   return station.tvTopics.map((topic,i)=>({topic,x:position.x,y:2.75+i*1.25,z:position.z-2.05,width:2.64,height:1.08,normal:'+z'}));
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan});
+ function avatarFocusPlan(member,aspect){
+  if(member?.kind!=='agent'||![member.position?.x,member.position?.z,aspect].every(Number.isFinite)||aspect<=0)throw new Error('Invalid avatar focus');
+  const {x,z}=member.position,y=visualFloorY(member.floor),zoom=Math.max(1,1.2/aspect);
+  return {floor:member.floor,target:{x,y:y+.90,z:z-.30},position:{x:x-3.2*zoom,y:y+2.10*zoom,z:z-2.15*zoom}};
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);

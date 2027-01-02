@@ -7,4 +7,4 @@ main{max-width:1954px;margin:auto;padding:1rem}header{display:flex;justify-conte
 .scene-tag strong,.scene-tag span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .scene-tag span{font-size:10px;color:#bbd8e0}.scene-tag.floor-tag{border-color:#dfba79;background:#233043e8}
 .visual canvas[data-view="cutaway"]{aspect-ratio:4/3}
-@media(max-width:600px){.visual canvas[data-view="cutaway"]{aspect-ratio:3/4}.scene-tag{font-size:10px}.scene-tag span{font-size:9px}}
+@media(max-width:600px){.visual canvas[data-view="cutaway"]{aspect-ratio:3/4}.scene-tag{font-size:10px}.scene-tag span{font-size:9px}}.controls button{font:inherit;color:var(--ink);background:#244554;border:1px solid #557184;border-radius:4px;padding:.5rem;align-self:end;cursor:pointer}.controls button:disabled{opacity:.5;cursor:default}.controls button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}

@@ -86,6 +86,7 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
   manager.setURLModifier(url=>human&&typeof url==='string'&&url.startsWith('blob:')?url:reject());
   const model=await new GLTFLoader(manager).parseAsync(copy.buffer,'');
   let mesh=false;model.scene.traverse(o=>{if(o.isSkinnedMesh)mesh=true;});
+  if(human)model.scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){const cutout=/eyebrow|short01/i.test(m.name);m.transparent=false;m.depthWrite=true;m.alphaTest=cutout?.35:0;m.needsUpdate=true;}});
   if(!mesh||model.animations.length!==requiredClips.length||!requiredClips.every(name=>model.animations.some(a=>a.name===name)))reject();
   const instances=new Set(),clips=model.animations.slice();let disposed=false;
   function instantiate(){
@@ -109,6 +110,26 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
    for(const t of textures){t.dispose();if(typeof t.image?.close==='function')t.image.close();}
   }};
  }catch{return {kind:'fallback',reason:'avatar-unavailable',avatar:fallbackFactory()};}
+}
+export async function loadPinnedHumanAvatar(fallbackFactory){
+ if(typeof fallbackFactory!=='function')throw new TypeError('Fallback factory required');
+ let reader;
+ try{
+  const url=new URL('./office3d-assets/human-male-demo-v2.glb',import.meta.url);
+  if(url.origin!==globalThis.location?.origin||!['http:','https:'].includes(url.protocol))reject();
+  const response=await fetch(url.href,{method:'GET',redirect:'error',credentials:'omit',cache:'no-store'});
+  if(!response.ok||response.url!==url.href||!response.body)reject();
+  const length=response.headers.get('content-length');
+  if(length!==null&&Number(length)!==humanManifest.size)reject();
+  reader=response.body.getReader();const bytes=new Uint8Array(humanManifest.size);let offset=0;
+  while(true){
+   const {done,value}=await reader.read();if(done)break;
+   if(!(value instanceof Uint8Array)||offset+value.byteLength>bytes.byteLength)reject();
+   bytes.set(value,offset);offset+=value.byteLength;
+  }
+  if(offset!==bytes.byteLength)reject();
+  return await loadAvatarOrFallback(bytes,humanManifest,fallbackFactory);
+ }catch{try{await reader?.cancel();}catch{}return {kind:'fallback',reason:'avatar-unavailable',avatar:fallbackFactory()};}
 }
 export function clipForProjectedState(state,phase){
  if(state?.status==='visiting'||state?.status==='returning'){
