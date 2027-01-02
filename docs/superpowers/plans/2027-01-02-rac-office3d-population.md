@@ -94,3 +94,11 @@ Escopo: demonstração local, somente leitura, sem autorização, dados ou opera
 - people-leaders.png: d1b3471b2e4ae5d69de820a930756e80acb7e3684299cfca518cc7d189508b5c
 - people-specialists.png: e3eb51a5f9510c13b374c28727a8ddc5c741939b577aeb4a05f9716d1e076302
 - specialists.png: 78e36f1309d35f7d01d531fd513a4c048f40d4b0de32576a68e8e186abb0864a
+
+### Benchmark LOD comparativo na mesma escala compacta
+
+- Edge SwiftShader software, mesmo dispositivo e cena, mesma resolução/DPR1 (corte 1317×988, andar 1317×741), modo high forçado vs auto por distância, 21 humanos. 22 janelas, 136 intervalos brutos, três repetições de 2s de aquecimento + 5s por modo/detalhe. Não altera operação nem eventos; benchmark só na fixture local.
+- Triângulos dos humanos 381.137→197.370 (-48,2%); cena renderizada corte 499.439→315.672 (-36,8%), andar 359.935→241.518 (-32,9%). Draw calls iguais 435/244; texturas iguais108 (sem duplicação). Geometrias GPU reportadas 226→202.
+- Três repetições completas 21: p50 corte high733–817ms / auto600–633ms (mediana 816,6→616,6, -24,5%); andar high700–750 / auto550–583 (mediana 700→566,7, -19,0%). p95 corte high767–1700 / auto633–1367, andar high850–1417 / auto633–1150ms. Amostragem pequena/variável; não prova fluidez (alvo inicial p95≤50ms não atingido), não é benchmark GPU real/FHD. Resultado é redução mensurável da geometria e tempos neste ensaio, não homologação de produção.
+- Edge funcional+benchmark completo 1/1 (229,09s exit0), além do ensaio funcional anterior 80,62s. Os mesmos testes 21/23, pixels/TVs/nomes, foco, rota, fallback de LOD/fonte e mobile foram mantidos. Raw SHA-256:
+5818d705f94ee97ddf945ffc944ccf8f00cc30e6bcccf54fa759eaf4f1bf4997
