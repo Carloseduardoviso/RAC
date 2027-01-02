@@ -10,6 +10,8 @@ using Archive=RAC.Application.RacSyntheticUniversityCohortArchive;
 // No operational data source, runtime or authority.
 if(args.Length>0&&args[0]=="batch-quality")
     return BatchQualityCommand(args);
+if(args.Length>0&&args[0]=="component-contract-review")
+    return ComponentContractReviewCommand(args);
 if(args.Length>0&&args[0]=="dataset-payload-transition")
     return DatasetPayloadTransitionCommand(args);
 if(args.Length>0&&args[0]=="competency-review")
@@ -24,7 +26,7 @@ if(args.Length>0&&args[0].StartsWith("--archive-",StringComparison.Ordinal))
 var reviewScenario = args.SequenceEqual(new[]{"--scenario","review"},StringComparer.Ordinal);
 if (args.Length != 0 && !reviewScenario)
 {
-    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON, batch-quality --fixture LOCAL_JSON, dataset-payload-transition --scenario compatible|breaking|unavailable, competency-review --scenario complete|incomplete|mismatch, competency-history-review --scenario recent|review-required|mismatch, or competency-tool-review --scenario complete|tool-missing|tool-revoked|practice-incomplete.");
+    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON, batch-quality --fixture LOCAL_JSON, dataset-payload-transition --scenario compatible|breaking|unavailable, competency-review --scenario complete|incomplete|mismatch, competency-history-review --scenario recent|review-required|mismatch, competency-tool-review --scenario complete|tool-missing|tool-revoked|practice-incomplete, or component-contract-review --scenario mixed.");
     return 2;
 }
 var asOf = new DateTimeOffset(2026,12,30,12,0,0,TimeSpan.Zero);
@@ -41,6 +43,43 @@ Archive.ExportJson(Console.OpenStandardOutput(),asOf,
     [Sample("demo-a","MARKET_DISCOVERY",1),Sample("demo-b","CAPITAL_ANALYSIS",reviewScenario?1:90,reviewScenario),
      Sample("demo-c","UNDECLARED_ROLE")]);
 return 0;
+
+static int ComponentContractReviewCommand(string[] args)
+{
+    // Fixed fictional declarations only. No system discovery, data source,
+    // external input, runtime compatibility or deployment inference.
+    if(args.Length!=3||args[1]!="--scenario"||args[2]!="mixed")
+    {
+        Console.Error.WriteLine("Select exactly one fixed fictional component contract review scenario.");
+        return 2;
+    }
+    var label=new RacSyntheticDataContractComparison.Field("demo-label",
+        RacSyntheticDataContractComparison.FieldType.Text,true,false,80);
+    var optional=new RacSyntheticDataContractComparison.Field("demo-optional",
+        RacSyntheticDataContractComparison.FieldType.Integer,false,true,null);
+    var registry=RacSyntheticDataContractRegistry.Build("SYNTHETIC_ONLY",[
+        new("demo-record",1,[label]),new("demo-record",2,[label,optional]),
+        new("demo-record",3,[label,optional with{Required=true}])]);
+    using var snapshot=new MemoryStream();
+    RacSyntheticDataContractSnapshot.Write(snapshot,registry);
+    var snapshotDigest=Convert.ToHexString(SHA256.HashData(snapshot.ToArray()));
+    snapshot.Position=0;
+    var restored=RacSyntheticDataContractSnapshot.Read(snapshot);
+    string[] nodes=["demo-a","demo-b","demo-c","demo-d","demo-e"];
+    var ab=new RacSyntheticComponentGraph.Edge("demo-a","demo-b");
+    var ba=new RacSyntheticComponentGraph.Edge("demo-b","demo-a");
+    var bc=new RacSyntheticComponentGraph.Edge("demo-b","demo-c");
+    var cd=new RacSyntheticComponentGraph.Edge("demo-c","demo-d");
+    var de=new RacSyntheticComponentGraph.Edge("demo-d","demo-e");
+    var report=RacSyntheticComponentContractReview.Build("SYNTHETIC_ONLY",nodes,[ab,ab,ba,bc,cd,de],restored,[
+        new(ab,"demo-record",1,2),new(bc,"demo-record",1,3),new(cd,"demo-record",1,9),new(de,"demo-record",2,2)]);
+    JsonSerializer.Serialize(Console.OpenStandardOutput(),new
+    {
+        Schema="RAC_SYNTHETIC_COMPONENT_CONTRACT_DEMO_V1",Scope="SYNTHETIC_ONLY",
+        Scenario=args[2],RegistrySnapshotSha256=snapshotDigest,Report=report
+    });
+    return 0;
+}
 
 static int DatasetPayloadTransitionCommand(string[] args)
 {
