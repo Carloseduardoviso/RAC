@@ -10,6 +10,18 @@ public static class RacSyntheticStatementImport
 {
     public static Report Evaluate(string fixture)
     {
+        var parsed = Parse(fixture);
+        var statement = parsed.Statement;
+        return RacPatrimonialCashFlowAudit.Evaluate(
+            new AuditRequest(statement.Account.OwnerId, statement.PeriodStartUtc, statement.PeriodEndUtc,
+                statement.AvailableUtc, new[] { statement.Account }), new[] { statement }, parsed.Movements);
+    }
+
+    // These parser identities are local placeholders, never separate receipts.
+    internal sealed record ParsedFixture(AccountStatement Statement, IReadOnlyList<Movement> Movements);
+
+    internal static ParsedFixture Parse(string fixture)
+    {
         ArgumentNullException.ThrowIfNull(fixture);
         if (fixture.Length > 262144) throw new ArgumentException("Fixture exceeds size limit.");
         var rows = fixture.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n').Split('\n');
@@ -49,9 +61,7 @@ public static class RacSyntheticStatementImport
             movements.Add(new Movement(account, $"synth_mov_{movements.Count + 1}", fields[0].ToLowerInvariant(), digest,
                 date, end, Enum.Parse<MovementKind>(fields[2]), amount, null));
         }
-        return RacPatrimonialCashFlowAudit.Evaluate(
-            new AuditRequest("synth_owner", start, end, end, new[] { account }),
-            new[] { statement }, movements);
+        return new(statement, movements.AsReadOnly());
     }
 
     private static bool Synthetic(string value) =>

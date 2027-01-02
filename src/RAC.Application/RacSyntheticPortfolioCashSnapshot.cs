@@ -74,6 +74,15 @@ public sealed class RacSyntheticPortfolioCashSnapshot
         using var history=new MemoryStream(envelope.Content.RegistryHistory,writable:false);
         return RacSyntheticPortfolioRegistry.Load(history);
     }
+    // Reparse only the immutable, bounded fixtures already validated by snapshot creation/replay.
+    // No raw fixture text is returned to consumers.
+    internal IReadOnlyList<RacSyntheticStatementImport.ParsedFixture> RestoreStatementsForReview()
+    {
+        var envelope = JsonSerializer.Deserialize<Envelope>(_bytes)
+            ?? throw new InvalidDataException("Missing fictional snapshot envelope.");
+        return Array.AsReadOnly(envelope.Content.Statements.Select(RacSyntheticStatementImport.Parse).ToArray());
+    }
+
     public static RacSyntheticPortfolioCashSnapshot Load(Stream source)
     {
         ArgumentNullException.ThrowIfNull(source);
