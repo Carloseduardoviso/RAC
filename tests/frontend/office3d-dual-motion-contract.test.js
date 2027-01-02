@@ -35,3 +35,11 @@ test('dual trace matches continuous planner, exclusive cabin, overlap and every 
  const f=trace(p);f[10].actors[1].position=f[10].actors[0].position;assert.throws(()=>validateDualTrace(p,f,21,'dual-visit'));
  const c=trace(p);c[50].cabin.occupant='a07';assert.throws(()=>validateDualTrace(p,c,21,'dual-visit'));
 });
+test('dual returned trace requires both actual home positions and separate stand-to-sit phases',()=>{
+ const {validateDualSeated}=load(),p=planRoutes(layout,eventsFor('dual-return'),now);
+ const frames=[0,50,100].map((t,i)=>({event:'dual-returned',elapsedMs:t,stamp:t+1,width:1920,height:1080,dpr:1,humanCount:21,arrivalInferred:false,cabin:null,
+  actors:p.actors.map(a=>({id:a.id,phase:i===2?'seated':'seat',clip:i===2?'idle_seated':'stand_to_sit',position:a.end,visible:true}))}));
+ assert.equal(validateDualSeated(p,frames,21).phaseStats.length,2);
+ const bad=structuredClone(frames);bad[1].actors[0].phase='seated';bad[1].actors[0].clip='idle_seated';bad[0].actors[0].position.y=10;
+ assert.throws(()=>validateDualSeated(p,bad,21));
+});
