@@ -2,7 +2,8 @@ import * as THREE from './vendor/three-0.188.0/three.module.js';
 import {batchStaticFurniture} from './office3d-render-batching.mjs';
 import {loadPinnedHumanAvatar,loadPinnedFemaleAvatar,loadPinnedBobAvatar,loadPinnedShortAvatar,clipForProjectedState} from './office3d-avatar-loader.mjs';
 const {buildLayout,projectEvents}=window.RacOffice3d;
-const {visualFloorY,cameraPlan,placeLabels,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible}=window.RacOffice3dView;
+const {visualFloorY,cameraPlan,placeLabels,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible,stationScale,stationOffset,officeShellPlan,visualStationPosition,visualRoutePosition}=window.RacOffice3dView;
+const shell=officeShellPlan();
 const dom=id=>document.getElementById(id);
 const canvas=dom('office3d-canvas'),status=dom('office3d-status'),floorSelect=dom('floor-select'),scenarioSelect=dom('scenario-select'),eventSelect=dom('event-select'),list=dom('roster-list'),fallback=dom('office3d-fallback');
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -112,15 +113,15 @@ function cityMaterial(mat){
  mat.city=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});return mat.city;
 }
 function panoramicSkyline(parent,mat){
- const panel=new THREE.Mesh(cachedGeometry('skyline-plane',()=>new THREE.PlaneGeometry(34,4.75)),cityMaterial(mat));
- panel.position.set(4,2.42,-8.00);panel.userData.officeScene='skyline';parent.add(panel);
+ const panel=new THREE.Mesh(cachedGeometry('skyline-plane',()=>new THREE.PlaneGeometry(shell.width,shell.wallHeight)),cityMaterial(mat));
+ panel.position.set(shell.centerX,shell.wallHeight/2,shell.minZ-.045);panel.userData.officeScene='skyline';parent.add(panel);
 }
 function decorateNightFloor(parent,mat,kind,architecture=parent){
  const theme=nightThemePlan(kind),accent=accentMaterial(mat,theme.accent),secondary=accentMaterial(mat,theme.secondary);
- box(parent,accent,33.9,.045,.075,4,.035,7.84).userData.officeScene='accent';
- box(architecture,accent,33.7,.055,.06,4,4.72,-7.71).userData.officeScene='accent';
- box(architecture,secondary,33.7,.045,.06,4,.27,-7.69).userData.officeScene='accent';
- for(const x of [-12.9,20.8])box(architecture,secondary,.057,4.38,.055,x,2.44,-7.73).userData.officeScene='accent';
+ box(parent,accent,shell.width-.1,.045,.075,shell.centerX,.035,shell.maxZ-.12).userData.officeScene='accent';
+ box(architecture,accent,shell.width-.3,.055,.06,shell.centerX,shell.wallHeight-.03,shell.minZ+.09).userData.officeScene='accent';
+ box(architecture,secondary,shell.width-.3,.045,.06,shell.centerX,.27,shell.minZ+.11).userData.officeScene='accent';
+ for(const x of [shell.minX+.1,shell.maxX-.2])box(architecture,secondary,.057,shell.wallHeight-.34,.055,x,shell.wallHeight/2,shell.minZ+.07).userData.officeScene='accent';
 }
 function keyboard(parent,mat,x,z){
  box(parent,mat.metal,.55,.035,.17,x,.90,z);
@@ -167,12 +168,14 @@ function lounge(parent,mat,x,z){
 }
 function windowPanels(parent,mat){
  panoramicSkyline(parent,mat);
- box(parent,mat.wall,34,.25,.14,4,.125,-7.80);
- for(let i=0;i<8;i++)box(parent,mat.glass,4.10,4.39,.065,-10.875+i*4.25,2.45,-7.79);
- for(let i=0;i<9;i++)box(parent,mat.edge,.12,4.72,.12,-13+i*4.25,2.36,-7.8);
- box(parent,mat.edge,34,.14,.12,4,4.72,-7.8);
- box(parent,mat.wall,.14,.26,7,20.9,.13,-4.3);box(parent,mat.glass,.07,4.35,7,20.91,2.44,-4.3);
- for(const z of [-7.8,-4.3,-.8])box(parent,mat.edge,.12,4.65,.12,20.9,2.325,z);
+ const pane=shell.width/8,z=shell.minZ+.03,h=shell.wallHeight;
+ box(parent,mat.wall,shell.width,.25,.14,shell.centerX,.125,z);
+ for(let i=0;i<8;i++)box(parent,mat.glass,pane-.15,h-.33,.065,shell.minX+(i+.5)*pane,h/2+.08,z+.01);
+ for(let i=0;i<9;i++)box(parent,mat.edge,.12,h,.12,shell.minX+i*pane,h/2,z);
+ box(parent,mat.edge,shell.width,.14,.12,shell.centerX,h,z);
+ const sideX=shell.maxX-.09,sideZ=(shell.minZ-.8)/2,sideDepth=-.8-shell.minZ;
+ box(parent,mat.wall,.14,.26,sideDepth,sideX,.13,sideZ);box(parent,mat.glass,.07,h-.36,sideDepth,sideX+.01,h/2+.08,sideZ);
+ for(const zz of [shell.minZ,sideZ,-.8])box(parent,mat.edge,.12,h-.07,.12,sideX,(h-.07)/2,zz);
 }
 function elevatorFrame(parent,mat){
  box(parent,mat.shaft,1.35,3.3,1.35,-8,1.65,0);
@@ -339,7 +342,7 @@ function render(){
 }
 function updateNightLighting(selection,focus){
  const index=selection==='all'?null:Number(selection),m=focus?layout.members.find(m=>m.id===focus):null;
- const y=index===null?0:visualFloorY(index),x=m?m.position.x:4;
+ const y=index===null?0:visualFloorY(index),x=m?visualStationPosition(m).x:shell.centerX;
  sun.castShadow=index!==null;canvas.dataset.shadows=String(sun.castShadow);
  sun.position.set(x-8,y+13,cameraAngle.value==="people"&&!focus&&index!==null?-12:14);sun.target.position.set(x,y,0);
  sun.target.updateMatrixWorld();sun.shadow.camera.updateProjectionMatrix();
@@ -401,28 +404,30 @@ function buildScene(){
  const mat=materials(),animated=states.find(v=>v.route.length>0),batchCounts={batches:0,instances:0,savedCalls:0};
  floors=layout.floors.map(f=>{
   const g=new THREE.Group();g.position.y=visualFloorY(f.index);world.add(g);
-  box(g,mat.slab,34,.25,16,4,-.18,0);box(g,mat.edge,34,.13,.13,4,.08,7.9);
-  for(let z=-6;z<=6;z+=2)box(g,mat.woodGrain,33.8,.009,.016,4,-.049,z);
-  for(let x=-11;x<=19;x+=2)box(g,mat.woodGrain,.016,.009,15.8,x,-.049,0);
-  const architecture=new THREE.Group(),tvGroup=new THREE.Group();
-  architecture.userData.officeOccluder='architecture';tvGroup.userData.officeOccluder='tv';g.add(architecture,tvGroup);
-  windowPanels(architecture,mat);decorateNightFloor(g,mat,f.kind,architecture);elevatorFrame(g,mat);
-  plant(g,mat,-11.5,-5.8);plant(g,mat,19.5,-5.8);lounge(g,mat,f.kind==='specialist'?-4.4:13.1,3.5);
-  if(f.kind==='leader')deskSurface(g,mat,0,0,true);
+  box(g,mat.slab,shell.width,.25,shell.depth,shell.centerX,-.18,0);box(g,mat.edge,shell.width,.13,.13,shell.centerX,.08,shell.maxZ-.1);
+  for(let z=-6;z<=6;z+=2)box(g,mat.woodGrain,shell.width-.2,.009,.016,shell.centerX,-.049,z);
+  for(let x=-10;x<=17;x+=2)box(g,mat.woodGrain,.016,.009,shell.depth-.2,x,-.049,0);
+  const architecture=new THREE.Group(),tvGroup=new THREE.Group(),stationRoot=new THREE.Group(),elevatorGroup=new THREE.Group();
+  architecture.userData.officeOccluder='architecture';tvGroup.userData.officeOccluder='tv';g.add(architecture,tvGroup,stationRoot,elevatorGroup);
+  for(const root of [stationRoot,tvGroup]){root.scale.setScalar(stationScale);root.position.x=stationOffset(f.kind)*stationScale;}
+  elevatorGroup.scale.setScalar(stationScale);
+  windowPanels(architecture,mat);decorateNightFloor(g,mat,f.kind,architecture);elevatorFrame(elevatorGroup,mat);
+  plant(g,mat,-11.1,-5.5);plant(g,mat,17.4,-5.5);lounge(g,mat,f.kind==='specialist'?-5.8:13.1,3.3);
+  if(f.kind==='leader')deskSurface(stationRoot,mat,0,0,true);
   for(const m of layout.members.filter(m=>m.floor===f.index)){
-   if(m.kind!=='leader')desk(g,mat,m,tvGroup);else deskScreens(g,mat,m,tvGroup);
-   chair(g,mat,m.position.x,m.position.z,m);
-   if(animated?.id!==m.id){const avatar=human(g,mat,m);avatar.group.position.set(m.position.x,0,m.position.z);}
+   if(m.kind!=='leader')desk(stationRoot,mat,m,tvGroup);else deskScreens(stationRoot,mat,m,tvGroup);
+   chair(stationRoot,mat,m.position.x,m.position.z,m);
+   if(animated?.id!==m.id){const avatar=human(stationRoot,mat,m);avatar.group.position.set(m.position.x,0,m.position.z);}
   }
-  for(const target of [g,architecture,tvGroup]){const counts=batchStaticFurniture(target);for(const key of Object.keys(batchCounts))batchCounts[key]+=counts[key];}
+  for(const target of [g,architecture,tvGroup,stationRoot,elevatorGroup]){const counts=batchStaticFurniture(target);for(const key of Object.keys(batchCounts))batchCounts[key]+=counts[key];}
   return g;
  });
- canvas.dataset.batchCounts=JSON.stringify(batchCounts);
+ canvas.dataset.batchCounts=JSON.stringify(batchCounts);canvas.dataset.stationScale=String(stationScale);canvas.dataset.shell=JSON.stringify(shell);
  if(animated){
   const member=layout.members.find(m=>m.id===animated.id);
-  actor=human(world,mat,member,true);actor.id=member.id;
+  actor=human(world,mat,member,true);actor.id=member.id;actor.group.scale.setScalar(stationScale);
   const route=animated.route;
-  const pos=p=>new THREE.Vector3(p.position.x,visualFloorY(p.floor??p.toFloor),p.position.z);
+  const pos=p=>{const v=visualRoutePosition(layout,p);return new THREE.Vector3(v.x,v.y,v.z);};
   actor.group.position.copy(pos(route[0]));
   if(reduced.matches){actor.group.position.copy(pos(route.at(-1)));playRig(actor,'stand_idle');status.textContent+=' · trajetória destacada sem animação.';}
   else{

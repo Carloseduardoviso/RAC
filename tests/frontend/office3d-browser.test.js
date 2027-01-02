@@ -109,6 +109,9 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.deepEqual(await evaluate("({count:document.querySelector('#office3d-canvas').dataset.humanCount,meshes:document.querySelector('#office3d-canvas').dataset.humanMeshes,rigs:document.querySelector('#office3d-canvas').dataset.rigCount,skinned:document.querySelector('#office3d-canvas').dataset.skinnedMeshes,profiles:document.querySelector('#office3d-canvas').dataset.loadedProfiles,clip:document.querySelector('#office3d-canvas').dataset.humanClip})"),{count:'21',meshes:'126',rigs:'4',skinned:'24',profiles:'4',clip:'idle_seated'});
   assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanIds).sort()"),await evaluate("[...document.querySelectorAll('#roster-list li')].map(e=>e.dataset.member).sort()"));
   assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanClips).map(x=>x.id+':'+x.clip).sort()"),['a01:idle_seated','ana:idle_seated','carlos:idle_seated','rebeca:idle_seated']);
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.stationScale"),'1.3');
+  const shell=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.shell)");
+  assert.equal(shell.width,30.5);assert.equal(shell.depth,13.8);
   const batchCounts=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.batchCounts)");
   assert.ok(batchCounts.batches>20&&batchCounts.instances>500&&batchCounts.savedCalls>300);
   const initialPresentations=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanPresentations)");

@@ -18,7 +18,7 @@ test('individual floor centers selected role and uses closer higher camera',()=>
  const layout=buildLayout(roster);
  const all=cameraPlan(layout,'all',16/9),specific=cameraPlan(layout,'4',16/9);
  assert.equal(specific.mode,'floor');assert.equal(specific.floor,4);
- assert.ok(Math.abs(specific.targetY-visualFloorY(4))<3);
+ assert.ok(Math.abs(specific.targetY-visualFloorY(4))<3*1.3);
  assert.ok(specific.distance<all.distance);
  assert.ok(specific.pitch>all.pitch);
  assert.throws(()=>cameraPlan(layout,'99',1),/floor/i);
@@ -87,17 +87,17 @@ test('TVs are larger elevated forward-facing panels that cannot overlap adjacent
   }
  }
  const spec=cameraPlan(layout,'2',16/9),leader=cameraPlan(layout,'4',16/9);
- assert.ok(spec.targetX>8);assert.ok(spec.targetY>visualFloorY(2)+2);
+ assert.ok(spec.targetX>0);assert.ok(spec.targetY>visualFloorY(2)+2);
  assert.ok(leader.targetY>visualFloorY(4)+2);assert.ok(leader.pitch<.3&&spec.pitch<.3);
 });
 test('avatar focus frames single station from its front side rather than hiding behind general labels',()=>{
  const layout=buildLayout(roster),m=layout.members.find(x=>x.kind==='agent');
  const plan=avatarFocusPlan(m,16/9);
- assert.equal(plan.floor,m.floor);assert.equal(plan.target.x,m.position.x);
- assert.ok(plan.position.x<m.position.x&&plan.position.z<m.position.z);
+ assert.equal(plan.floor,m.floor);const visual=require('../../src/RAC.Web/wwwroot/office3d-view-core.js').visualStationPosition(m);assert.equal(plan.target.x,visual.x);
+ assert.ok(plan.position.x<visual.x&&plan.position.z<visual.z);
  assert.ok(plan.position.y>plan.target.y&&plan.target.y>visualFloorY(m.floor));
  const mobile=avatarFocusPlan(m,3/4);assert.ok(Math.abs(mobile.position.x-mobile.target.x)>Math.abs(plan.position.x-plan.target.x));
- const ana=layout.members.find(m=>m.id==='ana'),leader=avatarFocusPlan(ana,16/9);assert.ok(leader.position.x>ana.position.x);assert.ok(leader.position.z>ana.position.z-.5);
+ const ana=layout.members.find(m=>m.id==='ana'),leader=avatarFocusPlan(ana,16/9);assert.ok(leader.position.x>ana.position.x*1.3);assert.ok(leader.position.z>ana.position.z*1.3-.5);
  assert.throws(()=>avatarFocusPlan(null,1),/focus/i);
 });
 test('each station has larger physical monitors, one name screen and observed status only',()=>{
@@ -150,7 +150,7 @@ test('cutaway camera projects every building corner inside a visible margin, inc
   for(const aspect of [16/9,4/3,3/4]){
    const p=cameraPlan(layout,'all',aspect),eye=[p.targetX+p.distance*p.yaw,p.targetY+p.distance*p.pitch,p.distance];
    const forward=normal([p.targetX-eye[0],p.targetY-eye[1],-eye[2]]),right=normal(cross(forward,[0,1,0])),up=cross(right,forward);
-   for(const x of [-13,21])for(const y of [-.31,visualFloorY(layout.floors.length-1)+5.9])for(const z of [-8.1,8]){
+   for(const x of [-12,18.5])for(const y of [-.31,visualFloorY(layout.floors.length-1)+7.8])for(const z of [-7.05,6.9]){
     const v=[x-eye[0],y-eye[1],z-eye[2]],depth=dot(v,forward);
     const screenX=Math.abs(dot(v,right)/(depth*Math.tan(Math.PI/10)*aspect)),screenY=Math.abs(dot(v,up)/(depth*Math.tan(Math.PI/10)));
     assert.ok(depth>0&&screenX<=.92&&screenY<=.92,'cutaway corner exceeds 4% screen margin: '+[aspect,x,y,z,screenX,screenY]);
@@ -202,7 +202,7 @@ test('people camera offers a distinct diagonal side/front perspective without mo
  assert.equal(people.mode,'floor');assert.equal(people.floor,4);
  assert.ok(people.yaw>=.6&&people.depth<0&&people.pitch>.35);
  assert.ok(people.targetY>visualFloorY(4)&&people.targetY<visualFloorY(4)+4);
- assert.ok(people.distance>0&&people.distance<panel.distance*.65);
+ assert.ok(people.distance>0&&people.distance/1.3<panel.distance*.65);
  assert.equal(JSON.stringify(layout),original);
  const all=peopleCameraPlan(layout,'all',3/4);assert.equal(all.mode,'all');assert.ok(all.yaw>.4&&all.depth>0&&all.distance>people.distance);
  assert.throws(()=>peopleCameraPlan(layout,'invalid',1),/floor/i);
@@ -216,4 +216,25 @@ test('optional people cutaway hides only the declared TV/window occluders, not s
   assert.equal(occluderVisible(kind,'people','2','ana'),true);
  }
  for(const kind of ['monitor','human','risk',undefined])assert.equal(occluderVisible(kind,'people','2',null),true);
+});
+test('compact building scales complete stations by 1.3, keeps TV widths clear and projects every route consistently',()=>{
+ const {stationScale,officeShellPlan,visualStationPosition,visualRoutePosition}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+ const {routeBetween}=require('../../src/RAC.Web/wwwroot/office3d-core.js'),layout=buildLayout(roster),shell=officeShellPlan();
+ assert.equal(stationScale,1.3);assert.ok(shell.width<34&&shell.depth<16);assert.ok(visualFloorY(1)<10);
+ const positions=layout.members.map(m=>({m,p:visualStationPosition(m)}));
+ for(const {m,p} of positions){
+  const half=m.kind==='agent'?1.2:1.4;
+  assert.ok(p.x-half*stationScale>=shell.minX&&p.x+half*stationScale<=shell.maxX);
+  assert.ok(p.z-2.15*stationScale>=shell.minZ&&p.z+1.0*stationScale<=shell.maxZ);
+  if(m.kind==='specialist')assert.ok(p.x>-8*stationScale);
+  for(const {m:n,p:q} of positions)if(m.id!==n.id&&m.floor===n.floor){
+   assert.ok(Math.abs(p.x-q.x)>=2.8*stationScale||Math.abs(p.z-q.z)>=2.8*stationScale);
+  }
+ }
+ const a=layout.members.find(m=>m.kind==='agent'),sp=layout.members.find(m=>m.kind==='specialist'),route=routeBetween(layout,a.id,sp.id);
+ const start=visualRoutePosition(layout,route[0]),end=visualRoutePosition(layout,route.at(-1));
+ assert.deepEqual(start,{...visualStationPosition(a),y:visualFloorY(a.floor)});
+ assert.deepEqual(end,{...visualStationPosition(sp),y:visualFloorY(sp.floor)});
+ for(const point of route.filter(p=>p.action.includes('elevator')))assert.equal(visualRoutePosition(layout,point).x,-8*stationScale);
+ assert.ok((5.9*stationScale)<visualFloorY(1)-1);
 });
