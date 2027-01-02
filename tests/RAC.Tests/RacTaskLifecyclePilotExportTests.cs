@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using RAC.Application;
 using RAC.Infrastructure;
 
@@ -31,6 +33,7 @@ public sealed class RacTaskLifecyclePilotExportTests
         var exporter=new RacTaskLifecyclePilotExport(new InvalidFactory());
         await Assert.ThrowsAsync<InvalidOperationException>(()=>exporter.ExportAsync(DateTimeOffset.UtcNow,default));
         await Assert.ThrowsAsync<ArgumentException>(()=>exporter.ExportAsync(DateTimeOffset.Now.ToOffset(TimeSpan.FromHours(-4)),default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>exporter.ExportAsync(DateTimeOffset.UtcNow.AddDays(1),default));
     }
     [Fact]
     public async Task ActualPersistedTransitionsExportExactBoundedHistoricalBytes()
@@ -87,5 +90,52 @@ public sealed class RacTaskLifecyclePilotExportTests
                 await file.WriteAsync(data);
             }
         }
+    }
+    [Fact]
+    public async Task PersistedEventWithMismatchedRouteMetadataIsNotExported()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=new Fixture();
+        await using(var db=f.CreateDbContext())await db.Database.MigrateAsync();
+        var store=new RacAgentTaskStore(f,true);
+        var task=await store.EnqueueAsync("ana","lucas","EXCHANGE_HEALTH",default);
+        Assert.NotNull(await store.ClaimAsync("lucas",default));
+        var cutoff=DateTimeOffset.UtcNow;
+        var exporter=new RacTaskLifecyclePilotExport(f);
+        var original=await exporter.ExportAsync(cutoff,default);
+        foreach(var (leader,specialist,description) in new[]{
+            ("Ana","lucas","EXCHANGE_HEALTH"),("ana ","lucas","EXCHANGE_HEALTH"),
+            ("ana","Lucas","EXCHANGE_HEALTH"),("ana","lucas ","EXCHANGE_HEALTH"),
+            ("ana","lucas","exchange_health"),("ana","lucas","EXCHANGE_HEALTH "),("ana","lucas","UNCLASSIFIED")})
+        {
+            await using(var db=f.CreateDbContext())
+            {
+                var row=await db.AgentTasks.SingleAsync(x=>x.Id==task.Id);
+                row.Leader=leader;row.Specialist=specialist;row.Description=description;
+                await db.SaveChangesAsync();
+            }
+            var ex=await Assert.ThrowsAsync<InvalidOperationException>(()=>exporter.ExportAsync(cutoff,default));
+            Assert.Contains("scope",ex.Message);
+        }
+        await using(var db=f.CreateDbContext())
+        {
+            var row=await db.AgentTasks.SingleAsync(x=>x.Id==task.Id);
+            row.Leader="ana";row.Specialist="lucas";row.Description="EXCHANGE_HEALTH";
+            await db.SaveChangesAsync();
+            Assert.Single(await db.TaskLifecycleEvents.ToArrayAsync());
+        }
+        Assert.Equal(original,await exporter.ExportAsync(cutoff,default));
+    }
+
+    [Fact]
+    public async Task MissingPilotMigrationReturnsUnavailableRatherThanEmptyHistory()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=new Fixture();
+        await using(var db=f.CreateDbContext())
+            await db.GetService<IMigrator>().MigrateAsync("20261227000000_OrganizationDemandEvaluationEvidence");
+        var ex=await Assert.ThrowsAsync<InvalidOperationException>(()=>
+            new RacTaskLifecyclePilotExport(f).ExportAsync(DateTimeOffset.UtcNow,default));
+        Assert.Contains("migration unavailable",ex.Message);
     }
 }
