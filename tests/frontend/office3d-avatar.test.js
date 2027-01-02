@@ -76,3 +76,25 @@ test('clip selection never fabricates work, conversation or arrival from unknown
  assert.equal(clipForProjectedState({status:'__proto__'}),'idle_seated');
  assert.equal(clipForProjectedState({status:'visiting'},'toString'),'stand_idle');
 });
+test('reviewed-human structural profile only accepts bounded embedded PNG textures, fixture stays texture-free',async()=>{
+ const {inspectAvatarGlb,validateAvatarBytes}=await api(),{bytes,manifest}=read(),{json,bin}=split(bytes);
+ const tiny=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmCcAAAAASUVORK5CYII=','base64');
+ function textured(png=tiny){
+  const doc=structuredClone(json),offset=bin.length,raw=Buffer.concat([Buffer.from(bin),png]),pad=(4-raw.length%4)%4,buffer=Buffer.concat([raw,Buffer.alloc(pad)]);
+  doc.bufferViews.push({buffer:0,byteOffset:offset,byteLength:png.length});
+  doc.buffers[0].byteLength=buffer.length;
+  doc.images=[{bufferView:doc.bufferViews.length-1,mimeType:'image/png'}];doc.textures=[{source:0}];
+  return {doc,buffer,bytes:pack(doc,buffer)};
+ }
+ const sample=textured();
+ assert.equal(inspectAvatarGlb(sample.bytes,'reviewed-human-v2').images.length,1);
+ assert.throws(()=>inspectAvatarGlb(sample.bytes));
+ const badUri=structuredClone(sample.doc);badUri.images[0].uri='https://example.invalid/image.png';
+ const badMime=structuredClone(sample.doc);badMime.images[0].mimeType='image/svg+xml';
+ const badRef=structuredClone(sample.doc);badRef.textures[0].source=3;
+ const hiddenUri=structuredClone(sample.doc);hiddenUri.nodes[0].extras={uri:'https://example.invalid/other'};
+ for(const doc of [badUri,badMime,badRef,hiddenUri])assert.throws(()=>inspectAvatarGlb(pack(doc,sample.buffer),'reviewed-human-v2'));
+ const giant=Buffer.from(tiny);giant.writeUInt32BE(2048,16);assert.throws(()=>inspectAvatarGlb(textured(giant).bytes,'reviewed-human-v2'));
+ // Arbitrary textured bytes, even with matching caller-generated digest, are not an approved human artifact.
+ await assert.rejects(validateAvatarBytes(sample.bytes,{...manifestFor(manifest,sample.bytes),id:'rac-human-male-demo-v2',source:'RAC-MPFB-CC0-reviewed',license:'CC0-assets-RAC-output'}));
+});
