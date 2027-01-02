@@ -41,3 +41,27 @@ test('scene includes cutaway, accessible roster and readable state labels separa
  for(const f of ['windowPanels','plant','lounge','keyboard','desk','elevatorFrame'])assert.match(js,new RegExp('function '+f+'\\('));
  assert.doesNotMatch(js,/innerHTML\s*=/);
 });
+test('stations expand with exact physical monitor and TV counts and role-specific topics',()=>{
+ const layout=buildLayout(roster);
+ const groups=kind=>layout.members.filter(m=>m.kind===kind);
+ assert.ok(groups('agent').every(m=>m.station.computers===2&&m.station.tvs===0&&m.station.tvTopics.length===0));
+ assert.ok(groups('specialist').every(m=>m.station.computers===2&&m.station.tvs===3&&m.station.tvTopics.length===3));
+ assert.ok(groups('leader').every(m=>m.station.computers===3&&m.station.tvs===2&&m.station.tvTopics.length===2));
+ const by=id=>layout.members.find(m=>m.id===id).station;
+ assert.deepEqual(by('rebeca').tvTopics,['Pesquisa','Resultado']);
+ assert.deepEqual(by('carlos').tvTopics,['Risco','Desempenho PAPER']);
+ assert.deepEqual(by('ana').tvTopics,['Equipe','Fila']);
+ assert.deepEqual(by('s6').tvTopics,['Pesquisa / qualidade / cobertura','Fila / estado','Resultado da área']);
+ assert.equal(layout.members.reduce((n,m)=>n+m.station.computers,0),49);
+ assert.equal(layout.members.reduce((n,m)=>n+m.station.tvs,0),27);
+});
+test('nearby labels can relocate without covering one another',()=>{
+ const candidates=Array.from({length:3},(_,i)=>({id:'p'+i,x:350+i*12,y:100,width:100,height:30,priority:2}));
+ const result=placeLabels(candidates,700,250);
+ assert.equal(result.length,3);
+ for(const x of result){assert.ok(Math.abs(x.left+50-350)<=105&&Math.abs(x.top+30-100)<=100);}
+});
+test('renderer uses per-person monitor and TV topic contracts with explicit unknown display',()=>{
+ const js=fs.readFileSync(path.resolve(__dirname,'../../src/RAC.Web/wwwroot/office3d-demo.mjs'),'utf8');
+ assert.match(js,/station\.tvTopics/);assert.match(js,/station\.tvs/);assert.match(js,/SEM FONTE/);assert.match(js,/THREE\.CanvasTexture/);assert.match(js,/person-'\+m\.id/);
+});

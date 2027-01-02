@@ -1,0 +1,33 @@
+'use strict';
+(function(root){
+ const GAP=10,FOV=36;
+ function visualFloorY(index){if(!Number.isInteger(index)||index<0||index>512)throw new Error('Invalid floor');return index*GAP;}
+ function cameraPlan(layout,selection,aspect){
+  if(!Array.isArray(layout?.floors)||!layout.floors.length||!Number.isFinite(aspect)||aspect<=0)throw new Error('Invalid view');
+  const mode=selection==='all'?'all':'floor',floor=mode==='all'?null:Number(selection);
+  if(mode==='floor'&&(!Number.isInteger(floor)||floor<0||floor>=layout.floors.length))throw new Error('Invalid floor selection');
+  const top=visualFloorY(layout.floors.length-1),viewHeight=mode==='all'?Math.max(18,top+7):17;
+  const viewWidth=mode==='all'?40:layout.floors[floor].kind==='leader'?29:36;
+  const distance=Math.max(viewHeight,viewWidth/aspect)/(2*Math.tan(FOV*Math.PI/360));
+  return {mode,floor,targetX:mode==='floor'&&layout.floors[floor].kind==='leader'?0:4,targetY:mode==='all'?top/2+1.2:visualFloorY(floor)+1.1,distance,viewHeight,pitch:mode==='all'?.18:.47};
+ }
+ function placeLabels(candidates,viewportWidth,viewportHeight){
+  if(!Array.isArray(candidates)||!Number.isFinite(viewportWidth)||!Number.isFinite(viewportHeight)||viewportWidth<=0||viewportHeight<=0)return [];
+  const output=[],seen=new Set();
+  const ordered=candidates.filter(c=>c&&typeof c.id==='string'&&[c.x,c.y,c.width,c.height,c.priority].every(Number.isFinite)&&c.width>0&&c.height>0&&c.width<=viewportWidth&&c.height<=viewportHeight&&c.x>=0&&c.x<=viewportWidth&&c.y>=0&&c.y<=viewportHeight).slice().sort((a,b)=>b.priority-a.priority||(a.id<b.id?-1:a.id>b.id?1:0));
+  for(const c of ordered){
+   if(seen.has(c.id))continue;seen.add(c.id);
+   const dy=c.height+4,dx=c.width*.75;
+   const offsets=[[0,0],[0,-dy],[0,dy],[-dx,0],[dx,0],[-dx,-dy],[dx,-dy],[-dx,dy],[dx,dy],[0,-2*dy],[0,2*dy]];
+   for(const [ox,oy] of offsets){
+    const left=Math.max(0,Math.min(viewportWidth-c.width,c.x-c.width/2+ox)),top=Math.max(0,Math.min(viewportHeight-c.height,c.y-c.height+oy));
+    const next={id:c.id,left,top,width:c.width,height:c.height};
+    if(output.some(p=>p.left+p.width>next.left&&next.left+next.width>p.left&&p.top+p.height>next.top&&next.top+next.height>p.top))continue;
+    output.push(next);break;
+   }
+  }
+  return output;
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels});
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
+})(typeof window==='undefined'?null:window);

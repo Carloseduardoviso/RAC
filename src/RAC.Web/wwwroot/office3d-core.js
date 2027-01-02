@@ -62,7 +62,8 @@
    for(const {m,slot} of group){
     const floor=offset+Math.floor(slot/size),local=slot%size;
     const position=kind==='agent'?{x:(local%4)*3-4.5,z:Math.floor(local/4)*3-3}:{x:3+(local%6)*3,z:Math.floor(local/6)*3-3};
-    const station={id:'desk-'+m.id,computers:2};
+    const tvTopics=kind==='specialist'?['Pesquisa / qualidade / cobertura','Fila / estado','Resultado da área']:[];
+    const station={id:'desk-'+m.id,computers:2,tvs:tvTopics.length,tvTopics};
     const row={id:m.id,name:m.name,kind,slot,floor,position,station};
     members.push(row);floors[floor].members.push(row.id);
    }
@@ -72,7 +73,7 @@
   floors.push({index:top,kind:'leader',ordinal:0,members:[]});
   for(const m of approved.filter(m=>m.kind==='leader').sort((a,b)=>SEATS.indexOf(a.seat)-SEATS.indexOf(b.seat))){
    const slot=SEATS.indexOf(m.seat);
-   members.push({id:m.id,name:m.name,kind:m.kind,seat:m.seat,slot,floor:top,position:{x:(slot-1)*3,z:0},station:{id:'leadership-table',computers:3}});
+   members.push({id:m.id,name:m.name,kind:m.kind,seat:m.seat,slot,floor:top,position:{x:(slot-1)*3,z:0},station:{id:'leadership-table',computers:3,tvs:2,tvTopics:({left:['Pesquisa','Resultado'],center:['Risco','Desempenho PAPER'],right:['Equipe','Fila']})[m.seat]}});
    floors[top].members.push(m.id);
   }
   return {capacity:c,floors,members};

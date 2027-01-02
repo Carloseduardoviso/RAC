@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),http=requir
 const {spawn}=require('node:child_process'),{once}=require('node:events');
 const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutdown');
 const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
-const files=new Set(['/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
+const files=new Set(['/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 test('isolated Edge renders a real local WebGL building, expands floors and keeps fictitious status explicit',{skip:!edge,timeout:90000},async()=>{
  assert.ok(fs.existsSync(edge),'Installed isolated browser required');
@@ -44,11 +44,22 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   await waitFor("document.querySelector('#roster-list')?.children.length===21 && document.querySelector('#office3d-canvas')?.dataset.renderer==='WebGL'",'WebGL scene did not initialize');
   const normal=await evaluate("({render:!document.querySelector('#office3d-canvas').hidden, fallback:document.querySelector('#office3d-fallback').hidden, gl:!!document.querySelector('#office3d-canvas').getContext('webgl2'), floors:document.querySelector('#floor-select').options.length, unknown:[...document.querySelectorAll('#roster-list li')].every(x=>x.textContent.includes('Desconhecido')), title:document.querySelector('.badge').textContent})");
   assert.deepEqual(normal,{render:true,fallback:true,gl:true,floors:4,unknown:true,title:'DEMONSTRAÇÃO'});
+  assert.deepEqual(await evaluate("({monitors:document.querySelector('#office3d-canvas').dataset.monitors,tvs:document.querySelector('#office3d-canvas').dataset.tvs})"),{monitors:'45',tvs:'24'});
+  assert.equal(await evaluate("document.querySelectorAll('#scene-labels .floor-tag').length"),3);
   await evaluate("document.querySelector('#scenario-select').value='expanded';document.querySelector('#scenario-select').dispatchEvent(new Event('change'))");
   await waitFor("document.querySelector('#roster-list')?.children.length===23 && document.querySelector('#floor-select').options.length===6",'Expansion failed');
   assert.deepEqual(await evaluate("['rebeca','carlos','ana','a13','s7'].map(id=>document.querySelector('[data-member='+id+']').dataset.floor)"),['5','5','5','2','4']);
   await evaluate("document.querySelector('#floor-select').value='4';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelector('#floor-select').value"),'4');
+  assert.deepEqual(await evaluate("({monitors:document.querySelector('#office3d-canvas').dataset.monitors,tvs:document.querySelector('#office3d-canvas').dataset.tvs})"),{monitors:'49',tvs:'27'});
+  const leaderLabels=await evaluate("['rebeca','carlos','ana'].map(id=>{const x=document.querySelector('[data-label=person-'+id+']');return x?{name:x.querySelector('strong').textContent,left:x.getBoundingClientRect().left,status:x.querySelector('span').textContent}:null})");
+  assert.deepEqual(leaderLabels.map(x=>x?.name),['Rebeca','Carlos','Ana']);
+  assert.ok(leaderLabels.every(x=>x.status==='Desconhecido'));assert.ok(leaderLabels[0].left<leaderLabels[1].left&&leaderLabels[1].left<leaderLabels[2].left);
+  await evaluate("document.querySelector('#floor-select').value='0';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),12);
+  await evaluate("document.querySelector('#floor-select').value='2';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),6);
+  assert.ok(await evaluate("(()=>{const boxes=[...document.querySelectorAll('#scene-labels .scene-tag')].map(x=>x.getBoundingClientRect());return boxes.every((a,i)=>boxes.slice(i+1).every(b=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))})()"));
   await evaluate("document.querySelector('#event-select').value='visit';document.querySelector('#event-select').dispatchEvent(new Event('change'))");
   await waitFor("document.querySelector('#office3d-status').textContent.includes('sem animação')",'Reduced-motion route missing');
   assert.match(await evaluate("document.querySelector('[data-member=a01]').textContent"),/Visita registrada \(fixture\)/);
