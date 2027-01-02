@@ -1,6 +1,20 @@
 'use strict';
 (function(root){
- const GAP=10,FOV=36;
+ const GAP=9.5,FOV=36,SCALE=1.3;
+ const shell=Object.freeze({minX:-12,maxX:18.5,minZ:-6.9,maxZ:6.9,width:30.5,depth:13.8,centerX:3.25,wallHeight:6.55});
+ function officeShellPlan(){return {...shell};}
+ function stationOffset(kind){return kind==='specialist'?-6:0;}
+ function visualStationPosition(member){
+  if(!['agent','specialist','leader'].includes(member?.kind)||![member.position?.x,member.position?.z].every(Number.isFinite))throw new Error('Invalid station');
+  return {x:(member.position.x+stationOffset(member.kind))*SCALE,z:member.position.z*SCALE};
+ }
+ function visualRoutePosition(layout,point){
+  const floor=point?.floor??point?.toFloor,kind=layout?.floors?.[floor]?.kind;
+  if(!Number.isInteger(floor)||!kind||![point?.position?.x,point?.position?.z].every(Number.isFinite))throw new Error('Invalid route point');
+  const elevator=typeof point.action==='string'&&point.action.includes('elevator');
+  const offset=elevator?0:stationOffset(kind);
+  return {x:(point.position.x+offset)*SCALE,z:point.position.z*SCALE,y:visualFloorY(floor)};
+ }
  function visualFloorY(index){if(!Number.isInteger(index)||index<0||index>512)throw new Error('Invalid floor');return index*GAP;}
  function cameraPlan(layout,selection,aspect){
   if(!Array.isArray(layout?.floors)||!layout.floors.length||!Number.isFinite(aspect)||aspect<=0)throw new Error('Invalid view');
@@ -11,14 +25,14 @@
   const viewWidth=mode==='all'?40:kind==='leader'?16:kind==='specialist'?25:21;
   const tan=Math.tan(FOV*Math.PI/360);
   let distance=Math.max(viewHeight,viewWidth/aspect)/(2*tan);
-  const targetX=kind==='leader'?0:kind==='specialist'?10.5:kind==='agent'?-1:4,targetY=mode==='all'?top/2+2.2:visualFloorY(floor)+(panelFloor?2.7:1.1),pitch=mode==='all'?.18:panelFloor?.20:.34,yaw=mode==='all'?.18:panelFloor?.13:.19;
+  const targetX=kind==='leader'?0:kind==='specialist'?(10.5+stationOffset(kind))*SCALE:kind==='agent'?-SCALE:shell.centerX,targetY=mode==='all'?top/2+3.0:visualFloorY(floor)+(panelFloor?2.7:1.1)*SCALE,pitch=mode==='all'?.18:panelFloor?.20:.34,yaw=mode==='all'?.18:panelFloor?.13:.19;
   if(mode==='all'){
    // Perspective frustum fit of the complete physical building, including TV tops and front slab.
    // Camera is target + distance*[yaw,pitch,1], so convert depth to the renderer's distance scale.
    const length=Math.hypot(yaw,pitch,1),n=[yaw/length,pitch/length,1/length],rightLen=Math.hypot(1,yaw),right=[1/rightLen,0,-yaw/rightLen];
    const up=[n[1]*right[2],n[2]*right[0]-n[0]*right[2],-n[1]*right[0]];
    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],margin=.90;
-   for(const x of [-13,21])for(const y of [-.31,top+5.9])for(const z of [-8.1,8]){
+   for(const x of [shell.minX,shell.maxX])for(const y of [-.31,top+7.8])for(const z of [shell.minZ-.15,shell.maxZ]){
     const r=[x-targetX,y-targetY,z];
     const required=dot(r,n)+Math.max(Math.abs(dot(r,right))/(tan*aspect*margin),Math.abs(dot(r,up))/(tan*margin));
     distance=Math.max(distance,required/length);
@@ -29,11 +43,11 @@
  function peopleCameraPlan(layout,selection,aspect){
   const base=cameraPlan(layout,selection,aspect),all=base.mode==='all',top=visualFloorY(layout.floors.length-1);
   const role=all?null:layout.floors[base.floor].kind,members=all?[]:layout.members.filter(m=>m.floor===base.floor);
-  const xs=members.map(m=>m.position.x),zs=members.map(m=>m.position.z),bottom=all?-.31:visualFloorY(base.floor);
-  const left=all?-13:members.length?Math.min(...xs)-1.65:-4,rightEdge=all?21:members.length?Math.max(...xs)+1.65:4;
-  const front=all?8:members.length?Math.max(...zs)+1.2:2,back=all?-8.1:members.length?Math.min(...zs)-1.6:-2;
-  const ceiling=all?top+5.9:bottom+1.9;
-  const targetX=all?4:(left+rightEdge)/2,targetY=all?top/2+2.2:bottom+1.0,targetZ=all?0:(front+back)/2;
+  const positions=members.map(visualStationPosition),xs=positions.map(m=>m.x),zs=positions.map(m=>m.z),bottom=all?-.31:visualFloorY(base.floor);
+  const left=all?shell.minX:members.length?Math.min(...xs)-1.65*SCALE:-4,rightEdge=all?shell.maxX:members.length?Math.max(...xs)+1.65*SCALE:4;
+  const front=all?shell.maxZ:members.length?Math.max(...zs)+1.2*SCALE:2,back=all?shell.minZ-.15:members.length?Math.min(...zs)-1.6*SCALE:-2;
+  const ceiling=all?top+7.8:bottom+1.9*SCALE;
+  const targetX=all?shell.centerX:(left+rightEdge)/2,targetY=all?top/2+3.0:bottom+SCALE,targetZ=all?0:(front+back)/2;
   const yaw=all?.55:.84,pitch=all?.30:.54,depth=all?1:-.66;
   const length=Math.hypot(yaw,pitch,depth),n=[yaw/length,pitch/length,depth/length],rightLen=Math.hypot(depth,yaw),right=[depth/rightLen,0,-yaw/rightLen];
   const up=[n[1]*right[2],n[2]*right[0]-n[0]*right[2],-n[1]*right[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -72,8 +86,8 @@
  }
  function avatarFocusPlan(member,aspect){
   if(!['agent','leader','specialist'].includes(member?.kind)||![member.position?.x,member.position?.z,aspect].every(Number.isFinite)||aspect<=0)throw new Error('Invalid avatar focus');
-  const {x,z}=member.position,y=visualFloorY(member.floor),zoom=Math.max(1,1.2/aspect),side=member.kind==="leader"&&member.seat==="right"?1:-1;
-  return {floor:member.floor,target:{x,y:y+.90,z:z-.30},position:{x:x+side*3.2*zoom,y:y+(member.kind==="leader"?1.80:2.10)*zoom,z:z-(member.kind==="leader"?.20:2.15)*zoom}};
+  const {x,z}=visualStationPosition(member),y=visualFloorY(member.floor),zoom=Math.max(1,1.2/aspect)*SCALE,side=member.kind==="leader"&&member.seat==="right"?1:-1;
+  return {floor:member.floor,target:{x,y:y+.90*SCALE,z:z-.30*SCALE},position:{x:x+side*3.2*zoom,y:y+(member.kind==="leader"?1.80:2.10)*zoom,z:z-(member.kind==="leader"?.20:2.15)*zoom}};
  }
  const observedText=Object.freeze({unknown:'Desconhecido',working:'Trabalhando (fixture)',idle:'Tarefa concluída (fixture)',paused:'Pausado (fixture)',visiting:'Visita registrada (fixture)',returning:'Retorno registrado (fixture)',conversing:'Conversa registrada (fixture)',seated:'Retorno concluído (fixture)','at-destination':'Chegada registrada (fixture)'});
  function monitorPanelPlan(member,status){
@@ -128,6 +142,6 @@
  function occluderVisible(kind,angle,selection,focusedId){
   return !(['tv','architecture'].includes(kind)&&angle==='people'&&selection!=='all'&&!focusedId);
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible});
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible,stationScale:SCALE,stationOffset,officeShellPlan,visualStationPosition,visualRoutePosition});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);

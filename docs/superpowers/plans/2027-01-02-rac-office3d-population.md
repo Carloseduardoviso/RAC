@@ -59,3 +59,21 @@ Escopo: demonstração local, somente leitura, sem autorização, dados ou opera
 - people-leaders.png: 3b3738ccdb0e3e78f696a270ead70c0a7ae58f81ee168ae6ddf1da9685d59dd4
 - people-specialists.png: 557a6d2e697226078736e6707f7a3dc123d332769f92f4b0caae0d339fdfc06e
 - specialists.png: 66802bde623e29a456882cc160d0214589cc4b3b7eb0ce15e5028faf8b12c442
+
+## Escala e ocupação compacta solicitadas pelo Carlos
+
+- Aumentada escala uniforme de cada estação (personagem, cadeira, mesa, gabinetes, monitores e TVs) 1.3×. Elevador e ator móvel recebem a mesma escala, e projeção dos pontos lógicos de rota aplica transformação visual consistente por andar, sem mudar IDs, ordem, posições lógicas, status ou origem de eventos.
+- Laje útil 34×16→30,5×13,8 unidades (544→420,9, -22,6% de área). Espaçamento vertical visual 10→9,5, com altura de TVs escaladas abaixo de 7,8 e separação física. Especialistas continuam fila horizontal à direita do elevador, deslocada visualmente para aproveitar espaço; 6 estações sem sobreposição, 12 agentes em grade 4×3, líderes esquerda/centro/direita na mesa compartilhada. Janelas, LED, lounge e plantas adaptados ao novo envelope.
+- Câmera/perspectiva enquadram os membros maiores; corte cinco andares completo, sem cortar a laje inferior. Foco individual preserva proporções. Capturas comparativas default, mesmo viewport: largura mediana em pixels da faixa de nome de monitor líderes 47→60 (+28%), especialistas 37→46 (+24%), agentes 46→60 (+30%); áreas de faixa 170→326, 92→160, 160→313 pixels. Contagens 3/6/12 nomes e 6/18 TVs preservadas, sem inventar métricas operacionais. Esta medida é visual (não FPS).
+- Node dirigido 54/54; Edge completo 1/1 (80,55s exit0), 21/23 humanos, expansão, 6/18 TVs por pixels, nomes, corte de Pessoas, foco, rota/elevador/retorno, fallback e mobile. Escala e bounds das estações/TV/rota verificados. Benchmark de desempenho deve ser repetido após futura integração LOD de triângulos; o presente incremento não afirma fluidez.
+- Quatro candidatos LOD geometry-only já gerados em Blender isolado, 7.026–7.796 tri, ~191–229 KiB, sem textura duplicada. Revisão aprovou apenas distância (não close/ação): contrato estrutural preparado separadamente, ainda não carregado neste snapshot. Integração posterior condicionada à distância projetada, fonte original em foco/movimento, fallback alto e benchmark.
+- Capturas finais SHA-256:
+- agents-human.png: 8b86f259e650880dd38161dd0cdc4725fd6570da34b0a01bbe2a34d147089084
+- ana-focus.png: 42b092091dc7abd6627f3a9ad89f2cba8fb03d2550476fc755ea162cedba56b3
+- btc-focus.png: 3fa8957861c7d48015a2602b2f14528c8821243cb1f972cc341275346c7bcae4
+- full-cutaway.png: 6cd4facdaf4e79b39b70d5a691be2e72abc2fae743f5f64cdb02cd054a06d417
+- leaders.png: 3cc90af14116ed04f4dd4b5c41967e8a3c53dc63047342a650432e9b368df4c4
+- people-agents.png: cf6c16412892b133b971a7d64b78f9117741f38453da57f5ac1d27f7a57f7b8c
+- people-leaders.png: d1b3471b2e4ae5d69de820a930756e80acb7e3684299cfca518cc7d189508b5c
+- people-specialists.png: a4f021914b08cdc13b8fb891ebd12aadf888661cbfebfabe40840653d8e4f0e1
+- specialists.png: cec726152c99dec45d31d2f582f23215ade729fa50962faa2055ee895d717cfe
