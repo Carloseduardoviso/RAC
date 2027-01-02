@@ -113,6 +113,12 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
    const visit=await choose('dual-visit');
    assert.equal(visit.actors.length,2);assert.ok(visit.actors.every(a=>a.phase==='complete'&&a.clip==='stand_idle'&&a.position.y===top));
    assert.equal(visit.cabin.occupant,null);
+   if(process.env.RAC_OFFICE3D_SCREENSHOTS){
+    await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");await delay(300);
+    const clip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
+    const picture=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip});
+    assert.ok(picture.data.length>20000);fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'dual-visit-'+count+'.png'),Buffer.from(picture.data,'base64'));
+   }
    const ret=await choose('dual-return');assert.ok(ret.actors.every(a=>a.phase==='complete'&&a.clip==='stand_idle'&&a.position.y===0));
    assert.equal(ret.cabin.occupant,null);
    const seated=await choose('dual-returned');
