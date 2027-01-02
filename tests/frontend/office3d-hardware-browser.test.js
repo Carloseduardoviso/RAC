@@ -1,0 +1,104 @@
+'use strict';
+// Explicit offline hardware benchmark only; never defaults to software or CI.
+const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {spawn}=require('node:child_process'),{once}=require('node:events');
+const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutdown');
+const {classifyRenderer,validateMeasurement,summarize}=require('./office3d-hardware-contract.cjs');
+const enabled=process.env.RAC_OFFICE3D_HARDWARE==='1';
+const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
+const files=new Set(['/office3d-static-lod.mjs','/office3d-assets/human-static-lod-male-base.glb','/office3d-assets/human-static-lod-female-ponytail.glb','/office3d-assets/human-static-lod-female-bob.glb','/office3d-assets/human-static-lod-male-short.glb','/office3d-render-batching.mjs','/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/office3d-assets/human-female-bob-demo.glb','/office3d-assets/human-male-short-demo.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js','/office-activity-fixture.js','/office3d-activity-bridge.js','/office3d-activity-panel.js']);
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function cdp(raw,port){
+ const url=new URL(raw);
+ assert.equal(url.protocol,'ws:');assert.equal(url.hostname,'127.0.0.1');assert.equal(url.port,port);
+ const socket=new WebSocket(url),pending=new Map();let id=0;
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('Local CDP connection timeout')),5000);
+  socket.addEventListener('open',()=>{clearTimeout(timer);resolve();},{once:true});
+  socket.addEventListener('error',()=>{clearTimeout(timer);reject(Error('Local CDP connection error'));},{once:true});
+ });
+ socket.addEventListener('message',ev=>{const m=JSON.parse(ev.data),r=pending.get(m.id);if(!r)return;pending.delete(m.id);clearTimeout(r.timer);m.error?r.reject(Error(m.error.message)):r.resolve(m.result);});
+ const send=(method,params={})=>new Promise((resolve,reject)=>{
+  const n=++id,timer=setTimeout(()=>{pending.delete(n);reject(Error('Local CDP command timeout: '+method));},20000);
+  pending.set(n,{resolve,reject,timer});try{socket.send(JSON.stringify({id:n,method,params}));}catch(e){clearTimeout(timer);pending.delete(n);reject(e);}
+ });
+ return {socket,send,close(){for(const r of pending.values()){clearTimeout(r.timer);r.reject(Error('CDP closed'));}pending.clear();socket.close();}};
+}
+test('opt-in offline Edge hardware proof, exact Full HD buffers and 21/23 humans',{skip:!enabled,timeout:300000},async()=>{
+ assert.ok(edge&&fs.existsSync(edge),'Explicit installed Edge path required');
+ const output=process.env.RAC_OFFICE3D_HARDWARE_OUTPUT;assert.ok(output&&fs.statSync(output).isDirectory(),'Explicit output directory required');
+ const report={schema:'RAC_OFFICE3D_HARDWARE_FHD_V1',scope:'LOCAL_SYNTHETIC_ONLY',status:'UNAVAILABLE',gpu:null,measurements:[],summaries:[]};
+ const save=()=>fs.writeFileSync(path.join(output,'hardware-fhd-benchmark.json'),JSON.stringify(report,null,2));
+ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'rac-office3d-hardware-')),calls=[];
+ let browser,page,browserCdp,startupError;
+ const server=http.createServer((req,res)=>{
+  calls.push([req.method,req.url]);res.setHeader('Cache-Control','no-store');
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' blob:; img-src blob:; base-uri 'none'; form-action 'none'");
+  if(req.method!=='GET'||!files.has(req.url)){res.statusCode=404;return res.end();}
+  const type=req.url.endsWith('.html')?'text/html':req.url.endsWith('.css')?'text/css':req.url.endsWith('.glb')?'model/gltf-binary':'application/javascript';
+  res.setHeader('Content-Type',type+'; charset=utf-8');res.end(fs.readFileSync(path.join(root,req.url.slice(1))));
+ });
+ await runWithCleanup(async()=>{
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  // Default ANGLE device selection, no permission to fall back to software.
+  browser=spawn(edge,['--headless=new','--disable-software-rasterizer','--disable-background-networking','--disable-sync','--disable-component-update',
+   '--no-first-run','--no-default-browser-check','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1','--no-proxy-server',
+   '--user-data-dir='+profile,'--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','about:blank'],{stdio:'ignore'});
+  browser.once('error',e=>{startupError=e;});
+  const portFile=path.join(profile,'DevToolsActivePort');
+  for(let i=0;i<100&&!fs.existsSync(portFile)&&!startupError&&browser.exitCode===null;i++)await delay(100);
+  assert.ifError(startupError);assert.ok(fs.existsSync(portFile),'Isolated Edge startup unavailable');
+  const port=fs.readFileSync(portFile,'utf8').split(/\r?\n/)[0];assert.match(port,/^\d{1,5}$/);
+  const get=async suffix=>await(await fetch('http://127.0.0.1:'+port+'/json/'+suffix,{signal:AbortSignal.timeout(5000)})).json();
+  const targets=await get('list'),version=await get('version');
+  const target=targets.find(t=>t.type==='page');assert.ok(target);
+  page=await cdp(target.webSocketDebuggerUrl,port);browserCdp=await cdp(version.webSocketDebuggerUrl,port);
+  const evaluate=async expression=>{
+   const r=await page.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+   assert.ok(!r.exceptionDetails,'Local browser expression failed');return r.result.value;
+  };
+  const wait=async(expr,msg,limit=100)=>{for(let i=0;i<limit;i++){if(await evaluate(expr))return;await delay(100);}assert.fail(msg);};
+  await page.send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
+  await page.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await page.send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/office3d-demo.html#benchmark'});
+  await wait("document.readyState==='complete' && document.querySelector('#roster-list')?.children.length===21",'Demo unavailable');
+  const webgl=await evaluate("(()=>{const c=document.querySelector('#office3d-canvas');const gl=c.getContext('webgl2');const e=gl?.getExtension('WEBGL_debug_renderer_info');return {vendor:e?gl.getParameter(e.UNMASKED_VENDOR_WEBGL):null,renderer:e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):null}})()");
+  const info=await browserCdp.send('SystemInfo.getInfo');
+  report.gpu={...webgl,webgl2:info.gpu?.featureStatus?.webgl2??null,gpuCompositing:info.gpu?.featureStatus?.gpu_compositing??null,
+   deviceVendors:(info.gpu?.devices??[]).map(d=>d.vendorId).filter(Number.isSafeInteger)};
+  report.backend=classifyRenderer(report.gpu);save();
+  assert.equal(report.backend,'HARDWARE','Hardware not corroborated; no performance evidence accepted');
+  await wait("document.querySelector('#office3d-canvas')?.dataset.humanCount==='21' && document.querySelector('#office3d-canvas')?.dataset.loadedLodProfiles==='4'",'Human models unavailable');
+  // Set only this isolated benchmark canvas, not CSS shipped with RAC.
+  await evaluate("(()=>{const c=document.querySelector('#office3d-canvas');c.parentElement.style.width='1920px';c.style.width='1920px';c.style.height='1080px';c.style.maxHeight='1080px';c.scrollIntoView({block:'start'});window.dispatchEvent(new Event('resize'));return true})()");
+  const buffer="(()=>{const c=document.querySelector('#office3d-canvas'),g=c.getContext('webgl2');return c.width===1920&&c.height===1080&&g.drawingBufferWidth===1920&&g.drawingBufferHeight===1080&&devicePixelRatio===1})()";
+  await wait(buffer,'Exact Full HD drawing buffer unavailable');
+  for(const [scenario,count] of [['reference',21],['expanded',23]]){
+   await evaluate("document.querySelector('#scenario-select').value="+JSON.stringify(scenario)+";document.querySelector('#scenario-select').dispatchEvent(new Event('change'))");
+   await wait("document.querySelector('#office3d-canvas').dataset.humanCount==="+JSON.stringify(String(count)),'Human population unavailable');
+   for(const detail of ['auto','high']){
+    await evaluate('RacOffice3dBenchmark.setStaticDetail('+JSON.stringify(detail)+')');
+    for(const [floor,mode] of [['all','cutaway'],['0','floor']]){
+     await evaluate("document.querySelector('#floor-select').value="+JSON.stringify(floor)+";document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
+     await wait(buffer,'Exact Full HD drawing buffer changed');
+     const group=[];
+     for(let rep=0;rep<3;rep++){
+      const m=await evaluate('RacOffice3dBenchmark.measure(2000,5000)');
+      validateMeasurement(m,count,mode,detail);
+      assert.ok(await evaluate(buffer),'Drawing buffer changed during measurement');
+      const entry={scenario,count,mode,detail,rep,...m};group.push(entry);report.measurements.push(entry);save();
+     }
+     report.summaries.push({scenario,count,mode,detail,...summarize(group)});save();
+    }
+   }
+  }
+  assert.equal(report.measurements.length,24);
+  assert.ok(calls.every(([method,url])=>method==='GET'&&(files.has(url)||url==='/favicon.ico')));
+  report.status=report.summaries.filter(s=>s.detail==='auto').every(s=>s.status==='TARGET_MET')?'TARGET_MET':'TARGET_NOT_MET';save();
+ },async()=>{
+  try{
+   if(browserCdp)browserCdp.close();
+   await runWithCleanup(()=>shutdownIsolatedBrowser(browser?.pid?browser:null,page?.socket),async()=>{server.closeAllConnections();if(server.listening)await new Promise((resolve,reject)=>server.close(e=>e?reject(e):resolve()));});
+  }finally{await fs.promises.rm(profile,{recursive:true,force:true,maxRetries:10,retryDelay:200});save();}
+ });
+});
