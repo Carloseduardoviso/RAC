@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Data.SqlClient;
 using RAC.Application;
 using RAC.Infrastructure;
@@ -263,6 +264,75 @@ public sealed class RacSyntheticPortfolioCashSqlStoreTests
         using var cancellation=new CancellationTokenSource();cancellation.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.ReviewContinuityAsync(months.Request,[jan,feb],cancellation.Token));
         Assert.Equal(0,opens);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Continuity_export_matches_restored_fixture_and_preserves_blocked_report(bool compensated)
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var origin=await Fixture.CreateAsync();
+        await using var db=await Fixture.CreateAsync();
+        var months=Months(compensated);
+        var jan=await CopyMonthAsync(origin,db,months.First);
+        var feb=await CopyMonthAsync(origin,db,months.Second);
+        var expected=await db.Store().ReviewContinuityAsync(months.Request,[jan,feb],default);
+        using var output=new MemoryStream();
+        await db.Store().ExportContinuityJsonAsync(months.Request,[feb,jan],output,default);
+        var bytes=output.ToArray();
+        using var doc=JsonDocument.Parse(bytes);
+        var root=doc.RootElement;
+        Assert.Equal("RAC_SYNTHETIC_CASH_CONTINUITY_EXPORT_V1",root.GetProperty("Schema").GetString());
+        Assert.Equal("SYNTHETIC_ONLY",root.GetProperty("Scope").GetString());
+        var report=root.GetProperty("Report");
+        Assert.Equal(JsonSerializer.Serialize(expected),report.GetRawText());
+        foreach(var raw in new[]{"SYNTH_ACCOUNT","synth_account","statement-jan","movement-jan","source,account"})
+            Assert.DoesNotContain(raw,Encoding.UTF8.GetString(bytes));
+        if(compensated)
+        {
+            Assert.Null(expected.BindingSha256);
+            Assert.Empty(expected.Months);
+            Assert.Contains("ACCOUNT_CONTINUITY_MISMATCH",expected.Continuity.Findings);
+        }
+        else Assert.True(expected.Continuity.Reconciled);
+        NoAuthority(expected);
+        using var repeat=new MemoryStream();
+        await db.Store().ExportContinuityJsonAsync(months.Request,[jan,feb],repeat,default);
+        Assert.Equal(bytes,repeat.ToArray());
+        Assert.Equal(Bytes(months.First.Snapshot),Bytes(await db.Store().LoadAsync(jan.SnapshotSha256,default)));
+        Assert.Equal(Bytes(months.Second.Snapshot),Bytes(await db.Store().LoadAsync(feb.SnapshotSha256,default)));
+        Assert.Equal(2,await db.CountAsync());
+        var fixtureName=compensated?"portfolio-cash-continuity-blocked-v1.json":"portfolio-cash-continuity-v1.json";
+        string fixture;
+        try{fixture=FixturePath("docs","fixtures",fixtureName);}
+        catch(FileNotFoundException){Assert.Fail(fixtureName+" exact generated Base64: "+Convert.ToBase64String(bytes));return;}
+        Assert.Equal(File.ReadAllBytes(fixture),bytes);
+    }
+
+    [Fact]
+    public async Task Continuity_export_never_writes_on_invalid_selection_or_destination()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var months=Months();
+        var jan=new RacSyntheticPortfolioCashSqlStore.MonthReference(await db.Store().SaveAsync(months.First.Snapshot,default),months.First.Declaration);
+        var missing=new RacSyntheticPortfolioCashSqlStore.MonthReference(months.Second.Snapshot.SnapshotSha256,months.Second.Declaration);
+        using var empty=new MemoryStream();
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>db.Store().ExportContinuityJsonAsync(months.Request,[jan,missing],empty,default));
+        Assert.Equal(0L,empty.Length);
+        using var existing=new MemoryStream(new byte[]{42});
+        int opened=0;
+        var inaccessible=new RacSyntheticPortfolioCashSqlStore(()=>{opened++;throw new InvalidOperationException();});
+        await Assert.ThrowsAsync<ArgumentException>(()=>inaccessible.ExportContinuityJsonAsync(months.Request,[jan,missing],existing,default));
+        using var cancellation=new CancellationTokenSource();cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>inaccessible.ExportContinuityJsonAsync(months.Request,[jan,missing],empty,cancellation.Token));
+        Assert.Equal(0,opened);
+        Assert.Equal(0L,empty.Length);
+        Assert.Equal(0,opened);
+        Assert.Equal(new byte[]{42},existing.ToArray());
+        Assert.Equal(Bytes(months.First.Snapshot),Bytes(await db.Store().LoadAsync(jan.SnapshotSha256,default)));
+        Assert.Equal(1,await db.CountAsync());
     }
 
     private sealed class Fixture:IAsyncDisposable
