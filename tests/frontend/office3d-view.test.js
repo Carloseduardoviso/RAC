@@ -33,7 +33,7 @@ test('labels remain bounded and nonoverlapping, with leadership/floor priorities
  }
  assert.deepEqual(result,placeLabels([...candidates].reverse(),200,100));
 });
-test('scene includes cutaway, accessible roster and readable state labels separate from the canvas',()=>{
+test('scene includes cutaway and accessible roster with names physically attached to monitors',()=>{
  const web=path.resolve(__dirname,'../../src/RAC.Web/wwwroot'),html=fs.readFileSync(path.join(web,'office3d-demo.html'),'utf8'),js=fs.readFileSync(path.join(web,'office3d-demo.mjs'),'utf8');
  assert.match(html,/id="scene-labels" aria-hidden="true"/);assert.match(html,/office3d-view-core\.js/);
  assert.match(html,/Prédio em corte/);
@@ -63,7 +63,7 @@ test('nearby labels can relocate without covering one another',()=>{
 });
 test('renderer uses per-person monitor and TV topic contracts with explicit unknown display',()=>{
  const js=fs.readFileSync(path.resolve(__dirname,'../../src/RAC.Web/wwwroot/office3d-demo.mjs'),'utf8');
- assert.match(js,/tvPanelPlan\(station,\{x,z\}\)/);assert.match(js,/tvMaterial\(mat,p\.topic\)/);assert.match(js,/station\.tvs/);assert.match(js,/SEM FONTE/);assert.match(js,/THREE\.CanvasTexture/);assert.match(js,/person-'\+m\.id/);
+ assert.match(js,/tvPanelPlan\(station,\{x,z\}\)/);assert.match(js,/tvMaterial\(mat,p\.topic\)/);assert.match(js,/station\.tvs/);assert.match(js,/SEM FONTE/);assert.match(js,/THREE\.CanvasTexture/);assert.match(js,/monitorPanelPlan\(member,/);assert.match(js,/monitorRole/);assert.doesNotMatch(js,/tag\('person-/);
 });
 test('visitor labels follow visible actor, not its home floor',()=>{
  const member={id:'visitor',floor:0},other={id:'resident',floor:2};

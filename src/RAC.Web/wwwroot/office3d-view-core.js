@@ -7,10 +7,10 @@
   const mode=selection==='all'?'all':'floor',floor=mode==='all'?null:Number(selection);
   if(mode==='floor'&&(!Number.isInteger(floor)||floor<0||floor>=layout.floors.length))throw new Error('Invalid floor selection');
   const top=visualFloorY(layout.floors.length-1),kind=mode==='floor'?layout.floors[floor].kind:null,panelFloor=kind==='specialist'||kind==='leader';
-  const viewHeight=mode==='all'?Math.max(18,top+9):panelFloor?12:17;
-  const viewWidth=mode==='all'?40:kind==='leader'?16:kind==='specialist'?25:36;
+  const viewHeight=mode==='all'?Math.max(18,top+9):panelFloor?12:12.5;
+  const viewWidth=mode==='all'?40:kind==='leader'?16:kind==='specialist'?25:21;
   const distance=Math.max(viewHeight,viewWidth/aspect)/(2*Math.tan(FOV*Math.PI/360));
-  return {mode,floor,targetX:kind==='leader'?0:kind==='specialist'?10.5:4,targetY:mode==='all'?top/2+2.2:visualFloorY(floor)+(panelFloor?2.7:1.1),distance,viewHeight,pitch:mode==='all'?.18:panelFloor?.20:.47};
+  return {mode,floor,targetX:kind==='leader'?0:kind==='specialist'?10.5:kind==='agent'?-1:4,targetY:mode==='all'?top/2+2.2:visualFloorY(floor)+(panelFloor?2.7:1.1),distance,viewHeight,pitch:mode==='all'?.18:panelFloor?.20:.47};
  }
  function placeLabels(candidates,viewportWidth,viewportHeight){
   if(!Array.isArray(candidates)||!Number.isFinite(viewportWidth)||!Number.isFinite(viewportHeight)||viewportWidth<=0||viewportHeight<=0)return [];
@@ -42,6 +42,14 @@
   const {x,z}=member.position,y=visualFloorY(member.floor),zoom=Math.max(1,1.2/aspect);
   return {floor:member.floor,target:{x,y:y+.90,z:z-.30},position:{x:x-3.2*zoom,y:y+2.10*zoom,z:z-2.15*zoom}};
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan});
+ const observedText=Object.freeze({unknown:'Desconhecido',working:'Trabalhando (fixture)',idle:'Tarefa concluída (fixture)',paused:'Pausado (fixture)',visiting:'Visita registrada (fixture)',returning:'Retorno registrado (fixture)',conversing:'Conversa registrada (fixture)',seated:'Retorno concluído (fixture)','at-destination':'Chegada registrada (fixture)'});
+ function monitorPanelPlan(member,status){
+  const count=member?.station?.computers;
+  if(![2,3].includes(count)||typeof member.name!=='string'||!member.name.trim()||member.name.length>120||![member.position?.x,member.position?.z].every(Number.isFinite))throw new Error('Invalid monitor station');
+  const primary=0,secondary=1;
+  const state=Object.hasOwn(observedText,status)?observedText[status]:observedText.unknown;
+  return Array.from({length:count},(_,i)=>({x:member.position.x+(i-(count-1)/2)*.98,y:1.35,z:member.position.z-1,width:.94,height:.64,role:i===primary?'name':i===secondary?'status':'unknown',text:i===primary?member.name:i===secondary?state:'SEM FONTE',rearName:i===primary?member.name:null}));
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);

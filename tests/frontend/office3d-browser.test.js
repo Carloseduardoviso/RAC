@@ -5,7 +5,7 @@ const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutd
 const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
 const files=new Set(['/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function tvHeaderComponents(png){
+function tvHeaderComponents(png,color=[49,95,158],minArea=100,minWidth=18,minHeight=3){
  const zlib=require('node:zlib');const input=Buffer.from(png,'base64');assert.equal(input.readUInt32BE(0),0x89504e47);
  let w,h,bpp;const chunks=[];
  for(let i=8;i<input.length;){const size=input.readUInt32BE(i),name=input.toString('ascii',i+4,i+8),d=input.subarray(i+8,i+8+size);i+=size+12;
@@ -19,14 +19,14 @@ function tvHeaderComponents(png){
   for(let x=0;x<stride;x++){const i=y*stride+x,a=x>=bpp?pixels[i-bpp]:0,b=y?pixels[i-stride]:0,c=y&&x>=bpp?pixels[i-stride-bpp]:0;
    pixels[i]=(raw[y*(stride+1)+1+x]+(f===0?0:f===1?a:f===2?b:f===3?Math.floor((a+b)/2):paeth(a,b,c)))&255;
   }
-  for(let x=0;x<w;x++){const i=y*stride+x*bpp;if(Math.abs(pixels[i]-49)<=6&&Math.abs(pixels[i+1]-95)<=6&&Math.abs(pixels[i+2]-158)<=6)mask[y*w+x]=1;}
+  for(let x=0;x<w;x++){const i=y*stride+x*bpp;if(Math.abs(pixels[i]-color[0])<=6&&Math.abs(pixels[i+1]-color[1])<=6&&Math.abs(pixels[i+2]-color[2])<=6)mask[y*w+x]=1;}
  }
  const components=[];
  for(let i=0;i<mask.length;i++){if(!mask[i])continue;mask[i]=0;const todo=[i];let count=0,minX=w,maxX=0,minY=h,maxY=0;
   for(let p=0;p<todo.length;p++){const v=todo[p],x=v%w,y=Math.floor(v/w);count++;minX=Math.min(x,minX);maxX=Math.max(x,maxX);minY=Math.min(y,minY);maxY=Math.max(y,maxY);
    for(const n of [x>0?v-1:-1,x<w-1?v+1:-1,y>0?v-w:-1,y<h-1?v+w:-1])if(n>=0&&mask[n]){mask[n]=0;todo.push(n);}
   }
-  if(count>=100&&maxX-minX>=18&&maxY-minY>=3)components.push({count,width:maxX-minX+1,height:maxY-minY+1});
+  if(count>=minArea&&maxX-minX>=minWidth&&maxY-minY>=minHeight)components.push({count,width:maxX-minX+1,height:maxY-minY+1});
  }
  return components;
 }
@@ -64,7 +64,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,timer=setTimeout(()=>{pending.delete(n);reject(Error('DevTools timeout: '+method));},15000);pending.set(n,{resolve,reject,timer});try{ws.send(JSON.stringify({id:n,method,params}));}catch(e){clearTimeout(timer);pending.delete(n);reject(e);}});
   async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true});assert.ok(!r.exceptionDetails,'Browser evaluation failed');return r.result.value;}
   async function waitFor(expr,msg,limit=100){for(let i=0;i<limit;i++){if(await evaluate(expr))return;await delay(100);}assert.fail(msg);}
-  async function captureTVs(expected,name){
+  async function captureTVs(expected,name,expectedMonitorNames){
    await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");
    await delay(300);
    const clip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
@@ -72,6 +72,8 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
    if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,name+'.png'),Buffer.from(image.data,'base64'));
    const headers=tvHeaderComponents(image.data);
    assert.equal(headers.length,expected,name+' visible TV headers from rendered pixels: '+JSON.stringify(headers));
+   const nameHeaders=tvHeaderComponents(image.data,[30,177,139],35,12,2);
+   assert.equal(nameHeaders.length,expectedMonitorNames,name+' visible monitor name headers: '+JSON.stringify(nameHeaders));
   }
   await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -89,33 +91,42 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   await evaluate("document.querySelector('#floor-select').value='4';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelector('#floor-select').value"),'4');
   assert.deepEqual(await evaluate("({monitors:document.querySelector('#office3d-canvas').dataset.monitors,tvs:document.querySelector('#office3d-canvas').dataset.tvs})"),{monitors:'49',tvs:'27'});
-  const leaderLabels=await evaluate("['rebeca','carlos','ana'].map(id=>{const x=document.querySelector('[data-label=person-'+id+']');return x?{name:x.querySelector('strong').textContent,left:x.getBoundingClientRect().left,status:x.querySelector('span').textContent}:null})");
-  assert.deepEqual(leaderLabels.map(x=>x?.name),['Rebeca','Carlos','Ana']);
-  assert.ok(leaderLabels.every(x=>x.status==='Desconhecido'));assert.ok(leaderLabels[0].left<leaderLabels[1].left&&leaderLabels[1].left<leaderLabels[2].left);
-  await captureTVs(6,'leaders');
+  const monitorNames=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.monitorNames)");
+  const monitorStates=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.monitorStates)");
+  const rearNames=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.monitorRearNames)");
+  assert.equal(monitorNames.length,23);assert.equal(monitorStates.length,23);assert.equal(rearNames.length,23);
+  assert.deepEqual(monitorNames.filter(x=>['rebeca','carlos','ana'].includes(x.id)).map(x=>x.name),['Rebeca','Carlos','Ana']);
+  assert.ok(monitorStates.every(x=>x.status==='Desconhecido'));
+  assert.ok(rearNames.includes('BTC')&&rearNames.includes('Rebeca')&&rearNames.includes('Ana'));
+  assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),0);
+  await captureTVs(6,'leaders',3);
   await evaluate("document.querySelector('#floor-select').value='0';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
-  assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),12);
+  assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),0);
   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.humanCount"),'1');
   await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");await delay(300);
   const humanClip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
   const humanScreenshot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:humanClip});
   assert.ok(humanScreenshot.data.length>20000);
+  const agentNames=tvHeaderComponents(humanScreenshot.data,[30,177,139],35,12,2);
+  assert.equal(agentNames.length,12,'Rendered agent monitor names: '+JSON.stringify(agentNames));
   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'agents-human.png'),Buffer.from(humanScreenshot.data,'base64'));
   await evaluate("document.querySelector('#avatar-focus').click()");
-  assert.deepEqual(await evaluate("({view:document.querySelector('#office3d-canvas').dataset.view,labels:document.querySelectorAll('#scene-labels [data-label^=person-]').length,pressed:document.querySelector('#avatar-focus').getAttribute('aria-pressed')})"),{view:'avatar',labels:1,pressed:'true'});
+  assert.deepEqual(await evaluate("({view:document.querySelector('#office3d-canvas').dataset.view,labels:document.querySelectorAll('#scene-labels [data-label^=person-]').length,pressed:document.querySelector('#avatar-focus').getAttribute('aria-pressed')})"),{view:'avatar',labels:0,pressed:'true'});
   await delay(300);
   const focusedScreenshot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:humanClip});
   assert.ok(focusedScreenshot.data.length>20000);
+  assert.ok(tvHeaderComponents(focusedScreenshot.data,[30,177,139],35,12,2).length>=1,'Name plaque should be painted in focus');
   assert.notEqual(focusedScreenshot.data,humanScreenshot.data);
   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'btc-focus.png'),Buffer.from(focusedScreenshot.data,'base64'));
   await evaluate("document.querySelector('#avatar-focus').click()");
   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.view"),'floor');
-  assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),12);
+  assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),0);
   await evaluate("document.querySelector('#event-select').value='work';document.querySelector('#event-select').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.humanClip"),'typing_seated');
+  assert.equal(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.monitorStates).find(x=>x.id==='a01').status"),'Trabalhando (fixture)');
   await evaluate("document.querySelector('#floor-select').value='2';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
-  assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),6);
-  await captureTVs(18,'specialists');
+  assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),0);
+  await captureTVs(18,'specialists',6);
   assert.ok(await evaluate("(()=>{const boxes=[...document.querySelectorAll('#scene-labels .scene-tag')].map(x=>x.getBoundingClientRect());return boxes.every((a,i)=>boxes.slice(i+1).every(b=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))})()"));
   await evaluate("document.querySelector('#event-select').value='visit';document.querySelector('#event-select').dispatchEvent(new Event('change'))");
   await waitFor("document.querySelector('#office3d-status').textContent.includes('sem animação')",'Reduced-motion route missing');
@@ -123,9 +134,9 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.humanClip"),'stand_idle');
   assert.equal(await evaluate("document.querySelector('#floor-select').value"),'all');
   await evaluate("document.querySelector('#floor-select').value='4';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
-  assert.ok(await evaluate("document.querySelector('[data-label=person-a01]')?.querySelector('strong').textContent==='BTC'"));
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.humanVisible"),'true');
   await evaluate("document.querySelector('#floor-select').value='0';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
-  assert.equal(await evaluate("!!document.querySelector('[data-label=person-a01]')"),false);
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.humanVisible"),'false');
   await evaluate("document.querySelector('#event-select').value='return';document.querySelector('#event-select').dispatchEvent(new Event('change'))");
   assert.match(await evaluate("document.querySelector('[data-member=a01]').textContent"),/Retorno registrado \(fixture\)/);
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});

@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three-0.188.0/three.module.js';
 import {loadPinnedHumanAvatar,clipForProjectedState} from './office3d-avatar-loader.mjs';
 const {buildLayout,projectEvents}=window.RacOffice3d;
-const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan}=window.RacOffice3dView;
+const {visualFloorY,cameraPlan,placeLabels,tvPanelPlan,avatarFocusPlan,monitorPanelPlan}=window.RacOffice3dView;
 const dom=id=>document.getElementById(id);
 const canvas=dom('office3d-canvas'),status=dom('office3d-status'),floorSelect=dom('floor-select'),scenarioSelect=dom('scenario-select'),eventSelect=dom('event-select'),list=dom('roster-list'),fallback=dom('office3d-fallback');
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,7 +45,7 @@ const materials=()=>({
  shirt:new THREE.MeshStandardMaterial({color:0x345e88,roughness:.75}),
  leader:new THREE.MeshStandardMaterial({color:0x7b5149,roughness:.75}),
  specialist:new THREE.MeshStandardMaterial({color:0x327a6d,roughness:.75}),
- trousers:new THREE.MeshStandardMaterial({color:0x273040,roughness:.85}),tvCache:new Map()
+ trousers:new THREE.MeshStandardMaterial({color:0x273040,roughness:.85}),tvCache:new Map(),monitorCache:new Map()
 });
 function box(parent,mat,w,h,d,x,y,z){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m;
@@ -99,29 +99,57 @@ function tvMaterial(mat,topic){
  const texture=new THREE.CanvasTexture(image);texture.colorSpace=THREE.SRGBColorSpace;
  const material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});mat.tvCache.set(topic,material);return material;
 }
-function deskScreens(parent,mat,station,x,z,memberId){
- for(let i=0;i<station.computers;i++){
-  const dx=(i-(station.computers-1)/2)*.77;
-  box(parent,mat.metal,.12,.20,.12,x+dx,.99,z-1);
-  box(parent,mat.metal,.69,.48,.10,x+dx,1.25,z-1);
-  const screen=box(parent,mat.screen,.63,.42,.02,x+dx,1.25,z-.94);
-  screen.userData.officeDisplay='monitor';screen.userData.memberId=memberId;
-  keyboard(parent,mat,x+dx,z-.63);
+function monitorMaterial(mat,panel,rear=false){
+ const key=JSON.stringify([panel.role,panel.text,rear]);if(mat.monitorCache.has(key))return mat.monitorCache.get(key);
+ const image=document.createElement('canvas');image.width=512;image.height=rear?128:320;
+ const ctx=image.getContext('2d');if(!ctx)return mat.screen;
+ ctx.fillStyle='#101d2b';ctx.fillRect(0,0,image.width,image.height);
+ const name=panel.role==='name';
+ ctx.fillStyle=name?'#1eb18b':'#34556c';ctx.fillRect(2,2,508,rear?14:name?54:46);
+ ctx.fillStyle='#eefcff';ctx.textAlign='center';ctx.textBaseline='middle';
+ function textLine(value,y,size){
+  ctx.font='bold '+size+'px system-ui';ctx.fillText(value,256,y,472);
+ }
+ if(rear){textLine(panel.rearName,74,63);}
+ else{
+  if(!name)textLine(panel.role==='status'?'ESTADO REGISTRADO':'DADOS',25,25);
+  textLine(panel.text,name?126:172,name?84:40);
+  if(panel.role!=='name')textLine('DEMONSTRACAO',267,23);
+ }
+ const texture=new THREE.CanvasTexture(image);texture.colorSpace=THREE.SRGBColorSpace;
+ const material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});mat.monitorCache.set(key,material);return material;
+}
+function deskScreens(parent,mat,member){
+ const station=member.station,{x,z}=member.position;
+ const panelsForMonitors=monitorPanelPlan(member,states.find(s=>s.id===member.id)?.status);
+ for(const p of panelsForMonitors){
+  box(parent,mat.metal,.13,.24,.14,p.x,.98,p.z);
+  box(parent,mat.metal,p.width,p.height,.12,p.x,p.y,p.z);
+  const screen=new THREE.Mesh(new THREE.PlaneGeometry(p.width-.07,p.height-.07),monitorMaterial(mat,p));
+  screen.position.set(p.x,p.y,p.z+.066);parent.add(screen);
+  screen.userData.officeDisplay='monitor';screen.userData.memberId=member.id;
+  screen.userData.monitorRole=p.role;screen.userData.monitorText=p.text;
+  if(p.rearName){
+   const plaque=new THREE.Mesh(new THREE.PlaneGeometry(p.width-.10,.24),monitorMaterial(mat,p,true));
+   plaque.position.set(p.x,p.y+.06,p.z-.066);plaque.rotation.y=Math.PI;parent.add(plaque);
+   plaque.userData.monitorRearName=p.rearName;
+  }
+  keyboard(parent,mat,p.x,z-.63);
  }
  const panels=tvPanelPlan(station,{x,z});
  for(const p of panels){
   box(parent,mat.metal,p.width+.10,p.height+.10,.12,p.x,p.y,p.z-.07);
   const display=new THREE.Mesh(new THREE.PlaneGeometry(p.width,p.height),tvMaterial(mat,p.topic));
   display.position.set(p.x,p.y,p.z+.005);parent.add(display);
-  display.userData.officeDisplay='tv';display.userData.memberId=memberId;display.userData.topic=p.topic;
+  display.userData.officeDisplay='tv';display.userData.memberId=member.id;display.userData.topic=p.topic;
  }
  if(panels.length){
   const top=panels.at(-1).y+.59;
   for(const dx of [-1.18,1.18])box(parent,mat.metal,.07,top,.10,x+dx,top/2,panels[0].z-.20);
  }
 }
-function desk(parent,mat,station,x,z,memberId){
- deskSurface(parent,mat,x,z);deskScreens(parent,mat,station,x,z,memberId);
+function desk(parent,mat,member){
+ deskSurface(parent,mat,member.position.x,member.position.z);deskScreens(parent,mat,member);
 }
 function playRig(avatar,name){
  if(!avatar?.instance||avatar.clip===name)return;
@@ -172,12 +200,6 @@ function renderLabels(force=false){
   content.set(id,{title,detail,floorTag});
  }
  if(all)for(const f of layout.floors)tag('floor-'+f.index,'Andar '+(f.index+1),kindName[f.kind]+' · '+f.members.length,new THREE.Vector3(-11.7,visualFloorY(f.index)+1.8,5.8),5,107,true);
- const animated=actor?{id:actor.id,visible:actor.group.visible}:null;
- for(const m of layout.members.filter(m=>isMemberLabelVisible(m,selection,animated)&&(!focusAvatar||m.id==='a01'))){
-  const observed=states.find(s=>s.id===m.id),p=actor?.id===m.id?actor.group.position.clone():new THREE.Vector3(m.position.x,visualFloorY(m.floor),m.position.z);
-  p.y+=1.9;
-  tag('person-'+m.id,m.name,stateName[observed?.status]||stateName.unknown,p,actor?.id===m.id?4:m.kind==='leader'?4:2,all?94:112);
- }
  const elements=[];
  for(const pos of placeLabels(candidates,width,height)){
   const data=content.get(pos.id),el=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('span');
@@ -187,7 +209,12 @@ function renderLabels(force=false){
  }
  labelLayer.replaceChildren(...elements);
 }
-function render(){if(renderer&&!disposed&&!document.hidden){renderer.render(scene,camera);renderLabels();}}
+function render(){
+ if(renderer&&!disposed&&!document.hidden){
+  canvas.dataset.humanVisible=String([...riggedInstances].some(avatar=>{for(let o=avatar.group;o;o=o.parent)if(!o.visible)return false;return true;}));
+  renderer.render(scene,camera);renderLabels();
+ }
+}
 function fit(){
  if(!renderer||!layout||disposed)return;
  const width=Math.min(canvas.clientWidth||1000,1920),height=Math.min(Math.max(1,canvas.clientHeight||Math.round(width*9/16)),1080);
@@ -227,7 +254,7 @@ function buildScene(){
   plant(g,mat,-11.5,-5.8);plant(g,mat,19.5,-5.8);lounge(g,mat,f.kind==='specialist'?-4.4:13.1,3.5);
   if(f.kind==='leader')deskSurface(g,mat,0,0,true);
   for(const m of layout.members.filter(m=>m.floor===f.index)){
-   if(m.kind!=='leader')desk(g,mat,m.station,m.position.x,m.position.z,m.id);else deskScreens(g,mat,m.station,m.position.x,m.position.z,m.id);
+   if(m.kind!=='leader')desk(g,mat,m);else deskScreens(g,mat,m);
    chair(g,mat,m.position.x,m.position.z);
    if(animated?.id!==m.id){const avatar=human(g,mat,m);avatar.group.position.set(m.position.x,0,m.position.z);}
   }
@@ -280,7 +307,15 @@ function buildScene(){
  canvas.dataset.humanCount=String(riggedInstances.size);
  let skinned=0;for(const avatar of riggedInstances)avatar.instance.scene.traverse(o=>{if(o.isSkinnedMesh)skinned++;});
  canvas.dataset.humanMeshes=String(skinned);
- const counts={monitor:0,tv:0};world.traverse(o=>{if(o.userData.officeDisplay)counts[o.userData.officeDisplay]++;});canvas.dataset.monitors=String(counts.monitor);canvas.dataset.tvs=String(counts.tv);
+ const counts={monitor:0,tv:0},monitorNames=[],monitorStates=[],rearNames=[];
+ world.traverse(o=>{
+  if(o.userData.officeDisplay)counts[o.userData.officeDisplay]++;
+  if(o.userData.monitorRole==='name')monitorNames.push({id:o.userData.memberId,name:o.userData.monitorText});
+  if(o.userData.monitorRole==='status')monitorStates.push({id:o.userData.memberId,status:o.userData.monitorText});
+  if(o.userData.monitorRearName)rearNames.push(o.userData.monitorRearName);
+ });
+ canvas.dataset.monitors=String(counts.monitor);canvas.dataset.tvs=String(counts.tv);
+ canvas.dataset.monitorNames=JSON.stringify(monitorNames);canvas.dataset.monitorStates=JSON.stringify(monitorStates);canvas.dataset.monitorRearNames=JSON.stringify(rearNames);
  updateVisibility();
 }
 function update(){
