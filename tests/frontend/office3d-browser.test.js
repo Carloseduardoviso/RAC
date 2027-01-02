@@ -5,6 +5,31 @@ const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutd
 const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
 const files=new Set(['/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function tvHeaderComponents(png){
+ const zlib=require('node:zlib');const input=Buffer.from(png,'base64');assert.equal(input.readUInt32BE(0),0x89504e47);
+ let w,h,bpp;const chunks=[];
+ for(let i=8;i<input.length;){const size=input.readUInt32BE(i),name=input.toString('ascii',i+4,i+8),d=input.subarray(i+8,i+8+size);i+=size+12;
+  if(name==='IHDR'){w=d.readUInt32BE(0);h=d.readUInt32BE(4);assert.equal(d[8],8);assert.equal(d[12],0);bpp=d[9]===2?3:d[9]===6?4:0;assert.ok(bpp);}
+  if(name==='IDAT')chunks.push(d);
+ }
+ assert.ok(w>0&&h>0&&w*h<=8e6);
+ const raw=zlib.inflateSync(Buffer.concat(chunks)),stride=w*bpp,pixels=Buffer.alloc(h*stride),mask=new Uint8Array(w*h);
+ const paeth=(a,b,c)=>{const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);return pa<=pb&&pa<=pc?a:pb<=pc?b:c;};
+ for(let y=0;y<h;y++){const f=raw[y*(stride+1)];assert.ok(f<5);
+  for(let x=0;x<stride;x++){const i=y*stride+x,a=x>=bpp?pixels[i-bpp]:0,b=y?pixels[i-stride]:0,c=y&&x>=bpp?pixels[i-stride-bpp]:0;
+   pixels[i]=(raw[y*(stride+1)+1+x]+(f===0?0:f===1?a:f===2?b:f===3?Math.floor((a+b)/2):paeth(a,b,c)))&255;
+  }
+  for(let x=0;x<w;x++){const i=y*stride+x*bpp;if(Math.abs(pixels[i]-49)<=6&&Math.abs(pixels[i+1]-95)<=6&&Math.abs(pixels[i+2]-158)<=6)mask[y*w+x]=1;}
+ }
+ const components=[];
+ for(let i=0;i<mask.length;i++){if(!mask[i])continue;mask[i]=0;const todo=[i];let count=0,minX=w,maxX=0,minY=h,maxY=0;
+  for(let p=0;p<todo.length;p++){const v=todo[p],x=v%w,y=Math.floor(v/w);count++;minX=Math.min(x,minX);maxX=Math.max(x,maxX);minY=Math.min(y,minY);maxY=Math.max(y,maxY);
+   for(const n of [x>0?v-1:-1,x<w-1?v+1:-1,y>0?v-w:-1,y<h-1?v+w:-1])if(n>=0&&mask[n]){mask[n]=0;todo.push(n);}
+  }
+  if(count>=100&&maxX-minX>=18&&maxY-minY>=3)components.push({count,width:maxX-minX+1,height:maxY-minY+1});
+ }
+ return components;
+}
 test('isolated Edge renders a real local WebGL building, expands floors and keeps fictitious status explicit',{skip:!edge,timeout:90000},async()=>{
  assert.ok(fs.existsSync(edge),'Installed isolated browser required');
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'rac-office3d-browser-')),calls=[],pending=new Map();
@@ -38,6 +63,15 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,timer=setTimeout(()=>{pending.delete(n);reject(Error('DevTools timeout: '+method));},15000);pending.set(n,{resolve,reject,timer});try{ws.send(JSON.stringify({id:n,method,params}));}catch(e){clearTimeout(timer);pending.delete(n);reject(e);}});
   async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true});assert.ok(!r.exceptionDetails,'Browser evaluation failed');return r.result.value;}
   async function waitFor(expr,msg,limit=100){for(let i=0;i<limit;i++){if(await evaluate(expr))return;await delay(100);}assert.fail(msg);}
+  async function captureTVs(expected,name){
+   await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");
+   await delay(300);
+   const clip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
+   const image=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip});
+   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,name+'.png'),Buffer.from(image.data,'base64'));
+   const headers=tvHeaderComponents(image.data);
+   assert.equal(headers.length,expected,name+' visible TV headers from rendered pixels: '+JSON.stringify(headers));
+  }
   await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/office3d-demo.html'});
@@ -55,10 +89,12 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   const leaderLabels=await evaluate("['rebeca','carlos','ana'].map(id=>{const x=document.querySelector('[data-label=person-'+id+']');return x?{name:x.querySelector('strong').textContent,left:x.getBoundingClientRect().left,status:x.querySelector('span').textContent}:null})");
   assert.deepEqual(leaderLabels.map(x=>x?.name),['Rebeca','Carlos','Ana']);
   assert.ok(leaderLabels.every(x=>x.status==='Desconhecido'));assert.ok(leaderLabels[0].left<leaderLabels[1].left&&leaderLabels[1].left<leaderLabels[2].left);
+  await captureTVs(6,'leaders');
   await evaluate("document.querySelector('#floor-select').value='0';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),12);
   await evaluate("document.querySelector('#floor-select').value='2';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),6);
+  await captureTVs(18,'specialists');
   assert.ok(await evaluate("(()=>{const boxes=[...document.querySelectorAll('#scene-labels .scene-tag')].map(x=>x.getBoundingClientRect());return boxes.every((a,i)=>boxes.slice(i+1).every(b=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))})()"));
   await evaluate("document.querySelector('#event-select').value='visit';document.querySelector('#event-select').dispatchEvent(new Event('change'))");
   await waitFor("document.querySelector('#office3d-status').textContent.includes('sem animação')",'Reduced-motion route missing');
