@@ -142,3 +142,19 @@ test('night renderer uses original generated skyline, reflective IBL, physical c
  assert.doesNotMatch(js,/https?:\/\//);
  assert.match(js,/sun\.castShadow=index!==null/);
 });
+test('cutaway camera projects every building corner inside a visible margin, including five floors and mobile',()=>{
+ const dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0),normal=a=>{const n=Math.hypot(...a);return a.map(v=>v/n);};
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ for(const members of [roster,roster.filter(m=>m.id!=='a12'&&m.id!=='s6')]){
+  const layout=buildLayout(members);
+  for(const aspect of [16/9,4/3,3/4]){
+   const p=cameraPlan(layout,'all',aspect),eye=[p.targetX+p.distance*p.yaw,p.targetY+p.distance*p.pitch,p.distance];
+   const forward=normal([p.targetX-eye[0],p.targetY-eye[1],-eye[2]]),right=normal(cross(forward,[0,1,0])),up=cross(right,forward);
+   for(const x of [-13,21])for(const y of [-.31,visualFloorY(layout.floors.length-1)+5.9])for(const z of [-8.1,8]){
+    const v=[x-eye[0],y-eye[1],z-eye[2]],depth=dot(v,forward);
+    const screenX=Math.abs(dot(v,right)/(depth*Math.tan(Math.PI/10)*aspect)),screenY=Math.abs(dot(v,up)/(depth*Math.tan(Math.PI/10)));
+    assert.ok(depth>0&&screenX<=.92&&screenY<=.92,'cutaway corner exceeds 4% screen margin: '+[aspect,x,y,z,screenX,screenY]);
+   }
+  }
+ }
+});

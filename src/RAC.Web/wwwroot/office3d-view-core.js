@@ -9,8 +9,22 @@
   const top=visualFloorY(layout.floors.length-1),kind=mode==='floor'?layout.floors[floor].kind:null,panelFloor=kind==='specialist'||kind==='leader';
   const viewHeight=mode==='all'?Math.max(18,top+9):panelFloor?12:12.5;
   const viewWidth=mode==='all'?40:kind==='leader'?16:kind==='specialist'?25:21;
-  const distance=Math.max(viewHeight,viewWidth/aspect)/(2*Math.tan(FOV*Math.PI/360));
-  return {mode,floor,targetX:kind==='leader'?0:kind==='specialist'?10.5:kind==='agent'?-1:4,targetY:mode==='all'?top/2+2.2:visualFloorY(floor)+(panelFloor?2.7:1.1),distance,viewHeight,pitch:mode==='all'?.18:panelFloor?.20:.34,yaw:mode==='all'?.18:panelFloor?.13:.19};
+  const tan=Math.tan(FOV*Math.PI/360);
+  let distance=Math.max(viewHeight,viewWidth/aspect)/(2*tan);
+  const targetX=kind==='leader'?0:kind==='specialist'?10.5:kind==='agent'?-1:4,targetY=mode==='all'?top/2+2.2:visualFloorY(floor)+(panelFloor?2.7:1.1),pitch=mode==='all'?.18:panelFloor?.20:.34,yaw=mode==='all'?.18:panelFloor?.13:.19;
+  if(mode==='all'){
+   // Perspective frustum fit of the complete physical building, including TV tops and front slab.
+   // Camera is target + distance*[yaw,pitch,1], so convert depth to the renderer's distance scale.
+   const length=Math.hypot(yaw,pitch,1),n=[yaw/length,pitch/length,1/length],rightLen=Math.hypot(1,yaw),right=[1/rightLen,0,-yaw/rightLen];
+   const up=[n[1]*right[2],n[2]*right[0]-n[0]*right[2],-n[1]*right[0]];
+   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],margin=.90;
+   for(const x of [-13,21])for(const y of [-.31,top+5.9])for(const z of [-8.1,8]){
+    const r=[x-targetX,y-targetY,z];
+    const required=dot(r,n)+Math.max(Math.abs(dot(r,right))/(tan*aspect*margin),Math.abs(dot(r,up))/(tan*margin));
+    distance=Math.max(distance,required/length);
+   }
+  }
+  return {mode,floor,targetX,targetY,distance,viewHeight,pitch,yaw};
  }
  function placeLabels(candidates,viewportWidth,viewportHeight){
   if(!Array.isArray(candidates)||!Number.isFinite(viewportWidth)||!Number.isFinite(viewportHeight)||viewportWidth<=0||viewportHeight<=0)return [];
