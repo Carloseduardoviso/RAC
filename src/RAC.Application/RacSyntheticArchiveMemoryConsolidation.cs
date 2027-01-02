@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Archive = RAC.Application.RacSyntheticDocumentRevisionArchive;
 using Query = RAC.Application.RacSyntheticDocumentArchiveQuery;
 
@@ -41,6 +42,25 @@ public static class RacSyntheticArchiveMemoryConsolidation
             }
         }
         return RacCognitiveMemoryConsolidation.Consolidate(Scope,envelopes,asOf);
+    }
+
+    /// <summary>Exports the existing hypothetical projection, not independent evidence.</summary>
+    public static void ExportJson(Stream destination,Archive.Snapshot snapshot,Query.Filter filter,
+        DateTimeOffset observedUtc,DateTimeOffset expiresUtc,DateTimeOffset asOf)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if(!destination.CanWrite||!destination.CanSeek||destination.Length!=0||destination.Position!=0)
+            throw new ArgumentException("A new empty destination is required.",nameof(destination));
+        var report=Consolidate(snapshot,filter,observedUtc,expiresUtc,asOf);
+        var bytes=JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            Schema="RAC_SYNTHETIC_ARCHIVE_MEMORY_EXPORT_V1",Scope="SYNTHETIC_ONLY",
+            ArchiveEvidenceSha256=snapshot.Review.EvidenceSha256,Selection=filter,
+            PresentationObservedUtc=observedUtc.ToUniversalTime(),
+            PresentationExpiresUtc=expiresUtc.ToUniversalTime(),AsOf=asOf.ToUniversalTime(),Report=report
+        });
+        if(bytes.Length>4*1024*1024)throw new InvalidDataException("Fictional memory export exceeds limit.");
+        destination.Write(bytes);
     }
 
     private static string Hash(string value)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));

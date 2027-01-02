@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC Brain | Memoria hipotetica ficticia</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}a{color:#9dd5ff}a,button,input{min-height:44px}a,button{display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%)}.skip:focus{transform:none}
+section{padding:clamp(12px,3vw,20px);border:1px solid #40506a;border-radius:12px;background:#1d293a;margin:16px 0}
+label{display:block;margin:10px 0 5px}button{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}input{max-width:100%}
+.warning{color:#ffd18b}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}dl div{background:#101827;padding:12px;border-radius:8px;overflow-wrap:anywhere}dd{margin:0}
+.scroll{overflow:auto}table{width:100%;min-width:850px;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #40506a;vertical-align:top;overflow-wrap:anywhere}td{max-width:220px}[hidden]{display:none!important}
+</style><script defer src="/brain-memory-review.js"></script></head><body>
+<a class="skip" href="#main">Ir para o conteudo principal</a>
+<header><nav aria-label="Consultas relacionadas"><a href="/brain-document-review.html">Consulta documental</a></nav><h1>RAC Brain: memoria hipotetica ficticia</h1></header>
+<main id="main" tabindex="-1"><section><h2>Selecionar exportacao local</h2><p>Selecione o JSON de memoria ficticia exportado localmente. Nenhum arquivo e enviado ou armazenado.</p>
+<label for="snapshot">Relatorio JSON (ate 4 MiB)</label><input id="snapshot" type="file" accept=".json,application/json"><button id="clear" type="button">Limpar consulta</button><p id="status" role="status" aria-atomic="true"></p></section>
+<section id="results" hidden><h2>Hipoteses declaradas</h2>
+<dl><div><dt>Referencia</dt><dd id="asOf"></dd></div><div><dt>Filtros declarados</dt><dd id="filters"></dd></div><div><dt>Digest declarado do arquivo</dt><dd id="archiveDigest"></dd></div><div><dt>Digest declarado da memoria</dt><dd id="snapshotDigest"></dd></div><div><dt>Situacao</dt><dd id="reportStatus"></dd></div><div><dt>Motivos</dt><dd id="reasons"></dd></div></dl>
+<p class="warning">A estrutura declarada e conferida, nao a autenticidade. Os grupos contraditorios ficam em quarentena e a ausencia de hipoteses nao prova ausencia de conhecimento. Digests declarados nao comprovam origem independente, aprovacao, promocao ou autorizacao de execucao.</p>
+<div class="scroll" role="region" aria-labelledby="caption" tabindex="0"><table><caption id="caption">Hipoteses por digest declarado</caption><thead><tr><th scope="col">Sujeito</th><th scope="col">Predicado</th><th scope="col">Valor</th><th scope="col">Origem declarada</th></tr></thead><tbody id="rows"></tbody></table></div></section></main></body></html>
