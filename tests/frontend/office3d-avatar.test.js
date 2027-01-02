@@ -116,11 +116,11 @@ test('approved exact V2 artifact is bounded, digest-pinned, documented and conta
  const corrupt=bytes.slice();corrupt[bytes.length-1]^=1;
  await assert.rejects(validateAvatarBytes(corrupt,{...manifest,sha256:sha(corrupt)}));
 });
-test('3D preview requests only the reviewed local avatar; selects one generic BTC fixture and preserves fallback',()=>{
+test('3D preview requests only four pinned model sources and shares human instances while preserving fallback',()=>{
  const demo=fs.readFileSync(path.join(web,'office3d-demo.mjs'),'utf8');
  const loader=fs.readFileSync(path.join(web,'office3d-avatar-loader.mjs'),'utf8');
  assert.match(demo,/loadPinnedHumanAvatar/);
- assert.match(demo,/member\.id==='a01'/);
+ assert.match(demo,/avatarAppearance\(member\)/);assert.match(demo,/instantiateStatic\('idle_seated'/);assert.match(demo,/humanInstances/);assert.match(demo,/loadPinnedBobAvatar/);assert.match(demo,/loadPinnedShortAvatar/);
  assert.match(demo,/riggedInstances/);assert.match(demo,/clipForProjectedState/);
  assert.match(loader,/new URL\('\.\/office3d-assets\/human-male-demo-v2\.glb',import\.meta\.url\)/);
  assert.match(loader,/redirect:'error'/);assert.match(loader,/getReader\(\)/);
@@ -179,4 +179,15 @@ test('static human-pose templates share deformed geometry while leaving animated
  assert.throws(()=>result.instantiateStatic('walk'),/static pose/i);
  let sharedDisposed=0;ma[0].geometry.addEventListener('dispose',()=>sharedDisposed++);
  a.dispose();assert.equal(sharedDisposed,0);b.dispose();stand.dispose();rig.dispose();result.dispose();assert.equal(sharedDisposed,1);
+});
+test('reviewed short hair male avatar has exact pinned bytes and documented CC0 inputs',async()=>{
+ const {inspectAvatarGlb,validateAvatarBytes}=await api(),name='human-male-short-demo';
+ const bytes=new Uint8Array(fs.readFileSync(path.join(assets,name+'.glb'))),manifest=JSON.parse(fs.readFileSync(path.join(assets,name+'.json'),'utf8'));
+ const provenance=JSON.parse(fs.readFileSync(path.join(assets,name+'.provenance.json'),'utf8'));
+ assert.equal(manifest.sha256,'df3e8b1428705e7014876c932d2718dfebcbe867f7ec8a597f5291bf4791a176');
+ assert.equal(await validateAvatarBytes(bytes,manifest),true);
+ assert.deepEqual(provenance.asset,manifest);assert.equal(provenance.selectedAssets.files.length,24);assert.equal(provenance.effectiveCore.coreFiles.length,21);
+ const json=inspectAvatarGlb(bytes,'reviewed-human-v2');assert.ok(json.meshes.some(m=>m.name.includes('short03')));
+ assert.equal(json.skins[0].joints.length,53);assert.equal(json.images.length,7);
+ assert.equal(json.meshes.reduce((n,m)=>n+m.primitives.reduce((sum,p)=>sum+json.accessors[p.indices].count/3,0),0),17327);
 });

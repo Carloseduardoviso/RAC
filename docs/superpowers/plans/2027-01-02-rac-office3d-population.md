@@ -24,3 +24,18 @@ Escopo: demonstração local, somente leitura, sem autorização, dados ou opera
 - Aprovação dos modelos pelo revisor independente.
 - Slot exclusivo para Blender/Edge: RAM livre >=8 GiB; nenhum testhost/MSBuild/Blender concorrente. Preservar trabalho e processos externos.
 - Testes Node red/green antes de implementar loader/população. Teste Edge real antes de publicar. Nenhuma publicação por este ramo; integração técnica pelo coordenador com Master/CI.
+## Resultado verificado (incremento técnico demonstrativo)
+
+- Dois novos modelos autorizados pelo revisor independente: Rebeca genérica bob / vinho 3.913.912 bytes, 17.617 triângulos, 22 inputs core/23 seleção/6 imagens; Carlos genérico cabelo curto / verde petróleo 4.746.552 bytes, 17.327 triângulos, 21 core/24 seleção/7 imagens. Cada modelo contém 53 joints, 6 meshes, 10 clips, 50/50 amostras de pose e apoio dentro de 3cm. As três poses de cada modelo foram visualmente revisadas; mãos/contato e toda a animação ainda requerem refinamento.
+- Quatro fontes GLB locais fixas, validadas por SHA-256, não 21 downloads. Atribuições de arte fictícias explícitas, sem inferência identitária; variação material do traje por ID, fontes e texturas compartilhadas. Cena padrão 21 humanos / 126 meshes, 4 rigs / 24 skinned meshes / 17 poses humanas estáticas; expansão 23 humanos / 138 meshes em cinco pisos. Foco por lista em qualquer pessoa promove pose a rig (5 rigs ao focar especialista), retorno restaura o LOD. Os demais não animam trabalho/visita sem evento; falha de um modelo é explicitamente indicada e não apaga o roster.
+- Testes Node dirigidos 46/46, Edge real 1/1 (70,98s exit0). Confere 21/23, 4 fontes, 6/18 TVs e monitor names por pixels, margem do corte, foco, subida/descida e retorno confirmados, fallback por arquivo e WebGL, teclado/mobile/layout. A primeira execução com benchmark falhou somente na espera da descida do elevador: frame de software lento e cap histórico de 80ms. Novo relógio limita 350ms (menor fase), não pula fases nem acumula tempo de aba oculta; RED/GREEN determinístico e reteste completo passaram sem remover asserts.
+- Benchmark bruto anexo: 16 medições Edge SwiftShader (software), níveis 2/3/6/12/21 em corte/andar; 3 repetições finais por modo com aquecimento 2s e janela 5s. Em 21, corte p50 817–833ms e p95 817–1683ms, andar p50 683–700ms e p95 783–1383ms. Baseline 2 já apresenta p50 433/467ms. Não atingiu alvo de fluidez, não representa hardware GPU e não é homologação de produção. Render sem eventos é sob demanda (não loop contínuo). Próximos passos: instancing de mobiliário repetido, preservando telas/nomes e sombras, benchmark comparativo; LOD de triângulos e hardware real. A vista geral mostra humanos proporcionais, mas cadeiras/monitores ocluem parte dos rostos; foco individual permite ver o modelo e câmera lateral de equipe é uma melhoria distinta.
+- SHA-256 do benchmark bruto:
+41a0198f8659ee9d4de820ed43ce727a5fa68f4d256964adcf269487dfad06f9
+- SHA-256 das capturas PNG finais:
+- agents-human.png: 060ea9e984a2f9c75fcd2ad4fc87682aa4ccd3f41d9fd633b18aefb02811dfbb
+- ana-focus.png: 7a6ed5c240172646426f2246d30e9e82f8fcc85bb584f857e83e037f9cad270a
+- btc-focus.png: e0732ea368109e6986f0e442b13eb930efc68b11c2e89eacb10f3980046602ac
+- full-cutaway.png: 8a94ef8007f19674e345f6f7aafb3b1d8b203b70c64f2464a0c3e51c75940e05
+- leaders.png: 87e4bb15b2f3cbd3a4d430fcdac7b0e480bb56d6cf46bb8a60249a5d15b6e429
+- specialists.png: 6b0dd87ec12af6804f429bf660ac76742fd4a43d05ac3c80c9e3427a99453530

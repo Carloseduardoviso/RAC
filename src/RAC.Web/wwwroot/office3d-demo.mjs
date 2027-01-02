@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three-0.188.0/three.module.js';
-import {loadPinnedHumanAvatar,loadPinnedFemaleAvatar,clipForProjectedState} from './office3d-avatar-loader.mjs';
+import {loadPinnedHumanAvatar,loadPinnedFemaleAvatar,loadPinnedBobAvatar,loadPinnedShortAvatar,clipForProjectedState} from './office3d-avatar-loader.mjs';
 const {buildLayout,projectEvents}=window.RacOffice3d;
-const {visualFloorY,cameraPlan,placeLabels,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout}=window.RacOffice3dView;
+const {visualFloorY,cameraPlan,placeLabels,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs}=window.RacOffice3dView;
 const dom=id=>document.getElementById(id);
 const canvas=dom('office3d-canvas'),status=dom('office3d-status'),floorSelect=dom('floor-select'),scenarioSelect=dom('scenario-select'),eventSelect=dom('event-select'),list=dom('roster-list'),fallback=dom('office3d-fallback');
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,8 +30,20 @@ const sun=new THREE.DirectionalLight(0xffe3bd,2.1);sun.position.set(-15,25,25);s
 sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.camera.near=.5;sun.shadow.camera.far=60;sun.shadow.bias=-.00035;sun.shadow.normalBias=.035;
 const fill=new THREE.DirectionalLight(0x81b8f5,.9);fill.position.set(16,9,-8);scene.add(fill);
 let environmentTarget=null;const geometryCache=new Map();
-let renderer=null,layout=null,states=[],floors=[],actor=null,frame=0,disposed=false,labelAt=0;const labelLayer=dom('scene-labels'),avatarStatus=dom('avatar-status'),focusButton=dom('avatar-focus'),anaFocusButton=dom('ana-avatar-focus');
-let focusAvatar=null;const riggedTemplates=new Map(),riggedInstances=new Set();
+let renderer=null,layout=null,states=[],floors=[],actor=null,frame=0,disposed=false,labelAt=0;const labelLayer=dom('scene-labels'),avatarStatus=dom('avatar-status'),focusButton=dom('avatar-focus'),anaFocusButton=dom('ana-avatar-focus'),personFocus=dom('person-focus');
+let focusAvatar=null,modelsSettled=false,populationLimit=Infinity;
+const riggedTemplates=new Map(),riggedInstances=new Set(),humanInstances=new Set();
+let selectedPopulation=new Set();
+const benchmarkMode=location.hash==='#benchmark';
+function selectPopulation(){
+ const priority=['a01','ana','rebeca','carlos'];
+ const sorted=layout.members.slice().sort((a,b)=>{
+  const rank=id=>priority.includes(id)?priority.indexOf(id):priority.length;
+  return rank(a.id)-rank(b.id)||(a.id<b.id?-1:a.id>b.id?1:0);
+ });
+ selectedPopulation=new Set(sorted.slice(0,populationLimit).map(m=>m.id));
+}
+function templateFor(member){return selectedPopulation.has(member.id)?riggedTemplates.get(avatarAppearance(member).profile):null;}
 const materials=()=>({
   slab:new THREE.MeshStandardMaterial(nightThemePlan("agent").floor),
  woodGrain:new THREE.MeshStandardMaterial({color:0x263748,roughness:.45,metalness:.15}),
@@ -114,7 +126,7 @@ function keyboard(parent,mat,x,z){
  for(let i=0;i<3;i++)box(parent,mat.edge,.49,.012,.035,x,.924,z-.05+i*.048);
 }
 function chair(parent,mat,x,z,member){
- const seat=chairSeatY(member.id,riggedTemplates.has(member.id)),post=seat-.08;
+ const seat=chairSeatY(member.id,templateFor(member)?.kind==="rigged",avatarAppearance(member).profile),post=seat-.08;
  box(parent,mat.fabric,.57,.105,.54,x,seat,z,.045);
  const back=box(parent,mat.cushion,.53,.51,.11,x,seat+.27,z+.29,.045);back.rotation.x=-.08;
  box(parent,mat.fabric,.39,.15,.12,x,seat+.58,z+.32,.045);
@@ -250,7 +262,7 @@ function desk(parent,mat,member){
  deskSurface(parent,mat,member.position.x,member.position.z);deskScreens(parent,mat,member);
 }
 function playRig(avatar,name){
- if(!avatar?.instance||avatar.clip===name)return;
+ if(!avatar?.instance?.mixer||avatar.clip===name)return;
  const clip=avatar.instance.clips.find(c=>c.name===name);if(!clip)return;
  avatar.instance.mixer.stopAllAction();
  const action=avatar.instance.mixer.clipAction(clip);action.reset();
@@ -261,13 +273,18 @@ function playRig(avatar,name){
 }
 function human(parent,mat,member,standing=false){
  // Declared fictional avatar assignments only, never infer identity or gender from a name.
- const template=riggedTemplates.get(member.id);
- if((member.id==='a01'||member.id==='ana')&&template?.kind==='rigged'){
-  const group=new THREE.Group(),instance=template.instantiate();parent.add(group);group.add(instance.scene);instance.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ const template=templateFor(member),appearance=avatarAppearance(member),observed=states.find(s=>s.id===member.id);
+ if(template?.kind==='rigged'){
+  const presentation=avatarPresentation(member,observed?.status,focusAvatar,standing),group=new THREE.Group();
+  const instance=presentation==='rig'?template.instantiate(appearance.clothTint):template.instantiateStatic('idle_seated',appearance.clothTint);
+  parent.add(group);group.add(instance.scene);instance.scene.traverse(o=>{if(o.isMesh){o.castShadow=presentation==='rig';o.receiveShadow=true;}});
   group.rotation.y=standing?0:Math.PI;
-  const avatar={id:member.id,group,instance,limbs:[],clip:null,action:null};riggedInstances.add(avatar);
-  const observed=states.find(s=>s.id===member.id),phase=observed?.status==='seated'&&!reduced.matches?'confirmed-return-transition':undefined;
-  playRig(avatar,standing?'stand_idle':clipForProjectedState(observed,phase));
+  const avatar={id:member.id,group,instance,limbs:[],clip:null,action:null,profile:appearance.profile,presentation};humanInstances.add(avatar);
+  if(presentation==='rig'){
+   riggedInstances.add(avatar);
+   const phase=observed?.status==='seated'&&!reduced.matches?'confirmed-return-transition':undefined;
+   playRig(avatar,standing?'stand_idle':clipForProjectedState(observed,phase));
+  }
   return avatar;
  }
  const h=new THREE.Group();parent.add(h);
@@ -284,7 +301,7 @@ function human(parent,mat,member,standing=false){
  return {group:h,limbs};
 }
 function disposeWorld(){
- for(const avatar of riggedInstances)avatar.instance.dispose();riggedInstances.clear();
+ for(const avatar of humanInstances)avatar.instance.dispose();humanInstances.clear();riggedInstances.clear();
  delete canvas.dataset.humanClip;delete canvas.dataset.humanClips;
  const geometry=new Set(),material=new Set();
  world.traverse(o=>{if(o.geometry)geometry.add(o.geometry);for(const m of [].concat(o.material||[]))material.add(m);});
@@ -373,7 +390,7 @@ function showRoster(){
  }
 }
 function buildScene(){
- cancelAnimationFrame(frame);frame=0;actor=null;disposeWorld();
+ cancelAnimationFrame(frame);frame=0;actor=null;disposeWorld();selectPopulation();
  const mat=materials(),animated=states.find(v=>v.route.length>0);
  floors=layout.floors.map(f=>{
   const g=new THREE.Group();g.position.y=visualFloorY(f.index);world.add(g);
@@ -403,7 +420,7 @@ function buildScene(){
    const tick=stamp=>{
     if(disposed||!actor)return;
     if(document.hidden){last=null;frame=requestAnimationFrame(tick);return;}
-    const dt=last===null?0:Math.min(80,stamp-last);t+=dt;last=stamp;
+    const dt=animationStepMs(last,stamp);t+=dt;last=stamp;
     while(index<route.length&&t>=durations[index]){t-=durations[index];source=pos(route[index]);index++;}
     if(index===route.length){actor.group.position.copy(pos(route.at(-1)));playRig(actor,'stand_idle');actor.group.visible=floorSelect.value==='all'||Math.abs(actor.group.position.y-visualFloorY(Number(floorSelect.value)))<3;status.textContent='Trajeto fictício demonstrado; chegada real não inferida.';render();renderLabels(true);frame=0;return;}
     const step=route[index],target=pos(step);
@@ -429,7 +446,7 @@ function buildScene(){
   const tick=stamp=>{
    if(disposed||!riggedInstances.has(btcAvatar))return;
    if(document.hidden){last=null;frame=requestAnimationFrame(tick);return;}
-   const dt=last===null?0:Math.min(80,stamp-last);last=stamp;elapsed+=dt/1000;
+   const dt=animationStepMs(last,stamp);last=stamp;elapsed+=dt/1000;
    btcAvatar.instance.mixer.update(dt/1000);
    if(btcState.status==='seated'&&elapsed>=btcAvatar.action.getClip().duration){
     playRig(btcAvatar,'idle_seated');render();frame=0;return;
@@ -437,12 +454,17 @@ function buildScene(){
    render();frame=requestAnimationFrame(tick);
   };frame=requestAnimationFrame(tick);
  }
- canvas.dataset.humanAvatar=btcAvatar?'v2':'fallback';
- canvas.dataset.humanIds=JSON.stringify([...riggedInstances].map(a=>a.id));
+ canvas.dataset.humanAvatar=[...humanInstances].some(a=>a.id==='a01')?'v2':'fallback';
+ canvas.dataset.humanIds=JSON.stringify([...humanInstances].map(a=>a.id));
+ canvas.dataset.humanPresentations=JSON.stringify([...humanInstances].map(a=>({id:a.id,profile:a.profile,presentation:a.presentation})));
  refreshFocusButtons();
- canvas.dataset.humanCount=String(riggedInstances.size);
- let skinned=0;for(const avatar of riggedInstances)avatar.instance.scene.traverse(o=>{if(o.isSkinnedMesh)skinned++;});
- canvas.dataset.humanMeshes=String(skinned);
+ canvas.dataset.humanCount=String(humanInstances.size);canvas.dataset.rigCount=String(riggedInstances.size);
+ let humanMeshes=0,skinned=0;for(const avatar of humanInstances)avatar.instance.scene.traverse(o=>{if(o.isMesh)humanMeshes++;if(o.isSkinnedMesh)skinned++;});
+ canvas.dataset.humanMeshes=String(humanMeshes);canvas.dataset.skinnedMeshes=String(skinned);
+ if(modelsSettled){
+  const missing=layout.members.length-humanInstances.size;
+  avatarStatus.textContent=humanInstances.size+' de '+layout.members.length+' avatares humanos ficticios; '+riggedInstances.size+' rigs, '+(humanInstances.size-riggedInstances.size)+' poses humanas compartilhadas. '+(missing?'Modelo indisponivel ou limite de benchmark: '+missing+' maquetes de fallback.':'Quatro fontes revisadas, sem identidade real.');
+ }
  const counts={monitor:0,tv:0},sceneCounts={skyline:0,accent:0,cabinet:0},monitorNames=[],monitorStates=[],rearNames=[];
  world.traverse(o=>{
   if(o.userData.officeDisplay)counts[o.userData.officeDisplay]++;if(o.userData.officeScene)sceneCounts[o.userData.officeScene]++;
@@ -465,29 +487,66 @@ function update(){
 }
 const focusEntries=[{id:'a01',button:focusButton,label:'Aproximar avatar BTC'},{id:'ana',button:anaFocusButton,label:'Aproximar avatar Ana'}];
 function refreshFocusButtons(){
- const available=new Set([...riggedInstances].map(a=>a.id));
+ const available=new Set([...humanInstances].map(a=>a.id));
  if(actor||!available.has(focusAvatar))focusAvatar=null;
  for(const e of focusEntries){
   e.button.disabled=!!actor||!available.has(e.id);
   e.button.setAttribute('aria-pressed',String(focusAvatar===e.id));
   e.button.textContent=focusAvatar===e.id?'Voltar ao andar':e.label;
  }
+ personFocus.replaceChildren(new Option('Sem aproximacao',''));
+ for(const m of layout.members)if(available.has(m.id))personFocus.add(new Option(m.name,m.id));
+ personFocus.disabled=!!actor||!available.size;personFocus.value=focusAvatar||'';
 }
 scenarioSelect.addEventListener('change',()=>{focusAvatar=null;update();});
 eventSelect.addEventListener('change',()=>{focusAvatar=null;floorSelect.value='all';update();});
-floorSelect.addEventListener('change',()=>{focusAvatar=null;refreshFocusButtons();updateVisibility();});
-for(const entry of focusEntries)entry.button.addEventListener('click',()=>{
- if(entry.button.disabled)return;
- focusAvatar=focusAvatar===entry.id?null:entry.id;
+floorSelect.addEventListener('change',()=>{const wasFocus=focusAvatar;focusAvatar=null;if(wasFocus)buildScene();else{refreshFocusButtons();updateVisibility();}});
+function focusMember(id){
+ if(actor)return;
+ focusAvatar=id||null;
  if(focusAvatar)floorSelect.value=String(layout.members.find(m=>m.id===focusAvatar).floor);
- refreshFocusButtons();updateVisibility();
+ buildScene();
+}
+for(const entry of focusEntries)entry.button.addEventListener('click',()=>{
+ if(!entry.button.disabled)focusMember(focusAvatar===entry.id?'':entry.id);
 });
+personFocus.addEventListener('change',()=>{if(!personFocus.disabled)focusMember(personFocus.value);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
 let resize=null;
 function cleanup(){
  disposed=true;cancelAnimationFrame(frame);resize?.disconnect();disposeWorld();for(const template of riggedTemplates.values())template.dispose?.();riggedTemplates.clear();environmentTarget?.dispose();renderer?.dispose();
 }
 window.addEventListener('pagehide',cleanup,{once:true});
+if(benchmarkMode){
+ // This local synthetic page only: no runtime controls or network requests.
+ let measuring=false;
+ window.RacOffice3dBenchmark=Object.freeze({
+  setPopulation(count){
+   if(!modelsSettled||measuring||!renderer||actor||eventSelect.value!=='none'||![2,3,6,12,21,null].includes(count))throw new Error('Benchmark unavailable');
+   focusAvatar=null;populationLimit=count===null?Infinity:count;buildScene();return humanInstances.size;
+  },
+  async measure(warmupMs=500,sampleMs=1500){
+   if(!modelsSettled||measuring||!renderer||actor||document.hidden||eventSelect.value!=='none'||!Number.isInteger(warmupMs)||warmupMs<250||warmupMs>2000||!Number.isInteger(sampleMs)||sampleMs<1000||sampleMs>5000)throw new Error('Benchmark unavailable');
+   measuring=true;
+   try{
+    const samples=[];let first=null,previous=null;
+    await new Promise((resolve,reject)=>{
+     const tick=stamp=>{
+      if(disposed||document.hidden||!renderer){reject(new Error('Benchmark interrupted'));return;}
+      if(first===null)first=stamp;
+      if(previous!==null&&stamp-first>=warmupMs)samples.push(stamp-previous);
+      previous=stamp;render();
+      if(stamp-first>=warmupMs+sampleMs){resolve();return;}requestAnimationFrame(tick);
+     };
+     requestAnimationFrame(tick);
+    });
+    if(!samples.length)throw new Error('No frame samples');
+    const sorted=samples.slice().sort((a,b)=>a-b),percentile=p=>sorted[Math.min(sorted.length-1,Math.ceil(p*sorted.length)-1)];
+    return {humanCount:humanInstances.size,rigCount:riggedInstances.size,mode:canvas.dataset.view,width:canvas.width,height:canvas.height,pixelRatio:renderer.getPixelRatio(),sampleCount:samples.length,p50Ms:percentile(.5),p95Ms:percentile(.95),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,shadows:sun.castShadow};
+   }finally{measuring=false;}
+  }
+ });
+}
 try{
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
@@ -502,11 +561,9 @@ try{
 }
 update();
 if(!renderer)avatarStatus.textContent='WebGL indisponivel; lista textual preservada.';
-if(renderer)Promise.all([loadPinnedHumanAvatar(()=>null),loadPinnedFemaleAvatar(()=>null)]).then(results=>{
+if(renderer)Promise.all([loadPinnedHumanAvatar(()=>null),loadPinnedFemaleAvatar(()=>null),loadPinnedBobAvatar(()=>null),loadPinnedShortAvatar(()=>null)]).then(results=>{
  if(disposed||!renderer){for(const r of results)r.dispose?.();return;}
- for(const [i,id] of ['a01','ana'].entries())if(results[i].kind==='rigged')riggedTemplates.set(id,results[i]);
- const names=[...riggedTemplates.keys()].map(id=>id==='a01'?'BTC':'Ana');
- avatarStatus.textContent=names.length===2?'Dois avatares humanos ficticios distintos: BTC e Ana. Demais personagens permanecem maquetes.':
-  names.length===1?'Um avatar humano local: '+names[0]+'. Outro modelo indisponivel; maquetes preservadas.':'Modelos humanos indisponiveis; maquetes preservadas.';
+ for(const [i,profile] of ['male-base','female-ponytail','female-bob','male-short'].entries())if(results[i].kind==='rigged')riggedTemplates.set(profile,results[i]);
+ modelsSettled=true;canvas.dataset.loadedProfiles=String(riggedTemplates.size);
  update();
 });

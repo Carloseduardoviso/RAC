@@ -13,7 +13,8 @@ const humanProfile='reviewed-human-v2';
 const humanManifest=Object.freeze({schemaVersion:1,id:'rac-human-male-demo-v2',source:'RAC-MPFB-CC0-reviewed',license:'CC0-assets-RAC-output',demoOnly:true,size:4804352,sha256:'dfe9119acce98f51ada3b6629f9cceac62d27fb86b1bcfaaa8f1c867a0ced7c3'});
 const femaleManifest=Object.freeze({schemaVersion:1,id:'rac-human-female-demo-v2',source:'RAC-MPFB-CC0-reviewed',license:'CC0-assets-RAC-output',demoOnly:true,size:4404232,sha256:'3033bcdcf3092bf80d97675dfea28e8151b981cadb36def92f4c42e5463c2317'});
 const bobManifest=Object.freeze({"schemaVersion":1,"id":"rac-human-female-bob-demo","source":"RAC-MPFB-CC0-reviewed","license":"CC0-assets-RAC-output","demoOnly":true,"size":3913912,"sha256":"2c540c6118545522786e26dd1b5015b3434cc8d12e53fc5390b70dc7f2061a5a"});
-const isApprovedHuman=manifest=>object(manifest)&&[humanManifest,femaleManifest,bobManifest].some(m=>Object.entries(m).every(([k,v])=>manifest[k]===v));
+const shortManifest=Object.freeze({"schemaVersion":1,"id":"rac-human-male-short-demo","source":"RAC-MPFB-CC0-reviewed","license":"CC0-assets-RAC-output","demoOnly":true,"size":4746552,"sha256":"df3e8b1428705e7014876c932d2718dfebcbe867f7ec8a597f5291bf4791a176"});
+const isApprovedHuman=manifest=>object(manifest)&&[humanManifest,femaleManifest,bobManifest,shortManifest].some(m=>Object.entries(m).every(([k,v])=>manifest[k]===v));
 function hasUriOrExtension(value){
  if(!object(value)&&!Array.isArray(value))return false;
  return Object.entries(value).some(([key,v])=>key==='uri'||key==='extensions'||hasUriOrExtension(v));
@@ -104,7 +105,7 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
   manager.setURLModifier(url=>human&&typeof url==='string'&&url.startsWith('blob:')?url:reject());
   const model=await new GLTFLoader(manager).parseAsync(copy.buffer,'');
   let mesh=false;model.scene.traverse(o=>{if(o.isSkinnedMesh)mesh=true;});
-  if(human)model.scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){const cutout=/eyebrow|short01|ponytail01|bob02/i.test(m.name);m.transparent=false;m.depthWrite=true;m.alphaTest=cutout?.35:0;m.needsUpdate=true;}});
+  if(human)model.scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){const cutout=/eyebrow|short01|ponytail01|bob02|short03/i.test(m.name);m.transparent=false;m.depthWrite=true;m.alphaTest=cutout?.35:0;m.needsUpdate=true;}});
   if(!mesh||model.animations.length!==requiredClips.length||!requiredClips.every(name=>model.animations.some(a=>a.name===name)))reject();
   const instances=new Set(),clips=model.animations.slice(),staticModels=new Map();let disposed=false;
   function instantiate(clothTint=0xffffff){
@@ -188,6 +189,9 @@ export function loadPinnedFemaleAvatar(fallbackFactory){
 }
 export function loadPinnedBobAvatar(fallbackFactory){
  return loadLocalPinnedAvatar(new URL('./office3d-assets/human-female-bob-demo.glb',import.meta.url),bobManifest,fallbackFactory);
+}
+export function loadPinnedShortAvatar(fallbackFactory){
+ return loadLocalPinnedAvatar(new URL('./office3d-assets/human-male-short-demo.glb',import.meta.url),shortManifest,fallbackFactory);
 }
 export function clipForProjectedState(state,phase){
  if(state?.status==='seated'&&phase==='confirmed-return-transition')return 'stand_to_sit';

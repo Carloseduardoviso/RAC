@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),http=requir
 const {spawn}=require('node:child_process'),{once}=require('node:events');
 const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutdown');
 const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
-const files=new Set(['/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
+const files=new Set(['/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/office3d-assets/human-female-bob-demo.glb','/office3d-assets/human-male-short-demo.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function tvHeaderComponents(png,color=[49,95,158],minArea=100,minWidth=18,minHeight=3){
  const zlib=require('node:zlib');const input=Buffer.from(png,'base64');assert.equal(input.readUInt32BE(0),0x89504e47);
@@ -31,7 +31,7 @@ function tvHeaderComponents(png,color=[49,95,158],minArea=100,minWidth=18,minHei
  }
  return components;
 }
-test('isolated Edge renders a real local WebGL building, expands floors and keeps fictitious status explicit',{skip:!edge,timeout:90000},async()=>{
+test('isolated Edge renders a real local WebGL building, expands floors and keeps fictitious status explicit',{skip:!edge,timeout:process.env.RAC_OFFICE3D_BENCHMARK?240000:120000},async()=>{
  assert.ok(fs.existsSync(edge),'Installed isolated browser required');
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'rac-office3d-browser-')),calls=[],pending=new Map();
  let failAvatar=false;
@@ -63,7 +63,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   let id=0;
   ws.addEventListener('message',event=>{const m=JSON.parse(event.data),r=pending.get(m.id);if(!r)return;pending.delete(m.id);clearTimeout(r.timer);m.error?r.reject(Error(m.error.message)):r.resolve(m.result);});
   const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,timer=setTimeout(()=>{pending.delete(n);reject(Error('DevTools timeout: '+method));},15000);pending.set(n,{resolve,reject,timer});try{ws.send(JSON.stringify({id:n,method,params}));}catch(e){clearTimeout(timer);pending.delete(n);reject(e);}});
-  async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true});assert.ok(!r.exceptionDetails,'Browser evaluation failed');return r.result.value;}
+  async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});assert.ok(!r.exceptionDetails,'Browser evaluation failed');return r.result.value;}
   async function waitFor(expr,msg,limit=100){for(let i=0;i<limit;i++){if(await evaluate(expr))return;await delay(100);}assert.fail(msg);}
   async function captureTVs(expected,name,expectedMonitorNames){
    await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");
@@ -79,7 +79,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   }
   await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
-  await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/office3d-demo.html'});
+  await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/office3d-demo.html'+(process.env.RAC_OFFICE3D_BENCHMARK?'#benchmark':'')});
   await waitFor("document.querySelector('#roster-list')?.children.length===21 && document.querySelector('#office3d-canvas')?.dataset.renderer==='WebGL'",'WebGL scene did not initialize');
   const normal=await evaluate("({render:!document.querySelector('#office3d-canvas').hidden, fallback:document.querySelector('#office3d-fallback').hidden, gl:!!document.querySelector('#office3d-canvas').getContext('webgl2'), floors:document.querySelector('#floor-select').options.length, unknown:[...document.querySelectorAll('#roster-list li')].every(x=>x.textContent.includes('Desconhecido')), title:document.querySelector('.badge').textContent})");
   assert.deepEqual(normal,{render:true,fallback:true,gl:true,floors:4,unknown:true,title:'DEMONSTRAÇÃO'});
@@ -87,12 +87,37 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.deepEqual(await evaluate("({monitors:document.querySelector('#office3d-canvas').dataset.monitors,tvs:document.querySelector('#office3d-canvas').dataset.tvs})"),{monitors:'45',tvs:'24'});
   assert.equal(await evaluate("document.querySelectorAll('#scene-labels .floor-tag').length"),3);
   await waitFor("document.querySelector('#office3d-canvas').dataset.humanAvatar==='v2'",'Pinned human model did not render');
-  assert.deepEqual(await evaluate("({count:document.querySelector('#office3d-canvas').dataset.humanCount,meshes:document.querySelector('#office3d-canvas').dataset.humanMeshes,clip:document.querySelector('#office3d-canvas').dataset.humanClip})"),{count:'2',meshes:'12',clip:'idle_seated'});
-  assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanIds)"),['a01','ana']);
-  assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanClips)"),[{id:'a01',clip:'idle_seated'},{id:'ana',clip:'idle_seated'}]);
+  assert.deepEqual(await evaluate("({count:document.querySelector('#office3d-canvas').dataset.humanCount,meshes:document.querySelector('#office3d-canvas').dataset.humanMeshes,rigs:document.querySelector('#office3d-canvas').dataset.rigCount,skinned:document.querySelector('#office3d-canvas').dataset.skinnedMeshes,profiles:document.querySelector('#office3d-canvas').dataset.loadedProfiles,clip:document.querySelector('#office3d-canvas').dataset.humanClip})"),{count:'21',meshes:'126',rigs:'4',skinned:'24',profiles:'4',clip:'idle_seated'});
+  assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanIds).sort()"),await evaluate("[...document.querySelectorAll('#roster-list li')].map(e=>e.dataset.member).sort()"));
+  assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanClips).map(x=>x.id+':'+x.clip).sort()"),['a01:idle_seated','ana:idle_seated','carlos:idle_seated','rebeca:idle_seated']);
+  const initialPresentations=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanPresentations)");
+  assert.equal(initialPresentations.filter(x=>x.presentation==='static').length,17);
+  assert.equal(new Set(initialPresentations.map(x=>x.profile)).size,4);
+  assert.equal(await evaluate("document.querySelector('#person-focus').options.length"),22);
+  if(process.env.RAC_OFFICE3D_BENCHMARK){
+   const results=[];
+   for(const count of [2,3,6,12,21]){
+    assert.equal(await evaluate('RacOffice3dBenchmark.setPopulation('+count+')'),count);
+    for(const mode of ['all','0']){
+     await evaluate("document.querySelector('#floor-select').value='"+mode+"';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
+     const sample=await evaluate('RacOffice3dBenchmark.measure(500,1500)');
+     assert.equal(sample.humanCount,count);assert.ok(sample.sampleCount>0&&sample.p50Ms>0&&sample.p95Ms>=sample.p50Ms&&sample.calls>0&&sample.triangles>0);
+     results.push({level:count,...sample});
+    }
+   }
+   for(const mode of ['all','0'])for(let rep=0;rep<3;rep++){
+    await evaluate("document.querySelector('#floor-select').value='"+mode+"';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
+    const sample=await evaluate('RacOffice3dBenchmark.measure(2000,5000)');assert.equal(sample.humanCount,21);
+    assert.ok(sample.sampleCount>0&&sample.p95Ms>=sample.p50Ms);results.push({level:21,rep,...sample});
+   }
+   assert.equal(await evaluate('RacOffice3dBenchmark.setPopulation(null)'),21);
+   await evaluate("document.querySelector('#floor-select').value='all';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
+   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'population-benchmark.json'),JSON.stringify({backend:'Edge SwiftShader software',measurements:results},null,2));
+  }
   await evaluate("document.querySelector('#scenario-select').value='expanded';document.querySelector('#scenario-select').dispatchEvent(new Event('change'))");
   await waitFor("document.querySelector('#roster-list')?.children.length===23 && document.querySelector('#floor-select').options.length===6",'Expansion failed');
   assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.sceneCounts)"),{skyline:5,accent:25,cabinet:23});
+  assert.deepEqual(await evaluate("({humans:document.querySelector('#office3d-canvas').dataset.humanCount,rigs:document.querySelector('#office3d-canvas').dataset.rigCount,meshes:document.querySelector('#office3d-canvas').dataset.humanMeshes})"),{humans:'23',rigs:'4',meshes:'138'});
   await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");await delay(300);
   const overviewClip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
   const overview=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:overviewClip});
@@ -122,9 +147,15 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'ana-focus.png'),Buffer.from(anaScreenshot.data,'base64'));
   await evaluate("document.querySelector('#ana-avatar-focus').click()");
   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.view"),'floor');
+  await evaluate("document.querySelector('#person-focus').value='s2';document.querySelector('#person-focus').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.view"),'avatar');
+  assert.equal(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanPresentations).find(x=>x.id==='s2').presentation"),'rig');
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.rigCount"),'5');
+  await evaluate("document.querySelector('#person-focus').value='';document.querySelector('#person-focus').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanPresentations).find(x=>x.id==='s2').presentation"),'static');
   await evaluate("document.querySelector('#floor-select').value='0';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),0);
-  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.humanCount"),'2');
+  assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.humanCount"),'23');
   await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");await delay(300);
   const humanClip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
   const humanScreenshot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:humanClip});
@@ -187,8 +218,9 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.ok(screenshot.data.length>20000,'Expected rendered frame');
   failAvatar=true;await send('Page.reload');
   await waitFor("document.readyState==='complete' && document.querySelector('#avatar-status')?.textContent.includes('indisponivel')",'Pinned model failure did not retain maquette');
-  assert.deepEqual(await evaluate("({count:document.querySelector('#office3d-canvas').dataset.humanCount,canvas:document.querySelector('#office3d-canvas').hidden,rows:document.querySelector('#roster-list').children.length})"),{count:'1',canvas:false,rows:21});
-  assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanIds)"),['ana']);
+  const surviving=initialPresentations.filter(x=>x.profile!=='male-base').map(x=>x.id).sort();
+  assert.deepEqual(await evaluate("({count:document.querySelector('#office3d-canvas').dataset.humanCount,canvas:document.querySelector('#office3d-canvas').hidden,rows:document.querySelector('#roster-list').children.length})"),{count:String(surviving.length),canvas:false,rows:21});
+  assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanIds).sort()"),surviving);
   await send('Page.enable');
   await send('Page.addScriptToEvaluateOnNewDocument',{source:"{ window.__testNoWebGL=true; const original=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(type,...args){ return /webgl/i.test(type)?null:original.call(this,type,...args); }; }"});
   await send('Page.reload');

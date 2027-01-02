@@ -173,3 +173,25 @@ test('population has deterministic fictional human appearance for every approved
  assert.equal(new Set(entries.map(e=>e.clothTint)).size>3,true);
  assert.throws(()=>avatarAppearance({id:'',kind:'agent'}),/avatar appearance/i);
 });
+test('selected focus and confirmed movement reserve rigs; other members use shared human poses, not arbitrary idle actions',()=>{
+ const {avatarPresentation}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+ const a={id:'a01',kind:'agent'},b={id:'s2',kind:'specialist'},c={id:'rebeca',kind:'leader'};
+ assert.equal(avatarPresentation(a,'unknown',null,false),'rig');
+ assert.equal(avatarPresentation(c,'unknown',null,false),'rig');
+ assert.equal(avatarPresentation(b,'unknown',null,false),'static');
+ assert.equal(avatarPresentation(b,'unknown','s2',false),'rig');
+ assert.equal(avatarPresentation(b,'working',null,false),'rig');
+ assert.equal(avatarPresentation(b,'unknown',null,true),'rig');
+ assert.equal(avatarPresentation(b,'invalid',null,false),'static');
+});
+test('slow rendering advances confirmed visual route without skipping its shortest phase or inventing hidden time',()=>{
+ const {animationStepMs}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+ assert.equal(animationStepMs(null,12000),0);
+ assert.equal(animationStepMs(200,216),16);
+ assert.equal(animationStepMs(200,1000),350);
+ assert.equal(animationStepMs(200,100),0);
+ assert.equal(animationStepMs(NaN,1000),0);
+ // At 800-ms software frames the elevator phase clock must advance at least 350ms,
+ // but cannot jump over any single 350ms minimum visible route phase.
+ assert.equal(Array.from({length:10},(_,i)=>animationStepMs(i*800,(i+1)*800)).reduce((a,b)=>a+b),3500);
+});

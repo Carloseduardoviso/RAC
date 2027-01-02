@@ -52,7 +52,7 @@
   return station.tvTopics.map((topic,i)=>({topic,x:position.x,y:2.75+i*1.25,z:position.z-2.05,width:2.64,height:1.08,normal:'+z'}));
  }
  function avatarFocusPlan(member,aspect){
-  if(!['agent','leader'].includes(member?.kind)||![member.position?.x,member.position?.z,aspect].every(Number.isFinite)||aspect<=0)throw new Error('Invalid avatar focus');
+  if(!['agent','leader','specialist'].includes(member?.kind)||![member.position?.x,member.position?.z,aspect].every(Number.isFinite)||aspect<=0)throw new Error('Invalid avatar focus');
   const {x,z}=member.position,y=visualFloorY(member.floor),zoom=Math.max(1,1.2/aspect),side=member.kind==="leader"&&member.seat==="right"?1:-1;
   return {floor:member.floor,target:{x,y:y+.90,z:z-.30},position:{x:x+side*3.2*zoom,y:y+(member.kind==="leader"?1.80:2.10)*zoom,z:z-(member.kind==="leader"?.20:2.15)*zoom}};
  }
@@ -64,8 +64,11 @@
   const state=Object.hasOwn(observedText,status)?observedText[status]:observedText.unknown;
   return Array.from({length:count},(_,i)=>({x:member.position.x+(i-(count-1)/2)*.98,y:1.35,z:member.position.z-1,width:.94,height:.64,role:i===primary?'name':i===secondary?'status':'unknown',text:i===primary?member.name:i===secondary?state:'SEM FONTE',rearName:i===primary?member.name:null}));
  }
- function chairSeatY(memberId,hasReviewedModel){
-  return hasReviewedModel&&memberId==='a01'?.45:hasReviewedModel&&memberId==='ana'?.40:.58;
+ function chairSeatY(memberId,hasReviewedModel,profile){
+  if(!hasReviewedModel)return .58;
+  const seats={'male-base':.45,'male-short':.46,'female-ponytail':.40,'female-bob':.40};
+  if(Object.hasOwn(seats,profile))return seats[profile];
+  return memberId==='a01'?.45:memberId==='ana'?.40:.58;
  }
  function nightThemePlan(kind){
   const accents={agent:[0x3ac6e6,0x456cf0],specialist:[0xa572f0,0x35c0d8],leader:[0xe4bb72,0x7853c6]};
@@ -93,6 +96,16 @@
   const colors=[0xffffff,0xbecbca,0xe5d8c1,0xb7bfdc,0xe1c4c3,0xb5d3d0];
   return {profile:profiles[hash%profiles.length],clothTint:colors[(hash>>>8)%colors.length],demoOnly:true};
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance});
+ function avatarPresentation(member,status,focusedId,travel){
+  if(travel===true||member.id===focusedId||member.kind==='leader'||member.id==='a01'||['working','seated','visiting','returning','conversing','at-destination'].includes(status))return 'rig';
+  return 'static';
+ }
+ function animationStepMs(previous,stamp){
+  // Preserve at least one visible step for the shortest 350ms route phase.
+  // Hidden tab resets previous to null: never catch up unobserved time.
+  if(!Number.isFinite(previous)||!Number.isFinite(stamp)||stamp<=previous)return 0;
+  return Math.min(350,stamp-previous);
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);
