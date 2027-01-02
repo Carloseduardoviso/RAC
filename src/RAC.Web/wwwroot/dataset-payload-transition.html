@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC | Validação fictícia de payload</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:clamp(12px,4vw,28px);line-height:1.55}
+a{color:#a9d7ff}a,button,input{min-height:44px}a{display:inline-flex;align-items:center}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}
+section{border:1px solid #3b5069;border-radius:12px;padding:clamp(10px,3vw,20px);margin:16px 0;background:#1c293a}
+main,section{min-width:0;overflow-wrap:anywhere}input{max-width:100%;display:block}
+button{padding:8px 16px;background:#2a517c;color:white;border:1px solid #a9d7ff;border-radius:8px}
+.scroll{overflow-x:auto;max-width:100%;border:1px solid #3b5069}table{border-collapse:collapse;width:100%;min-width:640px}
+th,td,caption{padding:10px;text-align:left;border-bottom:1px solid #3b5069}dd{margin:0 0 8px;font-weight:600}
+</style><script defer src="dataset-payload-transition.js"></script></head>
+<body><a href="#main-content">Ir para o conteúdo principal</a>
+<header><nav aria-label="Navegação documental"><a href="dataset-contract-transition.html">Consultar metadados de contratos</a></nav>
+<h1>Resultado de validação de payload fictício</h1></header>
+<main id="main-content" tabindex="-1"><section aria-labelledby="file-title"><h2 id="file-title">Relatório local</h2>
+<p>Selecione a saída JSON de uma das três demonstrações fixas do CLI RAC: dataset-payload-transition --scenario compatible|breaking|unavailable.</p>
+<p>Somente leitura. Exibe resultados declarados da validação de bytes fictícios na origem e no alvo; não lê payloads, não verifica hashes, identidade, autenticidade ou compatibilidade em execução. Nenhum arquivo é enviado ou armazenado, nenhuma autorização é concedida.</p>
+<label for="snapshot">Selecionar JSON local (até 4 MiB)</label><input id="snapshot" type="file" accept=".json,application/json">
+<button id="clear" type="button">Limpar consulta</button><p id="status" role="status" aria-atomic="true">Nenhum relatório selecionado.</p></section>
+<section id="results" hidden aria-labelledby="result-title"><h2 id="result-title">Resultado da demonstração</h2>
+<dl><dt>Cenário declarado</dt><dd id="scenario"></dd><dt>Versão origem</dt><dd id="source"></dd><dt>Versão solicitada</dt><dd id="requested"></dd><dt>Versão alvo disponível</dt><dd id="target"></dd><dt>Transições incompatíveis</dt><dd id="breaking"></dd><dt>Estado declarado</dt><dd id="state"></dd></dl>
+<div class="scroll" role="region" aria-labelledby="rows-caption" tabindex="0"><table><caption id="rows-caption">Validação declarada por chave fictícia</caption>
+<thead><tr><th scope="col">Chave</th><th scope="col">Revisão</th><th scope="col">SHA-256 declarado</th><th scope="col">Origem</th><th scope="col">Alvo</th><th scope="col">Apontamentos do alvo</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section></main></body></html>

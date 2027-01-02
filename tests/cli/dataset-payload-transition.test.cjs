@@ -85,3 +85,16 @@ test('CLI refuses missing, unknown or excessive scenario arguments without echo 
         assert.equal(result.stderr.toString('utf8').trim(),'Select exactly one fixed fictional payload transition scenario.');
     }
 });
+
+test('actual fixed CLI output is consumed by the local payload review without raw values',()=>{
+    const ui=require('../../src/RAC.Web/wwwroot/dataset-payload-transition.js');
+    for(const scenario of ['compatible','breaking','unavailable']){
+        const result=invoke('--scenario',scenario);
+        assert.equal(result.status,0);
+        assert.equal(result.stderr.length,0);
+        const stdout=result.stdout.toString('utf8');
+        const parsed=ui.parseExport(stdout);
+        assert.deepEqual(parsed,read(scenario));
+        assert.doesNotMatch(JSON.stringify(parsed),/fixture-value-[ab]/);
+    }
+});
