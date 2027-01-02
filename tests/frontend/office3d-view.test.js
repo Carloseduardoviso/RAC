@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
 const {buildLayout}=require('../../src/RAC.Web/wwwroot/office3d-core.js');
 const leader=(id,seat)=>({id,name:id,kind:'leader',approved:true,seat});
 const roster=[leader('rebeca','left'),leader('carlos','center'),leader('ana','right'),...Array.from({length:13},(_,i)=>({id:'a'+i,name:'Agent '+i,kind:'agent',approved:true})),...Array.from({length:7},(_,i)=>({id:'s'+i,name:'Spec '+i,kind:'specialist',approved:true}))];
@@ -89,4 +89,13 @@ test('TVs are larger elevated forward-facing panels that cannot overlap adjacent
  const spec=cameraPlan(layout,'2',16/9),leader=cameraPlan(layout,'4',16/9);
  assert.ok(spec.targetX>8);assert.ok(spec.targetY>visualFloorY(2)+2);
  assert.ok(leader.targetY>visualFloorY(4)+2);assert.ok(leader.pitch<.3&&spec.pitch<.3);
+});
+test('avatar focus frames single station from its front side rather than hiding behind general labels',()=>{
+ const layout=buildLayout(roster),m=layout.members.find(x=>x.kind==='agent');
+ const plan=avatarFocusPlan(m,16/9);
+ assert.equal(plan.floor,m.floor);assert.equal(plan.target.x,m.position.x);
+ assert.ok(plan.position.x<m.position.x&&plan.position.z<m.position.z);
+ assert.ok(plan.position.y>plan.target.y&&plan.target.y>visualFloorY(m.floor));
+ const mobile=avatarFocusPlan(m,3/4);assert.ok(Math.abs(mobile.position.x-mobile.target.x)>Math.abs(plan.position.x-plan.target.x));
+ assert.throws(()=>avatarFocusPlan(null,1),/focus/i);
 });
