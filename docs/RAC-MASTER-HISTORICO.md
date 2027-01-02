@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 711; registros extraidos: 5799.
+Documentos: 712; registros extraidos: 5803.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1441,6 +1441,13 @@ Documentos: 711; registros extraidos: 5799.
 - L5: - Etapa 11: snapshot combinado de caixa e posicoes ficticias persistido integralmente em tabela de fixture independente, com adaptador interno nao registrado. Restauracao por identidade em segundo LocalDB descartavel, igualdade byte a byte do snapshot e relatorio, sem exigir declaracoes de posicoes externas. Estado ausente preservado como desconhecido (BRL), total USD conhecido, quatro flags de autorizacao/verificacao falsas. Identidades diferentes mantem linhas distintas; concorrencia idempotente, importacao divergente recusada, destino ocupado preservado. RED f8720999 (CS0246: adaptador ausente); GREEN d8dd1014, 27/27 dirigidos no ramo isolado, quatro testes novos. DDL somente sob docs/sql e nao incluido nas migrations.
 - L6: - 08.16.16: 9b8147d0, teste de integracao entre declaracao de treinamento ficticia em SQL descartavel e revisao consultiva existente. Junta detalhes praticos declarados explicitamente por identidade completa; nao deriva pratica ou revisao independente do indicador de aprovacao. Declaracao isolada/parcial permanece incompleta; fixture completa fica pronta apenas para revisao declarada. Nenhuma certificacao, carreira, ativacao ou negociacao autorizada; membro continua REGISTERED e revisor ficticio apenas em memoria. Banco removido ao final; sem alteracao de codigo operacional.
 - L7: - Regressao conjunta de sete classes em 9b8147d0: 45/45 testes .NET, cinco novos, zero falhas/ignorados. Cinco avisos preexistentes de nulidade/analisador em outros arquivos; nenhum erro. Zero bancos descartaveis residuais dos tres prefixos de fixture conferidos. Juiz aprovou os dois escopos.
+
+## [docs/ETAPA-08-16-16-15-19-16-08-25-03-36-03-39-05-42-02-EQUIPE-TECNICA-LOTE14-20270101.md](../docs/ETAPA-08-16-16-15-19-16-08-25-03-36-03-39-05-42-02-EQUIPE-TECNICA-LOTE14-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 14
+- L5: - A - 08.16.16/16.08: CLI competency-tool-review com quatro cenarios fixos de pratica declarada e cobertura documental de ferramentas. Reusa Evaluate e Inventory.Build na mesma declaracao sintetica; pratica completa nao implica ferramenta observada/valida e ferramenta completa nao substitui pratica ausente. Onze flags false, sem resultado combinado de prontidao, identidade, digest, recibo ou autorizacao. RED 65353aa3 (cinco falhas comando ausente), GREEN 5470ac56; central bb226dfa/5b45810e; 21/21 CLI isolados, cinco novos; CI inclui o arquivo novo sem remover testes.
+- L6: - C - 15.19/25.03: ponte interna nao registrada ExportMemoryJsonAsync recupera arquivo por SHA exato de SQL descartavel e reutiliza exportador canonico hipotetico, preserva conflito/quarentena e NO_CURRENT_METADATA distinto de ausencia comprovada. Duas bases independentes reproduzem byte a byte a fixture Web existente de 1206 bytes; cinco flags false, destino e bytes intactos, cancelamento/invalidez rejeitados. RED d9ca31c8 (CS1061 metodo ausente), GREEN 84553121; central de046a36/0e0c66d8; 29/29 .NET isolados, tres novos, zero DB residual; nenhuma alteracao de memoria operacional.
+- L7: - D - 36.03/42.02/39.05: consumidor Web local separado e ligado a consulta de metadados de transicao, parser estrito dos tres cenarios fixos reais CLI, schema e chaves exatas, oito flags false, alvo invalido false distinto de indisponivel null, digest declarado nao verificado, sem payload bruto; limpeza de campos e corrida de arquivo, nenhuma rede/persistencia. RED 140a3afe (modelo de wire sintetico, tres falhas modulo/pagina ausentes, um negativo vacuo), GREEN cd4823ba; central b3dfba67/845eae63. 10/10 Node DOM; teste de processo adicional central executou CLI real nos tres cenarios e consumiu stdout pelo parser existente, sem fixture manual alegada como gerada. Cinco testes novos (quatro Node e um CLI), nenhum navegador explicito nesta pagina.
 
 ## [docs/ETAPA-08-16-16-COMPARACAO-HISTORICA-COORTES-FICTICIAS-20261230.md](../docs/ETAPA-08-16-16-COMPARACAO-HISTORICA-COORTES-FICTICIAS-20261230.md)
 
