@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "rac-rig-fixture-v1",
+  "source": "RAC-original-fixture",
+  "license": "RAC-original",
+  "demoOnly": true,
+  "size": 22572,
+  "sha256": "8293d1f153aa0defeab1431ea264d16108f76f628505ce4461cddb11dfb1d630"
+}

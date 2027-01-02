@@ -1,0 +1,19 @@
+# Escritorio virtual RAC: predio 3D expansivel
+
+## Intencao aprovada
+Uma representacao visual da equipe com personagens humanos, movimento associado a eventos registrados e predio expansivel. Andares inferiores para agentes, andares seguintes para especialistas (fileira horizontal a direita), ultimo andar com mesa unica: Rebeca a esquerda, Carlos no meio, Ana a direita, na perspectiva do observador. Cada agente ou especialista aprovado recebe uma estacao independente de dois computadores. A expansao acrescenta andares por grupo com capacidade configuravel; o andar dos lideres permanece no topo. Identidades e vagas relativas ao grupo permanecem estaveis. Elevador representa entrada, subida/descida, saida e deslocamento ao destino, inclusive retorno; nenhuma atividade e criada pelo visualizador.
+
+## Abordagens
+- Fundo fotorealista com overlays: leve e ja existente, mas nao permite edificio expansivel nem geometria real. Permanece como alternativa.
+- Three.js WebGL local: escolhido, suporta geometria, camera, materiais, GLTFLoader e AnimationMixer, sem CDN em runtime.
+- Babylon.js: alternativa funcional, mas nao se justifica instalar duas engines.
+
+## Contratos e limites
+- Separar modelo puro de layout e projecao de eventos do renderizador. Registro de membros aprovados e eventos confirmados sao pre-condicoes, nao poderes concedidos ao visualizador.
+- Core v1 aceita identificador estavel, nome, categoria leader/specialist/agent, aprovado booleano e assento de lider explicito. Rejeita identidades duplicadas/invalidas e layouts previos ambiguos; nao infere identidade pelo nome.
+- Capacidades configuraveis (agentes 12 por andar, especialistas 6 por andar como padrao). Vagas estaveis por grupo, expansao independente, uma estacao com dois computadores por membro aprovado. Limite defensivo explicito de 512 membros por snapshot, nao truncamento visual.
+- Eventos somente de fixtures locais na primeira fase: identificador, ator, timestamp UTC, sequencia inteira, confirmado booleano, tipo permitido, destinatario explicito quando necessario. Ausencia, evento futuro, antigo (>60s), ambiguidade ou falha de contrato produz estado DESCONHECIDO, nao atividade inventada. Nenhuma inferencia por sinal, risco ou status aproximado; nenhum envio de ordem, contratacao, cadastro, comando de tarefa, autenticacao ou alteracao de estado. Fase posterior: ligar unicamente a fonte de leitura existente depois de verificar identidade, sessao, sequencia, frescor e autorizacao ja aplicavel.
+- Camera com selecao de andares/corte e resolucao Full HD como meta de qualidade em desktop, escala responsiva, qualidade adaptavel, pausa quando invisivel, acesso por teclado e lista textual equivalente. Sem garantias de FPS ate medir hardware.
+- Primeira visualizacao, se biblioteca oficial local disponivel, usa geometria original simples e rotulo DEMONSTRACAO; nao confundir com avatares fotorealistas ou integracao real. Etapa posterior: modelos humanos rigados, PBR, animacoes GLB licenciadas ou originais, sofa/mesas e luzes, andar de elevador, caminho sem colisoes e integracao do fluxo de eventos real. Blender e ferramenta de autoria, nao dependencia de runtime/instalacao global.
+- Biblioteca Three.js MIT oficial: https://github.com/mrdoob/three.js/blob/dev/LICENSE ; GLTFLoader https://threejs.org/docs/pages/GLTFLoader.html ; exportacao glTF Blender https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html . Exigir versao fixa, integridade e licenca preservada, sem CDN, sem scripts de instalacao de terceiros. Avisar se indisponivel.
+- Worktree separado, sem alterar painel legado, sem runtime operacional, sem dados/contas reais, deploy ou migrations. Teste-first, revisao independente, slot unico de teste pesado >=8GiB e sem processos concorrentes.

@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 714; registros extraidos: 5807.
+Documentos: 715; registros extraidos: 5816.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1343,6 +1343,18 @@ Documentos: 714; registros extraidos: 5807.
 - L4: - Proposta PENDING_HOMOLOGATION com SHA256 deterministico vinculado a configuracao, limites, supervisor e evidencia atual. Cargos reservados (ex. RISK) nao podem ser usados como competencia customizada. Nao cria membro, reserva, credencial, capacidade de execucao ou autorizacao financeira. Nao muda factory legada nem permite ativacao arbitraria.
 - L6: - RED: reader inexistente, exit 1. GREEN: 22/22 testes Homologation (42,69 s), inclui factory, demanda/arquivo SQL, departamento e HTTP administrativo. Logs stage08-leadership-proposal-red-20261222.log e stage08-leadership-proposal-green-20261222.log.
 - L7: - Pendencias: persistencia da proposta como registro proprio, aprovacao autenticada e independente, catalogo de treinamento por nova competencia, reserva e ativacao controladas conforme politica e homologacao operacional. Nenhuma migration operacional, alteracao de risco, deploy ou ordem.
+
+## [docs/ETAPA-08-16-13-39-05-ESCRITORIO-3D-PROTOTIPO-20270101.md](../docs/ETAPA-08-16-13-39-05-ESCRITORIO-3D-PROTOTIPO-20270101.md)
+
+- L1: # Escritorio RAC 3D - incremento de prototipo isolado
+- L5: ## Implementado
+- L6: - Layout puro parametrizado por capacidade: andares de agentes, especialistas a direita e lideres no ultimo, seat Rebeca/Carlos/Ana esquerda/centro/direita; uma estacao de dois computadores por agente/especialista aprovado. Vagas por grupo preservadas a partir do snapshot anterior; andares superiores deslocam-se. Limite defensivo de 512 membros por snapshot, nunca truncamento silencioso.
+- L11: ## Evidencias
+- L12: - Especificacao/plano 1639eeb1. RED core 7728d8d5 (modulo ausente); GREEN 5eed6bc1: 29/29 Node (8 novos, 21 regressoes de trading-floor).
+- L13: - RED demo 55a5928a: quatro falhas por arquivos ausentes; GREEN b6db9b35: 33/33 Node (12 novos, 21 regressoes).
+- L14: - Edge real via servidor estritamente loopback, WebGL2 software no perfil descartavel, 1/1 em 8,1s. Verificados render nao vazio (captura PNG), 21->23 membros e 3->5 andares, lideres no topo, navegacao, ascendencia/descendencia animadas, movimento reduzido, viewport 390/1920 sem overflow, buffer limitado a 1920x1080, fallback textual sem WebGL e requisicoes exclusivamente GET de arquivos locais. Nenhuma API ou navegador existente alterado. Teste tambem cobre preservacao de estados desconhecidos; sem evidencia de FPS ou qualidade visual fotorealista.
+- L15: - Teste explicito integra glob browser ja existente. Nenhuma alteracao workflow, painel original, API, banco ou runtime. Sem CI remoto neste worktree.
+- L17: ## Limites e proximos gates
 
 ## [docs/ETAPA-08-16-13-DISTRIBUICAO-CARGOS-20261228.md](../docs/ETAPA-08-16-13-DISTRIBUICAO-CARGOS-20261228.md)
 
