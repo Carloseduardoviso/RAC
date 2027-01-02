@@ -13,6 +13,16 @@ public static class RacSyntheticExecutiveReportDemo
     public static RacSyntheticExecutiveReportPackage.Export Build()=>
         Preview(new(Cadence.Monthly,2,Enum.GetValues<Category>())).Package;
 
+    /// <summary>Consults explicitly supplied fictional receipt declarations against the selected demo export only.</summary>
+    public static RacSyntheticExecutivePackageReceiptReview.Result ReviewDeclaredPackageReceipt(
+        RacSyntheticExecutiveReportPreferences.Selection selection,DateTimeOffset asOf,
+        RacSyntheticDeliveryReceiptAudit.Expected expected,IReadOnlyList<RacSyntheticDeliveryReceiptAudit.Receipt> receipts)
+    {
+        var package=Preview(selection).Package;
+        return RacSyntheticExecutivePackageReceiptReview.Inspect("SYNTHETIC_ONLY",asOf,"PAPER_DEMO",
+            "demo-executive",package.EvidenceSha256,package.Zip,expected,receipts);
+    }
+
     public static RacSyntheticExecutiveReportPreferences.PreviewResult Preview(
         RacSyntheticExecutiveReportPreferences.Selection selection)
     {
