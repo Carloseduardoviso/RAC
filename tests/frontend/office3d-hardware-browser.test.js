@@ -8,6 +8,7 @@ const enabled=process.env.RAC_OFFICE3D_HARDWARE==='1';
 const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
 const files=new Set(['/office3d-static-lod.mjs','/office3d-assets/human-static-lod-male-base.glb','/office3d-assets/human-static-lod-female-ponytail.glb','/office3d-assets/human-static-lod-female-bob.glb','/office3d-assets/human-static-lod-male-short.glb','/office3d-render-batching.mjs','/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/office3d-assets/human-female-bob-demo.glb','/office3d-assets/human-male-short-demo.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js','/office-activity-fixture.js','/office3d-activity-bridge.js','/office3d-activity-panel.js']);
 files.add('/office3d-pilot-history.js');
+for(const resource of ['/office3d-elevator-scheduler.js','/office3d-dual-fixture.js'])files.add(resource);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function cdp(raw,port){
  const url=new URL(raw);

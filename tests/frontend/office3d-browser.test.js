@@ -6,6 +6,7 @@ const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/R
 const files=new Set(['/office3d-static-lod.mjs','/office3d-assets/human-static-lod-male-base.glb','/office3d-assets/human-static-lod-female-ponytail.glb','/office3d-assets/human-static-lod-female-bob.glb','/office3d-assets/human-static-lod-male-short.glb','/office3d-render-batching.mjs','/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/office3d-assets/human-female-bob-demo.glb','/office3d-assets/human-male-short-demo.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
 for(const resource of ['/office-activity-fixture.js','/office3d-activity-bridge.js','/office3d-activity-panel.js'])files.add(resource);
 files.add('/office3d-pilot-history.js');
+for(const resource of ['/office3d-elevator-scheduler.js','/office3d-dual-fixture.js'])files.add(resource);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function tvHeaderComponents(png,color=[49,95,158],minArea=100,minWidth=18,minHeight=3){
  const zlib=require('node:zlib');const input=Buffer.from(png,'base64');assert.equal(input.readUInt32BE(0),0x89504e47);
@@ -98,6 +99,27 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
    assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.cutawayOccluders"),'none');
    assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.visibleTVs"),visibleBefore);
   }
+  async function verifyDualReduced(count,top){
+   const choose=async value=>{
+    await evaluate("document.querySelector('#event-select').value="+JSON.stringify(value)+";document.querySelector('#event-select').dispatchEvent(new Event('change'))");
+    await waitFor("JSON.parse(document.querySelector('#office3d-canvas').dataset.dualMotion||'{}').complete===true",'Dual reduced-motion demonstration unavailable');
+    const state=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.dualMotion)");
+    assert.equal(state.event,value);assert.equal(state.scope,'SYNTHETIC_VISUAL_ONLY');assert.equal(state.arrivalInferred,false);
+    assert.equal(await evaluate("Number(document.querySelector('#office3d-canvas').dataset.humanCount)"),count);
+    assert.equal(await evaluate("document.querySelector('#dual-motion-list').children.length"),2);
+    assert.ok(await evaluate("document.querySelector('#dual-motion-status').textContent.includes('sem animação')"));
+    return state;
+   };
+   const visit=await choose('dual-visit');
+   assert.equal(visit.actors.length,2);assert.ok(visit.actors.every(a=>a.phase==='complete'&&a.clip==='stand_idle'&&a.position.y===top));
+   assert.equal(visit.cabin.occupant,null);
+   const ret=await choose('dual-return');assert.ok(ret.actors.every(a=>a.phase==='complete'&&a.clip==='stand_idle'&&a.position.y===0));
+   assert.equal(ret.cabin.occupant,null);
+   const seated=await choose('dual-returned');
+   assert.ok(seated.actors.every(a=>a.phase==='seated'&&a.clip==='idle_seated'&&a.position.y===0));assert.equal(seated.cabin,null);
+   await evaluate("document.querySelector('#event-select').value='none';document.querySelector('#event-select').dispatchEvent(new Event('change'))");
+   assert.ok(await evaluate("document.querySelector('#dual-motion-panel').hidden&&!document.querySelector('#office3d-canvas').dataset.dualMotion"));
+  }
   await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/office3d-demo.html'+(process.env.RAC_OFFICE3D_BENCHMARK?'#benchmark':'')});
@@ -150,6 +172,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.equal(initialPresentations.filter(x=>x.presentation==='static').length,17);
   assert.equal(new Set(initialPresentations.map(x=>x.profile)).size,4);
   assert.equal(await evaluate("document.querySelector('#person-focus').options.length"),22);
+  await verifyDualReduced(21,19);
   if(process.env.RAC_OFFICE3D_BENCHMARK){
    const results=[];
    for(const count of [2,3,6,12,21]){
@@ -186,6 +209,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.sceneCounts)"),{skyline:5,accent:25,cabinet:23});
   assert.deepEqual(await evaluate("({humans:document.querySelector('#office3d-canvas').dataset.humanCount,rigs:document.querySelector('#office3d-canvas').dataset.rigCount,meshes:document.querySelector('#office3d-canvas').dataset.humanMeshes})"),{humans:'23',rigs:'4',meshes:'138'});
   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.lowLodCount"),'19');
+  await verifyDualReduced(23,38);
   await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");await delay(300);
   const overviewClip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
   const overview=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:overviewClip});

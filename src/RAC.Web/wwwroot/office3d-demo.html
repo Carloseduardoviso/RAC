@@ -6,6 +6,7 @@
 <title>RAC — Escritório 3D | Demonstração</title>
 <link rel="stylesheet" href="office3d-demo.css">
 <script src="office3d-core.js"></script><script src="office3d-view-core.js"></script>
+<script src="office3d-elevator-scheduler.js"></script><script src="office3d-dual-fixture.js"></script>
 <script type="module" src="office3d-demo.mjs"></script>
 <script defer src="office-activity-fixture.js"></script>
 <script defer src="office3d-activity-bridge.js"></script>
@@ -22,9 +23,14 @@
 <section class="controls" aria-label="Controles da cena">
  <label>Equipe de exemplo<select id="scenario-select"><option value="reference">21 personagens</option><option value="expanded">23 personagens / expansão</option></select></label>
  <label>Visualização<select id="floor-select"><option value="all">Prédio em corte</option></select></label>
- <label>Evento registrado fictício<select id="event-select"><option value="none">Nenhum / desconhecido</option><option value="work">Início de tarefa</option><option value="visit">Visita por elevador</option><option value="return">Retorno por elevador</option><option value="returned">Retorno confirmado / sentar</option></select></label>
+ <label>Evento registrado fictício<select id="event-select"><option value="none">Nenhum / desconhecido</option><option value="work">Início de tarefa</option><option value="visit">Visita por elevador</option><option value="return">Retorno por elevador</option><option value="returned">Retorno confirmado / sentar</option><option value="dual-visit">Duas visitas fictícias / fila</option><option value="dual-return">Dois retornos fictícios / fila</option><option value="dual-returned">Dois retornos confirmados / sentar</option></select></label>
 <button id="avatar-focus" type="button" aria-pressed="false" disabled>Aproximar avatar BTC</button><button id="ana-avatar-focus" type="button" aria-pressed="false" disabled>Aproximar avatar Ana</button><label>Aproximar pessoa<select id="person-focus" disabled><option value="">Sem aproximacao</option></select></label><label>Angulo<select id="camera-angle"><option value="panels">Paineis</option><option value="people">Pessoas (corte de TVs e janelas)</option></select></label></section>
 <p id="avatar-status" role="status" aria-live="polite">Avatar humano local em preparacao; maquetes disponiveis.</p><p id="office3d-status" role="status" aria-live="polite">Preparando cena local.</p>
+<section class="dual-motion" id="dual-motion-panel" aria-labelledby="dual-motion-heading" hidden>
+ <h2 id="dual-motion-heading">Duas rotas fictícias</h2>
+ <p id="dual-motion-status" role="status" aria-live="polite"></p>
+ <ul id="dual-motion-list" aria-label="Fases demonstrativas por personagem"></ul>
+</section>
 <div class="visual"><canvas id="office3d-canvas" aria-label="Maquete 3D do prédio RAC" hidden></canvas><div id="scene-labels" aria-hidden="true"></div><p id="office3d-fallback" role="status">Renderização 3D ainda indisponível. A lista abaixo permanece acessível. <a href="agent-admin.html">Voltar ao painel existente</a>.</p></div>
 <section aria-labelledby="team-heading"><h2 id="team-heading">Equipe fictícia e estados registrados</h2><ul id="roster-list"></ul></section>
 <section aria-labelledby="office3d-activity-heading">
