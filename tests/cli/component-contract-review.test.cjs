@@ -67,3 +67,46 @@ test('refuses any caller selected path/input or unknown scenario without echo or
         assert.equal(result.stderr.toString('utf8').trim(),'Select exactly one fixed fictional component contract review scenario.');
     }
 });
+
+test('actual fixed CLI output is consumed locally with all five declared states intact',()=>{
+    const ui=require('../../src/RAC.Web/wwwroot/component-contract-review.js');
+    const {bytes,view}=read();
+    const model=ui.parseExport(bytes.toString('utf8'));
+    assert.deepEqual(model,view);
+    assert.deepEqual(model.Report.Rows.map(x=>x.BreakingTransitions),[0,null,1,null,0]);
+});
+test('local consumer rejects inconsistent fixed graph declarations and claimed authority',()=>{
+    const ui=require('../../src/RAC.Web/wwwroot/component-contract-review.js');
+    const parse=x=>ui.parseExport(JSON.stringify(x));const {view}=read();
+    for(const change of [
+        x=>x.Scope='LIVE',x=>x.Report.Scope='LIVE',x=>x.Report.Rows.reverse(),
+        x=>x.Report.Rows[1].BreakingTransitions=0,x=>x.Report.Rows[3].Status='SAME_DECLARATION',
+        x=>x.Report.Rows[2].TransitionDigests[0]='A'.repeat(64),x=>x.Report.Rows[3].Declaration.ToVersion=2,
+        x=>x.Report.Graph.CyclicGroups=[],x=>x.Report.Graph.Duplicates[0].Occurrences=1,x=>x.Report.Graph.UniqueEdgeCount=4,
+        x=>x.Report.Rows[0].Raw='fixture-value',
+        ...['RuntimeInspected','ChangesAuthorized','DeploymentAuthorized'].map(f=>x=>x.Report[f]=true),
+        ...['RuntimeInspected','ChangesAuthorized','DeploymentAuthorized'].map(f=>x=>delete x.Report[f]),
+        x=>x.Report.Graph.RuntimeInspected=true,x=>delete x.Report.Graph.ChangesAuthorized
+    ]){const x=structuredClone(view);change(x);assert.throws(()=>parse(x));}
+});
+test('actual CLI result renders unknown separately, clears all metadata and ignores stale local reads',async()=>{
+    const ui=require('../../src/RAC.Web/wwwroot/component-contract-review.js');
+    const {bytes}=read(),text=bytes.toString('utf8');
+    const nodes=new Map(),el=tag=>({tag,textContent:'',hidden:false,value:'',children:[],addEventListener(t,h){this[t]=h;},
+        replaceChildren(){this.children=[];},appendChild(c){this.children.push(c);}});
+    const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,el(id));return nodes.get(id);},createElement:el};
+    ui.mount(doc);
+    const load=t=>nodes.get('snapshot').change({target:{files:[{size:bytes.length,text:t}]}});
+    await load(async()=>text);assert.equal(nodes.get('results').hidden,false);
+    const shown=nodes.get('rows').children;
+    assert.equal(shown.length,5);assert.equal(shown[0].children[4].textContent,'0');
+    assert.equal(shown[1].children[4].textContent,'Não informado');
+    assert.equal(shown[2].children[4].textContent,'1');
+    assert.equal(shown[3].children[4].textContent,'Não informado');
+    assert.match(nodes.get('cycles').textContent,/demo-a.*demo-b/);
+    assert.match(nodes.get('duplicates').textContent,/demo-a.*demo-b.*2/);
+    let resolve;const old=load(()=>new Promise(r=>resolve=r));nodes.get('clear').click();resolve(text);await old;
+    assert.equal(nodes.get('results').hidden,true);assert.equal(nodes.get('rows').children.length,0);
+    for(const id of ['scenario','unique','cycles','duplicates','snapshot-digest','registry-digest','graph-digest','review-digest'])
+        assert.equal(nodes.get(id).textContent,'');
+});
