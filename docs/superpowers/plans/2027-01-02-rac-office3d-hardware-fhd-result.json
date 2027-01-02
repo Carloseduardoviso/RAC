@@ -1,0 +1,20 @@
+{
+  "schema": "RAC_OFFICE3D_HARDWARE_FHD_V1",
+  "scope": "LOCAL_SYNTHETIC_ONLY",
+  "status": "UNAVAILABLE",
+  "gpu": {
+    "vendor": "Google Inc. (Intel)",
+    "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webgl2": null,
+    "gpuCompositing": "enabled",
+    "deviceVendors": [
+      32902,
+      4318,
+      5140
+    ]
+  },
+  "measurements": [],
+  "summaries": [],
+  "backend": "UNKNOWN",
+  "profileRemoved": true
+}
