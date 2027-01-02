@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 707; registros extraidos: 5789.
+Documentos: 709; registros extraidos: 5797.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -190,6 +190,12 @@ Documentos: 707; registros extraidos: 5789.
 - L40: 3. Tres ciclos de um minuto, janela 15min: ensaio virtual e relogio real (120,01s entre primeiro e terceiro), 2/2 anteriores.
 - L41: 4. Pareceres/duplicidade/ledger: duas linhas, zero duplicidade, saldo/posicao/fill/trava inalterados, zero ordens, Testnet ou tarefas, conforme prova anterior.
 - L42: 5. Retorno ao perfil sem revisao persistida: novo teste RacAnaCapitalRollbackSqlTests usa LocalDB GUID exclusivamente. Dois providers DI sucessivos, primeiro com opt-in, segundo sem componente persistido; revisao consultiva anterior preservada por fingerprint, motivos e data, nova linha idempotente, saldo PAPER 80 e trava intactos; zero ordens, Testnet, tarefas, fills e posicoes. Sem iniciar worker ativo ou modificar configuracao operacional.
+
+## [docs/ETAPA-01-09-ACEITE-ARTEFATO-b51e9692-20270101.md](../docs/ETAPA-01-09-ACEITE-ARTEFATO-b51e9692-20270101.md)
+
+- L1: # Revisao estatica da identidade e aceite da candidata b51e9692 (01-09)
+- L8: ## Observacoes reproduziveis na arvore
+- L36: ## Checklist de aceite por revisao
 
 ## [docs/ETAPA-01-CHECKLIST-TECNICO-SUBSTITUTO-20261228.md](../docs/ETAPA-01-CHECKLIST-TECNICO-SUBSTITUTO-20261228.md)
 
@@ -1420,6 +1426,14 @@ Documentos: 707; registros extraidos: 5789.
 - L6: - B - 11.48/14.17/14.18: liga declaracoes de continuidade aos snapshots mensais ficticios, exige igualdade por conta, linha, digest, periodo, tipo, disponibilidade, valor e escopo; IDs de evidencia fornecidos explicitamente, sem fabricar identidade independente. Reusa continuidade existente, so em reconciliacao emite vinculo/digest ordenado, nenhuma prova de custodia ou operacao. RED 60958034 (helper ausente CS0234), GREEN 91487fb6; central 1bd553cb/e7196405; 48/48 dirigidos, quatro novos.
 - L7: - C - 15.19/25.03: consulta arquivo documental ficticio e reutiliza consolidacao cognitiva passiva; grupos completos sob filtro, somente HYPOTHESIS, versoes separadas, origem unica SHA declarado do arquivo e conflito CONTRADICTORY_CLAIM sem vencedor. Nenhuma persistencia de memoria, autenticidade, fonte independente ou promocao de hipotese. RED cb38615d (metodo ausente CS1061), GREEN 61e373d9; central 9431c486/dee126ab; 58/58 dirigidos, tres novos.
 - L8: - D - 20.01/22.20: vincula pacote ZIP ficticio verificado aos recibos declarados, distingue digest integral do ZIP e digest de evidencia; pacote ausente, truncado, escopo/digest divergente mantem auditoria indisponivel. Recibo ausente ou incorreto nao resgata pacote nem comprova entrega. Sem transporte, envio, retry ou autorizacao. RED f00c4881 (helper ausente CS0234), GREEN d82afeee; central a5233f70/950f167f; 21/21 dirigidos, seis novos.
+
+## [docs/ETAPA-08-16-16-11-48-14-17-18-15-19-16-08-25-03-39-05-EQUIPE-TECNICA-LOTE12-20270101.md](../docs/ETAPA-08-16-16-11-48-14-17-18-15-19-16-08-25-03-39-05-EQUIPE-TECNICA-LOTE12-20270101.md)
+
+- L1: # Equipe tecnica RAC - lote coordenado 12
+- L5: - A - 15.19/25.03/39.05: Chromium real com fixture Brain Memory existente, limpeza de seis metadados residuais apos arquivo invalido e acionamento pelo teclado, preserva quarentena e avisos de origem declarada. RED e19deb1f (1 teste reproduziu residuo), GREEN dbd38212; central 9ed67aff/bc7d3333; 24/24 isolados (22 Node, 2 Chromium), 1 novo.
+- L6: - B - 08.16.16/16.08: dois cenarios novos ligam declaracoes declaradas positiva/negativa recuperadas em SQL descartavel ao avaliador historico existente. Identidades/hashes/horarios distintos, preservacao de historico negativo, ausencia da atual rejeitada, dados e registros intactos, sem promocao ou autorizacao. be697ef6; central 899e3d87; 27/27 .NET isolados, 2 novos. Nao se aplica RED de comportamento novo (cobertura real de integracao do codigo existente).
+- L7: - C - 11.48/14.17/14.18/39.05: exportador real de continuidade de snapshots recuperados e consulta Web local. Revisao entregue via helper existente; duas fixtures descartaveis 2932/601 bytes reproduzidas byte a byte, moedas distintas e bloqueio mantem ausencia de identidade/valor/digest; vinculo SHA-256 declarado 93142C0C5F7134CC321D253B8F4DA8205912EE932CE5EA5C14A33CF59737A868 recalculado pelo juiz. Browser recusa valores fora do intervalo inteiro seguro, sem arredondamento. RED e6236872, GREEN dd994e4b; central d5ad06be/3d14b910; 18/18 .NET e 11/11 Node isolados, 8 novos; zero DB residual. Nenhuma operacao, rede ou prova de custodia.
+- L8: - D - 01/09: diagnostico documental especifico da identidade de candidato, faaa6ceb; central 9b2369d5. Inventario Git 63 migrations preservado, mas candidato historico 2030cab9 nao identifica alvo b51e9692 (30 caminhos fonte distintos); artefato exato nao localizado nos diretorios consultados. NO-GO documental nao equivale falha build; criterio de identidade de binarios e aceite independente continua pendente. Sem testes/runtime.
 
 ## [docs/ETAPA-08-16-16-11-EQUIPE-TECNICA-LOTE05-20270101.md](../docs/ETAPA-08-16-16-11-EQUIPE-TECNICA-LOTE05-20270101.md)
 
