@@ -39,3 +39,23 @@ Escopo: demonstração local, somente leitura, sem autorização, dados ou opera
 - full-cutaway.png: 8a94ef8007f19674e345f6f7aafb3b1d8b203b70c64f2464a0c3e51c75940e05
 - leaders.png: 87e4bb15b2f3cbd3a4d430fcdac7b0e480bb56d6cf46bb8a60249a5d15b6e429
 - specialists.png: 6b0dd87ec12af6804f429bf660ac76742fd4a43d05ac3c80c9e3427a99453530
+
+## Otimização de chamadas de desenho e ângulo de pessoas
+
+- Geometrias repetidas opacas em cada piso agrupadas em InstancedMesh por material/geometria/flags de sombra, transformações locais exatas. Não agrupa telas, placas de nome, TV declarada, personagens, itens nomeados, transparência, hierarquias móveis, escala negativa, hooks e camadas especiais. Disposição de buffer por instância na limpeza; fontes compartilhadas não são descartadas prematuramente.
+- Teste real de estrutura: 112 batches, 1.232 meshes repetidos, 1.120 chamadas de desenho poupadas no corte de 21 integrantes. Render padrão Edge SwiftShader (mesmo notebook, viewport 1317x988 corte / 1317x741 andar, DPR1) reduziu calls 1.555→435 (-72,0%) corte e 1.357→244 (-82,0%) andar. Triângulos corte 499.511 iguais; andar 357.771→359.983 pelas fronteiras de culling em batch. Não houve redução geométrica neste incremento.
+- Benchmark anexo: 16 janelas / 82 intervalos de frame brutos, níveis 2/3/6/12/21, três repetições completas 21 por modo. Corte 21 p50 700–817ms e p95 850–1633ms; andar p50 700–717ms e p95 717–1400ms. Não comprova fluidez nem ganho consistente de FPS, ambiente software limitado por rasterização/triângulos. Não confundir com GPU real; próxima LOD geometry-only de 6–8k tri por pose estática é trabalho separado.
+- Seletor opcional Pessoas (corte de TVs e janelas) aproxima diagonalmente de frente. Para andar individual oculta somente os grupos de TVs e arquitetura/vidro/LED da janela, não remove do projeto, não muda assentos/papéis/nomes/monitores/personagens. Visão padrão Painéis mantém todas as TVs, skyline, monitores e ordem já aprovados; visão integral conserva arquitetura e TVs. Foco individual restaura elementos padrão. Capturas finais mostram perfis/rostos e placas traseiras; monitores ainda ocluem parte do corpo, não é render fotorealista.
+- Node dirigido 50/50. Edge completo com benchmark 1/1 (186,53s); ajuste exclusivamente visual de enquadramento e LED janela posteriormente retestado Edge 1/1 (78,57s). Todas as provas de nomes/6 TVs líderes/18 TVs especialistas por pixels, 21/23 humanos, seleção individual, rota/retorno/fallback permanecem aprovadas. O novo ângulo tem TV visível=0 somente no corte selecionado; restaurado ao voltar Painéis. Não há dado operativo.
+- Benchmark bruto SHA-256:
+1161305b3b36952faa89b509bd5ba74e8a28c54265e2638d43ef8026f3f4371b
+- SHA-256 capturas finais:
+- agents-human.png: 5227831a3dad0e4a18edff5ec2040e2cff7be33dfa4accd4b2373af3ed2b1528
+- ana-focus.png: 3b770dee7311308e66332fc8ddade0e567d402f72889f36d88785945bc8406d8
+- btc-focus.png: e86746e93fc8cfa1f901701e9d68963fd68e8713162c75ecd93cee3d345984a4
+- full-cutaway.png: acda92b6e927981087c0af10d19320efc6c5d4c16172c490b22c79e67b8f1b53
+- leaders.png: e64be93629950ac3869057526d50a1f0b33ea5fcb07849d9860ba77c162596f7
+- people-agents.png: 0a22f71e3ad5d572c1bb7939a6d4c3f6528490ba9eec76b1c2f7afa846b35259
+- people-leaders.png: 3b3738ccdb0e3e78f696a270ead70c0a7ae58f81ee168ae6ddf1da9685d59dd4
+- people-specialists.png: 557a6d2e697226078736e6707f7a3dc123d332769f92f4b0caae0d339fdfc06e
+- specialists.png: 66802bde623e29a456882cc160d0214589cc4b3b7eb0ce15e5028faf8b12c442

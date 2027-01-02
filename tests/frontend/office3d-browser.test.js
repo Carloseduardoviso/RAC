@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),http=requir
 const {spawn}=require('node:child_process'),{once}=require('node:events');
 const {shutdownIsolatedBrowser,runWithCleanup}=require('./isolated-browser-shutdown');
 const edge=process.env.RAC_TEST_BROWSER,root=path.resolve(__dirname,'../../src/RAC.Web/wwwroot');
-const files=new Set(['/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/office3d-assets/human-female-bob-demo.glb','/office3d-assets/human-male-short-demo.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
+const files=new Set(['/office3d-render-batching.mjs','/office3d-avatar-loader.mjs','/office3d-assets/human-male-demo-v2.glb','/office3d-assets/human-female-demo-v2.glb','/office3d-assets/human-female-bob-demo.glb','/office3d-assets/human-male-short-demo.glb','/vendor/three-0.188.0/addons/loaders/GLTFLoader.js','/vendor/three-0.188.0/addons/utils/SkeletonUtils.js','/vendor/three-0.188.0/addons/utils/BufferGeometryUtils.js','/office3d-demo.html','/office3d-demo.css','/office3d-core.js','/office3d-view-core.js','/office3d-demo.mjs','/vendor/three-0.188.0/three.module.js','/vendor/three-0.188.0/three.core.js']);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function tvHeaderComponents(png,color=[49,95,158],minArea=100,minWidth=18,minHeight=3){
  const zlib=require('node:zlib');const input=Buffer.from(png,'base64');assert.equal(input.readUInt32BE(0),0x89504e47);
@@ -77,6 +77,25 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
    const nameHeaders=tvHeaderComponents(image.data,[30,177,139],35,12,2);
    assert.equal(nameHeaders.length,expectedMonitorNames,name+' visible monitor name headers: '+JSON.stringify(nameHeaders));
   }
+  async function capturePeople(name){
+   const visibleBefore=await evaluate("document.querySelector('#office3d-canvas').dataset.visibleTVs");
+   const membersBefore=await evaluate("document.querySelector('#office3d-canvas').dataset.humanCount");
+   await evaluate("document.querySelector('#camera-angle').value='people';document.querySelector('#camera-angle').dispatchEvent(new Event('change'))");
+   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.cameraAngle"),'people');
+   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.cutawayOccluders"),'tv-and-window');
+   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.visibleTVs"),'0');
+   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.humanCount"),membersBefore);
+   await evaluate("document.querySelector('#office3d-canvas').scrollIntoView({block:'start'})");
+   await delay(300);
+   const clip=await evaluate("(()=>{const r=document.querySelector('#office3d-canvas').getBoundingClientRect();return {x:Math.round(r.left+scrollX),y:Math.round(r.top+scrollY),width:Math.floor(r.width),height:Math.floor(r.height),scale:1}})()");
+   const img=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip});
+   assert.ok(img.data.length>20000);
+   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,name+'.png'),Buffer.from(img.data,'base64'));
+   await evaluate("document.querySelector('#camera-angle').value='panels';document.querySelector('#camera-angle').dispatchEvent(new Event('change'))");
+   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.cameraAngle"),'panels');
+   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.cutawayOccluders"),'none');
+   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.visibleTVs"),visibleBefore);
+  }
   await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/office3d-demo.html'+(process.env.RAC_OFFICE3D_BENCHMARK?'#benchmark':'')});
@@ -90,6 +109,8 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.deepEqual(await evaluate("({count:document.querySelector('#office3d-canvas').dataset.humanCount,meshes:document.querySelector('#office3d-canvas').dataset.humanMeshes,rigs:document.querySelector('#office3d-canvas').dataset.rigCount,skinned:document.querySelector('#office3d-canvas').dataset.skinnedMeshes,profiles:document.querySelector('#office3d-canvas').dataset.loadedProfiles,clip:document.querySelector('#office3d-canvas').dataset.humanClip})"),{count:'21',meshes:'126',rigs:'4',skinned:'24',profiles:'4',clip:'idle_seated'});
   assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanIds).sort()"),await evaluate("[...document.querySelectorAll('#roster-list li')].map(e=>e.dataset.member).sort()"));
   assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanClips).map(x=>x.id+':'+x.clip).sort()"),['a01:idle_seated','ana:idle_seated','carlos:idle_seated','rebeca:idle_seated']);
+  const batchCounts=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.batchCounts)");
+  assert.ok(batchCounts.batches>20&&batchCounts.instances>500&&batchCounts.savedCalls>300);
   const initialPresentations=await evaluate("JSON.parse(document.querySelector('#office3d-canvas').dataset.humanPresentations)");
   assert.equal(initialPresentations.filter(x=>x.presentation==='static').length,17);
   assert.equal(new Set(initialPresentations.map(x=>x.profile)).size,4);
@@ -102,17 +123,19 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
      await evaluate("document.querySelector('#floor-select').value='"+mode+"';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
      const sample=await evaluate('RacOffice3dBenchmark.measure(500,1500)');
      assert.equal(sample.humanCount,count);assert.ok(sample.sampleCount>0&&sample.p50Ms>0&&sample.p95Ms>=sample.p50Ms&&sample.calls>0&&sample.triangles>0);
+     assert.equal(sample.rawTruncated,false);assert.equal(sample.samplesMs.length,sample.sampleCount);
+     const sorted=sample.samplesMs.slice().sort((a,b)=>a-b);assert.equal(sample.p95Ms,sorted[Math.ceil(sorted.length*.95)-1]);
      results.push({level:count,...sample});
     }
    }
    for(const mode of ['all','0'])for(let rep=0;rep<3;rep++){
     await evaluate("document.querySelector('#floor-select').value='"+mode+"';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
     const sample=await evaluate('RacOffice3dBenchmark.measure(2000,5000)');assert.equal(sample.humanCount,21);
-    assert.ok(sample.sampleCount>0&&sample.p95Ms>=sample.p50Ms);results.push({level:21,rep,...sample});
+    assert.ok(sample.sampleCount>0&&sample.p95Ms>=sample.p50Ms);assert.equal(sample.samplesMs.length,sample.sampleCount);results.push({level:21,rep,...sample});
    }
    assert.equal(await evaluate('RacOffice3dBenchmark.setPopulation(null)'),21);
    await evaluate("document.querySelector('#floor-select').value='all';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
-   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'population-benchmark.json'),JSON.stringify({backend:'Edge SwiftShader software',measurements:results},null,2));
+   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'population-benchmark.json'),JSON.stringify({backend:'Edge SwiftShader software',batchCounts,measurements:results},null,2));
   }
   await evaluate("document.querySelector('#scenario-select').value='expanded';document.querySelector('#scenario-select').dispatchEvent(new Event('change'))");
   await waitFor("document.querySelector('#roster-list')?.children.length===23 && document.querySelector('#floor-select').options.length===6",'Expansion failed');
@@ -137,6 +160,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   assert.ok(rearNames.includes('BTC')&&rearNames.includes('Rebeca')&&rearNames.includes('Ana'));
   assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),0);
   await captureTVs(6,'leaders',3);
+  await capturePeople('people-leaders');
   await evaluate("document.querySelector('#ana-avatar-focus').click()");
   assert.equal(await evaluate("document.querySelector('#office3d-canvas').dataset.view"),'avatar');
   assert.equal(await evaluate("document.querySelector('#ana-avatar-focus').getAttribute('aria-pressed')"),'true');
@@ -164,6 +188,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   const agentNames=tvHeaderComponents(humanScreenshot.data,[30,177,139],35,12,2);
   assert.equal(agentNames.length,12,'Rendered agent monitor names: '+JSON.stringify(agentNames));
   if(process.env.RAC_OFFICE3D_SCREENSHOTS)fs.writeFileSync(path.join(process.env.RAC_OFFICE3D_SCREENSHOTS,'agents-human.png'),Buffer.from(humanScreenshot.data,'base64'));
+  await capturePeople('people-agents');
   await evaluate("document.querySelector('#avatar-focus').click()");
   assert.deepEqual(await evaluate("({view:document.querySelector('#office3d-canvas').dataset.view,labels:document.querySelectorAll('#scene-labels [data-label^=person-]').length,pressed:document.querySelector('#avatar-focus').getAttribute('aria-pressed')})"),{view:'avatar',labels:0,pressed:'true'});
   await delay(300);
@@ -181,6 +206,7 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   await evaluate("document.querySelector('#floor-select').value='2';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelectorAll('#scene-labels [data-label^=person-]').length"),0);
   await captureTVs(18,'specialists',6);
+  await capturePeople('people-specialists');
   assert.ok(await evaluate("(()=>{const boxes=[...document.querySelectorAll('#scene-labels .scene-tag')].map(x=>x.getBoundingClientRect());return boxes.every((a,i)=>boxes.slice(i+1).every(b=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))})()"));
   await evaluate("document.querySelector('#event-select').value='visit';document.querySelector('#event-select').dispatchEvent(new Event('change'))");
   await waitFor("document.querySelector('#office3d-status').textContent.includes('sem animação')",'Reduced-motion route missing');

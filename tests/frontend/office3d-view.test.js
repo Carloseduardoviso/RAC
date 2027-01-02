@@ -195,3 +195,25 @@ test('slow rendering advances confirmed visual route without skipping its shorte
  // but cannot jump over any single 350ms minimum visible route phase.
  assert.equal(Array.from({length:10},(_,i)=>animationStepMs(i*800,(i+1)*800)).reduce((a,b)=>a+b),3500);
 });
+test('people camera offers a distinct diagonal side/front perspective without moving any station',()=>{
+ const {peopleCameraPlan}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+ const layout=buildLayout(roster);
+ const original=JSON.stringify(layout),panel=cameraPlan(layout,'4',16/9),people=peopleCameraPlan(layout,'4',16/9);
+ assert.equal(people.mode,'floor');assert.equal(people.floor,4);
+ assert.ok(people.yaw>=.6&&people.depth<0&&people.pitch>.35);
+ assert.ok(people.targetY>visualFloorY(4)&&people.targetY<visualFloorY(4)+4);
+ assert.ok(people.distance>0&&people.distance<panel.distance*.65);
+ assert.equal(JSON.stringify(layout),original);
+ const all=peopleCameraPlan(layout,'all',3/4);assert.equal(all.mode,'all');assert.ok(all.yaw>.4&&all.depth>0&&all.distance>people.distance);
+ assert.throws(()=>peopleCameraPlan(layout,'invalid',1),/floor/i);
+});
+test('optional people cutaway hides only the declared TV/window occluders, not stations or identities',()=>{
+ const {occluderVisible}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+ for(const kind of ['tv','architecture']){
+  assert.equal(occluderVisible(kind,'people','2',null),false);
+  assert.equal(occluderVisible(kind,'panels','2',null),true);
+  assert.equal(occluderVisible(kind,'people','all',null),true);
+  assert.equal(occluderVisible(kind,'people','2','ana'),true);
+ }
+ for(const kind of ['monitor','human','risk',undefined])assert.equal(occluderVisible(kind,'people','2',null),true);
+});

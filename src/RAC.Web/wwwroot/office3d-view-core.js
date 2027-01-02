@@ -26,6 +26,25 @@
   }
   return {mode,floor,targetX,targetY,distance,viewHeight,pitch,yaw};
  }
+ function peopleCameraPlan(layout,selection,aspect){
+  const base=cameraPlan(layout,selection,aspect),all=base.mode==='all',top=visualFloorY(layout.floors.length-1);
+  const role=all?null:layout.floors[base.floor].kind,members=all?[]:layout.members.filter(m=>m.floor===base.floor);
+  const xs=members.map(m=>m.position.x),zs=members.map(m=>m.position.z),bottom=all?-.31:visualFloorY(base.floor);
+  const left=all?-13:members.length?Math.min(...xs)-1.65:-4,rightEdge=all?21:members.length?Math.max(...xs)+1.65:4;
+  const front=all?8:members.length?Math.max(...zs)+1.2:2,back=all?-8.1:members.length?Math.min(...zs)-1.6:-2;
+  const ceiling=all?top+5.9:bottom+1.9;
+  const targetX=all?4:(left+rightEdge)/2,targetY=all?top/2+2.2:bottom+1.0,targetZ=all?0:(front+back)/2;
+  const yaw=all?.55:.84,pitch=all?.30:.54,depth=all?1:-.66;
+  const length=Math.hypot(yaw,pitch,depth),n=[yaw/length,pitch/length,depth/length],rightLen=Math.hypot(depth,yaw),right=[depth/rightLen,0,-yaw/rightLen];
+  const up=[n[1]*right[2],n[2]*right[0]-n[0]*right[2],-n[1]*right[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const tan=Math.tan(FOV*Math.PI/360),margin=.89;let distance=5;
+  for(const x of [left,rightEdge])for(const y of [bottom,ceiling])for(const z of [back,front]){
+   const r=[x-targetX,y-targetY,z-targetZ];
+   const required=dot(r,n)+Math.max(Math.abs(dot(r,right))/(tan*aspect*margin),Math.abs(dot(r,up))/(tan*margin));
+   distance=Math.max(distance,required/length);
+  }
+  return {...base,targetX,targetY,targetZ,distance,pitch,yaw,depth};
+ }
  function placeLabels(candidates,viewportWidth,viewportHeight){
   if(!Array.isArray(candidates)||!Number.isFinite(viewportWidth)||!Number.isFinite(viewportHeight)||viewportWidth<=0||viewportHeight<=0)return [];
   const output=[],seen=new Set();
@@ -106,6 +125,9 @@
   if(!Number.isFinite(previous)||!Number.isFinite(stamp)||stamp<=previous)return 0;
   return Math.min(350,stamp-previous);
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs});
+ function occluderVisible(kind,angle,selection,focusedId){
+  return !(['tv','architecture'].includes(kind)&&angle==='people'&&selection!=='all'&&!focusedId);
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance,avatarPresentation,animationStepMs,peopleCameraPlan,occluderVisible});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);
