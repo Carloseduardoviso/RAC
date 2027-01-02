@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC | Continuidade de caixa ficticia</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef3fa}
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:clamp(12px,4vw,24px);line-height:1.5}
+a{color:#9dd5ff}a,button,input{min-height:44px}a,button{display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid #ffd18b;outline-offset:3px}.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:#101827;padding:10px}.skip:focus{transform:none}
+nav{display:flex;flex-wrap:wrap;gap:12px}section{padding:clamp(12px,3vw,20px);border:1px solid #40506a;border-radius:12px;background:#1d293a;margin:16px 0;min-width:0}
+label{display:block;margin:10px 0 5px}button{border:1px solid #a9d7ff;border-radius:8px;padding:8px 12px;background:#294765;color:#fff}input{max-width:100%}
+.warning{color:#ffd18b}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+dl div{background:#101827;padding:12px;border-radius:8px;overflow-wrap:anywhere}dd{margin:0;font-weight:700}
+.scroll{overflow-x:auto;max-width:100%}table{width:100%;min-width:1050px;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #40506a;vertical-align:top;overflow-wrap:anywhere}td{max-width:240px}caption{text-align:left;padding:8px}[hidden]{display:none!important}
+</style><script defer src="/portfolio-cash-continuity.js"></script></head><body>
+<a class="skip" href="#main">Ir para o conteudo principal</a>
+<header><nav aria-label="Consultas relacionadas"><a href="/portfolio-cash-review.html">Conciliacao de carteiras</a></nav><h1>Continuidade de caixa ficticia</h1></header>
+<main id="main" tabindex="-1"><section><h2>Selecionar exportacao recuperada</h2>
+<p>Selecione um relatorio JSON de continuidade de snapshots ficticios. Nenhum arquivo e enviado ou armazenado. Nao use dados reais.</p>
+<label for="snapshot">Relatorio JSON (ate 4 MiB)</label><input id="snapshot" type="file" accept=".json,application/json"><button id="clear" type="button">Limpar consulta</button><p id="status" role="status" aria-atomic="true"></p>
+</section><section id="results" hidden><h2>Resumo declarado</h2>
+<dl><div><dt>Periodo</dt><dd id="period"></dd></div><div><dt>Referencia</dt><dd id="asOf"></dd></div><div><dt>Situacao</dt><dd id="state"></dd></div><div><dt>Digest declarado da vinculacao</dt><dd id="digest"></dd></div><div><dt>Digest declarado da auditoria</dt><dd id="audit"></dd></div><div><dt>Achados</dt><dd id="findings"></dd></div></dl>
+<p class="warning">Valores em unidades monetarias menores, separados por moeda. Indisponivel nao equivale a zero. Valores fora do intervalo de inteiros seguros do navegador sao recusados. A estrutura e coerencia declaradas nao comprovam origem independente, saldos reais, custodia, retorno ou autorizacao financeira.</p>
+<div class="scroll" role="region" aria-labelledby="monthCaption" tabindex="0"><table><caption id="monthCaption">Snapshots e auditorias declaradas por mes</caption><thead><tr><th scope="col">Inicio</th><th scope="col">Fim</th><th scope="col">Snapshot</th><th scope="col">Auditoria</th></tr></thead><tbody id="monthRows"></tbody></table></div>
+<div class="scroll" role="region" aria-labelledby="currencyCaption" tabindex="0"><table><caption id="currencyCaption">Totais declarados por moeda</caption><thead><tr><th scope="col">Moeda</th><th scope="col">Abertura</th><th scope="col">Fechamento</th><th scope="col">Aportes</th><th scope="col">Retiradas</th><th scope="col">Dividendos</th><th scope="col">Outras receitas</th><th scope="col">Despesas</th><th scope="col">Taxas</th><th scope="col">Fluxo externo liquido</th><th scope="col">Transferido internamente</th></tr></thead><tbody id="currencyRows"></tbody></table></div>
+</section></main></body></html>

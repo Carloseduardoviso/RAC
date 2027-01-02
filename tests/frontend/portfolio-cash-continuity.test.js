@@ -22,7 +22,7 @@ test('incompatible scope, authoritative flags, shifted month, missing or duplica
   const flags=['TradingAuthorized','TransferAuthorized','SpendingAuthorized','CustodyVerified','RealBalancesVerified','ReturnGuaranteed'];
   for(const change of [x=>x.Scope='LIVE',x=>x.Report.IndependentEvidenceAuthenticated=true,x=>delete x.Report.IndependentEvidenceAuthenticated,
     x=>x.Report.Months.reverse(),x=>x.Report.Months[1].SnapshotSha256=x.Report.Months[0].SnapshotSha256,
-    x=>x.Report.Continuity.Months[0].Currencies.pop(),x=>x.Report.Continuity.Currencies[0].ClosingMinorUnits++,
+    x=>x.Report.Continuity.Months[0].Currencies.pop(),x=>x.Report.Continuity.Currencies[0].ClosingMinorUnits++,x=>x.Report.Continuity.Currencies[0].ClosingMinorUnits=2**53,
     x=>x.Report.Continuity.Currencies.push(x.Report.Continuity.Currencies[0]),
     ...flags.map(f=>x=>x.Report.Continuity[f]=true),...flags.map(f=>x=>delete x.Report.Continuity[f])]){
     const x=fixture();change(x);assert.throws(()=>parse(x));

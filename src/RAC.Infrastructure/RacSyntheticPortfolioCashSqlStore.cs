@@ -1,4 +1,5 @@
 using System.Data;
+using System.Text.Json;
 using Microsoft.Data.SqlClient;
 using RAC.Application;
 using Snapshot=RAC.Application.RacSyntheticPortfolioCashSnapshot;
@@ -106,6 +107,22 @@ internal sealed class RacSyntheticPortfolioCashSqlStore(Func<SqlConnection> conn
         var report=Bridge.Evaluate(request with{ExpectedAccounts=accounts},inputs.AsReadOnly());
         ct.ThrowIfCancellationRequested();
         return report;
+    }
+
+    /// <summary>Exports the exact passive review recovered from fictional LocalDB snapshots.</summary>
+    public async Task ExportContinuityJsonAsync(Continuity.Request request,IReadOnlyList<MonthReference> references,
+        Stream destination,CancellationToken ct)
+    {
+        ValidateDestination(destination);
+        ct.ThrowIfCancellationRequested();
+        var report=await ReviewContinuityAsync(request,references,ct);
+        var bytes=JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            Schema="RAC_SYNTHETIC_CASH_CONTINUITY_EXPORT_V1",Scope="SYNTHETIC_ONLY",Report=report
+        });
+        if(bytes.Length>4*1024*1024)throw new InvalidDataException("Fictional continuity export exceeds limit.");
+        ct.ThrowIfCancellationRequested();
+        destination.Write(bytes);
     }
 
     public async Task<string> ImportAsync(string expectedIdentity,Stream source,CancellationToken ct)
