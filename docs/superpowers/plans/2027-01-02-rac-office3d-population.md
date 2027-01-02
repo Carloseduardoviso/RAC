@@ -77,3 +77,20 @@ Escopo: demonstração local, somente leitura, sem autorização, dados ou opera
 - people-leaders.png: d1b3471b2e4ae5d69de820a930756e80acb7e3684299cfca518cc7d189508b5c
 - people-specialists.png: a4f021914b08cdc13b8fb891ebd12aadf888661cbfebfabe40840653d8e4f0e1
 - specialists.png: cec726152c99dec45d31d2f582f23215ade729fa50962faa2055ee895d717cfe
+
+## LOD de geometria estática aprovado somente à distância
+
+- Blender 4.5.17 portátil offline, a partir dos quatro GLBs CC0 exatos já aprovados (sem fontes adicionais). Pose idle_seated assada, decimação por componente: preservados olhos/eyebrows, corpo65%, tecido20%, cabelo40%, sapato28%; 6 meshes/UV/material IDs, zero textura/rig/animação/URI duplicados. Resultados locais aprovados em visual 900×900 somente a distância (algumas quinas/fendas de roupa/cabelo no close): male-base 18.139→7.349 tris, 216.332B; female-ponytail 19.287→7.796, 228.652B; female-bob 17.617→7.130, 202.408B; male-short 17.327→7.026, 191.376B. Total 838.768B de geometria adicional. SHA/pin e proveniência por arquivo. Bounds originais e reduzidos, apoio de pé e UV conferidos. Não usar em foco/ação.
+- Loader local limitado a arquivos pinados, source SHA, digest imutável, geometria sem dependências externas, bounds Blender→Three até 3,5cm e material original por identificador. Reutiliza as texturas da fonte, descarta placeholders/geometrias próprias somente quando devido. Se faltar/invalidar LOD, conserva pose humana detalhada. Se faltar fonte principal, fallback declarado existente.
+- Quatro rigs originais (líderes/BTC) e foco/ações sempre detalhados; poses estáticas podem entrar no LOD até 150px projetados (cálculo conservador a partir do canvas/render depth) e sair acima de 180px, histerese; ocultos usam LOD mas reentrada visível exige limiar150. Nenhuma posição/estado/identidade é inferida. 21 humanos / 17 poses LOD no corte; expansão 23 / 19 LOD, foco de especialista sobe para rig. Cena preservada, sem novos downloads de textura.
+- Node 57/57; Edge completo 1/1 (80,62s exit0), verificou quatro LODs realmente instalados, 21/23 humanos, LOD fallback vs ausência do modelo principal, teto de triângulos de humanos <220mil no corte, nomes/6 TVs líderes/18 TVs especialistas por pixels, foco e rota/retorno, mobile. Capturas default/ângulo pessoas conferidas, sem diferença grosseira perceptível na distância. Benchmark same-scale high vs auto ainda pendente; não afirmar FPS.
+- SHA-256 capturas funcionais:
+- agents-human.png: 0ea191038e6e627c70b9d44f3b1d1e7a179d068d6c092de7074af3260e52ac65
+- ana-focus.png: 42b092091dc7abd6627f3a9ad89f2cba8fb03d2550476fc755ea162cedba56b3
+- btc-focus.png: 5e9e5ac50a9ed35679c51a08e099bc467d13193ae201a535065d563f5cb5a57d
+- full-cutaway.png: 7a894a157a2abefdb6f76c41686b3e6faa42a980b040517dd00b7238025dc7d7
+- leaders.png: 3cc90af14116ed04f4dd4b5c41967e8a3c53dc63047342a650432e9b368df4c4
+- people-agents.png: 0010261fc882c671dc1659b640ca19f79e963e7bce8db151c7493654ba6c83f2
+- people-leaders.png: d1b3471b2e4ae5d69de820a930756e80acb7e3684299cfca518cc7d189508b5c
+- people-specialists.png: e3eb51a5f9510c13b374c28727a8ddc5c741939b577aeb4a05f9716d1e076302
+- specialists.png: 78e36f1309d35f7d01d531fd513a4c048f40d4b0de32576a68e8e186abb0864a

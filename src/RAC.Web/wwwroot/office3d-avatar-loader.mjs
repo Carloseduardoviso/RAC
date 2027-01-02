@@ -2,6 +2,7 @@
 import {AnimationMixer,LoadingManager,Group,Mesh,Vector3,Matrix4} from './vendor/three-0.188.0/three.module.js';
 import {GLTFLoader} from './vendor/three-0.188.0/addons/loaders/GLTFLoader.js';
 import {clone} from './vendor/three-0.188.0/addons/utils/SkeletonUtils.js';
+import {parseStaticLod,assertSeatedBounds} from './office3d-static-lod.mjs';
 
 const requiredClips=Object.freeze(['idle_seated','typing_seated','sit_to_stand','stand_idle','walk','talk','elevator_enter','elevator_ride','elevator_exit','stand_to_sit']);
 const MAX_BYTES=8*1024*1024;
@@ -14,6 +15,7 @@ const humanManifest=Object.freeze({schemaVersion:1,id:'rac-human-male-demo-v2',s
 const femaleManifest=Object.freeze({schemaVersion:1,id:'rac-human-female-demo-v2',source:'RAC-MPFB-CC0-reviewed',license:'CC0-assets-RAC-output',demoOnly:true,size:4404232,sha256:'3033bcdcf3092bf80d97675dfea28e8151b981cadb36def92f4c42e5463c2317'});
 const bobManifest=Object.freeze({"schemaVersion":1,"id":"rac-human-female-bob-demo","source":"RAC-MPFB-CC0-reviewed","license":"CC0-assets-RAC-output","demoOnly":true,"size":3913912,"sha256":"2c540c6118545522786e26dd1b5015b3434cc8d12e53fc5390b70dc7f2061a5a"});
 const shortManifest=Object.freeze({"schemaVersion":1,"id":"rac-human-male-short-demo","source":"RAC-MPFB-CC0-reviewed","license":"CC0-assets-RAC-output","demoOnly":true,"size":4746552,"sha256":"df3e8b1428705e7014876c932d2718dfebcbe867f7ec8a597f5291bf4791a176"});
+const staticLodPins=Object.freeze({"rac-human-male-demo-v2":{"file":"human-static-lod-male-base.glb","variant":"male-base","sourceSha256":"dfe9119acce98f51ada3b6629f9cceac62d27fb86b1bcfaaa8f1c867a0ced7c3","bytes":216332,"sha256":"a1e4b127e631b655114fc43a527320b6ea8ff8de0e60d0240813fa699ef988c1","lodTriangles":7349,"sourceBoundsBlender":[[-0.26916301250457764,-0.6050217151641846,-2.610962837934494E-06],[0.2714542746543884,0.1069997251033783,1.368263602256775]],"components":[{"node":"RAC_LOD_00","placeholderMaterial":"RAC_LOD_MAT_00","sourceMaterial":"RAC_Virtual_Employee_Body.eyebrow001"},{"node":"RAC_LOD_01","placeholderMaterial":"RAC_LOD_MAT_01","sourceMaterial":"RAC_Virtual_Employee_Body.low-poly"},{"node":"RAC_LOD_02","placeholderMaterial":"RAC_LOD_MAT_02","sourceMaterial":"RAC_Virtual_Employee_Body.male_elegantsuit01"},{"node":"RAC_LOD_03","placeholderMaterial":"RAC_LOD_MAT_03","sourceMaterial":"RAC_Virtual_Employee_Body.shoes01"},{"node":"RAC_LOD_04","placeholderMaterial":"RAC_LOD_MAT_04","sourceMaterial":"RAC_Virtual_Employee_Body.short01"},{"node":"RAC_LOD_05","placeholderMaterial":"RAC_LOD_MAT_05","sourceMaterial":"RAC_Virtual_Employee_Body.body"}]},"rac-human-female-demo-v2":{"file":"human-static-lod-female-ponytail.glb","variant":"female-ponytail","sourceSha256":"3033bcdcf3092bf80d97675dfea28e8151b981cadb36def92f4c42e5463c2317","bytes":228652,"sha256":"9aa6eae25e107c5c2e7dbd18a89b410d29888ba133dabc8f9c4537baf8ded7bb","lodTriangles":7796,"sourceBoundsBlender":[[-0.23260167241096497,-0.5653994083404541,-3.7252902984619141E-07],[0.23431606590747833,0.11912068724632263,1.2709014415740967]],"components":[{"node":"RAC_LOD_00","placeholderMaterial":"RAC_LOD_MAT_00","sourceMaterial":"RAC_Virtual_Employee_Body.eyebrow002"},{"node":"RAC_LOD_01","placeholderMaterial":"RAC_LOD_MAT_01","sourceMaterial":"RAC_Virtual_Employee_Body.low-poly"},{"node":"RAC_LOD_02","placeholderMaterial":"RAC_LOD_MAT_02","sourceMaterial":"RAC_Virtual_Employee_Body.male_elegantsuit01"},{"node":"RAC_LOD_03","placeholderMaterial":"RAC_LOD_MAT_03","sourceMaterial":"RAC_Virtual_Employee_Body.ponytail01"},{"node":"RAC_LOD_04","placeholderMaterial":"RAC_LOD_MAT_04","sourceMaterial":"RAC_Virtual_Employee_Body.shoes03"},{"node":"RAC_LOD_05","placeholderMaterial":"RAC_LOD_MAT_05","sourceMaterial":"RAC_Virtual_Employee_Body.body"}]},"rac-human-female-bob-demo":{"file":"human-static-lod-female-bob.glb","variant":"female-bob","sourceSha256":"2c540c6118545522786e26dd1b5015b3434cc8d12e53fc5390b70dc7f2061a5a","bytes":202408,"sha256":"f8e2808cc4bb8d132408f81df911169c534cc9e08c96f295c0ed8968cc4ea1ce","lodTriangles":7130,"sourceBoundsBlender":[[-0.23056113719940186,-0.556045413017273,2.2072345018386841E-07],[0.23251332342624664,0.09340338408946991,1.261333703994751]],"components":[{"node":"RAC_LOD_00","placeholderMaterial":"RAC_LOD_MAT_00","sourceMaterial":"RAC_Virtual_Employee_Body.bob02"},{"node":"RAC_LOD_01","placeholderMaterial":"RAC_LOD_MAT_01","sourceMaterial":"RAC_Virtual_Employee_Body.eyebrow002"},{"node":"RAC_LOD_02","placeholderMaterial":"RAC_LOD_MAT_02","sourceMaterial":"RAC_Virtual_Employee_Body.low-poly"},{"node":"RAC_LOD_03","placeholderMaterial":"RAC_LOD_MAT_03","sourceMaterial":"RAC_Virtual_Employee_Body.male_elegantsuit01"},{"node":"RAC_LOD_04","placeholderMaterial":"RAC_LOD_MAT_04","sourceMaterial":"RAC_Virtual_Employee_Body.shoes03"},{"node":"RAC_LOD_05","placeholderMaterial":"RAC_LOD_MAT_05","sourceMaterial":"RAC_Virtual_Employee_Body.body"}]},"rac-human-male-short-demo":{"file":"human-static-lod-male-short.glb","variant":"male-short","sourceSha256":"df3e8b1428705e7014876c932d2718dfebcbe867f7ec8a597f5291bf4791a176","bytes":191376,"sha256":"5e649dc9f24d6cbec33884c39cc77588eecded88220c810f1534f0b02c728e99","lodTriangles":7026,"sourceBoundsBlender":[[-0.265982449054718,-0.5948996543884277,-8.1351026892662048E-07],[0.2685629427433014,0.10744518786668777,1.3504185676574707]],"components":[{"node":"RAC_LOD_00","placeholderMaterial":"RAC_LOD_MAT_00","sourceMaterial":"RAC_Virtual_Employee_Body.eyebrow001"},{"node":"RAC_LOD_01","placeholderMaterial":"RAC_LOD_MAT_01","sourceMaterial":"RAC_Virtual_Employee_Body.low-poly"},{"node":"RAC_LOD_02","placeholderMaterial":"RAC_LOD_MAT_02","sourceMaterial":"RAC_Virtual_Employee_Body.male_elegantsuit01"},{"node":"RAC_LOD_03","placeholderMaterial":"RAC_LOD_MAT_03","sourceMaterial":"RAC_Virtual_Employee_Body.shoes01"},{"node":"RAC_LOD_04","placeholderMaterial":"RAC_LOD_MAT_04","sourceMaterial":"RAC_Virtual_Employee_Body.short03"},{"node":"RAC_LOD_05","placeholderMaterial":"RAC_LOD_MAT_05","sourceMaterial":"RAC_Virtual_Employee_Body.body"}]}});
 const isApprovedHuman=manifest=>object(manifest)&&[humanManifest,femaleManifest,bobManifest,shortManifest].some(m=>Object.entries(m).every(([k,v])=>manifest[k]===v));
 function hasUriOrExtension(value){
  if(!object(value)&&!Array.isArray(value))return false;
@@ -107,7 +109,7 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
   let mesh=false;model.scene.traverse(o=>{if(o.isSkinnedMesh)mesh=true;});
   if(human)model.scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){const cutout=/eyebrow|short01|ponytail01|bob02|short03/i.test(m.name);m.transparent=false;m.depthWrite=true;m.alphaTest=cutout?.35:0;m.needsUpdate=true;}});
   if(!mesh||model.animations.length!==requiredClips.length||!requiredClips.every(name=>model.animations.some(a=>a.name===name)))reject();
-  const instances=new Set(),clips=model.animations.slice(),staticModels=new Map();let disposed=false;
+  const instances=new Set(),clips=model.animations.slice(),staticModels=new Map();let disposed=false,lowStaticModel=null;
   function instantiate(clothTint=0xffffff){
    if(disposed)throw new Error('Avatar template disposed');
    const scene=clone(model.scene),mixer=new AnimationMixer(scene),ownedMaterials=tintClothing(scene,clothTint);
@@ -119,10 +121,11 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
    }};
    instances.add(instance);return instance;
   }
-  function instantiateStatic(pose='idle_seated',clothTint=0xffffff){
+  function instantiateStatic(pose='idle_seated',clothTint=0xffffff,detail='high'){
    if(disposed)throw new Error('Avatar template disposed');
-   if(!['idle_seated','stand_idle'].includes(pose))throw new TypeError('Invalid static pose');
-   if(!staticModels.has(pose)){
+   if(!['idle_seated','stand_idle'].includes(pose)||!['high','low'].includes(detail))throw new TypeError('Invalid static pose/detail');
+   const low=detail==='low'&&pose==='idle_seated'&&lowStaticModel!==null;
+   if(!low&&!staticModels.has(pose)){
     const source=instantiate(),baked=new Group(),ownedGeometries=[];
     try{
      source.mixer.clipAction(clips.find(c=>c.name===pose)).play();source.mixer.update(0);
@@ -142,17 +145,28 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
      staticModels.set(pose,baked);
     }catch(error){for(const g of ownedGeometries)g.dispose();throw error;}finally{source.dispose();}
    }
-   const scene=staticModels.get(pose).clone(true),ownedMaterials=tintClothing(scene,clothTint);
-   const instance={scene,pose,staticHuman:true,dispose(){
+   const scene=(low?lowStaticModel:staticModels.get(pose)).clone(true),ownedMaterials=tintClothing(scene,clothTint);
+   const instance={scene,pose,staticHuman:true,geometryDetail:low?'low':'high',dispose(){
     if(!instances.delete(instance))return;
     for(const m of ownedMaterials)m.dispose();scene.removeFromParent();
    }};
    instances.add(instance);return instance;
   }
-  return {kind:'rigged',demoOnly:true,instantiate,instantiateStatic,dispose(){
+  async function installPinnedStaticLod(bytes,descriptor){
+   if(disposed||instances.size||lowStaticModel||!human||descriptor!==staticLodPins[manifest.id]||descriptor?.sourceSha256!==manifest.sha256)return false;
+   const sources=new Map();let candidate=null;
+   try{
+    model.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material||[])){if(sources.has(m.name)&&sources.get(m.name)!==m)reject();sources.set(m.name,m);}});
+    candidate=await parseStaticLod(bytes,descriptor,sources);
+    assertSeatedBounds(candidate,descriptor.sourceBoundsBlender);
+    if(disposed||instances.size||lowStaticModel)reject();
+    lowStaticModel=candidate;return true;
+   }catch{candidate?.traverse(o=>{if(o.isMesh)o.geometry.dispose();});return false;}
+  }
+  return {kind:'rigged',demoOnly:true,instantiate,instantiateStatic,installPinnedStaticLod,get hasStaticLod(){return lowStaticModel!==null;},dispose(){
    if(disposed)return;disposed=true;
    for(const instance of [...instances])instance.dispose();
-   for(const cached of staticModels.values())cached.traverse(o=>{if(o.isMesh)o.geometry.dispose();});staticModels.clear();
+   for(const cached of staticModels.values())cached.traverse(o=>{if(o.isMesh)o.geometry.dispose();});staticModels.clear();lowStaticModel?.traverse(o=>{if(o.isMesh)o.geometry.dispose();});lowStaticModel=null;
    const geometry=new Set(),material=new Set();
    model.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.geometry)geometry.add(o.geometry);for(const m of [].concat(o.material||[]))material.add(m);});
    for(const g of geometry)g.dispose();const textures=new Set();
@@ -161,25 +175,35 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
   }};
  }catch{return {kind:'fallback',reason:'avatar-unavailable',avatar:fallbackFactory()};}
 }
-async function loadLocalPinnedAvatar(url,manifest,fallbackFactory){
- if(typeof fallbackFactory!=='function')throw new TypeError('Fallback factory required');
+async function readExactLocalBytes(url,size,max){
+ if(!integer(size,max)||!size||url.origin!==globalThis.location?.origin||!['http:','https:'].includes(url.protocol))reject();
  let reader;
  try{
-
-  if(url.origin!==globalThis.location?.origin||!['http:','https:'].includes(url.protocol))reject();
   const response=await fetch(url.href,{method:'GET',redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)});
   if(!response.ok||response.url!==url.href||!response.body)reject();
   const length=response.headers.get('content-length');
-  if(length!==null&&Number(length)!==manifest.size)reject();
-  reader=response.body.getReader();const bytes=new Uint8Array(manifest.size);let offset=0;
+  if(length!==null&&Number(length)!==size)reject();
+  reader=response.body.getReader();const bytes=new Uint8Array(size);let offset=0;
   while(true){
    const {done,value}=await reader.read();if(done)break;
    if(!(value instanceof Uint8Array)||offset+value.byteLength>bytes.byteLength)reject();
    bytes.set(value,offset);offset+=value.byteLength;
   }
   if(offset!==bytes.byteLength)reject();
-  return await loadAvatarOrFallback(bytes,manifest,fallbackFactory);
- }catch{try{await reader?.cancel();}catch{}return {kind:'fallback',reason:'avatar-unavailable',avatar:fallbackFactory()};}
+  return bytes;
+ }catch(error){try{await reader?.cancel();}catch{}throw error;}
+}
+async function loadLocalPinnedAvatar(url,manifest,fallbackFactory){
+ if(typeof fallbackFactory!=='function')throw new TypeError('Fallback factory required');
+ try{
+  const bytes=await readExactLocalBytes(url,manifest.size,MAX_BYTES);
+  const template=await loadAvatarOrFallback(bytes,manifest,fallbackFactory),lod=staticLodPins[manifest.id];
+  // Optional geometry-only derivative. A failure never discards an approved detailed avatar.
+  if(template.kind==='rigged'&&lod){
+   try{const lowBytes=await readExactLocalBytes(new URL('./office3d-assets/'+lod.file,import.meta.url),lod.bytes,2*1024*1024);await template.installPinnedStaticLod(lowBytes,lod);}catch{}
+  }
+  return template;
+ }catch{return {kind:'fallback',reason:'avatar-unavailable',avatar:fallbackFactory()};}
 }
 export function loadPinnedHumanAvatar(fallbackFactory){
  return loadLocalPinnedAvatar(new URL('./office3d-assets/human-male-demo-v2.glb',import.meta.url),humanManifest,fallbackFactory);

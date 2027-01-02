@@ -1,0 +1,94 @@
+{
+  "schema": "rac-office3d-static-lod-v1",
+  "variant": "male-base",
+  "sourceSha256": "dfe9119acce98f51ada3b6629f9cceac62d27fb86b1bcfaaa8f1c867a0ced7c3",
+  "license": "CC0-assets-RAC-output",
+  "pose": "idle_seated",
+  "components": [
+    {
+      "node": "RAC_LOD_00",
+      "sourceMaterial": "RAC_Virtual_Employee_Body.eyebrow001",
+      "placeholderMaterial": "RAC_LOD_MAT_00",
+      "sourceTriangles": 192,
+      "lodTriangles": 192,
+      "vertices": 124,
+      "uvLayers": 1
+    },
+    {
+      "node": "RAC_LOD_01",
+      "sourceMaterial": "RAC_Virtual_Employee_Body.low-poly",
+      "placeholderMaterial": "RAC_LOD_MAT_01",
+      "sourceTriangles": 172,
+      "lodTriangles": 172,
+      "vertices": 96,
+      "uvLayers": 1
+    },
+    {
+      "node": "RAC_LOD_02",
+      "sourceMaterial": "RAC_Virtual_Employee_Body.male_elegantsuit01",
+      "placeholderMaterial": "RAC_LOD_MAT_02",
+      "sourceTriangles": 8075,
+      "lodTriangles": 1614,
+      "vertices": 1141,
+      "uvLayers": 1
+    },
+    {
+      "node": "RAC_LOD_03",
+      "sourceMaterial": "RAC_Virtual_Employee_Body.shoes01",
+      "placeholderMaterial": "RAC_LOD_MAT_03",
+      "sourceTriangles": 1426,
+      "lodTriangles": 399,
+      "vertices": 296,
+      "uvLayers": 1
+    },
+    {
+      "node": "RAC_LOD_04",
+      "sourceMaterial": "RAC_Virtual_Employee_Body.short01",
+      "placeholderMaterial": "RAC_LOD_MAT_04",
+      "sourceTriangles": 1618,
+      "lodTriangles": 647,
+      "vertices": 1022,
+      "uvLayers": 1
+    },
+    {
+      "node": "RAC_LOD_05",
+      "sourceMaterial": "RAC_Virtual_Employee_Body.body",
+      "placeholderMaterial": "RAC_LOD_MAT_05",
+      "sourceTriangles": 6656,
+      "lodTriangles": 4325,
+      "vertices": 2604,
+      "uvLayers": 1
+    }
+  ],
+  "sourceTriangles": 18139,
+  "lodTriangles": 7349,
+  "sourceBoundsBlender": [
+    [
+      -0.26916301250457764,
+      -0.6050217151641846,
+      -2.610962837934494e-06
+    ],
+    [
+      0.2714542746543884,
+      0.1069997251033783,
+      1.368263602256775
+    ]
+  ],
+  "lodBoundsBlender": [
+    [
+      -0.26925989985466003,
+      -0.6050217151641846,
+      -0.0006403361912816763
+    ],
+    [
+      0.27004274725914,
+      0.10650447010993958,
+      1.3683490753173828
+    ]
+  ],
+  "footMinZ": -0.0006403361912816763,
+  "bytes": 216332,
+  "sha256": "a1e4b127e631b655114fc43a527320b6ea8ff8de0e60d0240813fa699ef988c1",
+  "texturesIncluded": false,
+  "demoOnly": true
+}

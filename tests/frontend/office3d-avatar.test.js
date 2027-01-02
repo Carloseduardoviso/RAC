@@ -191,3 +191,12 @@ test('reviewed short hair male avatar has exact pinned bytes and documented CC0 
  assert.equal(json.skins[0].joints.length,53);assert.equal(json.images.length,7);
  assert.equal(json.meshes.reduce((n,m)=>n+m.primitives.reduce((sum,p)=>sum+json.accessors[p.indices].count/3,0),0),17327);
 });
+test('unavailable LOD keeps the original static human pose and cannot be installed from an unpinned descriptor',async()=>{
+ const {loadAvatarOrFallback}=await api(),{bytes,manifest}=read();
+ const result=await loadAvatarOrFallback(bytes,manifest,()=>null);
+ assert.equal(result.hasStaticLod,false);
+ assert.equal(await result.installPinnedStaticLod(bytes,{sourceSha256:manifest.sha256}),false);
+ const instance=result.instantiateStatic('idle_seated',0xffffff,'low');
+ assert.equal(instance.geometryDetail,'high');assert.ok(instance.scene.children.length);
+ instance.dispose();result.dispose();
+});
