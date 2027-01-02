@@ -7,6 +7,9 @@
 <link rel="stylesheet" href="office3d-demo.css">
 <script src="office3d-core.js"></script><script src="office3d-view-core.js"></script>
 <script type="module" src="office3d-demo.mjs"></script>
+<script defer src="office-activity-fixture.js"></script>
+<script defer src="office3d-activity-bridge.js"></script>
+<script defer src="office3d-activity-panel.js"></script>
 </head>
 <body>
 <main>
@@ -23,6 +26,12 @@
 <p id="avatar-status" role="status" aria-live="polite">Avatar humano local em preparacao; maquetes disponiveis.</p><p id="office3d-status" role="status" aria-live="polite">Preparando cena local.</p>
 <div class="visual"><canvas id="office3d-canvas" aria-label="Maquete 3D do prédio RAC" hidden></canvas><div id="scene-labels" aria-hidden="true"></div><p id="office3d-fallback" role="status">Renderização 3D ainda indisponível. A lista abaixo permanece acessível. <a href="agent-admin.html">Voltar ao painel existente</a>.</p></div>
 <section aria-labelledby="team-heading"><h2 id="team-heading">Equipe fictícia e estados registrados</h2><ul id="roster-list"></ul></section>
+<section aria-labelledby="office3d-activity-heading">
+ <h2 id="office3d-activity-heading">Linha do tempo de declarações fictícias</h2>
+ <p class="notice">Amostra estática independente do cenário 3D. Não comprova presença, trabalho atual ou deslocamento. Os identificadores são fictícios e não correspondem aos personagens da cena.</p>
+ <p id="office3d-activity-status" role="status" aria-live="polite">Linha do tempo fictícia indisponível. Nenhuma evidência operacional.</p>
+ <ul id="office3d-activity-list"></ul>
+</section>
 <footer><a href="agent-admin.html">Voltar ao painel existente</a> · Protótipo local, sem conexão com dados operacionais.</footer>
 </main>
 </body>
