@@ -4,11 +4,13 @@ const software=/swiftshader|llvmpipe|lavapipe|software|basic render|warp|softpip
 const vendors=[{id:0x8086,match:/intel/i},{id:0x10de,match:/nvidia|geforce/i},{id:0x1002,match:/amd|radeon|advanced micro devices/i}];
 function classifyRenderer(info){
  if(!info||typeof info!=='object')return 'UNKNOWN';
- if(software.test([info.vendor,info.renderer,info.webgl2,info.gpuCompositing].join(' ')))return 'SOFTWARE';
+ if(software.test([info.vendor,info.renderer,info.webglVersion,info.webgl,info.webgl2,info.gpuCompositing].join(' ')))return 'SOFTWARE';
  if(typeof info.vendor!=='string'||!info.vendor||typeof info.renderer!=='string'||!info.renderer||
-    info.webgl2!=='enabled'||info.gpuCompositing!=='enabled'||!Array.isArray(info.deviceVendors))return 'UNKNOWN';
+    info.webgl2Context!==true||typeof info.webglVersion!=='string'||!/^WebGL 2\.0\b/.test(info.webglVersion)||
+    info.webgl!=='enabled'||(info.webgl2!=='enabled'&&info.webgl2!==null)||
+    info.gpuCompositing!=='enabled'||!Array.isArray(info.deviceVendors))return 'UNKNOWN';
  const detected=vendors.filter(v=>v.match.test(info.renderer));
- return detected.length===1&&info.deviceVendors.includes(detected[0].id)?'HARDWARE':'UNKNOWN';
+ return detected.length===1&&detected[0].match.test(info.vendor)&&info.deviceVendors.includes(detected[0].id)?'HARDWARE':'UNKNOWN';
 }
 function validateMeasurement(m,count,mode,detail){
  assert.ok([21,23].includes(count));assert.ok(['cutaway','floor','avatar'].includes(mode));assert.ok(['auto','high'].includes(detail));
