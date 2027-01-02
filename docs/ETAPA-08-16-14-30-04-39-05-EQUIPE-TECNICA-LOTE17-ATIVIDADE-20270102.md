@@ -1,0 +1,9 @@
+# Equipe tecnica RAC - sublote 17 consulta de atividade declarada
+
+Data: 02/01/2027. Base remota 0b458bf1. Requisitos 08.16.14/30.04/39.05: evidencia parcial de consumo textual de declaracoes de atividade exclusivamente ficticias, sem homologacao operacional.
+
+O modulo puro office3d-activity-bridge usa diretamente o validador existente office-activity-fixture.inspectFixture, sem callback substituto. Valida escopo/schema e cinco flags false, agrupa por ator opaco exato, preserva sequencia/evento/tarefa/destinatario/UTC/frescor, contagem de replay e cutoff, em copias congeladas. Rotulos de inicio/conclusao/interacao sao declaracoes, nao comprovacao de trabalho. Desconhecido e antigo permanecem distintos; invalidez/dependencia ausente retorna UNAVAILABLE com cutoff nulo e lista vazia, sem cache anterior. Sem mapear nomes, seats, approval, motion ou confirmed; nao alimentar projectEvents nem renderer atual. Nenhum evento real inferido de estados mutaveis, contagens, mensagens ou outbox.
+
+RED ca3cfb44: cinco testes falharam por modulo ausente. GREEN 39374519: 23/23 Node (cinco novos mais sete do contrato fixture e onze do registro), zero falhas/ignorados; VM browser-global validado sem iniciar navegador. Revisao estatica independente confirmou dois caminhos novos e limites; diff check limpo. Suite integral local e navegador real nao executados. Master PowerShell atualizado/validado; oito validadores C# aguardam slot exclusivo antes de publicacao.
+
+A auditoria adicional 08/16/42 encontrou consumidores/testes correspondentes nos componentes examinados; nenhuma tarefa redundante adicionada. O trabalho visual 3D permanece separado. Os 534 IDs ainda exigem revisao individual, nenhum aceite integral adicional inferido; 22.21/22.22 seguem revisao independente. Sem API/DB/runtime, rede, dados/credenciais reais, operacoes financeiras, testes ofensivos, ativacao ou deploy. Main local concorrente preservada; nenhum push pela frente.
