@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
 const {buildLayout}=require('../../src/RAC.Web/wwwroot/office3d-core.js');
 const leader=(id,seat)=>({id,name:id,kind:'leader',approved:true,seat});
 const roster=[leader('rebeca','left'),leader('carlos','center'),leader('ana','right'),...Array.from({length:13},(_,i)=>({id:'a'+i,name:'Agent '+i,kind:'agent',approved:true})),...Array.from({length:7},(_,i)=>({id:'s'+i,name:'Spec '+i,kind:'specialist',approved:true}))];
@@ -122,4 +122,17 @@ test('seat height follows the measured generic human rig instead of intersecting
  assert.equal(chairSeatY('a01',true),.45);assert.equal(chairSeatY('ana',true),.40);
  assert.equal(chairSeatY('a01',false),.58);assert.equal(chairSeatY('rebeca',false),.58);
  assert.ok(chairSeatY('ana',true)+.05<.50);assert.ok(chairSeatY('a01',true)+.05<.546);
+});
+test('original executive night theme is bounded and distinct by floor, with lower diagonal camera',()=>{
+ const a=nightThemePlan('agent'),s=nightThemePlan('specialist'),l=nightThemePlan('leader');
+ assert.equal(a.floor.color,l.floor.color);assert.ok(a.floor.color<0x304050);
+ assert.ok(a.floor.roughness<.35&&a.floor.metalness>=.2);
+ assert.equal(new Set([a.accent,s.accent,l.accent]).size,3);
+ assert.ok(a.secondary!==a.accent&&s.secondary!==s.accent&&l.secondary!==l.accent);
+ assert.throws(()=>nightThemePlan('invalid'),/theme/i);
+ const skyline=skylineLayout(73);assert.equal(skyline.length,38);
+ assert.deepEqual(skyline,skylineLayout(73));assert.notDeepEqual(skyline,skylineLayout(74));
+ assert.ok(skyline.every(b=>b.x>=0&&b.x<1024&&b.width>=10&&b.width<=55&&b.height>=20&&b.height<=200&&b.windows.length<=70));
+ const layout=buildLayout(roster);
+ for(const view of ['all','0','2','4']){const p=cameraPlan(layout,view,16/9);assert.ok(p.yaw>=.10&&p.yaw<=.25);assert.ok(p.pitch<=.36);}
 });
