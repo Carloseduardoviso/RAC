@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {visualFloorY,cameraPlan,placeLabels}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
 const {buildLayout}=require('../../src/RAC.Web/wwwroot/office3d-core.js');
 const leader=(id,seat)=>({id,name:id,kind:'leader',approved:true,seat});
 const roster=[leader('rebeca','left'),leader('carlos','center'),leader('ana','right'),...Array.from({length:13},(_,i)=>({id:'a'+i,name:'Agent '+i,kind:'agent',approved:true})),...Array.from({length:7},(_,i)=>({id:'s'+i,name:'Spec '+i,kind:'specialist',approved:true}))];
@@ -64,4 +64,13 @@ test('nearby labels can relocate without covering one another',()=>{
 test('renderer uses per-person monitor and TV topic contracts with explicit unknown display',()=>{
  const js=fs.readFileSync(path.resolve(__dirname,'../../src/RAC.Web/wwwroot/office3d-demo.mjs'),'utf8');
  assert.match(js,/station\.tvTopics/);assert.match(js,/station\.tvs/);assert.match(js,/SEM FONTE/);assert.match(js,/THREE\.CanvasTexture/);assert.match(js,/person-'\+m\.id/);
+});
+test('visitor labels follow visible actor, not its home floor',()=>{
+ const member={id:'visitor',floor:0},other={id:'resident',floor:2};
+ assert.equal(isMemberLabelVisible(member,'2',{id:'visitor',visible:true}),true);
+ assert.equal(isMemberLabelVisible(member,'0',{id:'visitor',visible:false}),false);
+ assert.equal(isMemberLabelVisible(member,'all',{id:'visitor',visible:false}),false);
+ assert.equal(isMemberLabelVisible(other,'2',{id:'visitor',visible:true}),true);
+ assert.equal(isMemberLabelVisible(other,'0',{id:'visitor',visible:true}),false);
+ assert.equal(isMemberLabelVisible(other,'all',null),true);
 });
