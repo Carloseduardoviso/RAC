@@ -11,7 +11,9 @@ public sealed class RacCandidateSchemaInventoryTests
 {
     private const string Schema62Hash = "8D804A457C6F76CF063231A3471BE572B0ACC006BF36767280436FA85F3608F0";
     private const string Schema63Hash = "E6EB30D2839708C16A1A4D3BD3B65E2B4B2449ECDA9605174A4CD2A15B2D866B";
-    private const string NewMigration = "20261227000000_OrganizationDemandEvaluationEvidence";
+    private const string Schema64Hash = "CC549D4B81554852273F257E749E0B1C15F503A0C1EC5E96D3E2BD3462BB77DF";
+    private const string Migration63 = "20261227000000_OrganizationDemandEvaluationEvidence";
+    private const string Migration64 = "20270102000000_TaskLifecycleHistory";
 
     [Fact]
     public void CandidateAssemblyHasExactPinnedInventoryWithoutConnecting()
@@ -24,12 +26,14 @@ public sealed class RacCandidateSchemaInventoryTests
         Assert.Equal(ConnectionState.Closed, db.Database.GetDbConnection().State);
         var ids = db.Database.GetMigrations().ToArray();
         Assert.Equal(ConnectionState.Closed, db.Database.GetDbConnection().State);
-        Assert.Equal(63, ids.Length);
+        Assert.Equal(64, ids.Length);
         Assert.Equal(ids.Length, ids.Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(ids.OrderBy(id => id, StringComparer.Ordinal).ToArray(), ids);
-        Assert.Equal(NewMigration, ids[^1]);
+        Assert.Equal(Migration63, ids[62]);
+        Assert.Equal(Migration64, ids[^1]);
         Assert.Equal(Schema62Hash, Digest(ids[..62]));
-        Assert.Equal(Schema63Hash, Digest(ids));
+        Assert.Equal(Schema63Hash, Digest(ids[..63]));
+        Assert.Equal(Schema64Hash, Digest(ids));
     }
 
     private static string Digest(IEnumerable<string> ids) =>

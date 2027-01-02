@@ -52,10 +52,11 @@ public sealed class RacOrganizationDemandMigrationRoundTripTests
 
             await using (var db = new RacDbContext(options))
             {
-                await db.Database.MigrateAsync();
+                await db.GetService<IMigrator>().MigrateAsync(Current);
                 var migrations = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
                 Assert.Equal(63, migrations.Length);
                 Assert.Equal(Current, migrations.Last());
+                // Latest compiled assembly/model consistency is independent of this historical target.
                 Assert.False(db.Database.HasPendingModelChanges());
                 Assert.Empty(await db.OrganizationDemandEvaluationEvidence.AsNoTracking().ToListAsync());
                 await VerifyLegacyAsync(db);
@@ -72,10 +73,11 @@ public sealed class RacOrganizationDemandMigrationRoundTripTests
 
             await using (var db = new RacDbContext(options))
             {
-                await db.Database.MigrateAsync();
+                await db.GetService<IMigrator>().MigrateAsync(Current);
                 var migrations = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
                 Assert.Equal(63, migrations.Length);
                 Assert.Equal(Current, migrations.Last());
+                // Latest compiled assembly/model consistency is independent of this historical target.
                 Assert.False(db.Database.HasPendingModelChanges());
                 Assert.Empty(await db.OrganizationDemandEvaluationEvidence.AsNoTracking().ToListAsync());
                 await VerifyLegacyAsync(db);

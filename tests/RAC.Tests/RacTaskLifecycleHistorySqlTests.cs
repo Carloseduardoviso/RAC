@@ -96,11 +96,26 @@ public sealed class RacTaskLifecycleHistorySqlTests
     {
         if(!OperatingSystem.IsWindows())return;
         await using var f=new Fixture();await f.Setup();
+        const string previous="20261227000000_OrganizationDemandEvaluationEvidence";
+        const string current="20270102000000_TaskLifecycleHistory";
         await using(var db=f.CreateDbContext())
         {
             var migrator=db.GetService<IMigrator>();
-            await migrator.MigrateAsync("20261227000000_OrganizationDemandEvaluationEvidence");
-            await migrator.MigrateAsync();
+            var initial=(await db.Database.GetAppliedMigrationsAsync()).ToArray();
+            Assert.Equal(64,initial.Length);
+            Assert.Equal(current,initial[^1]);
+            Assert.Empty(await db.TaskLifecycleEvents.AsNoTracking().ToArrayAsync());
+            await migrator.MigrateAsync(previous);
+            var downgraded=(await db.Database.GetAppliedMigrationsAsync()).ToArray();
+            Assert.Equal(63,downgraded.Length);
+            Assert.Equal(previous,downgraded[^1]);
+            Assert.Equal(initial[..63],downgraded);
+            await migrator.MigrateAsync(current);
+            var reapplied=(await db.Database.GetAppliedMigrationsAsync()).ToArray();
+            Assert.Equal(64,reapplied.Length);
+            Assert.Equal(current,reapplied[^1]);
+            Assert.Equal(initial,reapplied);
+            Assert.Empty(await db.TaskLifecycleEvents.AsNoTracking().ToArrayAsync());
         }
         var legacy=await f.Store(false).EnqueueAsync("ana","lucas","EXCHANGE_HEALTH",default);
         var legacyRunning=(await f.Store(false).ClaimAsync("lucas",default))!;
@@ -108,13 +123,21 @@ public sealed class RacTaskLifecycleHistorySqlTests
         Assert.Empty(await f.Events(legacy.Id));
         var task=await f.Store().EnqueueAsync("ana","lucas","EXCHANGE_HEALTH",default);
         await f.Store().ClaimAsync("lucas",default);
+        var preserved=await f.Events(task.Id);
+        Assert.Single(preserved);
+        string[] applied;
         await using(var db=f.CreateDbContext())
         {
+            applied=(await db.Database.GetAppliedMigrationsAsync()).ToArray();
+            Assert.Equal(64,applied.Length);
+            Assert.Equal(current,applied[^1]);
             Assert.Throws<Microsoft.Data.SqlClient.SqlException>(()=>db.Database.ExecuteSqlRaw(
                 "UPDATE rac.TaskLifecycleEvents SET OccurredUtc=OccurredUtc WHERE TaskId={0}",task.Id));
-            await Assert.ThrowsAnyAsync<Exception>(()=>db.GetService<IMigrator>().MigrateAsync("20261227000000_OrganizationDemandEvaluationEvidence"));
+            await Assert.ThrowsAnyAsync<Exception>(()=>db.GetService<IMigrator>().MigrateAsync(previous));
         }
-        Assert.Single(await f.Events(task.Id));
+        await using(var db=f.CreateDbContext())
+            Assert.Equal(applied,(await db.Database.GetAppliedMigrationsAsync()).ToArray());
+        Assert.Equal(preserved,await f.Events(task.Id));
     }
     [Fact]
     public async Task SQLInsertFailureRollsBackTaskReportAndEventTogether()
