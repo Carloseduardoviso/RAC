@@ -21,6 +21,10 @@ public sealed class RacTaskLifecycleHistorySqlTests
             await using var db=CreateDbContext();
             await db.Database.MigrateAsync();
             Assert.False(db.Database.HasPendingModelChanges());
+            var migrations=db.Database.GetMigrations().ToArray();
+            Assert.Equal(migrations,await db.Database.GetAppliedMigrationsAsync());
+            Assert.Equal("20270102000000_TaskLifecycleHistory",migrations[^1]);
+            Console.WriteLine("Fixture migrations: "+migrations.Length);
         }
         public async Task<Event[]> Events(Guid id)
         {
@@ -34,6 +38,7 @@ public sealed class RacTaskLifecycleHistorySqlTests
             await using var db=CreateDbContext();
             Assert.StartsWith("RAC_TASK_LIFECYCLE_HISTORY_TEST_",db.Database.GetDbConnection().Database);
             await db.Database.EnsureDeletedAsync();
+            Assert.False(await db.Database.CanConnectAsync());
         }
     }
 
@@ -110,5 +115,61 @@ public sealed class RacTaskLifecycleHistorySqlTests
             await Assert.ThrowsAnyAsync<Exception>(()=>db.GetService<IMigrator>().MigrateAsync("20261227000000_OrganizationDemandEvaluationEvidence"));
         }
         Assert.Single(await f.Events(task.Id));
+    }
+    [Fact]
+    public async Task SQLInsertFailureRollsBackTaskReportAndEventTogether()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=new Fixture();await f.Setup();
+        var task=await f.Store().EnqueueAsync("ana","lucas","EXCHANGE_HEALTH",default);
+        var running=(await f.Store().ClaimAsync("lucas",default))!;
+        var report=RacAgentCommunication.Create("lucas","ana",RacMessageKind.Report,"Synthetic rollback",task.Id,DateTimeOffset.UtcNow);
+        await using(var db=f.CreateDbContext())
+            await db.Database.ExecuteSqlRawAsync("CREATE TRIGGER rac.TR_TaskLifecycleEvents_TestReject ON rac.TaskLifecycleEvents AFTER INSERT AS BEGIN SET NOCOUNT ON; THROW 51002, 'Synthetic rollback test.', 1; END;");
+        await Assert.ThrowsAsync<DbUpdateException>(()=>f.Store().CompleteWithReportAsync(task.Id,"lucas",running.LeaseId!.Value,report,default));
+        Assert.Single(await f.Events(task.Id));
+        await using(var db=f.CreateDbContext())
+        {
+            Assert.Equal("Running",(await db.AgentTasks.SingleAsync()).Status);
+            Assert.Empty(await db.AgentMessages.ToArrayAsync());
+            await db.Database.ExecuteSqlRawAsync("DROP TRIGGER rac.TR_TaskLifecycleEvents_TestReject;");
+        }
+        await f.Store().CompleteWithReportAsync(task.Id,"lucas",running.LeaseId!.Value,report,default);
+        Assert.Equal(new[]{Kind.Claimed,Kind.Completed},(await f.Events(task.Id)).Select(e=>e.EventKind));
+    }
+
+    [Fact]
+    public async Task OptInDoesNotBackfillLegacyOrRecordUnknownRoutesAndRenewals()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var f=new Fixture();await f.Setup();
+        var legacy=await f.Store(false).EnqueueAsync("ana","lucas","EXCHANGE_HEALTH",default);
+        var running=(await f.Store(false).ClaimAsync("lucas",default))!;
+        await Assert.ThrowsAsync<InvalidOperationException>(()=>f.Store().FinishAsync(legacy.Id,"lucas",running.LeaseId!.Value,true,default));
+        Assert.Empty(await f.Events(legacy.Id));
+        await f.Store(false).FinishAsync(legacy.Id,"lucas",running.LeaseId!.Value,true,default);
+        var unknown=await f.Store().EnqueueAsync("ana","lucas","synthetic unknown",default);
+        var unknownRun=(await f.Store().ClaimAsync("lucas",default))!;
+        await f.Store().FinishAsync(unknown.Id,"lucas",unknownRun.LeaseId!.Value,false,default);
+        Assert.Empty(await f.Events(unknown.Id));
+        var known=await f.Store().EnqueueAsync("ana","lucas","EXCHANGE_HEALTH",default);
+        var knownRun=(await f.Store().ClaimAsync("lucas",default))!;
+        Assert.True(await f.Store().RenewAsync(known.Id,"lucas",knownRun.LeaseId!.Value,default));
+        Assert.Single(await f.Events(known.Id));
+        await f.Store().FinishAsync(known.Id,"lucas",knownRun.LeaseId.Value,true,default);
+        Assert.Equal(Kind.Completed,(await f.Events(known.Id))[1].EventKind);
+    }
+    private sealed class InvalidNameFactory:IDbContextFactory<RacDbContext>
+    {
+        public RacDbContext CreateDbContext()=>new(new DbContextOptionsBuilder<RacDbContext>()
+            .UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=RAC_TASK_LIFECYCLE_HISTORY_TEST_invalid;Integrated Security=True").Options);
+    }
+
+    [Fact]
+    public async Task OptInRejectsNonGuidDatabaseNameBeforeAnySqlOperation()
+    {
+        var store=new RacAgentTaskStore(new InvalidNameFactory(),true);
+        var ex=await Assert.ThrowsAsync<InvalidOperationException>(()=>store.ClaimAsync("lucas",default));
+        Assert.Contains("uniquely named disposable LocalDB database",ex.Message);
     }
 }

@@ -23,6 +23,34 @@ namespace RAC.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("RAC.Infrastructure.RacTaskLifecycleEventRecord", b =>
+                {
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EventKind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MemberId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTimeOffset>("OccurredUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("TaskId", "Attempt", "EventKind");
+
+                    b.ToTable("TaskLifecycleEvents", "rac", t =>
+                        {
+                            t.HasTrigger("TR_TaskLifecycleEvents_AppendOnly");
+                            t.HasCheckConstraint("CK_TaskLifecycleEvents_Valid", "[TaskId] <> '00000000-0000-0000-0000-000000000000' AND [Attempt] BETWEEN 1 AND 3 AND [EventKind] BETWEEN 0 AND 3 AND [MemberId] COLLATE Latin1_General_100_BIN2 = 'lucas' AND DATALENGTH([MemberId]) = 10 AND DATEPART(TZOFFSET,[OccurredUtc]) = 0");
+                        });
+                });
+
             modelBuilder.Entity("RAC.Domain.Agent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3889,6 +3917,15 @@ namespace RAC.Infrastructure.Migrations
                 {
                     b.Navigation("Holdings");
                 });
+            modelBuilder.Entity("RAC.Infrastructure.RacTaskLifecycleEventRecord", b =>
+                {
+                    b.HasOne("RAC.Domain.RacAgentTaskRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
 #pragma warning restore 612, 618
         }
     }

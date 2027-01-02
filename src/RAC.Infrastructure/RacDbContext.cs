@@ -52,6 +52,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public DbSet<ResearchStrategyCatalogRecord> ResearchStrategyCatalogs => Set<ResearchStrategyCatalogRecord>();
     public DbSet<RacAgentMessageRecord> AgentMessages => Set<RacAgentMessageRecord>();
     public DbSet<RacAgentTaskRecord> AgentTasks => Set<RacAgentTaskRecord>();
+    internal DbSet<RacTaskLifecycleEventRecord> TaskLifecycleEvents => Set<RacTaskLifecycleEventRecord>();
     public DbSet<DanielDiscoveryRecord> DanielDiscoveries => Set<DanielDiscoveryRecord>();
     public DbSet<RacAnaAdvisoryRecord> AnaAdvisories => Set<RacAnaAdvisoryRecord>();
     public DbSet<ResearchQuantitativeExecutionRecord> ResearchQuantitativeExecutions => Set<ResearchQuantitativeExecutionRecord>();
@@ -94,6 +95,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         GuardResearchFreezes();
+        if(ChangeTracker.Entries<RacTaskLifecycleEventRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Task lifecycle history is append-only.");
         if(ChangeTracker.Entries<BrokerAccountMetadataEvent>().Any(x=>x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("Broker metadata audit is database-generated and append-only.");
         if(ChangeTracker.Entries<BrokerAccountMetadataRecord>().Any(x=>x.State==EntityState.Deleted))
@@ -117,6 +119,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,CancellationToken cancellationToken=default)
     {
         GuardResearchFreezes();
+        if(ChangeTracker.Entries<RacTaskLifecycleEventRecord>().Any(x=>x.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Task lifecycle history is append-only.");
         if(ChangeTracker.Entries<BrokerAccountMetadataEvent>().Any(x=>x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("Broker metadata audit is database-generated and append-only.");
         if(ChangeTracker.Entries<BrokerAccountMetadataRecord>().Any(x=>x.State==EntityState.Deleted))
@@ -142,6 +145,7 @@ public sealed class RacDbContext(DbContextOptions<RacDbContext> options) : DbCon
         model.HasDefaultSchema("rac");
         BrokerAccountMetadataModel.Configure(model);
         RacAgentEventOutboxCheckpointModel.Configure(model);
+        RacTaskLifecycleEventModel.Configure(model);
         RacLocalChecklistJobModel.Configure(model);
         RacLocalModelDraftModel.Configure(model);
         RacKnowledgeAclModel.Configure(model);
