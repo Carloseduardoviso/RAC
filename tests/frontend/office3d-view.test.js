@@ -158,3 +158,18 @@ test('cutaway camera projects every building corner inside a visible margin, inc
   }
  }
 });
+test('population has deterministic fictional human appearance for every approved member, independent of names or ordering',()=>{
+ const {avatarAppearance}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+ const members=buildLayout(roster).members;
+ const entries=members.map(m=>({id:m.id,...avatarAppearance(m)}));
+ const models=new Set(entries.map(e=>e.profile));
+ assert.deepEqual([...models].sort(),['female-bob','female-ponytail','male-base','male-short']);
+ for(const e of entries){assert.ok(e.demoOnly===true&&Number.isInteger(e.clothTint)&&e.clothTint>=0&&e.clothTint<=0xffffff);}
+ assert.equal(avatarAppearance({id:'rebeca',kind:'leader'}).profile,'female-bob');
+ assert.equal(avatarAppearance({id:'carlos',kind:'leader'}).profile,'male-short');
+ assert.equal(avatarAppearance({id:'ana',kind:'leader'}).profile,'female-ponytail');
+ assert.equal(avatarAppearance({id:'a01',kind:'agent'}).profile,'male-base');
+ assert.deepEqual(members.map(m=>avatarAppearance({...m,name:'Changed'})),members.map(avatarAppearance));
+ assert.equal(new Set(entries.map(e=>e.clothTint)).size>3,true);
+ assert.throws(()=>avatarAppearance({id:'',kind:'agent'}),/avatar appearance/i);
+});

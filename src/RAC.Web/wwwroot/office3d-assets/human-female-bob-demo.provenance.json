@@ -1,0 +1,456 @@
+{
+    "schema":  "rac-office3d-human-demo-provenance-v2",
+    "asset":  {
+                  "schemaVersion":  1,
+                  "id":  "rac-human-female-bob-demo",
+                  "source":  "RAC-MPFB-CC0-reviewed",
+                  "license":  "CC0-assets-RAC-output",
+                  "demoOnly":  true,
+                  "size":  3913912,
+                  "sha256":  "2c540c6118545522786e26dd1b5015b3434cc8d12e53fc5390b70dc7f2061a5a"
+              },
+    "note":  "Generic fictional female employee. No real likeness. CC0 bob02 hairstyle and burgundy garment edit, no GPL program source included. Independent preliminary pose review only.",
+    "toolDownloads":  {
+                          "blender":  {
+                                          "name":  "blender-4.5.17-windows-x64.zip",
+                                          "url":  "https://download.blender.org/release/Blender4.5/blender-4.5.17-windows-x64.zip",
+                                          "sha256":  "282b9bfc14065d6341c0d70d83992f80bde09d99e0099bff260c94bbec93803d",
+                                          "bytes":  398351060,
+                                          "publisherChecksum":  "https://download.blender.org/release/Blender4.5/blender-4.5.17.sha256",
+                                          "license":  "GPL-2.0-or-later",
+                                          "licenseSource":  "https://www.blender.org/about/license/"
+                                      },
+                          "mpfb":  {
+                                       "name":  "add-on-mpfb-v2.0.18.zip",
+                                       "url":  "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+                                       "sha256":  "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+                                       "bytes":  45956992,
+                                       "license":  "GPL-3.0-or-later",
+                                       "licenseSource":  "https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md",
+                                       "assets":  "core CC0 separately documented"
+                                   },
+                          "makehuman":  {
+                                            "name":  "makehuman_system_assets_cc0.zip",
+                                            "url":  "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+                                            "sha256Local":  "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+                                            "bytes":  280737770,
+                                            "publisherChecksumProvided":  false,
+                                            "licenseIndex":  "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+                                            "selectedManifest":  "cc0-avatar-selection.json",
+                                            "license":  "CC0",
+                                            "licenseSource":  "https://creativecommons.org/publicdomain/zero/1.0/"
+                                        }
+                      },
+    "selectedAssets":  {
+                           "schema":  "rac-office3d-authoring-selection-v1",
+                           "source":  "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+                           "licenseIndex":  "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+                           "packBytes":  280737770,
+                           "packSha256Local":  "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+                           "publisherChecksumProvided":  false,
+                           "files":  [
+                                         {
+                                             "path":  "clothes/male_elegantsuit01/male_elegantsuit01.mhclo",
+                                             "bytes":  515810,
+                                             "sha256":  "6e725b0adac1a07173a14e15207d0b0125d5510455ef6dee756b5fa1c51cccef",
+                                             "asset":  "male_elegantsuit01",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "clothes/male_elegantsuit01/male_elegantsuit01.mhmat",
+                                             "bytes":  1293,
+                                             "sha256":  "787bc0744174301c9ac0e33da4669bf37df9ac572ce950989f1bc6e71e938adf",
+                                             "asset":  "male_elegantsuit01",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "clothes/male_elegantsuit01/male_elegantsuit01.obj",
+                                             "bytes":  633330,
+                                             "sha256":  "3f6dfc8c10de6160b1e23aad6b4b201b7651914bf3ea5bc8a8aba03e0c0298ea",
+                                             "asset":  "male_elegantsuit01",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "clothes/male_elegantsuit01/male_elegantsuit01_diffuse.png",
+                                             "bytes":  1945326,
+                                             "sha256":  "eba3c9b662a35f145f28c8932fe96c01db258080daf1a1c09807def5497e3420",
+                                             "asset":  "male_elegantsuit01",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "clothes/shoes03/shoes03.mhclo",
+                                             "bytes":  152873,
+                                             "sha256":  "5a388e18e6759db99bcc8c7d062a2b3bed02eecd32705731ba90063a6e35265b",
+                                             "asset":  "shoes03",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "clothes/shoes03/shoes03.mhmat",
+                                             "bytes":  1184,
+                                             "sha256":  "0104a8ecf68aa81bca878c12f909aca45a59e265f8b49cf4e4d5e2667773776e",
+                                             "asset":  "shoes03",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "clothes/shoes03/shoes03.mhw",
+                                             "bytes":  410069,
+                                             "sha256":  "5ea7e817c2db05da540a0d4a71c3fadb422b3560857b8b73873df39ad3e49b5f",
+                                             "asset":  "shoes03",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "clothes/shoes03/shoes03.obj",
+                                             "bytes":  177420,
+                                             "sha256":  "b03f46c0b5cdc38e4472e4747ba267f101e1e8ae88656180b1334986646108b2",
+                                             "asset":  "shoes03",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "clothes/shoes03/shoes03_diffuse.png",
+                                             "bytes":  309009,
+                                             "sha256":  "fe8216fbd0c34ecd3ac0e1a01970a4ccf844417be5fd1d72c527c9209256db93",
+                                             "asset":  "shoes03",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "eyebrows/eyebrow002/eyebrow002.mhclo",
+                                             "bytes":  9132,
+                                             "sha256":  "550781113f5c3971e7e200450d7d94e2290d43e9449a42667d2bf972c1eb0593",
+                                             "asset":  "eyebrow002",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "eyebrows/eyebrow002/eyebrow002.mhmat",
+                                             "bytes":  1098,
+                                             "sha256":  "57fc4d1f089be90b2ab4774bdc7c077b5a519f33a293e57ee74762c7714a3b34",
+                                             "asset":  "eyebrow002",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "eyebrows/eyebrow002/eyebrow002.obj",
+                                             "bytes":  8227,
+                                             "sha256":  "7fe4e036311c41802bd6889acb02d1b06184a0dd759ac72e1d9fba1037243667",
+                                             "asset":  "eyebrow002",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "eyebrows/eyebrow002/eyebrow002.png",
+                                             "bytes":  96277,
+                                             "sha256":  "1de4e4cb69b3f4324390219ffbeb17a0b2555104d3211d1ac667655b69b64038",
+                                             "asset":  "eyebrow002",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "eyes/low-poly/low-poly.mhclo",
+                                             "bytes":  1344,
+                                             "sha256":  "68582e28e9176cba7cfcf35208f671b6201b8d1bc95c32decff61a3160ec34d8",
+                                             "asset":  "low-poly",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "eyes/low-poly/low-poly.obj",
+                                             "bytes":  6604,
+                                             "sha256":  "783fe1e6331162c876520b4c2bed7a8ca06354ca15497e8ebd68bb1b59f4d3de",
+                                             "asset":  "low-poly",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "eyes/materials/brown.mhmat",
+                                             "bytes":  1247,
+                                             "sha256":  "4abad93ce50541c08127721e77bce035640c9f16bed16cd0f5524b1cd5908465",
+                                             "asset":  "brown",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "eyes/materials/brown_eye.png",
+                                             "bytes":  610817,
+                                             "sha256":  "4659691c7295ad6206c78b003e5fd0e5f91dcd53032fa914a229bb48cabe424b",
+                                             "asset":  "brown",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "hair/bob02/bob02.mhclo",
+                                             "bytes":  112326,
+                                             "sha256":  "a48dcf87c6a618f9c6e90fcb00eed07cd59ab024d8d994606fa1b070da515b96",
+                                             "asset":  "bob02",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "hair/bob02/bob02.mhmat",
+                                             "bytes":  1319,
+                                             "sha256":  "32c1712308159f4f5b3775a633352070245bf1ea8b6f837ab4f4ba82b5e9fccd",
+                                             "asset":  "bob02",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "hair/bob02/bob02.obj",
+                                             "bytes":  109498,
+                                             "sha256":  "30d44038836d786364eb4134a9259cf93ca0c707f883861b0135ebfb149caa08",
+                                             "asset":  "bob02",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "hair/bob02/bob02_diffuse.png",
+                                             "bytes":  3373723,
+                                             "sha256":  "38c88e6f71631356591f09b1f17a1bb5a99c3bb095b1a29003f1dc3d3e839b0d",
+                                             "asset":  "bob02",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "skins/middleage_asian_female/middleage_asian_female.mhmat",
+                                             "bytes":  1468,
+                                             "sha256":  "d002c338239d2aeeeec037e21f9dd22cd484ba8a955aee22aa0fe279ad6a3960",
+                                             "asset":  "middleage_asian_female",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         },
+                                         {
+                                             "path":  "skins/middleage_asian_female/middleage_lightskinned_female_diffuse2.png",
+                                             "bytes":  3810424,
+                                             "sha256":  "39c505ca224387bef0b20cd2bf513c3997c27c7e7434447228c9991b87cb8d01",
+                                             "asset":  "middleage_asian_female",
+                                             "license":  "CC0",
+                                             "author":  "makehuman_system"
+                                         }
+                                     ]
+                       },
+    "effectiveCore":  {
+                          "licenseSource":  "https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md",
+                          "addonSha256":  "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+                          "coreFiles":  [
+                                            {
+                                                "path":  "3dobjs/base.obj",
+                                                "sha256":  "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+                                                "bytes":  1749303,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "mesh_metadata/basemesh_face_to_vertex_table.json.gz",
+                                                "sha256":  "58840f128b5bb934a617c24d2b3f1fbd71db2fd331ff802884def617956ae2f4",
+                                                "bytes":  151000,
+                                                "category":  "support input; not distributed as code"
+                                            },
+                                            {
+                                                "path":  "mesh_metadata/basemesh_vertex_to_face_table.json.gz",
+                                                "sha256":  "e7a152c0deaf81c6678f64745707442cf7ad13811bbaf92f138451861f862526",
+                                                "bytes":  126792,
+                                                "category":  "support input; not distributed as code"
+                                            },
+                                            {
+                                                "path":  "mesh_metadata/hm08_config.json",
+                                                "sha256":  "0ebab5f8ba35e56f3be49e3de241746552bce57fe8e079b72b00a362be246a29",
+                                                "bytes":  3600,
+                                                "category":  "support input; not distributed as code"
+                                            },
+                                            {
+                                                "path":  "rigs/standard/rig.game_engine.json",
+                                                "sha256":  "b324ddb4b707721c19630bfadb87c3e3b38eed3b6e4590bb3cead43ea918f799",
+                                                "bytes":  40936,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "rigs/standard/weights.game_engine.json",
+                                                "sha256":  "9f4a773e74ce5ba08415b4f30070338e9f75bae5971b5075b10cd6b9caa58473",
+                                                "bytes":  3026778,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/african-female-old.target.gz",
+                                                "sha256":  "a097b300928d3be97f30b6182cb252c2de09433cb3a571de890952a1d25d3f18",
+                                                "bytes":  125676,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/african-female-young.target.gz",
+                                                "sha256":  "1147ae55ecb0f66bade3f45176b3af187e265878322db172ad1090e9f3108e84",
+                                                "bytes":  123654,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/african-male-young.target.gz",
+                                                "sha256":  "05ed84d6df36e788cdfa8da0be15376850524b960cf2f17f3e592b9cf7d21c85",
+                                                "bytes":  132860,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/asian-female-old.target.gz",
+                                                "sha256":  "b32b6d492ebf48cb26e11bf73bf979ba946316bf9e9f2ba291e0267a2846e3cf",
+                                                "bytes":  135183,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/asian-female-young.target.gz",
+                                                "sha256":  "ee17da733288434e5b6fa120497f1fa6e72bf7faad5d694b0431d7275139170d",
+                                                "bytes":  135687,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/asian-male-young.target.gz",
+                                                "sha256":  "0928ed8b9f08f60afb9884cf9e9f33a939ed3a85d7f136de9ccc88a76981d6d7",
+                                                "bytes":  130005,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/caucasian-female-old.target.gz",
+                                                "sha256":  "2f2e27968953da08ab3bb048ce178e2936e32856f65f397968499567d3afd08f",
+                                                "bytes":  116944,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/caucasian-female-young.target.gz",
+                                                "sha256":  "e9d6212373ac5f1e2c596fa145e363385f4d169c3c6c88ede3bab93b681af041",
+                                                "bytes":  127369,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/caucasian-male-young.target.gz",
+                                                "sha256":  "ffe69537e53148edff2776204ba48cf3bf1f3cbc72966592c8a562ab80b07333",
+                                                "bytes":  127922,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/height/female-old-averagemuscle-averageweight-minheight.target.gz",
+                                                "sha256":  "31c678faff860afeb92215d2d8d77d6a159a21aaa138fe490ff25404431d07b5",
+                                                "bytes":  132248,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/height/female-young-averagemuscle-averageweight-minheight.target.gz",
+                                                "sha256":  "74ac00a058c43d5779169897234ed90cf3570ece15b13f1497afee68527c2504",
+                                                "bytes":  132375,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/universal-female-old-averagemuscle-averageweight.target.gz",
+                                                "sha256":  "e592836eee975b83de976b30a04444a36c1f4da7abe8c7c910e751926f040a7e",
+                                                "bytes":  76,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/universal-female-young-averagemuscle-averageweight.target.gz",
+                                                "sha256":  "30046c85a461249824548d5319d74c16392842a1ee00ca9a4485ea3eeb06e2e8",
+                                                "bytes":  78,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/universal-female-young-averagemuscle-minweight.target.gz",
+                                                "sha256":  "5c65527e5d6e83b98ffa3da5bd61372eff70f89e95585bdacd0e3f70e48062aa",
+                                                "bytes":  44735,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/universal-male-old-averagemuscle-averageweight.target.gz",
+                                                "sha256":  "3721ecc3f7a6af1d7c22ef20c709b1d37402445b3d203fe31e762b12356b59a6",
+                                                "bytes":  74,
+                                                "category":  "bundled graphical CC0"
+                                            },
+                                            {
+                                                "path":  "targets/macrodetails/universal-male-young-averagemuscle-averageweight.target.gz",
+                                                "sha256":  "e814651195c53971503d9823d6841216718a561951ef064f81d132297f4fa494",
+                                                "bytes":  76,
+                                                "category":  "bundled graphical CC0"
+                                            }
+                                        ],
+                          "embeddedImageSources":  [
+                                                       {
+                                                           "name":  "eyebrow002.png",
+                                                           "size":  [
+                                                                        512,
+                                                                        512
+                                                                    ],
+                                                           "source":  "eyebrow002.png"
+                                                       },
+                                                       {
+                                                           "name":  "brown_eye.png",
+                                                           "size":  [
+                                                                        640,
+                                                                        640
+                                                                    ],
+                                                           "source":  "brown_eye.png"
+                                                       },
+                                                       {
+                                                           "name":  "male_elegantsuit01_diffuse.png",
+                                                           "size":  [
+                                                                        1024,
+                                                                        1024
+                                                                    ],
+                                                           "source":  "male_elegantsuit01_diffuse.png"
+                                                       },
+                                                       {
+                                                           "name":  "shoes03_diffuse.png",
+                                                           "size":  [
+                                                                        640,
+                                                                        640
+                                                                    ],
+                                                           "source":  "shoes03_diffuse.png"
+                                                       },
+                                                       {
+                                                           "name":  "middleage_lightskinned_female_diffuse2.png",
+                                                           "size":  [
+                                                                        1024,
+                                                                        1024
+                                                                    ],
+                                                           "source":  "middleage_lightskinned_female_diffuse2.png"
+                                                       },
+                                                       {
+                                                           "name":  "bob02_diffuse.png",
+                                                           "size":  [
+                                                                        640,
+                                                                        640
+                                                                    ],
+                                                           "source":  "bob02_diffuse.png"
+                                                       }
+                                                   ]
+                      },
+    "outputVerification":  {
+                               "schema":  "rac-office3d-avatar-draft-verification-v1",
+                               "sha256":  "2c540c6118545522786e26dd1b5015b3434cc8d12e53fc5390b70dc7f2061a5a",
+                               "bytes":  3913912,
+                               "nodes":  60,
+                               "meshes":  6,
+                               "skins":  1,
+                               "joints":  [
+                                              53
+                                          ],
+                               "embeddedImages":  6,
+                               "triangles":  17617,
+                               "clips":  [
+                                             "idle_seated",
+                                             "typing_seated",
+                                             "sit_to_stand",
+                                             "stand_idle",
+                                             "walk",
+                                             "talk",
+                                             "elevator_enter",
+                                             "elevator_ride",
+                                             "elevator_exit",
+                                             "stand_to_sit"
+                                         ],
+                               "externalURIs":  0,
+                               "within8MiB":  true,
+                               "within20kTriangles":  true,
+                               "visualReviewRequired":  true,
+                               "operationalData":  false
+                           }
+}

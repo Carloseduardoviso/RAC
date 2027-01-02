@@ -83,6 +83,16 @@
    return {x,width,height,tone:Math.floor(random()*3),windows};
   });
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout});
+ function avatarAppearance(member){
+  if(typeof member?.id!=='string'||!member.id.trim()||member.id.length>120||!['leader','specialist','agent'].includes(member.kind))throw new Error('Invalid avatar appearance');
+  // These are fictional art assignments, not an inference about a person's sex, ethnicity, or identity.
+  const explicit={rebeca:'female-bob',carlos:'male-short',ana:'female-ponytail',a01:'male-base'};
+  if(Object.hasOwn(explicit,member.id))return {profile:explicit[member.id],clothTint:0xffffff,demoOnly:true};
+  let hash=2166136261;for(const ch of member.id)hash=Math.imul(hash^ch.codePointAt(0),16777619)>>>0;
+  const profiles=['male-base','female-ponytail','male-short','female-bob'];
+  const colors=[0xffffff,0xbecbca,0xe5d8c1,0xb7bfdc,0xe1c4c3,0xb5d3d0];
+  return {profile:profiles[hash%profiles.length],clothTint:colors[(hash>>>8)%colors.length],demoOnly:true};
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan,chairSeatY,nightThemePlan,skylineLayout,avatarAppearance});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);

@@ -140,3 +140,43 @@ test('approved female V2 is a distinct pinned CC0 artifact, not an alias of the 
  const male=JSON.parse(fs.readFileSync(path.join(assets,'human-male-demo-v2.json'),'utf8'));
  await assert.rejects(validateAvatarBytes(bytes,{...male,sha256:sha(bytes),size:bytes.length}));
 });
+test('shared avatar source can vary suit color without mutating other instances or texture ownership',async()=>{
+ const {tintClothing}=await api();
+ const {Group,Mesh,BoxGeometry,MeshStandardMaterial,Texture}=await import('../../src/RAC.Web/wwwroot/vendor/three-0.188.0/three.module.js');
+ const model=new Group(),shared=new MeshStandardMaterial({color:0xffffff,map:new Texture()}),hair=new MeshStandardMaterial({color:0xffffff});
+ shared.name='male_elegantsuit01';hair.name='bob02';
+ const a=new Mesh(new BoxGeometry(),shared),b=new Mesh(new BoxGeometry(),shared),head=new Mesh(new BoxGeometry(),hair);
+ a.name=b.name='male_elegantsuit01';head.name='bob02';model.add(a,b,head);
+ const owned=tintClothing(model,0xbecbca);
+ assert.equal(owned.length,1);assert.equal(a.material,b.material);assert.notEqual(a.material,shared);
+ assert.equal(a.material.color.getHex(),0xbecbca);assert.equal(shared.color.getHex(),0xffffff);
+ assert.equal(a.material.map,shared.map);assert.equal(head.material,hair);
+ assert.deepEqual(tintClothing(model,0xffffff),[]);
+ assert.throws(()=>tintClothing(model,'red'),/tint/i);
+ owned[0].dispose();shared.dispose();hair.dispose();shared.map.dispose();a.geometry.dispose();b.geometry.dispose();head.geometry.dispose();
+});
+test('reviewed bob avatar has exact pinned bytes, unique appearance and documented CC0 inputs',async()=>{
+ const {inspectAvatarGlb,validateAvatarBytes}=await api(),name='human-female-bob-demo';
+ const bytes=new Uint8Array(fs.readFileSync(path.join(assets,name+'.glb'))),manifest=JSON.parse(fs.readFileSync(path.join(assets,name+'.json'),'utf8'));
+ const provenance=JSON.parse(fs.readFileSync(path.join(assets,name+'.provenance.json'),'utf8'));
+ assert.equal(manifest.sha256,'2c540c6118545522786e26dd1b5015b3434cc8d12e53fc5390b70dc7f2061a5a');
+ assert.equal(await validateAvatarBytes(bytes,manifest),true);
+ assert.deepEqual(provenance.asset,manifest);assert.equal(provenance.selectedAssets.files.length,23);assert.equal(provenance.effectiveCore.coreFiles.length,22);
+ const json=inspectAvatarGlb(bytes,'reviewed-human-v2');assert.ok(json.meshes.some(m=>m.name.includes('bob02')));
+ assert.equal(json.skins[0].joints.length,53);assert.equal(json.images.length,6);
+ assert.equal(json.meshes.reduce((n,m)=>n+m.primitives.reduce((sum,p)=>sum+json.accessors[p.indices].count/3,0),0),17617);
+});
+test('static human-pose templates share deformed geometry while leaving animated rig intact',async()=>{
+ const {loadAvatarOrFallback}=await api(),{bytes,manifest}=read();
+ const result=await loadAvatarOrFallback(bytes,manifest,()=>null);
+ const a=result.instantiateStatic('idle_seated'),b=result.instantiateStatic('idle_seated'),stand=result.instantiateStatic('stand_idle'),rig=result.instantiate();
+ const meshes=scene=>{const list=[];scene.traverse(o=>{if(o.isMesh)list.push(o)});return list;};
+ const ma=meshes(a.scene),mb=meshes(b.scene),ms=meshes(stand.scene),mr=meshes(rig.scene);
+ assert.ok(ma.length&&ma.every(m=>!m.isSkinnedMesh&&!m.geometry.attributes.skinIndex&&!m.geometry.attributes.skinWeight));
+ assert.equal(ma.length,mr.length);assert.equal(ma[0].geometry,mb[0].geometry);assert.notEqual(ma[0].geometry,ms[0].geometry);assert.notEqual(ma[0].geometry,mr[0].geometry);
+ assert.ok(ma.some((m,i)=>m.geometry.attributes.position.array.some((value,j)=>Math.abs(value-ms[i].geometry.attributes.position.array[j])>1e-5)));
+ assert.ok(mr.every(m=>m.isSkinnedMesh));
+ assert.throws(()=>result.instantiateStatic('walk'),/static pose/i);
+ let sharedDisposed=0;ma[0].geometry.addEventListener('dispose',()=>sharedDisposed++);
+ a.dispose();assert.equal(sharedDisposed,0);b.dispose();stand.dispose();rig.dispose();result.dispose();assert.equal(sharedDisposed,1);
+});

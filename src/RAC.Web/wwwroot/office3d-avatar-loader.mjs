@@ -1,5 +1,5 @@
 /* Isolated avatar fixture loader: never fetches a model, never confers activity/authority. */
-import {AnimationMixer,LoadingManager} from './vendor/three-0.188.0/three.module.js';
+import {AnimationMixer,LoadingManager,Group,Mesh,Vector3,Matrix4} from './vendor/three-0.188.0/three.module.js';
 import {GLTFLoader} from './vendor/three-0.188.0/addons/loaders/GLTFLoader.js';
 import {clone} from './vendor/three-0.188.0/addons/utils/SkeletonUtils.js';
 
@@ -12,7 +12,8 @@ const list=(v,max)=>Array.isArray(v)&&v.length<=max;
 const humanProfile='reviewed-human-v2';
 const humanManifest=Object.freeze({schemaVersion:1,id:'rac-human-male-demo-v2',source:'RAC-MPFB-CC0-reviewed',license:'CC0-assets-RAC-output',demoOnly:true,size:4804352,sha256:'dfe9119acce98f51ada3b6629f9cceac62d27fb86b1bcfaaa8f1c867a0ced7c3'});
 const femaleManifest=Object.freeze({schemaVersion:1,id:'rac-human-female-demo-v2',source:'RAC-MPFB-CC0-reviewed',license:'CC0-assets-RAC-output',demoOnly:true,size:4404232,sha256:'3033bcdcf3092bf80d97675dfea28e8151b981cadb36def92f4c42e5463c2317'});
-const isApprovedHuman=manifest=>object(manifest)&&[humanManifest,femaleManifest].some(m=>Object.entries(m).every(([k,v])=>manifest[k]===v));
+const bobManifest=Object.freeze({"schemaVersion":1,"id":"rac-human-female-bob-demo","source":"RAC-MPFB-CC0-reviewed","license":"CC0-assets-RAC-output","demoOnly":true,"size":3913912,"sha256":"2c540c6118545522786e26dd1b5015b3434cc8d12e53fc5390b70dc7f2061a5a"});
+const isApprovedHuman=manifest=>object(manifest)&&[humanManifest,femaleManifest,bobManifest].some(m=>Object.entries(m).every(([k,v])=>manifest[k]===v));
 function hasUriOrExtension(value){
  if(!object(value)&&!Array.isArray(value))return false;
  return Object.entries(value).some(([key,v])=>key==='uri'||key==='extensions'||hasUriOrExtension(v));
@@ -76,6 +77,21 @@ export async function validateAvatarBytes(bytes,manifest){
  if(hash!==manifest.sha256)reject();
  return true;
 }
+export function tintClothing(scene,tint=0xffffff){
+ if(!Number.isInteger(tint)||tint<0||tint>0xffffff)throw new TypeError('Invalid cloth tint');
+ if(tint===0xffffff)return [];
+ const copies=new Map();
+ scene.traverse(o=>{
+  if(!o.isMesh)return;
+  const choose=m=>{
+   if(!m?.color||!(/male_elegantsuit01/i.test(o.name)||/male_elegantsuit01/i.test(m.name)))return m;
+   if(!copies.has(m)){const clone=m.clone();clone.color.set(tint);copies.set(m,clone);}
+   return copies.get(m);
+  };
+  o.material=Array.isArray(o.material)?o.material.map(choose):choose(o.material);
+ });
+ return [...copies.values()];
+}
 export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
  if(typeof fallbackFactory!=='function')throw new TypeError('Fallback factory required');
  try{
@@ -88,23 +104,54 @@ export async function loadAvatarOrFallback(bytes,manifest,fallbackFactory){
   manager.setURLModifier(url=>human&&typeof url==='string'&&url.startsWith('blob:')?url:reject());
   const model=await new GLTFLoader(manager).parseAsync(copy.buffer,'');
   let mesh=false;model.scene.traverse(o=>{if(o.isSkinnedMesh)mesh=true;});
-  if(human)model.scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){const cutout=/eyebrow|short01|ponytail01/i.test(m.name);m.transparent=false;m.depthWrite=true;m.alphaTest=cutout?.35:0;m.needsUpdate=true;}});
+  if(human)model.scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){const cutout=/eyebrow|short01|ponytail01|bob02/i.test(m.name);m.transparent=false;m.depthWrite=true;m.alphaTest=cutout?.35:0;m.needsUpdate=true;}});
   if(!mesh||model.animations.length!==requiredClips.length||!requiredClips.every(name=>model.animations.some(a=>a.name===name)))reject();
-  const instances=new Set(),clips=model.animations.slice();let disposed=false;
-  function instantiate(){
+  const instances=new Set(),clips=model.animations.slice(),staticModels=new Map();let disposed=false;
+  function instantiate(clothTint=0xffffff){
    if(disposed)throw new Error('Avatar template disposed');
-   const scene=clone(model.scene),mixer=new AnimationMixer(scene);
+   const scene=clone(model.scene),mixer=new AnimationMixer(scene),ownedMaterials=tintClothing(scene,clothTint);
    const instance={scene,mixer,clips:clips.slice(),dispose(){
     if(!instances.delete(instance))return;
     mixer.stopAllAction();mixer.uncacheRoot(scene);
     scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});
-    scene.removeFromParent();
+    for(const m of ownedMaterials)m.dispose();scene.removeFromParent();
    }};
    instances.add(instance);return instance;
   }
-  return {kind:'rigged',demoOnly:true,instantiate,dispose(){
+  function instantiateStatic(pose='idle_seated',clothTint=0xffffff){
+   if(disposed)throw new Error('Avatar template disposed');
+   if(!['idle_seated','stand_idle'].includes(pose))throw new TypeError('Invalid static pose');
+   if(!staticModels.has(pose)){
+    const source=instantiate(),baked=new Group(),ownedGeometries=[];
+    try{
+     source.mixer.clipAction(clips.find(c=>c.name===pose)).play();source.mixer.update(0);
+     source.scene.updateMatrixWorld(true);
+     const inverse=new Matrix4().copy(source.scene.matrixWorld).invert(),v=new Vector3();
+     source.scene.traverse(o=>{
+      if(!o.isSkinnedMesh)return;
+      const g=o.geometry.clone(),positions=g.attributes.position;
+      ownedGeometries.push(g);
+      for(let i=0;i<positions.count;i++){o.getVertexPosition(i,v);positions.setXYZ(i,v.x,v.y,v.z);}
+      positions.needsUpdate=true;g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+      const mesh=new Mesh(g,o.material);mesh.name=o.name;
+      mesh.matrix.copy(inverse).multiply(o.matrixWorld);mesh.matrix.decompose(mesh.position,mesh.quaternion,mesh.scale);
+      mesh.castShadow=true;mesh.receiveShadow=true;baked.add(mesh);
+     });
+     if(!baked.children.length)throw new Error('Static pose unavailable');
+     staticModels.set(pose,baked);
+    }catch(error){for(const g of ownedGeometries)g.dispose();throw error;}finally{source.dispose();}
+   }
+   const scene=staticModels.get(pose).clone(true),ownedMaterials=tintClothing(scene,clothTint);
+   const instance={scene,pose,staticHuman:true,dispose(){
+    if(!instances.delete(instance))return;
+    for(const m of ownedMaterials)m.dispose();scene.removeFromParent();
+   }};
+   instances.add(instance);return instance;
+  }
+  return {kind:'rigged',demoOnly:true,instantiate,instantiateStatic,dispose(){
    if(disposed)return;disposed=true;
    for(const instance of [...instances])instance.dispose();
+   for(const cached of staticModels.values())cached.traverse(o=>{if(o.isMesh)o.geometry.dispose();});staticModels.clear();
    const geometry=new Set(),material=new Set();
    model.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.geometry)geometry.add(o.geometry);for(const m of [].concat(o.material||[]))material.add(m);});
    for(const g of geometry)g.dispose();const textures=new Set();
@@ -138,6 +185,9 @@ export function loadPinnedHumanAvatar(fallbackFactory){
 }
 export function loadPinnedFemaleAvatar(fallbackFactory){
  return loadLocalPinnedAvatar(new URL('./office3d-assets/human-female-demo-v2.glb',import.meta.url),femaleManifest,fallbackFactory);
+}
+export function loadPinnedBobAvatar(fallbackFactory){
+ return loadLocalPinnedAvatar(new URL('./office3d-assets/human-female-bob-demo.glb',import.meta.url),bobManifest,fallbackFactory);
 }
 export function clipForProjectedState(state,phase){
  if(state?.status==='seated'&&phase==='confirmed-return-transition')return 'stand_to_sit';
