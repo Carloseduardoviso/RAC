@@ -98,3 +98,27 @@ test('reviewed-human structural profile only accepts bounded embedded PNG textur
  // Arbitrary textured bytes, even with matching caller-generated digest, are not an approved human artifact.
  await assert.rejects(validateAvatarBytes(sample.bytes,{...manifestFor(manifest,sample.bytes),id:'rac-human-male-demo-v2',source:'RAC-MPFB-CC0-reviewed',license:'CC0-assets-RAC-output'}));
 });
+test('approved exact V2 artifact is bounded, digest-pinned, documented and contains independent human skeleton components',async()=>{
+ const {inspectAvatarGlb,validateAvatarBytes}=await api();
+ const bytes=new Uint8Array(fs.readFileSync(path.join(assets,'human-male-demo-v2.glb')));
+ const manifest=JSON.parse(fs.readFileSync(path.join(assets,'human-male-demo-v2.json'),'utf8'));
+ const provenance=JSON.parse(fs.readFileSync(path.join(assets,'human-male-demo-v2.provenance.json'),'utf8'));
+ assert.equal(await validateAvatarBytes(bytes,manifest),true);assert.equal(sha(bytes),manifest.sha256);
+ assert.deepEqual(provenance.asset,manifest);assert.equal(provenance.effectiveCore.coreFiles.length,20);
+ assert.equal(provenance.selectedAssets.files.length,24);assert.ok(provenance.selectedAssets.files.every(f=>f.license==='CC0'));
+ assert.equal(provenance.effectiveCore.embeddedImageSources.length,7);
+ const json=inspectAvatarGlb(bytes,'reviewed-human-v2');
+ assert.equal(json.skins[0].joints.length,53);assert.equal(json.meshes.length,6);assert.equal(json.images.length,7);
+ assert.equal(json.meshes.reduce((n,m)=>n+m.primitives.reduce((sum,p)=>sum+json.accessors[p.indices].count/3,0),0),18139);
+ const corrupt=bytes.slice();corrupt[bytes.length-1]^=1;
+ await assert.rejects(validateAvatarBytes(corrupt,{...manifest,sha256:sha(corrupt)}));
+});
+test('3D preview requests only the reviewed local avatar; selects one generic BTC fixture and preserves fallback',()=>{
+ const demo=fs.readFileSync(path.join(web,'office3d-demo.mjs'),'utf8');
+ const loader=fs.readFileSync(path.join(web,'office3d-avatar-loader.mjs'),'utf8');
+ assert.match(demo,/loadPinnedHumanAvatar/);
+ assert.match(demo,/member\.id==='a01'/);
+ assert.match(demo,/riggedInstances/);assert.match(demo,/clipForProjectedState/);
+ assert.match(loader,/new URL\('\.\/office3d-assets\/human-male-demo-v2\.glb',import\.meta\.url\)/);
+ assert.match(loader,/redirect:'error'/);assert.match(loader,/getReader\(\)/);
+});
