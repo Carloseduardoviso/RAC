@@ -10,6 +10,7 @@
 <script defer src="office-activity-fixture.js"></script>
 <script defer src="office3d-activity-bridge.js"></script>
 <script defer src="office3d-activity-panel.js"></script>
+<script defer src="office3d-pilot-history.js"></script>
 </head>
 <body>
 <main>
@@ -31,6 +32,15 @@
  <p class="notice">Amostra estática independente do cenário 3D. Não comprova presença, trabalho atual ou deslocamento. Os identificadores são fictícios e não correspondem aos personagens da cena.</p>
  <p id="office3d-activity-status" role="status" aria-live="polite">Linha do tempo fictícia indisponível. Nenhuma evidência operacional.</p>
  <ul id="office3d-activity-list"></ul>
+</section>
+<section aria-labelledby="pilot-history-heading">
+ <h2 id="pilot-history-heading">Histórico de tarefas do piloto descartável</h2>
+ <p class="notice">Selecione um documento local exportado do piloto. Não é um painel ao vivo; o arquivo declara transições, mas não autentica a origem nem comprova presença, trabalho atual ou deslocamento. Os identificadores não são associados aos avatares.</p>
+ <label for="pilot-history-file">Documento JSON local (até 4 MiB)</label>
+ <input id="pilot-history-file" type="file" accept=".json,application/json">
+ <button id="pilot-history-clear" type="button">Limpar histórico</button>
+ <p id="pilot-history-status" role="status" aria-live="polite">Nenhum documento local selecionado.</p>
+ <ul id="pilot-history-list"></ul>
 </section>
 <footer><a href="agent-admin.html">Voltar ao painel existente</a> · Protótipo local, sem conexão com dados operacionais.</footer>
 </main>
