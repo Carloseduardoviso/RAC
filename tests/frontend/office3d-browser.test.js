@@ -64,6 +64,10 @@ test('isolated Edge renders a real local WebGL building, expands floors and keep
   await waitFor("document.querySelector('#office3d-status').textContent.includes('sem animação')",'Reduced-motion route missing');
   assert.match(await evaluate("document.querySelector('[data-member=a01]').textContent"),/Visita registrada \(fixture\)/);
   assert.equal(await evaluate("document.querySelector('#floor-select').value"),'all');
+  await evaluate("document.querySelector('#floor-select').value='4';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
+  assert.ok(await evaluate("document.querySelector('[data-label=person-a01]')?.querySelector('strong').textContent==='BTC'"));
+  await evaluate("document.querySelector('#floor-select').value='0';document.querySelector('#floor-select').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("!!document.querySelector('[data-label=person-a01]')"),false);
   await evaluate("document.querySelector('#event-select').value='return';document.querySelector('#event-select').dispatchEvent(new Event('change'))");
   assert.match(await evaluate("document.querySelector('[data-member=a01]').textContent"),/Retorno registrado \(fixture\)/);
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});

@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three-0.188.0/three.module.js';
 const {buildLayout,projectEvents}=window.RacOffice3d;
-const {visualFloorY,cameraPlan,placeLabels}=window.RacOffice3dView;
+const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible}=window.RacOffice3dView;
 const dom=id=>document.getElementById(id);
 const canvas=dom('office3d-canvas'),status=dom('office3d-status'),floorSelect=dom('floor-select'),scenarioSelect=dom('scenario-select'),eventSelect=dom('event-select'),list=dom('roster-list'),fallback=dom('office3d-fallback');
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -148,10 +148,11 @@ function renderLabels(force=false){
   content.set(id,{title,detail,floorTag});
  }
  if(all)for(const f of layout.floors)tag('floor-'+f.index,'Andar '+(f.index+1),kindName[f.kind]+' · '+f.members.length,new THREE.Vector3(-11.7,visualFloorY(f.index)+1.8,5.8),5,107,true);
- for(const m of layout.members.filter(m=>all||m.floor===Number(selection))){
+ const animated=actor?{id:actor.id,visible:actor.group.visible}:null;
+ for(const m of layout.members.filter(m=>isMemberLabelVisible(m,selection,animated))){
   const observed=states.find(s=>s.id===m.id),p=actor?.id===m.id?actor.group.position.clone():new THREE.Vector3(m.position.x,visualFloorY(m.floor),m.position.z);
-  if(actor?.id===m.id&&!actor.group.visible)continue;p.y+=1.9;
-  tag('person-'+m.id,m.name,stateName[observed?.status]||stateName.unknown,p,m.kind==='leader'?4:2,all?94:112);
+  p.y+=1.9;
+  tag('person-'+m.id,m.name,stateName[observed?.status]||stateName.unknown,p,actor?.id===m.id?4:m.kind==='leader'?4:2,all?94:112);
  }
  const elements=[];
  for(const pos of placeLabels(candidates,width,height)){
@@ -218,7 +219,7 @@ function buildScene(){
     if(document.hidden){last=null;frame=requestAnimationFrame(tick);return;}
     if(last!==null)t+=Math.min(80,stamp-last);last=stamp;
     while(index<route.length&&t>=durations[index]){t-=durations[index];source=pos(route[index]);index++;}
-    if(index===route.length){actor.group.position.copy(pos(route.at(-1)));status.textContent='Trajeto fictício demonstrado; chegada real não inferida.';render();frame=0;return;}
+    if(index===route.length){actor.group.position.copy(pos(route.at(-1)));actor.group.visible=floorSelect.value==='all'||Math.abs(actor.group.position.y-visualFloorY(Number(floorSelect.value)))<3;status.textContent='Trajeto fictício demonstrado; chegada real não inferida.';render();renderLabels(true);frame=0;return;}
     const step=route[index],target=pos(step);
     actor.group.position.copy(source).lerp(target,Math.min(1,t/durations[index]));
     if(lastPhase!==step.action){lastPhase=step.action;status.textContent='Evento fictício: '+phaseName[step.action]+(step.action==='travel-elevator'?' ('+(step.direction==='up'?'subida':'descida')+')':'');}

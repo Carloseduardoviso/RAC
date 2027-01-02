@@ -28,6 +28,10 @@
   }
   return output;
  }
- const api=Object.freeze({visualFloorY,cameraPlan,placeLabels});
+ function isMemberLabelVisible(member,selection,animated){
+  if(animated?.id===member.id)return animated.visible===true;
+  return selection==='all'||member.floor===Number(selection);
+ }
+ const api=Object.freeze({visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.RacOffice3dView=api;
 })(typeof window==='undefined'?null:window);
