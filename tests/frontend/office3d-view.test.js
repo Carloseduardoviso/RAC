@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
+const {visualFloorY,cameraPlan,placeLabels,isMemberLabelVisible,tvPanelPlan,avatarFocusPlan,monitorPanelPlan}=require('../../src/RAC.Web/wwwroot/office3d-view-core.js');
 const {buildLayout}=require('../../src/RAC.Web/wwwroot/office3d-core.js');
 const leader=(id,seat)=>({id,name:id,kind:'leader',approved:true,seat});
 const roster=[leader('rebeca','left'),leader('carlos','center'),leader('ana','right'),...Array.from({length:13},(_,i)=>({id:'a'+i,name:'Agent '+i,kind:'agent',approved:true})),...Array.from({length:7},(_,i)=>({id:'s'+i,name:'Spec '+i,kind:'specialist',approved:true}))];
@@ -98,4 +98,22 @@ test('avatar focus frames single station from its front side rather than hiding 
  assert.ok(plan.position.y>plan.target.y&&plan.target.y>visualFloorY(m.floor));
  const mobile=avatarFocusPlan(m,3/4);assert.ok(Math.abs(mobile.position.x-mobile.target.x)>Math.abs(plan.position.x-plan.target.x));
  assert.throws(()=>avatarFocusPlan(null,1),/focus/i);
+});
+test('each station has larger physical monitors, one name screen and observed status only',()=>{
+ const layout=buildLayout(roster);
+ for(const m of layout.members){
+  const plans=monitorPanelPlan(m,'unknown');
+  assert.equal(plans.length,m.station.computers);
+  assert.equal(plans.filter(p=>p.role==='name').length,1);
+  const primary=plans.find(p=>p.role==='name');
+  assert.equal(primary.text,m.name);assert.equal(primary.rearName,m.name);
+  assert.equal(plans.find(p=>p.role==='status').text,'Desconhecido');
+  assert.ok(plans.every(p=>p.width>=.9&&p.height>=.6&&p.y-p.height/2>=.9));
+  const span=plans.at(-1).x+plans.at(-1).width/2-(plans[0].x-plans[0].width/2);
+  assert.ok(span<=(m.kind==='leader'?3:2.2));
+  for(let i=1;i<plans.length;i++)assert.ok(plans[i].x-plans[i].width/2>plans[i-1].x+plans[i-1].width/2);
+ }
+ const a=layout.members.find(m=>m.kind==='agent');
+ assert.equal(monitorPanelPlan(a,'working').find(p=>p.role==='status').text,'Trabalhando (fixture)');
+ assert.equal(monitorPanelPlan(a,'invented').find(p=>p.role==='status').text,'Desconhecido');
 });
