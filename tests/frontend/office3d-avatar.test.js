@@ -1,0 +1,75 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {pathToFileURL}=require('node:url');
+const web=path.resolve(__dirname,'../../src/RAC.Web/wwwroot'),assets=path.join(web,'office3d-assets');
+const names=['idle_seated','typing_seated','sit_to_stand','stand_idle','walk','talk','elevator_enter','elevator_ride','elevator_exit','stand_to_sit'];
+const read=()=>({bytes:new Uint8Array(fs.readFileSync(path.join(assets,'original-rig-fixture.glb'))),manifest:JSON.parse(fs.readFileSync(path.join(assets,'original-rig-fixture.json'),'utf8'))});
+const api=()=>import(pathToFileURL(path.join(web,'office3d-avatar-loader.mjs')).href);
+const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+function split(bytes){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),size=view.getUint32(12,true);
+ const json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+size)));
+ const bin=bytes.subarray(28+size);return {json,bin};
+}
+function pack(json,bin){
+ const raw=Buffer.from(JSON.stringify(json)),pad=(4-raw.length%4)%4,chunk=Buffer.concat([raw,Buffer.alloc(pad,32)]);
+ const out=Buffer.alloc(28+chunk.length+bin.length);
+ out.writeUInt32LE(0x46546c67,0);out.writeUInt32LE(2,4);out.writeUInt32LE(out.length,8);out.writeUInt32LE(chunk.length,12);out.writeUInt32LE(0x4e4f534a,16);chunk.copy(out,20);out.writeUInt32LE(bin.length,20+chunk.length);out.writeUInt32LE(0x004e4942,24+chunk.length);Buffer.from(bin).copy(out,28+chunk.length);return new Uint8Array(out);
+}
+function manifestFor(m,bytes){return {...m,size:bytes.length,sha256:sha(bytes)};}
+
+test('original fixture GLB is self-contained, digest-bound and has the agreed clips and a humanoid skeleton',async()=>{
+ const {inspectAvatarGlb,validateAvatarBytes}=await api(),{bytes,manifest}=read();
+ assert.equal(manifest.source,'RAC-original-fixture');assert.equal(manifest.license,'RAC-original');assert.equal(manifest.demoOnly,true);
+ assert.equal(manifest.size,bytes.length);assert.equal(manifest.sha256,sha(bytes));
+ const json=inspectAvatarGlb(bytes);
+ assert.equal(json.asset.version,'2.0');assert.deepEqual(json.animations.map(a=>a.name).sort(),[...names].sort());
+ assert.ok(json.skins.length===1&&json.skins[0].joints.length>=10);
+ assert.equal(await validateAvatarBytes(bytes,manifest),true);
+});
+
+test('real GLTFLoader parses fixture and creates independent skinned skeletons and AnimationMixers',async()=>{
+ const {loadAvatarOrFallback}=await api(),{bytes,manifest}=read();
+ const result=await loadAvatarOrFallback(bytes,manifest,()=>({fallback:true}));
+ assert.equal(result.kind,'rigged');assert.equal(result.demoOnly,true);
+ const a=result.instantiate(),b=result.instantiate();
+ const skinned=root=>{let mesh;root.traverse(o=>{if(o.isSkinnedMesh)mesh=o;});return mesh};
+ const ma=skinned(a.scene),mb=skinned(b.scene);assert.ok(ma&&mb);
+ assert.notEqual(ma.skeleton,mb.skeleton);assert.notEqual(ma.skeleton.bones[0],mb.skeleton.bones[0]);
+ assert.notEqual(a.mixer,b.mixer);assert.deepEqual(a.clips.map(x=>x.name).sort(),[...names].sort());
+ const boneA=ma.skeleton.bones.find(x=>x.name==='upper_leg_l'),boneB=mb.skeleton.bones.find(x=>x.name==='upper_leg_l');
+ assert.ok(boneA&&boneB);const old=boneB.quaternion.toArray();
+ a.mixer.clipAction(a.clips.find(x=>x.name==='walk')).play();a.mixer.update(.25);
+ assert.notDeepEqual(boneA.quaternion.toArray(),old);assert.deepEqual(boneB.quaternion.toArray(),old);
+ a.dispose();b.dispose();result.dispose();
+});
+
+test('rejects digest mismatch, malformed GLB, external resources, incomplete clip set, or unlicensed assets',async()=>{
+ const {loadAvatarOrFallback,validateAvatarBytes}=await api(),{bytes,manifest}=read(),fallback=()=>({fallback:true});
+ const corrupt=bytes.slice();corrupt[0]=0;
+ const badDigest={...manifest,sha256:'0'.repeat(64)};
+ const {json,bin}=split(bytes);
+ const external=structuredClone(json);external.buffers[0].uri='https://example.invalid/model.bin';
+ const incomplete=structuredClone(json);incomplete.animations.pop();
+ const unknownLicense={...manifest,license:'unknown'};
+ const variants=[[corrupt,manifestFor(manifest,corrupt)],[bytes,badDigest],[pack(external,bin),null],[pack(incomplete,bin),null],[bytes,unknownLicense]];
+ for(const [candidate,m] of variants){
+  const metadata=m||manifestFor(manifest,candidate);
+  await assert.rejects(validateAvatarBytes(candidate,metadata));
+  const result=await loadAvatarOrFallback(candidate,metadata,fallback);
+  assert.equal(result.kind,'fallback');assert.deepEqual(result.avatar,{fallback:true});assert.equal(result.reason,'avatar-unavailable');
+ }
+});
+
+test('clip selection never fabricates work, conversation or arrival from unknown state or route ending',async()=>{
+ const {clipForProjectedState}=await api();
+ assert.equal(clipForProjectedState({status:'unknown'}),'idle_seated');
+ assert.equal(clipForProjectedState({status:'working'}),'typing_seated');
+ assert.equal(clipForProjectedState({status:'conversing'}),'talk');
+ assert.equal(clipForProjectedState({status:'visiting'},'travel-elevator'),'elevator_ride');
+ assert.equal(clipForProjectedState({status:'returning'},'exit-elevator'),'elevator_exit');
+ assert.equal(clipForProjectedState({status:'visiting'},'arrive'),'stand_idle');
+ assert.equal(clipForProjectedState({status:'unknown'},'travel-elevator'),'idle_seated');
+ assert.equal(clipForProjectedState({status:'at-destination'}),'stand_idle');
+ assert.equal(clipForProjectedState({status:'seated'}),'idle_seated');
+});
