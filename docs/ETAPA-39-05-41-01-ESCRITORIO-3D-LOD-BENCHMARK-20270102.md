@@ -1,0 +1,9 @@
+# Integracao 3D demonstrativa - geometria humana LOD e benchmark
+
+Data: 02/01/2027. Base remota ce1e1aea. Merge ancestral 37051e0b (95e1850b implementacao e benchmark preservado), candidato integrado 6616e98c, sem conflitos ou alteracao artistica. Quatro GLBs geometry-only de fontes CC0 anteriormente revisadas, pins SHA e proveniencia; total adicional 838768 bytes. Materiais/texturas originais compartilhados, geometria alternativa sem textura ou rig duplicado. Detalhe integral em foco/acao, LOD apenas a distancia (histerese 150/180 px); se indisponivel conserva geometria detalhada. Sem inferencia de identidade/estado ou deslocamento.
+
+Benchmark local da frente artistica em SwiftShader software na mesma escala/cena/resolucao, 21 humanos: triangulos humanos 381137 para 197370 (-48,2%), cena corte -36,8%, andar -32,9%; draw calls e texturas iguais. Mediana p50 corte 816,6 para 616,6 ms (-24,5%), andar 700 para 566,7 ms (-19,0%). Amostra pequena e variavel, alvo p95 50 ms nao atingido; nao prova fluidez, GPU real, Full HD ou producao. Medicoes brutas e hash preservados no documento e JSON da frente, sem fabricar resultado. Edge funcional+benchmark source 1/1 reportado, 229,09 s, e anterior 1/1 80,62 s. Nao executado Edge integrado neste lote.
+
+Regressao Node central serial 81/81 em dez arquivos dirigidos, zero falhas/ignorados, exit 0. Inclui quatro artifacts LOD, bounds, pin/fallback, histerese, camera, layout, escalas, avatares, registro e declaracoes ficticias, sem misturar atividade com movimento. Revisao independente da entrega artistica aprovou escopo demonstrativo. Nenhuma alteracao C#/projetos/config build na integracao.
+
+Os 534 IDs permanecem sob revisao individual; nenhum aceite integral adicional atribuido. Sem dados/credenciais reais, API/DB/runtime operacional, rede de negocio, teste ofensivo, operacao financeira, migration, ativacao ou deploy. Main local concorrente preservada; nenhum push pela frente.

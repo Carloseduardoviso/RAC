@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 717; registros extraidos: 5818.
+Documentos: 718; registros extraidos: 5819.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -5681,6 +5681,10 @@ Documentos: 717; registros extraidos: 5818.
 ## [docs/ETAPA-39-05-41-01-ESCRITORIO-3D-ESCALA-ATIVIDADE-20270102.md](../docs/ETAPA-39-05-41-01-ESCRITORIO-3D-ESCALA-ATIVIDADE-20270102.md)
 
 - L1: # Integracao 3D demonstrativa - escala compacta e sublote 17
+
+## [docs/ETAPA-39-05-41-01-ESCRITORIO-3D-LOD-BENCHMARK-20270102.md](../docs/ETAPA-39-05-41-01-ESCRITORIO-3D-LOD-BENCHMARK-20270102.md)
+
+- L1: # Integracao 3D demonstrativa - geometria humana LOD e benchmark
 
 ## [docs/ETAPA-39-05-PWA-SEM-CACHE-PRIVADO.md](../docs/ETAPA-39-05-PWA-SEM-CACHE-PRIVADO.md)
 
