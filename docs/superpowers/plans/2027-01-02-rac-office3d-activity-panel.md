@@ -1,0 +1,7 @@
+# Escritório 3D — painel textual independente (02/01/2027)
+
+Base ce1e1aea; sem acesso ao runtime, API, banco ou identidade operacional. A ponte L17 e seu inspetor existentes são consumidos diretamente por um painel textual acessível, abaixo da lista da cena. Amostra local estática com recorte explícito, três identificadores opacos fictícios, quatro declarações, início/conclusão/interação, declaração antiga e ausência de declaração. Não há associação por nomes/IDs ao roster 3D; não transmite eventos, presença, atividade atual ou autorização ao renderer. Dados inválidos/dependência ausente limpam a lista e o recorte; nenhum conteúdo anterior persistido. Scripts locais, sem fetch ou mudança financeira.
+
+A consulta protegida já existente GET /api/admin/agents/activity retorna cadastro, heartbeat e agregados (taskCounts/lastTaskUtc/lastMessageUtc), não IDs de tarefas correntes, destinatários ou confirmação de movimento. Não foi consumida. A futura integração operacional depende de contrato confirmado e autorização específica.
+
+RED 5bd0368b: quatro falhas esperadas (módulo e montagem ausentes); GREEN: 16/16 testes fixture/bridge/painel, 68/68 regressão Node escritório (sem Edge nem LOD estrutural nesta rodada). Browser local: allowlist de três scripts e asserção de montagem preparados, execução pendente de slot. Sem mudança do renderer ou câmera.
