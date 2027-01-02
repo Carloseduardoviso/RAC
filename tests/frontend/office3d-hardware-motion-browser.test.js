@@ -103,7 +103,7 @@ test('opt-in offline hardware FHD route, return and focus fixture',{skip:!enable
    await evaluate("document.querySelector('#event-select').value='none';document.querySelector('#event-select').dispatchEvent(new Event('change'));document.querySelector('#person-focus').value='ana';document.querySelector('#person-focus').dispatchEvent(new Event('change'))");
    await wait("document.querySelector('#office3d-canvas').dataset.view==='avatar' && ("+buffer+")",'Focus Full HD buffer unavailable');
    const rows=[];
-   for(let rep=0;rep<3;rep++){const m=await evaluate('RacOffice3dBenchmark.measure(2000,5000)');validateMeasurement(m,count,'avatar','auto');rows.push({scenario,count,rep,...m});}
+   for(let rep=0;rep<3;rep++){const m=await evaluate('RacOffice3dBenchmark.measure(2000,5000)');validateMeasurement(m,count,'avatar','auto');assert.ok(await evaluate(buffer),'Focus drawing buffer changed');rows.push({scenario,count,rep,...m});}
    report.focus.push({scenario,count,rows,summary:summarize(rows)});save();
    await evaluate("document.querySelector('#person-focus').value='';document.querySelector('#person-focus').dispatchEvent(new Event('change'))");
   }
