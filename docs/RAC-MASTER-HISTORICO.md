@@ -1,7 +1,7 @@
 # RAC Master Plan - Registro integral de requisitos e evidencias
 
 Gerado automaticamente. Checklists e registros documentais nao comprovam estado atual do codigo. IDs repetidos sao referencias, nao novas entregas.
-Documentos: 718; registros extraidos: 5819.
+Documentos: 719; registros extraidos: 5820.
 
 
 ## [BINANCE-CARTEIRA.md](../BINANCE-CARTEIRA.md)
@@ -1373,6 +1373,10 @@ Documentos: 718; registros extraidos: 5819.
 ## [docs/ETAPA-08-16-14-30-04-39-05-EQUIPE-TECNICA-LOTE17-ATIVIDADE-20270102.md](../docs/ETAPA-08-16-14-30-04-39-05-EQUIPE-TECNICA-LOTE17-ATIVIDADE-20270102.md)
 
 - L1: # Equipe tecnica RAC - sublote 17 consulta de atividade declarada
+
+## [docs/ETAPA-08-16-14-30-04-39-05-ESCRITORIO-3D-PAINEL-ATIVIDADE-20270102.md](../docs/ETAPA-08-16-14-30-04-39-05-ESCRITORIO-3D-PAINEL-ATIVIDADE-20270102.md)
+
+- L1: # Integracao 3D demonstrativa - painel textual de atividade ficticia
 
 ## [docs/ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md](../docs/ETAPA-08-16-14-30-04-DEMANDA-RECIBOS-RELATORIO-FICTICIO-20261230.md)
 
