@@ -14,13 +14,15 @@ if(args.Length>0&&args[0]=="dataset-payload-transition")
     return DatasetPayloadTransitionCommand(args);
 if(args.Length>0&&args[0]=="competency-review")
     return DeclaredCompetencyReviewCommand(args);
+if(args.Length>0&&args[0]=="competency-history-review")
+    return DeclaredCompetencyReviewCommand(args,withHistory:true);
 if(args.Length>0&&args[0].StartsWith("--archive-",StringComparison.Ordinal))
     return ArchiveCommand(args);
 
 var reviewScenario = args.SequenceEqual(new[]{"--scenario","review"},StringComparer.Ordinal);
 if (args.Length != 0 && !reviewScenario)
 {
-    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON, batch-quality --fixture LOCAL_JSON, dataset-payload-transition --scenario compatible|breaking|unavailable, or competency-review --scenario complete|incomplete|mismatch.");
+    Console.Error.WriteLine("Use no arguments, --scenario review, --archive-save DIRECTORY EXPORT, --archive-query DIRECTORY HASH CUTOFF, --archive-versions DIRECTORY CUTOFF, --archive-compare DIRECTORY BASE_HASH BASE_CUTOFF REVIEW_HASH REVIEW_CUTOFF, --archive-content-review DIRECTORY HASH CUTOFF CATALOG_TEMPLATE DECLARATIONS_JSON, batch-quality --fixture LOCAL_JSON, dataset-payload-transition --scenario compatible|breaking|unavailable, competency-review --scenario complete|incomplete|mismatch, or competency-history-review --scenario recent|review-required|mismatch.");
     return 2;
 }
 var asOf = new DateTimeOffset(2026,12,30,12,0,0,TimeSpan.Zero);
@@ -89,13 +91,16 @@ static int DatasetPayloadTransitionCommand(string[] args)
 }
 
 
-static int DeclaredCompetencyReviewCommand(string[] args)
+static int DeclaredCompetencyReviewCommand(string[] args,bool withHistory=false)
 {
     // Three fixed fictional declarations only. No caller-supplied member,
     // evidence, file, clock or roster, and no operational permission grant.
-    if(args.Length!=3||args[1]!="--scenario"||args[2] is not ("complete" or "incomplete" or "mismatch"))
+    if(args.Length!=3||args[1]!="--scenario"||
+        (withHistory?args[2] is not ("recent" or "review-required" or "mismatch"):
+            args[2] is not ("complete" or "incomplete" or "mismatch")))
     {
-        Console.Error.WriteLine("Select exactly one fixed fictional competency review scenario.");
+        Console.Error.WriteLine(withHistory?"Select exactly one fixed fictional competency history scenario.":
+            "Select exactly one fixed fictional competency review scenario.");
         return 2;
     }
     const string member="demo-member";
@@ -124,6 +129,40 @@ static int DeclaredCompetencyReviewCommand(string[] args)
         now.AddDays(-3),Digest("nomination-"+c.ModuleId))).ToArray();
     var declarations=details.Select(p=>new RacOrganizationTrainingPolicy.Observation(
         p.ModuleId,p.EvidenceSha256,true,p.ObservedUtc,p.PlanId)).ToArray();
+    if(withHistory)
+    {
+        // Keep the same current fixture. Only the separately supplied fixed
+        // history changes, so an older negative is not erased by the new pass.
+        var prior=args[2] switch
+        {
+            "recent"=>declarations[0] with{ObservedUtc=now.AddDays(-100),EvidenceSha256=Digest("historical-pass")},
+            "review-required"=>declarations[0] with{ObservedUtc=now.AddDays(-4),EvidenceSha256=Digest("historical-negative"),Passed=false},
+            _=>declarations[0] with{ObservedUtc=now.AddDays(-1),EvidenceSha256=Digest("historical-mismatch")}
+        };
+        RacDeclaredCompetencyReview.HistoryReport historical;
+        try
+        {
+            historical=RacDeclaredCompetencyReview.EvaluateWithHistory(plan,policy,roster,declarations,
+                declarations.Append(prior).ToArray(),criteria,details,reviews,nominations,TimeSpan.FromDays(30),now);
+        }
+        catch(ArgumentException)
+        {
+            Console.Error.WriteLine("Inconsistent fictional competency history.");
+            return 2;
+        }
+        JsonSerializer.Serialize(Console.OpenStandardOutput(),new
+        {
+            Schema="RAC_DECLARED_COMPETENCY_HISTORY_REVIEW_DEMO_V1",Scope="SYNTHETIC_ONLY",Scenario=args[2],
+            historical.Status,historical.CurrentReviewStatus,HistoricalReviewStatus=historical.HistoricalReview.Status,
+            CurrentModules=historical.CurrentModules.Select(x=>new{x.ModuleId,x.MinimumCatalogCases,x.Reasons}),
+            HistoricalModules=historical.HistoricalReview.Modules.Select(x=>new{x.ModuleId,x.RecentPassedCount,
+                x.RecentFailedCount,x.StalePassedCount,x.StaleFailedCount,x.ReusedDigestObservationCount,x.Status}),
+            historical.HistoricalReview.KnownSyntheticArtifactDeclared,historical.HistoryVerified,
+            historical.PracticeVerified,historical.IndependentReviewVerified,historical.CertificationAuthorized,
+            historical.CareerAuthorized,historical.ActivationAuthorized,historical.TradingAuthorized
+        });
+        return 0;
+    }
     if(args[2]=="incomplete")
         details=details[..^1];
     else if(args[2]=="mismatch")
