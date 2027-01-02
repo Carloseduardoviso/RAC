@@ -1,8 +1,13 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Data.SqlClient;
 using RAC.Application;
 using RAC.Infrastructure;
 using Snapshot=RAC.Application.RacSyntheticPortfolioCashSnapshot;
 using Review=RAC.Application.RacSyntheticPortfolioCashReview;
+using Continuity=RAC.Application.RacPatrimonialPeriodContinuity;
+using Bridge=RAC.Application.RacSyntheticCashSnapshotPeriodContinuity;
+using static RAC.Application.RacPatrimonialCashFlowAudit;
 
 namespace RAC.Tests;
 
@@ -135,6 +140,131 @@ public sealed class RacSyntheticPortfolioCashSqlStoreTests
         Assert.Equal(2100L,Assert.Single(report.Portfolios,p=>p.Currency=="USD").DeclaredCombinedMinorUnits);
         Assert.Equal(1L,await first.CountAsync());Assert.Equal(1L,await second.CountAsync());
     }
+    private sealed record DeclaredStatement(string Csv,AccountStatement Statement,Movement? Movement);
+    private sealed record MonthSample(Snapshot Snapshot,Continuity.MonthInput Declaration);
+    private static Account Native(Review.ExpectedAccount scope)=>new("synth_owner",
+        scope.InstitutionId.ToLowerInvariant(),scope.AccountId.ToLowerInvariant(),scope.Currency);
+    private static DeclaredStatement MonthlyDeclaration(Review.ExpectedAccount scope,DateTimeOffset start,
+        string receiptId,long opening,long closing,string? movementId=null,string? lineId=null,
+        MovementKind kind=MovementKind.Contribution,long amount=0)
+    {
+        var end=start.AddMonths(1);
+        var csv=$"source,account,currency,start,end,opening,closing,count\n{scope.InstitutionId},{scope.AccountId},{scope.Currency},{start:yyyy-MM-dd},{end:yyyy-MM-dd},{opening},{closing},{(movementId is null?0:1)}\nline,booked,kind,amount";
+        var date=start.AddDays(4);
+        if(movementId is not null)csv+=$"\n{lineId!.ToUpperInvariant()},{date:yyyy-MM-dd},{kind},{amount}";
+        var digest=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(csv)));
+        var account=Native(scope);
+        return new(csv,new(account,receiptId,digest,start,end,end,opening,closing,movementId is null?0:1),
+            movementId is null?null:new(account,movementId,lineId!,digest,date,end,kind,amount,null));
+    }
+    private static (MonthSample First,MonthSample Second,Continuity.Request Request) Months(bool compensated=false)
+    {
+        var feb=At.AddMonths(1);var mar=At.AddMonths(2);
+        var january=new[]
+        {
+            MonthlyDeclaration(A,At,"statement-jan-a",100,150,"movement-jan-a","synth_jan_a",amount:50),
+            MonthlyDeclaration(B,At,"statement-jan-b",200,200),
+            MonthlyDeclaration(C,At,"statement-jan-c",0,0)
+        };
+        var february=new[]
+        {
+            MonthlyDeclaration(A,feb,"statement-feb-a",compensated?160:150,compensated?130:120,
+                "movement-feb-a","synth_feb_a",MovementKind.Expense,30),
+            MonthlyDeclaration(B,feb,"statement-feb-b",compensated?190:200,compensated?190:200),
+            MonthlyDeclaration(C,feb,"statement-feb-c",0,0)
+        };
+        MonthSample Create(DateTimeOffset start,DeclaredStatement[] entries)=>new(
+            Snapshot.Create(Registry(),DateOnly.FromDateTime(start.UtcDateTime),DateOnly.FromDateTime(start.AddMonths(1).UtcDateTime),
+                [A,B,C],entries.Select(x=>x.Csv).ToArray()),
+            new(start,entries.Select(x=>x.Statement).ToArray(),entries.Where(x=>x.Movement is not null).Select(x=>x.Movement!).ToArray()));
+        return (Create(At,january),Create(feb,february),new("SYNTHETIC_PAPER","synth_owner",At,2,mar,[Native(A),Native(B),Native(C)]));
+    }
+
+    private static async Task<RacSyntheticPortfolioCashSqlStore.MonthReference> CopyMonthAsync(
+        Fixture first,Fixture second,MonthSample sample)
+    {
+        var id=await first.Store().SaveAsync(sample.Snapshot,default);
+        using var bytes=new MemoryStream();
+        await first.Store().ExportAsync(id,bytes,default);
+        bytes.Position=0;
+        Assert.Equal(id,await second.Store().ImportAsync(id,bytes,default));
+        Assert.Equal(Bytes(sample.Snapshot),Bytes(await second.Store().LoadAsync(id,default)));
+        return new(id,sample.Declaration);
+    }
+
+    private static void NoAuthority(Bridge.BoundReport result)
+    {
+        Assert.False(result.IndependentEvidenceAuthenticated);
+        Assert.False(result.Continuity.TradingAuthorized);
+        Assert.False(result.Continuity.TransferAuthorized);
+        Assert.False(result.Continuity.SpendingAuthorized);
+        Assert.False(result.Continuity.CustodyVerified);
+        Assert.False(result.Continuity.RealBalancesVerified);
+        Assert.False(result.Continuity.ReturnGuaranteed);
+    }
+
+    [Fact]
+    public async Task Exact_monthly_bindings_replay_from_independent_disposable_database()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var first=await Fixture.CreateAsync();
+        await using var second=await Fixture.CreateAsync();
+        var months=Months();
+        var jan=await CopyMonthAsync(first,second,months.First);
+        var feb=await CopyMonthAsync(first,second,months.Second);
+        var expected=Bridge.Evaluate(months.Request,[new(months.First.Snapshot,jan.DeclaredMonth),new(months.Second.Snapshot,feb.DeclaredMonth)]);
+        var actual=await second.Store().ReviewContinuityAsync(months.Request,[feb,jan],default);
+        Assert.True(actual.Continuity.Reconciled);
+        Assert.Equal(expected.BindingSha256,actual.BindingSha256);
+        Assert.Equal(expected.Continuity.EvidenceSha256,actual.Continuity.EvidenceSha256);
+        Assert.Equal(new[]{jan.SnapshotSha256,feb.SnapshotSha256},actual.Months.Select(m=>m.SnapshotSha256));
+        Assert.Equal(320L,Assert.Single(actual.Continuity.Currencies,c=>c.Currency=="BRL").ClosingMinorUnits);
+        Assert.Equal(0L,Assert.Single(actual.Continuity.Currencies,c=>c.Currency=="USD").ClosingMinorUnits);
+        NoAuthority(actual);
+        Assert.Equal(Bytes(months.First.Snapshot),Bytes(await second.Store().LoadAsync(jan.SnapshotSha256,default)));
+        Assert.Equal(Bytes(months.Second.Snapshot),Bytes(await second.Store().LoadAsync(feb.SnapshotSha256,default)));
+        Assert.Equal(2L,await first.CountAsync());
+        Assert.Equal(2L,await second.CountAsync());
+    }
+
+    [Fact]
+    public async Task Compensating_month_and_unbound_receipt_are_not_accepted_from_sql()
+    {
+        if(!OperatingSystem.IsWindows())return;
+        await using var db=await Fixture.CreateAsync();
+        var months=Months(compensated:true);
+        var jan=new RacSyntheticPortfolioCashSqlStore.MonthReference(await db.Store().SaveAsync(months.First.Snapshot,default),months.First.Declaration);
+        var feb=new RacSyntheticPortfolioCashSqlStore.MonthReference(await db.Store().SaveAsync(months.Second.Snapshot,default),months.Second.Declaration);
+        var result=await db.Store().ReviewContinuityAsync(months.Request,[jan,feb],default);
+        Assert.False(result.Continuity.Reconciled);
+        Assert.Contains("ACCOUNT_CONTINUITY_MISMATCH",result.Continuity.Findings);
+        Assert.Null(result.BindingSha256);
+        Assert.Empty(result.Months);
+        NoAuthority(result);
+        var altered=jan with{DeclaredMonth=jan.DeclaredMonth with{Movements=[
+            Assert.Single(jan.DeclaredMonth.Movements) with{BookedUtc=At.AddDays(6)}]}};
+        await Assert.ThrowsAsync<ArgumentException>(()=>db.Store().ReviewContinuityAsync(months.Request,[altered,feb],default));
+        await Assert.ThrowsAsync<FileNotFoundException>(()=>db.Store().ReviewContinuityAsync(months.Request,[jan,feb with{SnapshotSha256=new string('F',64)}],default));
+        Assert.Equal(Bytes(months.First.Snapshot),Bytes(await db.Store().LoadAsync(jan.SnapshotSha256,default)));
+        Assert.Equal(Bytes(months.Second.Snapshot),Bytes(await db.Store().LoadAsync(feb.SnapshotSha256,default)));
+        Assert.Equal(2L,await db.CountAsync());
+    }
+
+    [Fact]
+    public async Task Invalid_or_cancelled_continuity_selection_never_opens_a_connection()
+    {
+        var months=Months();var opens=0;
+        var store=new RacSyntheticPortfolioCashSqlStore(()=>{opens++;throw new InvalidOperationException("Unexpected fixture connection");});
+        var jan=new RacSyntheticPortfolioCashSqlStore.MonthReference(months.First.Snapshot.SnapshotSha256,months.First.Declaration);
+        var feb=new RacSyntheticPortfolioCashSqlStore.MonthReference(months.Second.Snapshot.SnapshotSha256,months.Second.Declaration);
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ReviewContinuityAsync(months.Request,[jan],default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ReviewContinuityAsync(months.Request,[jan,jan],default));
+        await Assert.ThrowsAsync<ArgumentException>(()=>store.ReviewContinuityAsync(months.Request,[jan,feb with{SnapshotSha256="invalid"}],default));
+        using var cancellation=new CancellationTokenSource();cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>store.ReviewContinuityAsync(months.Request,[jan,feb],cancellation.Token));
+        Assert.Equal(0,opens);
+    }
+
     private sealed class Fixture:IAsyncDisposable
     {
         private readonly string name="RAC_PORTFOLIO_CASH_TEST_"+Guid.NewGuid().ToString("N");
